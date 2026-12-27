@@ -1,157 +1,83 @@
-import { createServer } from "node:http";
-import { randomUUID } from "node:crypto";
-import { WebSocketServer } from "ws";
-
-const base = `
-const doc = await eda.dmt_SelectControl.getCurrentDocumentInfo()
-const p = await eda.dmt_Project.getCurrentProjectInfo()
-if(!p) throw Error("请打开工程")
-const data = {project:p.name,uuid:p.uuid||doc?.parentProjectUuid,document:doc?.uuid,type:doc?.documentType}
-`;
-const reads = {
-  project: base + "return data",
-  components:
-    base +
-    `
- if(![1,3].includes(data.type)) throw Error("请打开原理图或 PCB")
- const items=await (data.type===1?eda.sch_PrimitiveComponent:eda.pcb_PrimitiveComponent).getAll()
- data.components=items.map(x=>({ref:x.getState_Designator(),name:x.getState_Name(),model:x.getState_ManufacturerId()})).filter(x=>x.ref)
- if((await eda.dmt_SelectControl.getCurrentDocumentInfo())?.uuid!==data.document) throw Error("文档已切换")
- return data`,
-  nets:
-    base +
-    `
- if(data.type!==3) throw Error("请打开 PCB")
- data.nets=await eda.pcb_Net.getAllNetName()
- if((await eda.dmt_SelectControl.getCurrentDocumentInfo())?.uuid!==data.document) throw Error("文档已切换")
- return data`,
-};
-export function bridge() {
-  const windows = new Map(),
-    pending = new Map();
-  let port = 49620,
-    fault = "",
-    selected = "";
-  const service = "easyeda-bridge";
-  const server = createServer((req, res) => {
-    if (req.url != "/health" || req.method != "GET") {
-      res.writeHead(404);
-      res.end();
-      return;
-    }
-    res.setHeader("Content-Type", "application/json");
-    res.end(
-      JSON.stringify({
-        service,
-        status: "ok",
-        edaConnected: !!windows.size,
-        edaWindowCount: windows.size,
-      }),
-    );
-  });
-  const ws = new WebSocketServer({ server, path: "/eda", maxPayload: 4 * 1024 * 1024 });
-  ws.on("connection", (socket) => {
-    socket.on("error", () => socket.terminate());
-    socket.send(
-      JSON.stringify({ type: "handshake", service, clientType: "eda", timestamp: Date.now() }),
-    );
-    let key = "";
-    socket.on("message", (raw) => {
-      let m;
-      try {
-        m = JSON.parse(raw.toString());
-      } catch {
-        return;
-      }
-      if (!m) return;
-      if (m.type === "register" && !key && typeof m.windowId === "string" && m.windowId) {
-        key = m.windowId;
-        windows.get(key)?.terminate();
-        windows.set(key, socket);
-      }
-      if (m.type === "ping")
-        socket.send(JSON.stringify({ type: "pong", id: m.id, timestamp: Date.now() }));
-      const task = pending.get(m.id);
-      if (task?.socket === socket) {
-        if (m.type === "result") task.done(null, m.result);
-        if (m.type === "error") task.done(Error("EDA 读取失败，请核对当前工程与文档类型"));
-      }
-    });
-    socket.on("close", () => {
-      if (windows.get(key) === socket) {
-        windows.delete(key);
-        if (selected === key) selected = "";
-      }
-      for (const task of pending.values())
-        if (task.socket === socket) task.done(Error("EDA 已断开"));
-    });
-  });
-  ws.on("error", () => {});
-  const listen = () => server.listen(port, "127.0.0.1");
-  server.on("error", (e) => {
-    if (e.code === "EADDRINUSE" && port < 49629) {
-      port++;
-      listen();
-    } else fault = "EDA 端口不可用";
-  });
-  listen();
-  return {
-    status: () => ({
-      port,
-      fault,
-      windows: [...windows.keys()],
-      selected: selected || (windows.size === 1 ? [...windows.keys()][0] : ""),
-    }),
-    select(id) {
-      if (!windows.has(id)) throw Error("窗口已断开");
-      selected = id;
-    },
-    read(which) {
-      return new Promise((resolve, reject) => {
-        if (!Object.hasOwn(reads, which)) throw Error("禁止此操作");
-        const windowId = this.status().selected,
-          socket = windows.get(windowId);
-        if (!socket) throw Error("请连接嘉立创EDA并选择窗口");
-        const id = randomUUID();
-        const done = (err, result) => {
-          clearTimeout(timer);
-          pending.delete(id);
-          err ? reject(err) : resolve(result);
-        };
-        const timer = setTimeout(() => done(Error("EDA 读取超时")), 15000);
-        pending.set(id, { socket, done });
-        socket.send(
-          JSON.stringify({
-            type: "execute",
-            windowId,
-            id,
-            code: reads[which],
-            timestamp: Date.now(),
-          }),
-        );
-      });
-    },
-    close() {
-      for (const s of ws.clients) s.terminate();
-      ws.close();
-      server.close();
-    },
-  };
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
+import {existsSync} from 'node:fs'
+import {basename} from 'node:path'
+const base=`
+const p=await eda.dmt_Project.getCurrentProjectInfo()
+if(!p?.uuid)throw Error('MM_NO_PROJECT')
+const doc=await eda.dmt_SelectControl.getCurrentDocumentInfo()
+if(doc?.parentProjectUuid && doc.parentProjectUuid!==p.uuid)throw Error('MM_CHANGED')
+const docs=(p.data||[]).flatMap(b=>[b.pcb,...(b.schematic?.page||[])]).filter(Boolean)
+const data={project:p.friendlyName||p.name,uuid:p.uuid,document:doc?.uuid,title:docs.find(d=>d.uuid===doc?.uuid)?.name,type:doc?.documentType}
+`
+const reads={
+project:base+'return data',
+components:base+`
+if(![1,3].includes(data.type))throw Error('MM_PAGE')
+const items=await (data.type===1?eda.sch_PrimitiveComponent:eda.pcb_PrimitiveComponent).getAll()
+data.components=items.map(x=>({ref:x.getState_Designator(),name:x.getState_Name?.(),model:x.getState_ManufacturerId?.(),footprint:x.getState_Footprint?.()?.name})).filter(x=>x.ref)
+return data`,
+nets:base+`
+if(data.type!==3)throw Error('MM_PCB')
+data.nets=await eda.pcb_Net.getAllNetName()
+return data`}
+export async function invoke(exe,args){
+ let stdout
+ try{({stdout}=await promisify(execFile)(exe,args,{windowsHide:true,timeout:20000,maxBuffer:8*1024*1024}))}
+ catch(e){stdout=e.stdout;if(!stdout)throw Error(e.killed?'CLI 超时':'无法执行 CLI')}
+ if(args[0]==='--help')return stdout.match(/JLCEDA Pro (\d+\.\d+\.\d+)/)?.[1]
+ let r;try{r=JSON.parse(stdout)}catch{throw Error('CLI 返回格式异常')}
+ if(!r.ok){
+ for(const [k,v] of Object.entries({MM_NO_PROJECT:'请打开工程',MM_PAGE:'请打开原理图页或 PCB',MM_PCB:'请打开 PCB',MM_CHANGED:'工程已切换'}))if(JSON.stringify(r.error).includes(k))throw Error(v)
+ throw Error('CLI '+String(r.error?.code||'调用失败').slice(0,60))}
+ return r.value
 }
-export function query(text) {
-  if (/电源网络|网络名|PCB.*网络|netlist/i.test(text)) return "nets";
-  if (/统计.*(电阻|电容|芯片|器件)|位号|元器件|器件列表|原理图.*(多少|哪些)/.test(text))
-    return "components";
-  if (/嘉立创|\bEDA\b|当前.*(工程|原理图|PCB)|打开.*工程/i.test(text)) return "project";
-}
-export function summarize(data, text) {
-  if (!Array.isArray(data?.components)) return data;
-  const counts = { R: 0, C: 0, U: 0, other: 0 };
-  for (const ref of new Set(data.components.map((c) => c.ref))) {
-    counts[/^[RCU]\d/i.test(ref) ? ref[0].toUpperCase() : "other"]++;
-  }
-  const { components, ...info } = data;
-  return /统计|多少/.test(text)
-    ? { ...info, counts, method: "当前页或板按位号去重，R 电阻 C 电容 U 芯片，仅按前缀估算" }
-    : { ...data, counts };
+export class EasyEdaCliAdapter{
+ constructor(exe,run=invoke){this.exe=exe;this.run=run;this.windows=[];this.selected='';this.labels={};this.fault='';this.epoch=0}
+ async detect(){
+ if(!this.exe||!existsSync(this.exe))throw Error('未检测到嘉立创 EDA')
+ const version=this.version ||= await this.run(this.exe,['--help'])
+ const [a,b,c]=(version||'').split('.').map(Number)
+ if(!(a>4||a===4&&(b>1||b===1&&c>=70)))throw Error('需要专业版 4.1.70 或以上的 CLI')
+ return version}
+ async listSessions(){return (await this.run(this.exe,['session','list'])).filter(x=>x.status==='alive')}
+ async connect(running=true){
+ if(this.pending)return this.pending
+ this.pending=this.refresh(running).finally(()=>{this.pending=null})
+ return this.pending}
+ async refresh(running){
+ try{
+ await this.detect()
+ const rows=running?await this.listSessions():[]
+ this.windows=rows.map(x=>x.sessionId)
+ this.labels=Object.fromEntries(rows.map(x=>[x.sessionId,(x.path?basename(x.path):x.title)+' · '+x.sessionId.slice(0,6)]))
+ if(!this.windows.includes(this.selected))this.select(this.windows.length===1?this.windows[0]:'')
+ this.fault=running&&!rows.length?'等待编辑器窗口':''
+ if(this.selected){
+ const id=this.selected
+ const p=await this.read('project')
+ if(id===this.selected)this.current=p
+ }
+ }catch(e){this.fault=e.message;this.current=null;if(!this.windows.includes(this.selected))this.disconnect()}
+ }
+ select(id){if(id&&!this.windows.includes(id))throw Error('窗口已失效');this.selected=id;this.current=null;this.epoch++}
+ status(){return {windows:this.windows,selected:this.selected,labels:this.labels,version:this.version,fault:this.fault,project:this.current?.project}}
+ disconnect(){this.select('');this.windows=[]}
+ close(){this.disconnect()}
+ async read(which){
+ if(!Object.hasOwn(reads,which))throw Error('禁止调用')
+ const id=this.selected,epoch=this.epoch
+ if(!id)throw Error('请连接 EDA 并选择窗口')
+ const data=await this.run(this.exe,['invoke','--session',id,'--code',reads[which]])
+ if(!data?.uuid||epoch!==this.epoch)throw Error('窗口或工程已变化')
+ if(which!=='project'){
+ const after=await this.read('project')
+ if(epoch!==this.epoch||after.uuid!==data.uuid||after.document!==data.document)throw Error('文档已切换')
+ }
+ if(data.components)data.components=[...new Map(data.components.map(x=>[x.ref,x])).values()]
+ return data}
+ getCurrentProject(){return this.read('project')}
+ getCurrentDocument(){return this.read('project')}
+ getComponents(){return this.read('components')}
+ getNets(){return this.read('nets')}
 }

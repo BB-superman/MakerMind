@@ -1,11 +1,26 @@
-import {writeFileSync,mkdirSync,readFileSync,existsSync} from 'node:fs'
-import {join} from 'node:path'
-export function catalog(home,list,g){
- mkdirSync(home,{recursive:true})
- const providers={}
- for(const c of list)providers[c.id]={name:c.name,api:'openai-completions',baseUrl:g.url+'/'+c.id+'/v1',apiKey:g.token,models:[{id:c.model,name:c.name+' · '+c.model,input:['text'],reasoning:false}]}
- const settings=join(home,'settings.json')
- const old=existsSync(settings)?JSON.parse(readFileSync(settings,'utf8')):{}
- writeFileSync(join(home,'models.json'),JSON.stringify({providers}),{mode:0o600})
- writeFileSync(settings,JSON.stringify({...old,defaultProvider:list[0]?.id,defaultModel:list[0]?.model,enabledModels:list.map(c=>c.id+'/'+c.model)}))
+import { writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+export function catalog(home, list, g) {
+  mkdirSync(home, { recursive: true });
+  const providers = {};
+  for (const c of list)
+    providers[c.id] = {
+      name: c.name,
+      api: "openai-completions",
+      baseUrl: g.url + "/" + c.id + "/v1",
+      apiKey: g.token,
+      models: [{ id: c.model, name: c.name + " · " + c.model, input: ["text"], reasoning: false }],
+    };
+  const settings = join(home, "settings.json");
+  const old = existsSync(settings) ? JSON.parse(readFileSync(settings, "utf8")) : {};
+  writeFileSync(join(home, "models.json"), JSON.stringify({ providers }), { mode: 0o600 });
+  writeFileSync(
+    settings,
+    JSON.stringify({
+      ...old,
+      defaultProvider: list[0]?.id,
+      defaultModel: list[0]?.model,
+      enabledModels: list.map((c) => c.id + "/" + c.model),
+    }),
+  );
 }

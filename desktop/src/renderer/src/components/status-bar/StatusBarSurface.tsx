@@ -105,6 +105,7 @@ export function StatusBarSurface({
       }}
     >
       {!isPairedWebClientWindow() ? <PluginStatusBarItems alignment="left" /> : null}
+      <EdaStatus />
       <StatusBarUsageArea controller={controller} />
 
       {/* Why: attention segments shrink only after usage reaches its minimum, then scroll instead of
@@ -175,3 +176,5 @@ export function StatusBarSurface({
     </div>
   )
 }
+
+import { EdaStatus } from '../settings/general/Connections'

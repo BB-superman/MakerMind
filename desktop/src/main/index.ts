@@ -220,7 +220,7 @@ if (preflightReady) {
   })
   registerOrcaProtocolClient(app, {
     platform: process.platform,
-    desktopLaunch: !state.isServeMode && !isBackgroundLaunch() && !isOrcadSidecarLaunch()
+    desktopLaunch: false
   })
   state.deepLinks.capture(process.argv)
   state.pluginInstallLinks.capture(process.argv)
@@ -231,6 +231,10 @@ if (preflightReady) {
   void app.whenReady().then(async () => {
     try {
       await wslHostsGateReady
+      if (!state.isServeMode && !isOrcadSidecarLaunch()) {
+        const { startMakerMind } = await import('../../../runtime/mm/main.mjs')
+        await startMakerMind()
+      }
       await initializeMainProcessReady({
         openMainWindow,
         handleMacAppActivation

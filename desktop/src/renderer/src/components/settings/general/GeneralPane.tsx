@@ -7,8 +7,8 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { CliSection } from '../cli/install/CliSection'
 import { GeneralEditorSettingsSection } from '../editor/GeneralEditorSettingsSection'
 import { GeneralAutoSaveSetting } from '../editor/GeneralAutoSaveSetting'
-import { GeneralSupportStarAction } from './GeneralSupportSection'
-import { GeneralUpdateSettingsSection } from '../updates/GeneralUpdateSettingsSection'
+import { Connections } from './Connections'
+
 import {
   GeneralWorkspaceSettingsSection,
   useNestWorkspacesSetting
@@ -212,9 +212,7 @@ function GeneralRootSettings({
   }
   return (
     <>
-      {aboutMatches ? (
-        <GeneralUpdateSettingsSection headerAction={<GeneralSupportStarAction />} />
-      ) : null}
+      {aboutMatches ? <Connections /> : null}
       {showNavigation || showRuntime || showDefaultWorktreeHost ? (
         <SettingsGroup title={t('settings.general.workspaces.title', 'Workspaces')}>
           {showNavigation ? (

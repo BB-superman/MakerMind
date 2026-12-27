@@ -258,3 +258,7 @@ if (process.platform === 'darwin') {
     on: (channel, listener) => ipcRenderer.on(channel, (_event, payload) => listener(payload))
   })
 }
+
+contextBridge.exposeInMainWorld('makerMind', (op: string, args?: unknown) =>
+  ipcRenderer.invoke('mm:settings', op, args)
+)

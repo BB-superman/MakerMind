@@ -134,7 +134,10 @@ export function resolvePiRpcInvocation(deps: {
         }
       }
       assertStructuredAgentResolutionCurrent(deps.operation)
-      env.PI_CODING_AGENT_DIR = deps.accountDir
+      env.PI_CODING_AGENT_DIR = process.env.MAKERMIND_PI_HOME || deps.accountDir
+      if (process.env.MAKERMIND_PI_BIN) {
+        env.PATH = process.env.MAKERMIND_PI_BIN + ';' + (env.PATH ?? env.Path ?? '')
+      }
       return { env, ...resolvePiRpcCommand(env, deps.commandSettings, deps.resolveCommand) }
     },
     deps.refreshEnvironmentAfterMiss,

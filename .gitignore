@@ -1,0 +1,5 @@
+upstream/
+dist/
+*.user
+*.log
+node_modules/

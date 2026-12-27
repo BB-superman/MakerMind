@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { gateway, chat, endpoint } from "./model.mjs";
+import {reference} from './tools.mjs'
 import { catalog } from "./catalog.mjs";
 import { EasyEdaCliAdapter } from "./eda.mjs";
 
@@ -80,6 +81,7 @@ export async function startMakerMind() {
       !/^file:.*\/renderer\/index\.html(?:[?#]|$)/.test(frame.url)
     )
       throw Error("非本地工作台");
+    if(op==='reference')return reference(args.key)
     if(op==="refresh"){await detect();return eda.status()}
     if (op === "status")
       return {
@@ -87,7 +89,7 @@ export async function startMakerMind() {
         exe,
         running,
         error,
-        models: entries.map(({ id, name, base, model }) => ({ id, name, base, model })),
+        models: entries.map(({ id, name, base, model,capability }) => ({ id, name, base, model,capability })),
       };
     if (op === "select") return eda.select(args.id);
     if (op === "open") {

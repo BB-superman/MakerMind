@@ -48,15 +48,19 @@ export class EasyEdaCliAdapter{
  async refresh(running){
  try{
  await this.detect()
- const rows=running?await this.listSessions():[]
+ let rows
+ try{rows=running?await this.listSessions():[]}catch(e){this.disconnect();throw e}
  this.windows=rows.map(x=>x.sessionId)
  this.labels=Object.fromEntries(rows.map(x=>[x.sessionId,(x.path?basename(x.path):x.title)+' · '+x.sessionId.slice(0,6)]))
- if(!this.windows.includes(this.selected))this.select(this.windows.length===1?this.windows[0]:'')
+ if(!this.windows.includes(this.selected)){
+ const lost=!!this.selected
+ this.select(!lost&&this.windows.length===1?this.windows[0]:'')
+ }
  this.fault=running&&!rows.length?'等待编辑器窗口':''
  if(this.selected){
  const id=this.selected
  const p=await this.read('project')
- if(id===this.selected)this.current=p
+ if(id===this.selected){this.current=p;if(!p.document)this.fault='已连接，未打开文档'}
  }
  }catch(e){this.fault=e.message;this.current=null;if(!this.windows.includes(this.selected))this.disconnect()}
  }

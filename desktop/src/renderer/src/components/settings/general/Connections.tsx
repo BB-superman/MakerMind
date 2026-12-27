@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../../ui/button'
 import { Input } from '../../ui/input'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
-type Config = { id: string; name: string; base: string; model: string; key: string }
+type Config = { capability?: string; id: string; name: string; base: string; model: string; key: string }
 type Status = {
   models: Omit<Config, 'key'>[]
   windows: string[]
@@ -93,7 +93,7 @@ export function Connections() {
             {s.models.map((m, i) => (
               <option key={m.id} value={m.id}>
                 {i === 0 ? '默认 · ' : ''}
-                {m.name} / {m.model}
+                {m.name} / {m.model} · {m.capability === 'tools' ? '工具可用' : m.capability === 'chat' ? '仅聊天' : '工具待检测'}
               </option>
             ))}
           </select>

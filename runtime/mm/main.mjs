@@ -91,7 +91,7 @@ export async function startMakerMind() {
         error,
         models: entries.map(({ id, name, base, model,capability }) => ({ id, name, base, model,capability })),
       };
-    if (op === "select") return eda.select(args.id);
+    if (op === "select") {eda.selectSession(args.id);await detect();return eda.status()}
     if (op === "open") {
       if (!exe) {
         const r = await dialog.showOpenDialog({
@@ -102,8 +102,7 @@ export async function startMakerMind() {
         if (!/[\\/]lceda-pro\.exe$/i.test(r.filePaths[0])) throw Error("请选择 lceda-pro.exe");
         exe = eda.exe = r.filePaths[0]; eda.version=undefined;
       }
-      const msg = await shell.openPath(exe);
-      if (msg) throw Error(msg);
+      await eda.launch(path=>shell.openPath(path));
       return;
     }
     if (op === "read") return eda.read(args.which);

@@ -86,8 +86,8 @@ export async function gateway(config, eda, confirm) {
       const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(180000)])
       const context=()=>JSON.stringify([eda.selected,eda.current?.uuid,eda.current?.document])
       const stamp=context()
-      if(cfg.context && cfg.context!==stamp)body.messages=[last]
-      cfg.context=stamp
+      if(cfg.context!==stamp){cfg.context=stamp;cfg.historyStart=body.messages.length-1}
+      if(cfg.historyStart>0)body.messages=body.messages.slice(Math.min(cfg.historyStart,body.messages.length-1))
       if(!local(cfg)&&body.messages.some(m=>m.role==='assistant')&&!(await confirm(cfg,'包含历史回复，可能含工程信息。取消后仅发送当前问题。')))body.messages=[last]
       const calls=await planTools(cfg,body,signal)
       if(calls.length>4)throw Error('请缩小查询范围')

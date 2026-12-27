@@ -19,7 +19,7 @@ export const tools=Object.entries(spec).map(([name,[,description]])=>{
 export function reference(key){
  const cls={project:'DMT_Project',components:'SCH_PrimitiveComponent',nets:'PCB_Net',document:'DMT_SelectControl'}[key]
  if(typeof cls!=='string')return ''
- try{return readFileSync(join(homedir(),'.codex/skills/easyeda-api-skill/references/classes',cls+'.md'),'utf8').split('\n').filter(l=>/getCurrentProjectInfo|getAllNetName|getCurrentDocumentInfo|getAll\(/.test(l)).slice(0,2).join('\n').slice(0,500)}catch{return ''}
+ try{return readFileSync(join(homedir(),'.codex/skills/easyeda-api-skill/references/classes',cls+'.md'),'utf8').split('\n').filter(l=>/getProjectInfo|getAllNetName|getCurrentDocumentInfo|getAll\(/.test(l)).slice(0,2).join('\n').slice(0,500)}catch{return ''}
 }
 export async function execute(eda,fn){
  if(!Object.hasOwn(spec,fn.name))throw Error('禁止调用未授权工具')

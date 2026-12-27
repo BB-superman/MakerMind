@@ -1,13 +1,30 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
-New-Item -ItemType Directory -Force dist,upstream | Out-Null
-if(!(Test-Path upstream/webview.zip)){Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.2903.40/microsoft.web.webview2.1.0.2903.40.nupkg' -OutFile upstream/webview.zip}
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zip=[IO.Compression.ZipFile]::OpenRead("$PWD/upstream/webview.zip")
-try{foreach($f in 'lib/net462/Microsoft.Web.WebView2.Core.dll','lib/net462/Microsoft.Web.WebView2.WinForms.dll','runtimes/win-x64/native/WebView2Loader.dll','LICENSE.txt'){
-[IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry($f),"$PWD/dist\"+[IO.Path]::GetFileName($f),$true)
-}}finally{$zip.Dispose()}
-foreach($f in 'index.html','app.ico','style.css','layout.js','app.js','ORCA-LICENSE.txt'){[IO.File]::Copy("$PWD/src\$f","$PWD/dist\$f",$true)}
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /win32icon:src\app.ico /out:dist\MakerMind.exe /r:dist\Microsoft.Web.WebView2.Core.dll /r:dist\Microsoft.Web.WebView2.WinForms.dll src\Desktop.cs
-if($LASTEXITCODE){throw 'Build failed'}
-
+if((node -p "process.versions.node.split('.')[0]") -ne '24'){throw 'Use Node.js 24 x64'}
+function Invoke-BuildStep([scriptblock]$Step) {
+ & $Step
+ if($LASTEXITCODE -ne 0){throw "Build failed $Step"}
+}
+Invoke-BuildStep {npm ci --prefix packaging --no-audit --no-fund}
+Invoke-BuildStep {npm ci --prefix runtime --no-audit --no-fund}
+$env:PATH="$pwd\packaging\node_modules\.bin;$env:PATH"
+New-Item upstream/electron -ItemType Directory -Force | Out-Null
+if(!(Test-Path upstream/electron.zip)){
+ Invoke-BuildStep {curl.exe -fsSL --retry 2 https://github.com/electron/electron/releases/download/v45.6.1/electron-v45.6.1-win32-x64.zip -o upstream/electron.zip}
+}
+if((Get-FileHash upstream/electron.zip).Hash -ne 'E7677A96D51A3C6F4EB6B3D9FC68600F50720E31B9D9CE2F5AFAB1BBE091348D'){throw 'Electron hash mismatch'}
+Invoke-BuildStep {tar -xf upstream/electron.zip -C upstream/electron}
+$env:ELECTRON_OVERRIDE_DIST_PATH=(Resolve-Path upstream/electron).Path
+if(!(Test-Path "$env:LOCALAPPDATA\Programs\orca\resources\node_modules\@orca\windows-security")){throw 'Requires Orca 1.4.316 Windows native modules'}
+Push-Location desktop
+try {
+ Invoke-BuildStep {pnpm install --frozen-lockfile --ignore-scripts}
+ Invoke-BuildStep {pnpm run build:packages}
+ Invoke-BuildStep {pnpm run build:cli}
+ Invoke-BuildStep {node config/scripts/desktop-build/execution/run-electron-vite-build.mjs}
+} finally {Pop-Location}
+Invoke-BuildStep {node --test runtime/mm/test.mjs}
+Invoke-BuildStep {node pack.cjs}
+Invoke-BuildStep {node packaging/icon.mjs}
+Copy-Item packaging/Install.ps1 dist/
+Invoke-BuildStep {tar -a -cf dist/MakerMind-0.2-Windows-x64.zip -C dist MakerMind-0.2 Install.ps1}

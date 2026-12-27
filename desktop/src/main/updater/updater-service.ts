@@ -26,7 +26,7 @@ registerUpdaterService({
   isQuittingForUpdate: () => updater.isQuittingForUpdate(),
   isNativeUpdateInstallUnderWay: () => updater.isNativeUpdateInstallUnderWay(),
   applyTeamPolicyBeforeQuit: () => updater.applyTeamPolicyBeforeQuit(),
-  applyAutomaticUpdatesSetting: () => updater.applyAutomaticUpdatesSetting()
+  applyAutomaticUpdatesSetting: () => undefined
 })
 
 export function resolveUpdateInstallMode(isServeMode: boolean): UpdateInstallMode {
@@ -64,19 +64,19 @@ export function installRemoteServerUpdate(
 }
 
 export function checkForUpdates(): void {
-  updater.checkForUpdates()
+  return
 }
 
 export function checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
-  updater.checkForUpdatesFromMenu(options)
+  void options
 }
 
 export function applyAutomaticUpdatesSetting(): void {
-  updater.applyAutomaticUpdatesSetting()
+  undefined
 }
 
 export function downloadUpdate(): void {
-  updater.downloadUpdate()
+  return
 }
 
 export function quitAndInstall(): QuitAndInstallAdmission {
@@ -130,5 +130,7 @@ export function setupAutoUpdater(
   mainWindow: BrowserWindow | null,
   opts?: UpdaterSetupOptions
 ): void {
-  updater.setupAutoUpdater(mainWindow, opts)
+  // MakerMind has no upstream update channel.
+  void mainWindow
+  void opts
 }

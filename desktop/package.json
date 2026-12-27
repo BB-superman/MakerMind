@@ -1,5 +1,6 @@
 {
-  "name": "orca",
+  "name": "makermind",
+  "productName": "MakerMind",
   "version": "1.4.316",
   "description": "Next-gen IDE for parallel agentic development",
   "homepage": "https://github.com/stablyai/orca",

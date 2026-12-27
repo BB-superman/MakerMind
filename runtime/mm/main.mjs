@@ -6,7 +6,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { gateway, chat, endpoint } from "./model.mjs";
 import { catalog } from "./catalog.mjs";
-import { bridge } from "./eda.mjs";
+import { EasyEdaCliAdapter } from "./eda.mjs";
 
 export async function startMakerMind() {
   const folder = app.getPath("userData"),
@@ -19,7 +19,7 @@ export async function startMakerMind() {
   process.env.MAKERMIND_PI_HOME = home;
   process.env.MAKERMIND_PI_BIN = join(runtime, "node_modules", ".bin");
   process.env.PATH = process.env.MAKERMIND_PI_BIN + delimiter + process.env.PATH;
-  const eda = bridge();
+  const eda = new EasyEdaCliAdapter();
   let entries = [],
     error = "";
   try {
@@ -54,7 +54,7 @@ export async function startMakerMind() {
     join(process.env.LOCALAPPDATA || "", "Programs", "lceda-pro", "lceda-pro.exe"),
     "C:/Program Files/lceda-pro/lceda-pro.exe",
   ].find((x) => x && existsSync(x));
-  let running = false;
+  eda.exe=exe; let running = false;
   async function detect() {
     try {
       running = /lceda-pro\.exe/i.test(
@@ -67,6 +67,7 @@ export async function startMakerMind() {
     } catch {
       running = false;
     }
+    await eda.connect(running)
   }
   void detect();
   const timer = setInterval(detect, 8000);
@@ -79,6 +80,7 @@ export async function startMakerMind() {
       !/^file:.*\/renderer\/index\.html(?:[?#]|$)/.test(frame.url)
     )
       throw Error("非本地工作台");
+    if(op==="refresh"){await detect();return eda.status()}
     if (op === "status")
       return {
         ...eda.status(),
@@ -96,7 +98,7 @@ export async function startMakerMind() {
         });
         if (r.canceled) return;
         if (!/[\\/]lceda-pro\.exe$/i.test(r.filePaths[0])) throw Error("请选择 lceda-pro.exe");
-        exe = r.filePaths[0];
+        exe = eda.exe = r.filePaths[0]; eda.version=undefined;
       }
       const msg = await shell.openPath(exe);
       if (msg) throw Error(msg);

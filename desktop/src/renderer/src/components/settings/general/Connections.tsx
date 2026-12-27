@@ -10,6 +10,9 @@ type Status = {
   running: boolean
   exe?: string
   error: string
+  version?: string
+  labels?: Record<string,string>
+  project?: string
   fault: string
 }
 declare global {
@@ -41,7 +44,7 @@ function label(s: Status) {
       : s.windows.length
         ? '请选择窗口'
         : s.running
-          ? '等待网关扩展'
+          ? '等待 CLI 会话'
           : s.exe
             ? '未启动'
             : '未检测到')
@@ -122,11 +125,12 @@ export function Connections() {
       </SettingsGroup>
       <SettingsGroup title={'嘉立创 EDA · ' + label(s)}>
         <div className="grid gap-2 p-3 text-sm">
-          <span>{s.exe || '选择本地客户端'} · 需要 run-api-gateway 扩展</span>
+          <span>{s.exe || '选择本地客户端'} · 官方 CLI {s.version || '待检测'} · {s.project || '未打开工程'}</span>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => void run('open', {}, true)}>
               打开 EDA
             </Button>
+            <Button variant="outline" onClick={() => void run('refresh', {}, true)}>测试连接</Button>
             <select
               className="bg-background"
               aria-label="EDA 窗口"
@@ -135,7 +139,7 @@ export function Connections() {
             >
               <option value="">选择窗口</option>
               {s.windows.map((w) => (
-                <option key={w}>{w}</option>
+                <option key={w} value={w}>{s.labels?.[w] || w}</option>
               ))}
             </select>
             {['project', 'components', 'nets'].map((which, i) => (

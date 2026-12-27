@@ -8,3 +8,11 @@
 - [复用边界](docs/04-来源与许可.md)
 
 当前不连接 EDA 或模型，不执行脚本、布线、烧录或推送。所有数据仅用于验证工作区。
+## 导入与构建
+
+左侧“导入 CSV / JSON”可导入 UTF-8（含 BOM 或不含 BOM）表格。第一行至少有位号、数量两列，支持 Reference / Designator 和 Qty / Quantity。每行一个物料，多位号用双引号包围并用逗号隔开。支持最多 10000 行、4 MB 以内。导出文件包含物料数据。
+- [故障样例](examples/BOM-demo.csv) 应显示重复位号与数量不符。
+- [正常样例](examples/BOM-ok.csv) 应显示 0 条提示。
+- [原型实测记录](docs/05-初版验证.md)
+
+Windows x64 需要 .NET Framework 与 Edge WebView2 Runtime。源码目录运行 PowerShell 脚本 build.ps1，自动获取固定版本 WebView2 SDK 并构建 dist。桌面版请保留整个 dist 目录。前端复测使用 node verify.cjs，需安装 Playwright 和 Chrome。浏览器可直接打开 src/index.html。

@@ -1,14 +1,20 @@
 // @vitest-environment happy-dom
 
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { requestMakerMindDesignRefresh } from '@/lib/makermind-design'
 import { MakerMindDesignWorkspace } from './MakerMindDesignWorkspace'
+import {
+  makerMindReferences,
+  resetMakerMindReferencesForTests,
+  setMakerMindVisibleChatScope
+} from '@/lib/makermind-chat-references'
 
 const originalMakerMind = window.makerMind
 afterEach(() => {
   cleanup()
   window.makerMind = originalMakerMind
+  resetMakerMindReferencesForTests()
 })
 
 function snapshot(x: number) {
@@ -44,6 +50,44 @@ function snapshot(x: number) {
     updatedAt: Date.now()
   }
 }
+
+it('adds precise chat references from table and nets, shows EDA selection and focuses EDA on demand', async () => {
+  window.makerMind = vi.fn(async (operation: string) => {
+    if (operation === 'design-live') {
+      return {
+        ...snapshot(160),
+        selection: {
+          documentId: 'pcb-1',
+          primitiveIds: ['pcb-r1'],
+          componentRefs: ['R1'],
+          updatedAt: 1
+        }
+      }
+    }
+    if (operation === 'eda-focus-object') return { selected: true, zoomed: true, activated: true }
+    return null
+  })
+  setMakerMindVisibleChatScope('agent-session:test', true)
+  render(<MakerMindDesignWorkspace />)
+  expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
+  expect(screen.getByText('EDA')).toBeTruthy()
+  fireEvent.click(screen.getByText('R1'))
+  expect(makerMindReferences('agent-session:test').some((item) => item.kind === 'component')).toBe(
+    true
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'VCC' }))
+  expect(makerMindReferences('agent-session:test').some((item) => item.kind === 'net')).toBe(true)
+  fireEvent.doubleClick(screen.getByText('R1'))
+  await waitFor(() =>
+    expect(window.makerMind).toHaveBeenCalledWith('eda-focus-object', {
+      target: expect.objectContaining({
+        kind: 'component',
+        primitiveId: 'pcb-r1',
+        ref: 'R1'
+      })
+    })
+  )
+})
 
 it('shows the official live image, component values, PCB coordinates and updates on refresh', async () => {
   let current = snapshot(160)

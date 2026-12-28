@@ -110,6 +110,7 @@ return {project:projectView,boards,currentDocument}
 const liveDesignCode=structureBase+`
 let components=[]
 let nets=[]
+let selection={documentId:"",primitiveIds:[],componentRefs:[],updatedAt:Date.now()}
 if(currentDocument) {
  if(currentDocument.type===1) {
   const items=await eda.sch_PrimitiveComponent.getAll()
@@ -134,6 +135,21 @@ if(currentDocument) {
   })).filter((item)=>item.ref)
   nets=(await eda.pcb_Net.getAllNetName()||[]).map(String)
  }
+ try{
+  const selected=currentDocument.type===1
+   ? await eda.sch_SelectControl.getAllSelectedPrimitives_PrimitiveId()
+   : currentDocument.type===3
+    ? await eda.pcb_SelectControl.getAllSelectedPrimitives_PrimitiveId()
+    : []
+  const primitiveIds=(selected||[]).map(String)
+  const byId=new Map(components.map((component)=>[component.primitiveId,component.ref]))
+  selection={
+   documentId:currentDocument.id,
+   primitiveIds,
+   componentRefs:primitiveIds.map((id)=>byId.get(id)).filter(Boolean),
+   updatedAt:Date.now(),
+  }
+ }catch{}
 }
 let preview=null
 if(currentDocument) {
@@ -149,7 +165,41 @@ if(currentDocument) {
   }
  }catch{}
 }
-return {project:projectView,boards,currentDocument,components,nets,preview}
+return {project:projectView,boards,currentDocument,components,nets,selection,preview}
+`
+const focusObjectCode=`
+const target=__CLI__.args.target||{}
+const project=await eda.dmt_Project.getCurrentProjectInfo()
+if(!project?.uuid||String(project.uuid)!==String(target.projectUuid))throw Error('MM_TARGET_PROJECT')
+const boards=await eda.dmt_Board.getAllBoardsInfo()
+const board=(boards||[]).find((item)=>String(item.uuid)===String(target.boardId))
+if(!board)throw Error('MM_TARGET_BOARD')
+const allowed=(board.schematic?.page||[]).map((page)=>String(page.uuid)).concat(board.pcb?.uuid?[String(board.pcb.uuid)]:[])
+if(!allowed.includes(String(target.documentId)))throw Error('MM_TARGET_DOCUMENT')
+const tab=await eda.dmt_EditorControl.openDocument(target.documentId)
+if(!tab||!(await eda.dmt_EditorControl.waitForDocumentReady(tab,30000)))throw Error('MM_TARGET_DOCUMENT')
+const current=await eda.dmt_SelectControl.getCurrentDocumentInfo()
+const result={selected:false,zoomed:false,crossProbed:false,warning:""}
+if(target.kind==="component"){
+ if(!/^[A-Za-z0-9_-]{1,100}$/.test(String(target.primitiveId||"")))throw Error('MM_TARGET_PRIMITIVE')
+ const items=current.documentType===1?await eda.sch_PrimitiveComponent.getAll():await eda.pcb_PrimitiveComponent.getAll()
+ const item=(items||[]).find((candidate)=>String(candidate.getState_PrimitiveId?.()||"")===String(target.primitiveId))
+ if(!item)throw Error('MM_TARGET_PRIMITIVE')
+ if(target.ref&&String(item.getState_Designator?.()||"").toUpperCase()!==String(target.ref).toUpperCase())throw Error('MM_TARGET_PRIMITIVE')
+ const selected=current.documentType===1
+  ? await eda.sch_SelectControl.doSelectPrimitives([target.primitiveId])
+  : await eda.pcb_SelectControl.doSelectPrimitives([target.primitiveId])
+ result.selected=Boolean(selected)
+ const bounds=await eda.dmt_EditorControl.zoomToSelectedPrimitives(tab)
+ result.zoomed=Boolean(bounds)
+} else if(target.kind==="net"){
+ if(typeof target.name!=="string"||!target.name.trim()||target.name.length>200)throw Error('MM_TARGET_NET')
+ const control=current.documentType===1?eda.sch_SelectControl:eda.pcb_SelectControl
+ if(typeof control?.doCrossProbeSelect!=="function")throw Error('MM_CROSS_PROBE_UNSUPPORTED')
+ result.crossProbed=Boolean(await control.doCrossProbeSelect(undefined,undefined,[target.name],true,true))
+ if(!result.crossProbed)result.warning="当前嘉立创客户端未确认网络交叉探测结果"
+} else if(target.kind!=="document"&&target.kind!=="board")throw Error('MM_TARGET_KIND')
+return {...result,documentId:String(current.uuid||target.documentId),tabId:String(tab),type:Number(current.documentType||0)}
 `
 export async function invoke(exe,args,timeout=45000){
  let stdout
@@ -312,6 +362,45 @@ export class EasyEdaCliAdapter{
   const opened=await this.run(this.exe,['invoke','--session',id,'--timeout','40000','--code',code],60000)
   if(id!==this.selected)throw Error('窗口已切换')
   return opened
+ })
+ }
+ async focusObject(target){
+ if(!target||typeof target!=='object'||Array.isArray(target))throw Error('定位目标无效')
+ if(!['document','component','net'].includes(target.kind))throw Error('不支持的定位类型')
+ if(typeof target.projectUuid!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(target.projectUuid))throw Error('工程标识无效')
+ if(typeof target.boardId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(target.boardId))throw Error('板标识无效')
+ if(typeof target.documentId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(target.documentId))throw Error('文档标识无效')
+ if(target.kind==='component'&&(typeof target.primitiveId!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(target.primitiveId)))throw Error('图元标识无效')
+ if(target.kind==='net'&&(typeof target.name!=='string'||!target.name.trim()||target.name.length>200||/[\x00-\x1f\x7f]/.test(target.name)))throw Error('网络名称无效')
+ return this.exclusive(async()=>{
+  await this.detect()
+  if(!this.current?.uuid)throw Error('请先打开嘉立创工程')
+  if(String(this.current.uuid)!==target.projectUuid)throw Error('当前工程已切换，请重新选择对象')
+  let id=this.selected
+  const rows=await this.listSessions()
+  const selectedRow=rows.find((row)=>row.sessionId===id)
+  if(!selectedRow||selectedRow.headless){
+   if(this.currentPath){
+    const opened=await this.openProjectPath(this.currentPath)
+    id=opened.selected
+   }else{
+    const opened=await this.run(this.exe,['open','--no-headless'],90000)
+    id=String(opened?.sessionId||'')
+    if(!id)throw Error('未能打开可见嘉立创编辑器')
+    this.windows=[...new Set([...this.windows,id])]
+    this.labels={...this.labels,[id]:'嘉立创 EDA · '+id.slice(0,6)}
+    this.select(id)
+    const projectUuid=target.projectUuid
+    const code=`const uuid=${JSON.stringify(projectUuid)};if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const project=await eda.dmt_Project.getProjectInfo(uuid);return {uuid,name:project?.friendlyName||project?.name||''}`
+    const project=await this.run(this.exe,['invoke','--session',id,'--timeout','70000','--code',code],90000)
+    this.current={uuid:project.uuid,project:project.name}
+    this.currentPath=''
+   }
+  }
+  const result=await this.run(this.exe,['invoke','--session',id,'--timeout','60000','--args',JSON.stringify({target}),'--code',focusObjectCode],80000)
+  let activated=true
+  try{await this.run(this.exe,['activate'],15000)}catch{activated=false}
+  return {...result,sessionId:id,projectUuid:target.projectUuid,activated}
  })
  }
  async startHeadless(){

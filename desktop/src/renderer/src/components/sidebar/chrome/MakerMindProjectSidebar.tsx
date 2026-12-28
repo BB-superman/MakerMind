@@ -35,6 +35,12 @@ import {
   type MakerMindDesignStructure
 } from '@/lib/makermind-design'
 import { MakerMindDesignTree } from './MakerMindDesignTree'
+import {
+  activeMakerMindChatScope,
+  referenceFromBoard,
+  referenceFromDocument,
+  toggleMakerMindReference
+} from '@/lib/makermind-chat-references'
 
 type EdaStatus = {
   windows: string[]
@@ -279,6 +285,39 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
     } finally {
       setDocBusyId('')
     }
+  }
+
+  const addDesignTreeReference = (
+    target:
+      | { kind: 'board'; boardId: string; name: string }
+      | {
+          kind: 'document'
+          boardId: string
+          documentId: string
+          documentType: 'schematic' | 'pcb'
+          name: string
+        }
+  ): void => {
+    if (!structure?.project) return
+    const scope = activeMakerMindChatScope()
+    if (!scope) {
+      setError('请先打开 MakerMind 对话输入框，再添加工程引用')
+      return
+    }
+    const reference =
+      target.kind === 'board'
+        ? referenceFromBoard(structure, target.boardId, target.name)
+        : referenceFromDocument(
+            structure,
+            target.boardId,
+            target.documentId,
+            target.name,
+            target.documentType
+          )
+    const result = toggleMakerMindReference(scope, reference)
+    if (result === 'limit') setError('最多同时引用 12 个工程对象，请先移除一个标签')
+    else if (result === 'unavailable') setError('请先打开 MakerMind 对话输入框')
+    else setError('')
   }
 
   const updateEntryPin = async (entry: LibraryProject): Promise<void> => {
@@ -701,6 +740,7 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
                       currentDocument={structure.currentDocument}
                       busyId={docBusyId}
                       onOpen={(uuid) => void openDesignDocument(uuid)}
+                      onReference={addDesignTreeReference}
                     />
                   ) : null}
                 </Fragment>

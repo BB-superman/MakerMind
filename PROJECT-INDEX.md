@@ -17,6 +17,7 @@
 - `docs/reports/15-隐藏Pi品牌并统一MakerMind对话界面.md` 记录空对话页、会话标签、模型选择器、图标和错误文案去除 Pi 可见品牌，以及安装版实机核对结果。
 - `docs/reports/16-V0.3-M1受控工程读写.md` 记录本地 `.eprj3` 副本的真实修改、保存重开回读、原件保护、回滚、Agent 确认链路和在线账号会话修正。
 - `docs/reports/17-工程树与实时设计工作区.md` 记录板、原理图和 PCB 工程树，官方实时画面、器件与网络实时数据以及安装版切换验证。
+- `docs/reports/18-可调整工作台精确引用与EDA交叉跳转.md` 记录三栏和检查区调整、聊天精确引用、外部发送确认、官方选择回显、器件定位与网络交叉探测。
 - `docs/proposals/` 保存产品方案。
 - `resources/easyeda/` 保存嘉立创官方 CLI、API、Skill 与许可资料。
 - `desktop/` 是 MakerMind 桌面应用源码。

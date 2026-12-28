@@ -50,6 +50,12 @@ export type MakerMindDesignComponent = {
 export type MakerMindLiveDesign = MakerMindDesignStructure & {
   components: MakerMindDesignComponent[]
   nets: string[]
+  selection?: {
+    documentId: string
+    primitiveIds: string[]
+    componentRefs: string[]
+    updatedAt: number
+  }
   preview: {
     mime: string
     base64: string

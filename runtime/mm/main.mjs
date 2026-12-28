@@ -8,6 +8,7 @@ import { catalog } from "./catalog.mjs";
 import { EasyEdaCliAdapter } from "./eda.mjs";
 import { EasyEdaMutationAdapter } from "./eda-write.mjs";
 import { MutationService } from "./mutation.mjs";
+import { resolveMakerMindReferences } from "./references.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
 import { batchUpdateProjects, importLocalProjects, importWorkspaceProjects, normalizeProjectPath, refreshWorkspaceProjects, rememberCurrentProject } from "./project-library.mjs";
@@ -413,6 +414,11 @@ export async function startMakerMind() {
     if (op === "design-structure") return eda.projectStructure();
     if (op === "design-live") return eda.liveDesign();
     if (op === "open-eda-document") return eda.openDocument(args.uuid);
+    if (op === "reference-resolve") {
+      const snapshot = await eda.liveDesign();
+      return resolveMakerMindReferences(args.references, snapshot);
+    }
+    if (op === "eda-focus-object") return eda.focusObject(args.target);
     if (op === "list-eda-projects") {
       await ensureEdaExecutable(true)
       if (!eda.exe) throw Error("未检测到嘉立创 EDA 专业版。请启动客户端并登录嘉立创账号")

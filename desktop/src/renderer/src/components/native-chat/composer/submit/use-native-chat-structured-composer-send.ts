@@ -50,6 +50,12 @@ import {
   admitNativeChatPastedText,
   projectNativeChatPastedText
 } from '../../paste/native-chat-composer-pasted-text-references'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
+import {
+  appendMakerMindReferenceContext,
+  makerMindReferences,
+  replaceMakerMindReferences
+} from '@/lib/makermind-chat-references'
 
 export type UseNativeChatStructuredComposerSendArgs = {
   agent: AgentType
@@ -95,6 +101,33 @@ export function useNativeChatStructuredComposerSend({
       const submitted = readNativeChatComposerDraft(draftScopeKey)
       const submittedText = text
       text = projectNativeChatPastedText(text, submitted.pastedTextFiles)
+      let makerMindReferenceContext = ''
+      if (isMakerMindDesktop() && window.makerMind) {
+        const references = makerMindReferences(draftScopeKey)
+        if (references.length > 0) {
+          try {
+            const resolved = (await window.makerMind('reference-resolve', {
+              references
+            })) as {
+              valid: boolean
+              error?: string
+              context: string
+              references: Parameters<typeof replaceMakerMindReferences>[1]
+            }
+            replaceMakerMindReferences(draftScopeKey, resolved.references)
+            if (!resolved.valid) {
+              structuredTransport.onError(resolved.error || '工程引用已失效，请移除或重新选择')
+              return false
+            }
+            makerMindReferenceContext = resolved.context
+          } catch (cause) {
+            structuredTransport.onError(
+              String(cause).replace(/^.*Error: /, '') || '无法核验工程引用'
+            )
+            return false
+          }
+        }
+      }
       const pickedModeSkill = promptHasInteractionModeSkill(agent, text, submitted.document)
       const { hostCommand, interactionPrefix } = classifyNativeChatStructuredSubmission(
         agent,
@@ -249,7 +282,7 @@ export function useNativeChatStructuredComposerSend({
       }
       return dispatchNativeChatStructuredComposerText(
         structuredTransport,
-        text,
+        appendMakerMindReferenceContext(text, makerMindReferenceContext),
         attachments,
         promptSkillRefs(submission.draft?.document),
         {

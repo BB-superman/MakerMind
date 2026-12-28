@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import { useEffect, type RefObject } from 'react'
 import { BotServerOutageCard } from '@/components/bots/BotServerOutageCard'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
 import { NativeChatComposer } from '../../composer/NativeChatComposer'
@@ -6,6 +6,8 @@ import type { NativeChatComposerHandle } from '../../composer/native-chat-compos
 import { NativeChatInstallSlot } from '../../host-access/NativeChatInstallSlot'
 import type { NativeChatStructuredViewProps } from '../../native-chat-view-types'
 import { NativeChatDockStandaloneJoinedCardSlot } from './native-chat-dock-joined-card'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
+import { setMakerMindVisibleChatScope } from '@/lib/makermind-chat-references'
 
 type ComposerProps = Parameters<typeof NativeChatComposer>[0]
 
@@ -42,6 +44,12 @@ export function NativeChatStructuredDockFooter({
   notices: ComposerProps['notices']
   messages: NonNullable<ComposerProps['recallSource']>['messages']
 }): React.JSX.Element {
+  const draftScopeKey = structuredAgentSessionDraftScopeKey(pane.sessionId)
+  useEffect(() => {
+    if (!isMakerMindDesktop()) return
+    setMakerMindVisibleChatScope(draftScopeKey, pane.isVisible)
+    return () => setMakerMindVisibleChatScope(draftScopeKey, false)
+  }, [draftScopeKey, pane.isVisible])
   return (
     <>
       <NativeChatDockStandaloneJoinedCardSlot />
@@ -54,7 +62,7 @@ export function NativeChatStructuredDockFooter({
           ref={composerRef}
           terminalTabId={pane.tabId}
           paneKey={paneKey}
-          draftScopeKey={structuredAgentSessionDraftScopeKey(pane.sessionId)}
+          draftScopeKey={draftScopeKey}
           targetPtyId={null}
           agent={pane.agent}
           {...composerStopControls}

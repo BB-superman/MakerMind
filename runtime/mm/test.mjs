@@ -13,6 +13,7 @@ import {discoverCcSwitch,discoverEasyEda,scanRootsForFiles} from './discovery.mj
 import {normalizeBaseUrl,readCcSwitchDatabase} from './cc-switch.mjs'
 import {batchUpdateProjects,importLocalProjects,importWorkspaceProjects,rememberCurrentProject,refreshWorkspaceProjects} from './project-library.mjs'
 import {MutationService,manifestDirectory,normalizeSnapshot,planTarget,semanticChanges,validateOperation} from './mutation.mjs'
+import {appendMakerMindReferenceContext,extractMakerMindReferenceContext,resolveMakerMindReferences} from './references.mjs'
 test('multi-window selection, invalidation, disconnection and CLI allowlist',async()=>{
  let rows=['a','b'], doc=0
  const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
@@ -201,7 +202,7 @@ test('project structure, live design preview and document activation use officia
   if(args[0]==='invoke'){
    const code=args[args.indexOf('--code')+1]
    if(code.includes('MM_DOCUMENT_NOT_FOUND'))return {uuid:'pcb-1',tabId:'pcb-1'}
-   if(code.includes('getCurrentRenderedAreaImage'))return {project:{uuid:'p1',name:'Live'},boards:[{id:'b1',name:'Board1',schematic:{id:'s1',name:'Schematic1',pages:[{id:'page1',name:'P1'}]},pcb:{id:'pcb-1',name:'PCB1'}}],currentDocument:{id:'pcb-1',tabId:'pcb-1',type:3,name:'PCB1'},components:[{ref:'R1',x:160,y:150}],nets:['GND','VCC'],preview:{mime:'image/png',base64:'aGVsbG8=',bytes:5}}
+   if(code.includes('getCurrentRenderedAreaImage'))return {project:{uuid:'p1',name:'Live'},boards:[{id:'b1',name:'Board1',schematic:{id:'s1',name:'Schematic1',pages:[{id:'page1',name:'P1'}]},pcb:{id:'pcb-1',name:'PCB1'}}],currentDocument:{id:'pcb-1',tabId:'pcb-1',type:3,name:'PCB1'},components:[{ref:'R1',x:160,y:150}],nets:['GND','VCC'],selection:{documentId:'pcb-1',primitiveIds:['id-r1'],componentRefs:['R1'],updatedAt:1},preview:{mime:'image/png',base64:'aGVsbG8=',bytes:5}}
    if(code.includes('const project=await eda.dmt_Project.getCurrentProjectInfo'))return {project:{uuid:'p1',name:'Live'},boards:[{id:'b1',name:'Board1',schematic:{id:'s1',name:'Schematic1',pages:[{id:'page1',name:'P1'}]},pcb:{id:'pcb-1',name:'PCB1'}}],currentDocument:{id:'pcb-1',tabId:'pcb-1',type:3,name:'PCB1'}}
    return {uuid:'p1',project:'Live',document:'pcb-1',title:'PCB1',type:3}
   }
@@ -218,6 +219,7 @@ test('project structure, live design preview and document activation use officia
  assert.equal(structure.currentDocument.name,'PCB1')
  const live=await a.liveDesign()
  assert.equal(live.components[0].ref,'R1')
+ assert.deepEqual(live.selection.componentRefs,['R1'])
  assert.equal(live.preview.mime,'image/png')
  assert.equal(typeof live.updatedAt,'number')
  const opened=await a.openDocument('pcb-1')
@@ -724,4 +726,74 @@ test('gateway lets the model propose a change but exposes no apply, save or roll
  assert.equal(proposed,1)
  assert.match(secondRequest,/工程尚未修改/)
  assert.doesNotMatch(secondRequest,/D:\/fixture/)
+})
+test('reference resolution binds objects to the current document and produces a protected prompt context',()=>{
+ const snapshot={
+  project:{uuid:'p1',name:'Demo'},
+  boards:[{id:'b1',name:'Board1',schematic:{id:'s1',name:'S1',pages:[{id:'page1',name:'P1'}]},pcb:{id:'pcb1',name:'PCB1'}}],
+  currentDocument:{id:'page1',type:1,name:'P1'},
+  components:[{primitiveId:'r1-id',ref:'R1',name:'10k',manufacturerId:'',footprint:'R0603'}],
+  nets:[],
+ }
+ const refs=[
+  {kind:'component',projectUuid:'p1',boardId:'b1',documentId:'page1',documentType:'schematic',primitiveId:'r1-id',ref:'R1',name:'old',footprint:'old'},
+  {kind:'board',projectUuid:'p1',boardId:'b1',name:'Board1'},
+ ]
+ const resolved=resolveMakerMindReferences(refs,snapshot)
+ assert.equal(resolved.valid,true)
+ assert.equal(resolved.references[0].name,'10k')
+ assert.match(resolved.context,/\[MakerMind 引用上下文\]/)
+ assert.match(resolved.context,/R1：当前值=10k，封装=R0603/)
+ const prompt=appendMakerMindReferenceContext('这个电阻有什么影响？',resolved.context)
+ assert.equal(extractMakerMindReferenceContext(prompt),resolved.context)
+ const switched=resolveMakerMindReferences(refs,{...snapshot,project:{uuid:'p2',name:'Other'}})
+ assert.equal(switched.valid,false)
+ assert.match(switched.references[0].invalidReason,/工程已切换/)
+ const otherDocument=resolveMakerMindReferences(refs,{...snapshot,currentDocument:{id:'pcb1',type:3,name:'PCB1'}})
+ assert.equal(otherDocument.valid,false)
+ assert.match(otherDocument.references[0].invalidReason,/其他文档/)
+ const deleted=resolveMakerMindReferences(refs,{...snapshot,components:[]})
+ assert.equal(deleted.valid,false)
+})
+test('focus object validates official targets, selects and zooms a component, cross-probes nets and activates EDA',async()=>{
+ const calls=[]
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return [{sessionId:'visible',status:'alive',headless:false,path:'D:/Tests/Live.eprj3',mode:'HALF_OFFLINE'}]
+  if(args[0]==='activate')return {}
+  if(args[0]==='invoke'){
+   const code=args[args.indexOf('--code')+1]
+   if(code.includes('doSelectPrimitives'))return {selected:true,zoomed:true,crossProbed:false,warning:'',documentId:'page1',tabId:'tab1',type:1}
+   return null
+  }
+  if(args[0]==='open')return {sessionId:'visible'}
+  return {uuid:'p1',project:'Live',document:'page1'}
+ })
+ await a.connect(true)
+ a.select('visible')
+ a.current={uuid:'p1',project:'Live',document:'page1'}
+ a.currentPath='D:/Tests/Live.eprj3'
+ const result=await a.focusObject({kind:'component',projectUuid:'p1',boardId:'b1',documentId:'page1',primitiveId:'r1-id',ref:'R1'})
+ assert.equal(result.selected,true)
+ assert.equal(result.activated,true)
+ const invoke=calls.find(args=>args[0]==='invoke'&&String(args[args.indexOf('--code')+1]).includes('doSelectPrimitives'))
+ assert.ok(invoke)
+ assert.match(invoke[invoke.indexOf('--code')+1],/doSelectPrimitives\(\[target\.primitiveId\]\)/)
+ assert.match(invoke[invoke.indexOf('--code')+1],/zoomToSelectedPrimitives/)
+ await assert.rejects(a.focusObject({kind:'component',projectUuid:'p1',boardId:'b1',documentId:'page1',primitiveId:'../x'}),/图元标识无效/)
+})
+test('gateway asks before sending MakerMind reference context to an external model and stops when rejected',async(t)=>{
+ const request=global.fetch
+ let fetchCalls=0,confirmDetail=''
+ global.fetch=async()=>{fetchCalls++;return new Response('data: never\n\n')}
+ t.after(()=>{global.fetch=request})
+ const cfg={id:'external',name:'External',base:'https://example.org',model:'m',key:'k'}
+ const g=await gateway(()=>[cfg],{status:()=>({})},async (_cfg,detail)=>{confirmDetail=detail;return false})
+ t.after(()=>g.server.close())
+ const prompt=appendMakerMindReferenceContext('这个电阻有什么影响？','[MakerMind 引用上下文]\n- 原理图 / R1：当前值=10k，封装=R0603\n[/MakerMind 引用上下文]')
+ const response=await request(g.url+'/external/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+g.token},body:JSON.stringify({model:'m',stream:true,messages:[{role:'user',content:prompt}]})})
+ assert.equal(response.status,400)
+ assert.equal(fetchCalls,0)
+ assert.match(confirmDetail,/R1：当前值=10k/)
 })

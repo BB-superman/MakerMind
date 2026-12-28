@@ -4,6 +4,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { tools,execute } from "./tools.mjs";
 import {reference} from './tools.mjs'
+import {extractMakerMindReferenceContext} from './references.mjs'
 const local=cfg=>['127.0.0.1','localhost','[::1]'].includes(new URL(cfg.base).hostname)
 export async function planTools(cfg,body,signal,pool){
  if(cfg.capability==='chat')return []
@@ -133,6 +134,8 @@ export async function gateway(config, eda, confirm, options = {}) {
       if (body.model !== cfg.model) throw Error("模型已变化，请重新选择");
       const last = body.messages.at(-1);
       if (last?.role !== "user") throw Error("仅支持纯文本对话");
+      const referenceContext=extractMakerMindReferenceContext(last.content)
+      if(referenceContext&&!local(cfg)&&!(await confirm(cfg,referenceContext)))throw Error("已取消发送，工程引用仍保留在 MakerMind 中");
       const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(180000)])
       const context=()=>JSON.stringify([eda.selected,eda.current?.uuid,eda.current?.document])
       const stamp=context()

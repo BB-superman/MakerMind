@@ -51,3 +51,29 @@ it('can collapse a board and then expand it again', () => {
   fireEvent.click(screen.getByText('Board1'))
   expect(screen.getByText('Schematic1')).toBeTruthy()
 })
+
+it('exposes separate add-reference buttons without changing normal open behavior', () => {
+  const onOpen = vi.fn()
+  const onReference = vi.fn()
+  render(
+    <MakerMindDesignTree
+      boards={boards}
+      currentDocument={null}
+      busyId=""
+      onOpen={onOpen}
+      onReference={onReference}
+    />
+  )
+  fireEvent.click(screen.getByRole('button', { name: '引用 Board1' }))
+  fireEvent.click(screen.getByRole('button', { name: '引用 Schematic1' }))
+  fireEvent.click(screen.getByRole('button', { name: '引用原理图页 P2' }))
+  fireEvent.click(screen.getByRole('button', { name: '引用 PCB1' }))
+  expect(onReference).toHaveBeenCalledTimes(4)
+  expect(onReference.mock.calls.map(([target]) => target.kind)).toEqual([
+    'board',
+    'document',
+    'document',
+    'document'
+  ])
+  expect(onOpen).not.toHaveBeenCalled()
+})

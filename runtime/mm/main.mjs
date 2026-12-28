@@ -303,9 +303,7 @@ export async function startMakerMind() {
       updateStartup({stage:"launching",progress:25,message:"正在启动嘉立创 EDA 后台服务"});
       await eda.startHeadless();
       running = true;
-      await detect(false);
       updateStartup({stage:"connecting",progress:45,message:"正在连接嘉立创编辑器"});
-      await eda.listWorkspaceProjects().catch(()=>null);
       updateStartup({stage:"account",progress:65,message:"正在恢复嘉立创账号",loggedIn:false});
       const account=await eda.getAccountInfo();
       if(!account?.loggedIn){
@@ -314,9 +312,6 @@ export async function startMakerMind() {
       }
       updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});
       await eda.listWorkspaceProjects();
-      updateStartup({stage:"stabilizing",progress:92,message:"正在确认连接与账号状态",loggedIn:true});
-      const again=await eda.getAccountInfo();
-      if(!again?.loggedIn)throw Error("嘉立创账号状态不稳定，请重试");
       updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",loggedIn:true,canRetry:false,canSkip:false});
     } catch(cause) {
       updateStartup({stage:"failed",message:String(cause?.message||cause),error:String(cause?.message||cause),canRetry:true,canSkip:true});
@@ -340,7 +335,7 @@ export async function startMakerMind() {
       eda.openDesktopLogin().then(async()=>{
         for(let i=0;i<120;i++){
           const account=await eda.getAccountInfo().catch(()=>null)
-          if(account?.loggedIn){updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});try{await eda.listWorkspaceProjects();updateStartup({stage:"stabilizing",progress:92,message:"正在确认连接与账号状态"});const again=await eda.getAccountInfo();if(!again?.loggedIn)throw Error("账号状态未稳定");updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",canRetry:false,canSkip:false})}catch(cause){updateStartup({stage:"failed",message:String(cause.message||cause),error:String(cause.message||cause),canRetry:true,canSkip:true})}return}
+          if(account?.loggedIn){updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});try{await eda.listWorkspaceProjects();updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",canRetry:false,canSkip:false})}catch(cause){updateStartup({stage:"failed",message:String(cause.message||cause),error:String(cause.message||cause),canRetry:true,canSkip:true})}return}
           await new Promise(resolve=>setTimeout(resolve,500))
         }
         updateStartup({stage:"needs-login",progress:65,message:"登录尚未完成，请重试",canRetry:true,canSkip:true})

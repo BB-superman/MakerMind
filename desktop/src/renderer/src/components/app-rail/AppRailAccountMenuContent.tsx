@@ -1,5 +1,6 @@
 import React from 'react'
-import { CircuitBoard, Settings } from 'lucide-react'
+import { LogIn, Settings } from 'lucide-react'
+import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
@@ -57,13 +58,22 @@ export function AppRailAccountMenuContent({
     >
       <DropdownMenuItem
         onSelect={() => {
-          void window.makerMind?.('open').catch((error: unknown) => {
-            console.error('[MakerMind] Could not open EasyEDA Pro', error)
-          })
+          const makerMind = window.makerMind
+          if (!makerMind) {
+            toast.error('MakerMind 本地服务不可用，请重启应用')
+            return
+          }
+          void makerMind('login-eda')
+            .then(() => toast.success('已打开嘉立创登录页面，后台服务已静默启动'))
+            .catch((error: unknown) => {
+              const message = String(error).replace(/^.*Error: /, '')
+              console.error('[MakerMind] Could not start EasyEDA login', message)
+              toast.error(message)
+            })
         }}
       >
-        <CircuitBoard className="size-3.5" />
-        打开嘉立创 EDA
+        <LogIn className="size-3.5" />
+        登录
       </DropdownMenuItem>
       {milestones ? <MilestonesMenuItem milestones={milestones} progress="badge" /> : null}
       <DropdownMenuItem

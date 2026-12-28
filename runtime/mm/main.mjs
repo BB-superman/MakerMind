@@ -9,6 +9,8 @@ import { EasyEdaCliAdapter } from "./eda.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
 
+const EASYEDA_LOGIN_URL = "https://pro.lceda.cn/login";
+
 export async function startMakerMind() {
   const folder = app.getPath("userData"),
     file = join(folder, "mm-connections.bin"),
@@ -183,6 +185,16 @@ export async function startMakerMind() {
         poolEnabled,
       };
     if (op === "select") {eda.selectSession(args.id);await detect(false);return edaStatus()}
+    if (op === "login-eda") {
+      await ensureEdaExecutable(true);
+      if (!eda.exe) throw Error("未检测到嘉立创 EDA 专业版，无法静默启动后台服务");
+      const session = await eda.startHeadless();
+      running = true;
+      await detect(false);
+      const openError = await shell.openExternal(EASYEDA_LOGIN_URL);
+      if (openError) throw Error("无法打开嘉立创登录页面：" + openError);
+      return { loginUrl: EASYEDA_LOGIN_URL, sessionId: session.sessionId };
+    }
     if (op === "open") {
       await ensureEdaExecutable(true)
       if (!eda.exe || !existsSync(eda.exe)) {

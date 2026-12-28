@@ -55,6 +55,7 @@ export function MakerMindProjectPickerDialog({
   const [loading, setLoading] = useState(false)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
 
   const load = useCallback(async (): Promise<void> => {
     if (!window.makerMind) {
@@ -63,6 +64,7 @@ export function MakerMindProjectPickerDialog({
     }
     setLoading(true)
     setError('')
+    setNotice('')
     try {
       setList((await window.makerMind('list-eda-projects')) as ProjectList)
     } catch (cause) {
@@ -119,9 +121,10 @@ export function MakerMindProjectPickerDialog({
     if (!window.makerMind || busy) return
     setBusy('launch')
     setError('')
+    setNotice('')
     try {
-      await window.makerMind('open')
-      setError('请在已打开的嘉立创 EDA 中完成登录，然后返回这里刷新工程列表')
+      await window.makerMind('login-eda')
+      setNotice('已打开嘉立创登录页面，客户端服务正在后台静默运行。登录后请返回并刷新工程列表。')
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))
     } finally {
@@ -221,6 +224,7 @@ export function MakerMindProjectPickerDialog({
               嘉立创 EDA 当前没有可用登录账号。请先在客户端登录，个人工程才会出现在工作区列表中。
             </DialogWarning>
           ) : null}
+          {notice ? <p className="text-xs leading-relaxed text-muted-foreground">{notice}</p> : null}
           {error ? <DialogError>{error}</DialogError> : null}
         </div>
 
@@ -232,7 +236,7 @@ export function MakerMindProjectPickerDialog({
             disabled={Boolean(busy) || loading}
             onClick={() => void launch()}
           >
-            打开嘉立创 EDA
+            登录嘉立创账号
           </Button>
           <Button
             type="button"

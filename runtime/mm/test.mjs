@@ -69,6 +69,30 @@ test('workspace project listing reuses a live CLI session and opens a selected p
  assert.equal(a.status().project,'Demo')
  await assert.rejects(a.openWorkspaceProject('../bad'),/工程标识无效/)
 })
+test('background login starts EasyEDA headless without creating a visible editor window',async()=>{
+ const calls=[]
+ let alive=[]
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return alive
+  if(args[0]==='open'){
+   alive=[{sessionId:'hidden-session',status:'alive',headless:true,path:null,title:'嘉立创EDA'}]
+   return {sessionId:'hidden-session'}
+  }
+  throw Error('unexpected '+args.join(' '))
+ })
+ const started=await a.startHeadless()
+ assert.equal(started.sessionId,'hidden-session')
+ assert.deepEqual(calls.find(args=>args[0]==='open'),['open','--headless'])
+ const again=await a.startHeadless()
+ assert.equal(again.sessionId,'hidden-session')
+ assert.equal(calls.filter(args=>args[0]==='open').length,1)
+ await a.connect(true)
+ assert.equal(a.selected,'')
+ assert.deepEqual(a.windows,[])
+ assert.match(a.fault,/后台运行/)
+})
 test('open project uses the official visible CLI session and reads back the selected project',async()=>{
  const calls=[]
  const a=new EasyEdaCliAdapter('unused',async (_,args,timeout)=>{

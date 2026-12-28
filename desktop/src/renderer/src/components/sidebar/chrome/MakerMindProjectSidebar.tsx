@@ -79,7 +79,10 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
     return () => window.clearInterval(timer)
   }, [refresh])
 
-  const run = async (op: 'open' | 'open-project', projectPath?: string): Promise<void> => {
+  const run = async (
+    op: 'open' | 'open-project' | 'login-eda',
+    projectPath?: string
+  ): Promise<void> => {
     if (!window.makerMind || busy) return
     setBusy(true)
     setError('')
@@ -221,16 +224,16 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
               <Plus className="size-3.5" />
               新建嘉立创工程（Beta）
             </Button>
-            {!status?.running ? (
+            {!status?.running || status?.account?.loggedIn !== true ? (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 className="w-full justify-start"
                 disabled={busy}
-                onClick={() => void run('open')}
+                onClick={() => void run('login-eda')}
               >
-                启动嘉立创 EDA
+                登录嘉立创账号
               </Button>
             ) : null}
           </div>

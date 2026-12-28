@@ -131,15 +131,20 @@ export class EasyEdaCliAdapter{
  await this.detect()
  let rows
  try{rows=running?await this.listSessions():[]}catch(e){this.disconnect();throw e}
- this.windows=rows.map(x=>x.sessionId)
- this.labels=Object.fromEntries(rows.map(x=>[x.sessionId,(x.path?basename(x.path):x.title)+' · '+x.sessionId.slice(0,6)]))
+ const selectable=rows.map(x=>x.sessionId)
+ this.windows=selectable
+ this.labels=Object.fromEntries(rows.map(x=>[x.sessionId,(x.path?basename(x.path):x.title||'嘉立创 EDA')+' · '+x.sessionId.slice(0,6)]))
  const projectSessions=rows.filter(x=>x.path).map(x=>x.sessionId)
  if(this.selected)this.currentPath=rows.find(x=>x.sessionId===this.selected)?.path||this.currentPath
- if(!this.windows.includes(this.selected)){
+ if(!selectable.includes(this.selected)){
  const lost=!!this.selected
  this.select(!lost&&projectSessions.length===1?projectSessions[0]:'')
  }
- this.fault=running&&!rows.length?'等待编辑器窗口':running&&!rows.some(x=>x.path)?'客户端已运行，尚未打开工程':this.selected&&!this.current?'正在核对工程':''
+ const shown=rows.filter(x=>!x.headless||x.sessionId===this.selected)
+ this.windows=shown.map(x=>x.sessionId)
+ this.labels=Object.fromEntries(shown.map(x=>[x.sessionId,(x.path?basename(x.path):x.title||'嘉立创 EDA')+' · '+x.sessionId.slice(0,6)]))
+ const hiddenOnly=rows.length>0&&rows.every(x=>x.headless)
+ this.fault=running&&!rows.length?'等待编辑器窗口':running&&!rows.some(x=>x.path)?(hiddenOnly?'嘉立创 EDA 已在后台运行，等待登录或打开工程':'客户端已运行，尚未打开工程'):this.selected&&!this.current?'正在核对工程':''
  if(this.selected){
  const id=this.selected
  const p=await this.read('project')
@@ -159,6 +164,18 @@ export class EasyEdaCliAdapter{
   :(rows.find(row=>row.path)?.sessionId||rows[0]?.sessionId)
  if(!id)throw Error('请先启动嘉立创 EDA 并打开编辑器窗口')
  return id
+ }
+ async startHeadless(){
+ return this.exclusive(async()=>{
+  await this.detect()
+  let rows=[]
+  try{rows=await this.listSessions()}catch{}
+  const existing=rows.find(row=>row.status==='alive')
+  if(existing)return existing
+  const session=await this.run(this.exe,['open','--headless'],90000)
+  if(!session?.sessionId)throw Error('嘉立创 EDA 静默启动失败')
+  return session
+ })
  }
  async listWorkspaceProjects(){
  return this.exclusive(async()=>{

@@ -54,6 +54,10 @@ test('workspace project listing reuses a live CLI session and opens a selected p
    {sessionId:'blank',status:'alive',path:null},
    {sessionId:'project-session',status:'alive',path:'/tmp/demo.eprj3'},
   ]
+  if(args[0]==='open'){
+   assert.deepEqual(args,['open','--headless'])
+   return {sessionId:'hidden-session'}
+  }
   if(args.some(value=>typeof value==='string'&&value.includes('getWorkspaceTree')))return {
    account:{loggedIn:true,displayName:'Test'},
    workspace:{uuid:'w',name:'Personal'},
@@ -68,8 +72,13 @@ test('workspace project listing reuses a live CLI session and opens a selected p
  assert.equal(invoke[invoke.indexOf('--session')+1],'project-session')
  const opened=await a.openWorkspaceProject('project-uuid')
  assert.equal(opened.name,'Demo')
- assert.equal(a.selected,'project-session')
+ assert.equal(a.selected,'hidden-session')
  assert.equal(a.status().project,'Demo')
+ assert.ok(calls.some(args=>{
+  if(args[0]!=='invoke'||args[args.indexOf('--session')+1]!=='hidden-session')return false
+  return String(args[args.indexOf('--code')+1]).includes('dmt_Project.openProject')
+ }))
+ assert.ok(!calls.some(args=>args.includes('--no-headless')))
  await assert.rejects(a.openWorkspaceProject('../bad'),/工程标识无效/)
 })
 test('background login starts EasyEDA headless without creating a visible editor window',async()=>{
@@ -151,7 +160,7 @@ test('account probe ignores selected half-offline project session and uses the o
  assert.equal(account.displayName,'bb_superman')
  assert.ok(calls.some(args=>args.includes('online-account')))
 })
-test('open project uses the official visible CLI session and reads back the selected project',async()=>{
+test('open project uses a hidden official CLI session and reads back the selected project',async()=>{
  const calls=[]
  const a=new EasyEdaCliAdapter('unused',async (_,args,timeout)=>{
  calls.push({args,timeout})
@@ -161,7 +170,7 @@ test('open project uses the official visible CLI session and reads back the sele
  const status=await a.openProjectPath('D:/MakerMind-tests/Test.eprj3')
  assert.equal(status.selected,'opened-session')
  assert.equal(status.project,'Test project')
- assert.deepEqual(calls[0].args,['open','--no-headless','--path','D:/MakerMind-tests/Test.eprj3'])
+ assert.deepEqual(calls[0].args,['open','--headless','true','--path','D:/MakerMind-tests/Test.eprj3'])
  assert.equal(calls[0].timeout,90000)
 })
 test('open project waits for the live EDA project to finish loading',async()=>{
@@ -782,6 +791,40 @@ test('focus object validates official targets, selects and zooms a component, cr
  assert.match(invoke[invoke.indexOf('--code')+1],/doSelectPrimitives\(\[target\.primitiveId\]\)/)
  assert.match(invoke[invoke.indexOf('--code')+1],/zoomToSelectedPrimitives/)
  await assert.rejects(a.focusObject({kind:'component',projectUuid:'p1',boardId:'b1',documentId:'page1',primitiveId:'../x'}),/图元标识无效/)
+})
+test('focus object opens a visible official editor when the selected local project session is hidden',async()=>{
+ const calls=[]
+ let visible=false
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return [{sessionId:'hidden',status:'alive',headless:true,path:'D:/Tests/Local.eprj3'}]
+  if(args[0]==='open'){
+   assert.deepEqual(args,['open','--no-headless','--path','D:/Tests/Local.eprj3'])
+   visible=true
+   return {sessionId:'visible'}
+  }
+  if(args[0]==='activate')return {}
+  if(args[0]==='invoke'){
+   const code=args[args.indexOf('--code')+1]
+   const session=args[args.indexOf('--session')+1]
+   if(code.includes('doSelectPrimitives')){
+    assert.equal(session,'visible')
+    return {selected:true,zoomed:true,crossProbed:false,warning:'',documentId:'page1',tabId:'tab1',type:1}
+   }
+   return {uuid:'p1',project:'Local',document:'page1'}
+  }
+  throw Error('unexpected '+args.join(' '))
+ })
+ a.selected='hidden'
+ a.windows=['hidden']
+ a.current={uuid:'p1',project:'Local',document:'page1'}
+ a.currentPath='D:/Tests/Local.eprj3'
+ const result=await a.focusObject({kind:'component',projectUuid:'p1',boardId:'b1',documentId:'page1',primitiveId:'r1-id',ref:'R1'})
+ assert.equal(visible,true)
+ assert.equal(result.sessionId,'visible')
+ assert.equal(result.activated,true)
+ assert.ok(!calls.some(args=>args[0]==='open'&&args.includes('--headless')))
 })
 test('gateway asks before sending MakerMind reference context to an external model and stops when rejected',async(t)=>{
  const request=global.fetch

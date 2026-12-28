@@ -234,14 +234,18 @@ export class EasyEdaCliAdapter{
  if(!(a>4||a===4&&(b>1||b===1&&c>=70)))throw Error('需要专业版 4.1.70 或以上的 CLI')
  return version}
  async listSessions(){return (await this.run(this.exe,['session','list'])).filter(x=>x.status==='alive')}
- async openProjectPath(path){
+ async openProjectPath(path,options={}){
  if(typeof path!=='string'||!path.trim())throw Error('请选择嘉立创工程路径')
- const result=await this.run(this.exe,['open','--no-headless','--path',path],90000)
+ // Project selection stays inside MakerMind. A visible client is opened only
+ // when the user explicitly asks to edit an object in EasyEDA.
+ const visible=options?.visible===true
+ const args=visible?['open','--no-headless','--path',path]:['open','--headless','true','--path',path]
+ const result=await this.run(this.exe,args,90000)
  if(!result?.sessionId)throw Error('CLI 未返回工程会话')
  this.windows=[...new Set([...this.windows,result.sessionId])]
  this.labels={...this.labels,[result.sessionId]:basename(path)+' · '+result.sessionId.slice(0,6)}
  this.select(result.sessionId)
- // GUI session creation can return before the project has finished loading. Poll the
+ // CLI session creation can return before the project has finished loading. Poll the
  // real session for up to 90 seconds and only report success after project identity is read.
  const deadline=Date.now()+90000
  let lastError
@@ -381,7 +385,7 @@ export class EasyEdaCliAdapter{
   const selectedRow=rows.find((row)=>row.sessionId===id)
   if(!selectedRow||selectedRow.headless){
    if(this.currentPath){
-    const opened=await this.openProjectPath(this.currentPath)
+    const opened=await this.openProjectPath(this.currentPath,{visible:true})
     id=opened.selected
    }else{
     const opened=await this.run(this.exe,['open','--no-headless'],90000)
@@ -452,7 +456,14 @@ export class EasyEdaCliAdapter{
  if(typeof projectUuid!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(projectUuid))throw Error('工程标识无效')
  return this.exclusive(async()=>{
   await this.detect()
-  const sessionId=await this.onlineSession()
+  const rows=await this.listSessions()
+  const online=rows.filter(row=>row.status==='alive'&&(!row.mode||row.mode==='ONLINE'))
+  let sessionId=online.find(row=>row.headless===true)?.sessionId
+  if(!sessionId){
+   const opened=await this.run(this.exe,['open','--headless'],90000)
+   sessionId=String(opened?.sessionId||'')
+   if(!sessionId)throw Error('嘉立创 EDA 静默启动失败')
+  }
   const code=`const uuid=${JSON.stringify(projectUuid)};const before=await eda.dmt_Project.getProjectInfo(uuid);if(!before)throw Error('MM_PROJECT_NOT_FOUND');if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const p=await eda.dmt_Project.getProjectInfo(uuid);const boards=await eda.dmt_Board.getAllBoardsInfo();const target=boards[0]?.schematic?.page?.[0]?.uuid||boards[0]?.pcb?.uuid||'';if(target){await eda.dmt_EditorControl.openDocument(target);await eda.dmt_EditorControl.waitForDocumentReady(target,30000)}return {uuid,name:p?.friendlyName||before.friendlyName||p?.name||before.name||'',document:target}`
   const project=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','60000','--code',code],90000)
   if(!project?.uuid)throw Error('嘉立创 EDA 未返回打开的工程')

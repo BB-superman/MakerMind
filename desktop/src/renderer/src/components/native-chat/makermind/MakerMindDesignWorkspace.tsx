@@ -32,6 +32,7 @@ import {
   updateMakerMindReferencesFromSnapshot,
   useMakerMindChatReferences
 } from '@/lib/makermind-chat-references'
+import { MakerMindDesignViewport } from './MakerMindDesignViewport'
 
 function componentSignature(component: MakerMindDesignComponent): string {
   return [
@@ -282,23 +283,20 @@ export function MakerMindDesignWorkspace({
 
       <div className="flex min-h-[180px] flex-1 flex-col bg-[#0b0d10]">
         <div className="relative min-h-0 flex-1 overflow-hidden">
-          {snapshot.preview?.base64 ? (
-            <img
-              src={`data:${snapshot.preview.mime};base64,${snapshot.preview.base64}`}
-              alt={`${current?.name || '当前文档'} 实时画面`}
-              className="h-full w-full object-contain"
-              draggable={false}
-            />
-          ) : (
-            <div className="grid h-full place-items-center px-6 text-center text-xs text-muted-foreground">
-              {current ? '正在等待嘉立创 EDA 返回实时画面…' : '请在左侧工程树中选择原理图页或 PCB'}
-            </div>
-          )}
+          <MakerMindDesignViewport
+            src={
+              snapshot.preview?.base64
+                ? `data:${snapshot.preview.mime};base64,${snapshot.preview.base64}`
+                : null
+            }
+            alt={`${current?.name || '当前文档'} 实时画面`}
+            documentId={current?.id || ''}
+          />
           {current ? (
             <div className="pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1.5 rounded border border-white/10 bg-black/65 px-2 py-1 text-2xs text-white/85 backdrop-blur-sm">
               {documentIcon(current.type)}
               <span className="max-w-48 truncate">{current.name}</span>
-              <span className="text-white/45">只读实时预览</span>
+              <span className="text-white/45">可缩放 · 只读预览</span>
             </div>
           ) : null}
         </div>
@@ -451,7 +449,7 @@ export function MakerMindDesignWorkspace({
                           referenced && 'bg-primary/10'
                         )}
                         onClick={(event) => {
-                        if (event.detail <= 1) addReference(reference)
+                          if (event.detail <= 1) addReference(reference)
                         }}
                         onDoubleClick={() => void focusReference(reference)}
                         onKeyDown={(event) => {

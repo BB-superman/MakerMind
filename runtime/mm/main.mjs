@@ -2,12 +2,12 @@ import { app, ipcMain, dialog, safeStorage, shell } from "electron";
 import { join, delimiter } from "node:path";
 import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { gateway, chat, endpoint, planTools } from "./model.mjs";
 import {reference} from './tools.mjs'
 import { catalog } from "./catalog.mjs";
 import { EasyEdaCliAdapter } from "./eda.mjs";
+import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
+import { readCcSwitchDatabase } from "./cc-switch.mjs";
 
 export async function startMakerMind() {
   const folder = app.getPath("userData"),
@@ -23,16 +23,37 @@ export async function startMakerMind() {
   const eda = new EasyEdaCliAdapter();
   let entries = [],
     poolEnabled = false,
-    error = "";
+    error = "",
+    rememberedEda = "",
+    rememberedCcSwitchDb = "";
   try {
     if (existsSync(file)) {
       const saved = JSON.parse(safeStorage.decryptString(readFileSync(file)));
       entries = Array.isArray(saved) ? saved : Array.isArray(saved.entries) ? saved.entries : [];
       poolEnabled = !Array.isArray(saved) && saved.poolEnabled === true;
+      rememberedEda = !Array.isArray(saved) && typeof saved.edaExe === "string" ? saved.edaExe : "";
+      rememberedCcSwitchDb =
+        !Array.isArray(saved) && typeof saved.ccSwitchPath === "string" ? saved.ccSwitchPath : "";
     }
   } catch {
     error = "无法解密已有配置，请使用原 Windows 账户";
   }
+  const persistState = () => {
+    if (!safeStorage.isEncryptionAvailable()) throw Error("系统加密不可用");
+    writeFileSync(
+      file + ".tmp",
+      safeStorage.encryptString(
+        JSON.stringify({
+          version: 3,
+          entries,
+          poolEnabled,
+          edaExe: rememberedEda,
+          ccSwitchPath: rememberedCcSwitchDb,
+        }),
+      ),
+    );
+    renameSync(file + ".tmp", file);
+  };
   const proxy = await gateway(
     Object.assign(() => entries, { poolEnabled: () => poolEnabled }),
     eda,
@@ -54,29 +75,55 @@ export async function startMakerMind() {
     proxy.server.close();
   });
   catalog(home, entries, proxy);
-  let exe = [
-    process.env.MAKERMIND_EDA_EXE,
-    "D:/LeStoreDownload/lceda-pro/lceda-pro.exe",
-    join(process.env.LOCALAPPDATA || "", "Programs", "lceda-pro", "lceda-pro.exe"),
-    "C:/Program Files/lceda-pro/lceda-pro.exe",
-  ].find((x) => x && existsSync(x));
-  eda.exe=exe; let running = false;
-  async function detect() {
-    try {
-      running = /lceda-pro\.exe/i.test(
-        (
-          await promisify(execFile)("tasklist.exe", ["/FI", "IMAGENAME eq lceda-pro.exe", "/NH"], {
-            windowsHide: true,
-          })
-        ).stdout,
-      );
-    } catch {
-      running = false;
-    }
-    await eda.connect(running)
+  let running = false;
+  let lastEdaDiscovery = 0;
+  let edaDiscovery;
+  if (rememberedEda && existsSync(rememberedEda)) eda.exe = rememberedEda;
+
+  async function ensureEdaExecutable(force = false) {
+    if (!force && eda.exe && existsSync(eda.exe)) return;
+    if (Date.now() - lastEdaDiscovery < 60000 && !force) return;
+    if (edaDiscovery) return edaDiscovery;
+    edaDiscovery = discoverEasyEda({
+      env: process.env,
+      persisted: rememberedEda,
+      shouldScanDisk: force || !rememberedEda,
+    })
+      .then((found) => {
+        lastEdaDiscovery = Date.now();
+        if (found.executable && found.executable !== eda.exe) {
+          eda.exe = found.executable;
+          eda.version = undefined;
+          rememberedEda = found.executable;
+          if (!error) {
+            try {
+              persistState();
+            } catch {}
+          }
+        } else if (!found.executable && eda.exe && !existsSync(eda.exe)) {
+          eda.exe = "";
+          eda.version = undefined;
+        }
+        return found;
+      })
+      .finally(() => {
+        edaDiscovery = undefined;
+      });
+    return edaDiscovery;
   }
-  void detect();
-  const timer = setInterval(detect, 8000);
+
+  async function detect(force = false) {
+    await ensureEdaExecutable(force);
+    if (!eda.exe || !existsSync(eda.exe)) {
+      running = false;
+      await eda.connect(false);
+      return;
+    }
+    running = await isExecutableRunning(eda.exe);
+    await eda.connect(running);
+  }
+  void detect(true);
+  const timer = setInterval(() => void detect(false), 8000);
   timer.unref();
   ipcMain.handle("mm:settings", async (event, op, args = {}) => {
     const frame = event.senderFrame;
@@ -87,32 +134,48 @@ export async function startMakerMind() {
     )
       throw Error("非本地工作台");
     if(op==='reference')return reference(args.key)
-    if(op==="refresh"){await detect();return eda.status()}
+    if(op==="refresh"){await detect(true);return {...eda.status(),exe:eda.exe||'',running}}
     if (op === "status")
       return {
         ...eda.status(),
-        exe,
+        exe: eda.exe || "",
         running,
         error,
-        models: entries.map(({ id, name, base, model,capability,enabled }) => ({ id, name, base, model,capability,enabled: enabled !== false })),
+        models: entries.map(({ id, name, base, model,capability,enabled,source }) => ({ id, name, base, model,capability,enabled: enabled !== false,source })),
         poolEnabled,
       };
-    if (op === "select") {eda.selectSession(args.id);await detect();return eda.status()}
+    if (op === "select") {eda.selectSession(args.id);await detect(false);return {...eda.status(),exe:eda.exe||'',running}}
     if (op === "open") {
-      if (!exe) {
+      await ensureEdaExecutable(true)
+      if (!eda.exe || !existsSync(eda.exe)) {
         const r = await dialog.showOpenDialog({
+          title: "选择嘉立创 EDA 客户端",
           properties: ["openFile"],
-          filters: [{ name: "嘉立创EDA", extensions: ["exe"] }],
+          filters: [{ name: "嘉立创 EDA 客户端", extensions: ["exe"] }],
         });
         if (r.canceled) return;
-        if (!/[\\/]lceda-pro\.exe$/i.test(r.filePaths[0])) throw Error("请选择 lceda-pro.exe");
-        exe = eda.exe = r.filePaths[0]; eda.version=undefined;
+        if (!/\.exe$/i.test(r.filePaths[0] || "")) throw Error("请选择嘉立创 EDA 客户端程序");
+        eda.exe = r.filePaths[0];
+        eda.version = undefined;
+        try {
+          await eda.detect();
+        } catch (cause) {
+          eda.exe = "";
+          throw Error("所选程序不可用：" + cause.message);
+        }
+        rememberedEda = eda.exe;
+        if (!error) {
+          try {
+            persistState();
+          } catch {}
+        }
       }
       await eda.launch(path=>shell.openPath(path));
       return;
     }
     if(op==="open-project"){
-      if(!exe)throw Error("未检测到嘉立创 EDA 专业版")
+      await ensureEdaExecutable(true)
+      if(!eda.exe)throw Error("未检测到嘉立创 EDA 专业版。请启动客户端，或在嘉立创 EDA 页面手动选择客户端程序")
       const r=await dialog.showOpenDialog({
         title:"打开嘉立创 EDA 工程",
         properties:["openFile","openDirectory"],
@@ -124,20 +187,49 @@ export async function startMakerMind() {
       return result
     }
     if(op==="create-project"){
-      if(!exe)throw Error("未检测到嘉立创 EDA 专业版")
+      await ensureEdaExecutable(true)
+      if(!eda.exe)throw Error("未检测到嘉立创 EDA 专业版。请启动客户端，或在嘉立创 EDA 页面手动选择客户端程序")
       const result=await eda.createCloudProject(args.name)
       running=true
       return result
     }
     if (op === "read") return eda.read(args.which);
     if (error) throw Error(error);
+    if (op === "choose-cc-switch-db") {
+      const picked = await dialog.showOpenDialog({
+        title: "选择 CC Switch 数据库",
+        properties: ["openFile"],
+        filters: [{ name: "CC Switch 数据库", extensions: ["db", "sqlite", "sqlite3"] }],
+      });
+      if (picked.canceled || !picked.filePaths[0]) return;
+      return { path: picked.filePaths[0] };
+    }
+    if (op === "import-cc-switch") {
+      let dbPath = typeof args.path === "string" && args.path.trim() ? args.path : "";
+      if (!dbPath) {
+        const found = await discoverCcSwitch({
+          env: process.env,
+          persisted: rememberedCcSwitchDb,
+        });
+        dbPath = found.path;
+      }
+      if (!dbPath || !existsSync(dbPath)) {
+        throw Error(
+          "未自动找到 CC Switch 数据库。请确认 CC Switch 曾在本机运行，并已导入过至少一个供应商；也可以在提示后手动选择 cc-switch.db",
+        );
+      }
+      const imported = readCcSwitchDatabase(dbPath, entries);
+      entries = imported.entries;
+      rememberedCcSwitchDb = dbPath;
+      persistState();
+      catalog(home, entries, proxy);
+      return imported.summary;
+    }
     if (op === "set-pool") {
       if (typeof args.enabled !== "boolean") throw Error("Invalid model pool setting");
       if (args.enabled && !entries.some((entry) => entry.enabled !== false)) throw Error("Enable a model endpoint before turning on automatic switching");
-      if (!safeStorage.isEncryptionAvailable()) throw Error("System encryption is unavailable");
-      writeFileSync(file + ".tmp", safeStorage.encryptString(JSON.stringify({ version: 2, entries, poolEnabled: args.enabled })));
-      renameSync(file + ".tmp", file);
       poolEnabled = args.enabled;
+      persistState();
       catalog(home, entries, proxy);
       return { poolEnabled };
     }
@@ -146,9 +238,8 @@ export async function startMakerMind() {
       if (!safeStorage.isEncryptionAvailable()) throw Error("System encryption is unavailable");
       const byId = new Map(entries.map((entry) => [entry.id, entry]));
       const reordered = args.ids.map((id) => byId.get(id));
-      writeFileSync(file + ".tmp", safeStorage.encryptString(JSON.stringify({ version: 2, entries: reordered, poolEnabled })));
-      renameSync(file + ".tmp", file);
       entries = reordered;
+      persistState();
       catalog(home, entries, proxy);
       return { poolEnabled };
     }
@@ -157,10 +248,8 @@ export async function startMakerMind() {
       if (!target || typeof args.enabled !== "boolean") throw Error("Invalid model pool member");
       const next = entries.map((entry) => entry.id === target.id ? { ...entry, enabled: args.enabled } : entry);
       if (poolEnabled && !next.some((entry) => entry.enabled !== false)) throw Error("Keep at least one model enabled while automatic switching is on");
-      if (!safeStorage.isEncryptionAvailable()) throw Error("System encryption is unavailable");
-      writeFileSync(file + ".tmp", safeStorage.encryptString(JSON.stringify({ version: 2, entries: next, poolEnabled })));
-      renameSync(file + ".tmp", file);
       entries = next;
+      persistState();
       catalog(home, entries, proxy);
       return { poolEnabled };
     }
@@ -192,10 +281,8 @@ export async function startMakerMind() {
       }
       next.unshift(cfg);
     } else if (op !== "remove" || !old) throw Error("无效配置");
-    if (!safeStorage.isEncryptionAvailable()) throw Error("系统加密不可用");
-    writeFileSync(file + ".tmp", safeStorage.encryptString(JSON.stringify({ version: 2, entries: next, poolEnabled })));
-    renameSync(file + ".tmp", file);
     entries = next;
+    persistState();
     catalog(home, entries, proxy);
   });
 }

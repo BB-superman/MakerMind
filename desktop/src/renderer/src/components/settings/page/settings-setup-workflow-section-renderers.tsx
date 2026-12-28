@@ -19,6 +19,7 @@ import { getSettingsHostServerName, type SettingsRenderContext } from './setting
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 
 export function renderOrcaAccountSettingsSection(
   context: SettingsRenderContext,
@@ -88,7 +89,9 @@ export function renderGeneralSettingsSection(
 ): React.JSX.Element {
   const { model, interactions, navigation, terminal, view, actions } = context
   const subPage = model.settingsSearchQuery.trim() ? null : model.generalSubPage
-  const general = t('auto.components.settings.Settings.7807c11c4d', 'General')
+  const general = isMakerMindDesktop()
+    ? t('makermind.settings.models', '模型')
+    : t('auto.components.settings.Settings.7807c11c4d', 'General')
   return (
     <SettingsSection
       id="general"

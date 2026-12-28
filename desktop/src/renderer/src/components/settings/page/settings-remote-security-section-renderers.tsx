@@ -1,4 +1,5 @@
 import { DeveloperPermissionsPane } from '../developer-permissions/DeveloperPermissionsPane'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import { PrivacyPane } from '../privacy/PrivacyPane'
 import { RuntimeEnvironmentsPane } from '../runtime-environments/catalog/RuntimeEnvironmentsPane'
 import { RuntimeServersPageProvider } from '../runtime-environments/runtime-servers-page-context'
@@ -8,6 +9,7 @@ import { SettingsSection } from '../section-layout/SettingsSection'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsRenderContext } from './settings-render-context'
+import { MakerMindEdaPage } from '../general/Connections'
 
 export function renderServersSettingsSection(
   context: SettingsRenderContext,
@@ -15,6 +17,21 @@ export function renderServersSettingsSection(
 ): React.JSX.Element {
   const { model, navigation, view } = context
   const mounted = view.isSectionMounted('servers')
+  if (isMakerMindDesktop()) {
+    return (
+      <SettingsSection
+        id="servers"
+        title={t('makermind.settings.eda', '嘉立创 EDA')}
+        description={t(
+          'makermind.settings.edaDescription',
+          '连接本机嘉立创 EDA 专业版，并读取当前工程。'
+        )}
+        searchEntries={navigation.getSectionSearchEntries('servers')}
+      >
+        {mounted ? <MakerMindEdaPage /> : null}
+      </SettingsSection>
+    )
+  }
   return (
     <RuntimeServersPageProvider>
       <SettingsSection
@@ -97,10 +114,14 @@ export function renderPrivacySettingsSection(
   return (
     <SettingsSection
       id="privacy"
-      title={t('auto.components.settings.Settings.742ca66ea6', 'Privacy & telemetry')}
+      title={
+        isMakerMindDesktop()
+          ? t('makermind.settings.privacy', '隐私与安全')
+          : t('auto.components.settings.Settings.742ca66ea6', 'Privacy & telemetry')
+      }
       description={t(
         'auto.components.settings.Settings.c1b43dc4e2',
-        'Anonymous usage data and telemetry controls.'
+        isMakerMindDesktop() ? '管理 MakerMind 的匿名遥测设置。' : 'Anonymous usage data and telemetry controls.'
       )}
       searchEntries={navigation.getSectionSearchEntries('privacy')}
     >

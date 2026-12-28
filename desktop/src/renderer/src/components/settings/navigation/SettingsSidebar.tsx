@@ -27,6 +27,7 @@ import {
 import type { SettingsProjectTreeNode } from './settings-project-tree'
 import type { SettingsProjectHostSelection } from './settings-project-list'
 import { appStoreActions } from '@/store/actions'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import {
   SettingsSidebarPageItem,
   SettingsSidebarPageGroups,
@@ -175,6 +176,7 @@ export function SettingsSidebar({
     setSelectedResultKey(results[nextIndex].key)
   }
   const leftSidebarStyle = useMemo(() => resolveLeftSidebarStyleVariables(settings), [settings])
+  const makerMind = isMakerMindDesktop()
   // Hiding the app-sidebar prompt must not remove Settings’ stable checklist entry.
   const showSetupGuide =
     setupGuideProgress?.ready && setupGuideProgress.doneCount < setupGuideProgress.total
@@ -290,7 +292,7 @@ export function SettingsSidebar({
           <div className="space-y-5 ps-3 pe-[max(0px,calc(0.75rem_-_100cqi_+_100%))]">
             <SettingsSidebarPageGroups groups={pageGroups} {...pageNav} />
 
-            <div className="space-y-1">
+            {!makerMind ? <div className="space-y-1">
               <p className="px-3 text-xs font-medium text-worktree-sidebar-foreground/65">
                 {t('auto.components.settings.SettingsSidebar.5c9669ff9c', 'Projects')}
               </p>
@@ -316,11 +318,11 @@ export function SettingsSidebar({
                   )}
                 </p>
               )}
-            </div>
+            </div> : null}
           </div>
         </div>
       )}
-      {isSearching ? null : (
+      {isSearching || makerMind ? null : (
         <SettingsSidebarFooter
           pinnedPages={pinnedPages.map((page) => (
             <SettingsSidebarPageItem key={page.id} page={page} {...pageNav} />

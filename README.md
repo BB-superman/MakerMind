@@ -6,7 +6,9 @@ MakerMind 正在从通用代码工作台适配为嘉立创 EDA 工程与 AI 对�
 
 - 欢迎页提供打开嘉立创 EDA 工程和新建工程入口。
 - MakerMind 本地服务通过嘉立创官方 CLI 检测客户端、发现会话并读取受限工程信息。
-- 设置页提供模型连接配置、嘉立创 EDA 连接状态、Git、外观、快捷键和隐私相关入口。
+- 设置页将“模型”和“嘉立创 EDA”拆分为独立页面。模型页采用供应商卡片与当前模型切换模式，嘉立创 EDA 页单独负责客户端、窗口与工程读取。
+- 模型页支持一键读取本机 CC Switch 数据库，导入 OpenAI Chat Completions 兼容的供应商与模型；无法直接使用的原生协议和图片模型会列明跳过原因。
+- 嘉立创 EDA 与 CC Switch 的位置均在本机自动发现，支持注册信息、环境变量、PATH、运行进程、安装目录与受限磁盘扫描，不以某个固定盘符或安装目录为前提。
 - Agent 交互以聊天为唯一可选表面，只显示具备 Chat 能力的 Agent。
 - 个人工程、模型凭据、授权信息和本机配置不纳入项目仓库。
 
@@ -14,6 +16,7 @@ MakerMind 正在从通用代码工作台适配为嘉立创 EDA 工程与 AI 对�
 
 - 真实工程打开、创建和重连尚未在本轮用独立测试工程完成复验。以 [工程入口适配记录](docs/reports/08-嘉立创工程入口适配.md) 为准。
 - 模型配置与实际聊天会话的完整连通性尚未通过最终联合验收。
+- CC Switch 导入只接收 OpenAI Chat Completions 兼容配置。Anthropic、Gemini、OpenAI Responses 和图片模型不会被伪装成可用聊天模型；导入摘要不会向渲染进程返回密钥，实际密钥由主进程写入系统加密配置。
 - 聊天页的终端切换、继续到终端及终端模式设置入口已隐藏，新 Agent 启动仅显示支持聊天的选项。旧配置中的终端默认值仍保存在内部，但 MakerMind 的用户入口不使用它。底层共享工作区容器和终端会话恢复代码仍在，尚未完成架构级拆分。
 - 新建终端菜单、浮动终端入口、终端专用快捷操作和普通代码工作区新建弹窗入口已阻断。旧保存终端标签可能继续恢复显示，尚未迁移。
 - 嘉立创账号登录由嘉立创 EDA 客户端管理。MakerMind 的“打开嘉立创 EDA”入口只启动客户端，不代表已登录或已同步。
@@ -33,7 +36,7 @@ node --test runtime/mm/test.mjs
 ## 目录边界
 
 - `desktop/`：MakerMind 桌面端完整源码，当前上游基线仍为 ORCA 1.4.316。
-- `runtime/mm/`：MakerMind 本地模型代理、嘉立创 EDA CLI 适配和安全存储。
+- `runtime/mm/`：MakerMind 本地模型代理、嘉立创 EDA CLI 适配、CC Switch 只读导入、自动发现和安全存储。
 - `resources/easyeda/`：嘉立创官方 CLI、API、Skill 与许可资料。
 - `third_party/`：必须保留的第三方版权与许可证材料。
 - `packaging/`：打包依赖与安装脚本。
@@ -47,5 +50,6 @@ node --test runtime/mm/test.mjs
 - [开源功能参考](docs/02-功能参考.md)
 - [嘉立创工程入口适配记录](docs/reports/08-嘉立创工程入口适配.md)
 - [全应用页面与功能审计](docs/reports/09-MakerMind全应用页面与功能审计.md)
+- [CC Switch 导入与自动发现验证](docs/reports/10-CCSwitch导入与自动发现.md)
 - [嘉立创 EDA 界面与工程模型适配方案](docs/proposals/MakerMind-V0.3-嘉立创EDA界面与工程模型适配方案.md)
 - 第三方版权与许可证资料位于 `third_party/` 和相关资源目录。

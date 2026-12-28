@@ -1,12 +1,16 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {mkdtemp,readFile,rm} from 'node:fs/promises'
+import {mkdirSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
+import {DatabaseSync} from 'node:sqlite'
 import {EasyEdaCliAdapter} from './eda.mjs'
 import {execute,tools} from './tools.mjs'
 import {chatWithPool,gateway,endpoint} from './model.mjs'
 import {catalog} from './catalog.mjs'
+import {discoverCcSwitch,discoverEasyEda,scanRootsForFiles} from './discovery.mjs'
+import {normalizeBaseUrl,readCcSwitchDatabase} from './cc-switch.mjs'
 test('multi-window selection, invalidation, disconnection and CLI allowlist',async()=>{
  let rows=['a','b'], doc=0
  const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
@@ -204,6 +208,119 @@ test('Pi catalog exposes only enabled pool members',async()=>{
   assert.deepEqual(Object.keys(models.providers),['backup'])
   assert.equal(settings.defaultProvider,'backup')
   assert.deepEqual(settings.enabledModels,['backup/model-b'])
+ }finally{
+  await rm(root,{recursive:true,force:true})
+ }
+})
+
+test('CC Switch import maps OpenAI-compatible providers, preserves secrets in main-only entries and skips unsupported protocols',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-ccswitch-'))
+ const dbPath=join(root,'cc-switch.db')
+ try{
+  const db=new DatabaseSync(dbPath)
+  db.exec(`CREATE TABLE providers (
+   app_type TEXT, id TEXT, name TEXT, settings_config TEXT, meta TEXT,
+   is_current INTEGER, sort_index INTEGER, website_url TEXT
+  )`)
+  const insert=db.prepare('INSERT INTO providers (app_type,id,name,settings_config,meta,is_current,sort_index) VALUES (?,?,?,?,?,?,?)')
+  insert.run('codex','current-id','Preferred',JSON.stringify({
+   auth:{OPENAI_API_KEY:'sk-fake-responses-secret'},
+   config:'model = "responses-model"\nmodel_provider = "custom"\n[model_providers.custom]\nbase_url = "https://responses.example.test/v1"\nwire_api = "responses"\n',
+   modelCatalog:{models:[{model:'responses-model'}]},
+  }),JSON.stringify({apiFormat:'openai_responses'}),1,0)
+  insert.run('hermes','current-id','Preferred',JSON.stringify({
+   api:'https://chat.example.test/v1/chat/completions',
+   api_key:'sk-fake-hermes-secret',
+   models:[{id:'model-a'},{id:'model-b'}],
+   default_model:'model-b',
+   transport:'chat_completions',
+  }),JSON.stringify({}),0,0)
+  insert.run('mcode','current-id','Preferred',JSON.stringify({
+   name:'Preferred',api:'openai-completions',enabled:true,
+   options:{baseURL:'https://chat.example.test/v1',apiKey:'sk-fake-duplicate-secret'},
+   models:{'model-a':{},'model-b':{}},
+  }),JSON.stringify({}),0,1)
+  insert.run('codex','other-id','Catalog Provider',JSON.stringify({
+   auth:{OPENAI_API_KEY:'sk-fake-codex-secret'},
+   config:'model = "chat-default"\nmodel_provider = "custom"\n[model_providers.custom]\nbase_url = "https://catalog.example.test/v1"\nwire_api = "chat"\n',
+   modelCatalog:{models:[{model:'chat-default'},{model:'chat-second'},{model:'gpt-image-2'}]},
+  }),JSON.stringify({apiFormat:'openai_chat'}),0,2)
+  insert.run('grokbuild','grok-id','Grok Responses',JSON.stringify({
+   config:'[models]\ndefault = "grok-chat"\n[model."grok-chat"]\nmodel = "grok-chat"\nbase_url = "https://grok.example.test"\napi_key = "sk-fake-grok-secret"\napi_backend = "responses"\n',
+  }),JSON.stringify({apiFormat:'openai_responses'}),0,3)
+  insert.run('opencode','local-id','Local OpenAI',JSON.stringify({
+   name:'Local OpenAI',package:'@opencode/ai/providers/openai-compatible',
+   settings:{baseURL:'http://127.0.0.1:9999/v1'},
+   models:{'local-model':{name:'Local'}},
+  }),JSON.stringify({}),0,4)
+  insert.run('claude','claude-id','Claude',JSON.stringify({
+   env:{ANTHROPIC_BASE_URL:'https://claude.example.test',ANTHROPIC_AUTH_TOKEN:'sk-fake-claude-secret',ANTHROPIC_MODEL:'claude-model'},
+  }),JSON.stringify({apiFormat:'anthropic'}),0,5)
+  insert.run('gemini','gemini-id','Gemini',JSON.stringify({}),JSON.stringify({}),0,6)
+  db.close()
+
+  const existing=[
+   {id:'saved-cc-id',name:'Preferred',base:'https://chat.example.test/v1',model:'model-b',key:'old-key',source:'ccswitch'},
+   {id:'manual-entry',name:'Manual',base:'https://manual.example.test/v1',model:'manual-model',key:'manual-key'},
+  ]
+  const result=readCcSwitchDatabase(dbPath,existing)
+  const entries=result.entries, summary=result.summary
+  assert.equal(normalizeBaseUrl('https://chat.example.test/v1/chat/completions'),'https://chat.example.test/v1')
+  assert.equal(summary.currentModel.name,'Preferred')
+  assert.equal(summary.currentModel.model,'model-b')
+  assert.equal(entries[0].id,'saved-cc-id')
+  assert.equal(entries[0].model,'model-b')
+  assert.equal(entries[0].base,'https://chat.example.test/v1')
+  assert.equal(entries[0].key,'sk-fake-hermes-secret')
+  assert.equal(summary.updated,1)
+  assert.equal(summary.imported>=4,true)
+  assert.equal(entries.some(e=>e.model==='responses-model'),false)
+  assert.equal(entries.some(e=>e.name==='Grok Responses'),false)
+  assert.equal(entries.some(e=>e.model==='gpt-image-2'),false)
+  assert.equal(entries.find(e=>e.model==='local-model')?.key,'local-no-key')
+  assert.equal(entries.at(-1).id,'manual-entry')
+  assert.ok(summary.unsupported.some(item=>/Responses/.test(item.reason)))
+  assert.ok(summary.unsupported.some(item=>/Anthropic/.test(item.reason)))
+  assert.ok(summary.unsupported.some(item=>/图片生成/.test(item.reason)))
+  const safeSummary=JSON.stringify(summary)
+  for(const secret of ['sk-fake-hermes-secret','sk-fake-codex-secret','sk-fake-claude-secret','sk-fake-grok-secret','sk-fake-duplicate-secret','local-no-key']){
+   assert.equal(safeSummary.includes(secret),false)
+  }
+ }finally{
+  await rm(root,{recursive:true,force:true})
+ }
+})
+
+test('desktop discovery scans runtime locations instead of relying on fixed installation paths',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-discovery-'))
+ try{
+  const install=join(root,'portable-apps','vendor-client')
+  const home=join(root,'user-home')
+  const dbDirectory=join(home,'.cc-switch')
+  mkdirSync(install,{recursive:true})
+  mkdirSync(dbDirectory,{recursive:true})
+  const edaExe=join(install,'lceda-pro.exe')
+  writeFileSync(edaExe,'')
+  const dbFile=join(dbDirectory,'cc-switch.db')
+  writeFileSync(dbFile,Buffer.concat([Buffer.from('SQLite format 3\u0000'),Buffer.alloc(128)]))
+  const machine={
+   apps:[{DisplayName:'LCEDA Pro',InstallLocation:install}],
+   drives:[],
+   processes:[],
+  }
+  const eda=await discoverEasyEda({env:{},home,host:machine,shouldScanDisk:false})
+  assert.equal(eda.executable,edaExe)
+  assert.ok(eda.sources.includes('registry'))
+  const scanned=scanRootsForFiles([root],['cc-switch.db'],{maxDepth:4,timeLimitMs:2000})
+  assert.deepEqual(scanned,[dbFile])
+  const cc=await discoverCcSwitch({env:{},home,host:{apps:[],drives:[],processes:[]},shouldScanDisk:true})
+  assert.equal(cc.path,dbFile)
+  assert.ok(cc.candidates[0].score>0)
+  const override=join(root,'chosen','cc-switch.db')
+  mkdirSync(join(root,'chosen'),{recursive:true})
+  writeFileSync(override,Buffer.concat([Buffer.from('SQLite format 3\u0000'),Buffer.alloc(128)]))
+  const chosen=await discoverCcSwitch({env:{MAKERMIND_CCSWITCH_DB:override},home,shouldScanDisk:false})
+  assert.equal(chosen.path,override)
  }finally{
   await rm(root,{recursive:true,force:true})
  }

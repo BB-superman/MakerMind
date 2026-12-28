@@ -80,12 +80,14 @@ export function buildShortcutRowVisibility(
           ),
           clearOnly,
           warnings: options.conflictByAction.get(item.id) ?? [],
-          terminalStatus: getShortcutTerminalStatus(
-            item,
-            options.terminalShortcutPolicy,
-            effective.length > 0 && !clearOnly,
-            t
-          )
+          terminalStatus: isMakerMindChatOnly()
+            ? undefined
+            : getShortcutTerminalStatus(
+                item,
+                options.terminalShortcutPolicy,
+                effective.length > 0 && !clearOnly,
+                t
+              )
         }
       })
   }))

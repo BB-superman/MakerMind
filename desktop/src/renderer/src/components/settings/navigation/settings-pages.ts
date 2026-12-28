@@ -196,6 +196,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
 // The remaining upstream pages and their implementation stay available in source.
 const MAKERMIND_SETTINGS_PAGE_IDS = new Set([
   'general',
+  'remote-hosts',
   'git-review',
   'appearance',
   'keyboard-shortcuts',
@@ -204,6 +205,7 @@ const MAKERMIND_SETTINGS_PAGE_IDS = new Set([
 
 export const MAKERMIND_SETTINGS_SECTION_IDS = new Set([
   'general',
+  'servers',
   'git',
   'appearance',
   'shortcuts',
@@ -211,7 +213,8 @@ export const MAKERMIND_SETTINGS_SECTION_IDS = new Set([
 ])
 
 const MAKERMIND_PAGE_TITLES: Record<string, { key: string; fallback: string }> = {
-  general: { key: 'makermind.settings.connections', fallback: '模型与嘉立创 EDA' },
+  general: { key: 'makermind.settings.models', fallback: '模型' },
+  'remote-hosts': { key: 'makermind.settings.eda', fallback: '嘉立创 EDA' },
   'git-review': { key: 'makermind.settings.versionControl', fallback: '工程版本管理' },
   appearance: { key: 'makermind.settings.appearance', fallback: '外观' },
   'keyboard-shortcuts': { key: 'makermind.settings.shortcuts', fallback: '快捷键' },
@@ -219,6 +222,7 @@ const MAKERMIND_PAGE_TITLES: Record<string, { key: string; fallback: string }> =
 }
 
 const MAKERMIND_PAGE_GROUP_TITLES: Partial<Record<SettingsPageGroupId, string>> = {
+  connections: '嘉立创',
   workspace: '工程',
   app: '应用'
 }

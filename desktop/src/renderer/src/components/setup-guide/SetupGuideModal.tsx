@@ -81,7 +81,7 @@ function MakerMindMilestonesModalContent({ open }: { open: boolean }): JSX.Eleme
   const milestones = [
     {
       title: '配置模型连接',
-      description: '在“模型与嘉立创 EDA”中保存至少一个可用模型。',
+      description: '在“模型”设置中添加模型供应商，并保存至少一个可用模型。',
       done: (status?.models?.length ?? 0) > 0
     },
     {

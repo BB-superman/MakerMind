@@ -11,6 +11,7 @@ import type { Translate } from '@/i18n/use-translate'
 import { getSettingsHostServerName, type SettingsRenderContext } from './settings-render-context'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 
 export function renderAppearanceSettingsSection(
   context: SettingsRenderContext,
@@ -23,7 +24,9 @@ export function renderAppearanceSettingsSection(
       title={t('auto.components.settings.Settings.2b4474780a', 'Appearance')}
       description={t(
         'auto.components.settings.Settings.6d1a27e193',
-        'Theme, zoom, app and terminal appearance, sidebars, and status bar.'
+        isMakerMindDesktop()
+          ? '调整 MakerMind 的主题和界面外观。'
+          : 'Theme, zoom, app and terminal appearance, sidebars, and status bar.'
       )}
       searchEntries={navigation.getSectionSearchEntries('appearance')}
     >

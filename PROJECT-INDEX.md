@@ -8,10 +8,11 @@
 - `docs/reports/` 保存阶段验证与功能审计记录。
 - `docs/reports/08-嘉立创工程入口适配.md` 记录 CLI 能力和未完成的实机验证。
 - `docs/reports/09-MakerMind全应用页面与功能审计.md` 记录页面去留、发现问题和实施顺序。
+- `docs/reports/10-CCSwitch导入与自动发现.md` 记录模型页拆分、CC Switch 一键导入和运行时自动发现的实现与验证结果。
 - `docs/proposals/` 保存产品方案。
 - `resources/easyeda/` 保存嘉立创官方 CLI、API、Skill 与许可资料。
 - `desktop/` 是 MakerMind 桌面应用源码。
-- `runtime/mm/` 是 MakerMind 本地服务、EDA CLI 适配和模型代理。
+- `runtime/mm/` 是 MakerMind 本地服务、EDA CLI 适配、模型代理、`discovery.mjs` 本机自动发现和 `cc-switch.mjs` 只读导入。
 - `third_party/` 保存第三方来源和许可说明。
 - `packaging/` 保存安装与 ASAR 打包依赖。
 - `resources/easyeda/` 保存嘉立创官方开发资料。
@@ -46,6 +47,7 @@ node --test runtime/mm/test.mjs
 - MakerMind 工程查询适配器基于官方 CLI，实机验收状态以最新报告为准。
 - 账号菜单只负责打开嘉立创 EDA。没有宣称 MakerMind 已实现账号登录或云端同步。
 - 模型配置、真实对话接入和聊天主视图仍在联合验证与适配中。
+- 模型页与嘉立创 EDA 页已分开。模型页可从本机 CC Switch 一键导入 OpenAI Chat Completions 兼容配置，返回的导入摘要不包含任何密钥。
 - 用户可见的 Agent 表面已收敛到聊天。历史配置的终端默认值仍在内部保留，MakerMind 的新 Agent 启动不会采用它。共享工作区容器和终端会话恢复代码仍保留，不能称为终端实现已全部删除。
 - 新建终端、浮动终端及代码工作区创建入口已在 MakerMind 侧隐藏或拦截。历史会话恢复行为仍待迁移策略与实机验收。
 - 个人工程、模型密钥、EDA 配置和备份保存在仓库外。

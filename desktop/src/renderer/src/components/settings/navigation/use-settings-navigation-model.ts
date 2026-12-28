@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import { CircuitBoard } from 'lucide-react'
 import { applyDocumentTheme } from '@/app-shell/appearance/document-theme'
 import { resolvePaintedTheme } from '@/app-shell/appearance/terminal-app-theme'
 import { useSettingsNavigationMetadata } from '@/components/settings/navigation/useSettingsNavigationMetadata'
@@ -155,13 +156,23 @@ export function useSettingsNavigationModel(
             const makerMindSection =
               section.id === 'general'
                 ? {
-                    title: t('makermind.settings.connections', '模型与嘉立创 EDA'),
+                    title: t('makermind.settings.models', '模型'),
                     description: t(
-                      'makermind.settings.connectionsDescription',
-                      '配置 AI 模型并连接本机嘉立创 EDA 工程。'
+                      'makermind.settings.modelsDescription',
+                      '管理模型供应商，并选择当前使用的模型。'
                     ),
-                    searchKeywords: ['模型', '供应商', 'API', '嘉立创', 'EDA', '连接']
+                    searchKeywords: ['模型', '供应商', 'API', '密钥', '模型服务']
                   }
+                : section.id === 'servers'
+                  ? {
+                      title: t('makermind.settings.eda', '嘉立创 EDA'),
+                      description: t(
+                        'makermind.settings.edaDescription',
+                        '连接本机嘉立创 EDA 专业版，并读取当前工程。'
+                      ),
+                      searchKeywords: ['嘉立创', 'EDA', '专业版', '工程', '器件', '网络'],
+                      icon: CircuitBoard
+                    }
                 : section.id === 'git'
                   ? {
                       title: t('makermind.settings.versionControl', '工程版本管理'),

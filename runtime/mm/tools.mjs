@@ -1,6 +1,3 @@
-import {readFileSync} from 'node:fs'
-import {homedir} from 'node:os'
-import {join} from 'node:path'
 const spec={
  eda_get_status:['status','检测 EDA 是否连接'],
  eda_list_sessions:['sessions','列出 EDA 窗口'],
@@ -17,9 +14,13 @@ export const tools=Object.entries(spec).map(([name,[,description]])=>{
  return {type:'function',function:{name,description,parameters:{type:'object',properties:find?{ref:{type:'string',description:'位号如 U3'}}:{},required:find?['ref']:[],additionalProperties:false}}}
 })
 export function reference(key){
- const cls={project:'DMT_Project',components:'SCH_PrimitiveComponent',nets:'PCB_Net',document:'DMT_SelectControl'}[key]
- if(typeof cls!=='string')return ''
- try{return readFileSync(join(homedir(),'.codex/skills/easyeda-api-skill/references/classes',cls+'.md'),'utf8').split('\n').filter(l=>/getProjectInfo|getAllNetName|getCurrentDocumentInfo|getAll\(/.test(l)).slice(0,2).join('\n').slice(0,500)}catch{return ''}
+ const references={
+  project:'[DMT_Project(getProjectInfo)] 当前工程标识与名称',
+  components:'[SCH_PrimitiveComponent(getAll)] / [PCB_PrimitiveComponent(getAll)] 当前页器件',
+  nets:'[PCB_Net(getAllNetName)] 当前 PCB 网络',
+  document:'[DMT_SelectControl(getCurrentDocumentInfo)] 当前文档类型与标识',
+ }
+ return references[key]||''
 }
 export async function execute(eda,fn){
  if(!Object.hasOwn(spec,fn.name))throw Error('禁止调用未授权工具')

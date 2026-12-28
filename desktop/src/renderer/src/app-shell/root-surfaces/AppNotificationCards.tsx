@@ -17,6 +17,7 @@ import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { OverlayBoundary } from './app-root-surface-boundaries'
 import { useAppStore } from '../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const AgentCliUpdateCard = lazy(() =>
   import('../../components/agent-cli-update/AgentCliUpdateCard').then((module) => ({
@@ -100,19 +101,23 @@ export function AppNotificationCards({
   /** Undefined until onboarding state loads; null while onboarding is still open. */
   onboardingClosedAt: number | null | undefined
 }): JSX.Element {
+  const makerMindChatOnly = isMakerMindChatOnly()
   const mainWindow = isMainWindow()
   // Why mount time: the window is judged per launch, so crossing 48h mid-session waits for the next one.
   const [mountedAt] = useState(() => Date.now())
   const inviteAllowed =
     onboardingClosedAt === undefined ? null : isAgentCliInviteAllowed(onboardingClosedAt, mountedAt)
   // Keep the lazy card chunk unloaded until the main window has CLI update state.
-  const cliCard = useAppStore((s) => (mainWindow ? agentCliCardGate(s, inviteAllowed) : null))
+  const cliCard = useAppStore((s) =>
+    mainWindow && !makerMindChatOnly ? agentCliCardGate(s, inviteAllowed) : null
+  )
   const suppressStandardCliToast = useAppStoreKey('statusBarVisible')
-  const mountCliCard = cliCard !== null && (!suppressStandardCliToast || cliCard !== 'standard')
+  const mountCliCard =
+    !makerMindChatOnly && cliCard !== null && (!suppressStandardCliToast || cliCard !== 'standard')
 
   const compact = useMediaQuery('(max-width: 48rem), (max-height: 30rem)')
   const stackIntro = useAppStoreKey('appRailIntroStage', (stage) => compact && stage === 'intro')
-  const intro = mainWindow ? (
+  const intro = mainWindow && !makerMindChatOnly ? (
     <OverlayBoundary boundaryId="overlay.app-rail-intro" resetKey={activeView}>
       <AppRailIntroHost stacked={stackIntro} />
     </OverlayBoundary>
@@ -123,7 +128,7 @@ export function AppNotificationCards({
       {!stackIntro ? intro : null}
       <NotificationCardStack>
         {stackIntro ? intro : null}
-        {mainWindow && chatUiHereCornerCardOpen ? (
+        {mainWindow && !makerMindChatOnly && chatUiHereCornerCardOpen ? (
           <Suspense fallback={null}>
             <OverlayBoundary boundaryId="overlay.chat-ui-here-corner-card" resetKey={activeView}>
               <ChatUiHereCornerCard onClose={onChatUiHereCornerCardClose} />
@@ -144,22 +149,24 @@ export function AppNotificationCards({
             </OverlayBoundary>
           </Suspense>
         ) : null}
-        {mainWindow ? (
+        {mainWindow && !makerMindChatOnly ? (
           <Suspense fallback={null}>
             <OverlayBoundary boundaryId="overlay.unexpected-signout" resetKey={activeView}>
               <UnexpectedSignoutCard />
             </OverlayBoundary>
           </Suspense>
         ) : null}
-        <OverlayBoundary boundaryId="overlay.workspace-cleanup-run" resetKey={activeView}>
-          <WorkspaceCleanupRunCard />
-        </OverlayBoundary>
-        {mainWindow ? (
+        {makerMindChatOnly ? null : (
+          <OverlayBoundary boundaryId="overlay.workspace-cleanup-run" resetKey={activeView}>
+            <WorkspaceCleanupRunCard />
+          </OverlayBoundary>
+        )}
+        {mainWindow && !makerMindChatOnly ? (
           <OverlayBoundary boundaryId="overlay.star-nag" resetKey={activeView}>
             <StarNagCard />
           </OverlayBoundary>
         ) : null}
-        {mainWindow ? (
+        {mainWindow && !makerMindChatOnly ? (
           <OverlayBoundary boundaryId="overlay.codex-shared-settings-notice" resetKey={activeView}>
             <CodexSharedSettingsNoticeCard />
           </OverlayBoundary>

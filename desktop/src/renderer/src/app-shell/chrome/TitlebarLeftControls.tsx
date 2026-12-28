@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, LogIn, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
-import logo from '../../../../../resources/logo.svg'
+import logo from '../../../../../resources/logo.png?url'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
@@ -34,6 +34,7 @@ import {
 } from '@/lib/workspace/ownership/window-ownership-client'
 import { useMoveBackAction, useMoveBackDestinationLabel } from './window-move-back-action'
 import { appStoreActions } from '@/store/actions'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 type TitlebarControlRole = 'menu' | 'toggle' | 'back' | 'forward'
 type TitlebarControls = Record<TitlebarControlRole, HTMLButtonElement | null>
@@ -188,8 +189,10 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         {showSidebar && !hasCustomTitleBar && showTitlebarAppName && !isSecondaryWindow && (
           <ContextMenu onOpenChange={setAppNameMenuOpen}>
             <ContextMenuTrigger asChild>
-              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'Orca')}>
-                <span className="titlebar-app-name-main">{t('auto.App.5096cbbc86', 'Orca')}</span>
+              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'MakerMind')}>
+                <span className="titlebar-app-name-main">
+                  {t('auto.App.5096cbbc86', 'MakerMind')}
+                </span>
               </div>
             </ContextMenuTrigger>
             {hasOpenedAppNameMenu ? (
@@ -250,47 +253,49 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         )}
       </div>
       {/* Show shared workspace/page history wherever its shortcut is available. */}
-      {shouldShowWorktreeHistoryControls(activeView) && !isTabWindow() && (
-        // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
-        <div className="ml-auto mr-3 flex items-center pl-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                className="sidebar-toggle sidebar-toggle-compact"
-                onClick={() => useAppStore.getState().goBackWorktree()}
-                disabled={!canGoBackWorktree}
-                ref={backButtonRef}
-                aria-label={t('auto.App.064bd07810', 'Go back')}
-              >
-                <ArrowLeft size={12} />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6}>
-              {t('auto.App.fe21e8f6f5', 'Go back ({{value0}})', {
-                value0: historyBackShortcutLabel
-              })}
-            </TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                className="sidebar-toggle sidebar-toggle-compact"
-                onClick={() => useAppStore.getState().goForwardWorktree()}
-                disabled={!canGoForwardWorktree}
-                ref={forwardButtonRef}
-                aria-label={t('auto.App.cf9099fe98', 'Go forward')}
-              >
-                <ArrowRight size={12} />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6}>
-              {t('auto.App.f7aa73e785', 'Go forward ({{value0}})', {
-                value0: historyForwardShortcutLabel
-              })}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-      )}
+      {!isMakerMindChatOnly() &&
+        shouldShowWorktreeHistoryControls(activeView) &&
+        !isTabWindow() && (
+          // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
+          <div className="ml-auto mr-3 flex items-center pl-2">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  className="sidebar-toggle sidebar-toggle-compact"
+                  onClick={() => useAppStore.getState().goBackWorktree()}
+                  disabled={!canGoBackWorktree}
+                  ref={backButtonRef}
+                  aria-label={t('auto.App.064bd07810', 'Go back')}
+                >
+                  <ArrowLeft size={12} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={6}>
+                {t('auto.App.fe21e8f6f5', 'Go back ({{value0}})', {
+                  value0: historyBackShortcutLabel
+                })}
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  className="sidebar-toggle sidebar-toggle-compact"
+                  onClick={() => useAppStore.getState().goForwardWorktree()}
+                  disabled={!canGoForwardWorktree}
+                  ref={forwardButtonRef}
+                  aria-label={t('auto.App.cf9099fe98', 'Go forward')}
+                >
+                  <ArrowRight size={12} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={6}>
+                {t('auto.App.f7aa73e785', 'Go forward ({{value0}})', {
+                  value0: historyForwardShortcutLabel
+                })}
+              </TooltipContent>
+            </Tooltip>
+          </div>
+        )}
     </div>
   )
 }

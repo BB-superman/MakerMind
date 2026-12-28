@@ -1,3 +1,5 @@
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
+
 export type StepNumber = 1 | 2 | 3 | 4 | 5
 export type StepId =
   | 'agent_surface'
@@ -9,8 +11,8 @@ export type StepId =
 
 export type AgentSurface = 'chat' | 'terminal'
 
-// Why: the Chat/Terminal page shares step 1 with the agent page so persisted progress and step telemetry keep their numbering.
-export const STEPS: readonly {
+// The shared onboarding sequence remains intact outside MakerMind desktop.
+const ALL_STEPS: readonly {
   id: StepId
   stepNumber: StepNumber
   valueKind: 'agent' | 'theme' | 'integrations' | 'windows_terminal' | 'notifications'
@@ -22,6 +24,12 @@ export const STEPS: readonly {
   { id: 'windows_terminal', stepNumber: 4, valueKind: 'windows_terminal' },
   { id: 'notifications', stepNumber: 5, valueKind: 'notifications' }
 ]
+
+export const STEPS: readonly (typeof ALL_STEPS)[number][] = isMakerMindChatOnly()
+  ? ALL_STEPS.filter((step) => step.id === 'theme' || step.id === 'notifications').map(
+      (step, index) => ({ ...step, stepNumber: (index + 1) as StepNumber })
+    )
+  : ALL_STEPS
 
 /** Resume at the first page past the last completed step number; finished flows reopen on the last page. */
 export function stepIndexAfterCompletedStep(lastCompletedStep: number): number {

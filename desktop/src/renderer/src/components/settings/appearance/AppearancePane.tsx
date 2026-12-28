@@ -7,6 +7,7 @@ import { AppearanceInterfaceSection } from './AppearanceInterfaceSection'
 import { AppearanceWindowSidebarSection } from './AppearanceWindowSidebarSection'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+import { SettingsRow, SettingsSegmentedControl } from '../form-controls/SettingsFormControls'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -55,6 +56,7 @@ import {
 } from '../host-scope/settings-host-scope'
 import { appStoreActions } from '@/store/actions'
 import { usePluginIconThemeStore } from '@/store/plugins/appearance/plugin-icon-themes'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 
 type AppearancePaneProps = {
   settings: GlobalSettings
@@ -149,7 +151,7 @@ export function AppearancePane({
       title: windowSidebarTitle,
       description: windowSidebarSummary
     },
-    ...getStatusBarEntries(),
+    ...(!isMakerMindDesktop() ? getStatusBarEntries() : []),
     ...getSidebarEntries(),
     ...getLayoutEntries(),
     ...(tilingWindowModeEntry ? [tilingWindowModeEntry] : []),
@@ -159,7 +161,8 @@ export function AppearancePane({
   ]
 
   const interfaceMatches = matchesSettingsSearch(searchQuery, interfaceSearchEntries)
-  const terminalMatches = matchesSettingsSearch(searchQuery, terminalSearchEntries)
+  const terminalMatches =
+    !isMakerMindDesktop() && matchesSettingsSearch(searchQuery, terminalSearchEntries)
   const windowMatches = matchesSettingsSearch(searchQuery, windowSearchEntries)
   const interfaceLabelMatches = matchesSettingsSearch(searchQuery, { title: interfaceTitle })
   const terminalLabelMatches = matchesSettingsSearch(searchQuery, { title: terminalTitle })
@@ -167,7 +170,37 @@ export function AppearancePane({
     title: windowSidebarTitle,
     description: windowSidebarSummary
   })
-  const appIconMatches = matchesSettingsSearch(searchQuery, getAppIconEntries())
+  const appIconMatches =
+    !isMakerMindDesktop() && matchesSettingsSearch(searchQuery, getAppIconEntries())
+
+  if (isMakerMindDesktop()) {
+    return (
+      <SettingsGroup title={t('makermind.settings.appearance', '外观')}>
+        <SettingsRow
+          label={t('makermind.settings.theme', '界面主题')}
+          description={t(
+            'makermind.settings.themeDescription',
+            '选择跟随系统、浅色或深色外观。'
+          )}
+          control={
+            <SettingsSegmentedControl
+              ariaLabel={t('makermind.settings.theme', '界面主题')}
+              value={settings.theme ?? 'system'}
+              onChange={(theme) => {
+                updateSettings({ theme })
+                applyTheme(theme)
+              }}
+              options={[
+                { value: 'system', label: t('makermind.settings.themeSystem', '跟随系统') },
+                { value: 'light', label: t('makermind.settings.themeLight', '浅色') },
+                { value: 'dark', label: t('makermind.settings.themeDark', '深色') }
+              ]}
+            />
+          }
+        />
+      </SettingsGroup>
+    )
+  }
 
   return (
     <>
@@ -210,6 +243,7 @@ export function AppearancePane({
             tilingWindowModeEntry={tilingWindowModeEntry}
             worktreeCardStyleEntry={worktreeCardStyleEntry}
             workspaceCardLayoutEntry={workspaceCardLayoutEntry}
+            showStatusBar={!isMakerMindDesktop()}
             forceVisiblePrimary={windowLabelMatches}
           />
         </SettingsGroup>

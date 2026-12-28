@@ -32,6 +32,7 @@ import {
   type RenderedTabStrip,
   stripSizeClassName
 } from './rendered-tab-strip'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 function TabBarNewTabMenuContentHost(
   menuProps: TabBarNewTabMenuContentProps
@@ -85,6 +86,7 @@ export function renderTabBarSurface(
   t: Translate = translate
 ): React.JSX.Element {
   const { worktreeId } = props
+  const makerMind = isMakerMindChatOnly()
   const { resolvedGroupId } = runtime
   const { newTabMenuOpen, setNewTabMenuOpen } = createMenu
   const { activeVisibleTabId } = itemProjection
@@ -211,7 +213,7 @@ export function renderTabBarSurface(
           </TooltipContent>
         </Tooltip>
       ) : null}
-      <DropdownMenu
+      {!makerMind ? <DropdownMenu
         open={newTabMenuOpen}
         onOpenChange={setNewTabMenuOpen}
         // Why: modal would disable body pointer events, making the Mobile Emulator "Hide" re-enable toast unclickable.
@@ -257,7 +259,7 @@ export function renderTabBarSurface(
           sharedBot={sharedBot}
           botGroup={botGroup}
         />
-      </DropdownMenu>
+      </DropdownMenu> : null}
     </div>
   )
 }

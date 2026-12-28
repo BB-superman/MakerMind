@@ -17,6 +17,8 @@ import {
   type ShortcutRowsByGroup
 } from './ShortcutFilterRail'
 import type { Translate } from '../../../i18n/use-translate'
+import { isMakerMindShortcutAction } from './makermind-shortcuts'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 export function buildShortcutRowVisibility(
   options: {
@@ -29,6 +31,7 @@ export function buildShortcutRowVisibility(
     managedBrowserCreationEnabled: boolean
     mobileEmulatorCreationEnabled: boolean
     agentDashboardEnabled: boolean
+    hideTerminalModeShortcut?: boolean
     settingsSearchQuery: string
     shortcutQuery: string
     shortcutFilter: ShortcutFilter
@@ -45,9 +48,12 @@ export function buildShortcutRowVisibility(
     rows: group.items
       .filter(
         (item) =>
+          (!isMakerMindChatOnly() || isMakerMindShortcutAction(item.id)) &&
           (options.managedBrowserCreationEnabled ||
             (item.id !== 'tab.newBrowser' && item.id !== 'tab.newBrowserSplitRight')) &&
           (options.mobileEmulatorCreationEnabled || item.id !== 'tab.newSimulator') &&
+          (!options.hideTerminalModeShortcut ||
+            (item.id !== 'terminal.toggleNativeChat' && item.id !== 'tab.newTerminal')) &&
           // Binding an experimental action while disabled would silently do nothing; a saved
           // chord still reserves its keys, so keep that row to let the user clear it.
           (options.agentDashboardEnabled ||

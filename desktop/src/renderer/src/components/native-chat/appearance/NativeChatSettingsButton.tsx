@@ -30,10 +30,12 @@ import {
 import { withWindowNativeChatFontSize } from './native-chat-appearance-style'
 import { writeNativeChatAppearance } from './native-chat-appearance-write'
 import { writeNativeChatFontSize } from './native-chat-font-size-write'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 // Mounted only while the menu is open so closed pane headers hold no settings subscriptions.
 function NativeChatSettingsMenuItems(): React.JSX.Element {
   const t = useTranslate()
+  const makerMindChatOnly = isMakerMindChatOnly()
   const { nativeChatAppearance, windowNativeChatFontSize, terminalFontSize, keybindings } =
     useAppStoreFields(
       ['settings', 'nativeChatFontSize', 'keybindings'],
@@ -99,7 +101,7 @@ function NativeChatSettingsMenuItems(): React.JSX.Element {
         <span>{t('settings.appearance.chat.reset', 'Reset')}</span>
         {resetShortcut ? <DropdownMenuShortcut>{resetShortcut}</DropdownMenuShortcut> : null}
       </DropdownMenuItem>
-      {matching ? (
+      {matching && !makerMindChatOnly ? (
         <p className="px-2 py-1 text-2xs text-muted-foreground">{chatTerminalControlledHint(t)}</p>
       ) : null}
       <DropdownMenuSeparator />

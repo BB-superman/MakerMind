@@ -3594,7 +3594,7 @@
       "df1d56bf87": "Çalışma alanı kabuğu bir hatayla karşılaştı.",
       "9e0b441a91": "Sağ kenar çubuğunu aç/kapat",
       "e81217c1b7": "Uygulama Adını Gizle",
-      "5096cbbc86": "Orca",
+      "5096cbbc86": "MakerMind",
       "8b0b8eb54f": "Uygulama menüsü",
       "caea5b51b9": "Şimdi yeniden başlat",
       "0a9e810705": "Değişiklikler yeniden başlatana kadar kaydedilmeyecek. Önceki sekmeleriniz diskte güvende.",
@@ -5252,7 +5252,7 @@
       },
       "Landing": {
         "f9eaa9e12d": "Proje ekle",
-        "6ca6ff404e": "ORCA",
+        "6ca6ff404e": "MakerMind",
         "520304a067": "Orca logosu",
         "c1cf168479": "Gizle",
         "00cee697c1": "GitHub hesabınızı bağlamak için bir terminalde \"gh auth login\" komutunu çalıştırın.",

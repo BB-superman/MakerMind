@@ -17,6 +17,7 @@ import { resolveNativeChatTabAgentEvidence } from '../../../tab-bar/session-acti
 import { canToggleNativeChat } from '../../../../../../shared/native-chat/native-chat-availability'
 import { isNativeChatTranscriptLocalReadable } from '../../../../../../shared/native-chat/transcript/messages/native-chat-transcript-readability'
 import { matchesNativeChatToggleShortcut } from './native-chat-shortcut'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { resolveKeyboardWorkspaceId } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
@@ -57,7 +58,7 @@ export function useNativeChatToggleShortcut(worktreeId: string, isWorktreeActive
     pluginCommandsRef.current = pluginCommands
   }, [pluginCommands])
   useEffect(() => {
-    if (!isWorktreeActive) {
+    if (!isWorktreeActive || isMakerMindChatOnly()) {
       return
     }
     const platform = getShortcutPlatform()

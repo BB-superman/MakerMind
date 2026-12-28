@@ -6,6 +6,7 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import { GhosttyDiscoveryRow } from './GhosttyDiscoveryRow'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import { ThemeSlotControl, useThemeLooks } from './ThemeLookGallery'
 import { ThemeLookCarousel, openThemePluginDirectory } from './ThemeLookCarousel'
 import { ThemeModeControl } from './ThemeModeControl'
@@ -78,12 +79,16 @@ export function ThemeStep({
   onLookBaselineChange
 }: ThemeStepProps) {
   const t = useTranslate()
+  const makerMindChatOnly = isMakerMindChatOnly()
   const [importing, setImporting] = useState(false)
   const [discovery, setDiscovery] = useState<DiscoveryState>({ status: 'idle' })
   const mountedRef = useMountedRef()
 
   // Preview on mount for discovery; apply settings only after explicit Import.
   useEffect(() => {
+    if (makerMindChatOnly) {
+      return
+    }
     // Import is macOS-only; skip other platforms’ IPC/telemetry so absence rates reflect eligible hosts.
     if (!navigator.userAgent.includes('Mac')) {
       return
@@ -125,7 +130,7 @@ export function ThemeStep({
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [makerMindChatOnly])
 
   const importGhostty = async (preview: TerminalConfigImportPreview) => {
     if (!settings || importing) {
@@ -207,7 +212,11 @@ export function ThemeStep({
     <div className="space-y-6">
       <div className="space-y-3">
         <ThemeLookCarousel
-          looks={looks[base]}
+          looks={
+            makerMindChatOnly
+              ? looks[base].filter((look) => look.kind === 'built-in')
+              : looks[base]
+          }
           selectedId={selected[base]}
           onPick={pickLook}
           ariaLabel={
@@ -231,24 +240,28 @@ export function ThemeStep({
           }
         />
 
-        <div className="px-0.5">
-          <button
-            type="button"
-            className="inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-            onClick={openThemePluginDirectory}
-          >
-            {t('components.onboarding.theme.looks.browseThemePlugins', 'Browse theme plugins')}
-            <ExternalLink className="size-3" />
-          </button>
-        </div>
+        {makerMindChatOnly ? null : (
+          <div className="px-0.5">
+            <button
+              type="button"
+              className="inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              onClick={openThemePluginDirectory}
+            >
+              {t('components.onboarding.theme.looks.browseThemePlugins', 'Browse theme plugins')}
+              <ExternalLink className="size-3" />
+            </button>
+          </div>
+        )}
       </div>
 
-      <GhosttyDiscoveryRow
-        discovery={discovery}
-        importing={importing}
-        disabled={!settings}
-        onImport={importGhostty}
-      />
+      {makerMindChatOnly ? null : (
+        <GhosttyDiscoveryRow
+          discovery={discovery}
+          importing={importing}
+          disabled={!settings}
+          onImport={importGhostty}
+        />
+      )}
     </div>
   )
 }

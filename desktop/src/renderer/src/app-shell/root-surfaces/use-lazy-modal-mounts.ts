@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { resolveMountedLazyModalIds, type LazyModalId } from '../../lazy-modal-mount-state'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 /** Retain first-opened lazy modals for state and smooth reopening; AddRepo unmounts after its close cleanup. */
 export function useLazyModalMounts(): {
@@ -13,7 +14,7 @@ export function useLazyModalMounts(): {
   const unmountAddRepoDialogTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    if (activeModal === 'add-repo') {
+    if (activeModal === 'add-repo' && !isMakerMindChatOnly()) {
       if (unmountAddRepoDialogTimerRef.current) {
         clearTimeout(unmountAddRepoDialogTimerRef.current)
         unmountAddRepoDialogTimerRef.current = null

@@ -45,6 +45,7 @@ import { useLocalAgentCliUpdateCheck } from '../components/agent-cli-update/use-
 import * as surfaceSettings from './root-surfaces/app-root-surface-settings'
 import type { FloatingWorkspacePanelState } from '../components/floating-terminal/workspace/use-floating-workspace-panel'
 import type { OnboardingGate } from './startup/use-onboarding-and-feature-tips'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 import {
   AddProjectFromFolderDialog,
@@ -93,6 +94,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
   onboardingGate: OnboardingGate
 }): React.JSX.Element {
   const t = useTranslate()
+  const makerMindChatOnly = isMakerMindChatOnly()
   const languageReady = useLanguageReadiness((state) => state.ready)
   const { mountedLazyModalIds, shouldMountAddRepoDialog } = useLazyModalMounts()
   usePrefetchAvatarCapability()
@@ -121,7 +123,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
 
   return (
     <>
-      {floatingWorkspace.shouldMountPanel ? (
+      {floatingWorkspace.shouldMountPanel && !isMakerMindChatOnly() ? (
         <Suspense fallback={null}>
           <OverlayBoundary
             boundaryId="overlay.floating-workspace"
@@ -140,7 +142,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
           </OverlayBoundary>
         </Suspense>
       ) : null}
-      {statusBarVisible && !isSingleWorkspaceWindow() ? (
+      {statusBarVisible && !isSingleWorkspaceWindow() && !isMakerMindChatOnly() ? (
         <Suspense fallback={<div className="h-6 min-h-[24px] shrink-0 bg-shell-frame" />}>
           <OverlayBoundary
             boundaryId="overlay.status-bar"
@@ -152,7 +154,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
           </OverlayBoundary>
         </Suspense>
       ) : null}
-      {activeModal === 'new-workspace-composer' ? (
+      {!isMakerMindChatOnly() && activeModal === 'new-workspace-composer' ? (
         <ModalBoundary boundaryId="modal.new-workspace-composer" resetKey>
           <Suspense fallback={<WorkspaceDialogLoading modal="new-workspace-composer" />}>
             <NewWorkspaceComposerModal />
@@ -160,23 +162,23 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
         </ModalBoundary>
       ) : null}
       <Suspense fallback={null}>
-        {shouldMountAddRepoDialog ? (
+        {shouldMountAddRepoDialog && !isMakerMindChatOnly() ? (
           <ModalBoundary boundaryId="modal.add-repo" resetKey={activeModal === 'add-repo'}>
             <AddRepoDialog />
           </ModalBoundary>
         ) : null}
         {/* Settings can add projects without Sidebar; host its handoff dialogs here too. */}
-        {activeModal === 'confirm-non-git-folder' ? (
+        {!makerMindChatOnly && activeModal === 'confirm-non-git-folder' ? (
           <ModalBoundary boundaryId="modal.confirm-non-git-folder" resetKey>
             <NonGitFolderDialog />
           </ModalBoundary>
         ) : null}
-        {activeModal === 'confirm-add-project-from-folder' ? (
+        {!makerMindChatOnly && activeModal === 'confirm-add-project-from-folder' ? (
           <ModalBoundary boundaryId="modal.confirm-add-project-from-folder" resetKey>
             <AddProjectFromFolderDialog />
           </ModalBoundary>
         ) : null}
-        {activeModal === 'project-added' ? (
+        {!makerMindChatOnly && activeModal === 'project-added' ? (
           <ModalBoundary boundaryId="modal.project-added" resetKey>
             <ProjectAddedDialog />
           </ModalBoundary>
@@ -187,22 +189,22 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
             <AiVaultSessionHistoryDialog />
           </ModalBoundary>
         ) : null}
-        {activeModal === 'chat-account-usage' ? (
+        {!makerMindChatOnly && activeModal === 'chat-account-usage' ? (
           <ModalBoundary boundaryId="modal.chat-account-usage" resetKey>
             <NativeChatAccountUsageDialog />
           </ModalBoundary>
         ) : null}
         {/* Own store, not activeModal: another modal must never evict a running move. */}
-        <WslMoveDialogHost />
+        {!makerMindChatOnly && <WslMoveDialogHost />}
         {/* Opened by toast, SSH host row and terminal pane. */}
-        {activeModal === 'node-dist-mirror' ? (
+        {!makerMindChatOnly && activeModal === 'node-dist-mirror' ? (
           <ModalBoundary boundaryId="modal.node-dist-mirror" resetKey>
             <NodeDistMirrorDialog />
           </ModalBoundary>
         ) : null}
-        <AgentCliUpdateFailedDialogHost />
+        {!makerMindChatOnly && <AgentCliUpdateFailedDialogHost />}
         {/* The viewer must outlive the virtualized chat row that opened it. */}
-        {activeModal === 'diagram-viewer' ? (
+        {!makerMindChatOnly && activeModal === 'diagram-viewer' ? (
           <ModalBoundary boundaryId="modal.diagram-viewer" resetKey>
             <DiagramViewerModal />
           </ModalBoundary>
@@ -210,7 +212,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
       </Suspense>
       {/* Keep lazy root surfaces under the shared Radix Tooltip provider. */}
       <Suspense fallback={null}>
-        {mountedLazyModalIds.has('workspace-cleanup') ? (
+        {!makerMindChatOnly && mountedLazyModalIds.has('workspace-cleanup') ? (
           <ModalBoundary
             boundaryId="modal.workspace-cleanup"
             resetKey={activeModal === 'workspace-cleanup'}
@@ -218,12 +220,12 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
             <WorkspaceCleanupDialog />
           </ModalBoundary>
         ) : null}
-        {activeModal === 'workspace-cleanup-setup' ? (
+        {!makerMindChatOnly && activeModal === 'workspace-cleanup-setup' ? (
           <ModalBoundary boundaryId="modal.workspace-cleanup-setup" resetKey>
             <WorkspaceCleanupSetupDialog />
           </ModalBoundary>
         ) : null}
-        {mountedLazyModalIds.has('quick-open') ? (
+        {!makerMindChatOnly && mountedLazyModalIds.has('quick-open') ? (
           <ModalBoundary boundaryId="modal.quick-open" resetKey={activeModal === 'quick-open'}>
             <QuickOpen />
           </ModalBoundary>
@@ -233,18 +235,18 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
             <SetupGuideModal />
           </ModalBoundary>
         ) : null}
-        {mountedLazyModalIds.has('feature-wall') ? (
+        {!makerMindChatOnly && mountedLazyModalIds.has('feature-wall') ? (
           <ModalBoundary boundaryId="modal.feature-wall" resetKey={activeModal === 'feature-wall'}>
             <FeatureWallModal />
           </ModalBoundary>
         ) : null}
-        {mountedLazyModalIds.has('feature-tips') ? (
+        {!makerMindChatOnly && mountedLazyModalIds.has('feature-tips') ? (
           <ModalBoundary boundaryId="modal.feature-tips" resetKey={activeModal === 'feature-tips'}>
             <FeatureTipsModal />
           </ModalBoundary>
         ) : null}
       </Suspense>
-      {mountedLazyModalIds.has('worktree-palette') ? (
+      {!makerMindChatOnly && mountedLazyModalIds.has('worktree-palette') ? (
         <ModalBoundary
           boundaryId="modal.worktree-palette"
           resetKey={activeModal === 'worktree-palette'}
@@ -259,20 +261,21 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
           <SetupGuideTelemetryObserver />
         </Suspense>
       )}
-      {activeContextualTourId !== null && (
+      {!makerMindChatOnly && activeContextualTourId !== null && (
         <Suspense fallback={null}>
           <ContextualTourOverlay />
         </Suspense>
       )}
       {/* Wait for UI hydration so default visibility cannot flash a saved-hidden pet. */}
-      {shouldRenderPetOverlay({ persistedUIReady, petEnabled, petVisible }) ? (
+      {!makerMindChatOnly &&
+      shouldRenderPetOverlay({ persistedUIReady, petEnabled, petVisible }) ? (
         <Suspense fallback={null}>
           <OverlayBoundary boundaryId="overlay.pet" resetKey={petVisible}>
             <PetOverlay />
           </OverlayBoundary>
         </Suspense>
       ) : null}
-      <MacosUpdateRequirementHost />
+      {!makerMindChatOnly && <MacosUpdateRequirementHost />}
       <AppNotificationCards
         activeView={activeView}
         shouldMountUpdateCard={shouldMountUpdateCard}
@@ -287,18 +290,22 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
         >
           <NativeChatResumeToasts />
         </LazyBackgroundService>
-        <McpStaleTerminalsStartupOffer />
+        {!makerMindChatOnly && <McpStaleTerminalsStartupOffer />}
       </OverlayBoundary>
-      {isSecondaryAppWindow() ? (
+      {makerMindChatOnly ? null : isSecondaryAppWindow() ? (
         <SecondaryStarNagRunObserver />
       ) : (
         <StarNagAgentValueMomentObserver />
       )}
-      <LanguagePackDiscoveryHost
-        onboardingKnown={onboardingGate.onboarding !== null}
-        onboardingVisible={onboardingGate.shouldRender}
-      />
-      <PluginInstallTrustDialogHost />
+      {!makerMindChatOnly && (
+        <>
+          <LanguagePackDiscoveryHost
+            onboardingKnown={onboardingGate.onboarding !== null}
+            onboardingVisible={onboardingGate.shouldRender}
+          />
+          <PluginInstallTrustDialogHost />
+        </>
+      )}
       {/* Mount once per session; the internal gate selects pre-telemetry users (telemetry-plan.md §First-launch experience). */}
       <OverlayBoundary boundaryId="overlay.telemetry-first-launch" resetKey={telemetryOptedIn}>
         <TelemetryFirstLaunchSurface />
@@ -310,33 +317,35 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
         <HistorySwipeIndicator />
       </OverlayBoundary>
       <Suspense fallback={null}>
-        {activeModal === 'delete-old-orca-chats' ? (
+        {!makerMindChatOnly && activeModal === 'delete-old-orca-chats' ? (
           <ModalBoundary boundaryId="modal.delete-old-orca-chats" resetKey>
             <DeleteOldOrcaChatsDialog />
           </ModalBoundary>
         ) : null}
-        {activeModal === 'delete-worktree' ? (
+        {!makerMindChatOnly && activeModal === 'delete-worktree' ? (
           <ModalBoundary boundaryId="modal.delete-worktree" resetKey>
             <DeleteWorktreeDialog />
           </ModalBoundary>
         ) : null}
-        {activeModal === 'preserved-branch-review' ? (
+        {!makerMindChatOnly && activeModal === 'preserved-branch-review' ? (
           <ModalBoundary boundaryId="modal.preserved-branch-review" resetKey>
             <PreservedBranchBatchReviewModal />
           </ModalBoundary>
         ) : null}
-        <OrcaYamlTrustDialogHost />
+        {!makerMindChatOnly && <OrcaYamlTrustDialogHost />}
       </Suspense>
-      {hasSshCredentialRequest ? (
+      {!makerMindChatOnly && hasSshCredentialRequest ? (
         <Suspense fallback={null}>
           <ModalBoundary boundaryId="modal.ssh-passphrase" resetKey={activeModal}>
             <SshPassphraseDialog />
           </ModalBoundary>
         </Suspense>
       ) : null}
-      <ModalBoundary boundaryId="modal.markdown-template-picker" resetKey={activeModal}>
-        <MarkdownTemplatePicker />
-      </ModalBoundary>
+      {!makerMindChatOnly && (
+        <ModalBoundary boundaryId="modal.markdown-template-picker" resetKey={activeModal}>
+          <MarkdownTemplatePicker />
+        </ModalBoundary>
+      )}
       <ModalBoundary
         boundaryId="modal.crash-report"
         reportAsCrash={false}
@@ -375,21 +384,25 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
             document.body
           )
         : null}
-      {shouldMountDictation && (
+      {!makerMindChatOnly && shouldMountDictation && (
         <Suspense fallback={null}>
           <OverlayBoundary boundaryId="overlay.dictation" resetKey={activeView}>
             <DictationController />
           </OverlayBoundary>
         </Suspense>
       )}
-      <OverlayBoundary boundaryId="overlay.recent-tab-switcher" resetKey={activeView}>
-        <RecentTabSwitcher />
-      </OverlayBoundary>
+      {!makerMindChatOnly && (
+        <OverlayBoundary boundaryId="overlay.recent-tab-switcher" resetKey={activeView}>
+          <RecentTabSwitcher />
+        </OverlayBoundary>
+      )}
       {/* Its live terminal requires the link-routing preference context. */}
-      <OverlayBoundary boundaryId="overlay.skill-freshness-update-dialog">
-        <SkillFreshnessUpdateDialogHost />
-      </OverlayBoundary>
-      {remoteServerUpdateDialogOpen && (
+      {!makerMindChatOnly && (
+        <OverlayBoundary boundaryId="overlay.skill-freshness-update-dialog">
+          <SkillFreshnessUpdateDialogHost />
+        </OverlayBoundary>
+      )}
+      {!makerMindChatOnly && remoteServerUpdateDialogOpen && (
         <Suspense fallback={null}>
           <OverlayBoundary boundaryId="overlay.remote-server-update-dialog">
             <RemoteServerUpdateDialog />

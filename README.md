@@ -1,31 +1,51 @@
 # MakerMind 0.2 · Windows 硬件工作台
 
-#嘉立创EDA AI生态热身赛
+MakerMind 正在从通用代码工作台适配为嘉立创 EDA 工程与 AI 对话工具。当前版本仍处于开发验证阶段。
 
-MakerMind 使用项目品牌图标（desktop/resources/build/icon.ico）。
+## 当前能力
 
-采用 [ORCA v1.4.316](https://github.com/stablyai/orca/tree/2c4d6387ff75d332e5c5189f6b1e575cd877dfef) 完整桌面源码。保留 [MIT 许可](desktop/LICENSE)。Windows x64 技术验证版，嘉立创 EDA 工程只读查询已在独立测试副本通过。详见 [实测记录](docs/reports/07-官方CLI与工程验证.md)。
+- 欢迎页提供打开嘉立创 EDA 工程和新建工程入口。
+- MakerMind 本地服务通过嘉立创官方 CLI 检测客户端、发现会话并读取受限工程信息。
+- 设置页提供模型连接配置、嘉立创 EDA 连接状态、Git、外观、快捷键和隐私相关入口。
+- Agent 交互以聊天为唯一可选表面，只显示具备 Chat 能力的 Agent。
+- 个人工程、模型凭据、授权信息和本机配置不纳入项目仓库。
 
-## 开始使用
+## 已知限制
 
-解压 Windows 包后启动 MakerMind-0.2/MakerMind.exe。也可在解压目录运行 Install.ps1 复制到当前用户的 Programs 目录。安装脚本遇到同名目录会退出。配置保存在 %APPDATA%/MakerMind，保留整个程序目录。
+- 真实工程打开、创建和重连尚未在本轮用独立测试工程完成复验。以 [工程入口适配记录](docs/reports/08-嘉立创工程入口适配.md) 为准。
+- 模型配置与实际聊天会话的完整连通性尚未通过最终联合验收。
+- 聊天页的终端切换、继续到终端及终端模式设置入口已隐藏，新 Agent 启动仅显示支持聊天的选项。旧配置中的终端默认值仍保存在内部，但 MakerMind 的用户入口不使用它。底层共享工作区容器和终端会话恢复代码仍在，尚未完成架构级拆分。
+- 新建终端菜单、浮动终端入口、终端专用快捷操作和普通代码工作区新建弹窗入口已阻断。旧保存终端标签可能继续恢复显示，尚未迁移。
+- 嘉立创账号登录由嘉立创 EDA 客户端管理。MakerMind 的“打开嘉立创 EDA”入口只启动客户端，不代表已登录或已同步。
+- 官方工程创建接口存在 Beta 标识。未经实机核验的创建结果不能作为稳定能力承诺。
 
-1. 原版引导选择聊天界面和 Pi。打开设置 → 通用 → MakerMind，输入供应商、含版本路径的 Base URL、模型 ID 和密钥。测试发送一条短消息，保存后新建 Pi 对话。新增配置可在原生模型选择器中切换。密钥由 Electron safeStorage 加密，Pi 使用本机临时代理令牌。其他原版 Agent 独立配置。
-2. 本机验证用 Ollama，工具对话选 qwen3-vl:4b，gemma3:4b 仅聊天。PowerShell 运行下列命令并保留进程。配置使用 http://127.0.0.1:11439/v1 和占位密钥 ollama。不会自动安装模型。
-   
-   ~~~powershell
-   $env:OLLAMA_HOST='127.0.0.1:11439'
-   ollama serve
-   ~~~
-3. 打开专业版 4.1.70+ 的原理图或 PCB，从通用设置选择 EDA 窗口并测试连接。使用官方 CLI，无需安装扩展。
-4. 在 Pi 中选择支持工具的模型，询问 U3 型号或 PCB 网络。远程发送前确认工程摘录。回环代理视作本地服务。
+## 本地构建
 
-## 工程与验收
+项目源码位于 `desktop/` 和 `runtime/mm/`。当前验证构建位于可重新生成的 `desktop/out/`；正式安装包由 `build.ps1` 创建到 `dist/`。`upstream/electron.zip` 仅作为离线 Electron 构建缓存保留。
 
-- [V0.2 官方 CLI 接入与实测](docs/07-官方CLI与工程验证.md) · [技术方案增补](docs/MakerMind-V0.2-技术方案增补.pdf)
-- [总体方案](docs/MakerMind-项目方案书-V4.0.pdf) · [开发路线](docs/01-开发顺序.md) · [开源参考](docs/02-功能参考.md)
-- desktop 为上游源码及接入改动，runtime/mm 为连接服务。legacy/v0.1 是旧版归档，旧版案例不进入新工作台。
-- 构建环境为 Windows x64、Node.js 24、npm 和已安装的同版本 ORCA。根目录运行 .\build.ps1。脚本使用锁文件和校验过的 Electron 45.6.1，复用本机 ORCA 同版本 Windows 原生依赖。关闭工作台后在干净输出目录构建。仅桌面端，未签名。
-- 连接测试可运行 node --test runtime/mm/test.mjs。请勿提交个人配置、安装包及测试日志。
+```powershell
+.\build.ps1
+node --test runtime/mm/test.mjs
+```
 
+构建会复用已准备的 Electron 文件、桌面依赖以及 `local-data/Install/` 下的运行时资源。修改桌面页面后，应运行对应的类型检查与组件验证，再打包并启动 MakerMind 复核。不要从构建产物反向修改正式源码。
 
+## 目录边界
+
+- `desktop/`：MakerMind 桌面端完整源码，当前上游基线仍为 ORCA 1.4.316。
+- `runtime/mm/`：MakerMind 本地模型代理、嘉立创 EDA CLI 适配和安全存储。
+- `resources/easyeda/`：嘉立创官方 CLI、API、Skill 与许可资料。
+- `third_party/`：必须保留的第三方版权与许可证材料。
+- `packaging/`：打包依赖与安装脚本。
+- `local-data/`：本机安装副本、运行数据和嘉立创 EDA 备份。该目录已被 Git 忽略，不属于源码，也不应上传 GitHub。
+- `upstream/`：只保留 `electron.zip` 构建缓存；临时解包和打包阶段目录在每次打包后应清理。
+- `desktop/out/`、`desktop/.cache/`、`dist/`：生成物。其中 `desktop/out/` 当前保留为最近一次验证构建，其余旧产物已删除。
+
+## 项目资料
+
+- [开发顺序](docs/01-开发顺序.md)
+- [开源功能参考](docs/02-功能参考.md)
+- [嘉立创工程入口适配记录](docs/reports/08-嘉立创工程入口适配.md)
+- [全应用页面与功能审计](docs/reports/09-MakerMind全应用页面与功能审计.md)
+- [嘉立创 EDA 界面与工程模型适配方案](docs/proposals/MakerMind-V0.3-嘉立创EDA界面与工程模型适配方案.md)
+- 第三方版权与许可证资料位于 `third_party/` 和相关资源目录。

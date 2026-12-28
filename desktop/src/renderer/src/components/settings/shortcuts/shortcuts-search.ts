@@ -5,6 +5,8 @@ import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { localizeKeybindingDefinition } from './keybinding-title-copy'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
+import { isMakerMindShortcutAction } from './makermind-shortcuts'
 
 export const getTerminalShortcutPolicySearchEntry = createLocalizedCatalog(
   (): SettingsSearchEntry => ({
@@ -67,10 +69,11 @@ export function getShortcutsPaneSearchEntries(options?: {
           (includeManagedBrowser ||
             (actionId !== 'tab.newBrowser' && actionId !== 'tab.newBrowserSplitRight')) &&
           (includeMobileEmulator || actionId !== 'tab.newSimulator') &&
+          (!isMakerMindChatOnly() || isMakerMindShortcutAction(actionId)) &&
           (includeFloatingWorkspace || !isFloatingWorkspaceKeybindingActionId(actionId)) &&
           (includeWorkspaceBoard || actionId !== 'workspace.openBoard')
       )
       .map(({ searchEntry }) => searchEntry),
-    getTerminalShortcutPolicySearchEntry()
+    ...(isMakerMindChatOnly() ? [] : [getTerminalShortcutPolicySearchEntry()])
   ]
 }

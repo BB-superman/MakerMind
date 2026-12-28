@@ -185,7 +185,11 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
   windowsSigningProvider: process.env.ORCA_WINDOWS_SIGNING_PROVIDER
 })
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
-const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
+const devChannelRepo = isHourlyChannel
+  ? 'MakerMind-hourly'
+  : isAdhocChannel
+    ? 'MakerMind-adhoc'
+    : null
 const appId = 'io.makermind.desktop'
 const featureWallResources = {
   from: 'resources/onboarding/feature-wall',
@@ -351,7 +355,7 @@ const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
 module.exports = {
   appId,
   productName: 'MakerMind',
-  protocols: [{ name: 'Orca', schemes: ['orca'] }],
+  protocols: [{ name: 'MakerMind', schemes: ['makermind'] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
   // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Orca.exe
@@ -1159,8 +1163,8 @@ module.exports = {
   npmRebuild: true,
   publish: {
     provider: 'github',
-    owner: 'stablyai',
-    repo: devChannelRepo ?? 'orca',
+    owner: 'BB-superman',
+    repo: devChannelRepo ?? 'MakerMind',
     // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
     releaseType: devChannelRepo ? 'prerelease' : 'draft',
     ...getWindowsUpdateChannelPublishOptions()

@@ -29,10 +29,15 @@ import { GENERAL_SUB_PAGE_ENTRY_ANCHORS } from '../general/general-setting-ancho
 import { getGeneralSubPageTitle } from '../general/general-sub-pages'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import { createSettingsProjectHeaderRepoLookup } from './settings-project-tree'
 import { useSettingsProjectTree } from './use-settings-project-tree'
 import type { SettingsProjectNavSection } from './SettingsProjectNavRow'
-import { buildSettingsPageNavGroups, buildSettingsPageRows } from './settings-pages'
+import {
+  buildSettingsPageNavGroups,
+  buildSettingsPageRows,
+  MAKERMIND_SETTINGS_SECTION_IDS
+} from './settings-pages'
 import { useActivePageSectionIds } from './use-active-page-section-ids'
 
 const EMPTY_SECTION_SEARCH_ENTRIES: SettingsSearchEntry[] = []
@@ -142,11 +147,79 @@ export function useSettingsNavigationModel(
   ])
   const navSections = useMemo(
     () =>
-      baseNavSections.map((section) => {
-        const installStatus = capabilityInstallStatusBySectionId.get(section.id)
-        return installStatus ? { ...section, installStatus } : section
-      }),
-    [baseNavSections, capabilityInstallStatusBySectionId]
+      baseNavSections
+        .filter((section) => MAKERMIND_SETTINGS_SECTION_IDS.has(section.id))
+        .map((section) => {
+          const installStatus = capabilityInstallStatusBySectionId.get(section.id)
+          if (isMakerMindDesktop()) {
+            const makerMindSection =
+              section.id === 'general'
+                ? {
+                    title: t('makermind.settings.connections', '模型与嘉立创 EDA'),
+                    description: t(
+                      'makermind.settings.connectionsDescription',
+                      '配置 AI 模型并连接本机嘉立创 EDA 工程。'
+                    ),
+                    searchKeywords: ['模型', '供应商', 'API', '嘉立创', 'EDA', '连接']
+                  }
+                : section.id === 'git'
+                  ? {
+                      title: t('makermind.settings.versionControl', '工程版本管理'),
+                      description: t(
+                        'makermind.settings.versionControlDescription',
+                        '管理当前工程文件的 Git 版本、提交记录和恢复点。'
+                      ),
+                      searchKeywords: ['Git', '版本', '提交', '历史', '恢复', '工程']
+                    }
+                  : section.id === 'appearance'
+                    ? {
+                        title: t('makermind.settings.appearance', '外观'),
+                        description: t(
+                          'makermind.settings.appearanceDescription',
+                          '调整 MakerMind 的主题和界面外观。'
+                        ),
+                        searchKeywords: ['主题', '颜色', '浅色', '深色', '外观']
+                      }
+                    : section.id === 'shortcuts'
+                      ? {
+                          title: t('makermind.settings.shortcuts', '快捷键'),
+                          description: t(
+                            'makermind.settings.shortcutsDescription',
+                            '调整聊天、标签页和常用操作的快捷键。'
+                          ),
+                          searchKeywords: ['快捷键', '键盘', '聊天', '标签页']
+                        }
+                      : section.id === 'privacy'
+                        ? {
+                            title: t('makermind.settings.privacy', '隐私与安全'),
+                            description: t(
+                              'makermind.settings.privacyDescription',
+                              '查看诊断、遥测和工程数据保护选项。'
+                            ),
+                            searchKeywords: ['隐私', '安全', '诊断', '遥测', '数据']
+                          }
+                        : section.id === 'session-history'
+                          ? {
+                              title: t('makermind.settings.sessionHistory', '会话历史'),
+                              description: t(
+                                'makermind.settings.sessionHistoryDescription',
+                                '管理本机保存的 AI 对话记录。'
+                              ),
+                              searchKeywords: ['会话', '历史', '对话', '记录']
+                            }
+                          : null
+            if (makerMindSection) {
+              return {
+                ...section,
+                ...makerMindSection,
+                searchEntries: [],
+                ...(installStatus ? { installStatus } : {})
+              }
+            }
+          }
+          return installStatus ? { ...section, installStatus } : section
+        }),
+    [baseNavSections, capabilityInstallStatusBySectionId, t]
   )
   const navSectionById = useMemo(
     () => new Map(navSections.map((section) => [section.id, section] as const)),

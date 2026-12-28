@@ -7,6 +7,7 @@ import type { TerminalPaneController } from '../controller/use-terminal-pane-con
 import { useAppStore } from '@/store/index'
 import { resolvePaneAgentSessionId } from '../../../lib/agent-session/identity/pane-agent-session-id'
 import { NativeChatPaneCover } from './NativeChatPaneCover'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const NativeChatView = lazy(() => import('../../native-chat/NativeChatView'))
 
@@ -31,7 +32,6 @@ export function TerminalPaneNativeChatPortal({
     paneTitles,
     readNativeChatTerminalDraft,
     resolveAgentForLeaf,
-    switchNativeChatToTerminal,
     tabId
   } = controller
   const chatPaneSessionId = useAppStore((state) =>
@@ -82,7 +82,9 @@ export function TerminalPaneNativeChatPortal({
           launchAgent={chatPaneLaunchAgent}
           resolvedAgent={chatPaneResolvedAgent}
           ownsTabWideLaunchDraft={chatPaneOwnsTabWideLaunchDraft}
-          onSwitchToTerminal={switchNativeChatToTerminal}
+          onSwitchToTerminal={
+            isMakerMindChatOnly() ? undefined : controller.switchNativeChatToTerminal
+          }
           readTerminalDraft={readNativeChatTerminalDraft}
           contextMenuActions={contextMenuActions}
         />

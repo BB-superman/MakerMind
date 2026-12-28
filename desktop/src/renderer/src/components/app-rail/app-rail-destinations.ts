@@ -1,30 +1,18 @@
 import { appStoreActions } from '@/store/actions'
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
+import { navigateFromRail } from './app-rail-navigation'
+import { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import {
   shouldShowArtifactsButton,
   shouldShowAutomationsButton,
   shouldShowMobileButton,
   shouldShowSkillsButton
 } from '@/components/sidebar/chrome/SidebarNav'
-import { navigateFromRail } from './app-rail-navigation'
 import { shouldShowPluginsRailPage } from './plugins-rail-page-visibility'
-import { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
 
 export { APP_RAIL_DESTINATION_IDS, type AppRailDestinationId } from './app-rail-layout'
-
-// The same visibility preferences the list rows read.
-const DESTINATION_VISIBLE: Record<
-  AppRailDestinationId,
-  (settings: AppState['settings']) => boolean
-> = {
-  tasks: (settings) => settings?.showTasksButton !== false,
-  automations: shouldShowAutomationsButton,
-  artifacts: shouldShowArtifactsButton,
-  skills: shouldShowSkillsButton,
-  plugins: shouldShowPluginsRailPage,
-  mobile: shouldShowMobileButton
-}
 
 // The settings Settings' "Show … button" switches write, so Customize persists through the same path.
 const DESTINATION_SETTING: Record<
@@ -42,6 +30,18 @@ const DESTINATION_SETTING: Record<
   skills: 'showSkillsButton',
   plugins: 'showPluginsButton',
   mobile: 'showMobileButton'
+}
+
+const DESTINATION_VISIBLE: Record<
+  AppRailDestinationId,
+  (settings: AppState['settings']) => boolean
+> = {
+  tasks: (settings) => settings?.showTasksButton !== false,
+  automations: shouldShowAutomationsButton,
+  artifacts: shouldShowArtifactsButton,
+  skills: shouldShowSkillsButton,
+  plugins: shouldShowPluginsRailPage,
+  mobile: shouldShowMobileButton
 }
 
 /** Show or hide a rail page. Like Settings' switch, hiding the current page leaves it open; only the button goes. */
@@ -66,6 +66,7 @@ export function isRailDestinationShown(
   s: Pick<AppState, 'settings'> & Partial<Pick<AppState, 'appRailPreview'>>,
   id: AppRailDestinationId
 ): boolean {
+  if (isMakerMindDesktop()) return false
   return (
     s.appRailPreview?.preferences[DESTINATION_SETTING[id]] ?? DESTINATION_VISIBLE[id](s.settings)
   )

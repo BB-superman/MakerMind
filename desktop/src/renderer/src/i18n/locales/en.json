@@ -3506,15 +3506,15 @@
     "moveWorkspaceToNewWindow": "Move Workspace to New Window",
     "moveTabToNewWindow": "Move Tab to New Window",
     "moveBackToMainWindow": "Move Back to Main Window",
-    "windowTitleFormat": "{{title}} — Orca"
+    "windowTitleFormat": "{{title}} — MakerMind"
   },
   "tray": {
-    "openOrca": "Open Orca",
+    "openOrca": "Open MakerMind",
     "quit": "Quit",
     "minimizeNotice": {
-      "body": "Orca is still running in the system tray"
+      "body": "MakerMind is still running in the system tray"
     },
-    "activityWaiting": "Orca - activity waiting",
+    "activityWaiting": "MakerMind - activity waiting",
     "activityWaitingSuffix": "activity waiting"
   },
   "worktreeJumpPalette": {
@@ -3610,7 +3610,7 @@
       "df1d56bf87": "The workspace shell hit an error.",
       "9e0b441a91": "Toggle right sidebar",
       "e81217c1b7": "Hide App Name",
-      "5096cbbc86": "Orca",
+      "5096cbbc86": "MakerMind",
       "8b0b8eb54f": "Application menu",
       "caea5b51b9": "Restart now",
       "0a9e810705": "Changes won't be saved until restart. Your previous tabs are safe on disk.",
@@ -5268,7 +5268,7 @@
       },
       "Landing": {
         "f9eaa9e12d": "Add project",
-        "6ca6ff404e": "ORCA",
+        "6ca6ff404e": "MakerMind",
         "520304a067": "Orca logo",
         "c1cf168479": "Hide",
         "00cee697c1": "Run \"gh auth login\" in a terminal to connect your GitHub account.",
@@ -9359,7 +9359,7 @@
           "selectedProjects_other": "{{count}} projects"
         },
         "SidebarSettingsHelpMenu": {
-          "ad3d3ed7f1": "Restart Orca",
+          "ad3d3ed7f1": "Restart MakerMind",
           "29c56f30ee": "Check for Updates",
           "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
@@ -18644,7 +18644,7 @@
         "NotificationStep": {
           "3bede04483": "Send test notification",
           "dc897423e1": "Choose notification sound",
-          "0fe570690c": "Pick the alert Orca plays after a desktop notification is delivered.",
+          "0fe570690c": "Pick the alert sound played after a desktop notification is delivered.",
           "0af746e41f": "Choose a sound",
           "e52aacf380": "Loading notification settings…",
           "3cd5374e22": "Notification settings are still loading",
@@ -23962,7 +23962,7 @@
         "reason": "Reason",
         "reasonSentAsMessage": "Reason, sent as a message",
         "needsAccess": "Needs access to",
-        "needsNewerOrca": "This request needs a newer version of Orca.",
+        "needsNewerOrca": "This request needs a newer version of MakerMind.",
         "denyAndSend": "Deny and send",
         "sendAndKeepPlanning": "Send and keep planning",
         "declineWords": "Or tell {{agent}} what to do instead…",
@@ -29082,25 +29082,25 @@
       "releaseListFailed": "Could not list {{channel}} builds (HTTP {{status}}).",
       "releaseListUnreadable": "Could not read the {{channel}} release list.",
       "rateLimitedSoon": "GitHub rate limit reached. Try again in a few minutes.",
-      "rateLimitedSoonSignedOut": "GitHub rate limit reached. Try again in a few minutes, or run `gh auth login` so Orca can use your account's higher limit.",
+      "rateLimitedSoonSignedOut": "GitHub rate limit reached. Try again in a few minutes, or run `gh auth login` so MakerMind can use your account's higher limit.",
       "rateLimitedInMinute": "GitHub rate limit reached. Try again in about a minute.",
-      "rateLimitedInMinuteSignedOut": "GitHub rate limit reached. Try again in about a minute, or run `gh auth login` so Orca can use your account's higher limit.",
+      "rateLimitedInMinuteSignedOut": "GitHub rate limit reached. Try again in about a minute, or run `gh auth login` so MakerMind can use your account's higher limit.",
       "rateLimitedInMinutes_one": "GitHub rate limit reached. Try again in about {{count}} minute.",
       "rateLimitedInMinutes_other": "GitHub rate limit reached. Try again in about {{count}} minutes.",
-      "rateLimitedInMinutesSignedOut_one": "GitHub rate limit reached. Try again in about {{count}} minute, or run `gh auth login` so Orca can use your account's higher limit.",
-      "rateLimitedInMinutesSignedOut_other": "GitHub rate limit reached. Try again in about {{count}} minutes, or run `gh auth login` so Orca can use your account's higher limit.",
-      "teamUpdatePolicy": "Your team manages Orca updates.",
-      "restartToInstallFailedMac": "Could not restart to install the update. Quit and reopen Orca, then try again.",
-      "installerStartFailed": "Could not start the update installer. Orca remains open.",
-      "runningInstancesCheckFailed": "Could not check for other running Orca instances. Orca remains open. Try again. If the check keeps failing, close the other Orca instances and background orca serve servers, then quit Orca to let the update install on exit. Reopen Orca afterwards.",
-      "serveRestartPrepareFailed": "Could not prepare the supervised server restart. Orca remains running.",
-      "serveNotSupervised": "This orca serve process was not started by an update-capable supervisor. Keep it running and update Orca through its service manager.",
+      "rateLimitedInMinutesSignedOut_one": "GitHub rate limit reached. Try again in about {{count}} minute, or run `gh auth login` so MakerMind can use your account's higher limit.",
+      "rateLimitedInMinutesSignedOut_other": "GitHub rate limit reached. Try again in about {{count}} minutes, or run `gh auth login` so MakerMind can use your account's higher limit.",
+      "teamUpdatePolicy": "Your team manages MakerMind updates.",
+      "restartToInstallFailedMac": "Could not restart to install the update. Quit and reopen MakerMind, then try again.",
+      "installerStartFailed": "Could not start the update installer. MakerMind remains open.",
+      "runningInstancesCheckFailed": "Could not check for other running MakerMind instances. MakerMind remains open. Try again. If the check keeps failing, close the other MakerMind instances and background services, then quit MakerMind to let the update install on exit. Reopen MakerMind afterwards.",
+      "serveRestartPrepareFailed": "Could not prepare the supervised server restart. MakerMind remains running.",
+      "serveNotSupervised": "This MakerMind service process was not started by an update-capable supervisor. Keep it running and update MakerMind through its service manager.",
       "serveUpdateIncomplete": "The server update did not complete: {{reason}}"
     },
     "automatic": {
-      "downloading": "Downloading Orca {{version}}…",
-      "installing": "Installing Orca {{version}}…",
-      "restarting": "Orca will restart automatically."
+      "downloading": "Downloading MakerMind {{version}}…",
+      "installing": "Installing MakerMind {{version}}…",
+      "restarting": "MakerMind will restart automatically."
     },
     "emergencyRequired": {
       "title": "Orca {{version}} is required",
@@ -30047,8 +30047,8 @@
     }
   },
   "startupFailure": {
-    "title": "Orca could not start",
-    "finishFailed": "Orca could not finish starting: {{detail}}"
+    "title": "MakerMind could not start",
+    "finishFailed": "MakerMind could not finish starting: {{detail}}"
   },
   "wslDriveProject": {
     "label": "Git",

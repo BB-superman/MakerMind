@@ -14,11 +14,12 @@ import { getChatAppearanceSearchEntries } from '../appearance/chat/chat-appearan
 import { ChatTurnActivitySetting } from './ChatTurnActivitySetting'
 import { getChatTurnActivityTitle } from './chat-turn-activity-search'
 import { getChatBehaviorTitle } from './chat-behavior-search'
-import { AgentDefaultSurfaceSection } from '../agents/surfaces/AgentDefaultSurfaceSection'
 import { ChatAgentLaunchSettings } from './ChatAgentLaunchSettings'
 import { getChatLaunchEntriesByKey } from './chat-launch-search'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
+import { AgentDefaultSurfaceSection } from '../agents/surfaces/AgentDefaultSurfaceSection'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 export function ChatSettingsSection({
   settings,
@@ -68,14 +69,16 @@ export function ChatSettingsSection({
         <>
           {showDesktopOnlySettings ? (
             <>
-              <SearchableSetting
-                {...launchEntries.default}
-                id={launchEntries.default.targetSectionId}
-                className="max-w-none"
-                forceVisible={matchesSettingsSearch(query, [{ title }])}
-              >
-                <AgentDefaultSurfaceSection settings={settings} presentation="switch" />
-              </SearchableSetting>
+              {!isMakerMindChatOnly() ? (
+                <SearchableSetting
+                  {...launchEntries.default}
+                  id={launchEntries.default.targetSectionId}
+                  className="max-w-none"
+                  forceVisible={matchesSettingsSearch(query, [{ title }])}
+                >
+                  <AgentDefaultSurfaceSection settings={settings} presentation="switch" />
+                </SearchableSetting>
+              ) : null}
               <SearchableSetting
                 {...launchEntries.agents}
                 id={launchEntries.agents.targetSectionId}

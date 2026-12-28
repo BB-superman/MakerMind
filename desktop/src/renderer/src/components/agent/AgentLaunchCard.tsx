@@ -18,6 +18,7 @@ import { formatKeybinding } from '../../../../shared/keybindings/formatting'
 import { AgentLaunchModelButton } from './AgentLaunchModelButton'
 import { agentSurfaceName } from './AgentLaunchPickerTriggerLabel'
 import { terminalPendingLabel } from './launch-menu/new-tab-agent-menu-model'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const loadPromptComposer = () => import('./AgentLaunchPromptComposer')
 const AgentLaunchPromptComposer = lazy(() =>
@@ -45,8 +46,16 @@ function AgentLaunchSurfaceButtons({
   const platform = getShortcutPlatform()
   return (
     <div className="ml-auto flex max-w-full flex-wrap justify-end gap-1">
-      {agentPickerButtonOrder(entry).map((surface) => {
-        const primary = surface === entry.defaultSurface
+      {agentPickerButtonOrder(
+        isMakerMindChatOnly()
+          ? {
+              ...entry,
+              surfaces: entry.surfaces.includes('chat') ? ['chat'] : [],
+              defaultSurface: 'chat'
+            }
+          : entry
+      ).map((surface) => {
+        const primary = surface === (isMakerMindChatOnly() ? 'chat' : entry.defaultSurface)
         const name =
           surface === 'chat'
             ? t('agentPicker.launchChat', 'Launch chat')

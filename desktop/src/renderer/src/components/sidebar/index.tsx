@@ -60,6 +60,7 @@ import { SidebarModalHost } from './SidebarModalHost'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import { appStoreActions } from '@/store/actions'
 import { sidebarSectionOrder } from '../../../../shared/sidebar-section-order'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const MIN_WIDTH = 220
 const MAX_WIDTH = 500
@@ -188,7 +189,7 @@ function Sidebar({
   const sectionOrder = sidebarSectionOrder({ sidebarProjectsFirst, sidebarThreadsPosition })
   // One reading with the workspace shortcut, which must know a Projects fold applies before Bots mounts.
   const botsShown = useAppStore((s) => !setScoped && selectSidebarBotsShown(s))
-  const threadsEnabled = !setScoped && settings?.experimentalThreadsView === true
+  const threadsEnabled = !setScoped && !isMakerMindChatOnly() && settings?.experimentalThreadsView === true
   const threadsShown = threadsEnabled && sidebarBody !== 'agents'
   const projectsCollapsed = useAppStoreKey(
     'collapsedGroups',

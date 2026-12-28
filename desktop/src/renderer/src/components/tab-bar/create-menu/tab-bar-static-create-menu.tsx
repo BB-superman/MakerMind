@@ -11,6 +11,7 @@ import type { WindowsShellMenuEntry } from './tab-bar-windows-shell-options'
 import { isMacOs } from '../model/use-tab-bar-runtime-model'
 import type { TabBarCreateMenuController } from './tab-bar-create-menu-contract'
 import type { TabBarProps } from '../tab-bar-props'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import { TabBarCreateRow } from './TabBarCreateRow'
 import {
   NEW_TAB_MENU_LAYOUT_SETTING,
@@ -77,8 +78,9 @@ export function TabBarStaticCreateMenu({
   const emulatorOffered = !terminalOnly && mobileEmulatorCreationEnabled
   const simulatorAvailable = emulatorOffered && mobileEmulatorEnabled
 
-  const terminalItems: TabBarCreateRowItem[] =
-    windowsShellEntries && onNewTerminalWithShell
+  const terminalItems: TabBarCreateRowItem[] = isMakerMindChatOnly()
+    ? []
+    : windowsShellEntries && onNewTerminalWithShell
       ? windowsShellEntries.map((entry, index) => ({
           // Why: the first entry is the default shell, which New Terminal's shortcut opens.
           id: index === 0 ? CREATE_ROW_TERMINAL_ID : `${CREATE_ROW_TERMINAL_ID}:${entry.shell}`,
@@ -183,8 +185,9 @@ export function TabBarStaticCreateMenu({
             }
           ]
         : []
-  const items =
-    newTabMenuSurface === 'floating-panel'
+  const items = isMakerMindChatOnly()
+    ? []
+    : newTabMenuSurface === 'floating-panel'
       ? [
           ...markdownItems,
           ...openMarkdownItems,

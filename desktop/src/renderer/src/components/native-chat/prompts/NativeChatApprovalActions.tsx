@@ -4,6 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { ChatApproval } from '../../../../../shared/native-chat/input/native-chat-interactive-prompt'
 import { NativeChatApprovalReplyFooter } from './NativeChatApprovalReplyFooter'
 import type { NativeChatApprovalDeclineWords } from './use-native-chat-approval-decline-words'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 export type NativeChatApprovalOptionLook = { primary: boolean; ghost: boolean }
 
@@ -90,7 +91,7 @@ export function NativeChatApprovalActions({
       {approval.options.map((opt, i) =>
         renderOption(opt, i, { primary: i === 0 && !approval.neutralOptions, ghost: url !== null })
       )}
-      {approval.options.length === 0 && onOpenTerminal ? (
+      {approval.options.length === 0 && onOpenTerminal && !isMakerMindChatOnly() ? (
         <button
           type="button"
           onClick={onOpenTerminal}

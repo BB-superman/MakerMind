@@ -1,9 +1,7 @@
 import { BrowserWindow, Menu, app } from 'electron'
 import { getEffectiveKeybindingsForAction } from '../../shared/keybindings/effective'
 import type { KeybindingActionId, KeybindingOverrides } from '../../shared/keybindings/types'
-import type { UpdateCheckOptions } from '../../shared/updater/update-status-types'
 import { translateMain } from '../i18n/main-i18n'
-import { pendingUpdaterSetupRegistration } from '../updater/lifecycle/updater-setup-registration'
 import { createAppMenuSelectionItem, resolveNativeEditTarget } from './app-menu-selection-item'
 import { createAppMenuQuitItems, type AppMenuQuitHandlers } from './app-menu-quit-item'
 import { createAppMenuReloadAndDevToolsItems } from './app-menu-reload-devtools-items'
@@ -11,8 +9,6 @@ import { appMenuShortcutHint } from './app-menu-shortcut-hint'
 import { labeledAppMenuRole } from './labeled-app-menu-role'
 import { sendAppMenuPasteRequest } from '../window/editing/app-menu-paste-request'
 import { createAppWindowMenu, type AppWindowMenuState } from './app-menu-window'
-
-const CHECK_FOR_UPDATES_ID = 'check-for-updates'
 
 export type AppearanceMenuState = {
   showTasksButton: boolean
@@ -30,11 +26,7 @@ export function getNextDefaultOnAppearanceSettingValue(current: boolean | undefi
 
 type RegisterAppMenuOptions = AppMenuQuitHandlers & {
   onOpenSettings: () => void
-  onOpenWorktreePalette: (window?: Electron.BaseWindow | null) => void
-  onOpenSetupGuide: (window?: Electron.BaseWindow | null) => void
-  onOpenFeatureTour: (window?: Electron.BaseWindow | null) => void
   onOpenCrashReport: (window?: Electron.BaseWindow | null) => void
-  onCheckForUpdates: (options: UpdateCheckOptions) => void
   onBeforeReload?: (options: { ignoreCache: boolean; webContentsId: number }) => void
   onZoomIn: () => void
   onZoomOut: () => void
@@ -56,9 +48,6 @@ type RegisterAppMenuOptions = AppMenuQuitHandlers & {
 function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   const {
     onOpenSettings,
-    onOpenWorktreePalette,
-    onOpenSetupGuide,
-    onOpenFeatureTour,
     onOpenCrashReport,
     onBeforeReload,
     onZoomIn,
@@ -72,44 +61,18 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   } = options
 
   const isMac = process.platform === 'darwin'
+  const isMakerMind = [app.getName(), app.name, options.appMenuLabel ?? ''].some((name) =>
+    name.toLowerCase().includes('makermind')
+  )
   const appearance = getAppearanceState()
   const actionBindings = (actionId: KeybindingActionId): readonly string[] =>
     getEffectiveKeybindingsForAction(actionId, process.platform, getKeybindings?.())
   const shortcutHint = (label: string, actionId: KeybindingActionId) =>
     appMenuShortcutHint(label, actionBindings(actionId), process.platform)
 
-  // Share modifier-click release-channel routing across platform-specific update menu locations.
-  const checkForUpdatesItem: Electron.MenuItemConstructorOptions = {
-    id: CHECK_FOR_UPDATES_ID,
-    enabled: !pendingUpdaterSetupRegistration(),
-    label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
-    click: (_menuItem, _window, event) => {
-      const modifierClick = !event.triggeredByAccelerator
-      const localBuild = isMac && modifierClick && event.altKey === true
-      const includePerfPrerelease =
-        !localBuild && modifierClick && (isMac ? event.metaKey === true : event.ctrlKey === true)
-      const includePrerelease = !localBuild && modifierClick && event.shiftKey === true
-      options.onCheckForUpdates({
-        includePrerelease,
-        includePerfPrerelease,
-        ...(localBuild ? { localBuild: true } : {})
-      })
-    }
-  }
-
   const settingsItem: Electron.MenuItemConstructorOptions = {
     ...shortcutHint(translateMain('menu.settings', 'Settings'), 'app.settings'),
     click: () => onOpenSettings()
-  }
-
-  const featureTourItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.exploreOrca', 'Explore Orca'),
-    click: (_menuItem, window) => onOpenFeatureTour(window)
-  }
-
-  const setupGuideItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.gettingStarted', 'Getting Started with Orca'),
-    click: (_menuItem, window) => onOpenSetupGuide(window)
   }
 
   const crashReportItem: Electron.MenuItemConstructorOptions = {
@@ -120,13 +83,12 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   const macAppMenu: Electron.MenuItemConstructorOptions = {
     label: options.appMenuLabel ?? app.name,
     submenu: [
-      labeledAppMenuRole('about', 'menu.about', 'About Orca'),
-      checkForUpdatesItem,
+      labeledAppMenuRole('about', 'makermind.menu.about', 'About MakerMind'),
       settingsItem,
       { type: 'separator' },
       labeledAppMenuRole('services', 'menu.services', 'Services'),
       { type: 'separator' },
-      labeledAppMenuRole('hide', 'menu.hide', 'Hide Orca'),
+      labeledAppMenuRole('hide', 'makermind.menu.hide', 'Hide MakerMind'),
       labeledAppMenuRole('hideOthers', 'menu.hideOthers', 'Hide Others'),
       labeledAppMenuRole('unhide', 'menu.unhide', 'Show All'),
       { type: 'separator' },
@@ -197,38 +159,24 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
         ),
         click: () => onToggleLeftSidebar()
       },
-      {
-        ...shortcutHint(
-          translateMain('menu.toggleRightSidebar', 'Toggle Right Sidebar'),
-          'sidebar.right.toggle'
-        ),
-        click: () => onToggleRightSidebar()
-      },
-      {
-        label: translateMain('menu.showStatusBar', 'Show Status Bar'),
-        type: 'checkbox',
-        checked: appearance.statusBarVisible,
-        click: () => onToggleAppearance('statusBarVisible')
-      },
-      { type: 'separator' },
-      {
-        label: translateMain('menu.showTasksButton', 'Show Tasks Button'),
-        type: 'checkbox',
-        checked: appearance.showTasksButton,
-        click: () => onToggleAppearance('showTasksButton')
-      },
-      {
-        label: translateMain('menu.showAutomationsButton', 'Show Automations Button'),
-        type: 'checkbox',
-        checked: appearance.showAutomationsButton,
-        click: () => onToggleAppearance('showAutomationsButton')
-      },
-      {
-        label: translateMain('menu.showMobileButton', 'Show Orca Mobile Button'),
-        type: 'checkbox',
-        checked: appearance.showMobileButton,
-        click: () => onToggleAppearance('showMobileButton')
-      },
+      ...(!isMakerMind
+        ? ([
+            {
+              ...shortcutHint(
+                translateMain('menu.toggleRightSidebar', 'Toggle Right Sidebar'),
+                'sidebar.right.toggle'
+              ),
+              click: () => onToggleRightSidebar()
+            },
+            {
+              label: translateMain('menu.showStatusBar', 'Show Status Bar'),
+              type: 'checkbox',
+              checked: appearance.statusBarVisible,
+              click: () => onToggleAppearance('statusBarVisible')
+            },
+            { type: 'separator' }
+          ] satisfies Electron.MenuItemConstructorOptions[])
+        : []),
       {
         label: translateMain('menu.showTitlebarAppName', 'Show Titlebar App Name'),
         type: 'checkbox',
@@ -241,12 +189,16 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   const viewMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.view', 'View'),
     submenu: [
-      ...createAppMenuReloadAndDevToolsItems({
-        forceReloadBindings: actionBindings('app.forceReload'),
-        onBeforeReload,
-        toggleFocusedPageDevTools: options.toggleFocusedPageDevTools
-      }),
-      { type: 'separator' },
+      ...(!isMakerMind
+        ? ([
+            ...createAppMenuReloadAndDevToolsItems({
+              forceReloadBindings: actionBindings('app.forceReload'),
+              onBeforeReload,
+              toggleFocusedPageDevTools: options.toggleFocusedPageDevTools
+            }),
+            { type: 'separator' }
+          ] satisfies Electron.MenuItemConstructorOptions[])
+        : []),
       {
         ...shortcutHint(translateMain('menu.resetSize', 'Reset Size'), 'zoom.reset'),
         click: () => onZoomReset()
@@ -260,15 +212,6 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
         click: () => onZoomOut()
       },
       { type: 'separator' },
-      {
-        // Native accelerators would bypass the renderer's overlay mutual-exclusion handling.
-        ...shortcutHint(
-          translateMain('menu.openWorktreePalette', 'Open Worktree Palette'),
-          'worktree.palette'
-        ),
-        click: (_menuItem, window) => onOpenWorktreePalette(window)
-      },
-      { type: 'separator' },
       labeledAppMenuRole('togglefullscreen', 'menu.toggleFullScreen', 'Toggle Full Screen'),
       { type: 'separator' },
       appearanceSubmenu
@@ -278,22 +221,18 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   const windowMenu = createAppWindowMenu(
     translateMain('menu.window', 'Window'),
     isMac,
-    options.getWindowMenuState?.()
+    isMakerMind ? undefined : options.getWindowMenuState?.()
   )
 
   const helpMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.help', 'Help'),
     submenu: [
       crashReportItem,
-      { type: 'separator' },
-      featureTourItem,
-      setupGuideItem,
       ...(isMac
         ? []
         : ([
             { type: 'separator' },
-            labeledAppMenuRole('about', 'menu.about', 'About Orca'),
-            checkForUpdatesItem
+            labeledAppMenuRole('about', 'makermind.menu.about', 'About MakerMind')
           ] satisfies Electron.MenuItemConstructorOptions[]))
     ]
   }
@@ -315,12 +254,6 @@ let lastRegisterOptions: RegisterAppMenuOptions | null = null
 export function registerAppMenu(options: RegisterAppMenuOptions): void {
   lastRegisterOptions = options
   buildAndApplyMenu(options)
-  void pendingUpdaterSetupRegistration()?.then(() => {
-    const item = Menu.getApplicationMenu()?.getMenuItemById(CHECK_FOR_UPDATES_ID)
-    if (item) {
-      item.enabled = true
-    }
-  })
 }
 
 /** Rebuild from the latest options because Electron does not reactively update checked state. */

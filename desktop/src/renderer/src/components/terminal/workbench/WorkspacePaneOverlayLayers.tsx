@@ -7,6 +7,7 @@ import type { ActivityTerminalPortalTarget } from '../../activity/terminal-porta
 import TerminalPaneOverlayLayer from '../../terminal-pane/mounting/TerminalPaneOverlayLayer'
 import AiVaultSessionDropLayer from '../../tab-group/drag/AiVaultSessionDropLayer'
 import type { HiddenTerminalPrewarm } from '../../terminal-pane/controller/terminal-pane-types'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const LazyRetainedBrowserPaneOverlayLayer = lazy(() =>
   import('../../browser-pane/assemble-chrome/BrowserPaneOverlayLayer').then((module) => ({
@@ -57,6 +58,7 @@ export function WorkspacePaneOverlayLayers({
   /** Main window workspaces delegate structured chat surfaces to the window-level NativeChatSurfaceHost. */
   useWindowChatSurface?: boolean
 }): React.JSX.Element {
+  const makerMindChatOnly = isMakerMindChatOnly()
   const hasBrowserTabs = useAppStoreKey(
     'browserTabsByWorktree',
     (browserTabsByWorktree) => (browserTabsByWorktree[worktreeId]?.length ?? 0) > 0
@@ -77,20 +79,22 @@ export function WorkspacePaneOverlayLayers({
 
   return (
     <>
-      <TerminalPaneOverlayLayer
-        worktreeId={worktreeId}
-        worktreePath={worktreePath}
-        isWorktreeActive={isVisible}
-        coldParkTerminalPanes={shouldColdParkTerminalPanes}
-        isForceParked={isForceParked}
-        shouldMeasureHiddenWorktree={shouldMeasureHiddenWorktree}
-        hiddenTerminalPrewarm={hiddenTerminalPrewarm}
-        activityTerminalPortals={activityTerminalPortals}
-        backgroundMountTabIds={backgroundMountTabIds}
-        activationDeferredMountTabIds={activationDeferredMountTabIds}
-        ownsNativeChatToggleShortcut={ownsNativeChatToggleShortcut}
-      />
-      {hasBrowserTabs || hasClientHostedBrowserRows ? (
+      {makerMindChatOnly ? null : (
+        <TerminalPaneOverlayLayer
+          worktreeId={worktreeId}
+          worktreePath={worktreePath}
+          isWorktreeActive={isVisible}
+          coldParkTerminalPanes={shouldColdParkTerminalPanes}
+          isForceParked={isForceParked}
+          shouldMeasureHiddenWorktree={shouldMeasureHiddenWorktree}
+          hiddenTerminalPrewarm={hiddenTerminalPrewarm}
+          activityTerminalPortals={activityTerminalPortals}
+          backgroundMountTabIds={backgroundMountTabIds}
+          activationDeferredMountTabIds={activationDeferredMountTabIds}
+          ownsNativeChatToggleShortcut={ownsNativeChatToggleShortcut}
+        />
+      )}
+      {!makerMindChatOnly && (hasBrowserTabs || hasClientHostedBrowserRows) ? (
         <Suspense fallback={null}>
           <LazyRetainedBrowserPaneOverlayLayer
             worktreeId={worktreeId}
@@ -99,7 +103,7 @@ export function WorkspacePaneOverlayLayers({
           />
         </Suspense>
       ) : null}
-      {mountEmulatorOverlay && hasEmulatorTabs ? (
+      {!makerMindChatOnly && mountEmulatorOverlay && hasEmulatorTabs ? (
         <Suspense fallback={null}>
           <LazyEmulatorPaneOverlayLayer worktreeId={worktreeId} isWorktreeActive={isVisible} />
         </Suspense>
@@ -114,9 +118,9 @@ export function WorkspacePaneOverlayLayers({
           />
         </Suspense>
       ) : null}
-      {surfaceReleased ? null : (
+      {!makerMindChatOnly && !surfaceReleased ? (
         <AiVaultSessionDropLayer worktreeId={worktreeId} enabled={isVisible} />
-      )}
+      ) : null}
     </>
   )
 }

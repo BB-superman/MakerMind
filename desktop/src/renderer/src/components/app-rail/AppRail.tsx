@@ -1,5 +1,5 @@
 import { appStoreActions } from '@/store/actions'
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   Blocks,
   BookOpen,
@@ -54,6 +54,7 @@ import {
   type AppRailDestinationId
 } from './app-rail-destinations'
 import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
 /** Icon-only app navigation below the left titlebar; one tab stop, arrow keys move within it. */
@@ -66,8 +67,14 @@ export function AppRail({
 }): React.JSX.Element {
   const t = useTranslate()
   const railListState = useAppStore(selectRailListState)
-  const { workspacesActive, activityActive, listShowsWorkspaces, activityInbox } =
-    decodeRailListState(railListState)
+  const {
+    workspacesActive,
+    activityActive,
+    listShowsWorkspaces,
+    activityInbox: configuredActivityInbox
+  } = decodeRailListState(railListState)
+  const activityInbox = configuredActivityInbox && !isMakerMindChatOnly()
+  const activityRailActive = activityInbox && activityActive
   const settingsActive = useAppStoreKey('activeView', (activeView) => activeView === 'settings')
   const workspaceBoardAvailable = useAppStoreKey('settings', (settings) =>
     isWorkspaceBoardAvailable(settings)
@@ -78,13 +85,55 @@ export function AppRail({
   const listRegionPresent = useWorkspaceListRegionPresent()
   const setupProgress = useSetupGuideProgressSnapshot()
   // The account menu's Milestones row and ring read the app-wide setup reading; the rail runs no setup checks itself.
-  const milestones = useMemo(
+  const setupMilestones = useMemo(
     () =>
       setupProgress?.ready && setupProgress.done < setupProgress.total
         ? { done: setupProgress.done, total: setupProgress.total }
         : null,
     [setupProgress]
   )
+  const [makerMindMilestones, setMakerMindMilestones] = useState<{
+    done: number
+    total: number
+  } | null>(null)
+  useEffect(() => {
+    if (!isMakerMindChatOnly() || !window.makerMind) {
+      setMakerMindMilestones(null)
+      return
+    }
+    let stale = false
+    const refresh = (): void => {
+      void window.makerMind?.('status')
+        .then((status) => {
+          if (stale) {
+            return
+          }
+          const value = status as {
+            models?: unknown[]
+            selected?: string
+            project?: string
+          }
+          const done = [
+            (value.models?.length ?? 0) > 0,
+            Boolean(value.selected),
+            Boolean(value.project)
+          ].filter(Boolean).length
+          setMakerMindMilestones({ done, total: 3 })
+        })
+        .catch(() => {
+          if (!stale) {
+            setMakerMindMilestones(null)
+          }
+        })
+    }
+    refresh()
+    const timer = window.setInterval(refresh, 8000)
+    return () => {
+      stale = true
+      window.clearInterval(timer)
+    }
+  }, [])
+  const milestones = isMakerMindChatOnly() ? makerMindMilestones : setupMilestones
   // Milestones sits at the top of the account menu, so Help's own list leaves it out; the menu has its own groups, so
   // Help's rows come grouped. The rail owns the controller so its feedback dialog outlives the account menu closing.
   const help = useHelpMenuController(null, 'grouped')
@@ -130,7 +179,7 @@ export function AppRail({
   const shownDestinations = shownRailDestinationsFromKey(shownDestinationsKey)
   // Reveal current sits above the account button only while the Workspaces list is in front (its rows are what it
   // scrolls to). Like Activity, it never folds, so each takes one slot before partitioning.
-  const revealCurrentShown = workspacesActive && listVisible
+  const revealCurrentShown = workspacesActive && listVisible && !isMakerMindChatOnly()
   // The board is a drawer off the Workspaces list, so its toggle shows under the same condition.
   const workspaceBoardShown = revealCurrentShown && workspaceBoardAvailable
   const fixedExtraSlots =
@@ -156,7 +205,7 @@ export function AppRail({
     currentDestination && shownDestinations.includes(currentDestination) ? currentDestination : null
   const activeItem: AppRailItemId | null = workspacesActive
     ? 'workspaces'
-    : activityActive
+    : activityRailActive
       ? 'activity'
       : shownCurrentDestination
         ? railDestinations.includes(shownCurrentDestination)
@@ -233,7 +282,9 @@ export function AppRail({
   const navigationLabel = t('appRail.navigationLabel', 'App navigation')
   // The toolbar inside the landmark gets its own name so screen readers don't hear "App navigation" twice.
   const toolsLabel = t('appRail.toolsLabel', 'App tools')
-  const workspacesLabel = t('appRail.workspaces', 'Workspaces')
+  const workspacesLabel = isMakerMindChatOnly()
+    ? t('makermind.sidebar.projects', '嘉立创工程')
+    : t('appRail.workspaces', 'Workspaces')
   // The list rows' labels and icons, so the rail reads the same.
   const destinationLabel = (id: AppRailDestinationId): string => {
     switch (id) {
@@ -248,7 +299,10 @@ export function AppRail({
       case 'plugins':
         return t('auto.components.settings.PluginsSettingsSection.title', 'Plugins')
       case 'mobile':
-        return t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Orca Mobile')
+        return t(
+          'auto.components.sidebar.SidebarNav.1b5c41caee',
+          isMakerMindChatOnly() ? 'MakerMind Mobile' : 'Orca Mobile'
+        )
     }
   }
   const destinationIcon = (
@@ -274,16 +328,17 @@ export function AppRail({
     }
   }
   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)
-  // Every page but Workspaces, in rail order, shown or not.
-  const customizeRows: AppRailCustomizeRow[] = APP_RAIL_DESTINATION_IDS.filter(
-    (id) => id !== 'plugins' || !isWebClientLocation()
-  ).map((id) => ({
-    id,
-    label: destinationLabel(id),
-    icon: destinationIcon(id, 14, undefined, 'size-3.5'),
-    shown: shownDestinationSet.has(id),
-    onToggle: () => setRailDestinationShown(id, !shownDestinationSet.has(id))
-  }))
+  const customizeRows: AppRailCustomizeRow[] = isMakerMindChatOnly()
+    ? []
+    : APP_RAIL_DESTINATION_IDS.filter((id) => id !== 'plugins' || !isWebClientLocation()).map(
+        (id) => ({
+          id,
+          label: destinationLabel(id),
+          icon: destinationIcon(id, 14, undefined, 'size-3.5'),
+          shown: shownDestinationSet.has(id),
+          onToggle: () => setRailDestinationShown(id, !shownDestinationSet.has(id))
+        })
+      )
   // The Dock's "Turn Hiding On": a rail setting, so it sits below the page rows in the same menu.
   customizeRows.push({
     id: 'autoHide',
@@ -377,7 +432,7 @@ export function AppRail({
           </RailItem>
           {activityInbox ? (
             <ActivityRailButton
-              active={activityActive}
+              active={activityRailActive}
               expanded={listShowsWorkspaces ? undefined : listVisible}
               controls={
                 !listShowsWorkspaces && listRegionPresent ? WORKSPACE_LIST_REGION_ID : undefined

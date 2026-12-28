@@ -6,12 +6,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
-import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import { agentForksConversations } from '../../../../../../shared/agent-launch/startup/agent-resume-argv'
+import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import type { NativeChatTabSession } from '../../../tab-bar/session-actions/tab-session-history-switch'
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { useStructuredChatPaneActions } from './use-structured-chat-pane-actions'
-import { NativeChatResumeInCliButton } from './NativeChatResumeInCliButton'
 import { useBotForChatTab } from '../../../bots/bot-workspace'
 import { BotHomeBanner } from '../../../bots/home-chat/BotHomeBanner'
 import { botHomeOfSession, botSharePersonName } from '../../../../../../shared/bots/bot-home-of'
@@ -23,6 +22,8 @@ import { useBotHomeRuleApplies } from '@/lib/bot-host-status'
 import { NativeChatSettingsButton } from '../../appearance/NativeChatSettingsButton'
 import type { NativeChatStructuredViewProps } from '../../native-chat-view-types'
 import type { NativeChatHandOff } from './use-native-chat-hand-off'
+import { NativeChatResumeInCliButton } from './NativeChatResumeInCliButton'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const HEADER_STYLE: React.CSSProperties & Record<'--orca-pane-title-bg', string> = {
   '--orca-pane-title-bg': 'var(--chat-canvas)'
@@ -55,8 +56,11 @@ export function NativeChatPaneHeader({
     (value) => value?.find((entry) => entry.id === tabId)?.executionHostId
   )
   const bot = useBotForChatTab(worktreeId, tabHostId)
+  const continueInTerminalShown = useAppStoreKey(
+    'settings',
+    (settings) => settings?.nativeChatContinueInTerminalButton !== false
+  )
   // A bot's chats stay native chats.
-  const onBotPage = bot !== null
   const homeRule = useBotHomeRuleApplies(bot)
   const hostedChat = useAppStore((state) => {
     const tab = state.unifiedTabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
@@ -67,10 +71,6 @@ export function NativeChatPaneHeader({
       isHostedBotChatTab(tab, bot, hostlessChatsAreLocal(state, worktreeId))
     )
   })
-  const continueInTerminalShown = useAppStoreKey(
-    'settings',
-    (settings) => settings?.nativeChatContinueInTerminalButton !== false
-  )
   const documentDark = useDocumentDarkTheme()
   const light = colorScheme ? colorScheme === 'light' : !documentDark
   const split = t('components.native-chat.splitRight', 'Split Right')
@@ -104,7 +104,18 @@ export function NativeChatPaneHeader({
         <BotHomeBanner bot={bot} note={homeNote} opensPage={sharedHost === null} />
       ) : null}
       <div className="pane-title-actions ml-auto flex shrink-0 items-center gap-0">
-        {handOff && focused ? (
+        {!isMakerMindChatOnly() &&
+        continueInTerminalShown &&
+        !bot &&
+        nativeChat.agent &&
+        agentForksConversations(nativeChat.agent) ? (
+          <NativeChatResumeInCliButton
+            tabId={tabId}
+            worktreeId={worktreeId}
+            nativeChat={nativeChat}
+          />
+        ) : null}
+        {handOff && focused && !isMakerMindChatOnly() ? (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -125,16 +136,6 @@ export function NativeChatPaneHeader({
               {handOffLabel}
             </TooltipContent>
           </Tooltip>
-        ) : null}
-        {continueInTerminalShown &&
-        !onBotPage &&
-        nativeChat.agent &&
-        agentForksConversations(nativeChat.agent) ? (
-          <NativeChatResumeInCliButton
-            tabId={tabId}
-            worktreeId={worktreeId}
-            nativeChat={nativeChat}
-          />
         ) : null}
         <Tooltip>
           <TooltipTrigger asChild>

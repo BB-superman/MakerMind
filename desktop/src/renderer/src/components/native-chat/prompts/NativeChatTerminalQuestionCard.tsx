@@ -5,6 +5,7 @@ import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { usePromptCardColumn } from './NativeChatPromptCollapse'
 import { NativeChatQuestionText } from './NativeChatQuestionText'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 function occurrenceEntries<T>(
   items: readonly T[],
@@ -28,6 +29,7 @@ export function NativeChatTerminalQuestionCard({
   onAnswerInTerminal?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const makerMind = isMakerMindChatOnly()
   const column = usePromptCardColumn('px-3 pb-4 sm:px-4')
   const hasQuestions = prompt.questions.length > 0
   return (
@@ -94,20 +96,28 @@ export function NativeChatTerminalQuestionCard({
             data-native-chat-dock-pinned
             className={cn('shrink-0', hasQuestions && 'mt-3 border-t border-border pt-3')}
           >
-            <p className="text-sm text-foreground">
-              {t(
-                'components.native-chat.question.terminalRequired',
-                'Answer this OMP question in the terminal.'
-              )}
-            </p>
-            <Button
-              className="mt-3"
-              size="sm"
-              disabled={!onAnswerInTerminal}
-              onClick={onAnswerInTerminal}
-            >
-              {t('components.native-chat.question.openTerminal', 'Answer in terminal')}
-            </Button>
+            {makerMind ? (
+              <p className="text-sm text-foreground">
+                当前模型返回了一个无法在聊天中处理的交互请求。请重新发送消息或切换模型后重试。
+              </p>
+            ) : (
+              <>
+                <p className="text-sm text-foreground">
+                  {t(
+                    'components.native-chat.question.terminalRequired',
+                    'Answer this OMP question in the terminal.'
+                  )}
+                </p>
+                <Button
+                  className="mt-3"
+                  size="sm"
+                  disabled={!onAnswerInTerminal}
+                  onClick={onAnswerInTerminal}
+                >
+                  {t('components.native-chat.question.openTerminal', 'Answer in terminal')}
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </div>

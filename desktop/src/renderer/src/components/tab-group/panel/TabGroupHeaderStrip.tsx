@@ -5,6 +5,7 @@ import TabBar from '../../tab-bar/TabBar'
 import { TabGroupStripActions } from './TabGroupStripActions'
 import { TabWindowStripChips } from './TabWindowStripChips'
 import { useTabGroupWorkspaceModel } from '../workspace-model/useTabGroupWorkspaceModel'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import { closeTerminalTab } from '../../terminal/tab-lifecycle/terminal-tab-actions'
 import { resolveGroupTabFromVisibleId } from '../workspace-model/tab-group-visible-id'
 import type { HoveredTabInsertion } from '../drag/tab-insertion'
@@ -60,6 +61,7 @@ export function TabGroupHeaderStrip({
   const sidebarOpen = useAppStoreKey('sidebarOpen')
   const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightSidebarOpen
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
+  const makerMindChatOnly = isMakerMindChatOnly()
   const {
     activeTab,
     agentSessionItems,
@@ -112,7 +114,7 @@ export function TabGroupHeaderStrip({
         <div className="@container/tab-strip group/tab-strip-row flex h-pill min-w-0 flex-1 items-stretch self-center overflow-hidden">
           <div className="min-w-0 flex-1 h-full overflow-hidden">
             <TabBar
-              tabs={terminalTabs}
+              tabs={makerMindChatOnly ? [] : terminalTabs}
               activeTabId={
                 activeTab?.contentType === 'terminal'
                   ? activeTab.entityId
@@ -160,8 +162,8 @@ export function TabGroupHeaderStrip({
               onNewTerminalWithShell={commands.newTerminalWithShell}
               onNewBrowserTab={commands.newBrowserTab}
               onNewSimulatorTab={commands.newSimulatorTab}
-              onOpenEntry={commands.openEntry}
-              onNewFileTab={commands.newFileTab}
+              onOpenEntry={makerMindChatOnly ? undefined : commands.openEntry}
+              onNewFileTab={makerMindChatOnly ? undefined : commands.newFileTab}
               onSetCustomTitle={commands.setTabCustomTitle}
               onSetTabColor={commands.setTabColor}
               onTogglePaneExpand={commands.toggleTerminalPaneExpand}
@@ -178,9 +180,9 @@ export function TabGroupHeaderStrip({
               activeBrowserTabId={activeTab?.contentType === 'browser' ? activeTab.entityId : null}
               activeSimulatorTabId={activeTab?.contentType === 'simulator' ? activeTab.id : null}
               activeTabType={activeTab ? toVisibleTabType(activeTab.contentType) : 'editor'}
-              onActivateFile={commands.activateEditor}
+              onActivateFile={makerMindChatOnly ? undefined : commands.activateEditor}
               onCloseFile={commands.closeItem}
-              onActivateBrowserTab={commands.activateBrowser}
+              onActivateBrowserTab={makerMindChatOnly ? undefined : commands.activateBrowser}
               onActivateAgentSession={commands.activateAgentSession}
               onCloseBrowserTab={(browserTabId) => {
                 const item = model.groupTabs.find(
@@ -215,20 +217,23 @@ export function TabGroupHeaderStrip({
               }}
               tabBarOrder={tabBarOrder}
               hoveredTabInsertion={hoveredTabInsertion}
+              showAgentLaunchItems={!makerMindChatOnly}
             />
           </div>
-          <TabWindowStripChips worktreeId={worktreeId} groupId={groupId} />
+          {!makerMindChatOnly ? (
+            <TabWindowStripChips worktreeId={worktreeId} groupId={groupId} />
+          ) : null}
           {/* Why: preserve a window-drag handle in narrow strips without clipping controls. */}
           {reserveRightTitlebarSpace ? (
             <div className="workspace-tab-drag-handle w-10 min-w-0 @max-[203px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[243px]/tab-strip:hidden" />
           ) : null}
-          <TabGroupStripActions
+          {!makerMindChatOnly ? <TabGroupStripActions
             worktreeId={worktreeId}
             groupId={groupId}
             isFocused={isFocused}
             hasSplitGroups={hasSplitGroups}
             onCloseGroup={commands.closeGroup}
-          />
+          /> : null}
         </div>
         {/* Why: this no-drag spacer keeps right-sidebar or host window controls clickable. */}
         {reservedRightWidth !== undefined ? (

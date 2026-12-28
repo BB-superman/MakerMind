@@ -21,6 +21,7 @@ import {
   type OnboardingStepSkipOptions,
   type TaskSourcesExitAction
 } from './onboarding-flow-state'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 type CloseWith = (
   outcome: 'completed' | 'dismissed',
@@ -92,6 +93,9 @@ export function useOnboardingFlowActions({
       path: 'workspace' | 'add_project_modal',
       agent?: TuiAgent | null
     ): Promise<boolean> => {
+      if (isMakerMindChatOnly()) {
+        return closeWith('completed', ONBOARDING_FINAL_STEP)
+      }
       const closed = await closeWith('completed', ONBOARDING_FINAL_STEP, path)
       if (closed && !worktreeId && path === 'add_project_modal') {
         openModal('add-repo')
@@ -119,12 +123,14 @@ export function useOnboardingFlowActions({
           trackCurrentStepCompleted(advancedVia)
           if (currentStep.id === 'notifications') {
             setBusyLabel(
-              worktreeId
-                ? translate('components.onboarding.flow.actions.continue', 'Continue')
-                : translate(
-                    'components.onboarding.flow.actions.openingAddProject',
-                    'Opening Add Project...'
-                  )
+              isMakerMindChatOnly()
+                ? translate('makermind.onboarding.finishing', '正在完成…')
+                : worktreeId
+                  ? translate('components.onboarding.flow.actions.continue', 'Continue')
+                  : translate(
+                      'components.onboarding.flow.actions.openingAddProject',
+                      'Opening Add Project...'
+                    )
             )
             await complete(
               workspaceExecutionHostId,

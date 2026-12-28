@@ -8,6 +8,7 @@ import { TerminalWorkspaceDialogs } from './TerminalWorkspaceDialogs'
 import { WslHostStoppedWorkspaceNotice } from '../../wsl-host-stopped/WslHostStoppedWorkspaceNotice'
 import { AllTabsElsewhereSurface } from './AllTabsElsewhereNotice'
 import type { TerminalController } from './use-terminal-controller'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const TerminalLegacyWorkspaceSurface = lazy(() =>
   import('./TerminalLegacyWorkspaceSurface').then((module) => ({
@@ -20,6 +21,7 @@ export function TerminalSurface({
 }: {
   controller: TerminalController
 }): React.JSX.Element {
+  const makerMindChatOnly = isMakerMindChatOnly()
   const { renderedActiveWorktreeId } = controller
   const retainBrowserGuestPaint = useAnyBrowserGuestNeedsPaint(!renderedActiveWorktreeId)
   const legacyLayoutFree =
@@ -44,20 +46,24 @@ export function TerminalSurface({
       }`}
       data-rendered-active-worktree-id={renderedActiveWorktreeId ?? undefined}
     >
-      <EditorAutosaveController />
+      {!makerMindChatOnly && <EditorAutosaveController />}
       <TerminalTitlebarTabs controller={controller} />
       <TerminalSplitWorkspaceSurfaces controller={controller} />
-      {(legacyEverActive || legacyActiveNow) && legacyLayoutFree ? (
+      {!makerMindChatOnly && (legacyEverActive || legacyActiveNow) && legacyLayoutFree ? (
         <Suspense fallback={null}>
           <TerminalLegacyWorkspaceSurface controller={controller} />
         </Suspense>
       ) : null}
-      <WslHostStoppedWorkspaceNotice worktreeId={renderedActiveWorktreeId} />
-      <AllTabsElsewhereSurface
-        worktreeId={renderedActiveWorktreeId}
-        hasLayout={Boolean(controller.effectiveActiveLayout)}
-      />
-      <TerminalWorkspaceDialogs controller={controller} />
+      {!makerMindChatOnly && (
+        <>
+          <WslHostStoppedWorkspaceNotice worktreeId={renderedActiveWorktreeId} />
+          <AllTabsElsewhereSurface
+            worktreeId={renderedActiveWorktreeId}
+            hasLayout={Boolean(controller.effectiveActiveLayout)}
+          />
+          <TerminalWorkspaceDialogs controller={controller} />
+        </>
+      )}
     </div>
   )
 }

@@ -22,6 +22,7 @@ import {
   ensureAgentLaunchPreferences,
   readAgentLaunchPreferencesForWorktree
 } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 export type BoundAgentTabAction = {
   agent: TuiAgent
@@ -88,6 +89,9 @@ export async function resolveDefaultAgentForWorktreeNewTab(
   getState: () => AppState,
   worktreeId: string
 ): Promise<TuiAgent | null> {
+  if (isMakerMindChatOnly()) {
+    return 'pi'
+  }
   const workspace = worktreeLaunchWorkspace(worktreeId)
   const [{ detected: detectedAgentIds }, preferences] = await Promise.all([
     acquireAgentLaunchChoices(
@@ -116,6 +120,9 @@ export async function resolveDefaultAgentForWorktree(
   getState: () => AppState,
   worktreeId: string
 ): Promise<TuiAgent | null> {
+  if (isMakerMindChatOnly()) {
+    return 'pi'
+  }
   const workspace = worktreeLaunchWorkspace(worktreeId)
   const [{ detected: detectedAgentIds }, preferences] = await Promise.all([
     acquireAgentLaunchChoices(

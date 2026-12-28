@@ -2,8 +2,9 @@ import { writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 export function catalog(home, list, g) {
   mkdirSync(home, { recursive: true });
+  const active = list.filter((c) => c.enabled !== false);
   const providers = {};
-  for (const c of list)
+  for (const c of active)
     providers[c.id] = {
       name: c.name,
       api: "openai-completions",
@@ -18,9 +19,9 @@ export function catalog(home, list, g) {
     settings,
     JSON.stringify({
       ...old,
-      defaultProvider: list[0]?.id,
-      defaultModel: list[0]?.model,
-      enabledModels: list.map((c) => c.id + "/" + c.model),
+      defaultProvider: active[0]?.id,
+      defaultModel: active[0]?.model,
+      enabledModels: active.map((c) => c.id + "/" + c.model),
     }),
   );
 }

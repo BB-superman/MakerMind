@@ -25,6 +25,8 @@ import { RightSidebarToggle } from './chrome/RightSidebarToggle'
 import { TitlebarMainStrip } from './chrome/TitlebarMainStrip'
 import type { AppChromeLayout } from './chrome/use-app-chrome-layout'
 import type { FloatingWorkspacePanelState } from '../components/floating-terminal/workspace/use-floating-workspace-panel'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
+import { MakerMindProjectSidebar } from '../components/sidebar/chrome/MakerMindProjectSidebar'
 
 // Skips the shell render each workspace switch causes; its props only change on toggle.
 const MemoFloatingTerminalToggleButton = memo(FloatingTerminalToggleButton)
@@ -140,7 +142,7 @@ export function AppWorkspaceShell(props: {
   const scrollAnchorRef = useRef<VirtualizedScrollAnchor>(null)
   const sidebarScrollRefs = { scrollOffsetRef, scrollAnchorRef }
   const { setOpenWithFocus } = floatingWorkspace
-  // `orca plugin shot` captures the right sidebar, which the parked launcher floats over.
+  // The capture host can keep the panel mounted while the parked launcher floats over it.
   const capturingPluginShot = usePluginViewCaptureStore((s) => s.capturing)
   const toggleFloatingWorkspace = useCallback(
     () => setOpenWithFocus((open) => !open),
@@ -156,14 +158,15 @@ export function AppWorkspaceShell(props: {
   // never cross the card edge; the rounded card starts cleanly below the header row.
   const cardBelowHeader = layout.appRailWidth > 0 && layout.leftTitlebarChromeLayout.isFloating
   // Keep the workspace panel flush against the open right sidebar's 1px seam instead of separating them.
-  const connectedToRightSidebar = layout.showRightSidebarControls && layout.rightSidebarOpen
+  const showRightSidebarControls = layout.showRightSidebarControls && !isMakerMindChatOnly()
+  const connectedToRightSidebar = showRightSidebarControls && layout.rightSidebarOpen
   // Defer fetching RightSidebar until opened, then retain it when closed so plugin panels survive toggles.
   const [hasOpenedRightSidebar, setHasOpenedRightSidebar] = useState(layout.rightSidebarOpen)
   if (layout.rightSidebarOpen && !hasOpenedRightSidebar) {
     setHasOpenedRightSidebar(true)
   }
   const shouldMountRightSidebar =
-    layout.showRightSidebarControls && (layout.rightSidebarOpen || hasOpenedRightSidebar)
+    showRightSidebarControls && (layout.rightSidebarOpen || hasOpenedRightSidebar)
 
   return (
     // Avoid active-worktree reset keys that remount whole surfaces during wake.
@@ -220,7 +223,13 @@ export function AppWorkspaceShell(props: {
                   style={layout.leftSidebarStyle}
                 />
               }
-              list={<WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />}
+              list={
+                isMakerMindChatOnly() ? (
+                  <MakerMindProjectSidebar />
+                ) : (
+                  <WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />
+                )
+              }
             />
             <div
               className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
@@ -238,7 +247,7 @@ export function AppWorkspaceShell(props: {
               {/* Why: overflow-clip (not hidden) so focus or scrollIntoView can't scroll the frame and expose a strip below the page. */}
               <div className="relative flex flex-1 min-w-0 min-h-0 overflow-clip">
                 {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}
-                {showsFloatingRightSidebarToggle(layout) && (
+                {showRightSidebarControls && showsFloatingRightSidebarToggle(layout) && (
                   <div
                     data-window-controls-inset=""
                     className="absolute top-0 z-10 flex h-(--app-header-height) items-center"
@@ -264,17 +273,30 @@ export function AppWorkspaceShell(props: {
                   }
                 >
                   {layout.shouldMountTerminalWorkbench ? (
-                    <TerminalWorkbenchContainer isVisible={layout.terminalWorkbenchVisible}>
+                    <TerminalWorkbenchContainer
+                      isVisible={isMakerMindChatOnly() || layout.terminalWorkbenchVisible}
+                    >
                       <Suspense fallback={null}>
                         <RecoverableRenderErrorBoundary
                           boundaryId="terminal.workbench"
                           surface="terminal-workbench"
                           resetKey="terminal"
-                          title={t('auto.App.5a9519aef0', 'The workspace workbench hit an error.')}
-                          description={t(
-                            'auto.App.98d4ea2823',
-                            'Terminal, browser, or editor rendering failed in this workspace. Retry to remount it.'
-                          )}
+                          title={
+                            isMakerMindChatOnly()
+                              ? t('makermind.chat.errorTitle', 'The chat workspace hit an error.')
+                              : t('auto.App.5a9519aef0', 'The workspace workbench hit an error.')
+                          }
+                          description={
+                            isMakerMindChatOnly()
+                              ? t(
+                                  'makermind.chat.errorDescription',
+                                  'Chat could not be displayed. Retry to load it again.'
+                                )
+                              : t(
+                                  'auto.App.98d4ea2823',
+                                  'Terminal, browser, or editor rendering failed in this workspace. Retry to remount it.'
+                                )
+                          }
                         >
                           <Terminal />
                         </RecoverableRenderErrorBoundary>
@@ -287,10 +309,17 @@ export function AppWorkspaceShell(props: {
                       surface="page"
                       resetKey={layout.activeView}
                       title={t('auto.App.b7a714db1e', 'This page hit an error.')}
-                      description={t(
-                        'auto.App.03a14f6b5b',
-                        'Retry the page or navigate to another Orca surface.'
-                      )}
+                      description={
+                        isMakerMindChatOnly()
+                          ? t(
+                              'makermind.page.errorDescription',
+                              'Retry this page or return to the chat workspace.'
+                            )
+                          : t(
+                              'auto.App.03a14f6b5b',
+                              'Retry the page or navigate to another application surface.'
+                            )
+                      }
                     >
                       <ActivePage layout={layout} />
                     </RecoverableRenderErrorBoundary>
@@ -324,6 +353,7 @@ export function AppWorkspaceShell(props: {
         ) : null}
         {/* Why: outside the content column so the parked launcher stays above the right sidebar too; hide while Settings is shown (unless open) so it never covers Settings switches. */}
         {floatingWorkspace.showToggleButton &&
+        !isMakerMindChatOnly() &&
         !capturingPluginShot &&
         (layout.activeView !== 'settings' || floatingWorkspace.open) ? (
           <MemoFloatingTerminalToggleButton

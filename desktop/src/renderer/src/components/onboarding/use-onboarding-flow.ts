@@ -30,6 +30,7 @@ import { useOnboardingIntegrationsAutoAdvance } from './use-onboarding-integrati
 import { useOnboardingFlowActions } from './use-onboarding-flow-actions'
 import { useOnboardingFlowTelemetry } from './use-onboarding-flow-telemetry'
 import { appStoreActions } from '@/store/actions'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 export function useOnboardingFlow(
   onboarding: OnboardingState,
@@ -144,7 +145,6 @@ export function useOnboardingFlow(
   const { agentSurface, setAgentSurface, chatAgents, chatDetected, refreshDetectedAgents } =
     useOnboardingAgentSurface({
       settings,
-      // Step 1 saves the surface, so only a flow that finished it has a choice to reflect.
       surfaceChosen: remappedLastCompletedStep >= 1,
       selectedAgent,
       agentInteractedRef,
@@ -192,6 +192,9 @@ export function useOnboardingFlow(
   }, [previewTheme])
 
   useEffect(() => {
+    if (isMakerMindChatOnly()) {
+      return
+    }
     void refreshPreflightStatus()
   }, [refreshPreflightStatus])
 
@@ -232,6 +235,9 @@ export function useOnboardingFlow(
   // Why: auto-pick only on first mount; otherwise re-running would clobber/race the user's own agent selection.
   const didAutoSelectRef = useRef(false)
   useEffect(() => {
+    if (isMakerMindChatOnly()) {
+      return
+    }
     if (didAutoSelectRef.current) {
       return
     }
@@ -255,6 +261,7 @@ export function useOnboardingFlow(
 
   const persistCurrentStep = usePersistCurrentStep({
     currentStepId: currentStep.id,
+    currentStepStepNumber: currentStep.stepNumber,
     agentSurface,
     selectedAgent,
     agentInteractedRef,

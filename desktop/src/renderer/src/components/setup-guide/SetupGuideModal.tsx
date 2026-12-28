@@ -19,6 +19,7 @@ import { useSetupGuideProgress } from './use-setup-guide-progress'
 import { useSetupGuideOpenCloseTelemetry } from './use-setup-guide-telemetry'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const SETUP_GUIDE_CLOSE_LINGER_MS = 300
 
@@ -37,7 +38,114 @@ export default function SetupGuideModal(): JSX.Element | null {
   if (!open && !lingering) {
     return null
   }
+  if (isMakerMindChatOnly()) {
+    return <MakerMindMilestonesModalContent open={open} />
+  }
   return <SetupGuideModalContent open={open} lingering={lingering} />
+}
+
+type MakerMindMilestoneStatus = {
+  models?: unknown[]
+  selected?: string
+  project?: string
+  fault?: string
+}
+
+function MakerMindMilestonesModalContent({ open }: { open: boolean }): JSX.Element {
+  const closeModal = appStoreActions.closeModal
+  const [status, setStatus] = useState<MakerMindMilestoneStatus | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+    let stale = false
+    setFailed(false)
+    void window.makerMind?.('status')
+      .then((next) => {
+        if (!stale) {
+          setStatus(next as MakerMindMilestoneStatus)
+        }
+      })
+      .catch(() => {
+        if (!stale) {
+          setFailed(true)
+        }
+      })
+    return () => {
+      stale = true
+    }
+  }, [open])
+
+  const milestones = [
+    {
+      title: '配置模型连接',
+      description: '在“模型与嘉立创 EDA”中保存至少一个可用模型。',
+      done: (status?.models?.length ?? 0) > 0
+    },
+    {
+      title: '连接嘉立创 EDA',
+      description: '启动新版客户端，并通过官方 CLI 建立本机会话。',
+      done: Boolean(status?.selected)
+    },
+    {
+      title: '打开一个硬件工程',
+      description: '在客户端中打开工程后，就可以在聊天中查询工程、器件和网络。',
+      done: Boolean(status?.project)
+    }
+  ]
+  const completed = milestones.filter((milestone) => milestone.done).length
+
+  return (
+    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && closeModal()}>
+      <DialogContent className="w-[min(560px,calc(100vw-2rem))]">
+        <DialogHeader>
+          <DialogTitle>里程碑</DialogTitle>
+          <DialogDescription>
+            完成这些步骤后，MakerMind 就能读取并分析当前硬件工程。
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3 py-2">
+          <div className="text-xs text-muted-foreground">
+            已完成 {completed}/{milestones.length}
+          </div>
+          {milestones.map((milestone) => (
+            <div
+              key={milestone.title}
+              className="flex items-start gap-3 rounded-lg border border-border p-3"
+            >
+              <span
+                aria-hidden="true"
+                className={`mt-1 size-2.5 shrink-0 rounded-full ${
+                  milestone.done ? 'bg-status-success' : 'bg-muted-foreground/35'
+                }`}
+              />
+              <div className="min-w-0">
+                <div className="text-sm font-medium">{milestone.title}</div>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {milestone.description}
+                </p>
+              </div>
+              <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                {milestone.done ? '已完成' : '待完成'}
+              </span>
+            </div>
+          ))}
+          {failed ? (
+            <p role="alert" className="text-xs text-destructive">
+              暂时无法读取 MakerMind 本地状态，请稍后重试。
+            </p>
+          ) : null}
+          {status?.fault ? (
+            <p role="alert" className="text-xs text-destructive">
+              {status.fault}
+            </p>
+          ) : null}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
 }
 
 function SetupGuideModalContent({

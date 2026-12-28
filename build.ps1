@@ -15,7 +15,9 @@ if(!(Test-Path upstream/electron.zip)){
 if((Get-FileHash upstream/electron.zip).Hash -ne 'E7677A96D51A3C6F4EB6B3D9FC68600F50720E31B9D9CE2F5AFAB1BBE091348D'){throw 'Electron hash mismatch'}
 Invoke-BuildStep {tar -xf upstream/electron.zip -C upstream/electron}
 $env:ELECTRON_OVERRIDE_DIST_PATH=(Resolve-Path upstream/electron).Path
-if(!(Test-Path "$env:LOCALAPPDATA\Programs\orca\resources\node_modules\@orca\windows-security")){throw 'Requires Orca 1.4.316 Windows native modules'}
+$runtimeResources=Join-Path $PSScriptRoot 'local-data\Install\MakerMind-0.2\resources'
+if(!(Test-Path (Join-Path $runtimeResources 'node_modules\@orca\windows-security'))){throw "MakerMind runtime resources not found at $runtimeResources"}
+$env:MAKERMIND_RUNTIME_RESOURCES=$runtimeResources
 Push-Location desktop
 try {
  Invoke-BuildStep {pnpm install --frozen-lockfile --ignore-scripts}

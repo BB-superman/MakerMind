@@ -1,1 +1,55 @@
-# MakerMind 工作交接入口\n\n## 日常从哪里开始\n\n- README.md：用户安装与本机运行说明。\n- docs/01-开发顺序.md：项目总开发阶段。\n- docs/02-功能参考.md：功能与来源。\n- docs/reports/：阶段验证报告。\n- docs/proposals/：正式方案书补充件。\n- resources/easyeda/：嘉立创官方 CLI、API、Skill 和许可证资料。\n- desktop/：ORCA 原生桌面源码。\n- runtime/mm/：MakerMind 主进程服务、EDA CLI 适配器、模型代理和受限工具。\n- legacy/：V0.1 遗留版本及审计线索。\n- third_party/：第三方版权和来源说明。\n- dist/：Windows 安装包输出。\n- upstream/：构建缓存和本机验证日志，不属于产品源码。\n\n## 开发命令\n\n需要 Node.js 24 x64、pnpm 和本机 ORCA 1.4.316 原生依赖。联网首次可运行：\n\n`powershell\n.\\build.ps1\nnode --test runtime/mm/test.mjs\n`\n\n构建会重用 upstream/electron.zip。构建前关闭 MakerMind。不要从 dist 反向改源码。正式源码目录是 desktop 和 runtime/mm。\n\n## 当前基线\n\n- 嘉立创 EDA 专业版 4.1.140。\n- ORCA 1.4.316，原生 UI 保持不变。\n- MakerMind 只读 EDA 工具通过嘉立创官方 CLI。\n- 个人工程、API 凭据、EDA 配置与备份留在仓库外。\n- 旧版 Gateway 已退出新版运行链路。Git 历史保留。\n\n## 交接时先看\n\n先读 docs/reports/07-官方CLI与工程验证.md，再检查 git status。MM-test 是从官方示例复制到本机备份目录的独立副本，勿把它混淆为个人设计。\n
+# MakerMind 工作交接入口
+
+## 日常从哪里开始
+
+- `README.md` 是当前版本能力和限制的简要说明。
+- `docs/01-开发顺序.md` 是项目阶段安排。
+- `docs/02-功能参考.md` 是开源功能与资料来源。
+- `docs/reports/` 保存阶段验证与功能审计记录。
+- `docs/reports/08-嘉立创工程入口适配.md` 记录 CLI 能力和未完成的实机验证。
+- `docs/reports/09-MakerMind全应用页面与功能审计.md` 记录页面去留、发现问题和实施顺序。
+- `docs/proposals/` 保存产品方案。
+- `resources/easyeda/` 保存嘉立创官方 CLI、API、Skill 与许可资料。
+- `desktop/` 是 MakerMind 桌面应用源码。
+- `runtime/mm/` 是 MakerMind 本地服务、EDA CLI 适配和模型代理。
+- `third_party/` 保存第三方来源和许可说明。
+- `packaging/` 保存安装与 ASAR 打包依赖。
+- `resources/easyeda/` 保存嘉立创官方开发资料。
+- `local-data/` 保存本机安装副本、运行数据和 EDA 备份；已被 Git 忽略，不属于源码。
+- `desktop/out/` 是当前最近一次验证构建，可重新生成。
+- `upstream/electron.zip` 是离线 Electron 构建缓存。
+- `dist/` 只在执行正式打包时生成，不长期保留旧安装包。
+
+历史旧原型、空目录、重复安装包、类型检查缓存和打包临时阶段目录已经删除。旧代码可从 Git 历史恢复。
+
+## 开发命令
+
+使用 Node.js 24 x64 和 PowerShell。在本机首次构建前，需准备 `local-data/Install/MakerMind-0.2/resources/` 下的运行时资源副本。该目录在 D 盘项目树内，不应把个人工程、模型密钥或授权信息放入其中。
+
+```powershell
+.\build.ps1
+node --test runtime/mm/test.mjs
+```
+
+脚本复用 `upstream/electron.zip` 和本地运行时资源，不从 C 盘安装目录读取文件。修改后从 `desktop/` 与 `runtime/mm/` 的源码重新构建，不从构建产物反向改源码。
+
+## 当前体积基线
+
+- 项目目录约 6.3 GB。
+- `local-data/` 约 4.7 GB，包含正在使用的安装副本、MakerMind 用户数据以及 `EDA-backup-20261227`，不要当作源码缓存删除。
+- 其余源码、当前验证构建、依赖和离线缓存合计约 1.6 GB。
+- 本轮清理移除了约 5 GB 的旧 `dist` 安装包、重复 Electron 解包、`stage-*` 临时目录、类型检查缓存、空目录和废弃原型文件。
+
+## 当前基线
+
+- 本机嘉立创 EDA 专业版记录为 4.1.140，版本可能随本机升级变化。
+- MakerMind 工程查询适配器基于官方 CLI，实机验收状态以最新报告为准。
+- 账号菜单只负责打开嘉立创 EDA。没有宣称 MakerMind 已实现账号登录或云端同步。
+- 模型配置、真实对话接入和聊天主视图仍在联合验证与适配中。
+- 用户可见的 Agent 表面已收敛到聊天。历史配置的终端默认值仍在内部保留，MakerMind 的新 Agent 启动不会采用它。共享工作区容器和终端会话恢复代码仍保留，不能称为终端实现已全部删除。
+- 新建终端、浮动终端及代码工作区创建入口已在 MakerMind 侧隐藏或拦截。历史会话恢复行为仍待迁移策略与实机验收。
+- 个人工程、模型密钥、EDA 配置和备份保存在仓库外。
+
+## 交接前检查
+
+先阅读 `README.md` 与最新 `docs/reports/`，再运行 `git status --short`。保留当前工作区改动，不使用重置命令覆盖已有工作。

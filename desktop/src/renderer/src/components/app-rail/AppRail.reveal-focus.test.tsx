@@ -8,6 +8,7 @@ import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
 import type * as AppRailMoreMenu from './AppRailMoreMenu'
 
 const rail = vi.hoisted(() => ({ capacity: Number.POSITIVE_INFINITY }))
+const originalMakerMind = window.makerMind
 
 // happy-dom lays nothing out, so the measured slot count is driven directly.
 vi.mock('./AppRailMoreMenu', async (importActual) => ({
@@ -18,6 +19,7 @@ vi.mock('./AppRailMoreMenu', async (importActual) => ({
 import { AppRail } from './AppRail'
 
 beforeEach(() => {
+  window.makerMind = async () => undefined
   // Focus recovery runs in a requestAnimationFrame; fake timers drive it without waiting on the clock.
   vi.useFakeTimers({
     toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame']
@@ -35,6 +37,7 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   useAppStore.setState(useAppStore.getInitialState(), true)
+  window.makerMind = originalMakerMind
 })
 
 function renderRail(): void {
@@ -55,40 +58,35 @@ async function settle(): Promise<void> {
   })
 }
 
-it('shows Reveal current then Workspace board above the account button only on Workspaces', () => {
+it('hides the workspace-only Reveal current and board controls in MakerMind', () => {
   renderRail()
-  const reveal = item('revealCurrent')
-  expect(reveal).not.toBeNull()
-  expect(reveal?.parentElement).toBe(item('account')?.parentElement)
-  expect(reveal?.nextElementSibling).toBe(item('workspaceBoard'))
-  expect(item('workspaceBoard')?.nextElementSibling).toBe(item('account'))
+  expect(item('revealCurrent')).toBeNull()
+  expect(item('workspaceBoard')).toBeNull()
+  expect(item('account')).not.toBeNull()
   act(() => useAppStore.setState({ activeView: 'tasks' }))
   expect(item('revealCurrent')).toBeNull()
   expect(item('workspaceBoard')).toBeNull()
 })
 
-it('hands focus to the account button when Reveal current goes away under focus', async () => {
+it('keeps the settings menu reachable from the MakerMind rail', () => {
   renderRail()
-  act(() => item('revealCurrent')?.focus())
-  act(() => useAppStore.setState({ activeView: 'tasks' }))
-  await settle()
+  act(() => item('account')?.focus())
   expect(document.activeElement).toBe(item('account'))
 })
 
-it('keeps focus on the rail when leaving Workspaces turns More back into Customize', async () => {
+it('keeps only MakerMind rail actions visible regardless of workspace focus', async () => {
   // Measure how many slots the rail needs off Workspaces, then give it exactly that many.
   act(() => useAppStore.setState({ activeView: 'tasks' }))
   renderRail()
   expect(item('customize')).not.toBeNull()
   rail.capacity = railItemCount()
   act(() => useAppStore.setState({ activeView: 'terminal' }))
-  // On Workspaces, Reveal current takes a slot, so a page folds into More.
-  expect(item('more')).not.toBeNull()
-  act(() => item('more')?.focus())
+  expect(item('more')).toBeNull()
+  expect(item('customize')).not.toBeNull()
+  act(() => item('customize')?.focus())
 
   act(() => useAppStore.setState({ activeView: 'tasks' }))
   await settle()
-  expect(item('more')).toBeNull()
   expect(document.activeElement).toBe(item('customize'))
 })
 
@@ -121,11 +119,11 @@ it('does not keep a focus sample from a list-state change that moved nothing on 
     </TooltipProvider>
   )
   await settle()
-  expect(item('more')).not.toBeNull()
+  expect(item('customize')).not.toBeNull()
   expect(document.activeElement).toBe(document.body)
 })
 
-it('keeps focus on the rail when closing the list turns More back into Customize', async () => {
+it('keeps focus on the rail when closing the workspace list', async () => {
   // Measure the slots the rail needs with the list closed (no Reveal current), then give it exactly that many.
   const railWithList = (listVisible: boolean): React.JSX.Element => (
     <TooltipProvider>
@@ -136,15 +134,14 @@ it('keeps focus on the rail when closing the list turns More back into Customize
   expect(item('customize')).not.toBeNull()
   rail.capacity = railItemCount()
   rerender(railWithList(true))
-  // With the list open, Reveal current takes a slot, so a page folds into More.
-  expect(item('more')).not.toBeNull()
-  act(() => item('more')?.focus())
+  expect(item('more')).toBeNull()
+  expect(item('customize')).not.toBeNull()
+  act(() => item('customize')?.focus())
 
   // Mod+B: the store closes the list, then the shell re-renders the rail with the list hidden.
   act(() => useAppStore.setState({ sidebarOpen: false }))
   rerender(railWithList(false))
   await settle()
-  expect(item('more')).toBeNull()
   expect(document.activeElement).toBe(item('customize'))
 })
 
@@ -173,6 +170,6 @@ it('does not keep a focus sample from a list toggle off Workspaces', async () =>
   rail.capacity = 3
   rerender(railOnSettings())
   await settle()
-  expect(item('more')).not.toBeNull()
+  expect(item('customize')).not.toBeNull()
   expect(document.activeElement).toBe(document.body)
 })

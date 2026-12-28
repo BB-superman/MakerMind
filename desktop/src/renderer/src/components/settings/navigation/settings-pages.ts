@@ -2,6 +2,7 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavInstallStatus, SettingsNavSection } from './settings-navigation-types'
 import { isBotsSettingsSection } from '../bots/bot-settings-section-ids'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 
 // Sidebar pages group the existing sections; each section keeps its own id, visibility and deep links.
 export type SettingsPageGroupId = 'top' | 'agents' | 'connections' | 'workspace' | 'app' | 'pinned'
@@ -33,7 +34,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     group: 'top',
     titleKey: 'settings.pages.general',
     titleDefault: 'General',
-    members: ['general', 'advanced', 'dev']
+    members: ['general']
   },
   {
     id: 'plugins',
@@ -191,6 +192,37 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
   }
 ]
 
+// MakerMind exposes the settings used by the current hardware-workbench milestone.
+// The remaining upstream pages and their implementation stay available in source.
+const MAKERMIND_SETTINGS_PAGE_IDS = new Set([
+  'general',
+  'git-review',
+  'appearance',
+  'keyboard-shortcuts',
+  'privacy-security'
+])
+
+export const MAKERMIND_SETTINGS_SECTION_IDS = new Set([
+  'general',
+  'git',
+  'appearance',
+  'shortcuts',
+  'privacy'
+])
+
+const MAKERMIND_PAGE_TITLES: Record<string, { key: string; fallback: string }> = {
+  general: { key: 'makermind.settings.connections', fallback: '模型与嘉立创 EDA' },
+  'git-review': { key: 'makermind.settings.versionControl', fallback: '工程版本管理' },
+  appearance: { key: 'makermind.settings.appearance', fallback: '外观' },
+  'keyboard-shortcuts': { key: 'makermind.settings.shortcuts', fallback: '快捷键' },
+  'privacy-security': { key: 'makermind.settings.privacy', fallback: '隐私与安全' }
+}
+
+const MAKERMIND_PAGE_GROUP_TITLES: Partial<Record<SettingsPageGroupId, string>> = {
+  workspace: '工程',
+  app: '应用'
+}
+
 const PAGE_BY_MEMBER = new Map<string, SettingsPageDefinition>(
   SETTINGS_PAGES.flatMap((page) => page.members.map((member) => [member, page] as const))
 )
@@ -242,32 +274,36 @@ export function buildSettingsPageRows(
   const botSections = sections.filter(
     (section) => section.id !== 'bots' && isBotsSettingsSection(section.id)
   )
-  return SETTINGS_PAGES.flatMap((page) => {
-    const members = page.members.flatMap((id) => {
-      const section = sectionById.get(id)
-      return section ? [section] : []
-    })
-    if (members.length === 0) {
-      return []
-    }
-    const lead = members[0]
-    return [
-      {
-        id: page.id,
-        group: page.group,
-        title:
-          members.length === 1 && page.members.length > 1
-            ? lead.title
-            : t(page.titleKey, page.titleDefault),
-        icon: lead.icon,
-        // Only a single-section page inherits a badge (Plugins Alpha); individual sections keep their own badges.
-        badge: members.length === 1 ? lead.badge : undefined,
-        installStatus: pickInstallStatus(members),
-        members,
-        children: page.id === 'bots' ? botSections : []
+  return SETTINGS_PAGES.filter((page) => MAKERMIND_SETTINGS_PAGE_IDS.has(page.id)).flatMap(
+    (page) => {
+      const members = page.members.flatMap((id) => {
+        const section = sectionById.get(id)
+        return section ? [section] : []
+      })
+      if (members.length === 0) {
+        return []
       }
-    ]
-  })
+      const lead = members[0]
+      const makerMindTitle = isMakerMindDesktop() ? MAKERMIND_PAGE_TITLES[page.id] : undefined
+      return [
+        {
+          id: page.id,
+          group: page.group,
+          title: makerMindTitle
+            ? t(makerMindTitle.key, makerMindTitle.fallback)
+              : members.length === 1 && page.members.length > 1
+                ? lead.title
+                : t(page.titleKey, page.titleDefault),
+          icon: lead.icon,
+          // Only a single-section page inherits a badge (Plugins Alpha); individual sections keep their own badges.
+          badge: members.length === 1 ? lead.badge : undefined,
+          installStatus: pickInstallStatus(members),
+          members,
+          children: page.id === 'bots' ? botSections : []
+        }
+      ]
+    }
+  )
 }
 
 export function buildSettingsPageNavGroups(
@@ -282,7 +318,12 @@ export function buildSettingsPageNavGroups(
     return [
       {
         id: group.id,
-        title: group.titleKey ? t(group.titleKey, group.titleDefault) : null,
+        title:
+          isMakerMindDesktop() && MAKERMIND_PAGE_GROUP_TITLES[group.id]
+            ? MAKERMIND_PAGE_GROUP_TITLES[group.id]!
+            : group.titleKey
+              ? t(group.titleKey, group.titleDefault)
+              : null,
         pages
       }
     ]

@@ -5,6 +5,7 @@ import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import { selectActiveTabForWorktree } from '../../../store/slices/tabs/active-tab-selection'
 import TabBar from '../../tab-bar/TabBar'
 import type { TerminalController } from './use-terminal-controller'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const EMPTY_TERMINAL_TABS: TerminalTab[] = []
 
@@ -68,6 +69,9 @@ export function TerminalTitlebarTabs({
       ? (selectActiveTabForWorktree(state, renderedActiveWorktreeId)?.id ?? null)
       : null
   )
+  if (isMakerMindChatOnly()) {
+    return null
+  }
   if (!renderedActiveWorktreeId || effectiveActiveLayout || !titlebarTabsTarget) {
     return null
   }

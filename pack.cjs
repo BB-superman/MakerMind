@@ -1,6 +1,11 @@
 const fs=require('fs'),path=require('path')
 const root='dist/MakerMind-0.2',res=root+'/resources',app=fs.mkdtempSync('upstream/stage-')
-const original=path.join(process.env.LOCALAPPDATA,'Programs/orca/resources')
+// Rebuild into a clean generated directory. Node's Windows cpSync can fail with
+// ERROR_SUCCESS when it overwrites existing Electron files from an earlier package.
+fs.rmSync(root,{recursive:true,force:true})
+fs.mkdirSync(root,{recursive:true})
+const original=path.resolve(process.env.MAKERMIND_RUNTIME_RESOURCES||'local-data/Install/MakerMind-0.2/resources')
+if(!fs.existsSync(path.join(original,'node_modules','@orca','windows-security'))){throw new Error(`MakerMind runtime resources not found at ${original}`)}
 const copy=(a,b)=>fs.cpSync(a,b,{recursive:true})
 fs.mkdirSync(app,{recursive:true})
 for(const name of fs.readdirSync('upstream/electron'))if(name!=='electron.exe'&&name!=='resources')copy('upstream/electron/'+name,root+'/'+name)
@@ -8,7 +13,7 @@ for(const name of ['node_modules','ripgrep','native-chat-visuals','onboarding','
 for(const name of ['resources','out'])copy('desktop/'+name,app+'/'+name)
 const pkg=require('./desktop/package.json')
 fs.writeFileSync(app+'/package.json',JSON.stringify({name:'makermind',productName:'MakerMind',version:'0.2.0',main:pkg.main,type:pkg.type}))
-copy('desktop/LICENSE',res+'/ORCA-LICENSE.txt')
+copy('desktop/LICENSE',res+'/THIRD-PARTY-LICENSES.txt')
 copy('runtime/node_modules',res+'/mm-runtime/node_modules')
 copy(process.execPath,res+'/mm-runtime/node_modules/.bin/node.exe')
 

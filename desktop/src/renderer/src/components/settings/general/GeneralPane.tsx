@@ -45,6 +45,7 @@ import { getGeneralSubPageTitle, type GeneralSubPage } from './general-sub-pages
 import { useOpenInMenuDraft } from './OpenInMenuSetting'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { appStoreActions } from '@/store/actions'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 
 export function getDesktopPlatformFromUserAgent(userAgent: string): 'darwin' | 'win32' | 'other' {
   if (userAgent.includes('Mac')) {
@@ -102,13 +103,15 @@ export function GeneralPane(props: GeneralPaneProps): React.JSX.Element {
   )
   const refreshRemoteUpdates = appStoreActions.refreshRemoteServerUpdates
   const remoteUpdatesRequested = useRef(false)
-  const aboutMatches = matchesSettingsSearch(
-    query,
-    getGeneralUpdatesCardSearchEntries({
-      includeUpdateDelay,
-      includeRemoteServerUpdates
-    })
-  )
+  const aboutMatches =
+    !isMakerMindDesktop() &&
+    matchesSettingsSearch(
+      query,
+      getGeneralUpdatesCardSearchEntries({
+        includeUpdateDelay,
+        includeRemoteServerUpdates
+      })
+    )
   const showAbout = !props.subPage && aboutMatches
   useEffect(() => {
     if (showAbout && !remoteUpdatesRequested.current) {
@@ -120,7 +123,9 @@ export function GeneralPane(props: GeneralPaneProps): React.JSX.Element {
       )
     }
   }, [showAbout, refreshRemoteUpdates])
-  return (
+  return isMakerMindDesktop() ? (
+    <Connections />
+  ) : (
     <GeneralPaneView
       key={props.subPage ?? 'root'}
       {...props}

@@ -45,6 +45,7 @@ type AppearanceWindowSidebarSectionProps = {
   worktreeCardStyleEntry?: SettingsSearchEntry
   /** Absent when the drawn cards ignore the layout. */
   workspaceCardLayoutEntry?: SettingsSearchEntry
+  showStatusBar?: boolean
   forceVisiblePrimary?: boolean
 }
 
@@ -55,6 +56,7 @@ export function AppearanceWindowSidebarSection({
   tilingWindowModeEntry,
   worktreeCardStyleEntry,
   workspaceCardLayoutEntry,
+  showStatusBar = true,
   forceVisiblePrimary = false
 }: AppearanceWindowSidebarSectionProps): React.JSX.Element {
   const t = useTranslate()
@@ -148,70 +150,72 @@ export function AppearanceWindowSidebarSection({
         />
       ) : null}
 
-      <SearchableSetting
-        title={statusBarTitle}
-        keywords={statusBarKeywords}
-        forceVisible={forceVisiblePrimary || statusBarSectionMatches || statusBarControlMatches}
-      >
-        <SettingsRow label={statusBarTitle} description={statusBarDescription} control={null} />
-        {showStatusBarControls ? (
-          <SettingsGroupNestedRows>
-            <SearchableSetting
-              id={USAGE_PERCENTAGE_DISPLAY_SETTING_ID}
-              title={usagePercentageDisplayEntry.title}
-              description={usagePercentageDisplayEntry.description}
-              keywords={usagePercentageDisplayEntry.keywords}
-            >
-              <SettingsRow
-                label={usagePercentageDisplayEntry.title}
+      {showStatusBar ? (
+        <SearchableSetting
+          title={statusBarTitle}
+          keywords={statusBarKeywords}
+          forceVisible={forceVisiblePrimary || statusBarSectionMatches || statusBarControlMatches}
+        >
+          <SettingsRow label={statusBarTitle} description={statusBarDescription} control={null} />
+          {showStatusBarControls ? (
+            <SettingsGroupNestedRows>
+              <SearchableSetting
+                id={USAGE_PERCENTAGE_DISPLAY_SETTING_ID}
+                title={usagePercentageDisplayEntry.title}
                 description={usagePercentageDisplayEntry.description}
-                control={
-                  <SettingsSegmentedControl
-                    ariaLabel={usagePercentageDisplayEntry.title}
-                    value={usagePercentageDisplay}
-                    onChange={setUsagePercentageDisplay}
-                    options={[
-                      {
-                        value: 'used',
-                        label: t(
-                          'auto.components.settings.AppearanceWindowSidebarSection.usagePercentageDisplayUsed',
-                          'Used'
-                        )
-                      },
-                      {
-                        value: 'remaining',
-                        label: t(
-                          'auto.components.settings.AppearanceWindowSidebarSection.usagePercentageDisplayRemaining',
-                          'Remaining'
-                        )
-                      }
-                    ]}
-                  />
-                }
-              />
-            </SearchableSetting>
+                keywords={usagePercentageDisplayEntry.keywords}
+              >
+                <SettingsRow
+                  label={usagePercentageDisplayEntry.title}
+                  description={usagePercentageDisplayEntry.description}
+                  control={
+                    <SettingsSegmentedControl
+                      ariaLabel={usagePercentageDisplayEntry.title}
+                      value={usagePercentageDisplay}
+                      onChange={setUsagePercentageDisplay}
+                      options={[
+                        {
+                          value: 'used',
+                          label: t(
+                            'auto.components.settings.AppearanceWindowSidebarSection.usagePercentageDisplayUsed',
+                            'Used'
+                          )
+                        },
+                        {
+                          value: 'remaining',
+                          label: t(
+                            'auto.components.settings.AppearanceWindowSidebarSection.usagePercentageDisplayRemaining',
+                            'Remaining'
+                          )
+                        }
+                      ]}
+                    />
+                  }
+                />
+              </SearchableSetting>
 
-            <SearchableSetting
-              title={statusBarUsageFormatEntry.title}
-              description={statusBarUsageFormatEntry.description}
-              keywords={statusBarUsageFormatEntry.keywords}
-              className="space-y-2"
-            >
-              <StatusBarUsageFormatSetting
-                format={statusBarUsageFormat}
-                onChange={setStatusBarUsageFormat}
-              />
-            </SearchableSetting>
+              <SearchableSetting
+                title={statusBarUsageFormatEntry.title}
+                description={statusBarUsageFormatEntry.description}
+                keywords={statusBarUsageFormatEntry.keywords}
+                className="space-y-2"
+              >
+                <StatusBarUsageFormatSetting
+                  format={statusBarUsageFormat}
+                  onChange={setStatusBarUsageFormat}
+                />
+              </SearchableSetting>
 
-            <AppearanceStatusBarToggles
-              toggles={visibleStatusBarToggles}
-              statusBarItems={statusBarItems}
-              toggleStatusBarItem={toggleStatusBarItem}
-              recordFeatureInteraction={recordFeatureInteraction}
-            />
-          </SettingsGroupNestedRows>
-        ) : null}
-      </SearchableSetting>
+              <AppearanceStatusBarToggles
+                toggles={visibleStatusBarToggles}
+                statusBarItems={statusBarItems}
+                toggleStatusBarItem={toggleStatusBarItem}
+                recordFeatureInteraction={recordFeatureInteraction}
+              />
+            </SettingsGroupNestedRows>
+          ) : null}
+        </SearchableSetting>
+      ) : null}
 
       {showAdvanced ? (
         <SettingsGroupDisclosure>

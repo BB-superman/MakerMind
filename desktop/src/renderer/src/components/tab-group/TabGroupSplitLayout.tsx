@@ -4,6 +4,7 @@ import { WorkspaceTabDragLayer } from './WorkspaceTabDragLayer'
 import { BotHomeChat } from '../bots/BotHomeChat'
 import { TeammateViewingRow } from '../bots/people/TeammateViewingRow'
 import { isPersonWorkspaceKey } from '../../../../shared/workspace/identity/person-workspace-key'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 /** Compose main-window chrome around the shared drag scope/tree; other hosts supply their own chrome. */
 export default function TabGroupSplitLayout({
@@ -18,7 +19,8 @@ export default function TabGroupSplitLayout({
   isWorktreeActive: boolean
 }): React.JSX.Element {
   const isTeammateWorkspace = isPersonWorkspaceKey(worktreeId)
-  const showTeammateBanner = isTeammateWorkspace && isWorktreeActive
+  const makerMindChatOnly = isMakerMindChatOnly()
+  const showTeammateBanner = !makerMindChatOnly && isTeammateWorkspace && isWorktreeActive
   return (
     <WorkspaceTabDragLayer worktreeId={worktreeId} enabled={isWorktreeActive}>
       {({ isTabDragActive, hoveredTabInsertion, setDragRootNode }) => (
@@ -43,7 +45,7 @@ export default function TabGroupSplitLayout({
               hoveredTabInsertion={hoveredTabInsertion}
             />
           </div>
-          {isWorktreeActive && !isTeammateWorkspace ? (
+          {!makerMindChatOnly && isWorktreeActive && !isTeammateWorkspace ? (
             <BotHomeChat workspaceId={worktreeId} />
           ) : null}
         </div>

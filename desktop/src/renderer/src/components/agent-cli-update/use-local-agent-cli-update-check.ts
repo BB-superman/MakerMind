@@ -5,6 +5,7 @@ import { installWindowVisibilityInterval } from '@/lib/window-activity/window-vi
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const LOCAL_TARGET = { kind: 'local' } as const
 // Defer background CLI update probes past initial launch so they do not spike startup memory/CPU.
@@ -14,10 +15,11 @@ const PERIODIC_CHECK_INTERVAL_MS = 60 * 60_000
 
 /** Checks this computer's CLIs shortly after launch and hourly while visible, apart from the status bar so a hidden bar can't skip it; other hosts are checked when a chat starts or its model picker opens. */
 export function useLocalAgentCliUpdateCheck(): void {
+  const makerMindChatOnly = isMakerMindChatOnly()
   const settingsLoaded = useAppStoreKey('settings', (settings) => settings !== null)
   const mode = useAppStore(selectAgentCliMode)
-  const enabled = mode !== 'off'
-  const auto = mode === 'auto' && !isPairedWebClientWindow()
+  const enabled = !makerMindChatOnly && mode !== 'off'
+  const auto = !makerMindChatOnly && mode === 'auto' && !isPairedWebClientWindow()
   useEffect(() => {
     if (auto && window.api?.agentCliAutoUpdate) {
       return appStoreActions.followAgentCliAutoUpdate()

@@ -20,6 +20,7 @@ import '../../../../../shared/orca-profiles/constants'
 import type { UISlice } from './ui-slice-contract'
 import { isSafePersistedRecordKey } from '../../../../../shared/agent-session/view/pane-key-timestamp-record'
 import { clampSidebarWidth } from '../../../../../shared/ui-chrome/window-chrome-ui-state'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 
 export {
   sanitizeActivityBarArrangement,
@@ -133,12 +134,17 @@ export function sanitizeHydratedActiveView(
   value: PersistedUIState['activeView'],
   webClient = isWebClientLocation()
 ): TopLevelView {
-  // Why: older data (pre-activeView) or a view a different build doesn't have falls back to terminal rather than rendering nothing.
+  if (isMakerMindDesktop() && value !== 'settings' && !webClient) {
+    return 'terminal'
+  }
+  // MakerMind restores only the workspace/chat shell and Settings from persisted navigation state.
   if (!isTopLevelView(value)) {
     return 'terminal'
   }
-  // Why: a paired web client reads the desktop's last view, but plugins run only in the desktop app.
-  if (value === 'plugins' && webClient) {
+  if (value !== 'terminal' && value !== 'settings') {
+    return 'terminal'
+  }
+  if (webClient && value !== 'terminal') {
     return 'terminal'
   }
   return value

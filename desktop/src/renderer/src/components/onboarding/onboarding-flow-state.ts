@@ -12,6 +12,7 @@ import type { OnboardingState } from '../../../../shared/onboarding/onboarding-s
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { STEPS, type AgentSurface } from './use-onboarding-flow-types'
 import type { ThemeLookSettings } from './onboarding-theme-look-settings'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 type TaskSourcesSnapshotProps = EventProps<'onboarding_task_sources_snapshot'>
 type TaskSourcesGithubStatus = TaskSourcesSnapshotProps['github_status']
@@ -128,6 +129,9 @@ export function agentSurfaceSettingsUpdate(
   settings: Pick<GlobalSettings, 'agentDefaultSurface'> | null | undefined,
   surface: AgentSurface
 ): Partial<Pick<GlobalSettings, 'agentDefaultSurface'>> {
+  if (isMakerMindChatOnly()) {
+    return settings?.agentDefaultSurface === 'chat' ? {} : { agentDefaultSurface: 'chat' }
+  }
   const chat = surface === 'chat'
   return (settings?.agentDefaultSurface === 'chat') === chat ? {} : { agentDefaultSurface: surface }
 }

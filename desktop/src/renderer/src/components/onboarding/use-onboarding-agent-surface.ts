@@ -21,12 +21,12 @@ import { useChatProgramFacts } from '@/lib/agent-session/launch/inventory/host-c
 import { relearnHostStructuredAgents } from '@/runtime/native-chat/agent-catalogs/host-structured-agents'
 import { useAppStore } from '@/store'
 import { readNativeDetectedAgents } from '@/store/slices/agent-inventory/local-detected-agent-store-state'
-import type { AgentSurface } from './use-onboarding-flow-types'
 import { appStoreActions } from '@/store/actions'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
+import type { AgentSurface } from './use-onboarding-flow-types'
 
 type AgentSurfaceArgs = {
   settings: GlobalSettings | null
-  /** A past run already saved a surface; otherwise Chat is the recommended default. */
   surfaceChosen: boolean
   selectedAgent: TuiAgent | null
   agentInteractedRef: { readonly current: boolean }
@@ -38,15 +38,19 @@ const CHAT_HOST: ProspectiveWorkspace = { kind: 'floating' }
 
 /** Which agents can open as a chat on this computer, and which of those it can run now. */
 export function useChatAgentDetection() {
+  const makerMindChatOnly = isMakerMindChatOnly()
   const refreshNativeDetectedAgents = appStoreActions.refreshNativeDetectedAgents
   const refreshLocalAgents = appStoreActions.refreshDetectedAgents
   const nativeDetected = useAppStore(readNativeDetectedAgents)
   const hostAgentsVersion = useHostStructuredAgentsVersion()
   useChatProgramFacts(CHAT_HOST)
   useEffect(() => {
+    if (makerMindChatOnly) {
+      return
+    }
     // Chat UI may still be off, so the background sync has not asked the local host yet.
     void relearnHostStructuredAgents(LOCAL_EXECUTION_HOST_ID, null, undefined)
-  }, [])
+  }, [makerMindChatOnly])
   const refreshDetectedAgents = useCallback(
     (...args: Parameters<typeof refreshLocalAgents>) => {
       const refresh = refreshLocalAgents(...args)
@@ -85,10 +89,12 @@ export function useOnboardingAgentSurface({
   agentInteractedRef,
   setSelectedAgent
 }: AgentSurfaceArgs) {
-  // Unchosen, a first run recommends Chat; a replay reflects the saved Chat UI setting.
+  // MakerMind does not expose a terminal mode. Keep this compatibility value for shared onboarding
+  // callers and older saved profiles, while always launching through chat.
   const [choice, setAgentSurface] = useState<AgentSurface | null>(null)
-  const agentSurface: AgentSurface =
-    choice ?? (!surfaceChosen || settings?.agentDefaultSurface === 'chat' ? 'chat' : 'terminal')
+  const agentSurface: AgentSurface = isMakerMindChatOnly()
+    ? 'chat'
+    : (choice ?? (!surfaceChosen || settings?.agentDefaultSurface === 'chat' ? 'chat' : 'terminal'))
 
   const { chatAgents, chatDetected, refreshDetectedAgents } = useChatAgentDetection()
   const chatSettings = {
@@ -104,7 +110,8 @@ export function useOnboardingAgentSurface({
   )
 
   // A replay's saved agent stays put until the person picks Chat again.
-  const pickChatAgent = choice === 'chat' || (choice === null && !surfaceChosen)
+  const pickChatAgent =
+    isMakerMindChatOnly() || choice === 'chat' || (choice === null && !surfaceChosen)
   useEffect(() => {
     if (
       pickChatAgent &&

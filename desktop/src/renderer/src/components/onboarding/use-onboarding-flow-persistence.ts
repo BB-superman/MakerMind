@@ -15,6 +15,7 @@ import { applyAllAgentsPermission } from '../../../../shared/agent-launch/permis
 import type { AgentChatPermissionMode } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { AgentSurface, StepId, StepNumber } from './use-onboarding-flow-types'
 import { agentSurfaceSettingsUpdate } from './onboarding-flow-state'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 export async function persistStep(
   stepNumber: number,
@@ -146,6 +147,7 @@ export function useCloseWith({ onOnboardingChange, startTimeRef, setError }: Clo
 
 type PersistCurrentStepDeps = {
   currentStepId: StepId
+  currentStepStepNumber: StepNumber
   agentSurface: AgentSurface
   selectedAgent: TuiAgent | null
   agentInteractedRef: { current: boolean }
@@ -166,6 +168,7 @@ export type PersistCurrentStepResult = {
 
 export function usePersistCurrentStep({
   currentStepId,
+  currentStepStepNumber,
   agentSurface,
   selectedAgent,
   agentInteractedRef,
@@ -188,6 +191,16 @@ export function usePersistCurrentStep({
         return { ok: true }
       }
       if (currentStepId === 'agent' || currentStepId === 'notifications') {
+        if (isMakerMindChatOnly()) {
+          await updateSettings({
+            defaultTuiAgent: 'pi',
+            agentDefaultSurface: 'chat',
+            notifications: buildCompletedOnboardingNotificationSettings(settings.notifications)
+          })
+          onOnboardingChange(await persistStep(ONBOARDING_FINAL_STEP))
+          useAppStore.getState().recordFeatureInteraction('notifications')
+          return { ok: true }
+        }
         if (currentStepId === 'agent') {
           // Continue confirms the visible choice before late detection can replace it during the save.
           agentInteractedRef.current = true
@@ -231,7 +244,7 @@ export function usePersistCurrentStep({
       }
       if (currentStepId === 'theme') {
         await updateSettings({ theme })
-        onOnboardingChange(await persistStep(2))
+        onOnboardingChange(await persistStep(currentStepStepNumber))
         return { ok: true }
       }
       if (currentStepId === 'windows_terminal') {
@@ -254,6 +267,7 @@ export function usePersistCurrentStep({
     agentInteractedRef,
     agentSurface,
     currentStepId,
+    currentStepStepNumber,
     onboardingChecklist,
     onOnboardingChange,
     selectedAgent,

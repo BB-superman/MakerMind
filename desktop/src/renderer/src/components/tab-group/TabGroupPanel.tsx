@@ -35,6 +35,8 @@ import { useIsQuickCommandEditorOpen } from '../tab-bar/quick-commands/quick-com
 import { captureWorkspaceEmptiedReaction } from '../../lib/workspace/tabs/close/workspace-emptied-reaction'
 import { isFocusKeepingPress } from '@/lib/overlay-interaction/focus-keeping-press'
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
+import { MessageSquareText } from 'lucide-react'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_UNIFIED_TABS: readonly Tab[] = []
@@ -80,19 +82,37 @@ export function createTabGroupBodyStateSelector(): (
     lastUnifiedTabs = unifiedTabs
     lastLandingWorktreeId = landingWorktreeId
     const group = (groups ?? EMPTY_GROUPS).find((candidate) => candidate.id === groupId)
+    const makerMindChatOnly = isMakerMindChatOnly()
     const activeItemId = group?.activeTabId ?? null
-    const activeTab = activeItemId
+    const persistedActiveTab = activeItemId
       ? (unifiedTabs ?? EMPTY_UNIFIED_TABS).find(
           (candidate) => candidate.groupId === groupId && candidate.id === activeItemId
         )
       : undefined
+    const activeTab =
+      makerMindChatOnly &&
+      persistedActiveTab &&
+      persistedActiveTab.contentType !== 'agent-session' &&
+      persistedActiveTab.contentType !== 'room'
+        ? (unifiedTabs ?? EMPTY_UNIFIED_TABS).find(
+            (candidate) =>
+              candidate.groupId === groupId &&
+              (candidate.contentType === 'agent-session' || candidate.contentType === 'room')
+          )
+        : persistedActiveTab
     const activeTabId = activeTab?.id ?? null
     const activeTabEntityId = activeTab?.entityId ?? null
     const activeTabContentType = activeTab?.contentType ?? null
     const activeTabIsStructured =
       activeTab !== undefined && (isStructuredTab(activeTab) || activeTab.contentType === 'room')
     const showsSplitLanding = isSplitLandingGroup(state, worktreeId, group)
-    const groupIsEmpty = (group?.tabOrder.length ?? 0) === 0
+    const groupIsEmpty = makerMindChatOnly
+      ? !(unifiedTabs ?? EMPTY_UNIFIED_TABS).some(
+          (candidate) =>
+            candidate.groupId === groupId &&
+            (candidate.contentType === 'agent-session' || candidate.contentType === 'room')
+        )
+      : (group?.tabOrder.length ?? 0) === 0
     if (
       last &&
       last.activeTabId === activeTabId &&
@@ -313,13 +333,25 @@ export default function TabGroupPanel({
           )}
 
         {isVisible && (showsSplitLanding || allTabsElsewhere) ? (
-          <SplitPaneLanding
-            worktreeId={worktreeId}
-            groupId={groupId}
-            autoFocus={isFocused}
-            onClosePane={hasSplitGroups ? closeGroup : undefined}
-            header={allTabsElsewhere ? <AllTabsElsewhereNotice windows={allTabsElsewhere} /> : null}
-          />
+          isMakerMindChatOnly() ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center text-muted-foreground">
+              <MessageSquareText className="size-8" strokeWidth={1.5} />
+              <div className="text-sm font-medium text-foreground">还没有对话</div>
+              <p className="max-w-sm text-xs leading-relaxed">
+                打开嘉立创工程后，可在这里围绕当前原理图和 PCB 与 AI 对话。
+              </p>
+            </div>
+          ) : (
+            <SplitPaneLanding
+              worktreeId={worktreeId}
+              groupId={groupId}
+              autoFocus={isFocused}
+              onClosePane={hasSplitGroups ? closeGroup : undefined}
+              header={
+                allTabsElsewhere ? <AllTabsElsewhereNotice windows={allTabsElsewhere} /> : null
+              }
+            />
+          )
         ) : null}
       </div>
     </div>

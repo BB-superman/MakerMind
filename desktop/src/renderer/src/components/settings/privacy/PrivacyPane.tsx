@@ -16,6 +16,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { appStoreActions } from '@/store/actions'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 
 export type EnvBlockedReason = 'do_not_track' | 'orca_disabled' | 'ci'
 export type BlockedReason = { kind: 'env'; reason: EnvBlockedReason }
@@ -57,6 +58,7 @@ export function computeBlockedReason(consent: TelemetryConsentState | null): Blo
 
 export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
   const t = useTranslate()
+  const makerMind = isMakerMindDesktop()
   const [consent, setConsent] = useState<TelemetryConsentState | null>(null)
   const [inFlight, setInFlight] = useState(false)
   const mountedRef = useMountedRef()
@@ -107,17 +109,24 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
             </Label>
           </div>
           <p className="text-xs text-muted-foreground">
-            {t(
-              'auto.components.settings.PrivacyPane.8bfdd23a88',
-              'Send anonymous feature usage and error counts to help improve Orca.'
-            )}{' '}
-            <button
-              type="button"
-              className="underline underline-offset-2 hover:text-foreground"
-              onClick={(event) => openAppHttpLink(PRIVACY_URL, { event })}
-            >
-              {t('auto.components.settings.PrivacyPane.77410e0566', 'Privacy policy')}
-            </button>
+            {makerMind
+              ? '匿名发送功能使用和错误统计，帮助改进 MakerMind。'
+              : t(
+                  'auto.components.settings.PrivacyPane.8bfdd23a88',
+                  'Send anonymous feature usage and error counts to help improve Orca.'
+                )}
+            {makerMind ? null : (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  className="underline underline-offset-2 hover:text-foreground"
+                  onClick={(event) => openAppHttpLink(PRIVACY_URL, { event })}
+                >
+                  {t('auto.components.settings.PrivacyPane.77410e0566', 'Privacy policy')}
+                </button>
+              </>
+            )}
           </p>
         </div>
         <Switch
@@ -132,8 +141,16 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
         />
       </div>
 
-      {blocked ? <BlockedHelper blocked={blocked} id={PRIVACY_PANE_BLOCKED_HELPER_ID} /> : null}
-      <PrivacyDiagnosticsSection />
+      {blocked ? (
+        makerMind ? (
+          <p className="pb-2 text-xs text-muted-foreground">
+            遥测已由系统环境变量禁用。
+          </p>
+        ) : (
+          <BlockedHelper blocked={blocked} id={PRIVACY_PANE_BLOCKED_HELPER_ID} />
+        )
+      ) : null}
+      {!makerMind && <PrivacyDiagnosticsSection />}
     </SettingsGroup>
   )
 }

@@ -1,4 +1,5 @@
 import { translate } from '@/i18n/i18n'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 export const stepCopy = {
   agent_surface: {
@@ -45,23 +46,41 @@ export const stepCopy = {
   },
   theme: {
     get title() {
+      if (isMakerMindChatOnly()) {
+        return translate('makermind.onboarding.theme.title', '选择界面风格')
+      }
       return translate(
         'auto.components.onboarding.OnboardingFlow.f396db9f20',
         'Make it feel like home'
       )
     },
     get subtitle() {
+      if (isMakerMindChatOnly()) {
+        return translate(
+          'makermind.onboarding.theme.subtitle',
+          '选择适合你的明暗外观，之后可在设置中随时调整。'
+        )
+      }
       return translate('components.onboarding.theme.changeAnyTime', 'Change any time in Settings.')
     }
   },
   notifications: {
     get title() {
+      if (isMakerMindChatOnly()) {
+        return translate('makermind.onboarding.notifications.title', '设置完成提醒')
+      }
       return translate(
         'auto.components.onboarding.OnboardingFlow.b054332836',
         'Set up notifications'
       )
     },
     get subtitle() {
+      if (isMakerMindChatOnly()) {
+        return translate(
+          'makermind.onboarding.notifications.subtitle',
+          'MakerMind 会在模型回复完成或需要你确认时提醒你。'
+        )
+      }
       return translate(
         'auto.components.onboarding.OnboardingFlow.ff92d15436',
         'Orca will notify you when agents are done or need help.'

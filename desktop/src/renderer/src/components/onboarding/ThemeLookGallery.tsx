@@ -8,6 +8,7 @@ import { usePluginTerminalThemes, usePluginThemes } from '@/store/plugins/appear
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { buildThemeLooks, type ThemeLook, type ThemeLookBase } from './onboarding-theme-looks'
 import { selectedThemeLookId } from './onboarding-theme-look-settings'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 export type ThemeLooksByBase = Record<ThemeLookBase, ThemeLook[]>
 
@@ -28,13 +29,20 @@ export function useThemeLooks(
     if (!baseline) {
       return { dark: [], light: [] }
     }
+    const makerMindChatOnly = isMakerMindChatOnly()
     const labels = {
-      orca: t('components.onboarding.theme.looks.sourceBuiltIn', 'Built in'),
+      orca: makerMindChatOnly
+        ? t('makermind.theme.sourceBuiltIn', '内置')
+        : t('components.onboarding.theme.looks.sourceBuiltIn', 'Built in'),
       community: t('components.onboarding.theme.looks.sourceCommunity', 'Terminal palette'),
       builtIn: (base: ThemeLookBase) =>
-        base === 'dark'
-          ? t('components.onboarding.theme.looks.orcaDark', 'Orca Dark')
-          : t('components.onboarding.theme.looks.orcaLight', 'Orca Light')
+        makerMindChatOnly
+          ? base === 'dark'
+            ? t('makermind.theme.dark', 'MakerMind 深色')
+            : t('makermind.theme.light', 'MakerMind 浅色')
+          : base === 'dark'
+            ? t('components.onboarding.theme.looks.orcaDark', 'Orca Dark')
+            : t('components.onboarding.theme.looks.orcaLight', 'Orca Light')
     }
     const build = (base: ThemeLookBase): ThemeLook[] =>
       buildThemeLooks({ base, pluginThemes, pluginTerminalThemes, baseline, labels }, t)

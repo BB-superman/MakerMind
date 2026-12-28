@@ -1,4 +1,12 @@
-import { createReadStream, cpSync, existsSync, mkdirSync, statSync } from 'node:fs'
+import {
+  copyFileSync,
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  statSync
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
 import type { Plugin } from 'vite'
@@ -43,16 +51,31 @@ function assetPath(root: string, pathname: string): string | undefined {
 }
 
 function copyAssets(root: string, outputDir: string): void {
+  const copyDirectory = (source: string, destination: string): void => {
+    mkdirSync(destination, { recursive: true })
+    for (const entry of readdirSync(source, { withFileTypes: true })) {
+      if (entry.name.endsWith('_nowasm_fallback.js')) {
+        continue
+      }
+      const sourcePath = join(source, entry.name)
+      const destinationPath = join(destination, entry.name)
+      if (entry.isDirectory()) {
+        copyDirectory(sourcePath, destinationPath)
+      } else {
+        copyFileSync(sourcePath, destinationPath)
+      }
+    }
+  }
   for (const directory of PDFJS_VIEWER_ASSET_DIRS) {
     const source = join(root, directory)
     if (!existsSync(source)) {
       throw new Error(`[pdfjs-viewer-assets] missing ${source}`)
     }
-    cpSync(source, join(outputDir, directory), {
-      recursive: true,
-      // Electron and modern browsers always support WebAssembly; skip JS fallback bundles.
-      filter: (src) => !src.endsWith('_nowasm_fallback.js')
-    })
+    const destination = join(outputDir, directory)
+    // Node's Windows cpSync can report ERROR_SUCCESS as a failure while merging an
+    // existing generated directory. Recreate only these build-output asset folders.
+    rmSync(destination, { recursive: true, force: true })
+    copyDirectory(source, destination)
   }
 }
 

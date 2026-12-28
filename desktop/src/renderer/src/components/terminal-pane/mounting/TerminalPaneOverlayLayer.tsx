@@ -15,6 +15,7 @@ import {
   withUnadmittedMountTabIds
 } from '../../terminal/workspace-mounting/background-terminal-worktree-mount'
 import { useNativeChatToggleShortcut } from '../../native-chat/pane/routing/use-native-chat-toggle-shortcut'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import { RetainedPaneHost } from '../../tab-group/retained-pane/RetainedPaneHost'
 import { TerminalOverlaySlot } from './TerminalOverlaySlot'
 import { captureWorkspaceEmptiedReaction } from '../../../lib/workspace/tabs/close/workspace-emptied-reaction'
@@ -88,7 +89,10 @@ const TerminalPaneOverlayLayer = memo(function TerminalPaneOverlayLayer({
   const focusGroup = appStoreActions.focusGroup
   const consumeSuppressedPtyExit = appStoreActions.consumeSuppressedPtyExit
 
-  useNativeChatToggleShortcut(worktreeId, isWorktreeActive && ownsNativeChatToggleShortcut)
+  useNativeChatToggleShortcut(
+    worktreeId,
+    isWorktreeActive && ownsNativeChatToggleShortcut && !isMakerMindChatOnly()
+  )
 
   const captureEmptiedReaction = useCallback(
     () => captureWorkspaceEmptiedReaction(worktreeId),

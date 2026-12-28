@@ -10,6 +10,8 @@ import {
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
 import { AgentStep } from './AgentStep'
+import { AgentSurfaceStep } from './AgentSurfaceStep'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import { ThemeStep } from './ThemeStep'
 import { NotificationStep } from './NotificationStep'
 import { IntegrationsStep } from './IntegrationsStep'
@@ -23,7 +25,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useScrollEdgeFades } from '@/lib/list-interaction/use-scroll-edge-fades'
-import { AgentSurfaceStep } from './AgentSurfaceStep'
 import { OnboardingLanguageLoading } from './OnboardingLanguageLoading'
 import { stepCopy } from './onboarding-step-copy'
 import { OnboardingStepper } from './OnboardingStepper'
@@ -53,9 +54,11 @@ export default function OnboardingFlow({
   const shouldShowFooterBusy = Boolean(busyLabel)
   const footerPrimaryLabel =
     busyLabel ??
-    (currentStep.id === 'notifications' && !flow.hasSelectedWorkspace
-      ? t('components.onboarding.flow.actions.addFirstProject', 'Add your first project')
-      : t('components.onboarding.flow.actions.continue', 'Continue'))
+    (isMakerMindChatOnly() && currentStep.id === 'notifications'
+      ? t('makermind.onboarding.finish', '完成')
+      : currentStep.id === 'notifications' && !flow.hasSelectedWorkspace
+        ? t('components.onboarding.flow.actions.addFirstProject', 'Add your first project')
+        : t('components.onboarding.flow.actions.continue', 'Continue'))
   const languageOffer = useOnboardingLanguageOffer(onboarding.lastCompletedStep)
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false)
   const [skipConfirmOpen, setSkipConfirmOpen] = useState(false)
@@ -145,7 +148,11 @@ export default function OnboardingFlow({
         <section
           ref={flow.setLifecycleRootRef}
           role="dialog"
-          aria-label={t('auto.components.onboarding.OnboardingFlow.277ba45540', 'Orca onboarding')}
+          aria-label={
+            isMakerMindChatOnly()
+              ? t('makermind.onboarding.label', 'MakerMind 设置引导')
+              : t('auto.components.onboarding.OnboardingFlow.277ba45540', 'Orca onboarding')
+          }
           aria-modal="true"
           data-onboarding-modal
           className={cn(
@@ -201,17 +208,18 @@ export default function OnboardingFlow({
                   : cn('scrollbar-sleek mt-10 overflow-y-auto pr-1', stepFades.className)
               )}
             >
-              {currentStep.id === 'agent_surface' && (
+              {currentStep.id === 'agent_surface' ? (
                 <AgentSurfaceStep
                   agentSurface={flow.agentSurface}
                   onSelect={flow.setAgentSurface}
                   noChatAgentDetected={noChatAgentDetected}
                 />
-              )}
+              ) : null}
               {currentStep.id === 'agent' && (
                 <AgentStep
                   agentSurface={flow.agentSurface}
                   onAgentSurfaceChange={flow.setAgentSurface}
+                  agentSurfaceSwitchable={!isMakerMindChatOnly()}
                   chatAgents={flow.chatAgents}
                   chatDetected={flow.chatDetected}
                   nativeChatProviders={flow.settings?.nativeChatProviders}

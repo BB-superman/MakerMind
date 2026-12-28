@@ -25,11 +25,13 @@ import type {
   KeybindingOverrides
 } from '../../../../../shared/keybindings/types'
 import { appStoreActions } from '@/store/actions'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const EMPTY_COMMON_OVERRIDES: KeybindingOverrides = {}
 
 export function ShortcutsPane(): React.JSX.Element {
   const t = useTranslate()
+  const makerMindChatOnly = isMakerMindChatOnly()
   const searchQuery = useAppStoreKey('settingsSearchQuery')
   const terminalShortcutPolicy = useAppStoreKey(
     'settings',
@@ -92,6 +94,7 @@ export function ShortcutsPane(): React.JSX.Element {
           managedBrowserCreationEnabled,
           mobileEmulatorCreationEnabled,
           agentDashboardEnabled,
+          hideTerminalModeShortcut: isMakerMindChatOnly(),
           settingsSearchQuery: searchQuery,
           shortcutQuery,
           shortcutFilter
@@ -173,7 +176,9 @@ export function ShortcutsPane(): React.JSX.Element {
     setRecordingActionId((current) => clearRecordingActionForShortcutMutation(current, actionId))
   }
 
-  const showPolicy = matchesSettingsSearch(searchQuery, getTerminalShortcutPolicySearchEntry())
+  const showPolicy =
+    !isMakerMindChatOnly() &&
+    matchesSettingsSearch(searchQuery, getTerminalShortcutPolicySearchEntry())
 
   return (
     <div className="@container/shortcuts flex h-full min-h-0 flex-col gap-6 overflow-hidden">
@@ -191,25 +196,34 @@ export function ShortcutsPane(): React.JSX.Element {
         <SettingsSubsectionHeader
           title={t('auto.components.settings.ShortcutsPane.9a3a3ca03d', 'Keyboard shortcuts')}
           description={
-            <>
-              {t(
-                'auto.components.settings.ShortcutsPane.38e86e206a',
-                'Customize shortcuts visually or edit'
-              )}{' '}
-              <span className="font-mono text-[11px]">
-                {keybindingSnapshot?.path ??
-                  t(
-                    'auto.components.settings.ShortcutsPane.d8c988dab4',
-                    '~/.orca/keybindings.json'
-                  )}
-              </span>{' '}
-              {t('auto.components.settings.ShortcutsPane.4b7ae34062', 'directly.')}
-            </>
+            makerMindChatOnly ? (
+              t(
+                'makermind.settings.shortcutsDescription',
+                '调整聊天、标签页和常用操作的快捷键。'
+              )
+            ) : (
+              <>
+                {t(
+                  'auto.components.settings.ShortcutsPane.38e86e206a',
+                  'Customize shortcuts visually or edit'
+                )}{' '}
+                <span className="font-mono text-[11px]">
+                  {keybindingSnapshot?.path ??
+                    t(
+                      'auto.components.settings.ShortcutsPane.d8c988dab4',
+                      '~/.orca/keybindings.json'
+                    )}
+                </span>{' '}
+                {t('auto.components.settings.ShortcutsPane.4b7ae34062', 'directly.')}
+              </>
+            )
           }
-          action={<KeybindingsFileActions />}
+          action={makerMindChatOnly ? undefined : <KeybindingsFileActions />}
         />
 
-        <KeybindingFileDiagnostics diagnostics={keybindingSnapshot?.diagnostics ?? []} />
+        {makerMindChatOnly ? null : (
+          <KeybindingFileDiagnostics diagnostics={keybindingSnapshot?.diagnostics ?? []} />
+        )}
 
         {/* Scroll filters and bindings together when stacked so short windows cannot hide the list. */}
         <div className="grid shrink-0 grid-cols-1 gap-6 @min-[720px]/shortcuts:min-h-0 @min-[720px]/shortcuts:flex-1 @min-[720px]/shortcuts:grid-cols-[16rem_minmax(0,1fr)]">

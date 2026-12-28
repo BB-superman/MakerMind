@@ -25,6 +25,7 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { getChatBehaviorEntriesByKey, getChatBehaviorTitle } from './chat-behavior-search'
 import { getChatPermissionSearchEntry } from './chat-permission-search'
 import { matchesSettingsSearch } from '../search/settings-search'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 // Edit this machine’s runtime; older paired hosts ignore queueing and send follow-ups immediately.
 const STRUCTURED_CHAT_HOST: RuntimeClientTarget = { kind: 'local' }
@@ -74,7 +75,7 @@ export function ChatBehaviorSetting({
     entries.composerSpellcheck,
     entries.composerMarkdown,
     entries.composerDetails,
-    entries.continueInTerminalButton,
+    ...(!isMakerMindChatOnly() ? [entries.continueInTerminalButton] : []),
     entries.promptSuggestions,
     entries.shellEnvironment
   ]
@@ -319,20 +320,22 @@ export function ChatBehaviorSetting({
           onChange={() => updateSettings({ nativeChatComposerDetails: !composerDetailsShown })}
         />
       </SearchableSetting>
-      <SearchableSetting
-        {...entries.continueInTerminalButton}
-        id={entries.continueInTerminalButton.targetSectionId}
-        forceVisible={forceVisible}
-        className="max-w-none"
-      >
-        <SettingsSwitchRow
-          label={entries.continueInTerminalButton.title}
-          checked={continueInTerminalButtonShown}
-          onChange={() =>
-            updateSettings({ nativeChatContinueInTerminalButton: !continueInTerminalButtonShown })
-          }
-        />
-      </SearchableSetting>
+      {!isMakerMindChatOnly() ? (
+        <SearchableSetting
+          {...entries.continueInTerminalButton}
+          id={entries.continueInTerminalButton.targetSectionId}
+          forceVisible={forceVisible}
+          className="max-w-none"
+        >
+          <SettingsSwitchRow
+            label={entries.continueInTerminalButton.title}
+            checked={continueInTerminalButtonShown}
+            onChange={() =>
+              updateSettings({ nativeChatContinueInTerminalButton: !continueInTerminalButtonShown })
+            }
+          />
+        </SearchableSetting>
+      ) : null}
       <SearchableSetting
         {...entries.promptSuggestions}
         id={entries.promptSuggestions.targetSectionId}

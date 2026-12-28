@@ -12,6 +12,7 @@ import {
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 type FirstLaunchBannerProps = {
   onResolve: () => void
@@ -23,6 +24,7 @@ export function FirstLaunchBanner({
   fetchSettings
 }: FirstLaunchBannerProps): React.JSX.Element {
   const t = useTranslate()
+  const makerMind = isMakerMindChatOnly()
   // Prevent duplicate opt-outs being retagged as settings-origin on a second click.
   const [inFlight, setInFlight] = useState(false)
   const mountedRef = useMountedRef()
@@ -80,18 +82,25 @@ export function FirstLaunchBanner({
           {t('auto.components.FirstLaunchBanner.9784b4d7bc', 'Help us decide what to build next')}
         </p>
         <p className="text-xs leading-snug text-muted-foreground">
-          {t(
-            'auto.components.FirstLaunchBanner.958d2cc31b',
-            'Anonymous counts of which features you use help us prioritize what to build. No file contents, prompts, terminal output, or anything that identifies you. Change anytime in Settings -> Privacy & Telemetry.'
-          )}{' '}
-          <button
-            type="button"
-            className="underline underline-offset-2 hover:text-foreground"
-            onClick={(event) => openAppHttpLink(PRIVACY_URL, { event })}
-          >
-            {t('auto.components.FirstLaunchBanner.d1deebb050', 'Privacy policy')}
-          </button>
-          .
+          {makerMind
+            ? '匿名统计功能使用和错误数量，帮助我们确定后续改进方向。不收集工程内容、对话内容或能识别你身份的信息。可在“设置 → 隐私与安全”中修改。'
+            : t(
+                'auto.components.FirstLaunchBanner.958d2cc31b',
+                'Anonymous counts of which features you use help us prioritize what to build. No file contents, prompts, terminal output, or anything that identifies you. Change anytime in Settings -> Privacy & Telemetry.'
+              )}
+          {makerMind ? null : (
+            <>
+              {' '}
+              <button
+                type="button"
+                className="underline underline-offset-2 hover:text-foreground"
+                onClick={(event) => openAppHttpLink(PRIVACY_URL, { event })}
+              >
+                {t('auto.components.FirstLaunchBanner.d1deebb050', 'Privacy policy')}
+              </button>
+              .
+            </>
+          )}
         </p>
       </div>
       {/* Keep explicit opt-out visually distinct from the default acknowledgement. */}

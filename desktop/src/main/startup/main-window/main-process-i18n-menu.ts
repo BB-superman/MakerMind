@@ -24,11 +24,7 @@ import { mainProcessState as state } from '../main-process-state'
 import {
   getAppMenuQuitHandlers,
   openSettingsFromSystemMenu,
-  runUserInitiatedUpdateCheck,
-  sendOpenCrashReport,
-  sendOpenFeatureTour,
-  sendOpenSetupGuide,
-  sendOpenWorktreePalette
+  sendOpenCrashReport
 } from './main-window-actions'
 import {
   buildWindowMenuState,
@@ -110,9 +106,6 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
   registerAppMenu({
     appMenuLabel: state.devInstanceIdentity?.name ?? app.name,
     ...getAppMenuQuitHandlers(),
-    onCheckForUpdates: (options) => {
-      runUserInitiatedUpdateCheck(options)
-    },
     onBeforeReload: ({ ignoreCache, webContentsId }) => {
       if (isFullTrustWindowSender({ id: webContentsId, isDestroyed: () => false })) {
         state.expectedRendererReload.mark(webContentsId)
@@ -120,22 +113,11 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
       recordCrashBreadcrumb('manual_reload_requested', { ignoreCache })
     },
     onOpenSettings: openSettingsFromSystemMenu,
-    onOpenWorktreePalette: (targetWindow) =>
-      sendOpenWorktreePalette(targetWindow instanceof BrowserWindow ? targetWindow : null),
     toggleFocusedPageDevTools: (focused, window) =>
       getLoadedBrowserHub()?.browserManager.toggleDevToolsOfFocusedPage(focused, window) ?? false,
-    onOpenSetupGuide: (targetWindow) => {
-      recordCrashBreadcrumb('setup_guide_opened')
-      sendOpenSetupGuide(targetWindow instanceof BrowserWindow ? targetWindow : null)
-    },
     onOpenCrashReport: (targetWindow) => {
       recordCrashBreadcrumb('crash_report_opened')
       sendOpenCrashReport(targetWindow instanceof BrowserWindow ? targetWindow : null)
-    },
-    onOpenFeatureTour: (targetWindow) => {
-      recordCrashBreadcrumb('feature_tour_opened')
-      // Route to the invoking renderer so hidden tests/multiple windows do not depend on global focus.
-      sendOpenFeatureTour(targetWindow instanceof BrowserWindow ? targetWindow : null)
     },
     // Route menu zoom to whichever app window has focus (companion directly, full via renderer).
     onZoomIn: () => {

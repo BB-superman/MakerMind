@@ -56,6 +56,7 @@ node --test runtime/mm/test.mjs
 
 ## 项目资料
 
+- [最终目标与完成定义](docs/00-最终目标与完成定义.md)
 - [开发顺序](docs/01-开发顺序.md)
 - [开源功能参考](docs/02-功能参考.md)
 - [嘉立创工程入口适配记录](docs/reports/08-嘉立创工程入口适配.md)

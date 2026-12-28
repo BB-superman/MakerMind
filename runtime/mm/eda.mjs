@@ -2,6 +2,11 @@ import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {existsSync} from 'node:fs'
 import {basename} from 'node:path'
+function sameNormalizedPath(left,right){
+ const normalize=(value)=>String(value||'').replaceAll('\\','/').replace(/\/+$/,'').toLowerCase()
+ const a=normalize(left)
+ return Boolean(a)&&a===normalize(right)
+}
 const base=`
 const doc=await eda.dmt_SelectControl.getCurrentDocumentInfo()
 const p=doc?.parentProjectUuid?await eda.dmt_Project.getProjectInfo(doc.parentProjectUuid):await Promise.race([eda.dmt_Project.getCurrentProjectInfo(),new Promise(r=>setTimeout(()=>r(null),2000))])
@@ -61,6 +66,21 @@ const accountInfo=`
 const user=eda.sys_Environment.getUserInfo?.()||{}
 const realAccount=Boolean(user.uuid||user.username)&&!(user.username==='LCSC'&&!user.customerCode)
 return {loggedIn:realAccount,displayName:realAccount?(user.nickname||user.username||''):'',avatar:realAccount?(user.avatar||''):''}
+`
+const openOnlineProjectCode=`
+const user=eda.sys_Environment.getUserInfo?.()||{}
+const realAccount=Boolean(user.uuid||user.username)&&!(user.username==='LCSC'&&!user.customerCode)
+if(!realAccount)throw Error('MM_LOGIN_REQUIRED')
+const uuid=__CLI__.args.uuid
+const before=await eda.dmt_Project.getProjectInfo(uuid)
+if(!before)throw Error('MM_PROJECT_NOT_FOUND')
+if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED')
+if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY')
+const project=await eda.dmt_Project.getProjectInfo(uuid)
+const boards=await eda.dmt_Board.getAllBoardsInfo()
+const target=boards[0]?.schematic?.page?.[0]?.uuid||boards[0]?.pcb?.uuid||''
+if(target){await eda.dmt_EditorControl.openDocument(target);await eda.dmt_EditorControl.waitForDocumentReady(target,30000)}
+return {uuid:project?.uuid||uuid,name:project?.friendlyName||before.friendlyName||project?.name||before.name||'',document:target}
 `
 const activateDocument=`
 const deadline=Date.now()+60000
@@ -218,7 +238,7 @@ export async function invoke(exe,args,timeout=45000){
   if(!r)throw Error('CLI 返回格式异常')
  }
  if(!r.ok){
- for(const [k,v] of Object.entries({MM_NO_PROJECT:'请打开工程并激活原理图或 PCB',MM_PAGE:'请打开原理图页或 PCB',MM_PCB:'请打开 PCB',MM_CHANGED:'工程已切换',MM_CREATE_FAILED:'嘉立创未能创建工程，请确认客户端账号已登录且有创建权限',MM_PROJECT_NOT_READY:'工程已创建，但客户端工程树未能就绪，请在嘉立创 EDA 中检查',MM_OPEN_FAILED:'工程已创建，但未能在嘉立创 EDA 中打开',MM_BOARD_FAILED:'工程已创建，但板、原理图或 PCB 未能初始化，请在嘉立创 EDA 中检查',MM_PROJECT_NOT_FOUND:'嘉立创 EDA 中找不到该工程，请刷新工程列表后重试',MM_WORKSPACE_UNAVAILABLE:'当前嘉立创 EDA 工作区不可用，请确认客户端已就绪并登录',MM_LOGIN_UNAVAILABLE:'当前嘉立创 EDA 客户端不支持官方桌面登录窗口'}))if(JSON.stringify(r.error).includes(k))throw Error(v)
+ for(const [k,v] of Object.entries({MM_NO_PROJECT:'请打开工程并激活原理图或 PCB',MM_PAGE:'请打开原理图页或 PCB',MM_PCB:'请打开 PCB',MM_CHANGED:'工程已切换',MM_CREATE_FAILED:'嘉立创未能创建工程，请确认客户端账号已登录且有创建权限',MM_PROJECT_NOT_READY:'工程已创建，但客户端工程树未能就绪，请在嘉立创 EDA 中检查',MM_OPEN_FAILED:'工程已创建，但未能在嘉立创 EDA 中打开',MM_BOARD_FAILED:'工程已创建，但板、原理图或 PCB 未能初始化，请在嘉立创 EDA 中检查',MM_PROJECT_NOT_FOUND:'嘉立创 EDA 中找不到该工程，请刷新工程列表后重试',MM_WORKSPACE_UNAVAILABLE:'当前嘉立创 EDA 工作区不可用，请确认客户端已就绪并登录',MM_LOGIN_UNAVAILABLE:'当前嘉立创 EDA 客户端不支持官方桌面登录窗口',MM_LOGIN_REQUIRED:'嘉立创 EDA 账号尚未登录，请在 MakerMind 左下角账号菜单登录后再定位在线工程'}))if(JSON.stringify(r.error).includes(k))throw Error(v)
  const code=String(r.error?.code||'调用失败').slice(0,60)
  const message=String(r.error?.message||'').replace(/\s+/g,' ').trim().slice(0,300)
  throw Error('CLI '+code+(message?'：'+message:''))}
@@ -239,7 +259,7 @@ export class EasyEdaCliAdapter{
  // Project selection stays inside MakerMind. A visible client is opened only
  // when the user explicitly asks to edit an object in EasyEDA.
  const visible=options?.visible===true
- const args=visible?['open','--no-headless','--path',path]:['open','--headless','true','--path',path]
+ const args=visible?['open','--no-headless','--mode','half_offline','--path',path]:['open','--headless','true','--mode','half_offline','--path',path]
  const result=await this.run(this.exe,args,90000)
  if(!result?.sessionId)throw Error('CLI 未返回工程会话')
  this.windows=[...new Set([...this.windows,result.sessionId])]
@@ -270,7 +290,7 @@ export class EasyEdaCliAdapter{
  if(typeof name!=='string'||!name.trim())throw Error('请输入工程名称')
  const friendlyName=name.trim()
  if(friendlyName.length>100)throw Error('工程名称不能超过 100 个字符')
- const session=await this.run(this.exe,['open','--no-headless'],90000)
+ const session=await this.run(this.exe,['open','--no-headless','--mode','online'],90000)
  if(!session?.sessionId)throw Error('CLI 未返回新建窗口会话')
  const id=session.sessionId
  this.windows=[...new Set([...this.windows,id])]
@@ -328,10 +348,14 @@ export class EasyEdaCliAdapter{
  async onlineSession(){
  const rows=await this.listSessions()
  const online=rows.filter(row=>row.status==='alive'&&(!row.mode||row.mode==='ONLINE'))
- const id=online.some(row=>row.sessionId===this.selected)
+ let id=online.some(row=>row.sessionId===this.selected)
   ?this.selected
   :(online.find(row=>row.path)?.sessionId||online[0]?.sessionId)
- if(!id)throw Error('嘉立创 EDA 没有可用的在线账号会话，请先启动并登录客户端')
+ if(!id){
+  const session=await this.run(this.exe,['open','--headless','--mode','online'],90000)
+  id=String(session?.sessionId||'')
+ }
+ if(!id)throw Error('嘉立创 EDA 静默启动失败')
  return id
  }
  async projectStructure(){
@@ -380,26 +404,42 @@ export class EasyEdaCliAdapter{
   await this.detect()
   if(!this.current?.uuid)throw Error('请先打开嘉立创工程')
   if(String(this.current.uuid)!==target.projectUuid)throw Error('当前工程已切换，请重新选择对象')
-  let id=this.selected
+  const previousCurrent=this.current
+  let id=''
   const rows=await this.listSessions()
-  const selectedRow=rows.find((row)=>row.sessionId===id)
-  if(!selectedRow||selectedRow.headless){
-   if(this.currentPath){
+  if(this.currentPath){
+   const reusable=rows.find(row=>row.status==='alive'&&row.headless===false&&row.mode&&row.mode!=='ONLINE'&&sameNormalizedPath(row.path,this.currentPath))
+   if(reusable){
+    id=reusable.sessionId
+    this.windows=[...new Set([...this.windows,id])]
+    if(!this.labels[id])this.labels={...this.labels,[id]:(reusable.path?basename(reusable.path):reusable.title||'嘉立创 EDA')+' · '+id.slice(0,6)}
+    if(this.selected!==id)this.select(id)
+    this.current=previousCurrent
+   }else{
     const opened=await this.openProjectPath(this.currentPath,{visible:true})
     id=opened.selected
+   }
+  }else{
+   const onlineSessionId=await this.onlineSession()
+   const account=await this.run(this.exe,['invoke','--session',onlineSessionId,'--timeout','15000','--code',accountInfo],25000)
+   if(!account?.loggedIn)throw Error('嘉立创 EDA 账号尚未登录，请在 MakerMind 左下角账号菜单登录后再定位在线工程')
+   const visibleOnline=rows.find(row=>row.status==='alive'&&row.headless===false&&row.mode==='ONLINE'&&row.origin==='user')||rows.find(row=>row.status==='alive'&&row.headless===false&&row.mode==='ONLINE')
+   if(visibleOnline){
+    id=visibleOnline.sessionId
+    this.windows=[...new Set([...this.windows,id])]
+    if(!this.labels[id])this.labels={...this.labels,[id]:(visibleOnline.title||'嘉立创 EDA')+' · '+id.slice(0,6)}
+    if(this.selected!==id)this.select(id)
    }else{
-    const opened=await this.run(this.exe,['open','--no-headless'],90000)
+    const opened=await this.run(this.exe,['open','--no-headless','--mode','online'],90000)
     id=String(opened?.sessionId||'')
     if(!id)throw Error('未能打开可见嘉立创编辑器')
     this.windows=[...new Set([...this.windows,id])]
     this.labels={...this.labels,[id]:'嘉立创 EDA · '+id.slice(0,6)}
     this.select(id)
-    const projectUuid=target.projectUuid
-    const code=`const uuid=${JSON.stringify(projectUuid)};if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const project=await eda.dmt_Project.getProjectInfo(uuid);return {uuid,name:project?.friendlyName||project?.name||''}`
-    const project=await this.run(this.exe,['invoke','--session',id,'--timeout','70000','--code',code],90000)
-    this.current={uuid:project.uuid,project:project.name}
-    this.currentPath=''
    }
+   const project=await this.run(this.exe,['invoke','--session',id,'--timeout','70000','--args',JSON.stringify({uuid:target.projectUuid}),'--code',openOnlineProjectCode],90000)
+   this.current={uuid:project.uuid,project:project.name,...(project.document?{document:project.document}:{})}
+   this.currentPath=''
   }
   const result=await this.run(this.exe,['invoke','--session',id,'--timeout','60000','--args',JSON.stringify({target}),'--code',focusObjectCode],80000)
   let activated=true
@@ -414,7 +454,7 @@ export class EasyEdaCliAdapter{
   try{rows=await this.listSessions()}catch{}
   const existing=rows.find(row=>row.status==='alive')
   if(existing)return existing
-  const session=await this.run(this.exe,['open','--headless'],90000)
+  const session=await this.run(this.exe,['open','--headless','--mode','online'],90000)
   if(!session?.sessionId)throw Error('嘉立创 EDA 静默启动失败')
   return session
  })
@@ -427,7 +467,7 @@ export class EasyEdaCliAdapter{
   const online=rows.filter(row=>row.status==='alive'&&(!row.mode||row.mode==='ONLINE'))
   let sessionId=online.find(row=>row.headless)?.sessionId||online[0]?.sessionId
   if(!sessionId){
-   const session=await this.run(this.exe,['open','--headless'],90000)
+   const session=await this.run(this.exe,['open','--headless','--mode','online'],90000)
    sessionId=session?.sessionId
   }
   if(!sessionId)throw Error('嘉立创 EDA 静默启动失败')
@@ -460,12 +500,11 @@ export class EasyEdaCliAdapter{
   const online=rows.filter(row=>row.status==='alive'&&(!row.mode||row.mode==='ONLINE'))
   let sessionId=online.find(row=>row.headless===true)?.sessionId
   if(!sessionId){
-   const opened=await this.run(this.exe,['open','--headless'],90000)
+   const opened=await this.run(this.exe,['open','--headless','--mode','online'],90000)
    sessionId=String(opened?.sessionId||'')
    if(!sessionId)throw Error('嘉立创 EDA 静默启动失败')
   }
-  const code=`const uuid=${JSON.stringify(projectUuid)};const before=await eda.dmt_Project.getProjectInfo(uuid);if(!before)throw Error('MM_PROJECT_NOT_FOUND');if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const p=await eda.dmt_Project.getProjectInfo(uuid);const boards=await eda.dmt_Board.getAllBoardsInfo();const target=boards[0]?.schematic?.page?.[0]?.uuid||boards[0]?.pcb?.uuid||'';if(target){await eda.dmt_EditorControl.openDocument(target);await eda.dmt_EditorControl.waitForDocumentReady(target,30000)}return {uuid,name:p?.friendlyName||before.friendlyName||p?.name||before.name||'',document:target}`
-  const project=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','60000','--code',code],90000)
+  const project=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','70000','--args',JSON.stringify({uuid:projectUuid}),'--code',openOnlineProjectCode],90000)
   if(!project?.uuid)throw Error('嘉立创 EDA 未返回打开的工程')
   this.windows=[...new Set([...this.windows,sessionId])]
   this.select(sessionId)

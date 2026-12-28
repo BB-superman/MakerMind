@@ -55,7 +55,7 @@ test('workspace project listing reuses a live CLI session and opens a selected p
    {sessionId:'project-session',status:'alive',path:'/tmp/demo.eprj3'},
   ]
   if(args[0]==='open'){
-   assert.deepEqual(args,['open','--headless'])
+   assert.deepEqual(args,['open','--headless','--mode','online'])
    return {sessionId:'hidden-session'}
   }
   if(args.some(value=>typeof value==='string'&&value.includes('getWorkspaceTree')))return {
@@ -96,7 +96,7 @@ test('background login starts EasyEDA headless without creating a visible editor
  })
  const started=await a.startHeadless()
  assert.equal(started.sessionId,'hidden-session')
- assert.deepEqual(calls.find(args=>args[0]==='open'),['open','--headless'])
+ assert.deepEqual(calls.find(args=>args[0]==='open'),['open','--headless','--mode','online'])
  const again=await a.startHeadless()
  assert.equal(again.sessionId,'hidden-session')
  assert.equal(calls.filter(args=>args[0]==='open').length,1)
@@ -170,7 +170,7 @@ test('open project uses a hidden official CLI session and reads back the selecte
  const status=await a.openProjectPath('D:/MakerMind-tests/Test.eprj3')
  assert.equal(status.selected,'opened-session')
  assert.equal(status.project,'Test project')
- assert.deepEqual(calls[0].args,['open','--headless','true','--path','D:/MakerMind-tests/Test.eprj3'])
+ assert.deepEqual(calls[0].args,['open','--headless','true','--mode','half_offline','--path','D:/MakerMind-tests/Test.eprj3'])
  assert.equal(calls[0].timeout,90000)
 })
 test('open project waits for the live EDA project to finish loading',async()=>{
@@ -250,7 +250,7 @@ test('create project uses official beta APIs and verifies a board with schematic
  const project=await a.createCloudProject('Hardware demo')
  assert.equal(project.uuid,'project-2')
  assert.deepEqual(project.boards[0],{name:'Board 1',schematic:'Schematic 1',pcb:'PCB 1'})
- assert.deepEqual(calls[0],['open','--no-headless'])
+ assert.deepEqual(calls[0],['open','--no-headless','--mode','online'])
  await assert.rejects(a.createCloudProject(''),/请输入工程名称/)
 })
 test('tools validate arguments and deduplicate multi-part references',async()=>{
@@ -800,7 +800,7 @@ test('focus object opens a visible official editor when the selected local proje
   if(args[0]==='--help')return '4.1.140'
   if(args[0]==='session')return [{sessionId:'hidden',status:'alive',headless:true,path:'D:/Tests/Local.eprj3'}]
   if(args[0]==='open'){
-   assert.deepEqual(args,['open','--no-headless','--path','D:/Tests/Local.eprj3'])
+   assert.deepEqual(args,['open','--no-headless','--mode','half_offline','--path','D:/Tests/Local.eprj3'])
    visible=true
    return {sessionId:'visible'}
   }
@@ -825,6 +825,92 @@ test('focus object opens a visible official editor when the selected local proje
  assert.equal(result.sessionId,'visible')
  assert.equal(result.activated,true)
  assert.ok(!calls.some(args=>args[0]==='open'&&args.includes('--headless')))
+})
+test('focus object reuses a matching visible local project session without opening another editor',async()=>{
+ const calls=[]
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return [
+   {sessionId:'hidden',status:'alive',headless:true,path:'D:/Tests/Local.eprj3',mode:'HALF_OFFLINE'},
+   {sessionId:'visible',status:'alive',headless:false,path:'D:\\Tests\\Local.eprj3',mode:'HALF_OFFLINE'},
+  ]
+  if(args[0]==='activate')return {}
+  if(args[0]==='open')throw Error('must reuse the visible local session')
+  if(args[0]==='invoke'){
+   const code=args[args.indexOf('--code')+1]
+   if(code.includes('doSelectPrimitives')){
+    assert.equal(args[args.indexOf('--session')+1],'visible')
+    return {selected:true,zoomed:true,crossProbed:false,warning:'',documentId:'page1',tabId:'tab1',type:1}
+   }
+  }
+  throw Error('unexpected '+args.join(' '))
+ })
+ a.selected='hidden'
+ a.windows=['hidden']
+ a.current={uuid:'p1',project:'Local',document:'page1'}
+ a.currentPath='D:/Tests/Local.eprj3'
+ const result=await a.focusObject({kind:'component',projectUuid:'p1',boardId:'b1',documentId:'page1',primitiveId:'r1-id',ref:'R1'})
+ assert.equal(result.sessionId,'visible')
+ assert.equal(result.activated,true)
+ assert.equal(a.selected,'visible')
+ assert.equal(a.current.uuid,'p1')
+ assert.ok(!calls.some(args=>args[0]==='open'))
+})
+test('focus object reuses the logged-in visible online session instead of creating an unlogged window',async()=>{
+ const calls=[]
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return [
+   {sessionId:'hidden-online',status:'alive',headless:true,path:null,mode:'ONLINE',origin:'cli'},
+   {sessionId:'visible-online',status:'alive',headless:false,path:null,title:'嘉立创EDA',mode:'ONLINE',origin:'user'},
+  ]
+  if(args[0]==='activate')return {}
+  if(args[0]==='open')throw Error('must reuse the logged-in visible session')
+  if(args[0]==='invoke'){
+   const code=args[args.indexOf('--code')+1]
+   const session=args[args.indexOf('--session')+1]
+   if(code.includes('return {loggedIn:realAccount'))return {loggedIn:true,displayName:'Maker',avatar:''}
+   if(code.includes('MM_LOGIN_REQUIRED')){
+    assert.equal(session,'visible-online')
+    return {uuid:'cloud-1',name:'Cloud project',document:'page1'}
+   }
+   if(code.includes('doSelectPrimitives')){
+    assert.equal(session,'visible-online')
+    return {selected:true,zoomed:true,crossProbed:false,warning:'',documentId:'page1',tabId:'tab1',type:1}
+   }
+  }
+  throw Error('unexpected '+args.join(' '))
+ })
+ a.selected='hidden-online'
+ a.windows=['hidden-online']
+ a.current={uuid:'cloud-1',project:'Cloud project',document:'page1'}
+ a.currentPath=''
+ const result=await a.focusObject({kind:'component',projectUuid:'cloud-1',boardId:'b1',documentId:'page1',primitiveId:'r1-id',ref:'R1'})
+ assert.equal(result.sessionId,'visible-online')
+ assert.equal(a.selected,'visible-online')
+ assert.ok(!calls.some(args=>args[0]==='open'))
+})
+test('focus object refuses an unlogged online target without opening a blank visible editor',async()=>{
+ const calls=[]
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return [{sessionId:'hidden-online',status:'alive',headless:true,path:null,mode:'ONLINE',origin:'cli'}]
+  if(args[0]==='invoke'&&args[args.indexOf('--code')+1].includes('return {loggedIn:realAccount'))return {loggedIn:false,displayName:'',avatar:''}
+  if(args[0]==='open')throw Error('must not open an unlogged visible editor')
+  throw Error('unexpected '+args.join(' '))
+ })
+ a.selected='hidden-online'
+ a.windows=['hidden-online']
+ a.current={uuid:'cloud-1',project:'Cloud project',document:'page1'}
+ a.currentPath=''
+ await assert.rejects(
+  a.focusObject({kind:'component',projectUuid:'cloud-1',boardId:'b1',documentId:'page1',primitiveId:'r1-id',ref:'R1'}),
+  /尚未登录/,
+ )
+ assert.ok(!calls.some(args=>args[0]==='open'))
 })
 test('gateway asks before sending MakerMind reference context to an external model and stops when rejected',async(t)=>{
  const request=global.fetch

@@ -36,7 +36,7 @@ import { captureWorkspaceEmptiedReaction } from '../../lib/workspace/tabs/close/
 import { isFocusKeepingPress } from '@/lib/overlay-interaction/focus-keeping-press'
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
 import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
-import { MessageSquareText } from 'lucide-react'
+import { MakerMindEmptyPane } from './landing/MakerMindEmptyPane'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_UNIFIED_TABS: readonly Tab[] = []
@@ -334,13 +334,7 @@ export default function TabGroupPanel({
 
         {isVisible && (showsSplitLanding || allTabsElsewhere) ? (
           isMakerMindChatOnly() ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center text-muted-foreground">
-              <MessageSquareText className="size-8" strokeWidth={1.5} />
-              <div className="text-sm font-medium text-foreground">还没有对话</div>
-              <p className="max-w-sm text-xs leading-relaxed">
-                打开嘉立创工程后，可在这里围绕当前原理图和 PCB 与 AI 对话。
-              </p>
-            </div>
+            <MakerMindEmptyPane canClose={hasSplitGroups} onClose={closeGroup} />
           ) : (
             <SplitPaneLanding
               worktreeId={worktreeId}

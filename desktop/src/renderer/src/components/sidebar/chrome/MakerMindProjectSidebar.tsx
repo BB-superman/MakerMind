@@ -563,71 +563,88 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
             </div>
           </div>
 
-          {selectionMode ? (
-            <div className="mx-3 mt-2 grid gap-2 rounded-md border border-sidebar-border p-2">
-              <div className="flex items-center justify-between text-2xs text-muted-foreground">
-                <button
-                  type="button"
-                  className="hover:text-sidebar-foreground"
-                  onClick={toggleSelectAll}
-                >
-                  {selectedIds.size === visibleProjects.length && visibleProjects.length > 0
-                    ? '取消全选'
-                    : '全选当前'}
-                </button>
-                <span>已选 {selectedIds.size}</span>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="outline"
-                  disabled={selectedIds.size === 0 || batchBusy}
-                  onClick={() => void openSelected()}
-                >
-                  <FolderOpen className="size-3" />
-                  打开所选
-                </Button>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="ghost"
-                  disabled={selectedIds.size === 0 || batchBusy}
-                  onClick={() => void runBatch('pin')}
-                >
-                  <Pin className="size-3" />
-                  固定
-                </Button>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="ghost"
-                  disabled={selectedIds.size === 0 || batchBusy}
-                  onClick={() => void runBatch('unpin')}
-                >
-                  <PinOff className="size-3" />
-                  取消固定
-                </Button>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="ghost"
-                  className="text-destructive"
-                  disabled={selectedIds.size === 0 || batchBusy}
-                  onClick={() => void runBatch('remove')}
-                >
-                  <Trash2 className="size-3" />
-                  移除
-                </Button>
-              </div>
-            </div>
+          {error ? (
+            <p
+              role="alert"
+              className="mx-3 mt-2 rounded-md border border-destructive/30 px-2 py-1.5 text-2xs text-destructive"
+            >
+              {error}
+            </p>
           ) : null}
 
-          <div className="mt-3 grid gap-1 px-2 pb-3">
-            <div className="flex items-center justify-between px-1 pb-1 text-2xs text-muted-foreground">
-              <span>{filter === 'all' && !query ? '我的工程' : '筛选结果'}</span>
-              <span>{visibleProjects.length}</span>
-            </div>
+          <div className="mt-2 grid gap-1 px-2 pb-3">
+            {selectionMode ? (
+              <div className="sticky top-0 z-10 -mx-2 grid gap-1.5 border-y border-sidebar-border bg-sidebar px-3 py-2 shadow-sm">
+                <div className="flex items-center justify-between text-2xs">
+                  <span className="text-muted-foreground">已选 {selectedIds.size} 项</span>
+                  <button
+                    type="button"
+                    className="text-muted-foreground hover:text-sidebar-foreground"
+                    onClick={() => {
+                      setSelectionMode(false)
+                      setSelectedIds(new Set())
+                    }}
+                  >
+                    退出管理
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  <Button type="button" size="xs" variant="ghost" onClick={toggleSelectAll}>
+                    {selectedIds.size === visibleProjects.length && visibleProjects.length > 0
+                      ? '取消全选'
+                      : '全选'}
+                  </Button>
+                  <Button type="button" size="xs" variant="ghost" disabled={selectedIds.size === 0 || batchBusy} onClick={() => void openSelected()}>
+                    <FolderOpen className="size-3" />打开
+                  </Button>
+                  <Button type="button" size="xs" variant="ghost" disabled={selectedIds.size === 0 || batchBusy} onClick={() => void runBatch('pin')}>
+                    <Pin className="size-3" />固定
+                  </Button>
+                  <Button type="button" size="xs" variant="ghost" disabled={selectedIds.size === 0 || batchBusy} onClick={() => void runBatch('unpin')}>
+                    <PinOff className="size-3" />取消固定
+                  </Button>
+                  <Button type="button" size="xs" variant="ghost" className="text-destructive" disabled={selectedIds.size === 0 || batchBusy} onClick={() => void runBatch('remove')}>
+                    <Trash2 className="size-3" />移除
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="sticky top-0 z-10 -mx-2 flex h-8 items-center justify-between border-y border-sidebar-border bg-sidebar px-3 text-2xs">
+                <span className="text-muted-foreground">
+                  {filter === 'all' && !query ? '我的工程' : '筛选结果'}
+                  <span className="ml-1.5 tabular-nums">{visibleProjects.length}</span>
+                </span>
+                <div className="flex items-center gap-1">
+                  <details className="relative">
+                    <summary className="flex cursor-pointer list-none items-center gap-1 rounded px-1.5 py-1 text-muted-foreground hover:bg-accent hover:text-sidebar-foreground [&::-webkit-details-marker]:hidden">
+                      <Plus className="size-3" />添加
+                    </summary>
+                    <div className="absolute right-0 top-7 z-30 w-56 rounded-md border border-sidebar-border bg-popover p-1 text-xs text-popover-foreground shadow-lg">
+                      <button type="button" disabled={!status?.exe || batchBusy} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-accent disabled:opacity-50" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); setCreateOpen(true) }}>
+                        <Plus className="size-3.5" />新建嘉立创工程（Beta）
+                      </button>
+                      <button type="button" disabled={!status?.exe || batchBusy} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-accent disabled:opacity-50" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); setImportOpen(true) }}>
+                        <FolderOpen className="size-3.5" />从嘉立创工作区导入
+                      </button>
+                      <button type="button" disabled={batchBusy} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-accent disabled:opacity-50" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); setImportOpen(true) }}>
+                        <FolderOpen className="size-3.5" />扫描本地工程或文件夹
+                      </button>
+                    </div>
+                  </details>
+                  <button
+                    type="button"
+                    disabled={library.length === 0}
+                    className="flex items-center gap-1 rounded px-1.5 py-1 text-muted-foreground hover:bg-accent hover:text-sidebar-foreground disabled:opacity-40"
+                    onClick={() => {
+                      setSelectionMode(true)
+                      setSelectedIds(new Set())
+                    }}
+                  >
+                    <ListChecks className="size-3" />管理
+                  </button>
+                </div>
+              </div>
+            )}
 
             {visibleProjects.map((entry) => {
               const current = entry.id === currentId
@@ -747,54 +764,6 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
             ) : null}
           </div>
         </div>
-
-        <footer className="grid shrink-0 gap-2 border-t border-sidebar-border p-2.5">
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              size="sm"
-              className="min-w-0 flex-1 justify-start"
-              disabled={!status?.exe || batchBusy}
-              onClick={() => setImportOpen(true)}
-            >
-              <FolderOpen className="size-3.5" />
-              导入工程
-            </Button>
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="outline"
-              title="新建嘉立创工程（Beta）"
-              aria-label="新建嘉立创工程（Beta）"
-              disabled={!status?.exe || batchBusy}
-              onClick={() => setCreateOpen(true)}
-            >
-              <Plus className="size-3.5" />
-            </Button>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant={selectionMode ? 'default' : 'outline'}
-            className="w-full justify-start"
-            disabled={library.length === 0 && !selectionMode}
-            onClick={() => {
-              setSelectionMode((current) => !current)
-              setSelectedIds(new Set())
-            }}
-          >
-            <ListChecks className="size-3.5" />
-            {selectionMode ? '退出批量管理' : '批量管理'}
-          </Button>
-          {error ? (
-            <p
-              role="alert"
-              className="rounded-md border border-destructive/30 px-2 py-1.5 text-2xs text-destructive"
-            >
-              {error}
-            </p>
-          ) : null}
-        </footer>
 
         <MakerMindCreateEdaProjectDialog
           open={createOpen}

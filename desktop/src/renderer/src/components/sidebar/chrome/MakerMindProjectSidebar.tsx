@@ -1,16 +1,34 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type React from 'react'
-import { FolderOpen, PanelLeftClose, Plus, RefreshCw } from 'lucide-react'
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  FolderOpen,
+  ListChecks,
+  PanelLeftClose,
+  Pin,
+  PinOff,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+  X
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { MakerMindCreateEdaProjectDialog } from '@/components/onboarding/landing/MakerMindCreateEdaProjectDialog'
-import { MakerMindProjectPickerDialog } from '@/components/onboarding/landing/MakerMindProjectPickerDialog'
+import {
+  MakerMindProjectPickerDialog,
+  type ProjectLibraryImportResult
+} from '@/components/onboarding/landing/MakerMindProjectPickerDialog'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
 import { setSidebarLiveWidth } from './sidebar-live-width'
 import { SidebarResizeSeam } from './SidebarResizeSeam'
 import { appStoreActions } from '@/store/actions'
-import { openMakerMindProject } from '@/lib/makermind-open-project'
+import { bindMakerMindProject, type MakerMindOpenProjectResult } from '@/lib/makermind-open-project'
 
 type EdaStatus = {
   windows: string[]
@@ -20,20 +38,66 @@ type EdaStatus = {
   version?: string
   labels?: Record<string, string>
   project?: string
+  uuid?: string
   path?: string
-  account?: { loggedIn: boolean; displayName: string }
+  account?: { loggedIn: boolean; displayName: string; avatar?: string }
   fault: string
 }
+
+type LibraryProject = {
+  id: string
+  source: 'workspace' | 'local'
+  edaProjectUuid: string
+  localPath?: string
+  name: string
+  alias?: string
+  teamName?: string
+  folderPath?: string
+  lastModifiedAt?: string
+  pinned: boolean
+  addedAt: number
+  lastOpenedAt: number
+}
+
+type LibraryPayload = {
+  projects: LibraryProject[]
+  currentUuid?: string
+  currentPath?: string
+}
+
+type FilterId = 'all' | 'recent' | 'pinned' | 'personal' | 'team' | 'local'
+type BatchAction = 'pin' | 'unpin' | 'remove'
+
+const FILTERS: Array<{ id: FilterId; label: string }> = [
+  { id: 'all', label: '全部' },
+  { id: 'recent', label: '最近' },
+  { id: 'pinned', label: '固定' },
+  { id: 'personal', label: '个人' },
+  { id: 'team', label: '团队' },
+  { id: 'local', label: '本地' }
+]
 
 function getConnectionLabel(status: EdaStatus | null, loading: boolean): string {
   if (loading) return '正在检查嘉立创 EDA…'
   if (!status) return '本地连接服务不可用'
   if (status.fault) return status.fault
   if (status.selected) return '已连接'
-  if (status.windows.length > 1) return '检测到多个窗口，请选择目标窗口'
+  if (status.windows.length > 1) return '检测到多个窗口'
   if (status.windows.length === 1) return '正在连接 EDA 窗口'
-  if (status.running) return '客户端已启动，等待可用窗口'
+  if (status.running) return '客户端已运行，尚未打开工程'
   return status.exe ? '嘉立创 EDA 未启动' : '未检测到嘉立创 EDA'
+}
+
+function normalizedPath(value: string | undefined): string {
+  return (value || '').replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase()
+}
+
+function shortFolder(value: string | undefined): string {
+  return (value || '')
+    .split(' / ')
+    .map((part) => part.split(/[\\/]/).filter(Boolean).pop() || '')
+    .filter(Boolean)
+    .join(' / ')
 }
 
 export function MakerMindProjectSidebar(): React.JSX.Element {
@@ -42,37 +106,57 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
   const { onResizeStart, containerRef } = useSidebarResize<HTMLDivElement>({
     isOpen: sidebarOpen,
     width: sidebarWidth,
-    minWidth: 220,
+    minWidth: 260,
     maxWidth: 500,
     deltaSign: 1,
     setWidth: appStoreActions.setSidebarWidth,
     onDraftWidthChange: setSidebarLiveWidth
   })
   const [status, setStatus] = useState<EdaStatus | null>(null)
+  const [library, setLibrary] = useState<LibraryProject[]>([])
   const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [createOpen, setCreateOpen] = useState(false)
-  const [projectsOpen, setProjectsOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
+  const [connectionExpanded, setConnectionExpanded] = useState(false)
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<FilterId>('all')
+  const [selectionMode, setSelectionMode] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [busyId, setBusyId] = useState('')
+  const [batchBusy, setBatchBusy] = useState(false)
 
-  const refresh = useCallback(async (force = false) => {
-    if (!window.makerMind) {
-      setStatus(null)
-      setLoading(false)
-      return
-    }
-    try {
-      if (force) {
-        await window.makerMind('refresh')
-      }
-      setStatus(await window.makerMind('status'))
-      setError('')
-    } catch (cause) {
-      setError(String(cause).replace(/^.*Error: /, ''))
-    } finally {
-      setLoading(false)
-    }
+  const applyLibrary = useCallback((payload: LibraryPayload | undefined): void => {
+    if (Array.isArray(payload?.projects)) setLibrary(payload.projects)
   }, [])
+
+  const refresh = useCallback(
+    async (force = false): Promise<void> => {
+      if (!window.makerMind) {
+        setStatus(null)
+        setLoading(false)
+        return
+      }
+      try {
+        if (force) {
+          await window.makerMind('refresh')
+          applyLibrary((await window.makerMind('refresh-project-library')) as LibraryPayload)
+        }
+        const [nextStatus, nextLibrary] = (await Promise.all([
+          window.makerMind('status'),
+          window.makerMind('project-library')
+        ])) as [EdaStatus, LibraryPayload]
+        setStatus(nextStatus)
+        applyLibrary(nextLibrary)
+        setError('')
+      } catch (cause) {
+        setError(String(cause).replace(/^.*Error: /, ''))
+      } finally {
+        setLoading(false)
+      }
+    },
+    [applyLibrary]
+  )
 
   useEffect(() => {
     void refresh(false)
@@ -80,25 +164,186 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
     return () => window.clearInterval(timer)
   }, [refresh])
 
-  const run = async (
-    op: 'open' | 'open-project' | 'login-eda',
-    projectPath?: string
-  ): Promise<void> => {
-    if (!window.makerMind || busy) return
-    setBusy(true)
+  const currentId = useMemo(() => {
+    if (!status) return ''
+    const byUuid = status.uuid
+      ? library.find((entry) => entry.edaProjectUuid === status.uuid)
+      : undefined
+    if (byUuid) return byUuid.id
+    if (status.path) {
+      const currentPath = normalizedPath(status.path)
+      return (
+        library.find(
+          (entry) => entry.localPath && normalizedPath(entry.localPath) === currentPath
+        )?.id || ''
+      )
+    }
+    return ''
+  }, [library, status])
+
+  const visibleProjects = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    const filtered = library.filter((entry) => {
+      if (filter === 'pinned' && !entry.pinned) return false
+      if (filter === 'local' && entry.source !== 'local') return false
+      if (filter === 'personal') {
+        if (entry.source !== 'workspace') return false
+        if (entry.teamName && entry.teamName.toLowerCase() !== 'personal') return false
+      }
+      if (filter === 'team') {
+        if (entry.source !== 'workspace') return false
+        if (!entry.teamName || entry.teamName.toLowerCase() === 'personal') return false
+      }
+      if (!needle) return true
+      return [entry.alias, entry.name, entry.teamName, entry.folderPath, entry.localPath]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(needle)
+    })
+    return filtered.sort(
+      (left, right) =>
+        Number(right.pinned) - Number(left.pinned) ||
+        Math.max(right.lastOpenedAt || 0, right.addedAt || 0) -
+          Math.max(left.lastOpenedAt || 0, left.addedAt || 0) ||
+        left.name.localeCompare(right.name)
+    )
+  }, [filter, library, query])
+
+  const importResult = useCallback(
+    (result: ProjectLibraryImportResult): void => {
+      applyLibrary(result.library as LibraryPayload)
+      void refresh(false)
+    },
+    [applyLibrary, refresh]
+  )
+
+  const openEntry = async (entry: LibraryProject): Promise<void> => {
+    if (!window.makerMind || busyId || batchBusy) return
+    setBusyId(entry.id)
     setError('')
     try {
-      if (op === 'open-project') {
-        await openMakerMindProject(projectPath)
-      } else {
-        await window.makerMind(op)
-      }
+      const result = (await window.makerMind('open-library-project', {
+        id: entry.id
+      })) as MakerMindOpenProjectResult & { library?: LibraryPayload }
+      await bindMakerMindProject(result)
+      applyLibrary(result.library)
       await refresh(false)
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))
     } finally {
-      setBusy(false)
+      setBusyId('')
     }
+  }
+
+  const updateEntryPin = async (entry: LibraryProject): Promise<void> => {
+    if (!window.makerMind || batchBusy) return
+    setBatchBusy(true)
+    setError('')
+    try {
+      const result = (await window.makerMind('batch-project-action', {
+        ids: [entry.id],
+        action: entry.pinned ? 'unpin' : 'pin'
+      })) as { library: LibraryPayload }
+      applyLibrary(result.library)
+    } catch (cause) {
+      setError(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setBatchBusy(false)
+    }
+  }
+
+  const removeEntry = async (entry: LibraryProject): Promise<void> => {
+    if (
+      !window.makerMind ||
+      batchBusy ||
+      !window.confirm(`从 MakerMind 工程库移除“${entry.alias || entry.name}”？不会删除嘉立创工程。`)
+    ) {
+      return
+    }
+    setBatchBusy(true)
+    setError('')
+    try {
+      const result = (await window.makerMind('batch-project-action', {
+        ids: [entry.id],
+        action: 'remove'
+      })) as { library: LibraryPayload }
+      applyLibrary(result.library)
+      setSelectedIds((current) => {
+        const next = new Set(current)
+        next.delete(entry.id)
+        return next
+      })
+    } catch (cause) {
+      setError(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setBatchBusy(false)
+    }
+  }
+
+  const runBatch = async (action: BatchAction): Promise<void> => {
+    if (!window.makerMind || selectedIds.size === 0 || batchBusy) return
+    if (
+      action === 'remove' &&
+      !window.confirm(`从 MakerMind 工程库移除所选 ${selectedIds.size} 个工程？不会删除原工程。`)
+    ) {
+      return
+    }
+    setBatchBusy(true)
+    setError('')
+    try {
+      const result = (await window.makerMind('batch-project-action', {
+        ids: [...selectedIds],
+        action
+      })) as { library: LibraryPayload }
+      applyLibrary(result.library)
+      if (action === 'remove') {
+        setSelectedIds(new Set())
+        setSelectionMode(false)
+      }
+    } catch (cause) {
+      setError(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setBatchBusy(false)
+    }
+  }
+
+  const openSelected = async (): Promise<void> => {
+    if (!window.makerMind || selectedIds.size === 0 || batchBusy) return
+    const chosen = library.filter((entry) => selectedIds.has(entry.id))
+    setBatchBusy(true)
+    setError('')
+    const failures: string[] = []
+    for (const entry of chosen) {
+      try {
+        const result = (await window.makerMind('open-library-project', {
+          id: entry.id
+        })) as MakerMindOpenProjectResult & { library?: LibraryPayload }
+        await bindMakerMindProject(result)
+        applyLibrary(result.library)
+      } catch (cause) {
+        failures.push(`${entry.alias || entry.name}：${String(cause).replace(/^.*Error: /, '')}`)
+      }
+    }
+    await refresh(false)
+    setBatchBusy(false)
+    if (failures.length) setError(failures.join('；'))
+  }
+
+  const toggleSelection = (id: string): void => {
+    setSelectedIds((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const toggleSelectAll = (): void => {
+    setSelectedIds((current) => {
+      if (current.size === visibleProjects.length) return new Set()
+      return new Set(visibleProjects.map((entry) => entry.id))
+    })
   }
 
   const connectionLabel = getConnectionLabel(status, loading)
@@ -121,12 +366,12 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
               type="button"
               variant="ghost"
               size="icon-xs"
-              aria-label="刷新连接状态"
-              title="刷新连接状态"
-              disabled={loading || busy}
+              aria-label="刷新连接状态和工程库"
+              title="刷新连接状态和工程库"
+              disabled={loading || batchBusy}
               onClick={() => void refresh(true)}
             >
-              <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
+              <RefreshCw className={cn('size-3.5', (loading || batchBusy) && 'animate-spin')} />
             </Button>
             <Button
               type="button"
@@ -141,116 +386,333 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
           </div>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
-          <div className="flex items-start gap-2.5 rounded-md border border-sidebar-border bg-sidebar-accent/30 p-3">
-            <span
-              aria-hidden="true"
-              className={cn(
-                'mt-1 size-2 shrink-0 rounded-full',
-                connected ? 'bg-status-success' : 'bg-muted-foreground/50'
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="border-b border-sidebar-border px-3 py-2">
+            <button
+              type="button"
+              className="flex w-full items-center gap-2 rounded-md px-1 py-1.5 text-left hover:bg-accent/40"
+              aria-expanded={connectionExpanded}
+              onClick={() => setConnectionExpanded((current) => !current)}
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'size-2 shrink-0 rounded-full',
+                  connected ? 'bg-status-success' : 'bg-muted-foreground/50'
+                )}
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-xs font-medium">{connectionLabel}</span>
+                <span className="mt-0.5 block truncate text-2xs text-muted-foreground">
+                  {[
+                    status?.version ? `专业版 ${status.version}` : status?.exe,
+                    status?.account?.loggedIn ? status.account.displayName || '已登录' : ''
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || '通过官方 CLI 检测本地客户端'}
+                </span>
+              </span>
+              {connectionExpanded ? (
+                <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+              ) : (
+                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
               )}
-            />
-            <div className="min-w-0">
-              <div className="text-xs font-medium">{connectionLabel}</div>
-              <div className="mt-1 truncate text-2xs text-muted-foreground" title={status?.exe}>
-                {status?.version
-                  ? `专业版 ${status.version}`
-                  : (status?.exe ?? '通过官方 CLI 检测本地客户端')}
+            </button>
+
+            {connectionExpanded ? (
+              <div className="mt-2 grid gap-1.5 rounded-md border border-sidebar-border p-2 text-2xs text-muted-foreground">
+                <div className="break-all">{status?.exe || '未检测到客户端程序'}</div>
+                {status?.account ? (
+                  <div>
+                    {status.account.loggedIn
+                      ? `嘉立创账号：${status.account.displayName || '已登录'}`
+                      : '嘉立创账号未登录'}
+                  </div>
+                ) : null}
+                {status && status.windows.length > 0 ? (
+                  <div className="grid gap-1">
+                    <div className="font-medium text-sidebar-foreground">编辑器窗口</div>
+                    {status.windows.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className={cn(
+                          'truncate rounded px-1.5 py-1 text-left',
+                          status.selected === id
+                            ? 'bg-accent text-sidebar-foreground'
+                            : 'hover:bg-accent/50'
+                        )}
+                        onClick={() => {
+                          if (!window.makerMind) return
+                          setBatchBusy(true)
+                          setError('')
+                          void window.makerMind('select', { id })
+                            .then(() => refresh(false))
+                            .catch((cause: unknown) =>
+                              setError(String(cause).replace(/^.*Error: /, ''))
+                            )
+                            .finally(() => setBatchBusy(false))
+                        }}
+                      >
+                        {status.labels?.[id] || id}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
               </div>
-              {status?.account ? (
-                <div className="mt-1 truncate text-2xs text-muted-foreground">
-                  {status.account.loggedIn
-                    ? `嘉立创账号：${status.account.displayName || '已登录'}（沿用 EDA 客户端）`
-                    : '嘉立创 EDA 未检测到登录账号'}
-                </div>
-              ) : null}
+            ) : null}
+          </div>
+
+          <div className="grid gap-2 px-3 pt-3">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={query}
+                className="h-8 pl-7 text-xs"
+                placeholder="搜索工程、团队或文件夹"
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
+            <div className="flex flex-wrap gap-1">
+              {FILTERS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={cn(
+                    'rounded px-1.5 py-0.5 text-2xs transition-colors',
+                    filter === item.id
+                      ? 'bg-accent text-sidebar-foreground'
+                      : 'text-muted-foreground hover:bg-accent/40'
+                  )}
+                  onClick={() => setFilter(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          {status && status.windows.length > 0 && !status.selected ? (
-            <div className="mt-3 grid gap-1">
-              <p className="px-1 text-2xs text-muted-foreground">选择要连接的窗口</p>
-              {status.windows.map((id) => (
+          {selectionMode ? (
+            <div className="mx-3 mt-2 grid gap-2 rounded-md border border-sidebar-border p-2">
+              <div className="flex items-center justify-between text-2xs text-muted-foreground">
+                <button type="button" className="hover:text-sidebar-foreground" onClick={toggleSelectAll}>
+                  {selectedIds.size === visibleProjects.length && visibleProjects.length > 0
+                    ? '取消全选'
+                    : '全选当前'}
+                </button>
+                <span>已选 {selectedIds.size}</span>
+              </div>
+              <div className="flex flex-wrap gap-1">
                 <Button
-                  key={id}
                   type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-auto min-h-8 justify-start whitespace-normal px-2 text-left text-xs"
-                  onClick={() => {
-                    if (!window.makerMind) return
-                    setBusy(true)
-                    setError('')
-                    void window
-                      .makerMind('select', { id })
-                      .then(() => window.makerMind?.('status'))
-                      .then((next) => next && setStatus(next))
-                      .catch((cause: unknown) => setError(String(cause).replace(/^.*Error: /, '')))
-                      .finally(() => setBusy(false))
-                  }}
+                  size="xs"
+                  variant="outline"
+                  disabled={selectedIds.size === 0 || batchBusy}
+                  onClick={() => void openSelected()}
                 >
-                  <span className="min-w-0 truncate">{status.labels?.[id] || id}</span>
+                  <FolderOpen className="size-3" />
+                  打开所选
                 </Button>
-              ))}
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="ghost"
+                  disabled={selectedIds.size === 0 || batchBusy}
+                  onClick={() => void runBatch('pin')}
+                >
+                  <Pin className="size-3" />
+                  固定
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="ghost"
+                  disabled={selectedIds.size === 0 || batchBusy}
+                  onClick={() => void runBatch('unpin')}
+                >
+                  <PinOff className="size-3" />
+                  取消固定
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="ghost"
+                  className="text-destructive"
+                  disabled={selectedIds.size === 0 || batchBusy}
+                  onClick={() => void runBatch('remove')}
+                >
+                  <Trash2 className="size-3" />
+                  移除
+                </Button>
+              </div>
             </div>
           ) : null}
 
-          <div className="mt-4 rounded-md border border-sidebar-border p-3">
-            <div className="text-2xs font-medium text-muted-foreground">当前工程</div>
-            <div className="mt-1 break-words text-sm font-medium">
-              {status?.project || '尚未打开工程'}
+          <div className="mt-3 grid gap-1 px-2 pb-3">
+            <div className="flex items-center justify-between px-1 pb-1 text-2xs text-muted-foreground">
+              <span>{filter === 'all' && !query ? '我的工程' : '筛选结果'}</span>
+              <span>{visibleProjects.length}</span>
             </div>
-            <p className="mt-2 text-2xs leading-relaxed text-muted-foreground">
-              工程由嘉立创 EDA 管理。连接后，可在聊天中查询当前工程信息。
-            </p>
-          </div>
 
-          <div className="mt-3 grid gap-2">
-            {status?.path ? (
-              <Button
-                type="button"
-                size="sm"
-                className="w-full justify-start"
-                disabled={busy || !status.exe}
-                onClick={() => void run('open-project', status.path)}
-              >
-                <FolderOpen className="size-3.5" />
-                {busy ? '正在处理…' : '继续当前工程'}
-              </Button>
+            {visibleProjects.map((entry) => {
+              const current = entry.id === currentId
+              const selected = selectedIds.has(entry.id)
+              const opening = busyId === entry.id
+              const meta = [
+                entry.source === 'local'
+                  ? '本地工程'
+                  : entry.teamName || '个人工程',
+                shortFolder(entry.folderPath)
+              ]
+                .filter(Boolean)
+                .join(' · ')
+              return (
+                <div
+                  key={entry.id}
+                  className={cn(
+                    'group flex items-start gap-1 rounded-md border px-1.5 py-1.5 transition-colors',
+                    current
+                      ? 'border-foreground/30 bg-accent/55'
+                      : 'border-transparent hover:border-sidebar-border hover:bg-accent/35'
+                  )}
+                >
+                  {selectionMode ? (
+                    <button
+                      type="button"
+                      aria-label={selected ? '取消选择工程' : '选择工程'}
+                      className={cn(
+                        'mt-0.5 grid size-4 shrink-0 place-items-center rounded border',
+                        selected
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-sidebar-border'
+                      )}
+                      onClick={() => toggleSelection(entry.id)}
+                    >
+                      {selected ? <Check className="size-3" /> : null}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    disabled={batchBusy || Boolean(busyId)}
+                    className="min-w-0 flex-1 text-left disabled:opacity-60"
+                    onClick={() => void openEntry(entry)}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      {current ? (
+                        <span
+                          aria-hidden="true"
+                          className="size-1.5 shrink-0 rounded-full bg-status-success"
+                        />
+                      ) : null}
+                      <span className="min-w-0 flex-1 truncate text-xs font-medium">
+                        {entry.alias || entry.name}
+                      </span>
+                      {entry.pinned ? (
+                        <Pin className="size-3 shrink-0 text-muted-foreground" />
+                      ) : null}
+                    </div>
+                    <div className="mt-0.5 flex items-center gap-1 text-2xs text-muted-foreground">
+                      <span className="truncate">{meta || '已导入'}</span>
+                    </div>
+                    <div className="mt-0.5 text-2xs text-muted-foreground">
+                      {opening ? '正在打开…' : current ? '当前工程' : '点击打开'}
+                    </div>
+                  </button>
+                  {!selectionMode ? (
+                    <div className="flex shrink-0 items-center">
+                      <button
+                        type="button"
+                        title={entry.pinned ? '取消固定' : '固定到顶部'}
+                        aria-label={entry.pinned ? '取消固定' : '固定到顶部'}
+                        className="grid size-6 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-sidebar-foreground"
+                        disabled={batchBusy}
+                        onClick={() => void updateEntryPin(entry)}
+                      >
+                        {entry.pinned ? (
+                          <PinOff className="size-3" />
+                        ) : (
+                          <Pin className="size-3" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        title="从工程库移除"
+                        aria-label="从工程库移除"
+                        className="grid size-6 place-items-center rounded text-muted-foreground opacity-0 hover:bg-accent hover:text-destructive group-hover:opacity-100 group-focus-within:opacity-100"
+                        disabled={batchBusy}
+                        onClick={() => void removeEntry(entry)}
+                      >
+                        <X className="size-3" />
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              )
+            })}
+
+            {!loading && visibleProjects.length === 0 ? (
+              <div className="mx-1 mt-2 rounded-md border border-dashed border-sidebar-border px-3 py-6 text-center">
+                <div className="text-xs font-medium">
+                  {library.length === 0 ? '还没有导入工程' : '没有符合条件的工程'}
+                </div>
+                <p className="mt-1 text-2xs leading-relaxed text-muted-foreground">
+                  {library.length === 0
+                    ? '可以从嘉立创工作区一次导入多个工程，也可以扫描本地工程文件。'
+                    : '调整搜索关键字或筛选条件。'}
+                </p>
+              </div>
             ) : null}
+          </div>
+        </div>
+
+        <footer className="grid shrink-0 gap-2 border-t border-sidebar-border p-2.5">
+          <div className="flex gap-2">
             <Button
               type="button"
               size="sm"
-              variant={status?.path ? 'outline' : 'default'}
-              className="w-full justify-start"
-              disabled={busy || !status?.exe}
-              onClick={() => setProjectsOpen(true)}
+              className="min-w-0 flex-1 justify-start"
+              disabled={!status?.exe || batchBusy}
+              onClick={() => setImportOpen(true)}
             >
               <FolderOpen className="size-3.5" />
-              {busy ? '正在处理…' : status?.path ? '打开其他工程' : '打开嘉立创工程'}
+              导入工程
             </Button>
             <Button
               type="button"
+              size="icon-sm"
               variant="outline"
-              size="sm"
-              className="w-full justify-start"
-              disabled={busy || !status?.exe}
+              title="新建嘉立创工程（Beta）"
+              aria-label="新建嘉立创工程（Beta）"
+              disabled={!status?.exe || batchBusy}
               onClick={() => setCreateOpen(true)}
             >
               <Plus className="size-3.5" />
-              新建嘉立创工程（Beta）
             </Button>
           </div>
-
+          <Button
+            type="button"
+            size="sm"
+            variant={selectionMode ? 'default' : 'outline'}
+            className="w-full justify-start"
+            disabled={library.length === 0 && !selectionMode}
+            onClick={() => {
+              setSelectionMode((current) => !current)
+              setSelectedIds(new Set())
+            }}
+          >
+            <ListChecks className="size-3.5" />
+            {selectionMode ? '退出批量管理' : '批量管理'}
+          </Button>
           {error ? (
             <p
               role="alert"
-              className="mt-3 rounded-md border border-destructive/30 px-2.5 py-2 text-2xs text-destructive"
+              className="rounded-md border border-destructive/30 px-2 py-1.5 text-2xs text-destructive"
             >
               {error}
             </p>
           ) : null}
-        </div>
+        </footer>
+
         <MakerMindCreateEdaProjectDialog
           open={createOpen}
           onOpenChange={(open) => {
@@ -259,9 +721,10 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
           }}
         />
         <MakerMindProjectPickerDialog
-          open={projectsOpen}
-          onOpenChange={setProjectsOpen}
-          onOpened={() => void refresh(false)}
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          mode="import"
+          onImported={importResult}
         />
       </section>
       {sidebarOpen ? (

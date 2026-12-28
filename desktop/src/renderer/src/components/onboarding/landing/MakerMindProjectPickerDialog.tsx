@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FolderOpen, RefreshCw, Search } from 'lucide-react'
+import { Check, FolderOpen, RefreshCw, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -33,6 +33,17 @@ type ProjectList = {
   projects: EdaWorkspaceProject[]
 }
 
+export type ProjectLibraryImportResult = {
+  imported: number
+  updated?: number
+  skipped?: number
+  library: {
+    projects: Array<Record<string, unknown>>
+    currentUuid?: string
+    currentPath?: string
+  }
+}
+
 function shortFolder(folderPath: string): string {
   return folderPath
     .split(' / ')
@@ -44,17 +55,23 @@ function shortFolder(folderPath: string): string {
 export function MakerMindProjectPickerDialog({
   open,
   onOpenChange,
-  onOpened
+  onOpened,
+  mode = 'open',
+  onImported
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onOpened?: () => void
+  mode?: 'open' | 'import'
+  onImported?: (result: ProjectLibraryImportResult) => void
 }): React.JSX.Element {
   const [list, setList] = useState<ProjectList>()
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(false)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [selectedUuids, setSelectedUuids] = useState<Set<string>>(new Set())
+  const [importing, setImporting] = useState(false)
 
   const load = useCallback(async (): Promise<void> => {
     if (!window.makerMind) {
@@ -77,10 +94,21 @@ export function MakerMindProjectPickerDialog({
     if (!open) return
     setQuery('')
     setBusy('')
+    setSelectedUuids(new Set())
+    setImporting(false)
     void load()
   }, [load, open])
 
   const openProject = async (project: EdaWorkspaceProject): Promise<void> => {
+    if (mode === 'import') {
+      setSelectedUuids((current) => {
+        const next = new Set(current)
+        if (next.has(project.uuid)) next.delete(project.uuid)
+        else next.add(project.uuid)
+        return next
+      })
+      return
+    }
     if (!window.makerMind || busy) return
     setBusy(project.uuid)
     setError('')
@@ -115,6 +143,42 @@ export function MakerMindProjectPickerDialog({
     }
   }
 
+  const importWorkspaceSelection = async (): Promise<void> => {
+    if (!window.makerMind || importing || selectedUuids.size === 0) return
+    setImporting(true)
+    setError('')
+    try {
+      const chosen = (list?.projects ?? []).filter((project) => selectedUuids.has(project.uuid))
+      const result = (await window.makerMind('import-workspace-projects', {
+        projects: chosen
+      })) as ProjectLibraryImportResult
+      onImported?.(result)
+      onOpenChange(false)
+    } catch (cause) {
+      setError(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  const importLocal = async (localMode: 'files' | 'folder'): Promise<void> => {
+    if (!window.makerMind || importing) return
+    setImporting(true)
+    setError('')
+    try {
+      const result = (await window.makerMind('import-local-projects', {
+        mode: localMode
+      })) as (ProjectLibraryImportResult & { cancelled?: boolean }) | undefined
+      if (!result || result.cancelled) return
+      onImported?.(result)
+      onOpenChange(false)
+    } catch (cause) {
+      setError(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setImporting(false)
+    }
+  }
+
   const normalized = query.trim().toLowerCase()
   const projects = (list?.projects ?? []).filter((project) =>
     [project.name, project.teamName, project.folderPath].join(' ').toLowerCase().includes(normalized)
@@ -124,9 +188,11 @@ export function MakerMindProjectPickerDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent size="form">
         <DialogHeader>
-          <DialogTitle>打开嘉立创工程</DialogTitle>
+          <DialogTitle>{mode === 'import' ? '导入嘉立创工程' : '打开嘉立创工程'}</DialogTitle>
           <DialogDescription size="compact">
-            工程列表来自正在运行的嘉立创 EDA 官方工作区接口，个人工程沿用嘉立创 EDA 当前的登录会话。
+            {mode === 'import'
+              ? '从嘉立创工作区、本地工程文件或工程文件夹中一次导入多个工程。导入只加入 MakerMind 工程库，不会同时打开所有 EDA 窗口。'
+              : '工程列表来自正在运行的嘉立创 EDA 官方工作区接口，个人工程沿用嘉立创 EDA 当前的登录会话。'}
           </DialogDescription>
         </DialogHeader>
 
@@ -174,16 +240,29 @@ export function MakerMindProjectPickerDialog({
               <div className="grid gap-1 p-1">
                 {projects.map((project) => {
                   const opening = busy === project.uuid
+                  const checked = selectedUuids.has(project.uuid)
                   return (
                     <button
                       key={project.uuid}
                       type="button"
-                      disabled={Boolean(busy)}
+                      disabled={Boolean(busy) || importing}
                       className="w-full rounded-md px-2.5 py-2 text-left transition-colors hover:bg-accent disabled:opacity-60"
                       onClick={() => void openProject(project)}
                     >
                       <div className="flex items-center gap-2">
-                        <FolderOpen className="size-3.5 shrink-0 text-muted-foreground" />
+                        {mode === 'import' ? (
+                          <span
+                            className={
+                              checked
+                                ? 'grid size-4 shrink-0 place-items-center rounded border border-primary bg-primary text-primary-foreground'
+                                : 'grid size-4 shrink-0 place-items-center rounded border border-border'
+                            }
+                          >
+                            {checked ? <Check className="size-3" /> : null}
+                          </span>
+                        ) : (
+                          <FolderOpen className="size-3.5 shrink-0 text-muted-foreground" />
+                        )}
                         <span className="min-w-0 flex-1 truncate text-sm font-medium">
                           {project.name || project.uuid.slice(0, 8)}
                         </span>
@@ -211,15 +290,38 @@ export function MakerMindProjectPickerDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={Boolean(busy) || loading}
-            onClick={() => void chooseLocalFile()}
-          >
-            {busy === 'local' ? '正在选择…' : '从本地文件选择'}
-          </Button>
+          {mode === 'import' ? (
+            <>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={Boolean(busy) || loading || importing}
+                onClick={() => void importLocal('files')}
+              >
+                本地文件
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={Boolean(busy) || loading || importing}
+                onClick={() => void importLocal('folder')}
+              >
+                扫描文件夹
+              </Button>
+            </>
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={Boolean(busy) || loading}
+              onClick={() => void chooseLocalFile()}
+            >
+              {busy === 'local' ? '正在选择…' : '从本地文件选择'}
+            </Button>
+          )}
           <Button
             type="button"
             size="sm"
@@ -230,7 +332,17 @@ export function MakerMindProjectPickerDialog({
             <RefreshCw className={loading ? 'size-3.5 animate-spin' : 'size-3.5'} />
             刷新列表
           </Button>
-          <DialogCancel disabled={Boolean(busy)}>关闭</DialogCancel>
+          {mode === 'import' ? (
+            <Button
+              type="button"
+              size="sm"
+              disabled={selectedUuids.size === 0 || importing}
+              onClick={() => void importWorkspaceSelection()}
+            >
+              {importing ? '正在导入…' : `导入所选（${selectedUuids.size}）`}
+            </Button>
+          ) : null}
+          <DialogCancel disabled={Boolean(busy) || importing}>关闭</DialogCancel>
         </DialogFooter>
       </DialogContent>
     </Dialog>

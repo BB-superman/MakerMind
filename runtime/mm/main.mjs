@@ -1,6 +1,6 @@
 import { app, ipcMain, dialog, safeStorage, shell } from "electron";
-import { join, delimiter } from "node:path";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
+import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { gateway, chat, endpoint, planTools } from "./model.mjs";
 import {reference} from './tools.mjs'
@@ -8,6 +8,7 @@ import { catalog } from "./catalog.mjs";
 import { EasyEdaCliAdapter } from "./eda.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
+import { batchUpdateProjects, importLocalProjects, importWorkspaceProjects, normalizeProjectPath, refreshWorkspaceProjects, rememberCurrentProject } from "./project-library.mjs";
 
 function normalizeEdaAvatar(value) {
   if (typeof value !== "string" || !value.trim()) return "";
@@ -22,10 +23,54 @@ function normalizeEdaAvatar(value) {
   }
 }
 
+function scanLocalProjectPaths(roots, maxDepth = 3) {
+  const found = [];
+  const seen = new Set();
+  const visit = (target, depth) => {
+    const absolute = resolve(target);
+    const key = normalizeProjectPath(absolute);
+    if (seen.has(key)) return;
+    seen.add(key);
+    const name = basename(absolute);
+    if (name.toLowerCase().endsWith(".eprj3")) {
+      found.push(absolute);
+      return;
+    }
+    const extension = extname(name).toLowerCase();
+    if (extension === ".eprj2" || extension === ".eprj") {
+      found.push(absolute);
+      return;
+    }
+    if (depth <= 0) return;
+    let items = [];
+    try {
+      items = readdirSync(absolute, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const item of items) {
+      const lower = item.name.toLowerCase();
+      if (lower === "node_modules" || lower === ".git") continue;
+      const child = join(absolute, item.name);
+      if (item.isDirectory()) {
+        if (lower.endsWith(".eprj3")) found.push(child);
+        else visit(child, depth - 1);
+      } else if (item.isFile() && (lower.endsWith(".eprj2") || lower.endsWith(".eprj"))) {
+        found.push(child);
+      }
+    }
+  };
+  for (const root of Array.isArray(roots) ? roots : []) {
+    if (typeof root === "string" && root.trim() && existsSync(root)) visit(root, maxDepth);
+  }
+  return [...new Set(found)];
+}
+
 export async function startMakerMind() {
   const folder = app.getPath("userData"),
     file = join(folder, "mm-connections.bin"),
-    home = join(folder, "mm-pi");
+    home = join(folder, "mm-pi"),
+    projectLibraryFile = join(folder, "project-library.json");
   const runtime = app.isPackaged
     ? join(process.resourcesPath, "mm-runtime")
     : join(app.getAppPath(), "..", "runtime");
@@ -67,6 +112,68 @@ export async function startMakerMind() {
     );
     renameSync(file + ".tmp", file);
   };
+  let projectLibrary = [];
+  try {
+    if (existsSync(projectLibraryFile)) {
+      const loaded = JSON.parse(readFileSync(projectLibraryFile, "utf8"));
+      projectLibrary = Array.isArray(loaded) ? loaded : Array.isArray(loaded.projects) ? loaded.projects : [];
+    }
+  } catch {
+    projectLibrary = [];
+  }
+  const persistProjectLibrary = () => {
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(projectLibraryFile + ".tmp", JSON.stringify({ version: 1, projects: projectLibrary }, null, 2));
+    renameSync(projectLibraryFile + ".tmp", projectLibraryFile);
+  };
+  const syncCurrentProjectToLibrary = () => {
+    const status = eda.status();
+    if (!status.project || !status.uuid) return;
+    const remembered = rememberCurrentProject(projectLibrary, {
+      uuid: status.uuid,
+      name: status.project,
+      path: status.path || "",
+    });
+    if (remembered.changed) {
+      projectLibrary = remembered.projects;
+      persistProjectLibrary();
+    }
+  };
+  const libraryPayload = () => ({
+    projects: projectLibrary,
+    currentUuid: eda.status().uuid || "",
+    currentPath: eda.status().path || "",
+  });
+  async function openLibraryEntry(id) {
+    const entry = projectLibrary.find((item) => item.id === id);
+    if (!entry) throw Error("工程库中找不到该工程");
+    let result;
+    let workspacePath;
+    if (entry.localPath && existsSync(entry.localPath)) {
+      result = await eda.openProjectPath(entry.localPath);
+      workspacePath = entry.localPath.toLowerCase().endsWith(".eprj3")
+        ? entry.localPath
+        : dirname(entry.localPath);
+    } else if (entry.edaProjectUuid) {
+      result = await eda.openWorkspaceProject(entry.edaProjectUuid);
+      workspacePath = join(folder, "eda-workspaces", entry.edaProjectUuid);
+      mkdirSync(workspacePath, { recursive: true });
+    } else {
+      throw Error("本地工程不存在，请重新导入或移除该条目");
+    }
+    running = true;
+    entry.lastOpenedAt = Date.now();
+    if (result?.name) entry.name = result.name;
+    persistProjectLibrary();
+    syncCurrentProjectToLibrary();
+    return {
+      ...result,
+      path: result?.path || "",
+      workspacePath,
+      entry,
+      library: libraryPayload(),
+    };
+  }
   const proxy = await gateway(
     Object.assign(() => entries, { poolEnabled: () => poolEnabled }),
     eda,
@@ -174,6 +281,7 @@ export async function startMakerMind() {
     }
     running = await isExecutableRunning(eda.exe);
     await eda.connect(running);
+    syncCurrentProjectToLibrary();
   }
   void detect(true);
   const timer = setInterval(() => void detect(false), 8000);
@@ -300,6 +408,69 @@ export async function startMakerMind() {
       const workspacePath = join(folder, "eda-workspaces", opened.uuid)
       mkdirSync(workspacePath, { recursive: true })
       return { ...opened, path: "", workspacePath }
+    }
+    if (op === "project-library") {
+      syncCurrentProjectToLibrary();
+      return libraryPayload();
+    }
+    if (op === "import-workspace-projects") {
+      const result = importWorkspaceProjects(projectLibrary, args.projects || []);
+      projectLibrary = result.projects;
+      persistProjectLibrary();
+      return { ...result.summary, library: libraryPayload() };
+    }
+    if (op === "import-local-projects") {
+      let paths = [];
+      if (args.mode === "folder") {
+        const picked = await dialog.showOpenDialog({
+          title: "选择包含嘉立创工程的文件夹",
+          properties: ["openDirectory", "multiSelections"],
+        });
+        if (picked.canceled || !picked.filePaths.length) {
+          return { cancelled: true, imported: 0, updated: 0, skipped: 0, library: libraryPayload() };
+        }
+        paths = scanLocalProjectPaths(picked.filePaths, 3);
+      } else {
+        const picked = await dialog.showOpenDialog({
+          title: "导入本地嘉立创工程",
+          properties: ["openFile", "multiSelections"],
+          filters: [{ name: "嘉立创 EDA 工程", extensions: ["eprj2", "eprj"] }],
+        });
+        if (picked.canceled || !picked.filePaths.length) {
+          return { cancelled: true, imported: 0, updated: 0, skipped: 0, library: libraryPayload() };
+        }
+        paths = picked.filePaths;
+      }
+      const result = importLocalProjects(projectLibrary, paths);
+      projectLibrary = result.projects;
+      persistProjectLibrary();
+      return { ...result.summary, library: libraryPayload() };
+    }
+    if (op === "open-library-project") {
+      return openLibraryEntry(args.id);
+    }
+    if (op === "batch-project-action") {
+      const action = args.action;
+      if (!["pin", "unpin", "remove"].includes(action)) throw Error("不支持的工程批量操作");
+      const result = batchUpdateProjects(projectLibrary, { ids: args.ids, action });
+      projectLibrary = result.projects;
+      persistProjectLibrary();
+      return { changed: result.changed, library: libraryPayload() };
+    }
+    if (op === "refresh-project-library") {
+      try {
+        if (eda.exe && (await isExecutableRunning(eda.exe))) {
+          const listed = await eda.listWorkspaceProjects();
+          const refreshed = refreshWorkspaceProjects(projectLibrary, listed.projects);
+          if (refreshed.updated > 0) {
+            projectLibrary = refreshed.projects;
+            persistProjectLibrary();
+          }
+        }
+      } catch {}
+      await detect(false);
+      syncCurrentProjectToLibrary();
+      return libraryPayload();
     }
     if (error) throw Error(error);
     if (op === "choose-eda-exe") {

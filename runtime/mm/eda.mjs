@@ -167,7 +167,7 @@ export class EasyEdaCliAdapter{
  }
  selectSession(id){return this.select(id)}
  select(id){if(id&&!this.windows.includes(id))throw Error('窗口已失效');this.selected=id;this.current=null;this.epoch++}
- status(){return {windows:this.windows,selected:this.selected,labels:this.labels,version:this.version,fault:this.fault,project:this.current?.project,path:this.currentPath}}
+ status(){return {windows:this.windows,selected:this.selected,labels:this.labels,version:this.version,fault:this.fault,project:this.current?.project,uuid:this.current?.uuid||'',path:this.currentPath}}
  disconnect(){this.select('');this.windows=[];this.currentPath=''}
  close(){this.disconnect()}
  async cliSession(){

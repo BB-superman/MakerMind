@@ -11,6 +11,7 @@ import {chatWithPool,gateway,endpoint} from './model.mjs'
 import {catalog} from './catalog.mjs'
 import {discoverCcSwitch,discoverEasyEda,scanRootsForFiles} from './discovery.mjs'
 import {normalizeBaseUrl,readCcSwitchDatabase} from './cc-switch.mjs'
+import {batchUpdateProjects,importLocalProjects,importWorkspaceProjects,rememberCurrentProject,refreshWorkspaceProjects} from './project-library.mjs'
 test('multi-window selection, invalidation, disconnection and CLI allowlist',async()=>{
  let rows=['a','b'], doc=0
  const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
@@ -416,4 +417,48 @@ test('desktop discovery scans runtime locations instead of relying on fixed inst
  }finally{
   await rm(root,{recursive:true,force:true})
  }
+})
+
+test('project library deduplicates workspace and local imports and supports batch management',()=>{
+ const first=importWorkspaceProjects([],[
+  {uuid:'u1',name:'Alpha',teamName:'Personal',folderPath:'',lastModifiedAt:'1'},
+  {uuid:'u2',name:'Beta',teamName:'Team A',folderPath:'Motor',lastModifiedAt:'2'},
+  {uuid:'u1',name:'Duplicate'},
+ ],100)
+ assert.deepEqual(first.summary,{imported:2,updated:0,skipped:1})
+ assert.equal(first.projects.length,2)
+ assert.equal(first.projects[0].pinned,false)
+
+ const second=importWorkspaceProjects(first.projects,[
+  {uuid:'u1',name:'Alpha Renamed',teamName:'Personal',folderPath:'',lastModifiedAt:'3'},
+  {uuid:'u3',name:'Gamma',teamName:'Team B',folderPath:'',lastModifiedAt:'4'},
+ ],200)
+ assert.deepEqual(second.summary,{imported:1,updated:1,skipped:0})
+ assert.equal(second.projects.find(entry=>entry.edaProjectUuid==='u1').name,'Alpha Renamed')
+
+ const local=importLocalProjects(second.projects,[
+  'D:/Projects/Demo.eprj2',
+  'd:\\projects\\demo.eprj2',
+  'D:/Projects/Case.eprj3',
+ ],300)
+ assert.deepEqual(local.summary,{imported:2,updated:0,skipped:1})
+ assert.equal(local.projects.length,5)
+
+ const pinned=batchUpdateProjects(local.projects,{ids:[local.projects[0].id],action:'pin'})
+ assert.equal(pinned.changed,1)
+ assert.equal(pinned.projects[0].pinned,true)
+
+ const refreshed=refreshWorkspaceProjects(pinned.projects,[
+  {uuid:'u1',name:'Alpha Final',teamName:'Personal',folderPath:'',lastModifiedAt:'5'},
+ ])
+ assert.equal(refreshed.updated,1)
+ assert.equal(refreshed.projects.find(entry=>entry.edaProjectUuid==='u1').name,'Alpha Final')
+
+ const current=rememberCurrentProject(refreshed.projects,{uuid:'u9',name:'Current',path:''},400)
+ assert.equal(current.changed,true)
+ assert.equal(current.projects.at(-1).edaProjectUuid,'u9')
+
+ const removed=batchUpdateProjects(current.projects,{ids:[current.id],action:'remove'})
+ assert.equal(removed.changed,1)
+ assert.equal(removed.projects.some(entry=>entry.id===current.id),false)
 })

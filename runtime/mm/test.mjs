@@ -93,6 +93,23 @@ test('background login starts EasyEDA headless without creating a visible editor
  assert.deepEqual(a.windows,[])
  assert.match(a.fault,/后台运行/)
 })
+test('desktop login is initiated inside EasyEDA through its official electronAPI window',async()=>{
+ const calls=[]
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return [{sessionId:'hidden',status:'alive',headless:true,path:null}]
+  if(args[0]==='invoke')return {opened:true,desktop:true,loginUrl:'https://pro.lceda.cn/login?from=editor&agreementSwitch=true'}
+  throw Error('unexpected '+args.join(' '))
+ })
+ const result=await a.openDesktopLogin()
+ assert.equal(result.opened,true)
+ const invoke=calls.find(args=>args[0]==='invoke')
+ const code=invoke[invoke.indexOf('--code')+1]
+ assert.match(code,/openWindowSelf/)
+ assert.match(code,/\/login\?from=editor&agreementSwitch=true/)
+ assert.match(code,/getUserInfo/)
+})
 test('open project uses the official visible CLI session and reads back the selected project',async()=>{
  const calls=[]
  const a=new EasyEdaCliAdapter('unused',async (_,args,timeout)=>{

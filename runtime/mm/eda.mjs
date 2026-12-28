@@ -46,6 +46,15 @@ return {
  teams:(tree.teams||[]).length,
  projects,
 }`
+const desktopLogin=`
+const user=eda.sys_Environment.getUserInfo?.()||{}
+if(user.uuid||user.username)return {alreadyLoggedIn:true,displayName:user.nickname||user.username||''}
+const api=globalThis.window?.electronAPI
+if(!api?.isElectron||typeof api.openWindowSelf!=='function')throw Error('MM_LOGIN_UNAVAILABLE')
+const loginUrl=globalThis.location.origin+'/login?from=editor&agreementSwitch=true'
+api.openWindowSelf(loginUrl)
+return {opened:true,loginUrl,desktop:true}
+`
 export async function invoke(exe,args,timeout=45000){
  let stdout
  try{({stdout}=await promisify(execFile)(exe,args,{windowsHide:true,timeout,maxBuffer:8*1024*1024}))}
@@ -63,7 +72,7 @@ export async function invoke(exe,args,timeout=45000){
   if(!r)throw Error('CLI 返回格式异常')
  }
  if(!r.ok){
- for(const [k,v] of Object.entries({MM_NO_PROJECT:'请打开工程并激活原理图或 PCB',MM_PAGE:'请打开原理图页或 PCB',MM_PCB:'请打开 PCB',MM_CHANGED:'工程已切换',MM_CREATE_FAILED:'嘉立创未能创建工程，请确认客户端账号已登录且有创建权限',MM_PROJECT_NOT_READY:'工程已创建，但客户端工程树未能就绪，请在嘉立创 EDA 中检查',MM_OPEN_FAILED:'工程已创建，但未能在嘉立创 EDA 中打开',MM_BOARD_FAILED:'工程已创建，但板、原理图或 PCB 未能初始化，请在嘉立创 EDA 中检查',MM_PROJECT_NOT_FOUND:'嘉立创 EDA 中找不到该工程，请刷新工程列表后重试',MM_WORKSPACE_UNAVAILABLE:'当前嘉立创 EDA 工作区不可用，请确认客户端已就绪并登录'}))if(JSON.stringify(r.error).includes(k))throw Error(v)
+ for(const [k,v] of Object.entries({MM_NO_PROJECT:'请打开工程并激活原理图或 PCB',MM_PAGE:'请打开原理图页或 PCB',MM_PCB:'请打开 PCB',MM_CHANGED:'工程已切换',MM_CREATE_FAILED:'嘉立创未能创建工程，请确认客户端账号已登录且有创建权限',MM_PROJECT_NOT_READY:'工程已创建，但客户端工程树未能就绪，请在嘉立创 EDA 中检查',MM_OPEN_FAILED:'工程已创建，但未能在嘉立创 EDA 中打开',MM_BOARD_FAILED:'工程已创建，但板、原理图或 PCB 未能初始化，请在嘉立创 EDA 中检查',MM_PROJECT_NOT_FOUND:'嘉立创 EDA 中找不到该工程，请刷新工程列表后重试',MM_WORKSPACE_UNAVAILABLE:'当前嘉立创 EDA 工作区不可用，请确认客户端已就绪并登录',MM_LOGIN_UNAVAILABLE:'当前嘉立创 EDA 客户端不支持官方桌面登录窗口'}))if(JSON.stringify(r.error).includes(k))throw Error(v)
  throw Error('CLI '+String(r.error?.code||'调用失败').slice(0,60))}
  return r.value
 }
@@ -175,6 +184,24 @@ export class EasyEdaCliAdapter{
   const session=await this.run(this.exe,['open','--headless'],90000)
   if(!session?.sessionId)throw Error('嘉立创 EDA 静默启动失败')
   return session
+ })
+ }
+ async openDesktopLogin(){
+ return this.exclusive(async()=>{
+  await this.detect()
+  let rows=[]
+  try{rows=await this.listSessions()}catch{}
+  let sessionId=rows.find(row=>row.status==='alive'&&row.headless)?.sessionId
+   ||rows.find(row=>row.status==='alive'&&row.path)?.sessionId
+   ||rows.find(row=>row.status==='alive')?.sessionId
+  if(!sessionId){
+   const session=await this.run(this.exe,['open','--headless'],90000)
+   sessionId=session?.sessionId
+  }
+  if(!sessionId)throw Error('嘉立创 EDA 静默启动失败')
+  const result=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','20000','--code',desktopLogin],30000)
+  if(!result?.opened&&!result?.alreadyLoggedIn)throw Error('嘉立创桌面登录窗口未能打开')
+  return result
  })
  }
  async listWorkspaceProjects(){

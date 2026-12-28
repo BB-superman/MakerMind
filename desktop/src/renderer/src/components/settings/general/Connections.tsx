@@ -629,7 +629,7 @@ export function MakerMindEdaPage(): React.JSX.Element {
         op === 'open'
           ? '已请求启动嘉立创 EDA。'
           : op === 'login-eda'
-            ? '已打开嘉立创登录页面，客户端服务正在后台静默运行。'
+            ? '已请求由嘉立创 EDA 桌面客户端发起官方登录。'
           : op === 'choose-eda-exe'
             ? '已更新客户端位置并重新检测。'
             : '操作已完成。'

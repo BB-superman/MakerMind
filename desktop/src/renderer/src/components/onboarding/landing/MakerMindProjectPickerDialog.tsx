@@ -123,8 +123,17 @@ export function MakerMindProjectPickerDialog({
     setError('')
     setNotice('')
     try {
-      await window.makerMind('login-eda')
-      setNotice('已打开嘉立创登录页面，客户端服务正在后台静默运行。登录后请返回并刷新工程列表。')
+      const result = (await window.makerMind('login-eda')) as
+        | { alreadyLoggedIn?: boolean; displayName?: string }
+        | undefined
+      if (result?.alreadyLoggedIn) {
+        await load()
+        setNotice(
+          `嘉立创 EDA 当前已登录${result.displayName ? `：${result.displayName}` : ''}，已刷新工程列表。`
+        )
+      } else {
+        setNotice('已由嘉立创 EDA 桌面客户端打开登录窗口。登录完成后请返回并刷新工程列表。')
+      }
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))
     } finally {

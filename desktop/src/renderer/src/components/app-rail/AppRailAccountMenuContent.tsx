@@ -64,7 +64,13 @@ export function AppRailAccountMenuContent({
             return
           }
           void makerMind('login-eda')
-            .then(() => toast.success('已打开嘉立创登录页面，后台服务已静默启动'))
+            .then((result: { alreadyLoggedIn?: boolean; displayName?: string } | undefined) =>
+              toast.success(
+                result?.alreadyLoggedIn
+                  ? `嘉立创 EDA 当前已登录${result.displayName ? `：${result.displayName}` : ''}`
+                  : '已由嘉立创 EDA 桌面客户端打开登录窗口'
+              )
+            )
             .catch((error: unknown) => {
               const message = String(error).replace(/^.*Error: /, '')
               console.error('[MakerMind] Could not start EasyEDA login', message)

@@ -38,8 +38,9 @@ function getConnectionLabel(status: EdaStatus | null, loading: boolean): string 
 
 export function MakerMindProjectSidebar(): React.JSX.Element {
   const sidebarWidth = useAppStoreKey('sidebarWidth')
+  const sidebarOpen = useAppStoreKey('sidebarOpen')
   const { onResizeStart, containerRef } = useSidebarResize<HTMLDivElement>({
-    isOpen: true,
+    isOpen: sidebarOpen,
     width: sidebarWidth,
     minWidth: 220,
     maxWidth: 500,
@@ -106,8 +107,11 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
   return (
     <div
       ref={containerRef}
-      className="relative flex h-full min-h-0 shrink-0"
-      style={{ width: sidebarWidth }}
+      className={cn(
+        'relative flex h-full min-h-0 shrink-0',
+        !sidebarOpen && 'pointer-events-none overflow-hidden opacity-0'
+      )}
+      style={{ width: sidebarOpen ? sidebarWidth : 0 }}
     >
       <section className="flex h-full min-h-0 w-full flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
         <header className="flex h-10 shrink-0 items-center justify-between border-b border-sidebar-border px-3">
@@ -260,7 +264,9 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
           onOpened={() => void refresh(false)}
         />
       </section>
-      <SidebarResizeSeam drawerCoversSeam={false} onResizeStart={onResizeStart} />
+      {sidebarOpen ? (
+        <SidebarResizeSeam drawerCoversSeam={false} onResizeStart={onResizeStart} />
+      ) : null}
     </div>
   )
 }

@@ -135,6 +135,17 @@ export async function startMakerMind() {
     writeFileSync(projectLibraryFile + ".tmp", JSON.stringify({ version: 1, projects: projectLibrary }, null, 2));
     renameSync(projectLibraryFile + ".tmp", projectLibraryFile);
   };
+  let workspaceSync = { count: 0, syncedAt: 0, error: "" };
+  const syncAllWorkspaceProjects = (listed) => {
+    const projects = Array.isArray(listed?.projects) ? listed.projects : [];
+    const result = importWorkspaceProjects(projectLibrary, projects);
+    if (result.summary.imported > 0 || result.summary.updated > 0) {
+      projectLibrary = result.projects;
+      persistProjectLibrary();
+    }
+    workspaceSync = { count: projects.length, syncedAt: Date.now(), error: "" };
+    return result.summary;
+  };
   const syncCurrentProjectToLibrary = () => {
     const status = eda.status();
     if (!status.project || !status.uuid) return;
@@ -152,6 +163,7 @@ export async function startMakerMind() {
     projects: projectLibrary,
     currentUuid: eda.status().uuid || "",
     currentPath: eda.status().path || "",
+    workspaceSync,
   });
   async function openLibraryEntry(id) {
     const entry = projectLibrary.find((item) => item.id === id);
@@ -311,7 +323,8 @@ export async function startMakerMind() {
         return;
       }
       updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});
-      await eda.listWorkspaceProjects();
+      const listed=await eda.listWorkspaceProjects();
+      syncAllWorkspaceProjects(listed);
       updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",loggedIn:true,canRetry:false,canSkip:false});
     } catch(cause) {
       updateStartup({stage:"failed",message:String(cause?.message||cause),error:String(cause?.message||cause),canRetry:true,canSkip:true});
@@ -335,7 +348,7 @@ export async function startMakerMind() {
       eda.openDesktopLogin().then(async()=>{
         for(let i=0;i<120;i++){
           const account=await eda.getAccountInfo().catch(()=>null)
-          if(account?.loggedIn){updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});try{await eda.listWorkspaceProjects();updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",canRetry:false,canSkip:false})}catch(cause){updateStartup({stage:"failed",message:String(cause.message||cause),error:String(cause.message||cause),canRetry:true,canSkip:true})}return}
+          if(account?.loggedIn){updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});try{const listed=await eda.listWorkspaceProjects();syncAllWorkspaceProjects(listed);updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",canRetry:false,canSkip:false})}catch(cause){updateStartup({stage:"failed",message:String(cause.message||cause),error:String(cause.message||cause),canRetry:true,canSkip:true})}return}
           await new Promise(resolve=>setTimeout(resolve,500))
         }
         updateStartup({stage:"needs-login",progress:65,message:"登录尚未完成，请重试",canRetry:true,canSkip:true})
@@ -449,6 +462,7 @@ export async function startMakerMind() {
         throw Error("嘉立创 EDA 未运行。请先启动并登录客户端，再刷新工程列表")
       }
       const listed = await eda.listWorkspaceProjects()
+      syncAllWorkspaceProjects(listed)
       if (listed.account) {
         edaAccount = {
           loggedIn: listed.account.loggedIn === true,
@@ -534,13 +548,13 @@ export async function startMakerMind() {
       try {
         if (eda.exe && (await isExecutableRunning(eda.exe))) {
           const listed = await eda.listWorkspaceProjects();
-          const refreshed = refreshWorkspaceProjects(projectLibrary, listed.projects);
-          if (refreshed.updated > 0) {
-            projectLibrary = refreshed.projects;
-            persistProjectLibrary();
-          }
+          syncAllWorkspaceProjects(listed);
+        } else {
+          workspaceSync = { ...workspaceSync, error: "嘉立创 EDA 未运行" };
         }
-      } catch {}
+      } catch (cause) {
+        workspaceSync = { ...workspaceSync, error: String(cause?.message || cause) };
+      }
       await detect(false);
       syncCurrentProjectToLibrary();
       return libraryPayload();

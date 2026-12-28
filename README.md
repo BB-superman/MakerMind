@@ -85,5 +85,6 @@ node --test runtime/mm/test.mjs
 - [工程静默打开与预览画布缩放](docs/reports/19-工程静默打开与预览画布缩放.md)
 - [聊天拆分与全在线 EDA 定位修复](docs/reports/20-聊天拆分与全在线EDA定位修复.md)
 - [高清预览与在线定位状态修复](docs/reports/21-高清预览与在线定位状态修复.md)
+- [打开工程与切页响应性能优化](docs/reports/22-打开工程与切页响应性能优化.md)
 - [嘉立创 EDA 界面与工程模型适配方案](docs/proposals/MakerMind-V0.3-嘉立创EDA界面与工程模型适配方案.md)
 - 第三方版权与许可证资料位于 `third_party/` 和相关资源目录。

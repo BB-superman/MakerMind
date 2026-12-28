@@ -77,6 +77,7 @@ export function MakerMindDesignWorkspace({
   const activeChatScope = activeMakerMindChatScope()
   const references = useMakerMindChatReferences(activeChatScope)
   const inFlight = useRef(false)
+  const previewInFlight = useRef(false)
   const previous = useRef<Map<string, string>>(new Map())
   const flashTimer = useRef<number | null>(null)
 
@@ -118,9 +119,41 @@ export function MakerMindDesignWorkspace({
     }
   }, [])
 
+  const refreshPreview = useCallback(async (): Promise<void> => {
+    if (!window.makerMind || previewInFlight.current) return
+    previewInFlight.current = true
+    try {
+      const next = (await window.makerMind('design-preview')) as {
+        projectUuid?: string
+        documentId?: string
+        preview?: MakerMindLiveDesign['preview']
+        updatedAt?: number
+      }
+      if (!next?.preview) return
+      setSnapshot((current) => {
+        if (
+          !current?.project ||
+          current.project.uuid !== next.projectUuid ||
+          current.currentDocument?.id !== next.documentId
+        ) {
+          return current
+        }
+        return {
+          ...current,
+          preview: next.preview ?? current.preview,
+          updatedAt: next.updatedAt || current.updatedAt
+        }
+      })
+    } catch {
+      // The next regular refresh owns visible error reporting.
+    } finally {
+      previewInFlight.current = false
+    }
+  }, [])
+
   useEffect(() => {
     void refresh()
-    const timer = window.setInterval(() => void refresh(), 2200)
+    const timer = window.setInterval(() => void refresh(), 4000)
     const onRefresh = (): void => void refresh()
     window.addEventListener(MAKERMIND_DESIGN_REFRESH_EVENT, onRefresh)
     return () => {
@@ -129,6 +162,18 @@ export function MakerMindDesignWorkspace({
       if (flashTimer.current !== null) window.clearTimeout(flashTimer.current)
     }
   }, [refresh])
+
+  const currentProjectUuid = snapshot?.project?.uuid
+  const currentDocumentId = snapshot?.currentDocument?.id
+  useEffect(() => {
+    if (!currentProjectUuid || !currentDocumentId) return
+    const initial = window.setTimeout(() => void refreshPreview(), 2500)
+    const refinement = window.setInterval(() => void refreshPreview(), 60000)
+    return () => {
+      window.clearTimeout(initial)
+      window.clearInterval(refinement)
+    }
+  }, [currentProjectUuid, currentDocumentId, refreshPreview])
 
   useEffect(() => {
     onAvailabilityChange(Boolean(snapshot?.project && snapshot.boards.length > 0))
@@ -265,7 +310,9 @@ export function MakerMindDesignWorkspace({
           size="icon-xs"
           title="刷新实时画面"
           aria-label="刷新实时画面"
-          onClick={() => void refresh()}
+          onClick={() => {
+            void refresh().then(() => refreshPreview())
+          }}
         >
           <RefreshCw className="size-3.5" />
         </Button>

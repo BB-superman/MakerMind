@@ -234,6 +234,7 @@ test('project structure, live design preview and document activation use officia
  assert.deepEqual(live.selection.componentRefs,['R1'])
  assert.equal(live.preview.mime,'image/png')
  assert.equal(typeof live.updatedAt,'number')
+ a.current.document='page1'
  const opened=await a.openDocument('pcb-1')
  assert.equal(opened.uuid,'pcb-1')
  await assert.rejects(a.openDocument('../bad'),/文档标识无效/)
@@ -880,7 +881,8 @@ test('focus object selects online content in the background session then opens a
    if(code.includes('return {loggedIn:realAccount'))return {loggedIn:true,displayName:'Maker',avatar:''}
    if(code.includes('doSelectPrimitives')){
     assert.equal(session,'hidden-online')
-    return {selected:true,zoomed:true,crossProbed:false,warning:'',documentId:'page1',tabId:'tab1',type:1}
+    const cliArgs=JSON.parse(args[args.indexOf('--args')+1])
+    return {selected:true,zoomed:true,crossProbed:false,warning:'',documentId:'page1',tabId:'tab1',type:1,windowOpened:cliArgs.openWindow===true}
    }
    if(code.includes('openWindowSelf')){
     assert.equal(session,'hidden-online')
@@ -898,7 +900,7 @@ test('focus object selects online content in the background session then opens a
  assert.equal(result.backgroundSessionId,'hidden-online')
  assert.equal(a.selected,'hidden-online')
  assert.equal(a.current.uuid,'cloud-1')
- assert.equal(calls.filter(args=>args[0]==='invoke'&&String(args[args.indexOf('--code')+1]).includes('openWindowSelf')).length,1)
+ assert.equal(result.windowOpened,true)
  assert.ok(!calls.some(args=>args[0]==='open'))
 })
 test('focus object opens one visible mirror per target and keeps the background project binding',async()=>{
@@ -915,7 +917,8 @@ test('focus object opens one visible mirror per target and keeps the background 
    if(code.includes('return {loggedIn:realAccount'))return {loggedIn:true,displayName:'Maker',avatar:''}
    if(code.includes('doSelectPrimitives')){
     assert.equal(session,'hidden-online')
-    return {selected:true,zoomed:true,crossProbed:false,warning:'',documentId:'page1',tabId:'tab1',type:1}
+    const cliArgs=JSON.parse(args[args.indexOf('--args')+1])
+    return {selected:true,zoomed:true,crossProbed:false,warning:'',documentId:'page1',tabId:'tab1',type:1,windowOpened:cliArgs.openWindow===true}
    }
    if(code.includes('openWindowSelf')){
     assert.equal(session,'hidden-online')
@@ -936,7 +939,8 @@ test('focus object opens one visible mirror per target and keeps the background 
  assert.equal(second.backgroundSessionId,'hidden-online')
  assert.equal(a.selected,'hidden-online')
  assert.equal(a.current.uuid,'cloud-1')
- assert.equal(calls.filter(args=>args[0]==='invoke'&&String(args[args.indexOf('--code')+1]).includes('openWindowSelf')).length,1)
+ assert.equal(first.windowOpened,true)
+ assert.equal(second.windowOpened,false)
  assert.ok(!calls.some(args=>args[0]==='open'))
 })
 test('focus object refuses an unlogged online target without opening a blank visible editor',async()=>{
@@ -945,7 +949,7 @@ test('focus object refuses an unlogged online target without opening a blank vis
   calls.push(args)
   if(args[0]==='--help')return '4.1.140'
   if(args[0]==='session')return [{sessionId:'hidden-online',status:'alive',headless:true,path:null,mode:'ONLINE',origin:'cli'}]
-  if(args[0]==='invoke'&&args[args.indexOf('--code')+1].includes('return {loggedIn:realAccount'))return {loggedIn:false,displayName:'',avatar:''}
+  if(args[0]==='invoke'&&args[args.indexOf('--code')+1].includes('MM_LOGIN_REQUIRED'))throw Error('嘉立创 EDA 账号尚未登录，请在 MakerMind 左下角账号菜单登录后再定位在线工程')
   if(args[0]==='open')throw Error('must not open an unlogged visible editor')
   throw Error('unexpected '+args.join(' '))
  })

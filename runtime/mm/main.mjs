@@ -413,6 +413,7 @@ export async function startMakerMind() {
     if (op === "read") return eda.read(args.which);
     if (op === "design-structure") return eda.projectStructure();
     if (op === "design-live") return eda.liveDesign();
+    if (op === "design-preview") return eda.highQualityPreview();
     if (op === "open-eda-document") return eda.openDocument(args.uuid);
     if (op === "reference-resolve") {
       const snapshot = await eda.liveDesign();

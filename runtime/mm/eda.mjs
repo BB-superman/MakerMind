@@ -68,8 +68,14 @@ const realAccount=Boolean(user.uuid||user.username)&&!(user.username==='LCSC'&&!
 return {loggedIn:realAccount,displayName:realAccount?(user.nickname||user.username||''):'',avatar:realAccount?(user.avatar||''):''}
 `
 const openOnlineProjectCode=`
-const user=eda.sys_Environment.getUserInfo?.()||{}
-const realAccount=Boolean(user.uuid||user.username)&&!(user.username==='LCSC'&&!user.customerCode)
+let user=eda.sys_Environment.getUserInfo?.()||{}
+let realAccount=Boolean(user.uuid||user.username)&&!(user.username==='LCSC'&&!user.customerCode)
+const accountDeadline=Date.now()+8000
+while(!realAccount&&Date.now()<accountDeadline){
+ await new Promise(resolve=>setTimeout(resolve,500))
+ user=eda.sys_Environment.getUserInfo?.()||{}
+ realAccount=Boolean(user.uuid||user.username)&&!(user.username==='LCSC'&&!user.customerCode)
+}
 if(!realAccount)throw Error('MM_LOGIN_REQUIRED')
 const uuid=__CLI__.args.uuid
 const before=await eda.dmt_Project.getProjectInfo(uuid)
@@ -81,14 +87,6 @@ const boards=await eda.dmt_Board.getAllBoardsInfo()
 const target=boards[0]?.schematic?.page?.[0]?.uuid||boards[0]?.pcb?.uuid||''
 if(target){const tab=await eda.dmt_EditorControl.openDocument(target);if(!tab)throw Error('MM_OPEN_FAILED');await eda.dmt_EditorControl.activateDocument(tab);if(!(await eda.dmt_EditorControl.waitForDocumentReady(tab,30000)))throw Error('MM_PROJECT_NOT_READY')}
 return {uuid:project?.uuid||uuid,name:project?.friendlyName||before.friendlyName||project?.name||before.name||'',document:target}
-`
-const openEditorWindowCode=`
-const api=globalThis.window?.electronAPI
-if(!api?.isElectron||typeof api.openWindowSelf!=='function')throw Error('MM_VISIBLE_WINDOW_UNAVAILABLE')
-const href=globalThis.location?.href||''
-if(!href.includes('/editor'))throw Error('MM_VISIBLE_WINDOW_UNAVAILABLE')
-api.openWindowSelf(href)
-return {opened:true,href}
 `
 const activateDocument=`
 const deadline=Date.now()+60000
@@ -182,6 +180,23 @@ if(currentDocument) {
 }
 let preview=null
 if(currentDocument) {
+ try{
+  const blob=await eda.dmt_EditorControl.getCurrentRenderedAreaImage(currentDocument.tabId)
+  if(blob&&typeof blob.arrayBuffer==="function"&&blob.size<=6000000){
+   const bytes=new Uint8Array(await blob.arrayBuffer())
+   let binary=""
+   for(let index=0;index<bytes.length;index+=32768){
+    binary+=String.fromCharCode(...bytes.subarray(index,index+32768))
+   }
+   preview={mime:blob.type||"image/png",base64:btoa(binary),bytes:blob.size}
+  }
+ }catch{}
+}
+return {project:projectView,boards,currentDocument,components,nets,selection,preview}
+`
+const previewCode=structureBase+`
+let preview=null
+if(currentDocument) {
  let bytes=null
  let mime="image/png"
  let blob=null
@@ -225,10 +240,18 @@ if(currentDocument) {
   preview={mime,base64:btoa(binary),bytes:bytes.length}
  }
 }
-return {project:projectView,boards,currentDocument,components,nets,selection,preview}
+return {projectUuid:projectView.uuid,documentId:currentDocument?.id||"",preview}
 `
 const focusObjectCode=`
-const target=__CLI__.args.target||{}
+const cliArgs=__CLI__.args||{}
+const target=cliArgs.target||{}
+const online=cliArgs.online===true
+const openWindow=cliArgs.openWindow===true
+if(online){
+ const user=eda.sys_Environment.getUserInfo?.()||{}
+ const realAccount=Boolean(user.uuid||user.username)&&!(user.username==='LCSC'&&!user.customerCode)
+ if(!realAccount)throw Error('MM_LOGIN_REQUIRED')
+}
 const project=await eda.dmt_Project.getCurrentProjectInfo()
 if(!project?.uuid||String(project.uuid)!==String(target.projectUuid))throw Error('MM_TARGET_PROJECT')
 const boards=await eda.dmt_Board.getAllBoardsInfo()
@@ -261,7 +284,16 @@ if(target.kind==="component"){
  result.crossProbed=Boolean(await control.doCrossProbeSelect(undefined,undefined,[target.name],true,true))
  if(!result.crossProbed)result.warning="当前嘉立创客户端未确认网络交叉探测结果"
 } else if(target.kind!=="document"&&target.kind!=="board")throw Error('MM_TARGET_KIND')
-return {...result,documentId:String(current.uuid||target.documentId),tabId:String(tab),type:Number(current.documentType||0)}
+let windowOpened=false
+if(openWindow){
+ const api=globalThis.window?.electronAPI
+ if(!api?.isElectron||typeof api.openWindowSelf!=='function')throw Error('MM_VISIBLE_WINDOW_UNAVAILABLE')
+ const href=globalThis.location?.href||''
+ if(!href.includes('/editor'))throw Error('MM_VISIBLE_WINDOW_UNAVAILABLE')
+ api.openWindowSelf(href)
+ windowOpened=true
+}
+return {...result,documentId:String(current.uuid||target.documentId),tabId:String(tab),type:Number(current.documentType||0),windowOpened}
 `
 export async function invoke(exe,args,timeout=45000){
  let stdout
@@ -287,7 +319,7 @@ export async function invoke(exe,args,timeout=45000){
  return r.value
 }
 export class EasyEdaCliAdapter{
- constructor(exe,run=invoke,options={}){this.exe=exe;this.run=run;this.windows=[];this.selected='';this.labels={};this.currentPath='';this.fault='';this.epoch=0;this.editorMirrors=new Set();this.accountReadyTimeout=options.accountReadyTimeout??8000}
+ constructor(exe,run=invoke,options={}){this.exe=exe;this.run=run;this.windows=[];this.selected='';this.labels={};this.currentPath='';this.fault='';this.epoch=0;this.editorMirrors=new Set();this.accountReadyTimeout=options.accountReadyTimeout??8000;this.lastStructure=null;this.lastLive=null;this.previewCache=new Map()}
  async launch(open){await this.detect();const msg=await open(this.exe);if(msg)throw Error(msg)}
  async detect(){
  if(!this.exe||!existsSync(this.exe))throw Error('未检测到嘉立创 EDA')
@@ -359,6 +391,12 @@ export class EasyEdaCliAdapter{
  this.pending=operation
  try{return await operation}finally{if(this.pending===operation)this.pending=null}
  }
+ async tryExclusive(task){
+ if(this.pending)return undefined
+ const operation=Promise.resolve().then(task)
+ this.pending=operation
+ try{return await operation}finally{if(this.pending===operation)this.pending=null}
+ }
  async refresh(running){
  try{
  await this.detect()
@@ -417,7 +455,7 @@ export class EasyEdaCliAdapter{
  return last
  }
  async projectStructure(){
- return this.exclusive(async()=>{
+ const fresh=await this.tryExclusive(async()=>{
   await this.detect()
   const id=this.selected
   if(!id||!this.current)return {project:null,boards:[],currentDocument:null}
@@ -426,9 +464,12 @@ export class EasyEdaCliAdapter{
   if(data?.project)data.project.path=this.currentPath||''
   return data
  })
+ if(!fresh)return this.lastStructure||{project:null,boards:[],currentDocument:null}
+ this.lastStructure=fresh
+ return fresh
  }
  async liveDesign(){
- return this.exclusive(async()=>{
+ const fresh=await this.tryExclusive(async()=>{
   await this.detect()
   const id=this.selected
   if(!id||!this.current)return {project:null,boards:[],currentDocument:null,components:[],nets:[],preview:null,updatedAt:Date.now()}
@@ -437,9 +478,31 @@ export class EasyEdaCliAdapter{
   if(data?.project)data.project.path=this.currentPath||''
   return {...data,updatedAt:Date.now()}
  })
+ if(!fresh)return this.lastLive||{project:null,boards:[],currentDocument:null,components:[],nets:[],preview:null,updatedAt:Date.now()}
+ this.lastLive=fresh
+ return fresh
+ }
+ async highQualityPreview(){
+ const cached=()=>{
+  const key=(this.current?.uuid||'')+'|'+(this.current?.document||'')
+  return this.previewCache.get(key)||{projectUuid:this.current?.uuid||'',documentId:this.current?.document||'',preview:null,updatedAt:Date.now()}
+ }
+ const fresh=await this.tryExclusive(async()=>{
+  await this.detect()
+  const id=this.selected
+  if(!id||!this.current)return null
+  const data=await this.run(this.exe,['invoke','--session',id,'--timeout','35000','--code',previewCode],50000)
+  if(id!==this.selected)throw Error('窗口已切换')
+  if(!data?.projectUuid||!data?.preview)return null
+  const result={...data,updatedAt:Date.now()}
+  this.previewCache.set(data.projectUuid+'|'+data.documentId,result)
+  return result
+ })
+ return fresh||cached()
  }
  async openDocument(uuid){
  if(typeof uuid!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(uuid))throw Error('文档标识无效')
+ if(this.current?.document===uuid)return {uuid,tabId:String(uuid),unchanged:true}
  return this.exclusive(async()=>{
   await this.detect()
   const id=this.selected
@@ -447,6 +510,7 @@ export class EasyEdaCliAdapter{
   const code=`const target=${JSON.stringify(uuid)};const boards=await eda.dmt_Board.getAllBoardsInfo();const allowed=(boards||[]).flatMap((board)=>[board.schematic?.uuid,...(board.schematic?.page||[]).map((page)=>page.uuid),board.pcb?.uuid]).filter(Boolean);if(!allowed.includes(target))throw Error('MM_DOCUMENT_NOT_FOUND');const tab=await eda.dmt_EditorControl.openDocument(target);if(!tab)throw Error('MM_DOCUMENT_NOT_READY');await eda.dmt_EditorControl.activateDocument(tab);const ready=await eda.dmt_EditorControl.waitForDocumentReady(tab,30000);if(!ready)throw Error('MM_DOCUMENT_NOT_READY');return {uuid:target,tabId:String(tab)}`
   const opened=await this.run(this.exe,['invoke','--session',id,'--timeout','40000','--code',code],60000)
   if(id!==this.selected)throw Error('窗口已切换')
+  this.current={...this.current,project:this.current?.project||'',uuid:this.current?.uuid||'',document:opened.uuid}
   return opened
  })
  }
@@ -476,24 +540,20 @@ export class EasyEdaCliAdapter{
     label=basename(this.currentPath)+' · '+id.slice(0,6)
    }
   }else{
-   const onlineSessionId=await this.onlineSession()
-   const account=await this.waitForOnlineAccount(onlineSessionId,this.accountReadyTimeout)
-   if(!account?.loggedIn)throw Error('嘉立创 EDA 账号尚未登录，请在 MakerMind 左下角账号菜单登录后再定位在线工程')
-   id=onlineSessionId
+   id=await this.onlineSession()
    const row=rows.find(item=>item.sessionId===id)
    label=(row?.title||'嘉立创 EDA')+' · '+id.slice(0,6)
   }
-  const result=await this.run(this.exe,['invoke','--session',id,'--timeout','60000','--args',JSON.stringify({target}),'--code',focusObjectCode],80000)
+  const onlineMode=!this.currentPath
+  const mirrorKey=id+'|'+target.projectUuid+'|'+target.documentId
+  const openWindow=onlineMode&&!this.editorMirrors.has(mirrorKey)
+  const result=await this.run(this.exe,['invoke','--session',id,'--timeout','60000','--args',JSON.stringify({target,online:onlineMode,openWindow}),'--code',focusObjectCode],80000)
   let activated=true
-  try{await this.run(this.exe,['activate'],15000)}catch{activated=false}
-  if(!this.currentPath){
-   const mirrorKey=id+'|'+target.projectUuid+'|'+target.documentId
-   if(!this.editorMirrors.has(mirrorKey)){
-    const mirror=await this.run(this.exe,['invoke','--session',id,'--timeout','20000','--code',openEditorWindowCode],30000)
-    if(!mirror?.opened)throw Error('未能打开嘉立创可见画布窗口')
-    this.editorMirrors.add(mirrorKey)
-    activated=true
-   }
+  if(openWindow){
+   this.editorMirrors.add(mirrorKey)
+   activated=result.windowOpened===true
+  }else{
+   try{await this.run(this.exe,['activate'],15000)}catch{activated=false}
   }
   this.windows=[...new Set([...this.windows,id])]
   if(!this.labels[id]&&label)this.labels={...this.labels,[id]:label}
@@ -557,8 +617,6 @@ export class EasyEdaCliAdapter{
    sessionId=String(opened?.sessionId||'')
    if(!sessionId)throw Error('嘉立创 EDA 静默启动失败')
   }
-  const account=await this.waitForOnlineAccount(sessionId,this.accountReadyTimeout)
-  if(!account?.loggedIn)throw Error('嘉立创 EDA 账号尚未登录，请在 MakerMind 左下角账号菜单登录后再打开在线工程')
   const project=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','70000','--args',JSON.stringify({uuid:projectUuid}),'--code',openOnlineProjectCode],90000)
   if(!project?.uuid)throw Error('嘉立创 EDA 未返回打开的工程')
   this.windows=[...new Set([...this.windows,sessionId])]

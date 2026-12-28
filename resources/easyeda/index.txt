@@ -1,0 +1,7 @@
+https://github.com/easyeda/easyeda-api-skill 9c1ae6ade398e1b1eafda4ea9d9e2b6931ed7e43 2026-12-28 license: MIT
+https://github.com/easyeda/easyeda-client-cli 5452c638fca802ea29e27277479a56d869feb10a 2026-12-28 
+https://github.com/easyeda/easyeda-enhanced-schematic-skill 0c4b9a0ad94d532923dee5c828a6efa7444f4506 2026-12-28 license: MIT
+https://github.com/easyeda/easyeda-eprj3-skill 594be6ebd1febc3001fd3aa3787eba7ffbd37b47 2026-12-28 MIT License 
+https://github.com/easyeda/easyeda-format-skill c0ffeb4bcc03047bb32d88db9faed24e5ebcad30 2026-12-28                                  Apache License                            Version 2.0, January 2004
+https://github.com/easyeda/eext-run-api-gateway 05b37ad144cb18a1bd1c2e6788257010e709d829 2026-12-28                                  Apache License                            Version 2.0, January 2004
+https://github.com/easyeda/extension-dev-skill d9148cba524149d17afcbfd196fab3226a8df5da 2026-12-28 license: MIT

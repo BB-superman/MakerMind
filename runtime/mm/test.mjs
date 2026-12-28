@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {mkdtemp,readFile,rm} from 'node:fs/promises'
-import {mkdirSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdirSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
@@ -12,6 +12,7 @@ import {catalog} from './catalog.mjs'
 import {discoverCcSwitch,discoverEasyEda,scanRootsForFiles} from './discovery.mjs'
 import {normalizeBaseUrl,readCcSwitchDatabase} from './cc-switch.mjs'
 import {batchUpdateProjects,importLocalProjects,importWorkspaceProjects,rememberCurrentProject,refreshWorkspaceProjects} from './project-library.mjs'
+import {MutationService,manifestDirectory,normalizeSnapshot,planTarget,semanticChanges,validateOperation} from './mutation.mjs'
 test('multi-window selection, invalidation, disconnection and CLI allowlist',async()=>{
  let rows=['a','b'], doc=0
  const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
@@ -123,6 +124,32 @@ test('account avatar status reads the official EasyEDA user session',async()=>{
  assert.equal(account.displayName,'Hardware Maker')
  assert.equal(account.avatar,'//image.lceda.cn/avatars/test.png')
 })
+test('account probe ignores selected half-offline project session and uses the online account session',async()=>{
+ const calls=[]
+ const rows=[
+  {sessionId:'online-account',status:'alive',headless:true,path:null,mode:'ONLINE'},
+  {sessionId:'local-offline-project',status:'alive',headless:false,path:'D:/Tests/Local.eprj3',mode:'HALF_OFFLINE'},
+ ]
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return rows
+  if(args[0]==='invoke'){
+   const session=args[args.indexOf('--session')+1]
+   const code=args[args.indexOf('--code')+1]
+   if(session==='local-offline-project')return {uuid:'local-project',project:'Local',document:'page-1'}
+   assert.equal(session,'online-account')
+   assert.match(code,/user\.username==='LCSC'&&!user\.customerCode/)
+   return {loggedIn:true,displayName:'bb_superman',avatar:''}
+  }
+  return {uuid:'local-project',project:'Local',document:'page-1'}
+ })
+ await a.connect(true)
+ assert.equal(a.selected,'local-offline-project')
+ const account=await a.getAccountInfo()
+ assert.equal(account.displayName,'bb_superman')
+ assert.ok(calls.some(args=>args.includes('online-account')))
+})
 test('open project uses the official visible CLI session and reads back the selected project',async()=>{
  const calls=[]
  const a=new EasyEdaCliAdapter('unused',async (_,args,timeout)=>{
@@ -146,7 +173,24 @@ test('open project waits for the live EDA project to finish loading',async()=>{
  })
  const status=await a.openProjectPath('D:/MakerMind-tests/Slow.eprj3')
  assert.equal(status.project,'Loaded project')
- assert.equal(reads,2)
+ assert.equal(reads,3)
+})
+test('local project open activates a readable schematic page when the CLI opens without an active document',async()=>{
+ const calls=[]
+ let document=''
+ const a=new EasyEdaCliAdapter('unused',async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='open')return {sessionId:'local-session'}
+  if(args[0]==='invoke' && String(args[args.indexOf('--code')+1]||'').includes('openDocument')){
+   document='page-1'
+   return {opened:true,target:'page-1'}
+  }
+  return {uuid:'local-project',project:'Local fixture',document}
+ })
+ const status=await a.openProjectPath('D:/MakerMind-tests/Local.eprj3')
+ assert.equal(status.project,'Local fixture')
+ assert.equal(a.current.document,'page-1')
+ assert.ok(calls.some(args=>args[0]==='invoke'))
 })
 test('create project uses official beta APIs and verifies a board with schematic and PCB',async()=>{
  const calls=[]
@@ -165,13 +209,23 @@ test('create project uses official beta APIs and verifies a board with schematic
  await assert.rejects(a.createCloudProject(''),/请输入工程名称/)
 })
 test('tools validate arguments and deduplicate multi-part references',async()=>{
- assert.equal(tools.length,9)
+ assert.equal(tools.length,10)
  const a=new EasyEdaCliAdapter(process.execPath,async ()=>({uuid:'p',type:1,document:'d',components:['R1','C1','U3','U3'].map(ref=>({ref}))}))
  a.selected='a'
  for(const name of ['constructor','exec','eda_get_project'])await assert.rejects(execute(a,{name,arguments:'{"code":"run"}'}))
  const r=await execute(a,{name:'eda_get_component_stats'})
  assert.deepEqual([r.R,r.C,r.U,r.total],[1,1,1,3])
  assert.equal((await execute(a,{name:'eda_find_component',arguments:'{"ref":"u3"}'})).component.ref,'U3')
+ await assert.rejects(execute(a,{name:'eda_propose_change',arguments:'{"kind":"schematic.setComponentName","ref":"R1","expected":"10k","value":"20k"}'}),/服务不可用/)
+ let proposed
+ const proposalResult=await execute(
+  a,
+  {name:'eda_propose_change',arguments:'{"kind":"schematic.setComponentName","ref":"R1","expected":"10k","value":"20k"}'},
+  {mutation:{propose:async (input)=>(proposed=input,{id:'plan-1',state:'proposed',projectName:'Sample',operation:input.operation,target:{documentName:'P1',documentType:'原理图',ref:'R1'},before:{name:'10k'},expectedAfter:{name:'20k'}})}},
+ )
+ assert.equal(proposalResult.proposalOnly,true)
+ assert.equal(proposalResult.status,'awaiting_user_confirmation')
+ assert.equal(proposed.sourcePath,'')
 })
 test('proxy rejects invalid token, unknown model, unapproved disclosure; streams after approval',async(t)=>{
  assert.throws(()=>endpoint('http://example.org'))
@@ -461,4 +515,179 @@ test('project library deduplicates workspace and local imports and supports batc
  const removed=batchUpdateProjects(current.projects,{ids:[current.id],action:'remove'})
  assert.equal(removed.changed,1)
  assert.equal(removed.projects.some(entry=>entry.id===current.id),false)
+})
+
+function mutationSnapshot(){
+ return {
+  project:'Controlled fixture',
+  schematics:[{uuid:'sch-1',name:'P1',components:[
+   {primitiveId:'sch-r1',ref:'R1',name:'10k',manufacturerId:'',footprint:'R0603',x:300,y:300,rotation:0},
+   {primitiveId:'sch-r2',ref:'R2',name:'20k',manufacturerId:'',footprint:'R0603',x:600,y:300,rotation:0},
+  ]}],
+  pcbs:[{uuid:'pcb-1',name:'PCB1',nets:['LINK','RETURN'],components:[
+   {primitiveId:'pcb-r1',ref:'R1',name:'10k',manufacturerId:'',footprint:'R0603',x:150,y:150,rotation:0},
+   {primitiveId:'pcb-r2',ref:'R2',name:'20k',manufacturerId:'',footprint:'R0603',x:350,y:150,rotation:0},
+  ]}],
+ }
+}
+function cloneJson(value){return JSON.parse(JSON.stringify(value))}
+class MockMutationAdapter{
+ constructor(source){
+  this.source=source
+  this.version='4.1.140'
+  this.snapshot=mutationSnapshot()
+  this.candidates=new Map()
+  this.closed=[]
+  this.failApply=false
+  this.unexpected=false
+ }
+ candidate(path){
+  if(!this.candidates.has(path))this.candidates.set(path,cloneJson(this.snapshot))
+  return this.candidates.get(path)
+ }
+ async inspectProject(path){
+  return path===this.source?cloneJson(this.snapshot):cloneJson(this.candidate(path))
+ }
+ async readTarget(path,target){
+  const snapshot=this.candidate(path)
+  const group=target.documentType==='原理图'?snapshot.schematics:snapshot.pcbs
+  const item=group.find(doc=>doc.uuid===target.documentUuid)?.components.find(component=>component.ref===target.ref)
+  return item||null
+ }
+ async applyOperation(path,operation){
+  if(this.failApply)throw Error('模拟保存失败')
+  const snapshot=this.candidate(path)
+  if(operation.kind==='schematic.setComponentName'){
+   snapshot.schematics[0].components.find(component=>component.ref===operation.ref).name=operation.value
+   if(this.unexpected)snapshot.schematics[0].components.find(component=>component.ref==='R2').name='意外值'
+  }else{
+   const item=snapshot.pcbs[0].components.find(component=>component.ref===operation.ref)
+   item.x+=operation.dx;item.y+=operation.dy
+   if(this.unexpected)item.rotation=90
+  }
+  writeFileSync(join(path,'index.eprj3'),`changed:${operation.kind}:${this.unexpected?'anomaly':'normal'}`)
+ }
+ async closeSession(id){this.closed.push(id)}
+}
+async function mutationFixture(root,name='Sample.eprj3'){
+ const source=join(root,'source',name)
+ mkdirSync(source,{recursive:true})
+ writeFileSync(join(source,'index.eprj3'),'{"version":1}\n')
+ return source
+}
+test('controlled mutation copies, verifies after reopen, protects original and rolls back',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-mutation-'))
+ try{
+  const source=await mutationFixture(root)
+  const adapter=new MockMutationAdapter(source)
+  const service=new MutationService({root:join(root,'workcopies'),adapter})
+  const original=await manifestDirectory(source)
+  const proposal=await service.propose({sourcePath:source,operation:{kind:'schematic.setComponentName',ref:'R1',value:'20k'}})
+  assert.equal(proposal.state,'proposed')
+  assert.equal(proposal.operation.expected,'10k')
+  assert.equal(proposal.candidatePath,'')
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+  const verified=await service.apply(proposal.id)
+  assert.equal(verified.state,'verified')
+  assert.equal(verified.reopenedAfter.name,'20k')
+  assert.deepEqual(verified.semanticDiff.unexpected,[])
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+  assert.notEqual((await manifestDirectory(verified.candidatePath)).fingerprint,original.fingerprint)
+  const rolled=await service.rollback(proposal.id)
+  assert.equal(rolled.state,'rolledBack')
+  assert.equal(rolled.restoredFingerprint,original.fingerprint)
+  assert.equal((await manifestDirectory(rolled.candidatePath)).fingerprint,original.fingerprint)
+
+  const pcbProposal=await service.propose({sourcePath:source,operation:{kind:'pcb.moveComponentBy',ref:'R1',dx:25,dy:-10}})
+  const pcbVerified=await service.apply(pcbProposal.id)
+  assert.equal(pcbVerified.state,'verified')
+  assert.deepEqual([pcbVerified.reopenedAfter.x,pcbVerified.reopenedAfter.y],[175,140])
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+test('controlled mutation rejects stale, failed and unexpected changes without touching original',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-mutation-fail-'))
+ try{
+  const source=await mutationFixture(root)
+  const adapter=new MockMutationAdapter(source)
+  const service=new MutationService({root:join(root,'workcopies'),adapter})
+  const original=await manifestDirectory(source)
+  const expired=await service.propose({sourcePath:source,operation:{kind:'schematic.setComponentName',ref:'R1',expected:'10k',value:'20k'}})
+  writeFileSync(join(source,'index.eprj3'),'external-change')
+  await assert.rejects(service.apply(expired.id),/源工程已变化/)
+  assert.equal((await service.get(expired.id)).state,'failed')
+  assert.equal((await manifestDirectory(source)).fingerprint!==original.fingerprint,true)
+
+  const second=await mkdtemp(join(tmpdir(),'makermind-mutation-anomaly-'))
+  try{
+   const clean=await mutationFixture(second)
+   const cleanAdapter=new MockMutationAdapter(clean)
+   const cleanService=new MutationService({root:join(second,'workcopies'),adapter:cleanAdapter})
+   const cleanOriginal=await manifestDirectory(clean)
+   cleanAdapter.unexpected=true
+   const anomaly=await cleanService.propose({sourcePath:clean,operation:{kind:'pcb.moveComponentBy',ref:'R1',dx:10,dy:5}})
+   await assert.rejects(cleanService.apply(anomaly.id),/不一致/)
+   const failed=await cleanService.get(anomaly.id)
+   assert.equal(failed.state,'failed')
+   assert.equal(failed.semanticDiff.unexpected.length,1)
+   assert.equal((await manifestDirectory(clean)).fingerprint,cleanOriginal.fingerprint)
+   assert.equal(existsSync(failed.candidatePath),true)
+   const restored=await cleanService.rollback(anomaly.id)
+   assert.equal(restored.state,'rolledBack')
+   assert.equal(restored.restoredFingerprint,cleanOriginal.fingerprint)
+  }finally{await rm(second,{recursive:true,force:true})}
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+test('controlled mutation marks interrupted work and validates strict plans',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-mutation-recover-'))
+ try{
+  const source=await mutationFixture(root)
+  const adapter=new MockMutationAdapter(source)
+  const service=new MutationService({root:join(root,'workcopies'),adapter})
+  const proposal=await service.propose({sourcePath:source,operation:{kind:'schematic.setComponentName',ref:'R1',expected:'10k',value:'20k'}})
+  const manifest=join(root,'workcopies',proposal.id,'transaction.json')
+  const raw=JSON.parse(await readFile(manifest,'utf8'))
+  raw.state='applying';raw.edaSessionId='owned-session'
+  writeFileSync(manifest,JSON.stringify(raw))
+  const recovered=new MutationService({root:join(root,'workcopies'),adapter})
+  await recovered.init()
+  assert.equal((await recovered.get(proposal.id)).state,'interrupted')
+  assert.deepEqual(adapter.closed,['owned-session'])
+
+  assert.throws(()=>validateOperation({kind:'schematic.setComponentName',ref:'R1',expected:'10k',value:'10k'}),/相同/)
+  assert.throws(()=>validateOperation({kind:'pcb.moveComponentBy',ref:'R1',dx:0,dy:0}),/移动距离/)
+  assert.throws(()=>validateOperation({kind:'pcb.moveComponentBy',ref:'R1',dx:1,dy:1,code:'run'}),/未允许/)
+  const duplicate=mutationSnapshot()
+  duplicate.schematics.push({uuid:'sch-2',name:'P2',components:[cloneJson(duplicate.schematics[0].components[0])]})
+  assert.throws(()=>planTarget(normalizeSnapshot(duplicate),{kind:'schematic.setComponentName',ref:'R1',expected:'10k',value:'20k'}),/不唯一/)
+  const moved=mutationSnapshot()
+  moved.pcbs[0].components[0].x=160
+  assert.equal(semanticChanges(mutationSnapshot(),moved)[0].path,'pcb.pcb-1.components.R1.x')
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+test('gateway lets the model propose a change but exposes no apply, save or rollback tool',async(t)=>{
+ const request=global.fetch
+ let proposed=0,secondRequest=''
+ global.fetch=async(_,options)=>{
+  const body=JSON.parse(options.body)
+  if(body.tools){
+   const names=body.tools.map(tool=>tool.function.name)
+   assert.equal(names.includes('eda_propose_change'),true)
+   assert.equal(names.some(name=>/apply|save|rollback|execute/.test(name)),false)
+   return Response.json({choices:[{message:{tool_calls:[{function:{name:'eda_propose_change',arguments:'{"kind":"schematic.setComponentName","ref":"R1","expected":"10k","value":"20k"}'}}]}}]})
+  }
+  proposed++;secondRequest=JSON.stringify(body)
+  return new Response('data: plan ready\n\n',{headers:{'content-type':'text/event-stream'}})
+ }
+ t.after(()=>{global.fetch=request})
+ const cfg={name:'test',base:'https://example.org',key:'dummy',id:'x',model:'m'}
+ const eda={status:()=>({path:'D:/fixture/Sample.eprj3'}),read:async()=>({uuid:'p',type:1,document:'d',components:[]})}
+ const mutation={propose:async(input)=>({id:'plan-1',state:'proposed',projectName:'Sample',operation:input.operation,target:{documentName:'P1',documentType:'原理图',ref:'R1'},before:{name:'10k'},expectedAfter:{name:'20k'}})}
+ const g=await gateway(()=>[cfg],eda,()=>true,{mutation})
+ t.after(()=>g.server.close())
+ const response=await request(g.url+'/x/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+g.token},body:JSON.stringify({model:'m',stream:true,messages:[{role:'user',content:'把 R1 从 10k 改成 20k'}]})})
+ assert.match(await response.text(),/plan ready/)
+ assert.equal(proposed,1)
+ assert.match(secondRequest,/工程尚未修改/)
+ assert.doesNotMatch(secondRequest,/D:\/fixture/)
 })

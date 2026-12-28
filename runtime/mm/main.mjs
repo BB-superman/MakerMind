@@ -6,6 +6,8 @@ import { gateway, chat, endpoint, planTools } from "./model.mjs";
 import {reference} from './tools.mjs'
 import { catalog } from "./catalog.mjs";
 import { EasyEdaCliAdapter } from "./eda.mjs";
+import { EasyEdaMutationAdapter } from "./eda-write.mjs";
+import { MutationService } from "./mutation.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
 import { batchUpdateProjects, importLocalProjects, importWorkspaceProjects, normalizeProjectPath, refreshWorkspaceProjects, rememberCurrentProject } from "./project-library.mjs";
@@ -79,6 +81,12 @@ export async function startMakerMind() {
   process.env.MAKERMIND_PI_BIN = join(runtime, "node_modules", ".bin");
   process.env.PATH = process.env.MAKERMIND_PI_BIN + delimiter + process.env.PATH;
   const eda = new EasyEdaCliAdapter();
+  const mutationAdapter = new EasyEdaMutationAdapter(() => eda.exe);
+  const mutations = new MutationService({
+    root: join(folder, "workcopies"),
+    adapter: mutationAdapter,
+  });
+  await mutations.init();
   let entries = [],
     poolEnabled = false,
     error = "",
@@ -189,6 +197,7 @@ export async function startMakerMind() {
       });
       return r.response === 1;
     },
+    { mutation: mutations },
   );
   app.once("will-quit", () => {
     eda.close();
@@ -430,6 +439,21 @@ export async function startMakerMind() {
     if (op === "project-library") {
       syncCurrentProjectToLibrary();
       return libraryPayload();
+    }
+    if (op === "mutation:get") {
+      return mutations.get(args.id);
+    }
+    if (op === "mutation:propose") {
+      return mutations.propose({
+        sourcePath: eda.status().path || "",
+        operation: args.operation || args,
+      });
+    }
+    if (op === "mutation:apply") {
+      return mutations.apply(args.id);
+    }
+    if (op === "mutation:rollback") {
+      return mutations.rollback(args.id);
     }
     if (op === "import-workspace-projects") {
       const result = importWorkspaceProjects(projectLibrary, args.projects || []);

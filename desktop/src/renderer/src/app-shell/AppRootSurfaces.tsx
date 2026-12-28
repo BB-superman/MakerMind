@@ -46,6 +46,7 @@ import * as surfaceSettings from './root-surfaces/app-root-surface-settings'
 import type { FloatingWorkspacePanelState } from '../components/floating-terminal/workspace/use-floating-workspace-panel'
 import type { OnboardingGate } from './startup/use-onboarding-and-feature-tips'
 import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
+import { MakerMindMutationHost } from '../components/native-chat/makermind/MakerMindMutationHost'
 
 import {
   AddProjectFromFolderDialog,
@@ -123,6 +124,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
 
   return (
     <>
+      {makerMindChatOnly ? <MakerMindMutationHost /> : null}
       {floatingWorkspace.shouldMountPanel && !isMakerMindChatOnly() ? (
         <Suspense fallback={null}>
           <OverlayBoundary

@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { UserRound } from 'lucide-react'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
+import { MakerMindProjectPickerDialog } from '@/components/onboarding/landing/MakerMindProjectPickerDialog'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -21,7 +23,12 @@ const LazyAppRailAccountMenuContent = lazyWithRetry(
   { reloadKey: 'app-rail-account-menu-content' }
 )
 
-export type AppRailAccount = { name: string; email: string | undefined; initial: string }
+export type AppRailAccount = {
+  name: string
+  email: string | undefined
+  initial: string
+  avatarUrl?: string
+}
 
 export function appRailAccount(
   cloud: { displayName?: string; email?: string } | undefined,
@@ -52,12 +59,16 @@ export function AppRailAccountMenu({
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const viewAtOpenRef = useRef<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [projectsOpen, setProjectsOpen] = useState(false)
   const [edaAccount, setEdaAccount] = useState<{
     available?: boolean
     loggedIn: boolean
     displayName?: string
+    avatar?: string
   }>()
+  const [avatarFailed, setAvatarFailed] = useState(false)
   const hasOpenedMenu = useLatchedOpen(menuOpen)
+  const sidebarOpen = useAppStoreKey('sidebarOpen')
   const settingsLabel = t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')
   const refreshAccount = useCallback(async (): Promise<void> => {
     if (!window.makerMind) return
@@ -67,6 +78,7 @@ export function AppRailAccountMenu({
           available?: boolean
           loggedIn: boolean
           displayName?: string
+          avatar?: string
         }
       )
     } catch {
@@ -78,8 +90,14 @@ export function AppRailAccountMenu({
     const timer = window.setInterval(() => void refreshAccount(), 10000)
     return () => window.clearInterval(timer)
   }, [refreshAccount])
-  const account = edaAccount?.loggedIn
-    ? appRailAccount({ displayName: edaAccount.displayName }, '嘉立创账号')
+  useEffect(() => {
+    setAvatarFailed(false)
+  }, [edaAccount?.avatar])
+  const account: AppRailAccount | null = edaAccount?.loggedIn
+    ? {
+        ...appRailAccount({ displayName: edaAccount.displayName }, '嘉立创账号'),
+        ...(!avatarFailed && edaAccount.avatar ? { avatarUrl: edaAccount.avatar } : {})
+      }
     : null
   const accountLabel = account ? `嘉立创账号：${account.name}` : '嘉立创账号：未登录'
 
@@ -107,12 +125,19 @@ export function AppRailAccountMenu({
                 itemId="account"
                 label={accountLabel}
                 aria-describedby={milestones ? setupDescriptionId : undefined}
-                active={settingsActive}
                 tile
                 tabStop={tabStop}
                 icon={
                   <span className="relative grid size-6 shrink-0 place-items-center">
-                    {account ? (
+                    {account?.avatarUrl ? (
+                      <img
+                        src={account.avatarUrl}
+                        alt=""
+                        draggable={false}
+                        className="size-6 rounded-full object-cover"
+                        onError={() => setAvatarFailed(true)}
+                      />
+                    ) : account ? (
                       <span className="grid size-6 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
                         {account.initial}
                       </span>
@@ -148,6 +173,9 @@ export function AppRailAccountMenu({
               milestones={milestones}
               settingsActive={settingsActive}
               settingsLabel={settingsLabel}
+              sidebarOpen={sidebarOpen}
+              onToggleSidebar={() => useAppStore.getState().setSidebarOpen(!sidebarOpen)}
+              onOpenProjects={() => setProjectsOpen(true)}
               onOpenSettings={onOpenSettings}
               onRequestSignOut={() => {}}
               triggerRef={triggerRef}
@@ -156,6 +184,11 @@ export function AppRailAccountMenu({
           </React.Suspense>
         ) : null}
       </DropdownMenu>
+      <MakerMindProjectPickerDialog
+        open={projectsOpen}
+        onOpenChange={setProjectsOpen}
+        onOpened={() => void refreshAccount()}
+      />
       {milestones ? (
         <span id={setupDescriptionId} className="sr-only">
           {t(

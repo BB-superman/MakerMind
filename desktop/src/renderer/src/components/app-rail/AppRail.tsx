@@ -8,6 +8,7 @@ import {
   Layers,
   List,
   PanelLeftDashed,
+  Settings,
   Smartphone
 } from 'lucide-react'
 import { useAppStore } from '@/store/index'
@@ -76,6 +77,10 @@ export function AppRail({
   const activityInbox = configuredActivityInbox && !isMakerMindChatOnly()
   const activityRailActive = activityInbox && activityActive
   const settingsActive = useAppStoreKey('activeView', (activeView) => activeView === 'settings')
+  const settingsLabel = t(
+    'auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998',
+    'Settings'
+  )
   const workspaceBoardAvailable = useAppStoreKey('settings', (settings) =>
     isWorkspaceBoardAvailable(settings)
   )
@@ -199,6 +204,7 @@ export function AppRail({
     partition.more ? 'more' : 'customize',
     ...(revealCurrentShown ? (['revealCurrent'] as const) : []),
     ...(workspaceBoardShown ? (['workspaceBoard'] as const) : []),
+    'settings',
     'account'
   ]
   const shownCurrentDestination =
@@ -212,7 +218,7 @@ export function AppRail({
           ? shownCurrentDestination
           : 'more'
         : settingsActive
-          ? 'account'
+          ? 'settings'
           : null
   const [lastFocusedItem, setLastFocusedItem] = useState<AppRailItemId | null>(null)
   const tabStopItem =
@@ -396,17 +402,17 @@ export function AppRail({
       label={navigationLabel}
       style={style}
     >
-      {/* Why pb-1: the account button lines up with the list footer icons and its focus ring stays unclipped. */}
+      {/* Keep the bottom controls above the window edge and leave the account avatar visually separated. */}
       <div
         ref={attachToolbar}
         role="toolbar"
         aria-orientation="vertical"
         aria-label={toolsLabel}
-        className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-hidden pt-2 pb-1"
+        className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-hidden pt-2 pb-4"
         onKeyDownCapture={handleKeyDown}
         onFocus={handleFocus}
       >
-        <div className="flex flex-col items-center gap-3.5">
+        <div className="flex flex-col items-center gap-2.5">
           <RailItem tooltip={workspacesLabel}>
             <AppRailButton
               itemId="workspaces"
@@ -478,6 +484,22 @@ export function AppRail({
           {workspaceBoardShown ? (
             <WorkspaceBoardRailButton tabStop={tabStopItem === 'workspaceBoard'} />
           ) : null}
+          <RailItem tooltip={settingsLabel}>
+            <AppRailButton
+              itemId="settings"
+              icon={
+                <Settings
+                  size={APP_RAIL_ICON_SIZE}
+                  strokeWidth={APP_RAIL_ICON_STROKE_WIDTH}
+                  aria-hidden
+                />
+              }
+              label={settingsLabel}
+              active={settingsActive}
+              tabStop={tabStopItem === 'settings'}
+              onClick={openSettings}
+            />
+          </RailItem>
           <AppRailAccountMenu
             help={help}
             milestones={milestones}

@@ -1,5 +1,5 @@
 import React from 'react'
-import { LogIn, Settings } from 'lucide-react'
+import { FolderOpen, LogIn, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
@@ -23,6 +23,9 @@ export type AppRailAccountMenuContentProps = {
   milestones: SetupMilestones | null
   settingsActive: boolean
   settingsLabel: string
+  sidebarOpen: boolean
+  onToggleSidebar: () => void
+  onOpenProjects: () => void
   onRefreshAccount?: () => void | Promise<void>
   onOpenSettings: () => void
   onRequestSignOut: () => void
@@ -36,6 +39,9 @@ export function AppRailAccountMenuContent({
   milestones,
   settingsActive,
   settingsLabel,
+  sidebarOpen,
+  onToggleSidebar,
+  onOpenProjects,
   onRefreshAccount,
   onOpenSettings,
   triggerRef,
@@ -67,7 +73,14 @@ export function AppRailAccountMenuContent({
               : 'grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground'
           }
         >
-          {account ? (
+          {account?.avatarUrl ? (
+            <img
+              src={account.avatarUrl}
+              alt=""
+              draggable={false}
+              className="size-8 rounded-full object-cover"
+            />
+          ) : account ? (
             account.initial
           ) : (
             <LogIn className="size-4" strokeWidth={1.75} aria-hidden />
@@ -82,6 +95,19 @@ export function AppRailAccountMenuContent({
           </div>
         </div>
       </div>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onSelect={onOpenProjects}>
+        <FolderOpen className="size-3.5" />
+        我的工程
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={onToggleSidebar}>
+        {sidebarOpen ? (
+          <PanelLeftClose className="size-3.5" />
+        ) : (
+          <PanelLeftOpen className="size-3.5" />
+        )}
+        {sidebarOpen ? '收起侧边栏' : '展开侧边栏'}
+      </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
         onSelect={() => {
@@ -107,7 +133,7 @@ export function AppRailAccountMenuContent({
         }}
       >
         <LogIn className="size-3.5" />
-        登录
+        登录嘉立创账号
       </DropdownMenuItem>
       {milestones ? <MilestonesMenuItem milestones={milestones} progress="badge" /> : null}
       <DropdownMenuItem

@@ -41,14 +41,14 @@ const walk=(node,team,path)=>{
 for(const team of tree.teams||[])walk(team,team,[])
 projects.sort((a,b)=>String(b.lastModifiedAt).localeCompare(String(a.lastModifiedAt))||a.name.localeCompare(b.name))
 return {
- account:{loggedIn:Boolean(user.uuid||user.username),displayName:user.nickname||user.username||''},
+ account:{loggedIn:Boolean(user.uuid||user.username),displayName:user.nickname||user.username||'',avatar:user.avatar||''},
  workspace:{uuid:current?.uuid||tree.uuid||'',name:current?.name||tree.name||''},
  teams:(tree.teams||[]).length,
  projects,
 }`
 const desktopLogin=`
 const user=eda.sys_Environment.getUserInfo?.()||{}
-if(user.uuid||user.username)return {alreadyLoggedIn:true,displayName:user.nickname||user.username||''}
+if(user.uuid||user.username)return {alreadyLoggedIn:true,displayName:user.nickname||user.username||'',avatar:user.avatar||''}
 const api=globalThis.window?.electronAPI
 if(!api?.isElectron||typeof api.openWindowSelf!=='function')throw Error('MM_LOGIN_UNAVAILABLE')
 const loginUrl=globalThis.location.origin+'/login?from=editor&agreementSwitch=true'
@@ -57,7 +57,7 @@ return {opened:true,loginUrl,desktop:true}
 `
 const accountInfo=`
 const user=eda.sys_Environment.getUserInfo?.()||{}
-return {loggedIn:Boolean(user.uuid||user.username),displayName:user.nickname||user.username||''}
+return {loggedIn:Boolean(user.uuid||user.username),displayName:user.nickname||user.username||'',avatar:user.avatar||''}
 `
 export async function invoke(exe,args,timeout=45000){
  let stdout

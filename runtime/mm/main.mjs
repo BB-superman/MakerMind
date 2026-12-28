@@ -9,6 +9,19 @@ import { EasyEdaCliAdapter } from "./eda.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
 
+function normalizeEdaAvatar(value) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const url = new URL(value.startsWith("//") ? "https:" + value : value, "https://pro.lceda.cn");
+    if (url.protocol !== "https:" || !(url.hostname === "lceda.cn" || url.hostname.endsWith(".lceda.cn"))) {
+      return "";
+    }
+    return url.href;
+  } catch {
+    return "";
+  }
+}
+
 export async function startMakerMind() {
   const folder = app.getPath("userData"),
     file = join(folder, "mm-connections.bin"),
@@ -194,12 +207,13 @@ export async function startMakerMind() {
         edaAccount = {
           loggedIn: account.loggedIn === true,
           displayName: account.displayName || "",
+          avatar: normalizeEdaAvatar(account.avatar),
         };
         return { available: true, ...edaAccount };
       } catch (cause) {
         return {
           available: false,
-          ...(edaAccount || { loggedIn: false, displayName: "" }),
+          ...(edaAccount || { loggedIn: false, displayName: "", avatar: "" }),
           error: cause.message,
         };
       }
@@ -211,7 +225,11 @@ export async function startMakerMind() {
       running = true;
       await detect(false);
       if (login.alreadyLoggedIn) {
-        edaAccount = { loggedIn: true, displayName: login.displayName || "" };
+        edaAccount = {
+          loggedIn: true,
+          displayName: login.displayName || "",
+          avatar: normalizeEdaAvatar(login.avatar) || edaAccount?.avatar || "",
+        };
       }
       return login;
     }
@@ -265,7 +283,13 @@ export async function startMakerMind() {
         throw Error("嘉立创 EDA 未运行。请先启动并登录客户端，再刷新工程列表")
       }
       const listed = await eda.listWorkspaceProjects()
-      edaAccount = listed.account || null
+      if (listed.account) {
+        edaAccount = {
+          loggedIn: listed.account.loggedIn === true,
+          displayName: listed.account.displayName || "",
+          avatar: normalizeEdaAvatar(listed.account.avatar) || edaAccount?.avatar || "",
+        };
+      } else edaAccount = null;
       return listed
     }
     if (op === "open-eda-project") {

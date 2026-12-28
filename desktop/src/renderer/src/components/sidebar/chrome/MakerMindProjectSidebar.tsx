@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type React from 'react'
-import { FolderOpen, Plus, RefreshCw } from 'lucide-react'
+import { FolderOpen, PanelLeftClose, Plus, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -112,17 +112,29 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
       <section className="flex h-full min-h-0 w-full flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
         <header className="flex h-10 shrink-0 items-center justify-between border-b border-sidebar-border px-3">
           <h2 className="text-xs font-semibold">嘉立创工程</h2>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            aria-label="刷新连接状态"
-            title="刷新连接状态"
-            disabled={loading || busy}
-            onClick={() => void refresh(true)}
-          >
-            <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
-          </Button>
+          <div className="flex items-center gap-0.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label="刷新连接状态"
+              title="刷新连接状态"
+              disabled={loading || busy}
+              onClick={() => void refresh(true)}
+            >
+              <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label="收起侧边栏"
+              title="收起侧边栏"
+              onClick={() => appStoreActions.setSidebarOpen(false)}
+            >
+              <PanelLeftClose className="size-3.5" />
+            </Button>
+          </div>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">

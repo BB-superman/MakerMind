@@ -52,7 +52,7 @@ export function MakerMindStartupGate({ children }: { children: React.ReactNode }
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={progress}
-            className="h-full rounded-full bg-status-success"
+            className="h-full rounded-full bg-foreground/80"
             style={{ width: `${progress}%` }}
           />
         </div>

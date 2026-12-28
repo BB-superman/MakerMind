@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import type React from 'react'
 import {
   Check,
@@ -29,6 +29,12 @@ import { setSidebarLiveWidth } from './sidebar-live-width'
 import { SidebarResizeSeam } from './SidebarResizeSeam'
 import { appStoreActions } from '@/store/actions'
 import { bindMakerMindProject, type MakerMindOpenProjectResult } from '@/lib/makermind-open-project'
+import {
+  MAKERMIND_DESIGN_REFRESH_EVENT,
+  requestMakerMindDesignRefresh,
+  type MakerMindDesignStructure
+} from '@/lib/makermind-design'
+import { MakerMindDesignTree } from './MakerMindDesignTree'
 
 type EdaStatus = {
   windows: string[]
@@ -125,9 +131,21 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [busyId, setBusyId] = useState('')
   const [batchBusy, setBatchBusy] = useState(false)
+  const [docBusyId, setDocBusyId] = useState('')
+  const [structure, setStructure] = useState<MakerMindDesignStructure | null>(null)
 
   const applyLibrary = useCallback((payload: LibraryPayload | undefined): void => {
     if (Array.isArray(payload?.projects)) setLibrary(payload.projects)
+  }, [])
+
+  const refreshStructure = useCallback(async (): Promise<void> => {
+    if (!window.makerMind) return
+    try {
+      const next = (await window.makerMind('design-structure')) as MakerMindDesignStructure
+      setStructure(next?.project ? next : null)
+    } catch {
+      // Connection status owns the visible error; a stale tree is cleared by the next poll.
+    }
   }, [])
 
   const refresh = useCallback(
@@ -148,6 +166,7 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
         ])) as [EdaStatus, LibraryPayload]
         setStatus(nextStatus)
         applyLibrary(nextLibrary)
+        if (!nextStatus.selected) setStructure(null)
         setError('')
       } catch (cause) {
         setError(String(cause).replace(/^.*Error: /, ''))
@@ -164,6 +183,17 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
     return () => window.clearInterval(timer)
   }, [refresh])
 
+  useEffect(() => {
+    void refreshStructure()
+    const timer = window.setInterval(() => void refreshStructure(), 8000)
+    const onRefresh = (): void => void refreshStructure()
+    window.addEventListener(MAKERMIND_DESIGN_REFRESH_EVENT, onRefresh)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener(MAKERMIND_DESIGN_REFRESH_EVENT, onRefresh)
+    }
+  }, [refreshStructure])
+
   const currentId = useMemo(() => {
     if (!status) return ''
     const byUuid = status.uuid
@@ -173,9 +203,8 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
     if (status.path) {
       const currentPath = normalizedPath(status.path)
       return (
-        library.find(
-          (entry) => entry.localPath && normalizedPath(entry.localPath) === currentPath
-        )?.id || ''
+        library.find((entry) => entry.localPath && normalizedPath(entry.localPath) === currentPath)
+          ?.id || ''
       )
     }
     return ''
@@ -229,10 +258,26 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
       await bindMakerMindProject(result)
       applyLibrary(result.library)
       await refresh(false)
+      await refreshStructure()
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))
     } finally {
       setBusyId('')
+    }
+  }
+
+  const openDesignDocument = async (uuid: string): Promise<void> => {
+    if (!window.makerMind || docBusyId) return
+    setDocBusyId(uuid)
+    setError('')
+    try {
+      await window.makerMind('open-eda-document', { uuid })
+      requestMakerMindDesignRefresh()
+      await Promise.all([refresh(false), refreshStructure()])
+    } catch (cause) {
+      setError(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setDocBusyId('')
     }
   }
 
@@ -446,7 +491,8 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
                           if (!window.makerMind) return
                           setBatchBusy(true)
                           setError('')
-                          void window.makerMind('select', { id })
+                          void window
+                            .makerMind('select', { id })
                             .then(() => refresh(false))
                             .catch((cause: unknown) =>
                               setError(String(cause).replace(/^.*Error: /, ''))
@@ -495,7 +541,11 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
           {selectionMode ? (
             <div className="mx-3 mt-2 grid gap-2 rounded-md border border-sidebar-border p-2">
               <div className="flex items-center justify-between text-2xs text-muted-foreground">
-                <button type="button" className="hover:text-sidebar-foreground" onClick={toggleSelectAll}>
+                <button
+                  type="button"
+                  className="hover:text-sidebar-foreground"
+                  onClick={toggleSelectAll}
+                >
                   {selectedIds.size === visibleProjects.length && visibleProjects.length > 0
                     ? '取消全选'
                     : '全选当前'}
@@ -559,94 +609,101 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
               const selected = selectedIds.has(entry.id)
               const opening = busyId === entry.id
               const meta = [
-                entry.source === 'local'
-                  ? '本地工程'
-                  : entry.teamName || '个人工程',
+                entry.source === 'local' ? '本地工程' : entry.teamName || '个人工程',
                 shortFolder(entry.folderPath)
               ]
                 .filter(Boolean)
                 .join(' · ')
               return (
-                <div
-                  key={entry.id}
-                  className={cn(
-                    'group flex items-start gap-1 rounded-md border px-1.5 py-1.5 transition-colors',
-                    current
-                      ? 'border-foreground/30 bg-accent/55'
-                      : 'border-transparent hover:border-sidebar-border hover:bg-accent/35'
-                  )}
-                >
-                  {selectionMode ? (
+                <Fragment key={entry.id}>
+                  <div
+                    className={cn(
+                      'group flex items-start gap-1 rounded-md border px-1.5 py-1.5 transition-colors',
+                      current
+                        ? 'border-foreground/30 bg-accent/55'
+                        : 'border-transparent hover:border-sidebar-border hover:bg-accent/35'
+                    )}
+                  >
+                    {selectionMode ? (
+                      <button
+                        type="button"
+                        aria-label={selected ? '取消选择工程' : '选择工程'}
+                        className={cn(
+                          'mt-0.5 grid size-4 shrink-0 place-items-center rounded border',
+                          selected
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-sidebar-border'
+                        )}
+                        onClick={() => toggleSelection(entry.id)}
+                      >
+                        {selected ? <Check className="size-3" /> : null}
+                      </button>
+                    ) : null}
                     <button
                       type="button"
-                      aria-label={selected ? '取消选择工程' : '选择工程'}
-                      className={cn(
-                        'mt-0.5 grid size-4 shrink-0 place-items-center rounded border',
-                        selected
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-sidebar-border'
-                      )}
-                      onClick={() => toggleSelection(entry.id)}
+                      disabled={batchBusy || Boolean(busyId)}
+                      className="min-w-0 flex-1 text-left disabled:opacity-60"
+                      onClick={() => void openEntry(entry)}
                     >
-                      {selected ? <Check className="size-3" /> : null}
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    disabled={batchBusy || Boolean(busyId)}
-                    className="min-w-0 flex-1 text-left disabled:opacity-60"
-                    onClick={() => void openEntry(entry)}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      {current ? (
-                        <span
-                          aria-hidden="true"
-                          className="size-1.5 shrink-0 rounded-full bg-status-success"
-                        />
-                      ) : null}
-                      <span className="min-w-0 flex-1 truncate text-xs font-medium">
-                        {entry.alias || entry.name}
-                      </span>
-                      {entry.pinned ? (
-                        <Pin className="size-3 shrink-0 text-muted-foreground" />
-                      ) : null}
-                    </div>
-                    <div className="mt-0.5 flex items-center gap-1 text-2xs text-muted-foreground">
-                      <span className="truncate">{meta || '已导入'}</span>
-                    </div>
-                    <div className="mt-0.5 text-2xs text-muted-foreground">
-                      {opening ? '正在打开…' : current ? '当前工程' : '点击打开'}
-                    </div>
-                  </button>
-                  {!selectionMode ? (
-                    <div className="flex shrink-0 items-center">
-                      <button
-                        type="button"
-                        title={entry.pinned ? '取消固定' : '固定到顶部'}
-                        aria-label={entry.pinned ? '取消固定' : '固定到顶部'}
-                        className="grid size-6 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-sidebar-foreground"
-                        disabled={batchBusy}
-                        onClick={() => void updateEntryPin(entry)}
-                      >
+                      <div className="flex items-center gap-1.5">
+                        {current ? (
+                          <span
+                            aria-hidden="true"
+                            className="size-1.5 shrink-0 rounded-full bg-status-success"
+                          />
+                        ) : null}
+                        <span className="min-w-0 flex-1 truncate text-xs font-medium">
+                          {entry.alias || entry.name}
+                        </span>
                         {entry.pinned ? (
-                          <PinOff className="size-3" />
-                        ) : (
-                          <Pin className="size-3" />
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        title="从工程库移除"
-                        aria-label="从工程库移除"
-                        className="grid size-6 place-items-center rounded text-muted-foreground opacity-0 hover:bg-accent hover:text-destructive group-hover:opacity-100 group-focus-within:opacity-100"
-                        disabled={batchBusy}
-                        onClick={() => void removeEntry(entry)}
-                      >
-                        <X className="size-3" />
-                      </button>
-                    </div>
+                          <Pin className="size-3 shrink-0 text-muted-foreground" />
+                        ) : null}
+                      </div>
+                      <div className="mt-0.5 flex items-center gap-1 text-2xs text-muted-foreground">
+                        <span className="truncate">{meta || '已导入'}</span>
+                      </div>
+                      <div className="mt-0.5 text-2xs text-muted-foreground">
+                        {opening ? '正在打开…' : current ? '当前工程' : '点击打开'}
+                      </div>
+                    </button>
+                    {!selectionMode ? (
+                      <div className="flex shrink-0 items-center">
+                        <button
+                          type="button"
+                          title={entry.pinned ? '取消固定' : '固定到顶部'}
+                          aria-label={entry.pinned ? '取消固定' : '固定到顶部'}
+                          className="grid size-6 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-sidebar-foreground"
+                          disabled={batchBusy}
+                          onClick={() => void updateEntryPin(entry)}
+                        >
+                          {entry.pinned ? (
+                            <PinOff className="size-3" />
+                          ) : (
+                            <Pin className="size-3" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          title="从工程库移除"
+                          aria-label="从工程库移除"
+                          className="grid size-6 place-items-center rounded text-muted-foreground opacity-0 hover:bg-accent hover:text-destructive group-hover:opacity-100 group-focus-within:opacity-100"
+                          disabled={batchBusy}
+                          onClick={() => void removeEntry(entry)}
+                        >
+                          <X className="size-3" />
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                  {current && structure?.project && structure.boards.length > 0 ? (
+                    <MakerMindDesignTree
+                      boards={structure.boards}
+                      currentDocument={structure.currentDocument}
+                      busyId={docBusyId}
+                      onOpen={(uuid) => void openDesignDocument(uuid)}
+                    />
                   ) : null}
-                </div>
+                </Fragment>
               )
             })}
 

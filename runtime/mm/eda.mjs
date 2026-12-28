@@ -77,6 +77,80 @@ while(Date.now()<deadline){
 }
 return {opened:false}
 `
+const structureBase=`
+const project=await eda.dmt_Project.getCurrentProjectInfo()
+if(!project?.uuid)return {project:null,boards:[],currentDocument:null}
+const items=await eda.dmt_Board.getAllBoardsInfo()
+const current=await eda.dmt_SelectControl.getCurrentDocumentInfo()
+const boards=(items||[]).map((board)=>({
+ id:String(board.uuid||""),
+ name:String(board.name||"Board"),
+ schematic:board.schematic?{
+  id:String(board.schematic.uuid||""),
+  name:String(board.schematic.name||"Schematic"),
+  pages:(board.schematic.page||[]).map((page)=>({id:String(page.uuid||""),name:String(page.name||"Page")})),
+ }:null,
+ pcb:board.pcb?{id:String(board.pcb.uuid||""),name:String(board.pcb.name||"PCB")}:null,
+}))
+const currentDocument=current?.uuid?{
+ id:String(current.uuid),
+ tabId:String(current.tabId||current.uuid),
+ type:Number(current.documentType||0),
+ name:(()=>{
+  if(current.documentType===1)return boards.flatMap((board)=>board.schematic?.pages||[]).find((page)=>page.id===current.uuid)?.name||"原理图"
+  if(current.documentType===3)return boards.find((board)=>board.pcb?.id===current.uuid)?.pcb?.name||"PCB"
+  return "文档"
+ })(),
+}:null
+const projectView={uuid:String(project.uuid),name:String(project.friendlyName||project.name||"")}
+`
+const projectStructureCode=structureBase+`
+return {project:projectView,boards,currentDocument}
+`
+const liveDesignCode=structureBase+`
+let components=[]
+let nets=[]
+if(currentDocument) {
+ if(currentDocument.type===1) {
+  const items=await eda.sch_PrimitiveComponent.getAll()
+  components=(items||[]).map((item)=>({
+   primitiveId:String(item.getState_PrimitiveId?.()||""),
+   ref:String(item.getState_Designator?.()||""),
+   name:String(item.getState_Name?.()??""),
+   manufacturerId:String(item.getState_ManufacturerId?.()??""),
+   footprint:String(item.getState_Footprint?.()?.name??""),
+  })).filter((item)=>item.ref)
+ } else if(currentDocument.type===3) {
+  const items=await eda.pcb_PrimitiveComponent.getAll()
+  components=(items||[]).map((item)=>({
+   primitiveId:String(item.getState_PrimitiveId?.()||""),
+   ref:String(item.getState_Designator?.()||""),
+   name:String(item.getState_Name?.()??""),
+   manufacturerId:String(item.getState_ManufacturerId?.()??""),
+   footprint:String(item.getState_Footprint?.()?.name??""),
+   x:Number(item.getState_X?.()),
+   y:Number(item.getState_Y?.()),
+   rotation:Number(item.getState_Rotation?.())||0,
+  })).filter((item)=>item.ref)
+  nets=(await eda.pcb_Net.getAllNetName()||[]).map(String)
+ }
+}
+let preview=null
+if(currentDocument) {
+ try{
+  const blob=await eda.dmt_EditorControl.getCurrentRenderedAreaImage(currentDocument.tabId)
+  if(blob&&typeof blob.arrayBuffer==="function"&&blob.size<=6000000){
+   const bytes=new Uint8Array(await blob.arrayBuffer())
+   let binary=""
+   for(let index=0;index<bytes.length;index+=32768){
+    binary+=String.fromCharCode(...bytes.subarray(index,index+32768))
+   }
+   preview={mime:blob.type||"image/png",base64:btoa(binary),bytes:blob.size}
+  }
+ }catch{}
+}
+return {project:projectView,boards,currentDocument,components,nets,preview}
+`
 export async function invoke(exe,args,timeout=45000){
  let stdout
  try{({stdout}=await promisify(execFile)(exe,args,{windowsHide:true,timeout,maxBuffer:8*1024*1024}))}
@@ -205,6 +279,40 @@ export class EasyEdaCliAdapter{
   :(online.find(row=>row.path)?.sessionId||online[0]?.sessionId)
  if(!id)throw Error('嘉立创 EDA 没有可用的在线账号会话，请先启动并登录客户端')
  return id
+ }
+ async projectStructure(){
+ return this.exclusive(async()=>{
+  await this.detect()
+  const id=this.selected
+  if(!id||!this.current)return {project:null,boards:[],currentDocument:null}
+  const data=await this.run(this.exe,['invoke','--session',id,'--timeout','20000','--code',projectStructureCode],30000)
+  if(id!==this.selected)throw Error('窗口已切换')
+  if(data?.project)data.project.path=this.currentPath||''
+  return data
+ })
+ }
+ async liveDesign(){
+ return this.exclusive(async()=>{
+  await this.detect()
+  const id=this.selected
+  if(!id||!this.current)return {project:null,boards:[],currentDocument:null,components:[],nets:[],preview:null,updatedAt:Date.now()}
+  const data=await this.run(this.exe,['invoke','--session',id,'--timeout','30000','--code',liveDesignCode],45000)
+  if(id!==this.selected)throw Error('窗口已切换')
+  if(data?.project)data.project.path=this.currentPath||''
+  return {...data,updatedAt:Date.now()}
+ })
+ }
+ async openDocument(uuid){
+ if(typeof uuid!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(uuid))throw Error('文档标识无效')
+ return this.exclusive(async()=>{
+  await this.detect()
+  const id=this.selected
+  if(!id)throw Error('请先打开嘉立创工程')
+  const code=`const target=${JSON.stringify(uuid)};const boards=await eda.dmt_Board.getAllBoardsInfo();const allowed=(boards||[]).flatMap((board)=>[board.schematic?.uuid,...(board.schematic?.page||[]).map((page)=>page.uuid),board.pcb?.uuid]).filter(Boolean);if(!allowed.includes(target))throw Error('MM_DOCUMENT_NOT_FOUND');const tab=await eda.dmt_EditorControl.openDocument(target);const ready=await eda.dmt_EditorControl.waitForDocumentReady(tab||target,30000);if(!ready)throw Error('MM_DOCUMENT_NOT_READY');return {uuid:target,tabId:String(tab||target)}`
+  const opened=await this.run(this.exe,['invoke','--session',id,'--timeout','40000','--code',code],60000)
+  if(id!==this.selected)throw Error('窗口已切换')
+  return opened
+ })
  }
  async startHeadless(){
  return this.exclusive(async()=>{

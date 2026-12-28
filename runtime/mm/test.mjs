@@ -192,6 +192,40 @@ test('local project open activates a readable schematic page when the CLI opens 
  assert.equal(a.current.document,'page-1')
  assert.ok(calls.some(args=>args[0]==='invoke'))
 })
+test('project structure, live design preview and document activation use official read-only CLI operations',async()=>{
+ const calls=[]
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return [{sessionId:'live-session',status:'alive',path:'D:/Tests/Live.eprj3',mode:'HALF_OFFLINE'}]
+  if(args[0]==='invoke'){
+   const code=args[args.indexOf('--code')+1]
+   if(code.includes('MM_DOCUMENT_NOT_FOUND'))return {uuid:'pcb-1',tabId:'pcb-1'}
+   if(code.includes('getCurrentRenderedAreaImage'))return {project:{uuid:'p1',name:'Live'},boards:[{id:'b1',name:'Board1',schematic:{id:'s1',name:'Schematic1',pages:[{id:'page1',name:'P1'}]},pcb:{id:'pcb-1',name:'PCB1'}}],currentDocument:{id:'pcb-1',tabId:'pcb-1',type:3,name:'PCB1'},components:[{ref:'R1',x:160,y:150}],nets:['GND','VCC'],preview:{mime:'image/png',base64:'aGVsbG8=',bytes:5}}
+   if(code.includes('const project=await eda.dmt_Project.getCurrentProjectInfo'))return {project:{uuid:'p1',name:'Live'},boards:[{id:'b1',name:'Board1',schematic:{id:'s1',name:'Schematic1',pages:[{id:'page1',name:'P1'}]},pcb:{id:'pcb-1',name:'PCB1'}}],currentDocument:{id:'pcb-1',tabId:'pcb-1',type:3,name:'PCB1'}}
+   return {uuid:'p1',project:'Live',document:'pcb-1',title:'PCB1',type:3}
+  }
+  return null
+ })
+ await a.connect(true)
+ a.select('live-session')
+ a.current={uuid:'p1',project:'Live',document:'pcb-1'}
+ a.currentPath='D:/Tests/Live.eprj3'
+ const structure=await a.projectStructure()
+ assert.equal(structure.project.name,'Live')
+ assert.equal(structure.project.path,'D:/Tests/Live.eprj3')
+ assert.equal(structure.boards[0].schematic.pages[0].id,'page1')
+ assert.equal(structure.currentDocument.name,'PCB1')
+ const live=await a.liveDesign()
+ assert.equal(live.components[0].ref,'R1')
+ assert.equal(live.preview.mime,'image/png')
+ assert.equal(typeof live.updatedAt,'number')
+ const opened=await a.openDocument('pcb-1')
+ assert.equal(opened.uuid,'pcb-1')
+ await assert.rejects(a.openDocument('../bad'),/文档标识无效/)
+ const activation=calls.find(args=>args[0]==='invoke'&&String(args[args.indexOf('--code')+1]).includes('MM_DOCUMENT_NOT_FOUND'))
+ assert.match(activation[activation.indexOf('--code')+1],/openDocument\(target\)/)
+})
 test('create project uses official beta APIs and verifies a board with schematic and PCB',async()=>{
  const calls=[]
  const a=new EasyEdaCliAdapter('unused',async (_,args)=>{

@@ -27,6 +27,7 @@ import type { AppChromeLayout } from './chrome/use-app-chrome-layout'
 import type { FloatingWorkspacePanelState } from '../components/floating-terminal/workspace/use-floating-workspace-panel'
 import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import { MakerMindProjectSidebar } from '../components/sidebar/chrome/MakerMindProjectSidebar'
+import { MakerMindDesignWorkspace } from '../components/native-chat/makermind/MakerMindDesignWorkspace'
 
 // Skips the shell render each workspace switch causes; its props only change on toggle.
 const MemoFloatingTerminalToggleButton = memo(FloatingTerminalToggleButton)
@@ -273,38 +274,43 @@ export function AppWorkspaceShell(props: {
                   }
                 >
                   {layout.shouldMountTerminalWorkbench ? (
-                    <TerminalWorkbenchContainer
-                      isVisible={
-                        layout.terminalWorkbenchVisible ||
-                        (isMakerMindChatOnly() && layout.activeView !== 'settings')
-                      }
-                    >
-                      <Suspense fallback={null}>
-                        <RecoverableRenderErrorBoundary
-                          boundaryId="terminal.workbench"
-                          surface="terminal-workbench"
-                          resetKey="terminal"
-                          title={
-                            isMakerMindChatOnly()
-                              ? t('makermind.chat.errorTitle', 'The chat workspace hit an error.')
-                              : t('auto.App.5a9519aef0', 'The workspace workbench hit an error.')
-                          }
-                          description={
-                            isMakerMindChatOnly()
-                              ? t(
-                                  'makermind.chat.errorDescription',
-                                  'Chat could not be displayed. Retry to load it again.'
-                                )
-                              : t(
-                                  'auto.App.98d4ea2823',
-                                  'Terminal, browser, or editor rendering failed in this workspace. Retry to remount it.'
-                                )
-                          }
-                        >
-                          <Terminal />
-                        </RecoverableRenderErrorBoundary>
-                      </Suspense>
-                    </TerminalWorkbenchContainer>
+                    <div className="flex min-h-0 min-w-0 flex-1">
+                      {isMakerMindChatOnly() && layout.activeView !== 'settings' ? (
+                        <MakerMindDesignWorkspace />
+                      ) : null}
+                      <TerminalWorkbenchContainer
+                        isVisible={
+                          layout.terminalWorkbenchVisible ||
+                          (isMakerMindChatOnly() && layout.activeView !== 'settings')
+                        }
+                      >
+                        <Suspense fallback={null}>
+                          <RecoverableRenderErrorBoundary
+                            boundaryId="terminal.workbench"
+                            surface="terminal-workbench"
+                            resetKey="terminal"
+                            title={
+                              isMakerMindChatOnly()
+                                ? t('makermind.chat.errorTitle', 'The chat workspace hit an error.')
+                                : t('auto.App.5a9519aef0', 'The workspace workbench hit an error.')
+                            }
+                            description={
+                              isMakerMindChatOnly()
+                                ? t(
+                                    'makermind.chat.errorDescription',
+                                    'Chat could not be displayed. Retry to load it again.'
+                                  )
+                                : t(
+                                    'auto.App.98d4ea2823',
+                                    'Terminal, browser, or editor rendering failed in this workspace. Retry to remount it.'
+                                  )
+                            }
+                          >
+                            <Terminal />
+                          </RecoverableRenderErrorBoundary>
+                        </Suspense>
+                      </TerminalWorkbenchContainer>
+                    </div>
                   ) : null}
                   <Suspense fallback={null}>
                     <RecoverableRenderErrorBoundary

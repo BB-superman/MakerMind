@@ -410,6 +410,9 @@ export async function startMakerMind() {
       return result
     }
     if (op === "read") return eda.read(args.which);
+    if (op === "design-structure") return eda.projectStructure();
+    if (op === "design-live") return eda.liveDesign();
+    if (op === "open-eda-document") return eda.openDocument(args.uuid);
     if (op === "list-eda-projects") {
       await ensureEdaExecutable(true)
       if (!eda.exe) throw Error("未检测到嘉立创 EDA 专业版。请启动客户端并登录嘉立创账号")

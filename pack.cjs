@@ -16,6 +16,7 @@ fs.writeFileSync(app+'/package.json',JSON.stringify({name:'makermind',productNam
 copy('desktop/LICENSE',res+'/THIRD-PARTY-LICENSES.txt')
 copy('runtime/node_modules',res+'/mm-runtime/node_modules')
 copy(process.execPath,res+'/mm-runtime/node_modules/.bin/node.exe')
+copy('resources/easyeda/skills',res+'/easyeda-skills')
 
 const {createPackageWithOptions}=require('./packaging/node_modules/@electron/asar/lib/asar.js')
 createPackageWithOptions(app,res+'/app.asar',{unpackDir:'out/main'}).catch(e=>{console.error(e);process.exitCode=1})

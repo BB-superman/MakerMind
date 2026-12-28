@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {mkdtemp,readFile,rm} from 'node:fs/promises'
-import {existsSync,mkdirSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
@@ -14,6 +14,7 @@ import {normalizeBaseUrl,readCcSwitchDatabase} from './cc-switch.mjs'
 import {batchUpdateProjects,importLocalProjects,importWorkspaceProjects,rememberCurrentProject,refreshWorkspaceProjects} from './project-library.mjs'
 import {MutationService,manifestDirectory,normalizeSnapshot,planTarget,semanticChanges,validateOperation} from './mutation.mjs'
 import {appendMakerMindReferenceContext,extractMakerMindReferenceContext,resolveMakerMindReferences} from './references.mjs'
+import {WishService,validateWishDesign} from './wish.mjs'
 test('multi-window selection, invalidation, disconnection and CLI allowlist',async()=>{
  let rows=['a','b'], doc=0
  const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
@@ -258,7 +259,7 @@ test('create project uses official beta APIs and verifies a board with schematic
  await assert.rejects(a.createCloudProject(''),/请输入工程名称/)
 })
 test('tools validate arguments and deduplicate multi-part references',async()=>{
- assert.equal(tools.length,10)
+ assert.equal(tools.length,13)
  const a=new EasyEdaCliAdapter(process.execPath,async ()=>({uuid:'p',type:1,document:'d',components:['R1','C1','U3','U3'].map(ref=>({ref}))}))
  a.selected='a'
  for(const name of ['constructor','exec','eda_get_project'])await assert.rejects(execute(a,{name,arguments:'{"code":"run"}'}))
@@ -977,4 +978,110 @@ test('gateway asks before sending MakerMind reference context to an external mod
  assert.equal(response.status,400)
  assert.equal(fetchCalls,0)
  assert.match(confirmDetail,/R1：当前值=10k/)
+})
+test('wish generation creates a draft, builds and verifies a real eprj3 through the official skill, then swaps only the draft',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'mm-wish-'))
+ try{
+  const fixture=JSON.parse(readFileSync(join(process.cwd(),'resources','easyeda','skills','easyeda-eprj3-skill','test','fixtures','ai-resistor-link.json'),'utf8'))
+  const opened=[],closed=[],events=[]
+  let currentPath='',modelCalls=0
+  const service=new WishService({
+   root:join(root,'wish-projects'),
+   editor:{
+    openProject:async path=>{currentPath=path;opened.push(path);return {project:'桌面测试板',path,uuid:opened.length===1?'draft':'generated'}},
+    closeSession:async id=>{closed.push(id)},
+    currentPath:()=>currentPath,
+    sessionId:()=> 'draft-session',
+   },
+   complete:async(_cfg,messages)=>{
+    modelCalls++
+    if(modelCalls===1)return 'not json yet'
+    assert.match(messages.at(-1).content,/未通过/)
+    assert.match(messages.at(-1).content,/不是可解析/)
+    return '结果如下：\n```json\n'+JSON.stringify(fixture)+'\n```'
+   },
+   notify:payload=>events.push(payload),
+   onProjectOpened:()=>{},
+   now:()=>1234,
+  })
+  const draft=await service.createDraft('桌面测试板')
+  assert.equal(draft.draft,true)
+  assert.equal(draft.path,currentPath)
+  assert.equal(existsSync(join(draft.path,'.makermind-wish.json')),true)
+  const result=await service.generate({},'做一个 USB 供电的串联双电阻回路')
+  assert.equal(result.status,'generated')
+  assert.equal(result.summary.parts,2)
+  assert.equal(result.summary.routed,true)
+  assert.equal(result.summary.attempts,2)
+  assert.equal(modelCalls,2)
+  assert.deepEqual(result.summary.gates,{format:true,erc:true,intent:true,layout:true,drc:true,designAudit:true,schematicPcbNetlist:true})
+  assert.deepEqual(closed,['draft-session'])
+  assert.deepEqual(opened,[draft.path,draft.path])
+  assert.equal(existsSync(join(draft.path,'.makermind-wish.json')),false)
+  assert.equal(existsSync(join(draft.path,'桌面测试板.eprj3')),true)
+  assert.equal(events.at(-1).stage,'generated')
+  const again=await new WishService({
+   root:join(root,'wish-projects'),
+   editor:{openProject:async path=>{currentPath=path;opened.push(path);return {path}},closeSession:async id=>{closed.push(id)},currentPath:()=>currentPath,sessionId:()=> 'draft-session-2'},
+   complete:async()=> 'not json',
+   notify:payload=>events.push(payload),
+  }).createDraft('失败保护')
+  const second=new WishService({
+   root:join(root,'wish-projects'),
+   editor:{openProject:async path=>{currentPath=path;return {path}},closeSession:async id=>{closed.push(id)},currentPath:()=>currentPath,sessionId:()=> 'draft-session-2'},
+   complete:async()=> 'not json',
+   notify:payload=>events.push(payload),
+  })
+  const before=readFileSync(join(again.path,'.makermind-wish.json'),'utf8')
+  await assert.rejects(()=>second.generate({},'做一个不存在的东西'),/不是可解析/)
+  assert.equal(events.filter(event=>event.stage==='repairing').length,3)
+  assert.equal(currentPath,again.path)
+  assert.equal(readFileSync(join(again.path,'.makermind-wish.json'),'utf8'),before)
+  assert.equal(closed.filter(id=>id==='draft-session-2').length,0)
+  assert.equal(events.at(-1).stage,'failed')
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+test('wish inputs reject code, paths, schematic-only output and non-draft projects',()=>{
+ const fixture=JSON.parse(readFileSync(join(process.cwd(),'resources','easyeda','skills','easyeda-eprj3-skill','test','fixtures','ai-resistor-link.json'),'utf8'))
+ assert.equal(validateWishDesign(fixture,'改名后的工程').name,'改名后的工程')
+ assert.throws(()=>validateWishDesign({...fixture,shell:'whoami'},'x'),/未允许字段/)
+ assert.throws(()=>validateWishDesign({...fixture,pcb:false},'x'),/同时交付/)
+ assert.throws(()=>validateWishDesign({...fixture,pcb:{...fixture.pcb,mode:'placed-only'}},'x'),/完成布线/)
+ const service=new WishService({root:join(tmpdir(),'mm-wish-外部'),editor:{currentPath:()=>join(tmpdir(),'someone-else.eprj3')}})
+ assert.throws(()=>service.draftForCurrentProject(),/只写入 MakerMind/)
+ return assert.rejects(()=>service.createDraft('../越界工程'),/路径分隔符/).then(()=>{
+ const tool=tools.find(item=>item.function.name==='wish_generate')
+ assert.ok(tool)
+ assert.deepEqual(tool.function.parameters.required,['wish'])
+ return assert.rejects(()=>execute({}, {name:'wish_generate',arguments:'{"wish":"灯","path":"C:/secret"}'},{wish:{generate:async()=>({})}}),/工具参数无效/)
+ })
+})
+test('gateway routes a wish through controlled tool execution and allows the verified project switch',async(t)=>{
+ const request=global.fetch
+ let planCalls=0,finalBody=''
+ global.fetch=async(_,options)=>{
+  const body=JSON.parse(options.body)
+  if(body.tools){
+   planCalls++
+   const names=body.tools.map(tool=>tool.function.name)
+   assert.equal(names.includes('wish_generate'),true)
+   assert.equal(names.some(name=>/execute|terminal|script/.test(name)),false)
+   return Response.json({choices:[{message:{tool_calls:[{function:{name:'wish_generate',arguments:'{"wish":"做一个串联双电阻回路"}'}}]}}]})
+  }
+  finalBody=JSON.stringify(body)
+  return new Response('data: generated\n\n',{headers:{'content-type':'text/event-stream'}})
+ }
+ t.after(()=>{global.fetch=request})
+ const cfg={name:'test',base:'https://example.org',key:'dummy',id:'x',model:'m'}
+ const eda={selected:'draft-session',current:{uuid:'draft-uuid',document:''},status:()=>({path:'D:/draft.eprj3'})}
+ let generated=0
+ const wish={generate:async(cfg,wish,{signal})=>{generated++;assert.ok(signal);eda.selected='generated-session';eda.current={uuid:'generated-uuid',document:''};return {status:'generated',projectName:'Demo',summary:{parts:2,gates:{drc:true}}}}}
+ const g=await gateway(()=>[cfg],eda,()=>true,{wish})
+ t.after(()=>g.server.close())
+ const response=await request(g.url+'/x/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+g.token},body:JSON.stringify({model:'m',stream:true,messages:[{role:'user',content:'我想做一个串联双电阻回路'}]})})
+ assert.match(await response.text(),/generated/)
+ assert.equal(planCalls,1)
+ assert.equal(generated,1)
+ assert.match(finalBody,/wish_generate/)
+ assert.match(finalBody,/status.*generated/)
 })

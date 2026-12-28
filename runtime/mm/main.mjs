@@ -1,4 +1,4 @@
-import { app, ipcMain, dialog, safeStorage, shell } from "electron";
+import { app, ipcMain, dialog, safeStorage, shell, webContents } from "electron";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { randomUUID } from "node:crypto";
@@ -11,6 +11,8 @@ import { MutationService } from "./mutation.mjs";
 import { resolveMakerMindReferences } from "./references.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
+import { inspectSkill, listSkills } from "./skills.mjs";
+import { WishService } from "./wish.mjs";
 import { batchUpdateProjects, importLocalProjects, importWorkspaceProjects, normalizeProjectPath, refreshWorkspaceProjects, rememberCurrentProject } from "./project-library.mjs";
 
 function normalizeEdaAvatar(value) {
@@ -159,6 +161,28 @@ export async function startMakerMind() {
       persistProjectLibrary();
     }
   };
+  const bundledNode = join(runtime, "node_modules", ".bin", "node.exe");
+  const nodeExecutable = process.versions.electron && existsSync(bundledNode) ? bundledNode : process.execPath;
+  const wish = new WishService({
+    root: join(folder, "wish-projects"),
+    nodeExecutable,
+    editor: {
+      executable: () => eda.exe || "",
+      openProject: (path) => eda.openProjectPath(path),
+      closeSession: (id) => mutationAdapter.closeSession(id),
+      currentPath: () => eda.status().path || "",
+      sessionId: () => eda.selected || "",
+    },
+    onProjectOpened: () => {
+      running = true;
+      syncCurrentProjectToLibrary();
+    },
+    notify: (payload) => {
+      for (const contents of webContents.getAllWebContents()) {
+        if (!contents.isDestroyed()) contents.send("mm:wish-progress", payload);
+      }
+    },
+  });
   const libraryPayload = () => ({
     projects: projectLibrary,
     currentUuid: eda.status().uuid || "",
@@ -195,6 +219,7 @@ export async function startMakerMind() {
       library: libraryPayload(),
     };
   }
+  const skills = { list: listSkills, inspect: inspectSkill };
   const proxy = await gateway(
     Object.assign(() => entries, { poolEnabled: () => poolEnabled }),
     eda,
@@ -210,7 +235,7 @@ export async function startMakerMind() {
       });
       return r.response === 1;
     },
-    { mutation: mutations },
+    { mutation: mutations, skills, wish },
   );
   app.once("will-quit", () => {
     eda.close();
@@ -341,6 +366,9 @@ export async function startMakerMind() {
       throw Error("非本地工作台");
     if(op==='reference')return reference(args.key)
     if(op==="startup-state")return startupState
+    if(op==="skills-list")return listSkills({ refresh: args?.refresh === true })
+    if(op==="skill-inspect")return inspectSkill(args?.id, args?.file)
+    if(op==="wish-state")return wish.lastState
     if(op==="startup-retry"){void autoStartEasyEda();return startupState}
     if(op==="startup-skip"){updateStartup({stage:"ready",progress:100,message:"已进入未连接模式",canRetry:false,canSkip:false});return startupState}
     if(op==="startup-login"){
@@ -438,7 +466,7 @@ export async function startMakerMind() {
     if(op==="create-project"){
       await ensureEdaExecutable(true)
       if(!eda.exe)throw Error("未检测到嘉立创 EDA 专业版。请启动客户端，或在嘉立创 EDA 页面手动选择客户端程序")
-      const result=await eda.createCloudProject(args.name)
+      const result=await wish.createDraft(args.name)
       running=true
       return result
     }

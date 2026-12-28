@@ -187,6 +187,17 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
     void refreshStructure()
   }, [refreshStructure])
 
+  useEffect(
+    () =>
+      window.makerMindOn?.('mm:wish-progress', (payload: { stage?: string }) => {
+        if (payload?.stage === 'generated') {
+          void refresh(false)
+          void refreshStructure()
+        }
+      }) || (() => {}),
+    [refresh, refreshStructure]
+  )
+
   const currentId = useMemo(() => {
     if (!status) return ''
     const byUuid = status.uuid
@@ -621,7 +632,7 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
                     </summary>
                     <div className="absolute right-0 top-7 z-30 w-56 rounded-md border border-sidebar-border bg-popover p-1 text-xs text-popover-foreground shadow-lg">
                       <button type="button" disabled={!status?.exe || batchBusy} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-accent disabled:opacity-50" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); setCreateOpen(true) }}>
-                        <Plus className="size-3.5" />新建嘉立创工程（Beta）
+                        <Plus className="size-3.5" />新建嘉立创工程
                       </button>
                       <button type="button" disabled={!status?.exe || batchBusy} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-accent disabled:opacity-50" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); setImportOpen(true) }}>
                         <FolderOpen className="size-3.5" />从嘉立创工作区导入

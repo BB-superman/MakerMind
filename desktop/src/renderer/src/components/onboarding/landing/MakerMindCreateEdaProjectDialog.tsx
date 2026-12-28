@@ -10,6 +10,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { DialogCancel, DialogError, DialogWarning } from '@/components/ui/dialog-parts'
+import { bindMakerMindProject } from '@/lib/makermind-open-project'
 
 export function MakerMindCreateEdaProjectDialog({
   open,
@@ -28,7 +29,8 @@ export function MakerMindCreateEdaProjectDialog({
     setError('')
     try {
       if (!window.makerMind) throw Error('MakerMind 本地服务不可用，请重启应用')
-      await window.makerMind('create-project', { name: name.trim() })
+      const result = await window.makerMind('create-project', { name: name.trim() })
+      await bindMakerMindProject(result)
       onOpenChange(false)
       setName('')
     } catch (cause) {
@@ -42,9 +44,10 @@ export function MakerMindCreateEdaProjectDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent size="form">
         <DialogHeader>
-          <DialogTitle>新建嘉立创 EDA 工程</DialogTitle>
+        <DialogTitle>新建嘉立创工程</DialogTitle>
           <DialogDescription size="compact">
-            使用当前嘉立创 EDA 客户端创建工程。创建能力取决于本机客户端提供的官方接口。
+            先创建一个本地空白工程。进入工程后，在 AI 对话里描述你想要的电路，MakerMind
+            会调用官方 Skill 生成原理图和 PCB。
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-1.5">
@@ -64,14 +67,14 @@ export function MakerMindCreateEdaProjectDialog({
             }}
           />
           <DialogWarning>
-            官方工程创建接口仍为 Beta，执行结果以嘉立创 EDA 客户端实际返回为准。若创建失败，请在客户端中创建工程后返回 MakerMind 打开。
+            许愿生成仅写入这个新建的本地 .eprj3 草稿，不会覆盖已有工程。生成结果会经过本地结构和电气检查，但投产前仍须在嘉立创 EDA 中复核。
           </DialogWarning>
           {error ? <DialogError>{error}</DialogError> : null}
         </div>
         <DialogFooter>
           <DialogCancel disabled={busy}>取消</DialogCancel>
           <Button type="button" size="sm" disabled={!name.trim() || busy} onClick={() => void create()}>
-            {busy ? '正在创建…' : '创建工程'}
+            {busy ? '正在创建草稿…' : '创建工程'}
           </Button>
         </DialogFooter>
       </DialogContent>

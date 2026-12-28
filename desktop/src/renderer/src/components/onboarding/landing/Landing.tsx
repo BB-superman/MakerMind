@@ -28,7 +28,7 @@ export default function Landing(): React.JSX.Element {
             </button>
             <button className={LANDING_ACTION_BUTTON_CLASS} onClick={() => setCreateOpen(true)}>
               <Plus className="size-3.5" />
-              {t('makerMind.landing.createProject', '新建嘉立创工程（实验功能）')}
+              {t('makerMind.landing.createProject', '新建嘉立创工程')}
             </button>
           </div>
         </div>

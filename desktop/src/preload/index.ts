@@ -262,3 +262,13 @@ if (process.platform === 'darwin') {
 contextBridge.exposeInMainWorld('makerMind', (op: string, args?: unknown) =>
   ipcRenderer.invoke('mm:settings', op, args)
 )
+
+contextBridge.exposeInMainWorld(
+  'makerMindOn',
+  (channel: string, listener: (payload: unknown) => void): (() => void) => {
+    if (channel !== 'mm:wish-progress') return () => {}
+    const wrapped = (_event: Electron.IpcRendererEvent, payload: unknown): void => listener(payload)
+    ipcRenderer.on(channel, wrapped)
+    return () => ipcRenderer.removeListener(channel, wrapped)
+  }
+)

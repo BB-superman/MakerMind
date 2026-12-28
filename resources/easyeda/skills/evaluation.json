@@ -1,0 +1,28 @@
+{
+  "easyeda-eprj3-skill": {
+    "status": "verified",
+    "role": "generator",
+    "evidence": "Local Node 24.24.0 run: smoke 131/131, pipeline PASS, DFM 90/90. The explicit-layout ai-resistor-link fixture built with 0 validation, ERC and DRC errors, 100/100 lint and DRC, design audit true and schematic-to-PCB netlist match.",
+    "verifiedVersions": ["4.1.140"]
+  },
+  "easyeda-format-skill": {
+    "status": "reference-only",
+    "role": "format-reference",
+    "evidence": "Standalone validate-source.js runs without Node dependencies, but against easyeda-eprj3-skill 2.2.13 output it reports schema drift (PCB 10 errors, schematic 1 error/1 warning). It is therefore not used as a release gate; the generator's integrated validation, ERC, intent, layout, DRC, audit and netlist gates remain authoritative."
+  },
+  "easyeda-api-skill": {
+    "status": "knowledge-only",
+    "role": "reference",
+    "evidence": "Contains API references and examples only; no live bridge or drawing executor."
+  },
+  "extension-dev-skill": {
+    "status": "knowledge-only",
+    "role": "reference",
+    "evidence": "Provides type-driven API lookup and recipes; actual runtime is EasyEDA extension sandbox."
+  },
+  "easyeda-enhanced-schematic-skill": {
+    "status": "incompatible",
+    "role": "schematic-procedure",
+    "evidence": "Instruction-only workflow requires localhost:49620 Run API Gateway and ships no executable scripts; old bridge is not a supported MakerMind runtime."
+  }
+}

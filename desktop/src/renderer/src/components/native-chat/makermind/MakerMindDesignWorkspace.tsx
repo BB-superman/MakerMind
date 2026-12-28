@@ -165,6 +165,19 @@ export function MakerMindDesignWorkspace({
     void refresh().then(() => refreshPreview())
   }, [refresh, refreshPreview])
 
+  useEffect(
+    () =>
+      window.makerMindOn?.('mm:wish-progress', (payload: { stage?: string; message?: string }) => {
+        if (payload?.stage === 'generated') {
+          window.setTimeout(() => void refreshAll(), 120)
+          setNotice('AI 许愿工程已生成，正在读取嘉立创 EDA 实际内容')
+        } else if (payload?.stage === 'failed') {
+          setNotice(payload.message || 'AI 许愿生成失败，草稿保持不变')
+        }
+      }) || (() => {}),
+    [refreshAll]
+  )
+
   const changePreviewMode = async (mode: '2d' | '3d'): Promise<void> => {
     if (!window.makerMind || mode === previewMode) return
     setPreviewMode(mode)

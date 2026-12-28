@@ -149,6 +149,7 @@ declare global {
   // oxlint-disable-next-line typescript-eslint/consistent-type-definitions -- declaration merging requires interface
   interface Window {
     makerMind?: (op: string, args?: unknown) => Promise<any>
+    makerMindOn?: (channel: string, listener: (payload: any) => void) => () => void
     __paneManagers?: Map<string, PaneManager>
     __onboardingFeatureSetupDeps?: OnboardingFeatureSetupDeps
     __terminalParkingDebug?: {

@@ -10,19 +10,24 @@ const spec={
  eda_get_component_stats:['components','统计当前页电阻电容和 U 位号数量'],
  eda_find_component:['components','按位号查询单个器件的型号及封装'],
  eda_get_project_summary:['project','工程及当前文档概览'],
- eda_propose_change:['project','直接为修改请求生成真实工程变更计划并等待用户确认，绝不直接修改或保存工程。原理图改名时可省略 expected，由服务端读取当前值。']
+ eda_propose_change:['project','直接为修改请求生成真实工程变更计划并等待用户确认，绝不直接修改或保存工程。原理图改名时可省略 expected，由服务端读取当前值。'],
+ wish_generate:['project','在 MakerMind 新建的空白本地工程草稿中，按用户许愿调用已安装的嘉立创官方 Skill 生成并校验原理图和 PCB。仅用于从零设计新电路，不用于查询或修改已有工程。'],
+ skill_list:['','列出已安装的 EasyEDA Skill、版本、许可证和本地验证状态'],
+ skill_inspect:['','读取指定 Skill 的 SKILL.md 或经过路径白名单校验的参考文件']
 }
 export const tools=Object.entries(spec).map(([name,[,description]])=>{
  const find=name==='eda_find_component'
  const proposal=name==='eda_propose_change'
- return {type:'function',function:{name,description,parameters:{type:'object',properties:find?{ref:{type:'string',description:'位号如 U3'}}:proposal?{
+ const inspectSkill=name==='skill_inspect'
+  const wish=name==='wish_generate'
+ return {type:'function',function:{name,description,parameters:{type:'object',properties:find?{ref:{type:'string',description:'位号如 U3'}}:inspectSkill?{id:{type:'string',description:'Skill 标识'},file:{type:'string',description:'可选的 Skill 内相对文件路径，默认 SKILL.md'}}:wish?{wish:{type:'string',description:'用户希望生成的电路或产品的完整需求，包含电源、接口、功能和尺寸约束'}}:proposal?{
   kind:{type:'string',enum:['schematic.setComponentName','pcb.moveComponentBy'],description:'修改原理图器件名称或移动 PCB 器件'},
   ref:{type:'string',description:'唯一器件位号，如 R1'},
   expected:{type:'string',description:'原理图器件当前显示值，可省略，由服务端读取并绑定'},
   value:{type:'string',description:'原理图器件新显示值，仅名称修改时提供'},
   dx:{type:'number',description:'PCB X 方向增量，仅移动时提供'},
   dy:{type:'number',description:'PCB Y 方向增量，仅移动时提供'},
- }:{},required:find?['ref']:proposal?['kind','ref']:[],additionalProperties:false}}}
+ }:{},required:find?['ref']:inspectSkill?['id']:wish?['wish']:proposal?['kind','ref']:[],additionalProperties:false}}}
 })
 export function reference(key){
  const references={
@@ -35,6 +40,22 @@ export function reference(key){
 }
 export async function execute(eda,fn,deps={}){
  if(!Object.hasOwn(spec,fn.name))throw Error('禁止调用未授权工具')
+ if(fn.name==='skill_list')return {skills:deps.skills?.list?.()||[]}
+ if(fn.name==='skill_inspect'){
+  let raw
+  try{raw=JSON.parse(fn.arguments||'{}')}catch{throw Error('工具参数无效')}
+  if(!raw||typeof raw.id!=='string'||raw.file!==undefined&&typeof raw.file!=='string')throw Error('工具参数无效')
+  if(!deps.skills)throw Error('Skill 注册表不可用')
+  return deps.skills.inspect(raw.id,raw.file)
+ }
+ if(fn.name==='wish_generate'){
+  let raw
+  try{raw=JSON.parse(fn.arguments||'{}')}catch{throw Error('工具参数无效')}
+  const keys=raw&&typeof raw==='object'&&!Array.isArray(raw)?Object.keys(raw):[]
+  if(keys.length!==1||keys[0]!=='wish'||typeof raw.wish!=='string'||!raw.wish.trim()||raw.wish.length>4000)throw Error('工具参数无效')
+  if(!deps.wish||typeof deps.wish.generate!=='function')throw Error('AI 许愿生成服务不可用')
+  return deps.wish.generate(raw.wish.trim())
+ }
  if(fn.name==='eda_propose_change'){
   if(!deps.mutation)throw Error('工程变更服务不可用')
   let raw

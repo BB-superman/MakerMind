@@ -68,6 +68,13 @@ export function MakerMindDesignWorkspace({
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busyTarget, setBusyTarget] = useState('')
+  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview'>('nets')
+  const [previewMode, setPreviewMode] = useState<'2d' | '3d'>('2d')
+  const [selectedNet, setSelectedNet] = useState('')
+  const [componentFilter, setComponentFilter] = useState<'all' | 'top' | 'bottom'>('all')
+  const [componentQuery, setComponentQuery] = useState('')
+  const [layerBusy, setLayerBusy] = useState(false)
+  const [layerPreset, setLayerPreset] = useState<'all' | 'top' | 'bottom' | 'copper'>('all')
   const [changedRefs, setChangedRefs] = useState<Set<string>>(() => new Set())
   const rootRef = useRef<HTMLElement | null>(null)
   const activeChatScope = activeMakerMindChatScope()
@@ -119,7 +126,7 @@ export function MakerMindDesignWorkspace({
     if (!window.makerMind || previewInFlight.current) return
     previewInFlight.current = true
     try {
-      const next = (await window.makerMind('design-preview')) as {
+      const next = (await window.makerMind('design-preview', { mode: previewMode })) as {
         projectUuid?: string
         documentId?: string
         preview?: MakerMindLiveDesign['preview']
@@ -145,7 +152,7 @@ export function MakerMindDesignWorkspace({
     } finally {
       previewInFlight.current = false
     }
-  }, [])
+  }, [previewMode])
 
   useEffect(() => {
     void refresh()
@@ -157,6 +164,51 @@ export function MakerMindDesignWorkspace({
   const refreshAll = useCallback((): void => {
     void refresh().then(() => refreshPreview())
   }, [refresh, refreshPreview])
+
+  const changePreviewMode = async (mode: '2d' | '3d'): Promise<void> => {
+    if (!window.makerMind || mode === previewMode) return
+    setPreviewMode(mode)
+    try {
+      const next = (await window.makerMind('design-preview', { mode })) as {
+        preview?: MakerMindLiveDesign['preview']
+        updatedAt?: number
+      }
+      if (next?.preview) {
+        setSnapshot((current) => current ? { ...current, preview: next.preview ?? null, updatedAt: next.updatedAt || current.updatedAt } : current)
+      }
+    } catch (cause) {
+      setError(String(cause).replace(/^.*Error: /, ''))
+    }
+  }
+
+  const applyLayerPreset = async (preset: 'all' | 'top' | 'bottom' | 'copper'): Promise<void> => {
+    if (!window.makerMind || layerBusy) return
+    const inner = (snapshot?.pcbLayers || []).filter((layer) => layer.id >= 15 && layer.id <= 44).map((layer) => layer.id)
+    const ids = preset === 'top' ? [1, 3, 4, 11] : preset === 'bottom' ? [2, 3, 4, 11] : preset === 'copper' ? [1, 2, ...inner] : [1, 2, 3, 4, 11, ...inner]
+    setLayerBusy(true)
+    try {
+      const next = (await window.makerMind('design-layer-view', { layers: ids })) as { preview?: MakerMindLiveDesign['preview']; updatedAt?: number }
+      setLayerPreset(preset)
+      if (next?.preview) setSnapshot((current) => current ? { ...current, preview: next.preview ?? null, updatedAt: next.updatedAt || current.updatedAt } : current)
+      setNotice('')
+    } catch (cause) {
+      setNotice(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setLayerBusy(false)
+    }
+  }
+
+  const highlightNet = async (name: string): Promise<void> => {
+    setSelectedNet(name)
+    if (!window.makerMind || !isPcb) return
+    try {
+      const next = (await window.makerMind('design-net-highlight', { name })) as { preview?: MakerMindLiveDesign['preview']; updatedAt?: number }
+      if (next?.preview) setSnapshot((current) => current ? { ...current, preview: next.preview ?? null, updatedAt: next.updatedAt || current.updatedAt } : current)
+      setNotice('')
+    } catch (cause) {
+      setNotice(String(cause).replace(/^.*Error: /, ''))
+    }
+  }
 
   useEffect(() => {
     onAvailabilityChange(Boolean(snapshot?.project && snapshot.boards.length > 0))
@@ -172,6 +224,12 @@ export function MakerMindDesignWorkspace({
         board.pcb?.id === current?.id ||
         board.schematic?.pages.some((page) => page.id === current?.id)
     ) || snapshot.boards[0]
+  const visibleComponents = snapshot.components.filter((component) => {
+    if (componentFilter === 'top' && component.layer !== 1) return false
+    if (componentFilter === 'bottom' && component.layer !== 2) return false
+    const query = componentQuery.trim().toLowerCase()
+    return !query || component.ref.toLowerCase().includes(query) || (component.name || '').toLowerCase().includes(query) || (component.manufacturerId || '').toLowerCase().includes(query)
+  })
 
   const resizeInspectorTo = (value: number): void => {
     const available = rootRef.current?.clientHeight || 0
@@ -276,6 +334,20 @@ export function MakerMindDesignWorkspace({
           <span className="size-1.5 rounded-full bg-status-success motion-safe:animate-pulse" />
           实时
         </span>
+        {isPcb ? (
+          <span className="inline-flex overflow-hidden rounded border border-border">
+            {(['2d', '3d'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                className={cn('px-1.5 py-0.5 text-2xs', previewMode === mode ? 'bg-accent text-foreground' : 'text-muted-foreground')}
+                onClick={() => void changePreviewMode(mode)}
+              >
+                {mode.toUpperCase()}
+              </button>
+            ))}
+          </span>
+        ) : null}
         <Button
           type="button"
           variant="ghost"
@@ -401,8 +473,35 @@ export function MakerMindDesignWorkspace({
             )}
           </Button>
         </div>
+        <div role="tablist" className="flex h-8 shrink-0 items-center gap-1 border-b border-border px-2">
+          {([
+            ['nets', '网络'],
+            ...(isPcb ? [['layers', '图层']] : []),
+            ['components', '器件'],
+            ['overview', isPcb ? '概览' : '页信息']
+          ] as Array<[typeof inspectorTab, string]>).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={inspectorTab === id}
+              className={cn('rounded px-2 py-1 text-2xs', inspectorTab === id ? 'bg-accent font-medium text-foreground' : 'text-muted-foreground hover:bg-accent/50')}
+              onClick={() => {
+                setInspectorTab(id)
+                if (id === 'components' && !isPcb) setComponentFilter('all')
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
-        {inspectorOpen && isPcb && snapshot.nets.length > 0 ? (
+        {inspectorOpen && inspectorTab === 'nets' ? (
+          <div className="min-h-0 flex-1 overflow-auto p-2">
+            <div className="mb-2 text-2xs text-muted-foreground">
+              {selectedNet ? `当前网络：${selectedNet}` : '选择网络以高亮对应焊盘和走线'}
+            </div>
+            {isPcb && snapshot.nets.length > 0 ? (
           <div className="flex max-h-16 shrink-0 flex-wrap gap-1 overflow-y-auto border-b border-border px-2.5 py-1.5">
             {snapshot.nets.map((net) => {
               const reference = referenceFromNet(snapshot, activeBoard!.id, net)
@@ -416,12 +515,15 @@ export function MakerMindDesignWorkspace({
                   aria-pressed={referenced}
                   className={cn(
                     'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-2xs transition-colors',
-                    referenced
+                    selectedNet === net || referenced
                       ? 'border-primary/55 bg-primary/10 text-foreground'
                       : 'border-border bg-muted/35 text-muted-foreground hover:bg-accent'
                   )}
                   onClick={(event) => {
-                    if (event.detail <= 1) addReference(reference)
+                    if (event.detail <= 1) {
+                      addReference(reference)
+                      void highlightNet(net)
+                    }
                   }}
                   onDoubleClick={() => void focusReference(reference)}
                 >
@@ -431,11 +533,50 @@ export function MakerMindDesignWorkspace({
               )
             })}
           </div>
+            ) : <div className="text-2xs text-muted-foreground">当前文档没有网络数据</div>}
+          </div>
         ) : null}
 
-        {inspectorOpen ? (
-          <div className="min-h-0 flex-1 overflow-auto">
-            {snapshot.components.length > 0 ? (
+        {inspectorOpen && inspectorTab === 'layers' && isPcb ? (
+          <div className="min-h-0 flex-1 overflow-auto p-2.5 text-2xs">
+            <div className="mb-2 flex flex-wrap gap-1">
+              {([['all','全部重要图层'],['top','顶层'],['bottom','底层'],['copper','仅铜层']] as const).map(([id,label]) => (
+                <button key={id} type="button" disabled={layerBusy} className={cn('rounded border px-1.5 py-1', layerPreset === id ? 'border-primary/55 bg-primary/10' : 'border-border text-muted-foreground')} onClick={() => void applyLayerPreset(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="grid gap-1 text-muted-foreground">
+              <div>顶层铜 · 底层铜 · 丝印 · 板框与尺寸</div>
+              {(snapshot.pcbLayers || []).some((layer) => layer.id >= 15 && layer.id <= 44) ? <details><summary className="cursor-pointer">内层铜（{ (snapshot.pcbLayers || []).filter((layer) => layer.id >= 15 && layer.id <= 44).length } 层）</summary><div className="mt-1 pl-3">{(snapshot.pcbLayers || []).filter((layer) => layer.id >= 15 && layer.id <= 44).map((layer) => layer.name).join('、')}</div></details> : null}
+            </div>
+          </div>
+        ) : null}
+
+        {inspectorOpen && inspectorTab === 'overview' ? (
+          <div className="min-h-0 flex-1 overflow-auto p-3 text-xs">
+            <div className="grid grid-cols-2 gap-2">
+              <div>文档：{current?.name || '—'}</div>
+              <div>器件：{snapshot.components.length}</div>
+              <div>{isPcb ? '网络' : '图页'}：{isPcb ? snapshot.nets.length : snapshot.boards.reduce((total, board) => total + (board.schematic?.pages.length || 0), 0)}</div>
+              <div>铜层：{isPcb ? (snapshot.pcbLayers || []).filter((layer) => layer.type === 'SIGNAL').length : '—'}</div>
+            </div>
+            <div className="mt-3 text-2xs text-muted-foreground">最近刷新：{new Date(snapshot.updatedAt).toLocaleTimeString('zh-CN', { hour12: false })}</div>
+          </div>
+        ) : null}
+
+        {inspectorOpen && inspectorTab === 'components' ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            {isPcb ? (
+              <div className="flex shrink-0 items-center gap-1 border-b border-border p-1.5">
+                <input value={componentQuery} onChange={(event) => setComponentQuery(event.target.value)} placeholder="搜索位号或型号" className="h-6 min-w-0 flex-1 rounded border border-border bg-background px-2 text-2xs outline-none" />
+                {([['all','全部'],['top','顶层'],['bottom','底层']] as const).map(([id,label]) => (
+                  <button key={id} type="button" className={cn('rounded px-1.5 py-1 text-2xs', componentFilter === id ? 'bg-accent text-foreground' : 'text-muted-foreground')} onClick={() => setComponentFilter(id)}>{label}</button>
+                ))}
+              </div>
+            ) : null}
+            <div className="min-h-0 flex-1 overflow-auto">
+            {visibleComponents.length > 0 ? (
               <table className="w-full border-collapse text-left text-2xs">
                 <thead className="sticky top-0 z-[1] bg-background text-muted-foreground">
                   <tr className="border-b border-border">
@@ -458,7 +599,7 @@ export function MakerMindDesignWorkspace({
                   </tr>
                 </thead>
                 <tbody>
-                  {snapshot.components.map((component) => {
+                  {visibleComponents.map((component) => {
                     const reference = referenceFromComponent(snapshot, activeBoard!.id, component)
                     const referenced = references.some((item) => item.key === reference.key)
                     const edaSelected =
@@ -584,6 +725,7 @@ export function MakerMindDesignWorkspace({
                 {current ? '当前文档没有读取到器件' : '暂无活动文档'}
               </div>
             )}
+            </div>
           </div>
         ) : null}
       </section>

@@ -28,6 +28,7 @@ import type { FloatingWorkspacePanelState } from '../components/floating-termina
 import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import { MakerMindProjectSidebar } from '../components/sidebar/chrome/MakerMindProjectSidebar'
 import { MakerMindWorkbench } from '../components/native-chat/makermind/MakerMindWorkbench'
+import { MakerMindStartupGate } from '../components/onboarding/MakerMindStartupGate'
 
 // Skips the shell render each workspace switch causes; its props only change on toggle.
 const MemoFloatingTerminalToggleButton = memo(FloatingTerminalToggleButton)
@@ -128,7 +129,7 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
   )
 }
 
-export function AppWorkspaceShell(props: {
+function AppWorkspaceShellInner(props: {
   layout: AppChromeLayout
   floatingWorkspace: FloatingWorkspacePanelState
 }): React.JSX.Element {
@@ -378,4 +379,12 @@ export function AppWorkspaceShell(props: {
       </div>
     </RecoverableRenderErrorBoundary>
   )
+}
+
+export function AppWorkspaceShell(props: {
+  layout: AppChromeLayout
+  floatingWorkspace: FloatingWorkspacePanelState
+}): React.JSX.Element {
+  const inner = <AppWorkspaceShellInner {...props} />
+  return isMakerMindChatOnly() ? <MakerMindStartupGate>{inner}</MakerMindStartupGate> : inner
 }

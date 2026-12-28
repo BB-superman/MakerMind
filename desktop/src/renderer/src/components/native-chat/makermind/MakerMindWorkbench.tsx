@@ -7,6 +7,8 @@ import {
   DESIGN_DEFAULT_WIDTH,
   DESIGN_MAX_WIDTH,
   DESIGN_MIN_WIDTH,
+  CHAT_DEFAULT_WIDTH,
+  CHAT_MIN_WIDTH,
   clampDesignWidth,
   updateMakerMindWorkbenchLayout,
   useMakerMindWorkbenchLayout
@@ -47,6 +49,8 @@ export function MakerMindWorkbench({
         true
       )
     : DESIGN_MAX_WIDTH
+  const contentAvailable = Math.max(0, availableWidth - 70)
+  const chatWidth = showChat ? Math.max(CHAT_MIN_WIDTH, contentAvailable - designWidth) : 0
 
   const beginResize = (event: React.PointerEvent<HTMLDivElement>): void => {
     if (event.button !== 0) return
@@ -54,12 +58,13 @@ export function MakerMindWorkbench({
     const startX = event.clientX
     const startWidth = designWidth
     const move = (moveEvent: PointerEvent): void => {
+      const total = contentAvailable || DESIGN_MAX_WIDTH + CHAT_MIN_WIDTH
+      const maxDesign = Math.min(DESIGN_MAX_WIDTH, Math.max(DESIGN_MIN_WIDTH, total - CHAT_MIN_WIDTH))
       const next = clampDesignWidth(
-        startWidth + (moveEvent.clientX - startX),
-        availableWidth || DESIGN_MAX_WIDTH + 360,
-        true
+        startWidth + (moveEvent.clientX - startX), total, true
       )
-      updateMakerMindWorkbenchLayout({ designWidth: next })
+      const bounded = Math.min(maxDesign, next)
+      updateMakerMindWorkbenchLayout({ designWidth: bounded, chatWidth: Math.max(CHAT_MIN_WIDTH, total - bounded) })
     }
     const stop = (): void => {
       window.removeEventListener('pointermove', move)
@@ -123,16 +128,16 @@ export function MakerMindWorkbench({
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="调整设计工作区宽度"
+          aria-label="调整 AI 对话宽度"
           aria-valuemin={DESIGN_MIN_WIDTH}
           aria-valuemax={DESIGN_MAX_WIDTH}
           aria-valuenow={designWidth}
           tabIndex={0}
-          title="拖动调整宽度，双击恢复默认"
+          title="拖动调整设计与对话宽度，双击恢复默认"
           className="w-1.5 shrink-0 cursor-col-resize border-x border-border/70 bg-muted/30 outline-none hover:bg-accent focus-visible:bg-ring"
           onPointerDown={beginResize}
           onDoubleClick={() =>
-            updateMakerMindWorkbenchLayout({ designWidth: DESIGN_DEFAULT_WIDTH })
+            updateMakerMindWorkbenchLayout({ designWidth: DESIGN_DEFAULT_WIDTH, chatWidth: CHAT_DEFAULT_WIDTH })
           }
           onKeyDown={(event) => {
             if (event.key === 'ArrowLeft') {
@@ -170,7 +175,25 @@ export function MakerMindWorkbench({
         </div>
       ) : null}
       <TerminalWorkbenchContainer isVisible={chatVisible && showChat}>
-        {chat}
+        <div
+          className={showChat ? 'relative flex min-h-0 min-w-0 shrink-0' : 'hidden'}
+          style={showChat ? { width: chatWidth } : undefined}
+        >
+          {showChat ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className="absolute right-1 top-1 z-30"
+              title="收起 AI 对话"
+              aria-label="收起 AI 对话"
+              onClick={() => updateMakerMindWorkbenchLayout({ chatOpen: false })}
+            >
+              <PanelRightClose className="size-3.5" />
+            </Button>
+          ) : null}
+          <div className="flex min-h-0 min-w-0 flex-1">{chat}</div>
+        </div>
       </TerminalWorkbenchContainer>
 
       <aside className="flex w-8 shrink-0 flex-col items-center border-l border-border bg-sidebar py-2">
@@ -178,8 +201,8 @@ export function MakerMindWorkbench({
           type="button"
           variant="ghost"
           size="icon-xs"
-          title={showChat ? '收起 AI 对话' : '展开 AI 对话'}
-          aria-label={showChat ? '收起 AI 对话' : '展开 AI 对话'}
+          title={showChat ? '收起对话边栏' : '展开 AI 对话'}
+          aria-label={showChat ? '收起对话边栏' : '展开 AI 对话'}
           onClick={() => updateMakerMindWorkbenchLayout({ chatOpen: !showChat })}
         >
           {showChat ? (

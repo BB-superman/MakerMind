@@ -137,6 +137,7 @@ return {project:projectView,boards,currentDocument}
 const liveDesignCode=structureBase+`
 let components=[]
 let nets=[]
+let pcbLayers=[]
 let selection={documentId:"",primitiveIds:[],componentRefs:[],updatedAt:Date.now()}
 if(currentDocument) {
  if(currentDocument.type===1) {
@@ -159,8 +160,10 @@ if(currentDocument) {
    x:Number(item.getState_X?.()),
    y:Number(item.getState_Y?.()),
    rotation:Number(item.getState_Rotation?.())||0,
+   layer:Number(item.getState_Layer?.())||0,
   })).filter((item)=>item.ref)
   nets=(await eda.pcb_Net.getAllNetName()||[]).map(String)
+  try{pcbLayers=(await eda.pcb_Layer.getAllLayers()||[]).filter(layer=>layer.layerStatus!==0).map(layer=>({id:Number(layer.id),name:String(layer.name||""),color:String(layer.color||""),type:String(layer.type||""),layerStatus:Number(layer.layerStatus||0)}))}catch{}
  }
  try{
   const selected=currentDocument.type===1
@@ -192,15 +195,27 @@ if(currentDocument) {
   }
  }catch{}
 }
-return {project:projectView,boards,currentDocument,components,nets,selection,preview}
+return {project:projectView,boards,currentDocument,components,nets,pcbLayers,selection,preview}
 `
 const previewCode=structureBase+`
+const previewMode=__CLI__.args?.mode==="3d"?"3d":"2d"
 let preview=null
 if(currentDocument) {
  let bytes=null
  let mime="image/png"
  let blob=null
- if(currentDocument.type===1){
+ if(currentDocument.type===3&&previewMode==="3d"){
+  let previewTab=""
+  try{
+   previewTab=await eda.dmt_EditorControl.openPcb3DPreview(currentDocument.tabId)
+   if(previewTab)await eda.dmt_EditorControl.activateDocument(previewTab)
+   if(previewTab&&await eda.dmt_EditorControl.waitForDocumentReady(previewTab,20000)){
+    blob=await eda.dmt_EditorControl.getCurrentRenderedAreaImage(previewTab)
+   }
+  }catch{}
+  try{if(previewTab)await eda.dmt_EditorControl.activateDocument(currentDocument.tabId)}catch{}
+ }
+ if(!bytes&&!blob&&currentDocument.type===1){
   try{
    const file=await eda.sch_ManufactureData.getPngFile("makermind-preview",{width:2400})
    if(file&&typeof file.arrayBuffer==="function"&&file.size<=6000000){
@@ -212,7 +227,7 @@ if(currentDocument) {
    }
   }catch{}
  }
- if(!bytes&&currentDocument.type===3){
+ if(!bytes&&!blob&&currentDocument.type===3){
   let previewTab=""
   try{
    previewTab=await eda.dmt_EditorControl.openPcb2DPreview(currentDocument.tabId)
@@ -240,7 +255,18 @@ if(currentDocument) {
   preview={mime,base64:btoa(binary),bytes:bytes.length}
  }
 }
-return {projectUuid:projectView.uuid,documentId:currentDocument?.id||"",preview}
+return {projectUuid:projectView.uuid,documentId:currentDocument?.id||"",preview,mode:previewMode}
+`
+const layerViewCode=`
+const ids=Array.isArray(__CLI__.args?.layers)?__CLI__.args.layers:[]
+const ok=await eda.pcb_Layer.setLayerVisible(ids,true)
+return {ok:Boolean(ok),layers:ids.map(Number)}
+`
+const netHighlightCode=`
+const name=String(__CLI__.args?.name||"")
+await eda.pcb_Net.unhighlightAllNets?.()
+const ok=await eda.pcb_Net.highlightNet(name)
+return {ok:Boolean(ok),name}
 `
 const focusObjectCode=`
 const cliArgs=__CLI__.args||{}
@@ -482,23 +508,51 @@ export class EasyEdaCliAdapter{
  this.lastLive=fresh
  return fresh
  }
- async highQualityPreview(){
+ async highQualityPreview(mode="2d"){
+ const previewMode=mode==="3d"?"3d":"2d"
  const cached=()=>{
-  const key=(this.current?.uuid||'')+'|'+(this.current?.document||'')
-  return this.previewCache.get(key)||{projectUuid:this.current?.uuid||'',documentId:this.current?.document||'',preview:null,updatedAt:Date.now()}
+  const key=(this.current?.uuid||'')+'|'+(this.current?.document||'')+'|'+previewMode
+  return this.previewCache.get(key)||{projectUuid:this.current?.uuid||'',documentId:this.current?.document||'',preview:null,mode:previewMode,updatedAt:Date.now()}
  }
  const fresh=await this.tryExclusive(async()=>{
   await this.detect()
   const id=this.selected
   if(!id||!this.current)return null
-  const data=await this.run(this.exe,['invoke','--session',id,'--timeout','35000','--code',previewCode],50000)
+  const data=await this.run(this.exe,['invoke','--session',id,'--timeout','35000','--args',JSON.stringify({mode:previewMode}),'--code',previewCode],50000)
   if(id!==this.selected)throw Error('窗口已切换')
   if(!data?.projectUuid||!data?.preview)return null
   const result={...data,updatedAt:Date.now()}
-  this.previewCache.set(data.projectUuid+'|'+data.documentId,result)
+  this.previewCache.set(data.projectUuid+'|'+data.documentId+'|'+previewMode,result)
   return result
  })
  return fresh||cached()
+ }
+ async layerView(layers){
+ if(!Array.isArray(layers)||!layers.every(id=>Number.isInteger(Number(id))))throw Error('图层选择无效')
+ const ids=[...new Set(layers.map(Number))]
+ return this.exclusive(async()=>{
+  await this.detect()
+  const id=this.selected
+  if(!id||!this.current||!this.currentPath&&!this.current.uuid)throw Error('请先打开 PCB')
+  await this.run(this.exe,['invoke','--session',id,'--timeout','20000','--args',JSON.stringify({layers:ids}),'--code',layerViewCode],30000)
+  const data=await this.run(this.exe,['invoke','--session',id,'--timeout','35000','--args',JSON.stringify({mode:'2d'}),'--code',previewCode],50000)
+  if(!data?.preview)throw Error('嘉立创未返回图层预览')
+  const result={...data,projectUuid:data.projectUuid||this.current.uuid,documentId:data.documentId||this.current.document,preview:data.preview,mode:'2d',updatedAt:Date.now(),layerIds:ids}
+  this.previewCache.set(result.projectUuid+'|'+result.documentId+'|2d',result)
+  return result
+ })
+ }
+ async highlightNet(name){
+ if(typeof name!=='string'||!name.trim())throw Error('网络名称无效')
+ return this.exclusive(async()=>{
+  await this.detect()
+  const id=this.selected
+  if(!id||!this.current)throw Error('请先打开 PCB')
+  await this.run(this.exe,['invoke','--session',id,'--timeout','20000','--args',JSON.stringify({name}),'--code',netHighlightCode],30000)
+  const data=await this.run(this.exe,['invoke','--session',id,'--timeout','35000','--args',JSON.stringify({mode:'2d'}),'--code',previewCode],50000)
+  if(!data?.preview)throw Error('嘉立创未返回网络高亮画面')
+  return {...data,projectUuid:data.projectUuid||this.current.uuid,documentId:data.documentId||this.current.document,mode:'2d',updatedAt:Date.now()}
+ })
  }
  async openDocument(uuid){
  if(typeof uuid!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(uuid))throw Error('文档标识无效')

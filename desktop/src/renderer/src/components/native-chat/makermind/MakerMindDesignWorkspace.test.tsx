@@ -69,13 +69,16 @@ it('adds precise chat references from table and nets, shows EDA selection and fo
   setMakerMindVisibleChatScope('agent-session:test', true)
   render(<MakerMindDesignWorkspace />)
   expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
+  fireEvent.click(screen.getByRole('tab', { name: '器件' }))
   expect(screen.getByText('EDA')).toBeTruthy()
   fireEvent.click(screen.getByText('R1'))
   expect(makerMindReferences('agent-session:test').some((item) => item.kind === 'component')).toBe(
     true
   )
+  fireEvent.click(screen.getByRole('tab', { name: '网络' }))
   fireEvent.click(screen.getByRole('button', { name: 'VCC' }))
   expect(makerMindReferences('agent-session:test').some((item) => item.kind === 'net')).toBe(true)
+  fireEvent.click(screen.getByRole('tab', { name: '器件' }))
   fireEvent.doubleClick(screen.getByText('R1'))
   await waitFor(() =>
     expect(window.makerMind).toHaveBeenCalledWith('eda-focus-object', {
@@ -98,9 +101,12 @@ it('shows the official live image, component values, PCB coordinates and updates
   const { container } = render(<MakerMindDesignWorkspace />)
 
   expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
+  fireEvent.click(screen.getByRole('tab', { name: '器件' }))
   expect(screen.getByText('R1')).toBeTruthy()
   expect(screen.getByText('160.00')).toBeTruthy()
+  fireEvent.click(screen.getByRole('tab', { name: '网络' }))
   expect(screen.getByText('GND')).toBeTruthy()
+  fireEvent.click(screen.getByRole('tab', { name: '器件' }))
   expect(container.querySelector('img')?.getAttribute('src')).toContain('data:image/png;base64,')
 
   current = snapshot(205)

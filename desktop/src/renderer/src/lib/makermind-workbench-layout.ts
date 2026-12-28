@@ -5,11 +5,14 @@ export const DESIGN_MIN_WIDTH = 340
 export const DESIGN_MAX_WIDTH = 720
 export const DESIGN_DEFAULT_WIDTH = 480
 export const CHAT_MIN_WIDTH = 360
+export const CHAT_MAX_WIDTH = 960
+export const CHAT_DEFAULT_WIDTH = 520
 export const INSPECTOR_MIN_HEIGHT = 140
 export const INSPECTOR_DEFAULT_HEIGHT = 280
 
 export type MakerMindWorkbenchLayout = {
   designWidth: number
+  chatWidth: number
   designOpen: boolean
   chatOpen: boolean
   inspectorHeight: number
@@ -18,6 +21,7 @@ export type MakerMindWorkbenchLayout = {
 
 export const DEFAULT_MAKERMIND_WORKBENCH_LAYOUT: MakerMindWorkbenchLayout = {
   designWidth: DESIGN_DEFAULT_WIDTH,
+  chatWidth: CHAT_DEFAULT_WIDTH,
   designOpen: true,
   chatOpen: true,
   inspectorHeight: INSPECTOR_DEFAULT_HEIGHT,
@@ -52,6 +56,13 @@ function normalizeLayout(value: unknown): MakerMindWorkbenchLayout {
         : DESIGN_DEFAULT_WIDTH,
       DESIGN_MIN_WIDTH,
       DESIGN_MAX_WIDTH
+    ),
+    chatWidth: clampNumber(
+      typeof raw.chatWidth === 'number' && Number.isFinite(raw.chatWidth)
+        ? raw.chatWidth
+        : CHAT_DEFAULT_WIDTH,
+      CHAT_MIN_WIDTH,
+      CHAT_MAX_WIDTH
     ),
     designOpen: typeof raw.designOpen === 'boolean' ? raw.designOpen : true,
     chatOpen: typeof raw.chatOpen === 'boolean' ? raw.chatOpen : true,

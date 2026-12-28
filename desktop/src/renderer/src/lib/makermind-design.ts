@@ -45,11 +45,19 @@ export type MakerMindDesignComponent = {
   x?: number
   y?: number
   rotation?: number
+  layer?: number
 }
 
 export type MakerMindLiveDesign = MakerMindDesignStructure & {
   components: MakerMindDesignComponent[]
   nets: string[]
+  pcbLayers?: Array<{
+    id: number
+    name: string
+    color: string
+    type: string
+    layerStatus: number
+  }>
   selection?: {
     documentId: string
     primitiveIds: string[]

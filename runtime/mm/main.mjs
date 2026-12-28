@@ -293,24 +293,36 @@ export async function startMakerMind() {
     await eda.connect(running);
     syncCurrentProjectToLibrary();
   }
+  let startupState = {stage:"checking",progress:5,message:"正在检查嘉立创 EDA 环境",loggedIn:false,canRetry:false,canSkip:false};
+  const updateStartup = patch => { startupState={...startupState,...patch}; };
   async function autoStartEasyEda() {
-    await ensureEdaExecutable(true);
-    if (!eda.exe) {
-      await detect(false);
-      return;
-    }
+    updateStartup({stage:"checking",progress:10,message:"正在检查嘉立创 EDA 环境",error:undefined,canRetry:false,canSkip:false});
     try {
+      await ensureEdaExecutable(true);
+      if (!eda.exe) throw Error("未检测到嘉立创 EDA 专业版");
+      updateStartup({stage:"launching",progress:25,message:"正在启动嘉立创 EDA 后台服务"});
       await eda.startHeadless();
       running = true;
       await detect(false);
-    } catch (cause) {
-      try {
-        await detect(false);
-      } catch {}
-      if (!eda.selected) eda.fault = cause.message;
+      updateStartup({stage:"connecting",progress:45,message:"正在连接嘉立创编辑器"});
+      await eda.listWorkspaceProjects().catch(()=>null);
+      updateStartup({stage:"account",progress:65,message:"正在恢复嘉立创账号",loggedIn:false});
+      const account=await eda.getAccountInfo();
+      if(!account?.loggedIn){
+        updateStartup({stage:"needs-login",progress:65,message:"请登录嘉立创账号后继续",loggedIn:false,canSkip:true});
+        return;
+      }
+      updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});
+      await eda.listWorkspaceProjects();
+      updateStartup({stage:"stabilizing",progress:92,message:"正在确认连接与账号状态",loggedIn:true});
+      const again=await eda.getAccountInfo();
+      if(!again?.loggedIn)throw Error("嘉立创账号状态不稳定，请重试");
+      updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",loggedIn:true,canRetry:false,canSkip:false});
+    } catch(cause) {
+      updateStartup({stage:"failed",message:String(cause?.message||cause),error:String(cause?.message||cause),canRetry:true,canSkip:true});
     }
   }
-  void autoStartEasyEda().catch(() => {});
+  void autoStartEasyEda();
   ipcMain.handle("mm:settings", async (event, op, args = {}) => {
     const frame = event.senderFrame;
     if (
@@ -320,6 +332,21 @@ export async function startMakerMind() {
     )
       throw Error("非本地工作台");
     if(op==='reference')return reference(args.key)
+    if(op==="startup-state")return startupState
+    if(op==="startup-retry"){void autoStartEasyEda();return startupState}
+    if(op==="startup-skip"){updateStartup({stage:"ready",progress:100,message:"已进入未连接模式",canRetry:false,canSkip:false});return startupState}
+    if(op==="startup-login"){
+      updateStartup({stage:"account",progress:65,message:"等待嘉立创账号登录",canRetry:false,canSkip:true})
+      eda.openDesktopLogin().then(async()=>{
+        for(let i=0;i<120;i++){
+          const account=await eda.getAccountInfo().catch(()=>null)
+          if(account?.loggedIn){updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});try{await eda.listWorkspaceProjects();updateStartup({stage:"stabilizing",progress:92,message:"正在确认连接与账号状态"});const again=await eda.getAccountInfo();if(!again?.loggedIn)throw Error("账号状态未稳定");updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",canRetry:false,canSkip:false})}catch(cause){updateStartup({stage:"failed",message:String(cause.message||cause),error:String(cause.message||cause),canRetry:true,canSkip:true})}return}
+          await new Promise(resolve=>setTimeout(resolve,500))
+        }
+        updateStartup({stage:"needs-login",progress:65,message:"登录尚未完成，请重试",canRetry:true,canSkip:true})
+      }).catch(cause=>updateStartup({stage:"failed",message:String(cause.message||cause),error:String(cause.message||cause),canRetry:true,canSkip:true}))
+      return startupState
+    }
     if(op==="refresh"){await detect(true);return edaStatus()}
     if (op === "status")
       return {
@@ -410,7 +437,9 @@ export async function startMakerMind() {
     if (op === "read") return eda.read(args.which);
     if (op === "design-structure") return eda.projectStructure();
     if (op === "design-live") return eda.liveDesign();
-    if (op === "design-preview") return eda.highQualityPreview();
+    if (op === "design-preview") return eda.highQualityPreview(args?.mode);
+    if (op === "design-layer-view") return eda.layerView(args?.layers);
+    if (op === "design-net-highlight") return eda.highlightNet(args?.name);
     if (op === "open-eda-document") return eda.openDocument(args.uuid);
     if (op === "reference-resolve") {
       const snapshot = await eda.liveDesign();

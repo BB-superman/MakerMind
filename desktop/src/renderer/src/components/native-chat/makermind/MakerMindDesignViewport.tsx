@@ -39,16 +39,19 @@ export function zoomViewportAt(
 export function MakerMindDesignViewport({
   src,
   alt,
-  documentId
+  documentId,
+  onRefresh = () => {}
 }: {
   src: string | null
   alt: string
   documentId: string
+  onRefresh?: () => void
 }): React.JSX.Element {
   const [view, setView] = useState<ViewState>(INITIAL_VIEW)
   const [dragging, setDragging] = useState(false)
   const viewportRef = useRef<HTMLDivElement | null>(null)
   const dragRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null)
+  const movedRef = useRef(false)
   const { zoom, pan } = view
   const hasImage = Boolean(src)
 
@@ -91,7 +94,7 @@ export function MakerMindDesignViewport({
       role="region"
       aria-label="实时画面缩放与平移"
       tabIndex={0}
-      title={src ? '滚轮缩放，按住左键拖动画面，双击复位' : undefined}
+      title={src ? '单击刷新画面，滚轮缩放，按住左键拖动，双击复位' : undefined}
       className={cn(
         'relative h-full w-full touch-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
         src && (dragging ? 'cursor-grabbing' : 'cursor-grab')
@@ -100,6 +103,7 @@ export function MakerMindDesignViewport({
         if (!src || event.button !== 0 || (event.target as HTMLElement).closest('button')) return
         event.preventDefault()
         event.currentTarget.setPointerCapture?.(event.pointerId)
+        movedRef.current = false
         dragRef.current = {
           x: event.clientX,
           y: event.clientY,
@@ -111,6 +115,9 @@ export function MakerMindDesignViewport({
       onPointerMove={(event) => {
         const drag = dragRef.current
         if (!drag) return
+        if (Math.abs(event.clientX - drag.x) > 4 || Math.abs(event.clientY - drag.y) > 4) {
+          movedRef.current = true
+        }
         setView((current) => ({
           ...current,
           pan: {
@@ -135,6 +142,10 @@ export function MakerMindDesignViewport({
       }}
       onDoubleClick={(event) => {
         if (!(event.target as HTMLElement).closest('button')) reset()
+      }}
+      onClick={(event) => {
+        if (!src || movedRef.current || (event.target as HTMLElement).closest('button')) return
+        onRefresh()
       }}
       onKeyDown={(event) => {
         if (!src) return

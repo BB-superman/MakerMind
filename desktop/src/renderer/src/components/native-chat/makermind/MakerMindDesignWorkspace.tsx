@@ -13,11 +13,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
-import {
-  MAKERMIND_DESIGN_REFRESH_EVENT,
-  type MakerMindDesignComponent,
-  type MakerMindLiveDesign
-} from '@/lib/makermind-design'
+import type { MakerMindDesignComponent, MakerMindLiveDesign } from '@/lib/makermind-design'
 import {
   INSPECTOR_DEFAULT_HEIGHT,
   INSPECTOR_MIN_HEIGHT,
@@ -153,27 +149,14 @@ export function MakerMindDesignWorkspace({
 
   useEffect(() => {
     void refresh()
-    const timer = window.setInterval(() => void refresh(), 4000)
-    const onRefresh = (): void => void refresh()
-    window.addEventListener(MAKERMIND_DESIGN_REFRESH_EVENT, onRefresh)
     return () => {
-      window.clearInterval(timer)
-      window.removeEventListener(MAKERMIND_DESIGN_REFRESH_EVENT, onRefresh)
       if (flashTimer.current !== null) window.clearTimeout(flashTimer.current)
     }
   }, [refresh])
 
-  const currentProjectUuid = snapshot?.project?.uuid
-  const currentDocumentId = snapshot?.currentDocument?.id
-  useEffect(() => {
-    if (!currentProjectUuid || !currentDocumentId) return
-    const initial = window.setTimeout(() => void refreshPreview(), 2500)
-    const refinement = window.setInterval(() => void refreshPreview(), 60000)
-    return () => {
-      window.clearTimeout(initial)
-      window.clearInterval(refinement)
-    }
-  }, [currentProjectUuid, currentDocumentId, refreshPreview])
+  const refreshAll = useCallback((): void => {
+    void refresh().then(() => refreshPreview())
+  }, [refresh, refreshPreview])
 
   useEffect(() => {
     onAvailabilityChange(Boolean(snapshot?.project && snapshot.boards.length > 0))
@@ -310,9 +293,7 @@ export function MakerMindDesignWorkspace({
           size="icon-xs"
           title="刷新实时画面"
           aria-label="刷新实时画面"
-          onClick={() => {
-            void refresh().then(() => refreshPreview())
-          }}
+          onClick={refreshAll}
         >
           <RefreshCw className="size-3.5" />
         </Button>
@@ -338,6 +319,7 @@ export function MakerMindDesignWorkspace({
             }
             alt={`${current?.name || '当前文档'} 实时画面`}
             documentId={current?.id || ''}
+            onRefresh={refreshAll}
           />
           {current ? (
             <div className="pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1.5 rounded border border-white/10 bg-black/65 px-2 py-1 text-2xs text-white/85 backdrop-blur-sm">

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { MakerMindDesignViewport, zoomViewportAt } from './MakerMindDesignViewport'
 
 afterEach(cleanup)
@@ -18,18 +18,23 @@ it('zooms around the pointer so the point under the cursor stays fixed', () => {
 })
 
 it('supports wheel zoom, drag panning, zoom buttons, keyboard reset and document change reset', () => {
+  const onRefresh = vi.fn()
   const { rerender } = render(
     <MakerMindDesignViewport
       src="data:image/png;base64,aGVsbG8="
       alt="P1 实时画面"
       documentId="page-1"
+      onRefresh={onRefresh}
     />
   )
   const viewport = screen.getByRole('region', { name: '实时画面缩放与平移' })
   const image = screen.getByAltText('P1 实时画面') as HTMLImageElement
   expect(screen.getByLabelText('当前缩放 100%')).toBeTruthy()
 
+  fireEvent.click(image)
+  expect(onRefresh).toHaveBeenCalledOnce()
   fireEvent.click(screen.getByRole('button', { name: '放大画面' }))
+  expect(onRefresh).toHaveBeenCalledOnce()
   expect(screen.getByLabelText('当前缩放 125%')).toBeTruthy()
   expect(image.style.transform).toContain('scale(1.25)')
 

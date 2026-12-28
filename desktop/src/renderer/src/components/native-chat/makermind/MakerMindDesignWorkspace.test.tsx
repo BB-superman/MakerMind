@@ -2,7 +2,6 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { requestMakerMindDesignRefresh } from '@/lib/makermind-design'
 import { MakerMindDesignWorkspace } from './MakerMindDesignWorkspace'
 import {
   makerMindReferences,
@@ -105,7 +104,9 @@ it('shows the official live image, component values, PCB coordinates and updates
   expect(container.querySelector('img')?.getAttribute('src')).toContain('data:image/png;base64,')
 
   current = snapshot(205)
-  act(() => requestMakerMindDesignRefresh())
+  act(() => {
+    fireEvent.click(screen.getByAltText('PCB1 实时画面'))
+  })
   await waitFor(() => expect(screen.getByText('205.00')).toBeTruthy())
   const row = screen.getByText('R1').closest('tr')
   expect(row?.className).toContain('bg-accent')

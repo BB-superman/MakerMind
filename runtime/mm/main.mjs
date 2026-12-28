@@ -310,10 +310,7 @@ export async function startMakerMind() {
       if (!eda.selected) eda.fault = cause.message;
     }
   }
-  void autoStartEasyEda().catch(() => {}).finally(() => {
-    const timer = setInterval(() => void detect(false), 8000);
-    timer.unref();
-  });
+  void autoStartEasyEda().catch(() => {});
   ipcMain.handle("mm:settings", async (event, op, args = {}) => {
     const frame = event.senderFrame;
     if (

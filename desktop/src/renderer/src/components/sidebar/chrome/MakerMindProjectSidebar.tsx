@@ -29,11 +29,7 @@ import { setSidebarLiveWidth } from './sidebar-live-width'
 import { SidebarResizeSeam } from './SidebarResizeSeam'
 import { appStoreActions } from '@/store/actions'
 import { bindMakerMindProject, type MakerMindOpenProjectResult } from '@/lib/makermind-open-project'
-import {
-  MAKERMIND_DESIGN_REFRESH_EVENT,
-  requestMakerMindDesignRefresh,
-  type MakerMindDesignStructure
-} from '@/lib/makermind-design'
+import type { MakerMindDesignStructure } from '@/lib/makermind-design'
 import { MakerMindDesignTree } from './MakerMindDesignTree'
 import {
   activeMakerMindChatScope,
@@ -185,19 +181,10 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
 
   useEffect(() => {
     void refresh(false)
-    const timer = window.setInterval(() => void refresh(false), 8000)
-    return () => window.clearInterval(timer)
   }, [refresh])
 
   useEffect(() => {
     void refreshStructure()
-    const timer = window.setInterval(() => void refreshStructure(), 8000)
-    const onRefresh = (): void => void refreshStructure()
-    window.addEventListener(MAKERMIND_DESIGN_REFRESH_EVENT, onRefresh)
-    return () => {
-      window.clearInterval(timer)
-      window.removeEventListener(MAKERMIND_DESIGN_REFRESH_EVENT, onRefresh)
-    }
   }, [refreshStructure])
 
   const currentId = useMemo(() => {
@@ -278,7 +265,6 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
     setError('')
     try {
       await window.makerMind('open-eda-document', { uuid })
-      requestMakerMindDesignRefresh()
       await Promise.all([refresh(false), refreshStructure()])
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))

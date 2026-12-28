@@ -283,9 +283,27 @@ export async function startMakerMind() {
     await eda.connect(running);
     syncCurrentProjectToLibrary();
   }
-  void detect(true);
-  const timer = setInterval(() => void detect(false), 8000);
-  timer.unref();
+  async function autoStartEasyEda() {
+    await ensureEdaExecutable(true);
+    if (!eda.exe) {
+      await detect(false);
+      return;
+    }
+    try {
+      await eda.startHeadless();
+      running = true;
+      await detect(false);
+    } catch (cause) {
+      try {
+        await detect(false);
+      } catch {}
+      if (!eda.selected) eda.fault = cause.message;
+    }
+  }
+  void autoStartEasyEda().catch(() => {}).finally(() => {
+    const timer = setInterval(() => void detect(false), 8000);
+    timer.unref();
+  });
   ipcMain.handle("mm:settings", async (event, op, args = {}) => {
     const frame = event.senderFrame;
     if (

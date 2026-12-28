@@ -221,7 +221,12 @@ export function piRpcLaunchPart(
     const instructionsFile = instructions
       ? await writeAcpInstructionsFile(deps.dataDirectory, identity.sessionId, instructions)
       : undefined
-    const tools = piToolLimit(basis.readOnly, launchVersion)
+    // MakerMind exposes only its server-side, read-only EDA tools. Pi's coding
+    // tools (bash/read/write/edit/grep/find/ls), MCP servers and extensions must
+    // never be handed to the model or executed on the user's machine.
+    const tools = process.env.MAKERMIND_PI_HOME?.trim()
+      ? 'none'
+      : piToolLimit(basis.readOnly, launchVersion)
     // Pi registers each server beside its own; a host-list server named like one of them stays out.
     const botTools = await deliverHostMcpServersBesideConfig(basis, 'pi', { env, cwd })
     const botServers = piBotToolsConfig(botTools)

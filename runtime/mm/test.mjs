@@ -15,7 +15,7 @@ test('multi-window selection, invalidation, disconnection and CLI allowlist',asy
  let rows=['a','b'], doc=0
  const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
  if(args[0]==='--help')return '4.1.140'
- if(args[0]==='session')return rows.map(sessionId=>({sessionId,status:'alive',title:'test'}))
+ if(args[0]==='session')return rows.map(sessionId=>({sessionId,status:'alive',title:'test',path:'/tmp/'+sessionId+'.eprj3'}))
  return {uuid:'p',document:String(doc++),components:[]}
  })
  await a.connect()
@@ -30,6 +30,44 @@ test('multi-window selection, invalidation, disconnection and CLI allowlist',asy
  rows=['c']
  await a.connect()
  assert.equal(a.selected,'c')
+})
+test('a running editor without an open project is not auto-queried as an empty project',async()=>{
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return [{sessionId:'blank',status:'alive',title:'嘉立创EDA',path:null}]
+  throw Error('must not invoke an empty editor session')
+ })
+ await a.connect()
+ assert.equal(a.selected,'')
+ assert.match(a.fault,/尚未打开工程/)
+ assert.deepEqual(a.windows,['blank'])
+})
+test('workspace project listing reuses a live CLI session and opens a selected project by uuid',async()=>{
+ const calls=[]
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return [
+   {sessionId:'blank',status:'alive',path:null},
+   {sessionId:'project-session',status:'alive',path:'/tmp/demo.eprj3'},
+  ]
+  if(args.some(value=>typeof value==='string'&&value.includes('getWorkspaceTree')))return {
+   account:{loggedIn:true,displayName:'Test'},
+   workspace:{uuid:'w',name:'Personal'},
+   teams:2,
+   projects:[{uuid:'project-uuid',name:'Demo',teamUuid:'t',teamName:'Personal',folderPath:'',lastModifiedAt:'1'}],
+  }
+  return {uuid:'project-uuid',name:'Demo'}
+ })
+ const listed=await a.listWorkspaceProjects()
+ assert.equal(listed.projects[0].name,'Demo')
+ const invoke=calls.find(args=>args[0]==='invoke')
+ assert.equal(invoke[invoke.indexOf('--session')+1],'project-session')
+ const opened=await a.openWorkspaceProject('project-uuid')
+ assert.equal(opened.name,'Demo')
+ assert.equal(a.selected,'project-session')
+ assert.equal(a.status().project,'Demo')
+ await assert.rejects(a.openWorkspaceProject('../bad'),/工程标识无效/)
 })
 test('open project uses the official visible CLI session and reads back the selected project',async()=>{
  const calls=[]
@@ -260,7 +298,7 @@ test('CC Switch import maps OpenAI-compatible providers, preserves secrets in ma
   db.close()
 
   const existing=[
-   {id:'saved-cc-id',name:'Preferred',base:'https://chat.example.test/v1',model:'model-b',key:'old-key',source:'ccswitch'},
+   {id:'saved-cc-id',name:'Preferred',base:'https://chat.example.test/v1',model:'model-b',key:'old-key',source:'ccswitch',capability:'tools'},
    {id:'manual-entry',name:'Manual',base:'https://manual.example.test/v1',model:'manual-model',key:'manual-key'},
   ]
   const result=readCcSwitchDatabase(dbPath,existing)
@@ -272,6 +310,7 @@ test('CC Switch import maps OpenAI-compatible providers, preserves secrets in ma
   assert.equal(entries[0].model,'model-b')
   assert.equal(entries[0].base,'https://chat.example.test/v1')
   assert.equal(entries[0].key,'sk-fake-hermes-secret')
+  assert.equal(entries[0].capability,'tools')
   assert.equal(summary.updated,1)
   assert.equal(summary.imported>=4,true)
   assert.equal(entries.some(e=>e.model==='responses-model'),false)

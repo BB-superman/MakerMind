@@ -21,14 +21,49 @@ nets:base+`
 if(data.type!==3)throw Error('MM_PCB')
 data.nets=await eda.pcb_Net.getAllNetName()
 return data`}
-export async function invoke(exe,args,timeout=20000){
+const workspaceProjects=`
+const user=eda.sys_Environment.getUserInfo?.()||{}
+const current=await eda.dmt_Workspace.getCurrentWorkspaceInfo()
+const tree=await eda.dmt_Workspace.getWorkspaceTree()
+if(!tree)throw Error('MM_WORKSPACE_UNAVAILABLE')
+const projects=[]
+const walk=(node,team,path)=>{
+ for(const project of node.projects||[])projects.push({
+  uuid:project.uuid,
+  name:project.friendlyName||project.name||'',
+  teamUuid:team.uuid||'',
+  teamName:team.name||'',
+  folderPath:path.join(' / '),
+  lastModifiedAt:String(project.lastModifiedAt||''),
+ })
+ for(const folder of node.folders||[])walk(folder,team,[...path,folder.name||''])
+}
+for(const team of tree.teams||[])walk(team,team,[])
+projects.sort((a,b)=>String(b.lastModifiedAt).localeCompare(String(a.lastModifiedAt))||a.name.localeCompare(b.name))
+return {
+ account:{loggedIn:Boolean(user.uuid||user.username),displayName:user.nickname||user.username||''},
+ workspace:{uuid:current?.uuid||tree.uuid||'',name:current?.name||tree.name||''},
+ teams:(tree.teams||[]).length,
+ projects,
+}`
+export async function invoke(exe,args,timeout=45000){
  let stdout
  try{({stdout}=await promisify(execFile)(exe,args,{windowsHide:true,timeout,maxBuffer:8*1024*1024}))}
- catch(e){stdout=e.stdout;if(!stdout)throw Error(e.killed?'CLI 超时':'无法执行 CLI')}
+ catch(e){
+  if(e.killed||e.code==='ETIMEDOUT')throw Error('CLI 超时')
+  stdout=e.stdout;if(!stdout)throw Error('无法执行 CLI')
+ }
  if(args[0]==='--help')return stdout.match(/JLCEDA Pro (\d+\.\d+\.\d+)/)?.[1]
- let r;try{r=JSON.parse(stdout)}catch{throw Error('CLI 返回格式异常')}
+ const text=String(stdout||'').trim()
+ let r
+ try{r=JSON.parse(text)}
+ catch{
+  const start=text.indexOf('{'),end=text.lastIndexOf('}')
+  if(start>=0&&end>start){try{r=JSON.parse(text.slice(start,end+1))}catch{}}
+  if(!r)throw Error('CLI 返回格式异常')
+ }
  if(!r.ok){
- for(const [k,v] of Object.entries({MM_NO_PROJECT:'请打开工程并激活原理图或 PCB',MM_PAGE:'请打开原理图页或 PCB',MM_PCB:'请打开 PCB',MM_CHANGED:'工程已切换',MM_CREATE_FAILED:'嘉立创未能创建工程，请确认客户端账号已登录且有创建权限',MM_PROJECT_NOT_READY:'工程已创建，但客户端工程树未能就绪，请在嘉立创 EDA 中检查',MM_OPEN_FAILED:'工程已创建，但未能在嘉立创 EDA 中打开',MM_BOARD_FAILED:'工程已创建，但板、原理图或 PCB 未能初始化，请在嘉立创 EDA 中检查'}))if(JSON.stringify(r.error).includes(k))throw Error(v)
+ for(const [k,v] of Object.entries({MM_NO_PROJECT:'请打开工程并激活原理图或 PCB',MM_PAGE:'请打开原理图页或 PCB',MM_PCB:'请打开 PCB',MM_CHANGED:'工程已切换',MM_CREATE_FAILED:'嘉立创未能创建工程，请确认客户端账号已登录且有创建权限',MM_PROJECT_NOT_READY:'工程已创建，但客户端工程树未能就绪，请在嘉立创 EDA 中检查',MM_OPEN_FAILED:'工程已创建，但未能在嘉立创 EDA 中打开',MM_BOARD_FAILED:'工程已创建，但板、原理图或 PCB 未能初始化，请在嘉立创 EDA 中检查',MM_PROJECT_NOT_FOUND:'嘉立创 EDA 中找不到该工程，请刷新工程列表后重试',MM_WORKSPACE_UNAVAILABLE:'当前嘉立创 EDA 工作区不可用，请确认客户端已就绪并登录'}))if(JSON.stringify(r.error).includes(k))throw Error(v)
  throw Error('CLI '+String(r.error?.code||'调用失败').slice(0,60))}
  return r.value
 }
@@ -74,7 +109,7 @@ export class EasyEdaCliAdapter{
  this.labels={...this.labels,[id]:'新建嘉立创工程 · '+id.slice(0,6)}
  this.select(id)
  const code=`const uuid=await eda.dmt_Project.createProject(${JSON.stringify(friendlyName)});if(!uuid)throw Error('MM_CREATE_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const board=await eda.dmt_Board.createBoard();if(!board)throw Error('MM_BOARD_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const p=await eda.dmt_Project.getProjectInfo(uuid);const boards=await eda.dmt_Board.getAllBoardsInfo();return {uuid,name:p?.friendlyName||p?.name||${JSON.stringify(friendlyName)},boards:boards.map(x=>({name:x.name,schematic:x.schematic?.name,pcb:x.pcb?.name}))}`
- const project=await this.run(this.exe,['invoke','--session',id,'--timeout','14000','--code',code],30000)
+ const project=await this.run(this.exe,['invoke','--session',id,'--timeout','30000','--code',code],60000)
  if(!project?.uuid)throw Error('未能回读新建工程')
  this.current={project:project.name,uuid:project.uuid}
  this.currentPath=''
@@ -85,6 +120,12 @@ export class EasyEdaCliAdapter{
  if(this.pending)return this.pending
  this.pending=this.refresh(running).finally(()=>{this.pending=null})
  return this.pending}
+ async exclusive(task){
+ if(this.pending){const current=this.pending;try{await current}catch{}if(this.pending===current)this.pending=null}
+ const operation=Promise.resolve().then(task)
+ this.pending=operation
+ try{return await operation}finally{if(this.pending===operation)this.pending=null}
+ }
  async refresh(running){
  try{
  await this.detect()
@@ -92,12 +133,13 @@ export class EasyEdaCliAdapter{
  try{rows=running?await this.listSessions():[]}catch(e){this.disconnect();throw e}
  this.windows=rows.map(x=>x.sessionId)
  this.labels=Object.fromEntries(rows.map(x=>[x.sessionId,(x.path?basename(x.path):x.title)+' · '+x.sessionId.slice(0,6)]))
+ const projectSessions=rows.filter(x=>x.path).map(x=>x.sessionId)
  if(this.selected)this.currentPath=rows.find(x=>x.sessionId===this.selected)?.path||this.currentPath
  if(!this.windows.includes(this.selected)){
  const lost=!!this.selected
- this.select(!lost&&this.windows.length===1?this.windows[0]:'')
+ this.select(!lost&&projectSessions.length===1?projectSessions[0]:'')
  }
- this.fault=running&&!rows.length?'等待编辑器窗口':this.selected&&!this.current?'正在核对工程':''
+ this.fault=running&&!rows.length?'等待编辑器窗口':running&&!rows.some(x=>x.path)?'客户端已运行，尚未打开工程':this.selected&&!this.current?'正在核对工程':''
  if(this.selected){
  const id=this.selected
  const p=await this.read('project')
@@ -110,11 +152,44 @@ export class EasyEdaCliAdapter{
  status(){return {windows:this.windows,selected:this.selected,labels:this.labels,version:this.version,fault:this.fault,project:this.current?.project,path:this.currentPath}}
  disconnect(){this.select('');this.windows=[];this.currentPath=''}
  close(){this.disconnect()}
+ async cliSession(){
+ const rows=await this.listSessions()
+ const id=rows.some(row=>row.sessionId===this.selected)
+  ?this.selected
+  :(rows.find(row=>row.path)?.sessionId||rows[0]?.sessionId)
+ if(!id)throw Error('请先启动嘉立创 EDA 并打开编辑器窗口')
+ return id
+ }
+ async listWorkspaceProjects(){
+ return this.exclusive(async()=>{
+  await this.detect()
+  const sessionId=await this.cliSession()
+  const data=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','30000','--code',workspaceProjects],60000)
+  if(!data||!Array.isArray(data.projects))throw Error('嘉立创 EDA 未能返回工程列表')
+  return data
+ })
+ }
+ async openWorkspaceProject(projectUuid){
+ if(typeof projectUuid!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(projectUuid))throw Error('工程标识无效')
+ return this.exclusive(async()=>{
+  await this.detect()
+  const sessionId=await this.cliSession()
+  const code=`const uuid=${JSON.stringify(projectUuid)};const before=await eda.dmt_Project.getProjectInfo(uuid);if(!before)throw Error('MM_PROJECT_NOT_FOUND');if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const p=await eda.dmt_Project.getProjectInfo(uuid);const boards=await eda.dmt_Board.getAllBoardsInfo();const target=boards[0]?.schematic?.page?.[0]?.uuid||boards[0]?.pcb?.uuid||'';if(target){await eda.dmt_EditorControl.openDocument(target);await eda.dmt_EditorControl.waitForDocumentReady(target,30000)}return {uuid,name:p?.friendlyName||before.friendlyName||p?.name||before.name||'',document:target}`
+  const project=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','60000','--code',code],90000)
+  if(!project?.uuid)throw Error('嘉立创 EDA 未返回打开的工程')
+  this.windows=[...new Set([...this.windows,sessionId])]
+  this.select(sessionId)
+  this.current={project:project.name,uuid:project.uuid,...(project.document?{document:project.document}:{})}
+  this.currentPath=''
+  this.fault=''
+  return project
+ })
+ }
  async read(which){
  if(!Object.hasOwn(reads,which))throw Error('禁止调用')
  const id=this.selected,epoch=this.epoch
  if(!id)throw Error('请连接 EDA 并选择窗口')
- const data=await this.run(this.exe,['invoke','--session',id,'--timeout','14000','--code',reads[which]])
+ const data=await this.run(this.exe,['invoke','--session',id,'--timeout','30000','--code',reads[which]],60000)
  if(!data?.uuid||epoch!==this.epoch)throw Error('窗口或工程已变化')
  if(which!=='project'){
  const after=await this.read('project')

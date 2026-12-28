@@ -7,6 +7,7 @@ import { useAppStore } from '@/store'
 export type MakerMindOpenProjectResult = {
   project?: string
   path?: string
+  workspacePath?: string
   [key: string]: unknown
 }
 
@@ -18,19 +19,17 @@ function sameFolderPath(left: string | undefined, right: string): boolean {
     right.replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase()
 }
 
-export async function openMakerMindProject(): Promise<MakerMindOpenProjectResult | undefined> {
-  if (!window.makerMind) {
-    throw new Error('MakerMind 本地服务不可用，请重启应用')
-  }
-  const result = (await window.makerMind('open-project')) as MakerMindOpenProjectResult | undefined
-  const projectPath = result?.path
-  if (!projectPath) {
+export async function bindMakerMindProject(
+  result: MakerMindOpenProjectResult | undefined
+): Promise<MakerMindOpenProjectResult | undefined> {
+  const resolvedPath = result?.workspacePath || result?.path
+  if (!resolvedPath) {
     return result
   }
 
   const state = useAppStore.getState()
   const existing = state.folderWorkspaces.find((workspace) =>
-    sameFolderPath(workspace.folderPath, projectPath)
+    sameFolderPath(workspace.folderPath, resolvedPath)
   )
   let folderWorkspace = existing
   if (!folderWorkspace) {
@@ -48,7 +47,7 @@ export async function openMakerMindProject(): Promise<MakerMindOpenProjectResult
       {
         projectGroupId: group.id,
         name: result.project || '嘉立创工程',
-        folderPath: projectPath,
+        folderPath: resolvedPath,
         agentLaunchMode: 'structured',
         setupDecision: 'skip'
       },
@@ -68,4 +67,17 @@ export async function openMakerMindProject(): Promise<MakerMindOpenProjectResult
     () => false
   )
   return result
+}
+
+export async function openMakerMindProject(
+  projectPath?: string
+): Promise<MakerMindOpenProjectResult | undefined> {
+  if (!window.makerMind) {
+    throw new Error('MakerMind 本地服务不可用，请重启应用')
+  }
+  const result = (await window.makerMind(
+    'open-project',
+    projectPath ? { path: projectPath } : undefined
+  )) as MakerMindOpenProjectResult | undefined
+  return bindMakerMindProject(result)
 }

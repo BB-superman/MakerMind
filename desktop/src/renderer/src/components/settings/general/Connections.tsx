@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Check, Download, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { Check, Download, Plus, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { Button } from '../../ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/class-names'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { openMakerMindProject } from '@/lib/makermind-open-project'
+import { MakerMindProjectPickerDialog } from '@/components/onboarding/landing/MakerMindProjectPickerDialog'
 
 type Config = {
   capability?: string
@@ -42,6 +43,9 @@ type Status = {
   project?: string
   path?: string
   fault: string
+  discoverySources?: string[]
+  candidateCount?: number
+  account?: { loggedIn: boolean; displayName: string }
 }
 
 declare global {
@@ -109,6 +113,23 @@ function capabilityLabel(capability: string | undefined): string {
       : '能力待检测'
 }
 
+function edaDiscoveryLabel(status: Status): string {
+  const labels: Record<string, string> = {
+    environment: '环境变量',
+    remembered: '已记住的位置',
+    manual: '手动选择',
+    registry: '系统注册信息',
+    process: '运行中的客户端',
+    path: 'PATH',
+    'disk-scan': '本机目录扫描',
+    'home-scan': '用户目录扫描',
+    installation: '安装目录'
+  }
+  const sources = (status.discoverySources ?? []).map((source) => labels[source] || source)
+  if (!sources.length) return ''
+  return `发现方式：${sources.join('、')}` + (status.candidateCount && status.candidateCount > 1 ? `，共 ${status.candidateCount} 个候选` : '')
+}
+
 export function EdaStatus(): React.JSX.Element | null {
   const { status } = useStatus()
   return status ? (
@@ -128,9 +149,25 @@ export function MakerMindModelsPage(): React.JSX.Element {
   const [messageIsError, setMessageIsError] = useState(false)
   const [importDetails, setImportDetails] = useState('')
   const [manualImport, setManualImport] = useState(false)
+  const [query, setQuery] = useState('')
 
   const models = status?.models ?? []
   const activeModel = models.find((model) => model.enabled) ?? null
+  const normalizedQuery = query.trim().toLowerCase()
+  const visibleModels = normalizedQuery
+    ? models.filter((model) =>
+        [model.name, model.model, model.base, model.source ?? '']
+          .join(' ')
+          .toLowerCase()
+          .includes(normalizedQuery)
+      )
+    : models
+  const modelGroups = new Map<string, ModelEntry[]>()
+  for (const model of visibleModels) {
+    const group = modelGroups.get(model.name) ?? []
+    group.push(model)
+    modelGroups.set(model.name, group)
+  }
 
   const choose = (model: ModelEntry): void => {
     setSelectedId(model.id)
@@ -230,7 +267,8 @@ export function MakerMindModelsPage(): React.JSX.Element {
   const run = async (
     op: string,
     args: unknown,
-    doneMessage: string
+    doneMessage: string,
+    preferResponse = false
   ): Promise<Status | undefined> => {
     if (!window.makerMind) {
       return undefined
@@ -239,9 +277,11 @@ export function MakerMindModelsPage(): React.JSX.Element {
     setMessage('')
     setMessageIsError(false)
     try {
-      await window.makerMind(op, args)
+      const response = await window.makerMind(op, args)
       const next = await refresh()
-      setMessage(doneMessage)
+      setMessage(
+        preferResponse && typeof response === 'string' && response.trim() ? response : doneMessage
+      )
       return next
     } catch (error) {
       setMessage(String(error).replace(/^.*Error: /, ''))
@@ -350,54 +390,77 @@ export function MakerMindModelsPage(): React.JSX.Element {
               选择 CC Switch 数据库
             </Button>
           ) : null}
+          <div className="relative mt-2">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              className="h-8 pl-8 text-xs"
+              placeholder="搜索供应商、模型或地址"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
         </div>
         <div className="grid gap-1 p-2">
-          {models.map((model) => {
-            const active = activeModel?.id === model.id
-            const picked = selectedId === model.id
-            return (
-              <button
-                key={model.id}
-                type="button"
-                onClick={() => choose(model)}
-                className={cn(
-                  'w-full rounded-md border px-2.5 py-2 text-left transition-colors',
-                  picked
-                    ? 'border-foreground/35 bg-accent'
-                    : 'border-transparent hover:border-border hover:bg-accent/50'
-                )}
-              >
-                <div className="flex items-center gap-2">
-                  <span
+          {[...modelGroups.entries()].map(([groupName, groupModels]) => (
+            <div key={groupName} className="grid gap-1">
+              <div className="flex items-center justify-between px-2 pb-0.5 pt-2 text-2xs font-medium uppercase tracking-wide text-muted-foreground">
+                <span className="truncate">{groupName}</span>
+                <span className="shrink-0">{groupModels.length}</span>
+              </div>
+              {groupModels.map((model) => {
+                const active = activeModel?.id === model.id
+                const picked = selectedId === model.id
+                return (
+                  <button
+                    key={model.id}
+                    type="button"
+                    onClick={() => choose(model)}
                     className={cn(
-                      'grid size-6 shrink-0 place-items-center rounded-md text-xs font-semibold',
-                      active
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted text-muted-foreground'
+                      'w-full rounded-md border px-2.5 py-2 text-left transition-colors',
+                      picked
+                        ? 'border-foreground/35 bg-accent'
+                        : 'border-transparent hover:border-border hover:bg-accent/50'
                     )}
                   >
-                    {model.name.slice(0, 1).toUpperCase()}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{model.name}</span>
-                  {active ? <Check className="size-3.5 text-status-success" /> : null}
-                </div>
-                <div className="mt-1 truncate text-2xs text-muted-foreground">{model.model}</div>
-                <div className="mt-1 flex items-center gap-1.5 text-2xs text-muted-foreground">
-                  <span>{active ? '当前模型' : model.enabled ? '可切换' : '已停用'}</span>
-                  <span>·</span>
-                  <span>{capabilityLabel(model.capability)}</span>
-                  <span>·</span>
-                  <span className="truncate">{hostOf(model.base)}</span>
-                </div>
-                {model.source === 'ccswitch' ? (
-                  <div className="mt-1 text-2xs text-muted-foreground">来源：本机 CC Switch</div>
-                ) : null}
-              </button>
-            )
-          })}
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={cn(
+                          'grid size-6 shrink-0 place-items-center rounded-md text-xs font-semibold',
+                          active
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted text-muted-foreground'
+                        )}
+                      >
+                        {model.model.slice(0, 1).toUpperCase()}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                        {model.model}
+                      </span>
+                      {active ? <Check className="size-3.5 text-status-success" /> : null}
+                    </div>
+                    <div className="mt-1 flex items-center gap-1.5 text-2xs text-muted-foreground">
+                      <span>{active ? '当前模型' : model.enabled ? '可切换' : '已停用'}</span>
+                      <span>·</span>
+                      <span>{capabilityLabel(model.capability)}</span>
+                      <span>·</span>
+                      <span className="truncate">{hostOf(model.base)}</span>
+                    </div>
+                    {model.source === 'ccswitch' ? (
+                      <div className="mt-1 text-2xs text-muted-foreground">来源：本机 CC Switch</div>
+                    ) : null}
+                  </button>
+                )
+              })}
+            </div>
+          ))}
           {models.length === 0 ? (
             <p className="px-2 py-4 text-xs leading-relaxed text-muted-foreground">
               还没有模型配置。可从本机 CC Switch 导入，或点击右上角加号手动添加。
+            </p>
+          ) : null}
+          {models.length > 0 && visibleModels.length === 0 ? (
+            <p className="px-2 py-4 text-xs leading-relaxed text-muted-foreground">
+              没有匹配“{query.trim()}”的模型配置。
             </p>
           ) : null}
         </div>
@@ -468,7 +531,7 @@ export function MakerMindModelsPage(): React.JSX.Element {
               size="sm"
               variant="outline"
               disabled={busy}
-              onClick={() => void run('test', form, '连接成功。')}
+              onClick={() => void run('test', form, '连接成功。', true)}
             >
               测试连接
             </Button>
@@ -477,7 +540,7 @@ export function MakerMindModelsPage(): React.JSX.Element {
               size="sm"
               variant="outline"
               disabled={busy}
-              onClick={() => void run('test-tools', form, '工具调用测试完成。')}
+              onClick={() => void run('test-tools', form, '工具调用检测完成。', true)}
             >
               测试工具调用
             </Button>
@@ -522,7 +585,10 @@ export function MakerMindModelsPage(): React.JSX.Element {
             </p>
           ) : null}
           {importDetails ? (
-            <p className="text-2xs leading-relaxed text-muted-foreground">跳过说明：{importDetails}</p>
+            <details className="rounded-md border border-border px-3 py-2 text-2xs text-muted-foreground">
+              <summary className="cursor-pointer select-none">查看跳过原因</summary>
+              <p className="mt-2 leading-relaxed">{importDetails}</p>
+            </details>
           ) : null}
           {status.error ? <p className="text-xs text-destructive">{status.error}</p> : null}
         </div>
@@ -536,6 +602,7 @@ export function MakerMindEdaPage(): React.JSX.Element {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [result, setResult] = useState('')
+  const [projectsOpen, setProjectsOpen] = useState(false)
 
   const run = async (op: string, args: unknown = {}, readResult = false): Promise<void> => {
     if (!window.makerMind) {
@@ -558,7 +625,13 @@ export function MakerMindEdaPage(): React.JSX.Element {
             : response || '已完成'
         )
       }
-      setMessage(op === 'open' ? '已请求启动嘉立创 EDA。' : '操作已完成。')
+      setMessage(
+        op === 'open'
+          ? '已请求启动嘉立创 EDA。'
+          : op === 'choose-eda-exe'
+            ? '已更新客户端位置并重新检测。'
+            : '操作已完成。'
+      )
       await refresh()
     } catch (error) {
       setMessage(String(error).replace(/^.*Error: /, ''))
@@ -594,6 +667,16 @@ export function MakerMindEdaPage(): React.JSX.Element {
               {s.exe || '未检测到客户端安装位置'}
               {s.version ? ` · 官方 CLI ${s.version}` : ''}
             </div>
+            {edaDiscoveryLabel(s) ? (
+              <div className="mt-1 text-2xs text-muted-foreground">{edaDiscoveryLabel(s)}</div>
+            ) : null}
+            {s.account ? (
+              <div className="mt-1 text-2xs text-muted-foreground">
+                {s.account.loggedIn
+                  ? `嘉立创账号：${s.account.displayName || '已登录'}（沿用 EDA 客户端）`
+                  : '嘉立创 EDA 未检测到登录账号'}
+              </div>
+            ) : null}
           </div>
           <Button
             type="button"
@@ -629,9 +712,18 @@ export function MakerMindEdaPage(): React.JSX.Element {
             size="sm"
             variant="outline"
             disabled={busy}
-            onClick={() => void run('open-project')}
+            onClick={() => setProjectsOpen(true)}
           >
-            选择并打开工程
+            从嘉立创工作区选择
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() => void run('choose-eda-exe')}
+          >
+            更改客户端位置
           </Button>
           <Button
             type="button"
@@ -693,6 +785,11 @@ export function MakerMindEdaPage(): React.JSX.Element {
           </pre>
         ) : null}
       </div>
+      <MakerMindProjectPickerDialog
+        open={projectsOpen}
+        onOpenChange={setProjectsOpen}
+        onOpened={() => void refresh()}
+      />
     </div>
   )
 }

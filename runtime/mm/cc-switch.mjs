@@ -466,6 +466,7 @@ export function readCcSwitchDatabase(dbPath, existingEntries = []) {
       enabled: candidate.enabled,
       source: 'ccswitch',
       sourceApp: candidate.sourceApp,
+      ...(previous?.capability ? { capability: previous.capability } : {}),
     })
   }
 

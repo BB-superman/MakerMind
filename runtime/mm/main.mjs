@@ -1,6 +1,6 @@
 import { app, ipcMain, dialog, safeStorage, shell } from "electron";
 import { join, delimiter } from "node:path";
-import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { gateway, chat, endpoint, planTools } from "./model.mjs";
 import {reference} from './tools.mjs'
@@ -78,7 +78,45 @@ export async function startMakerMind() {
   let running = false;
   let lastEdaDiscovery = 0;
   let edaDiscovery;
+  let edaDiscoverySources = [];
+  let edaCandidateCount = 0;
+  let edaAccount = null;
   if (rememberedEda && existsSync(rememberedEda)) eda.exe = rememberedEda;
+  const edaStatus = () => ({
+    ...eda.status(),
+    exe: eda.exe || "",
+    running,
+    discoverySources: edaDiscoverySources,
+    candidateCount: edaCandidateCount,
+    account: edaAccount,
+  });
+
+  async function chooseEdaExecutable(executable) {
+    if (!/\.exe$/i.test(executable || "")) throw Error("请选择嘉立创 EDA 客户端程序");
+    const previousExe = eda.exe;
+    const previousVersion = eda.version;
+    eda.exe = executable;
+    eda.version = undefined;
+    try {
+      await eda.detect();
+    } catch (cause) {
+      eda.exe = previousExe;
+      eda.version = previousVersion;
+      throw Error("所选程序不可用：" + cause.message);
+    }
+    eda.disconnect();
+    rememberedEda = executable;
+    edaDiscoverySources = ["manual"];
+    edaCandidateCount = 1;
+    if (!error) {
+      try {
+        persistState();
+      } catch {}
+    }
+    running = await isExecutableRunning(executable);
+    await eda.connect(running);
+    return edaStatus();
+  }
 
   async function ensureEdaExecutable(force = false) {
     if (!force && eda.exe && existsSync(eda.exe)) return;
@@ -91,6 +129,8 @@ export async function startMakerMind() {
     })
       .then((found) => {
         lastEdaDiscovery = Date.now();
+        edaDiscoverySources = [...(found.sources || [])];
+        edaCandidateCount = found.candidates?.length || 0;
         if (found.executable && found.executable !== eda.exe) {
           eda.exe = found.executable;
           eda.version = undefined;
@@ -134,17 +174,15 @@ export async function startMakerMind() {
     )
       throw Error("非本地工作台");
     if(op==='reference')return reference(args.key)
-    if(op==="refresh"){await detect(true);return {...eda.status(),exe:eda.exe||'',running}}
+    if(op==="refresh"){await detect(true);return edaStatus()}
     if (op === "status")
       return {
-        ...eda.status(),
-        exe: eda.exe || "",
-        running,
+        ...edaStatus(),
         error,
         models: entries.map(({ id, name, base, model,capability,enabled,source }) => ({ id, name, base, model,capability,enabled: enabled !== false,source })),
         poolEnabled,
       };
-    if (op === "select") {eda.selectSession(args.id);await detect(false);return {...eda.status(),exe:eda.exe||'',running}}
+    if (op === "select") {eda.selectSession(args.id);await detect(false);return edaStatus()}
     if (op === "open") {
       await ensureEdaExecutable(true)
       if (!eda.exe || !existsSync(eda.exe)) {
@@ -154,21 +192,7 @@ export async function startMakerMind() {
           filters: [{ name: "嘉立创 EDA 客户端", extensions: ["exe"] }],
         });
         if (r.canceled) return;
-        if (!/\.exe$/i.test(r.filePaths[0] || "")) throw Error("请选择嘉立创 EDA 客户端程序");
-        eda.exe = r.filePaths[0];
-        eda.version = undefined;
-        try {
-          await eda.detect();
-        } catch (cause) {
-          eda.exe = "";
-          throw Error("所选程序不可用：" + cause.message);
-        }
-        rememberedEda = eda.exe;
-        if (!error) {
-          try {
-            persistState();
-          } catch {}
-        }
+        await chooseEdaExecutable(r.filePaths[0]);
       }
       await eda.launch(path=>shell.openPath(path));
       return;
@@ -176,13 +200,20 @@ export async function startMakerMind() {
     if(op==="open-project"){
       await ensureEdaExecutable(true)
       if(!eda.exe)throw Error("未检测到嘉立创 EDA 专业版。请启动客户端，或在嘉立创 EDA 页面手动选择客户端程序")
-      const r=await dialog.showOpenDialog({
-        title:"打开嘉立创 EDA 工程",
-        properties:["openFile","openDirectory"],
-        filters:[{name:"嘉立创 EDA 工程",extensions:["eprj3","eprj2","eprj","elib"]}],
-      })
-      if(r.canceled||!r.filePaths[0])return
-      const result=await eda.openProjectPath(r.filePaths[0])
+      let projectPath = typeof args.path === "string" && args.path.trim() ? args.path : ""
+      if (projectPath) {
+        if (!existsSync(projectPath)) throw Error("所选工程路径不存在")
+        if (!/\.(?:eprj3|eprj2|eprj|elib)$/i.test(projectPath)) throw Error("请选择嘉立创 EDA 工程或工程目录")
+      } else {
+        const r=await dialog.showOpenDialog({
+          title:"打开嘉立创 EDA 工程",
+          properties:["openFile","openDirectory"],
+          filters:[{name:"嘉立创 EDA 工程",extensions:["eprj3","eprj2","eprj","elib"]}],
+        })
+        if(r.canceled||!r.filePaths[0])return
+        projectPath=r.filePaths[0]
+      }
+      const result=await eda.openProjectPath(projectPath)
       running=true
       return result
     }
@@ -194,7 +225,36 @@ export async function startMakerMind() {
       return result
     }
     if (op === "read") return eda.read(args.which);
+    if (op === "list-eda-projects") {
+      await ensureEdaExecutable(true)
+      if (!eda.exe) throw Error("未检测到嘉立创 EDA 专业版。请启动客户端并登录嘉立创账号")
+      if (!(await isExecutableRunning(eda.exe))) {
+        running = false
+        throw Error("嘉立创 EDA 未运行。请先启动并登录客户端，再刷新工程列表")
+      }
+      const listed = await eda.listWorkspaceProjects()
+      edaAccount = listed.account || null
+      return listed
+    }
+    if (op === "open-eda-project") {
+      await ensureEdaExecutable(true)
+      if (!eda.exe) throw Error("未检测到嘉立创 EDA 专业版")
+      const opened = await eda.openWorkspaceProject(args.uuid)
+      running = true
+      const workspacePath = join(folder, "eda-workspaces", opened.uuid)
+      mkdirSync(workspacePath, { recursive: true })
+      return { ...opened, path: "", workspacePath }
+    }
     if (error) throw Error(error);
+    if (op === "choose-eda-exe") {
+      const picked = await dialog.showOpenDialog({
+        title: "选择嘉立创 EDA 客户端",
+        properties: ["openFile"],
+        filters: [{ name: "嘉立创 EDA 客户端", extensions: ["exe"] }],
+      });
+      if (picked.canceled || !picked.filePaths[0]) return;
+      return chooseEdaExecutable(picked.filePaths[0]);
+    }
     if (op === "choose-cc-switch-db") {
       const picked = await dialog.showOpenDialog({
         title: "选择 CC Switch 数据库",
@@ -268,7 +328,17 @@ export async function startMakerMind() {
           { messages: [{ role: "user", content: "Use the eda_get_project tool to inspect the current project." }] },
           AbortSignal.timeout(180000),
         );
-        return calls.length ? "Tool calling verified" : "The endpoint answered but did not return a tool call";
+        const capability = calls.length ? "tools" : cfg.capability || "chat";
+        if (old && old.base === cfg.base && old.model === cfg.model) {
+          old.capability = capability;
+          persistState();
+          catalog(home, entries, proxy);
+        }
+        return calls.length
+          ? "工具调用已验证，模型返回了受限 EDA 工具调用。"
+          : capability === "chat" && localEndpoint(base)
+            ? "该本机模型仅支持普通聊天，未声明工具调用能力。"
+            : "接口已响应，但模型没有返回工具调用；当前按仅聊天处理。";
       }
       if (op === "test") {
         const result = await chat(
@@ -285,4 +355,12 @@ export async function startMakerMind() {
     persistState();
     catalog(home, entries, proxy);
   });
+}
+
+function localEndpoint(base) {
+  try {
+    return ["127.0.0.1", "localhost", "[::1]"].includes(new URL(base).hostname);
+  } catch {
+    return false;
+  }
 }

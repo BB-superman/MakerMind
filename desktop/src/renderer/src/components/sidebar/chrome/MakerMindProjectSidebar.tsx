@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { MakerMindCreateEdaProjectDialog } from '@/components/onboarding/landing/MakerMindCreateEdaProjectDialog'
+import { MakerMindProjectPickerDialog } from '@/components/onboarding/landing/MakerMindProjectPickerDialog'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
 import { setSidebarLiveWidth } from './sidebar-live-width'
 import { SidebarResizeSeam } from './SidebarResizeSeam'
@@ -19,6 +20,8 @@ type EdaStatus = {
   version?: string
   labels?: Record<string, string>
   project?: string
+  path?: string
+  account?: { loggedIn: boolean; displayName: string }
   fault: string
 }
 
@@ -49,15 +52,18 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [createOpen, setCreateOpen] = useState(false)
+  const [projectsOpen, setProjectsOpen] = useState(false)
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (force = false) => {
     if (!window.makerMind) {
       setStatus(null)
       setLoading(false)
       return
     }
     try {
-      await window.makerMind('refresh')
+      if (force) {
+        await window.makerMind('refresh')
+      }
       setStatus(await window.makerMind('status'))
       setError('')
     } catch (cause) {
@@ -68,22 +74,22 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
   }, [])
 
   useEffect(() => {
-    void refresh()
-    const timer = window.setInterval(() => void refresh(), 8000)
+    void refresh(false)
+    const timer = window.setInterval(() => void refresh(false), 8000)
     return () => window.clearInterval(timer)
   }, [refresh])
 
-  const run = async (op: 'open' | 'open-project'): Promise<void> => {
+  const run = async (op: 'open' | 'open-project', projectPath?: string): Promise<void> => {
     if (!window.makerMind || busy) return
     setBusy(true)
     setError('')
     try {
       if (op === 'open-project') {
-        await openMakerMindProject()
+        await openMakerMindProject(projectPath)
       } else {
         await window.makerMind(op)
       }
-      await refresh()
+      await refresh(false)
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))
     } finally {
@@ -110,7 +116,7 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
             aria-label="刷新连接状态"
             title="刷新连接状态"
             disabled={loading || busy}
-            onClick={() => void refresh()}
+            onClick={() => void refresh(true)}
           >
             <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
           </Button>
@@ -132,6 +138,13 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
                   ? `专业版 ${status.version}`
                   : (status?.exe ?? '通过官方 CLI 检测本地客户端')}
               </div>
+              {status?.account ? (
+                <div className="mt-1 truncate text-2xs text-muted-foreground">
+                  {status.account.loggedIn
+                    ? `嘉立创账号：${status.account.displayName || '已登录'}（沿用 EDA 客户端）`
+                    : '嘉立创 EDA 未检测到登录账号'}
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -174,15 +187,28 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
           </div>
 
           <div className="mt-3 grid gap-2">
+            {status?.path ? (
+              <Button
+                type="button"
+                size="sm"
+                className="w-full justify-start"
+                disabled={busy || !status.exe}
+                onClick={() => void run('open-project', status.path)}
+              >
+                <FolderOpen className="size-3.5" />
+                {busy ? '正在处理…' : '继续当前工程'}
+              </Button>
+            ) : null}
             <Button
               type="button"
               size="sm"
+              variant={status?.path ? 'outline' : 'default'}
               className="w-full justify-start"
               disabled={busy || !status?.exe}
-              onClick={() => void run('open-project')}
+              onClick={() => setProjectsOpen(true)}
             >
               <FolderOpen className="size-3.5" />
-              {busy ? '正在处理…' : '打开嘉立创工程'}
+              {busy ? '正在处理…' : status?.path ? '打开其他工程' : '打开嘉立创工程'}
             </Button>
             <Button
               type="button"
@@ -224,6 +250,11 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
             setCreateOpen(open)
             if (!open) void refresh()
           }}
+        />
+        <MakerMindProjectPickerDialog
+          open={projectsOpen}
+          onOpenChange={setProjectsOpen}
+          onOpened={() => void refresh(false)}
         />
       </section>
       <SidebarResizeSeam drawerCoversSeam={false} onResizeStart={onResizeStart} />

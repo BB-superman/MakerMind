@@ -178,11 +178,12 @@ export function MakerMindDesignViewport({
         <img
           src={src}
           alt={alt}
-          className="pointer-events-none h-full w-full max-w-none select-none object-contain will-change-transform"
+          className="pointer-events-none h-full w-full max-w-none select-none object-contain"
           draggable={false}
           style={{
             transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
-            transformOrigin: 'center center'
+            transformOrigin: 'center center',
+            imageRendering: 'auto'
           }}
         />
       ) : (

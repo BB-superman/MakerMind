@@ -58,6 +58,9 @@ test('workspace project listing reuses a live CLI session and opens a selected p
    assert.deepEqual(args,['open','--headless','--mode','online'])
    return {sessionId:'hidden-session'}
   }
+  if(args[0]==='invoke'&&String(args[args.indexOf('--code')+1]).includes('return {loggedIn:realAccount')){
+   return {loggedIn:true,displayName:'Test',avatar:''}
+  }
   if(args.some(value=>typeof value==='string'&&value.includes('getWorkspaceTree')))return {
    account:{loggedIn:true,displayName:'Test'},
    workspace:{uuid:'w',name:'Personal'},
@@ -824,6 +827,8 @@ test('focus object opens a visible official editor when the selected local proje
  assert.equal(visible,true)
  assert.equal(result.sessionId,'visible')
  assert.equal(result.activated,true)
+ assert.equal(result.backgroundSessionId,'hidden')
+ assert.equal(a.selected,'hidden')
  assert.ok(!calls.some(args=>args[0]==='open'&&args.includes('--headless')))
 })
 test('focus object reuses a matching visible local project session without opening another editor',async()=>{
@@ -853,11 +858,12 @@ test('focus object reuses a matching visible local project session without openi
  const result=await a.focusObject({kind:'component',projectUuid:'p1',boardId:'b1',documentId:'page1',primitiveId:'r1-id',ref:'R1'})
  assert.equal(result.sessionId,'visible')
  assert.equal(result.activated,true)
- assert.equal(a.selected,'visible')
+ assert.equal(result.backgroundSessionId,'hidden')
+ assert.equal(a.selected,'hidden')
  assert.equal(a.current.uuid,'p1')
  assert.ok(!calls.some(args=>args[0]==='open'))
 })
-test('focus object reuses the logged-in visible online session instead of creating an unlogged window',async()=>{
+test('focus object selects online content in the background session then opens an exact visible editor mirror',async()=>{
  const calls=[]
  const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
   calls.push(args)
@@ -867,18 +873,18 @@ test('focus object reuses the logged-in visible online session instead of creati
    {sessionId:'visible-online',status:'alive',headless:false,path:null,title:'嘉立创EDA',mode:'ONLINE',origin:'user'},
   ]
   if(args[0]==='activate')return {}
-  if(args[0]==='open')throw Error('must reuse the logged-in visible session')
+  if(args[0]==='open')throw Error('must not create another CLI online session')
   if(args[0]==='invoke'){
    const code=args[args.indexOf('--code')+1]
    const session=args[args.indexOf('--session')+1]
    if(code.includes('return {loggedIn:realAccount'))return {loggedIn:true,displayName:'Maker',avatar:''}
-   if(code.includes('MM_LOGIN_REQUIRED')){
-    assert.equal(session,'visible-online')
-    return {uuid:'cloud-1',name:'Cloud project',document:'page1'}
-   }
    if(code.includes('doSelectPrimitives')){
-    assert.equal(session,'visible-online')
+    assert.equal(session,'hidden-online')
     return {selected:true,zoomed:true,crossProbed:false,warning:'',documentId:'page1',tabId:'tab1',type:1}
+   }
+   if(code.includes('openWindowSelf')){
+    assert.equal(session,'hidden-online')
+    return {opened:true,href:'https://pro.lceda.cn/editor#id=cloud-1,tab=*page1@cloud-1'}
    }
   }
   throw Error('unexpected '+args.join(' '))
@@ -888,8 +894,49 @@ test('focus object reuses the logged-in visible online session instead of creati
  a.current={uuid:'cloud-1',project:'Cloud project',document:'page1'}
  a.currentPath=''
  const result=await a.focusObject({kind:'component',projectUuid:'cloud-1',boardId:'b1',documentId:'page1',primitiveId:'r1-id',ref:'R1'})
- assert.equal(result.sessionId,'visible-online')
- assert.equal(a.selected,'visible-online')
+ assert.equal(result.sessionId,'hidden-online')
+ assert.equal(result.backgroundSessionId,'hidden-online')
+ assert.equal(a.selected,'hidden-online')
+ assert.equal(a.current.uuid,'cloud-1')
+ assert.equal(calls.filter(args=>args[0]==='invoke'&&String(args[args.indexOf('--code')+1]).includes('openWindowSelf')).length,1)
+ assert.ok(!calls.some(args=>args[0]==='open'))
+})
+test('focus object opens one visible mirror per target and keeps the background project binding',async()=>{
+ const calls=[]
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return [{sessionId:'hidden-online',status:'alive',headless:true,path:null,mode:'ONLINE',origin:'cli'}]
+  if(args[0]==='open')throw Error('must not create another CLI visible session')
+  if(args[0]==='activate')return {}
+  if(args[0]==='invoke'){
+   const code=args[args.indexOf('--code')+1]
+   const session=args[args.indexOf('--session')+1]
+   if(code.includes('return {loggedIn:realAccount'))return {loggedIn:true,displayName:'Maker',avatar:''}
+   if(code.includes('doSelectPrimitives')){
+    assert.equal(session,'hidden-online')
+    return {selected:true,zoomed:true,crossProbed:false,warning:'',documentId:'page1',tabId:'tab1',type:1}
+   }
+   if(code.includes('openWindowSelf')){
+    assert.equal(session,'hidden-online')
+    return {opened:true,href:'https://pro.lceda.cn/editor#id=cloud-1,tab=*page1@cloud-1'}
+   }
+  }
+  throw Error('unexpected '+args.join(' '))
+ })
+ a.selected='hidden-online'
+ a.windows=['hidden-online']
+ a.current={uuid:'cloud-1',project:'Cloud project',document:'page1'}
+ a.currentPath=''
+ const target={kind:'component',projectUuid:'cloud-1',boardId:'b1',documentId:'page1',primitiveId:'r1-id',ref:'R1'}
+ const first=await a.focusObject(target)
+ const second=await a.focusObject(target)
+ assert.equal(first.sessionId,'hidden-online')
+ assert.equal(second.sessionId,'hidden-online')
+ assert.equal(second.backgroundSessionId,'hidden-online')
+ assert.equal(a.selected,'hidden-online')
+ assert.equal(a.current.uuid,'cloud-1')
+ assert.equal(calls.filter(args=>args[0]==='invoke'&&String(args[args.indexOf('--code')+1]).includes('openWindowSelf')).length,1)
  assert.ok(!calls.some(args=>args[0]==='open'))
 })
 test('focus object refuses an unlogged online target without opening a blank visible editor',async()=>{
@@ -906,6 +953,7 @@ test('focus object refuses an unlogged online target without opening a blank vis
  a.windows=['hidden-online']
  a.current={uuid:'cloud-1',project:'Cloud project',document:'page1'}
  a.currentPath=''
+ a.accountReadyTimeout=0
  await assert.rejects(
   a.focusObject({kind:'component',projectUuid:'cloud-1',boardId:'b1',documentId:'page1',primitiveId:'r1-id',ref:'R1'}),
   /尚未登录/,

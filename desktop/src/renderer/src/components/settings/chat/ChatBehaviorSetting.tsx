@@ -45,6 +45,7 @@ export function ChatBehaviorSetting({
   forceVisible = false
 }: ChatBehaviorSettingProps): React.JSX.Element | null {
   const t = useTranslate()
+  const makerMindChatOnly = isMakerMindChatOnly()
   const typedPermissions = useChatSettingsOwnPermissions()
   const query = useAppStoreKey('settingsSearchQuery')
   // A host without the capability ignores the preference; the choice would do nothing.
@@ -65,9 +66,9 @@ export function ChatBehaviorSetting({
     entries.resumeOnRestart,
     entries.idleStop,
     ...(hostContinuesUsageLimits ? [entries.autoContinueAfterUsageLimit] : []),
-    entries.idleCompaction,
-    entries.backgroundCompaction,
-    entries.claudeArtifactTool,
+    ...(makerMindChatOnly
+      ? []
+      : [entries.idleCompaction, entries.backgroundCompaction, entries.claudeArtifactTool]),
     ...(hostQueuesMessages ? [entries.queueFollowUps] : []),
     entries.scrollToLatestOnSend,
     entries.markNewMessages,
@@ -166,57 +167,61 @@ export function ChatBehaviorSetting({
           )}
         </SearchableSetting>
       ) : null}
-      <SearchableSetting
-        {...entries.idleCompaction}
-        id={entries.idleCompaction.targetSectionId}
-        forceVisible={forceVisible}
-        className="max-w-none"
-      >
-        <NativeChatHostSwitchSetting
-          settings={settings}
-          hostScope={hostScope}
-          settingKey="nativeChatIdleCompaction"
-          label={entries.idleCompaction.title}
-          description={entries.idleCompaction.description}
-          ariaLabel={t(
-            'components.settings.nativeChat.idleCompactionToggleLabel',
-            'Toggle compacting idle Claude chats'
-          )}
-        />
-      </SearchableSetting>
-      <SearchableSetting
-        {...entries.backgroundCompaction}
-        id={entries.backgroundCompaction.targetSectionId}
-        forceVisible={forceVisible}
-        className="max-w-none"
-      >
-        <NativeChatHostSwitchSetting
-          settings={settings}
-          hostScope={hostScope}
-          settingKey="nativeChatBackgroundCompaction"
-          label={entries.backgroundCompaction.title}
-          description={entries.backgroundCompaction.description}
-          ariaLabel={t(
-            'components.settings.nativeChat.backgroundCompactionToggleLabel',
-            'Toggle background compaction'
-          )}
-        />
-      </SearchableSetting>
-      <SearchableSetting
-        {...entries.claudeArtifactTool}
-        id={entries.claudeArtifactTool.targetSectionId}
-        forceVisible={forceVisible}
-        className="max-w-none"
-      >
-        <NativeChatHostSwitchSetting
-          settings={settings}
-          hostScope={hostScope}
-          settingKey="nativeChatClaudeArtifactTool"
-          label={entries.claudeArtifactTool.title}
-          description={entries.claudeArtifactTool.description}
-          ariaLabel={entries.claudeArtifactTool.title}
-        />
-      </SearchableSetting>
+      {!makerMindChatOnly ? (
+        <>
+          <SearchableSetting
+            {...entries.idleCompaction}
+            id={entries.idleCompaction.targetSectionId}
+            forceVisible={forceVisible}
+            className="max-w-none"
+          >
+            <NativeChatHostSwitchSetting
+              settings={settings}
+              hostScope={hostScope}
+              settingKey="nativeChatIdleCompaction"
+              label={entries.idleCompaction.title}
+              description={entries.idleCompaction.description}
+              ariaLabel={t(
+                'components.settings.nativeChat.idleCompactionToggleLabel',
+                'Toggle compacting idle Claude chats'
+              )}
+            />
+          </SearchableSetting>
+          <SearchableSetting
+            {...entries.backgroundCompaction}
+            id={entries.backgroundCompaction.targetSectionId}
+            forceVisible={forceVisible}
+            className="max-w-none"
+          >
+            <NativeChatHostSwitchSetting
+              settings={settings}
+              hostScope={hostScope}
+              settingKey="nativeChatBackgroundCompaction"
+              label={entries.backgroundCompaction.title}
+              description={entries.backgroundCompaction.description}
+              ariaLabel={t(
+                'components.settings.nativeChat.backgroundCompactionToggleLabel',
+                'Toggle background compaction'
+              )}
+            />
+          </SearchableSetting>
+          <SearchableSetting
+            {...entries.claudeArtifactTool}
+            id={entries.claudeArtifactTool.targetSectionId}
+            forceVisible={forceVisible}
+            className="max-w-none"
+          >
+            <NativeChatHostSwitchSetting
+              settings={settings}
+              hostScope={hostScope}
+              settingKey="nativeChatClaudeArtifactTool"
+              label={entries.claudeArtifactTool.title}
+              description={entries.claudeArtifactTool.description}
+              ariaLabel={entries.claudeArtifactTool.title}
+            />
+          </SearchableSetting>
+        </>
+      ) : null}
       {hostQueuesMessages ? (
         <SearchableSetting
           {...entries.queueFollowUps}

@@ -13,6 +13,7 @@
 - `docs/reports/12-账号头像与设置页布局修复.md` 记录左下角账号头像、统一个人入口和设置页全高布局修复。
 - `docs/reports/13-工程库侧边栏与批量导入.md` 记录多工程本地索引、工作区多选导入、本地批量导入、搜索筛选、固定和批量管理。
 - `docs/reports/14-MakerMind启动自动静默启动嘉立创EDA.md` 记录启动期自动发现、headless 静默启动和已有客户端复用。
+- `docs/reports/15-隐藏Pi品牌并统一MakerMind对话界面.md` 记录空对话页、会话标签、模型选择器、图标和错误文案去除 Pi 可见品牌，以及安装版实机核对结果。
 - `docs/proposals/` 保存产品方案。
 - `resources/easyeda/` 保存嘉立创官方 CLI、API、Skill 与许可资料。
 - `desktop/` 是 MakerMind 桌面应用源码。

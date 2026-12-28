@@ -12,6 +12,7 @@ import {
 } from '../../native-chat/agent-session-journal/item-lifecycle/journal-payload-bounds'
 import type { ProviderTimelineEvent } from '../../native-chat/agent-session-timeline/provider-timeline-event'
 import { replacementPatch } from '../../native-chat/agent-session-timeline/provider-timeline-replacement-patch'
+import { makerMindAgentName } from '../../../shared/makermind/makermind-runtime'
 import { displayedCustomMessageBlocks } from '../../native-chat/transcript-decoding/transcript-line-decoders-omp'
 import {
   piRpcMessageEventSchema,
@@ -76,7 +77,7 @@ export function piRpcSkippedEventNotice(turn: string): ProviderTimelineEvent {
     body: {
       kind: 'status',
       tone: 'warning',
-      text: 'Pi sent an update too large to show, so part of this turn is missing here.'
+      text: `${makerMindAgentName('Pi')} sent an update too large to show, so part of this turn is missing here.`
     }
   }
 }

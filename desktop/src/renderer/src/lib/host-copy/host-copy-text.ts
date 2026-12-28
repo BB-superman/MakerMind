@@ -7,6 +7,7 @@ import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { antigravityHostCopyText } from '@/components/settings/accounts/antigravity-host-copy-text'
 import { orcaAccountRefusalText } from '@/components/orca-profiles/orca-account-refusal-copy'
 import { googleHostCopyText } from '@/components/bots/google/google-host-copy-text'
+import { isMakerMindRuntime } from '../../../../shared/makermind/makermind-runtime'
 
 /** A host's fixed sentence in the UI language; any other text is shown as the host sent it. */
 export function hostCopyMessageText(message: string, t: Translate = translate): string {
@@ -74,7 +75,9 @@ export function hostCopyStatusRowText(
     case 'claudeUnrenderableContent':
       return t('hostCopy.claudeUnrenderableContent', HOST_COPY.claudeUnrenderableContent)
     case 'piDialogTooLarge':
-      return t('hostCopy.piDialogTooLarge', HOST_COPY.piDialogTooLarge)
+      return isMakerMindRuntime()
+        ? '对话请求的窗口过大或超过可同时打开的数量，MakerMind 已取消本次请求。'
+        : t('hostCopy.piDialogTooLarge', HOST_COPY.piDialogTooLarge)
     case null:
       return null
   }

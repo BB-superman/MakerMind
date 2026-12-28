@@ -37,6 +37,7 @@ import {
 } from './native-chat-harness-switcher-options'
 import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
 import { isAgentSessionProviderSwitchReleased } from '../../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
+import { isMakerMindRuntime } from '../../../../../../../shared/makermind/makermind-runtime'
 import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
 
 export type NativeChatSessionOptionPickersProps = {
@@ -52,6 +53,15 @@ export type NativeChatSessionOptionPickersProps = {
   agent?: string
   /** Fixtures only: open the popover on initial mount. */
   defaultOpen?: boolean
+}
+
+/** MakerMind keeps models in this picker and never exposes upstream coding-agent switching. */
+export function resolveSessionOptionHarnessSwitch<T>(
+  makerMind: boolean,
+  providerSwitchReleased: boolean,
+  harnessSwitch: T | null | undefined
+): T | null {
+  return !makerMind && providerSwitchReleased ? (harnessSwitch ?? null) : null
 }
 
 /** A descriptor write in flight; its value shows until it settles. */
@@ -104,7 +114,14 @@ function SessionOptionPopover(props: {
   const t = useTranslate()
   const { model, options, pendingIds, demandModelCatalog, checkCliUpdate } = props
   // Until released, the pill and picker stay as they were before switching: no agent icon or tabs.
-  const harnessSwitch = isAgentSessionProviderSwitchReleased() ? props.harnessSwitch : null
+  // MakerMind exposes the configured models for one selected conversation. Upstream
+  // coding-agent switching would add a second product surface and leak Pi branding.
+  const makerMind = isMakerMindRuntime()
+  const harnessSwitch = resolveSessionOptionHarnessSwitch(
+    makerMind,
+    isAgentSessionProviderSwitchReleased(),
+    props.harnessSwitch
+  )
   const canOpen =
     Boolean(harnessSwitch) ||
     [model, ...options].some(
@@ -222,7 +239,7 @@ function SessionOptionPopover(props: {
     <Popover open={open} onOpenChange={(next) => setOpen(next && canOpen)}>
       <NativeChatSessionOptionPickerTrigger
         agentIcon={shownAgent}
-        compactAgentIcon={shownAgent ?? props.agent}
+        compactAgentIcon={makerMind ? null : (shownAgent ?? props.agent)}
         modelLabel={modelLabel}
         optionsLabel={optionsLabel}
         tooltipLabel={baseTooltipLabel}

@@ -6,6 +6,10 @@ import {
 } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { translate } from '@/i18n/i18n'
 import type { AgentCatalogEntry } from './agent-catalog'
+import {
+  isMakerMindRuntime,
+  MAKERMIND_DISPLAY_NAME
+} from '../../../../shared/makermind/makermind-runtime'
 
 /** Keep first-party entries separate from the community tail to stay within module budgets; buildAgentCatalogEntries preserves their order. */
 export function primaryAgentCatalogEntries(): AgentCatalogEntry[] {
@@ -120,7 +124,9 @@ export function primaryAgentCatalogEntries(): AgentCatalogEntry[] {
     },
     {
       id: 'pi',
-      label: translate('auto.lib.agent.catalog.302934c5d9', 'Pi'),
+      label: isMakerMindRuntime()
+        ? MAKERMIND_DISPLAY_NAME
+        : translate('auto.lib.agent.catalog.302934c5d9', 'Pi'),
       cmd: 'pi',
       homepageUrl: 'https://pi.dev'
     },

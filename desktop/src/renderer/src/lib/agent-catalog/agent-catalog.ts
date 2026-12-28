@@ -2,6 +2,7 @@ import '@/components/status-bar/accounts/provider-icons'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
 import { formatAgentTypeLabel } from '../../../../shared/agent-status/presentation/agent-type-label'
+import { isMakerMindPiAgent } from '../../../../shared/makermind/makermind-runtime'
 import '../../components/agent/icons/agent-icon-glyphs'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import '../../components/agent/icons/agent-favicon-assets'
@@ -27,5 +28,8 @@ export const getAgentCatalog = createLocalizedCatalog(buildAgentCatalogEntries)
 export const AGENT_CATALOG: AgentCatalogEntry[] = getAgentCatalog()
 
 export function getAgentLabel(agent: TerminalAgent): string {
+  if (isMakerMindPiAgent(agent)) {
+    return formatAgentTypeLabel(agent)
+  }
   return getAgentCatalog().find((entry) => entry.id === agent)?.label ?? formatAgentTypeLabel(agent)
 }

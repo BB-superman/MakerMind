@@ -22,7 +22,10 @@ import {
   forkSourceTooltipText
 } from '../../native-chat/fork/fork-marked-name-text'
 import { stripLeadingAgentTitleDecoration } from '../../../../../shared/agent-status/title/agent-title-decoration'
-import { defaultAgentChatLabel } from '../../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
+import {
+  defaultAgentChatLabel,
+  makerMindAgentChatTitle
+} from '../../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import {
@@ -241,12 +244,13 @@ function TabBarItemRow({
     const effectiveAgent = preWork?.agent ?? liveAgent ?? chatTab.agentSessionAgent
     const nativeChat = { sessionId: chatTab.entityId, agent: effectiveAgent }
     const customLabel = chatNaming.userNamed && conversationName ? null : chatTab.customLabel
+    const shownTitle = makerMindAgentChatTitle(effectiveAgent, conversationName ?? chatTab.label)
     const forkSourceId = chatNaming.forkSourceId
     const fork = forkSourceId
       ? {
           markedTitle: forkMarkedNameText(
             t,
-            customLabel ?? stripLeadingAgentTitleDecoration(conversationName ?? chatTab.label)
+            customLabel ?? stripLeadingAgentTitleDecoration(shownTitle)
           ),
           describeSource: () =>
             forkSourceTooltipText(
@@ -266,7 +270,7 @@ function TabBarItemRow({
         tab={{
           id: effectiveItem.id,
           worktreeId,
-          title: conversationName ?? chatTab.label,
+          title: shownTitle,
           customTitle: customLabel,
           color: chatTab.color
         }}

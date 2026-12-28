@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { JsonlRpcAgentExitError } from '../../jsonl-rpc/agent-connection'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
+import { makerMindAgentName } from '../../../shared/makermind/makermind-runtime'
 import {
   providerDiagnostic,
   withProviderDiagnostic
@@ -204,12 +205,10 @@ export class PiRpcSessionStartup {
   }
 
   private notSignedIn(): AgentSessionAcquisitionRefusal {
+    const message = `${makerMindAgentName('Pi')} has no authenticated model provider available.`
     return withProviderDiagnostic(
-      new AgentSessionAcquisitionRefusal(
-        'Pi has no authenticated model provider available.',
-        'notSignedIn'
-      ),
-      providerDiagnostic('Pi has no authenticated model provider available.', 'person')
+      new AgentSessionAcquisitionRefusal(message, 'notSignedIn'),
+      providerDiagnostic(message, 'person')
     )
   }
 

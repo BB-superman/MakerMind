@@ -34,6 +34,7 @@ import {
   DISPATCH_REJECTED_QUEUE_FULL,
   DISPATCH_REJECTED_WRITE_FAILED
 } from '../requests/structured-agent-session-dispatch-rejection'
+import { makerMindAgentName } from '../../makermind/makermind-runtime'
 
 // Build legacy text/reason/error and newer typed facts together. Quote provider text only when authored for a person; shared sentence pieces let desktop translate the same fact.
 
@@ -324,8 +325,15 @@ export function agentSessionFailureWords(
   fact: AgentSessionFailureFact,
   context: AgentSessionFailureWordsContext & { surface: AgentSessionFailureSurface }
 ): AgentSessionFailureRowWords | AgentJournalDispatchRejection {
+  const shownContext = {
+    ...context,
+    ...(context.agentName ? { agentName: makerMindAgentName(context.agentName) } : {})
+  }
   if (context.surface === 'row') {
-    return { text: branded(agentSessionFailureSentence(fact, 'row', context)), failure: fact }
+    return {
+      text: branded(agentSessionFailureSentence(fact, 'row', shownContext)),
+      failure: fact
+    }
   }
   // The rejection overload admits only these; a caller that got past the types is Orca's bug.
   if (!isSubmissionRejectionFact(fact)) {
@@ -333,7 +341,7 @@ export function agentSessionFailureWords(
   }
   const words =
     LEGACY_REJECTION_MARKERS[fact.kind]?.(context) ??
-    agentSessionFailureSentence(fact, 'rejection', context)
+    agentSessionFailureSentence(fact, 'rejection', shownContext)
   return { reason: branded(words), rejection: fact }
 }
 

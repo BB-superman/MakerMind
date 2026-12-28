@@ -5,6 +5,7 @@ import { cn } from '@/lib/class-names'
 import { hostCopyMessageText } from '@/lib/host-copy/host-copy-text'
 import { useScrollEdgeFades } from '@/lib/list-interaction/use-scroll-edge-fades'
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
+import { isMakerMindRuntime } from '../../../../../shared/makermind/makermind-runtime'
 import { NATIVE_CHAT_EMPTY_STATE_COPY } from '../../../../../shared/native-chat/native-chat-empty-state'
 import type { NativeChatSession } from '../../../../../shared/native-chat/native-chat-types'
 import './native-chat-empty-state.css'
@@ -50,7 +51,7 @@ export function NativeChatEmptyState({
         ),
         subtitle: shownPersona.subtitle
       }
-    : emptyStateCopy(kind, { message, headline }, agent, retrying, t)
+    : nativeChatEmptyStateCopy(kind, { message, headline }, agent, retrying, t)
   return (
     <div className="native-chat-empty-state h-full min-h-0 w-full overflow-hidden has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-ring">
       <div
@@ -96,13 +97,20 @@ export function NativeChatEmptyState({
   )
 }
 
-function emptyStateCopy(
+/** Pure copy selection, exported so product-specific wording can be checked without mounting. */
+export function nativeChatEmptyStateCopy(
   kind: 'loading' | 'empty' | 'error' | 'not-agent',
   words: { message?: string; headline?: string },
   agent?: NativeChatSession['agent'],
   retrying = false,
   t: Translate = translate
 ): { title: string; subtitle: string | null } {
+  if (kind === 'empty' && isMakerMindRuntime()) {
+    return {
+      title: '开始与 MakerMind 对话',
+      subtitle: '询问当前嘉立创工程，分析原理图、PCB 和硬件问题'
+    }
+  }
   switch (kind) {
     case 'loading':
       return {

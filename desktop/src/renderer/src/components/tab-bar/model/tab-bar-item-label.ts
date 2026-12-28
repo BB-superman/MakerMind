@@ -15,6 +15,7 @@ import { formatSimulatorTabLabel } from '@/lib/simulator/tabs/simulator-tab-labe
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { isBotGroupThreadId, type BotGroup } from '../../../../../shared/bots/bot-group'
+import { makerMindAgentChatTitle } from '../../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
 
 export function tabItemLabel(
   item: TabBarItem,
@@ -35,7 +36,7 @@ export function tabItemLabel(
     return getBrowserTabLabel(item.data, t)
   }
   if (item.type === 'agent-session') {
-    return savedName ?? item.data.label
+    return makerMindAgentChatTitle(item.data.agentSessionAgent, savedName ?? item.data.label)
   }
   if (item.type === 'room') {
     return (

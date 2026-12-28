@@ -23,6 +23,7 @@ export type AppRailAccountMenuContentProps = {
   milestones: SetupMilestones | null
   settingsActive: boolean
   settingsLabel: string
+  onRefreshAccount?: () => void | Promise<void>
   onOpenSettings: () => void
   onRequestSignOut: () => void
   triggerRef: React.RefObject<HTMLButtonElement | null>
@@ -30,10 +31,12 @@ export type AppRailAccountMenuContentProps = {
 }
 
 export function AppRailAccountMenuContent({
+  account,
   help,
   milestones,
   settingsActive,
   settingsLabel,
+  onRefreshAccount,
   onOpenSettings,
   triggerRef,
   viewAtOpenRef
@@ -56,6 +59,30 @@ export function AppRailAccountMenuContent({
         refocusTriggerIfFocusLost(triggerRef.current)
       }}
     >
+      <div className="flex items-center gap-2 px-2 py-2">
+        <span
+          className={
+            account
+              ? 'grid size-8 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground'
+              : 'grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground'
+          }
+        >
+          {account ? (
+            account.initial
+          ) : (
+            <LogIn className="size-4" strokeWidth={1.75} aria-hidden />
+          )}
+        </span>
+        <div className="min-w-0">
+          <div className="truncate text-xs font-medium">
+            {account?.name || '未登录嘉立创'}
+          </div>
+          <div className="mt-0.5 truncate text-2xs text-muted-foreground">
+            {account ? '已登录 · 沿用嘉立创 EDA 桌面客户端' : '登录后同步个人工程'}
+          </div>
+        </div>
+      </div>
+      <DropdownMenuSeparator />
       <DropdownMenuItem
         onSelect={() => {
           const makerMind = window.makerMind
@@ -64,13 +91,14 @@ export function AppRailAccountMenuContent({
             return
           }
           void makerMind('login-eda')
-            .then((result: { alreadyLoggedIn?: boolean; displayName?: string } | undefined) =>
+            .then((result: { alreadyLoggedIn?: boolean; displayName?: string } | undefined) => {
+              void onRefreshAccount?.()
               toast.success(
                 result?.alreadyLoggedIn
                   ? `嘉立创 EDA 当前已登录${result.displayName ? `：${result.displayName}` : ''}`
                   : '已由嘉立创 EDA 桌面客户端打开登录窗口'
               )
-            )
+            })
             .catch((error: unknown) => {
               const message = String(error).replace(/^.*Error: /, '')
               console.error('[MakerMind] Could not start EasyEDA login', message)

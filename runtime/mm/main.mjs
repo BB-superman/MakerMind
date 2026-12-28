@@ -183,6 +183,27 @@ export async function startMakerMind() {
         poolEnabled,
       };
     if (op === "select") {eda.selectSession(args.id);await detect(false);return edaStatus()}
+    if (op === "eda-account") {
+      await ensureEdaExecutable(false);
+      if (!eda.exe || !(await isExecutableRunning(eda.exe))) {
+        running = false;
+        return { available: false, loggedIn: false, displayName: "" };
+      }
+      try {
+        const account = await eda.getAccountInfo();
+        edaAccount = {
+          loggedIn: account.loggedIn === true,
+          displayName: account.displayName || "",
+        };
+        return { available: true, ...edaAccount };
+      } catch (cause) {
+        return {
+          available: false,
+          ...(edaAccount || { loggedIn: false, displayName: "" }),
+          error: cause.message,
+        };
+      }
+    }
     if (op === "login-eda") {
       await ensureEdaExecutable(true);
       if (!eda.exe) throw Error("未检测到嘉立创 EDA 专业版，无法静默启动后台服务");

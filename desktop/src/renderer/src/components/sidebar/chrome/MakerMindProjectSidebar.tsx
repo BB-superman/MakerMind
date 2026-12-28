@@ -224,18 +224,6 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
               <Plus className="size-3.5" />
               新建嘉立创工程（Beta）
             </Button>
-            {!status?.running || status?.account?.loggedIn !== true ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-full justify-start"
-                disabled={busy}
-                onClick={() => void run('login-eda')}
-              >
-                登录嘉立创账号
-              </Button>
-            ) : null}
           </div>
 
           {error ? (

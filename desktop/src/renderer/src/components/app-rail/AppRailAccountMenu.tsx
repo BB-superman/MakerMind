@@ -1,18 +1,17 @@
-import React, { useId, useRef, useState } from 'react'
-import { Settings } from 'lucide-react'
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { UserRound } from 'lucide-react'
 import { useAppStore } from '@/store/index'
-import type { OrcaProfileCloudSummary } from '../../../../shared/orca-profiles/orca-profiles'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { SettingsTooltipLabel } from '@/components/sidebar/chrome/SidebarSettingsHelpMenu'
 import type {
   HelpMenuController,
   SetupMilestones
 } from '@/components/sidebar/chrome/help-menu-controller'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
-import { APP_RAIL_ICON_SIZE, APP_RAIL_ICON_STROKE_WIDTH, AppRailButton } from './AppRailButton'
+import { APP_RAIL_ICON_STROKE_WIDTH, AppRailButton } from './AppRailButton'
 
 const LazyAppRailAccountMenuContent = lazyWithRetry(
   () =>
@@ -25,10 +24,10 @@ const LazyAppRailAccountMenuContent = lazyWithRetry(
 export type AppRailAccount = { name: string; email: string | undefined; initial: string }
 
 export function appRailAccount(
-  cloud: OrcaProfileCloudSummary | undefined,
+  cloud: { displayName?: string; email?: string } | undefined,
   fallbackName: string
 ): AppRailAccount {
-  const email = cloud?.email.trim() || undefined
+  const email = cloud?.email?.trim() || undefined
   const name = cloud?.displayName?.trim() || email || fallbackName
   const initial = (Array.from(name)[0] ?? '?').toLocaleUpperCase()
   return { name, email, initial }
@@ -53,8 +52,36 @@ export function AppRailAccountMenu({
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const viewAtOpenRef = useRef<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [edaAccount, setEdaAccount] = useState<{
+    available?: boolean
+    loggedIn: boolean
+    displayName?: string
+  }>()
   const hasOpenedMenu = useLatchedOpen(menuOpen)
   const settingsLabel = t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')
+  const refreshAccount = useCallback(async (): Promise<void> => {
+    if (!window.makerMind) return
+    try {
+      setEdaAccount(
+        (await window.makerMind('eda-account')) as {
+          available?: boolean
+          loggedIn: boolean
+          displayName?: string
+        }
+      )
+    } catch {
+      setEdaAccount({ available: false, loggedIn: false })
+    }
+  }, [])
+  useEffect(() => {
+    void refreshAccount()
+    const timer = window.setInterval(() => void refreshAccount(), 10000)
+    return () => window.clearInterval(timer)
+  }, [refreshAccount])
+  const account = edaAccount?.loggedIn
+    ? appRailAccount({ displayName: edaAccount.displayName }, '嘉立创账号')
+    : null
+  const accountLabel = account ? `嘉立创账号：${account.name}` : '嘉立创账号：未登录'
 
   return (
     <>
@@ -64,6 +91,9 @@ export function AppRailAccountMenu({
         onOpenChange={(open) => {
           if (open) {
             viewAtOpenRef.current = useAppStore.getState().activeView
+            void refreshAccount()
+          } else {
+            void refreshAccount()
           }
           setMenuOpen(open)
           help.handleMenuOpenChange(open)
@@ -75,30 +105,46 @@ export function AppRailAccountMenu({
               <AppRailButton
                 ref={triggerRef}
                 itemId="account"
-                label={settingsLabel}
+                label={accountLabel}
                 aria-describedby={milestones ? setupDescriptionId : undefined}
                 active={settingsActive}
                 tile
                 tabStop={tabStop}
                 icon={
-                  <Settings
-                    size={APP_RAIL_ICON_SIZE}
-                    strokeWidth={APP_RAIL_ICON_STROKE_WIDTH}
-                    aria-hidden
-                  />
+                  <span className="relative grid size-6 shrink-0 place-items-center">
+                    {account ? (
+                      <span className="grid size-6 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+                        {account.initial}
+                      </span>
+                    ) : (
+                      <span className="grid size-6 place-items-center rounded-full bg-muted text-muted-foreground">
+                        <UserRound
+                          size={14}
+                          strokeWidth={APP_RAIL_ICON_STROKE_WIDTH}
+                          aria-hidden
+                        />
+                      </span>
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'absolute -bottom-0.5 -right-0.5 size-2 rounded-full border border-background',
+                        account ? 'bg-status-success' : 'bg-muted-foreground/55'
+                      )}
+                    />
+                  </span>
                 }
               />
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent side="right" sideOffset={6}>
-            <SettingsTooltipLabel />
-          </TooltipContent>
+          <TooltipContent side="right" sideOffset={6}>{accountLabel}</TooltipContent>
         </Tooltip>
         {hasOpenedMenu ? (
           <React.Suspense fallback={null}>
             <LazyAppRailAccountMenuContent
-              account={null}
+              account={account}
               help={help}
+              onRefreshAccount={refreshAccount}
               milestones={milestones}
               settingsActive={settingsActive}
               settingsLabel={settingsLabel}

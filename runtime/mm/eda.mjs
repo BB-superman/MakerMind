@@ -55,6 +55,10 @@ const loginUrl=globalThis.location.origin+'/login?from=editor&agreementSwitch=tr
 api.openWindowSelf(loginUrl)
 return {opened:true,loginUrl,desktop:true}
 `
+const accountInfo=`
+const user=eda.sys_Environment.getUserInfo?.()||{}
+return {loggedIn:Boolean(user.uuid||user.username),displayName:user.nickname||user.username||''}
+`
 export async function invoke(exe,args,timeout=45000){
  let stdout
  try{({stdout}=await promisify(execFile)(exe,args,{windowsHide:true,timeout,maxBuffer:8*1024*1024}))}
@@ -202,6 +206,13 @@ export class EasyEdaCliAdapter{
   const result=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','20000','--code',desktopLogin],30000)
   if(!result?.opened&&!result?.alreadyLoggedIn)throw Error('嘉立创桌面登录窗口未能打开')
   return result
+ })
+ }
+ async getAccountInfo(){
+ return this.exclusive(async()=>{
+  await this.detect()
+  const sessionId=await this.cliSession()
+  return this.run(this.exe,['invoke','--session',sessionId,'--timeout','15000','--code',accountInfo],25000)
  })
  }
  async listWorkspaceProjects(){

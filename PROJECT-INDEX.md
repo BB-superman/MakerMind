@@ -10,6 +10,7 @@
 - `docs/reports/09-MakerMind全应用页面与功能审计.md` 记录页面去留、发现问题和实施顺序。
 - `docs/reports/10-CCSwitch导入与自动发现.md` 记录模型页拆分、CC Switch 一键导入和运行时自动发现的实现与验证结果。
 - `docs/reports/11-真实工程联调与账号工程选择.md` 记录官方账号/工作区读取、MakerMind 内部工程选择、Pi 代码工具关闭和真实工程问答联调结果。
+- `docs/reports/12-账号头像与设置页布局修复.md` 记录左下角账号头像、统一个人入口和设置页全高布局修复。
 - `docs/proposals/` 保存产品方案。
 - `resources/easyeda/` 保存嘉立创官方 CLI、API、Skill 与许可资料。
 - `desktop/` 是 MakerMind 桌面应用源码。

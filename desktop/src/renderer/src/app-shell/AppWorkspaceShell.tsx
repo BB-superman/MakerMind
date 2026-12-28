@@ -274,7 +274,10 @@ export function AppWorkspaceShell(props: {
                 >
                   {layout.shouldMountTerminalWorkbench ? (
                     <TerminalWorkbenchContainer
-                      isVisible={isMakerMindChatOnly() || layout.terminalWorkbenchVisible}
+                      isVisible={
+                        layout.terminalWorkbenchVisible ||
+                        (isMakerMindChatOnly() && layout.activeView !== 'settings')
+                      }
                     >
                       <Suspense fallback={null}>
                         <RecoverableRenderErrorBoundary

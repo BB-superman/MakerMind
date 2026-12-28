@@ -55,7 +55,6 @@ export function MakerMindProjectPickerDialog({
   const [loading, setLoading] = useState(false)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
 
   const load = useCallback(async (): Promise<void> => {
     if (!window.makerMind) {
@@ -64,7 +63,6 @@ export function MakerMindProjectPickerDialog({
     }
     setLoading(true)
     setError('')
-    setNotice('')
     try {
       setList((await window.makerMind('list-eda-projects')) as ProjectList)
     } catch (cause) {
@@ -109,30 +107,6 @@ export function MakerMindProjectPickerDialog({
       if (result?.project) {
         onOpened?.()
         onOpenChange(false)
-      }
-    } catch (cause) {
-      setError(String(cause).replace(/^.*Error: /, ''))
-    } finally {
-      setBusy('')
-    }
-  }
-
-  const launch = async (): Promise<void> => {
-    if (!window.makerMind || busy) return
-    setBusy('launch')
-    setError('')
-    setNotice('')
-    try {
-      const result = (await window.makerMind('login-eda')) as
-        | { alreadyLoggedIn?: boolean; displayName?: string }
-        | undefined
-      if (result?.alreadyLoggedIn) {
-        await load()
-        setNotice(
-          `嘉立创 EDA 当前已登录${result.displayName ? `：${result.displayName}` : ''}，已刷新工程列表。`
-        )
-      } else {
-        setNotice('已由嘉立创 EDA 桌面客户端打开登录窗口。登录完成后请返回并刷新工程列表。')
       }
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))
@@ -230,23 +204,13 @@ export function MakerMindProjectPickerDialog({
 
           {list && !list.account?.loggedIn ? (
             <DialogWarning>
-              嘉立创 EDA 当前没有可用登录账号。请先在客户端登录，个人工程才会出现在工作区列表中。
+              嘉立创 EDA 当前没有可用登录账号。请点击 MakerMind 左下角头像登录，个人工程才会出现在工作区列表中。
             </DialogWarning>
           ) : null}
-          {notice ? <p className="text-xs leading-relaxed text-muted-foreground">{notice}</p> : null}
           {error ? <DialogError>{error}</DialogError> : null}
         </div>
 
         <DialogFooter>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={Boolean(busy) || loading}
-            onClick={() => void launch()}
-          >
-            登录嘉立创账号
-          </Button>
           <Button
             type="button"
             size="sm"

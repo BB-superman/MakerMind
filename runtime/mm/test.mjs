@@ -110,6 +110,17 @@ test('desktop login is initiated inside EasyEDA through its official electronAPI
  assert.match(code,/\/login\?from=editor&agreementSwitch=true/)
  assert.match(code,/getUserInfo/)
 })
+test('account avatar status reads the official EasyEDA user session',async()=>{
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='session')return [{sessionId:'project-session',status:'alive',path:'/tmp/demo.eprj3'}]
+  if(args[0]==='invoke')return {loggedIn:true,displayName:'Hardware Maker'}
+  throw Error('unexpected '+args.join(' '))
+ })
+ const account=await a.getAccountInfo()
+ assert.equal(account.loggedIn,true)
+ assert.equal(account.displayName,'Hardware Maker')
+})
 test('open project uses the official visible CLI session and reads back the selected project',async()=>{
  const calls=[]
  const a=new EasyEdaCliAdapter('unused',async (_,args,timeout)=>{

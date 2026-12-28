@@ -628,8 +628,6 @@ export function MakerMindEdaPage(): React.JSX.Element {
       setMessage(
         op === 'open'
           ? '已请求启动嘉立创 EDA。'
-          : op === 'login-eda'
-            ? '已请求由嘉立创 EDA 桌面客户端发起官方登录。'
           : op === 'choose-eda-exe'
             ? '已更新客户端位置并重新检测。'
             : '操作已完成。'
@@ -701,14 +699,6 @@ export function MakerMindEdaPage(): React.JSX.Element {
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button
-            type="button"
-            size="sm"
-            disabled={busy}
-            onClick={() => void run('login-eda')}
-          >
-            登录嘉立创账号
-          </Button>
           <Button
             type="button"
             size="sm"

@@ -8,7 +8,8 @@ MakerMind 正在从通用代码工作台适配为嘉立创 EDA 工程与 AI 对�
 - MakerMind 本地服务通过嘉立创官方 CLI 检测客户端、发现会话并读取受限工程信息。
 - 设置页将“模型”和“嘉立创 EDA”拆分为独立页面。模型页采用供应商卡片与当前模型切换模式，嘉立创 EDA 页单独负责客户端、窗口与工程读取。
 - “打开嘉立创工程”改为 MakerMind 内部工程选择器，通过嘉立创 EDA 官方工作区接口列出当前账号可见的团队、文件夹和工程，点击后直接打开并建立聊天工作区；本地文件选择只作为兜底。
-- 应用菜单中的“登录”会在必要时通过官方 CLI `open --headless` 静默启动嘉立创 EDA 后台服务，再由桌面客户端自己的 `window.electronAPI.openWindowSelf('/login?from=editor&agreementSwitch=true')` 打开嘉立创桌面登录窗口。登录结果留在嘉立创 EDA 桌面客户端，不会用外部浏览器进入网页版编辑器。
+- 左下角账号头像集中承载登录和个人功能。未登录显示默认用户头像与灰色状态点，已登录显示嘉立创账号首字母与绿色状态点；点击后展开登录、里程碑、设置、快捷键和重启入口。
+- 头像菜单中的“登录”会在必要时通过官方 CLI `open --headless` 静默启动嘉立创 EDA 后台服务，再由桌面客户端自己的 `window.electronAPI.openWindowSelf('/login?from=editor&agreementSwitch=true')` 打开嘉立创桌面登录窗口。登录结果留在嘉立创 EDA 桌面客户端，不会用外部浏览器进入网页版编辑器。
 - MakerMind 不维护第二套嘉立创账号。客户端已登录时，选择器会显示官方接口返回的账号昵称、工作区和工程列表，直接沿用该登录会话与个人工程。
 - 模型页支持一键读取本机 CC Switch 数据库，导入 OpenAI Chat Completions 兼容的供应商与模型；无法直接使用的原生协议和图片模型会列明跳过原因。
 - 嘉立创 EDA 与 CC Switch 的位置均在本机自动发现，支持注册信息、环境变量、PATH、运行进程、安装目录与受限磁盘扫描，不以某个固定盘符或安装目录为前提。
@@ -56,5 +57,6 @@ node --test runtime/mm/test.mjs
 - [全应用页面与功能审计](docs/reports/09-MakerMind全应用页面与功能审计.md)
 - [CC Switch 导入与自动发现验证](docs/reports/10-CCSwitch导入与自动发现.md)
 - [真实工程联调与账号工程选择](docs/reports/11-真实工程联调与账号工程选择.md)
+- [账号头像与设置页布局修复](docs/reports/12-账号头像与设置页布局修复.md)
 - [嘉立创 EDA 界面与工程模型适配方案](docs/proposals/MakerMind-V0.3-嘉立创EDA界面与工程模型适配方案.md)
 - 第三方版权与许可证资料位于 `third_party/` 和相关资源目录。

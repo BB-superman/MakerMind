@@ -436,6 +436,8 @@ export async function startMakerMind() {
       if (!contents.isDestroyed()) contents.send(channel, payload);
     }
   };
+  const notifyRail = () => broadcast("mm:rail-status-changed", {});
+  tasks.onPersist = notifyRail;
   const rememberEdaAccount = (account, options = {}) => {
     if (!account) return null;
     const loggedIn = account.loggedIn === true || account.alreadyLoggedIn === true;
@@ -571,6 +573,21 @@ export async function startMakerMind() {
       !/^file:.*\/renderer\/index\.html(?:[?#]|$)/.test(frame.url)
     )
       throw Error("非本地工作台");
+    if (op === "rail-status") {
+      const { project, uuid, path, selected, running } = edaStatus();
+      const changes = await mutations.railTransactions(path);
+      const ids = new Set(changes.map(item => item.id));
+      const queue = [];
+      if (ids.size) for (let offset=0;;offset+=512) {
+        const page = await tasks.list({limit:512,offset});
+        queue.push(...page.filter(item => ids.has(item.transactionId)));
+        if (page.length < 512) break;
+      }
+      const report = reviews.get();
+      return {project, uuid, path, selected, running, modelCount:entries.length,
+        changes, queue, findings:uuid && report?.project?.uuid === uuid ? report.findings?.length : undefined};
+    }
+    try {
     if(op==='reference')return reference(args.key)
     if(op==="startup-state")return startupState
     if(op==="skills-list")return listSkills({ refresh: args?.refresh === true })
@@ -1200,6 +1217,9 @@ export async function startMakerMind() {
     entries = next;
     persistState();
     catalog(home, entries, proxy);
+    } finally {
+      if (/^(?:open-library-project|open-eda-project|create-eda-project|open-project|create-project|select|refresh|review-run|pipeline-run|checkpoint-restore|mutation:apply|mutation:rollback|cross-domain-.*|save|remove|block-instantiate)$/.test(op)) notifyRail();
+    }
   });
 }
 

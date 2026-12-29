@@ -78,16 +78,16 @@ it('keeps only MakerMind rail actions visible regardless of workspace focus', as
   // Measure how many slots the rail needs off Workspaces, then give it exactly that many.
   act(() => useAppStore.setState({ activeView: 'tasks' }))
   renderRail()
-  expect(item('customize')).not.toBeNull()
+  expect(item('more')).not.toBeNull()
   rail.capacity = railItemCount()
   act(() => useAppStore.setState({ activeView: 'terminal' }))
-  expect(item('more')).toBeNull()
-  expect(item('customize')).not.toBeNull()
-  act(() => item('customize')?.focus())
+  expect(item('customize')).toBeNull()
+  expect(item('more')).not.toBeNull()
+  act(() => item('more')?.focus())
 
   act(() => useAppStore.setState({ activeView: 'tasks' }))
   await settle()
-  expect(document.activeElement).toBe(item('customize'))
+  expect(document.activeElement).toBe(item('more'))
 })
 
 it('does not keep a focus sample from a list-state change that moved nothing on the rail', async () => {
@@ -98,7 +98,7 @@ it('does not keep a focus sample from a list-state change that moved nothing on 
     </TooltipProvider>
   )
   const itemsBefore = railItemCount()
-  act(() => item('tasks')?.focus())
+  act(() => item('mmTasks')?.focus())
   act(() => useAppStore.setState({ activeView: 'tasks' }))
   await settle()
   expect(railItemCount()).toBe(itemsBefore)
@@ -119,7 +119,7 @@ it('does not keep a focus sample from a list-state change that moved nothing on 
     </TooltipProvider>
   )
   await settle()
-  expect(item('customize')).not.toBeNull()
+  expect(item('more')).not.toBeNull()
   expect(document.activeElement).toBe(document.body)
 })
 
@@ -131,18 +131,18 @@ it('keeps focus on the rail when closing the workspace list', async () => {
     </TooltipProvider>
   )
   const { rerender } = render(railWithList(false))
-  expect(item('customize')).not.toBeNull()
+  expect(item('more')).not.toBeNull()
   rail.capacity = railItemCount()
   rerender(railWithList(true))
-  expect(item('more')).toBeNull()
-  expect(item('customize')).not.toBeNull()
-  act(() => item('customize')?.focus())
+  expect(item('customize')).toBeNull()
+  expect(item('more')).not.toBeNull()
+  act(() => item('more')?.focus())
 
   // Mod+B: the store closes the list, then the shell re-renders the rail with the list hidden.
   act(() => useAppStore.setState({ sidebarOpen: false }))
   rerender(railWithList(false))
   await settle()
-  expect(document.activeElement).toBe(item('customize'))
+  expect(document.activeElement).toBe(item('more'))
 })
 
 it('does not keep a focus sample from a list toggle off Workspaces', async () => {
@@ -155,7 +155,7 @@ it('does not keep a focus sample from a list toggle off Workspaces', async () =>
   )
   const { rerender } = render(railOnSettings())
   const itemsBefore = railItemCount()
-  act(() => item('tasks')?.focus())
+  act(() => item('mmTasks')?.focus())
   act(() => useAppStore.setState({ sidebarOpen: false }))
   await settle()
   expect(railItemCount()).toBe(itemsBefore)
@@ -170,6 +170,26 @@ it('does not keep a focus sample from a list toggle off Workspaces', async () =>
   rail.capacity = 3
   rerender(railOnSettings())
   await settle()
-  expect(item('customize')).not.toBeNull()
+  expect(item('more')).not.toBeNull()
   expect(document.activeElement).toBe(document.body)
+})
+
+it('shows hardware tools and folds them on short windows without exposing generic tasks', () => {
+  const { rerender } = render(
+    <TooltipProvider>
+      <AppRail listVisible />
+    </TooltipProvider>
+  )
+  for (const id of ['mmChats', 'mmChanges', 'mmTasks', 'mmReview', 'mmModules'])
+    expect(item(id)).not.toBeNull()
+  expect(item('tasks')).toBeNull()
+  rail.capacity = 5
+  rerender(
+    <TooltipProvider>
+      <AppRail listVisible />
+    </TooltipProvider>
+  )
+  expect(item('mmChats')).not.toBeNull()
+  expect(item('mmChanges')).toBeNull()
+  expect(item('more')).not.toBeNull()
 })

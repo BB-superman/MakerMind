@@ -537,6 +537,14 @@ export function MakerMindDesignWorkspace({
   const [previewBusy, setPreviewBusy] = useState(false)
   const [operation, setOperation] = useState<DesignOperation | null>(null)
   const [busyTarget, setBusyTarget] = useState('')
+  useEffect(()=>{
+  const select=(event:Event)=>{
+    const tab=(event as CustomEvent).detail
+    if(['review','bom','simulation','collab','release'].includes(tab))setInspectorTab(tab)
+  }
+  window.addEventListener('mm:inspect',select)
+  return ()=>window.removeEventListener('mm:inspect',select)
+  },[])
   const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'bom' | 'review' | 'simulation' | 'collab' | 'release'>('nets')
   const [previewMode, setPreviewMode] = useState<'2d' | '3d'>('2d')
   const [selectedNet, setSelectedNet] = useState('')
@@ -1851,7 +1859,7 @@ export function MakerMindDesignWorkspace({
             )}
           </Button>
         </div>
-        <div role="tablist" className="flex h-8 shrink-0 items-center gap-1 border-b border-border px-2">
+        <div role="tablist" className="flex overflow-x-auto whitespace-nowrap h-8 shrink-0 items-center gap-1 border-b border-border px-2">
           {([
             ['nets', '网络'],
             ...(isPcb ? [['layers', '图层']] : []),

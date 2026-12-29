@@ -20,7 +20,8 @@ import { nextAppRailFocusIndex } from './app-rail-roving-focus'
 import { WORKSPACE_LIST_REGION_ID, selectAppRailAutoHide } from './app-rail-layout'
 import { AppRailFrame } from './AppRailFrame'
 import { trackAppRailAutoHideToggled } from './app-rail-telemetry'
-import { activateListRailItem, navigateFromRail } from './app-rail-navigation'
+import { pages, useNavigation, navigate, togglePage, type Page } from './mm-navigation'
+import { returnToTerminalView, activateListRailItem, navigateFromRail } from './app-rail-navigation'
 import {
   decodeRailListState,
   selectRailListState,
@@ -77,10 +78,7 @@ export function AppRail({
   const activityInbox = configuredActivityInbox && !isMakerMindChatOnly()
   const activityRailActive = activityInbox && activityActive
   const settingsActive = useAppStoreKey('activeView', (activeView) => activeView === 'settings')
-  const settingsLabel = t(
-    'auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998',
-    'Settings'
-  )
+  const settingsLabel = t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')
   const workspaceBoardAvailable = useAppStoreKey('settings', (settings) =>
     isWorkspaceBoardAvailable(settings)
   )
@@ -108,18 +106,19 @@ export function AppRail({
     }
     let stale = false
     const refresh = (): void => {
-      void window.makerMind?.('status')
+      void window
+        .makerMind?.('rail-status')
         .then((status) => {
           if (stale) {
             return
           }
           const value = status as {
-            models?: unknown[]
+            modelCount?: number
             selected?: string
             project?: string
           }
           const done = [
-            (value.models?.length ?? 0) > 0,
+            (value.modelCount ?? 0) > 0,
             Boolean(value.selected),
             Boolean(value.project)
           ].filter(Boolean).length
@@ -132,10 +131,12 @@ export function AppRail({
         })
     }
     refresh()
-    const timer = window.setInterval(refresh, 8000)
+    const off = window.makerMindOn?.('mm:rail-status-changed', refresh)
+    window.addEventListener('focus', refresh)
     return () => {
       stale = true
-      window.clearInterval(timer)
+      off?.()
+      window.removeEventListener('focus', refresh)
     }
   }, [])
   const milestones = isMakerMindChatOnly() ? makerMindMilestones : setupMilestones
@@ -197,11 +198,25 @@ export function AppRail({
   const foldedDestinations = shownDestinations.slice(partition.shownDestinations)
   const destinationActive = (id: AppRailDestinationId): boolean => id === currentDestination
 
+  const mm = isMakerMindChatOnly()
+  const nav = useNavigation()
+  const visible = mm
+    ? pages.filter((p) => !nav.hidden.includes(p.id)).slice(0, Math.max(0, capacity - 4))
+    : []
+  const current = mm && listVisible && workspacesActive ? nav.page : undefined
+  function show(page?: Page, action?: 'create' | 'import' | 'scan') {
+    navigateFromRail(() => {
+      returnToTerminalView(useAppStore)
+      navigate(page, action)
+      appStoreActions.setSidebarOpen(true)
+    })
+  }
   const renderedItems: AppRailItemId[] = [
     'workspaces',
     ...(activityInbox ? (['activity'] as const) : []),
     ...railDestinations,
-    partition.more ? 'more' : 'customize',
+    ...visible.map((p) => p.id),
+    mm || partition.more ? 'more' : 'customize',
     ...(revealCurrentShown ? (['revealCurrent'] as const) : []),
     ...(workspaceBoardShown ? (['workspaceBoard'] as const) : []),
     'settings',
@@ -209,17 +224,21 @@ export function AppRail({
   ]
   const shownCurrentDestination =
     currentDestination && shownDestinations.includes(currentDestination) ? currentDestination : null
-  const activeItem: AppRailItemId | null = workspacesActive
-    ? 'workspaces'
-    : activityRailActive
-      ? 'activity'
-      : shownCurrentDestination
-        ? railDestinations.includes(shownCurrentDestination)
-          ? shownCurrentDestination
-          : 'more'
-        : settingsActive
-          ? 'settings'
-          : null
+  const activeItem: AppRailItemId | null = current
+    ? visible.some((p) => p.id === current)
+      ? current
+      : 'more'
+    : workspacesActive
+      ? 'workspaces'
+      : activityRailActive
+        ? 'activity'
+        : shownCurrentDestination
+          ? railDestinations.includes(shownCurrentDestination)
+            ? shownCurrentDestination
+            : 'more'
+          : settingsActive
+            ? 'settings'
+            : null
   const [lastFocusedItem, setLastFocusedItem] = useState<AppRailItemId | null>(null)
   const tabStopItem =
     lastFocusedItem && renderedItems.includes(lastFocusedItem)
@@ -335,7 +354,15 @@ export function AppRail({
   }
   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)
   const customizeRows: AppRailCustomizeRow[] = isMakerMindChatOnly()
-    ? []
+    ? pages
+        .slice(1)
+        .map(({ id, label, icon: Icon }) => ({
+          id,
+          label,
+          icon: <Icon size={14} />,
+          shown: !nav.hidden.includes(id),
+          onToggle: () => togglePage(id)
+        }))
     : APP_RAIL_DESTINATION_IDS.filter((id) => id !== 'plugins' || !isWebClientLocation()).map(
         (id) => ({
           id,
@@ -424,7 +451,7 @@ export function AppRail({
                 />
               }
               label={workspacesLabel}
-              active={workspacesActive}
+              active={workspacesActive && !current}
               // Expansion describes only the content actually in the list column.
               aria-expanded={listShowsWorkspaces ? listVisible : undefined}
               aria-controls={
@@ -432,7 +459,9 @@ export function AppRail({
               }
               tabStop={tabStopItem === 'workspaces'}
               onClick={() =>
-                navigateFromRail(() => activateListRailItem(useAppStore, 'workspaces'))
+                mm && nav.page
+                  ? show()
+                  : navigateFromRail(() => activateListRailItem(useAppStore, 'workspaces'))
               }
             />
           </RailItem>
@@ -459,19 +488,74 @@ export function AppRail({
               />
             </RailItem>
           ))}
-          {partition.more ? (
+          {visible.map(({ id, label, icon: Icon }) => (
+            <RailItem key={id} tooltip={label}>
+              <AppRailButton
+                itemId={id}
+                icon={<Icon size={15} strokeWidth={1.75} />}
+                label={label}
+                active={current === id}
+                tabStop={tabStopItem === id}
+                onClick={() => show(id)}
+              />
+            </RailItem>
+          ))}
+          {mm || partition.more ? (
             <AppRailMoreMenu
               tabStop={tabStopItem === 'more'}
               customizeRows={customizeRows}
-              destinations={foldedDestinations.map((id) => ({
-                id,
-                label: destinationLabel(id),
-                icon: destinationIcon(id, 14),
-                current: destinationActive(id),
-                // Automations focuses its own title when opened.
-                ownsFocusOnOpen: id === 'automations',
-                onSelect: () => activateRailDestination(id)
-              }))}
+              destinations={
+                mm
+                  ? [
+                      ...pages
+                        .filter((p) => !visible.includes(p))
+                        .map(({ id, label, icon: Icon }) => ({
+                          id,
+                          label,
+                          icon: <Icon size={14} />,
+                          current: current === id,
+                          onSelect: () => show(id)
+                        })),
+                      ...(
+                        [
+                          ['create', '新建嘉立创工程（Beta）'],
+                          ['import', '导入工作区工程'],
+                          ['scan', '扫描本地工程文件夹']
+                        ] as const
+                      ).map(([id, label]) => ({
+                        id,
+                        label,
+                        icon: <Files size={14} />,
+                        current: false,
+                        onSelect: () => show(undefined, id)
+                      })),
+                      ...(
+                        [
+                          ['general', '模型设置'],
+                          ['servers', '嘉立创 EDA 设置'],
+                          ['shortcuts', '快捷键']
+                        ] as const
+                      ).map(([id, label]) => ({
+                        id,
+                        label,
+                        icon: <Settings size={14} />,
+                        current: false,
+                        onSelect: () =>
+                          navigateFromRail(() =>
+                            useAppStore.getState().openSettingsTarget({ pane: id, repoId: null })
+                          )
+                      }))
+                    ]
+                  : foldedDestinations.map((id) => ({
+                      id,
+                      label: destinationLabel(id),
+                      icon: destinationIcon(id, 14),
+                      current: destinationActive(id),
+                      // Automations focuses its own title when opened.
+                      ownsFocusOnOpen: id === 'automations',
+                      onSelect: () => activateRailDestination(id)
+                    }))
+              }
             />
           ) : (
             <AppRailCustomizeMenu rows={customizeRows} tabStop={tabStopItem === 'customize'} />

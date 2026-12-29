@@ -267,6 +267,7 @@ contextBridge.exposeInMainWorld(
   'makerMindOn',
   (channel: string, listener: (payload: unknown) => void): (() => void) => {
     if (
+      channel !== 'mm:rail-status-changed' &&
       channel !== 'mm:wish-progress' &&
       channel !== 'mm:account-updated' &&
       channel !== 'mm:project-progress'

@@ -751,6 +751,18 @@ export class MutationService {
     }
   }
 
+  async railTransactions(sourcePath) {
+    if (!sourcePath) return [];
+    await this.init();
+    const key = resolve(sourcePath).toLowerCase();
+    return [...this.cache.values()]
+      .filter(item => item.sourcePath && resolve(item.sourcePath).toLowerCase() === key)
+      .sort((a,b) => b.updatedAt - a.updatedAt)
+      .map(item => ({ id:item.id, state:item.state, projectName:item.projectName,
+        candidatePath:item.candidatePath, checkpoint:publicCheckpoint(item),
+        updatedAt:item.updatedAt, error:item.error, changeCount:item.operations?.length || 1 }));
+  }
+
   async listCheckpoints({ limit = 100, offset = 0 } = {}) {
     await this.init();
     if (!Number.isSafeInteger(limit) || limit < 1 || limit > 512) {

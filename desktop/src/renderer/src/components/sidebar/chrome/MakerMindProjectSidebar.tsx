@@ -18,6 +18,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/class-names'
+import {useNavigation,navigate} from '@/components/app-rail/mm-navigation'
+import {MakerMindPanel} from '@/components/app-rail/MakerMindPanel'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { MakerMindCreateEdaProjectDialog } from '@/components/onboarding/landing/MakerMindCreateEdaProjectDialog'
 import {
@@ -125,8 +127,16 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
   const [library, setLibrary] = useState<LibraryProject[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const nav=useNavigation()
   const [createOpen, setCreateOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
+  useEffect(()=>{
+    if(!nav.action)return
+    if(nav.action==='create')setCreateOpen(true)
+    else if(nav.action==='scan')void window.makerMind?.('import-local-projects',{mode:'folder'}).then(result=>{if(result&&!result.cancelled)importResult(result)}).catch(e=>setError(String(e)))
+    else setImportOpen(true)
+    navigate()
+  },[nav.action])
   const [connectionExpanded, setConnectionExpanded] = useState(false)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<FilterId>('all')
@@ -508,7 +518,8 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
       )}
       style={{ width: sidebarOpen ? sidebarWidth : 0 }}
     >
-      <section className="flex h-full min-h-0 w-full flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
+      {nav.page && sidebarOpen && <MakerMindPanel key={nav.page} page={nav.page}/>}
+      <section style={nav.page?{display:'none'}:undefined} className="flex h-full min-h-0 w-full flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
         <header className="flex h-10 shrink-0 items-center justify-between border-b border-sidebar-border px-3">
           <h2 className="text-xs font-semibold">嘉立创工程</h2>
           <div className="flex items-center gap-0.5">

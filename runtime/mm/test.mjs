@@ -815,6 +815,9 @@ test('controlled mutation copies, verifies after reopen, protects original and r
   assert.equal(rolled.restoredFingerprint,original.fingerprint)
   assert.equal((await manifestDirectory(rolled.candidatePath)).fingerprint,original.fingerprint)
 
+  assert.deepEqual((await service.railTransactions(source)).map(x=>x.id),[proposal.id])
+  assert.deepEqual(await service.railTransactions(join(root,'other.eprj3')),[])
+  assert.deepEqual(await service.railTransactions(''),[])
   const pcbProposal=await service.propose({sourcePath:source,operation:{kind:'pcb.moveComponentBy',ref:'R1',dx:25,dy:-10}})
   const pcbVerified=await service.apply(pcbProposal.id)
   assert.equal(pcbVerified.state,'verified')

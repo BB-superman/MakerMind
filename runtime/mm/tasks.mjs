@@ -112,6 +112,7 @@ export class TaskManager {
     await writeFile(path + ".tmp", JSON.stringify(task, null, 2));
     await rename(path + ".tmp", path);
     this.tasks.set(task.id, task);
+    this.onPersist?.();
   }
 
   async recordAudit(type, task, extra = {}) {

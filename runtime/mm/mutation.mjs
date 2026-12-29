@@ -513,6 +513,8 @@ function publicTransaction(transaction) {
     projectName: transaction.projectName,
     sourcePath: transaction.sourcePath,
     candidatePath: transaction.state === "proposed" ? "" : transaction.candidatePath,
+    decision: transaction.decision || "",
+    acceptedPath: transaction.acceptedPath || "",
     sourceFingerprint: transaction.sourceFingerprint,
     baselineFingerprint: transaction.baselineFingerprint || "",
     operations,
@@ -1311,6 +1313,59 @@ export class MutationService {
       return publicTransaction(transaction);
     } finally {
       this.busy.delete(key);
+    }
+  }
+
+  async decide(id, decision, currentPath, activate) {
+    await this.init();
+    const item = this.cache.get(id);
+    if (!item || item.state !== "verified" || !["accept", "discard"].includes(decision))
+      throw mutationError("INVALID_STATE", "只能处理已验证的候选版本");
+    if (this.busy.has(id)) throw mutationError("BUSY", "版本切换进行中");
+    if (item.decision && item.decision !== decision)
+      throw mutationError("INVALID_STATE", "候选版本已处理");
+    const check = () => {
+      const selected = currentPath();
+      if (!selected || ![item.sourcePath, item.candidatePath, item.acceptedPath].some(
+        path => path && resolve(path).toLowerCase() === resolve(selected).toLowerCase()))
+        throw mutationError("STALE_PROJECT", "请切回这个变更对应的工程");
+    };
+    check();
+    this.busy.add(id);
+    try {
+      let path = item.sourcePath;
+      if (decision === "accept") {
+        if ((await manifestDirectory(path)).fingerprint !== item.sourceFingerprint)
+          throw mutationError("SOURCE_CHANGED", "原工程已变化，请重新生成提案");
+        path = this.projectCopyPath(id, "accepted", item.sourcePath);
+        if (!item.acceptedPath) {
+          const candidate = this.projectCopyPath(id, "candidate", item.sourcePath);
+          if ((await manifestDirectory(candidate)).fingerprint !== item.candidateFingerprint)
+            throw mutationError("CANDIDATE_CHANGED", "候选内容已变化，请重新验证");
+          const stage = this.ownedPath(id, "accept-" + randomUUID());
+          try {
+            await copyDirectory(candidate, join(stage, basename(path)));
+            if ((await manifestDirectory(join(stage, basename(path)))).fingerprint !== item.candidateFingerprint)
+              throw mutationError("COPY_MISMATCH", "候选复制校验失败");
+            check();
+            await rename(stage, this.ownedPath(id, "accepted")).catch(error => {
+              if (!["EEXIST", "ENOTEMPTY", "EPERM"].includes(error.code)) throw error;
+            });
+          } finally {
+            await rm(stage, {recursive:true, force:true});
+          }
+        }
+        if ((await manifestDirectory(path)).fingerprint !== item.candidateFingerprint)
+          throw mutationError("COPY_MISMATCH", "已保存版本与验证结果不一致");
+      }
+      check();
+      const opened = await activate(path);
+      if (!currentPath() || resolve(currentPath()).toLowerCase() !== resolve(path).toLowerCase())
+        throw mutationError("STALE_PROJECT", "未能切换到目标版本");
+      await this.persist({...item, decision, acceptedPath: decision === "accept" ? path : "", updatedAt:this.now()});
+      return {...opened, path, workspacePath:path, decision, versionId:decision === "accept" ? id : ""};
+    } finally {
+      this.busy.delete(id);
     }
   }
 

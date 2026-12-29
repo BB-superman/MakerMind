@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ShieldCheck, TriangleAlert } from 'lucide-react'
+import { bindMakerMindProject } from '@/lib/makermind-open-project'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -101,6 +102,7 @@ type MutationTransaction = {
   projectName: string
   sourcePath: string
   candidatePath: string
+  decision?: 'accept' | 'discard' | ''
   operation?: ChangeOperation
   operations?: ChangeOperation[]
   target?: MutationTarget
@@ -196,7 +198,7 @@ export function MakerMindMutationHost(): React.JSX.Element | null {
   const [transactions, setTransactions] = useState<MutationTransaction[]>([])
   const [tasks, setTasks] = useState<PersistentTask[]>([])
   const [dismissed, setDismissed] = useState<Set<string>>(() => new Set())
-  const [busy, setBusy] = useState<'' | 'apply' | 'restore'>('')
+  const [busy, setBusy] = useState<'' | 'apply' | 'restore' | 'accept' | 'discard'>('')
   const [actionError, setActionError] = useState('')
   const [taskNotice, setTaskNotice] = useState('')
 
@@ -223,7 +225,7 @@ export function MakerMindMutationHost(): React.JSX.Element | null {
 
   const active = useMemo(() => {
     return transactions.find((transaction) => {
-      if (dismissed.has(transaction.id)) return false
+      if (transaction.decision || dismissed.has(transaction.id)) return false
       return (
         transaction.state === 'proposed' ||
         transaction.state === 'copying' ||
@@ -331,6 +333,22 @@ export function MakerMindMutationHost(): React.JSX.Element | null {
       } else {
         await window.makerMind('mutation:rollback', { id: active.id })
       }
+      setDismissed((current) => new Set(current).add(active.id))
+      await refresh()
+    } catch (cause) {
+      setActionError(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const decide = async (decision: 'accept' | 'discard') => {
+    if (!window.makerMind || busy || taskRunning) return
+    setBusy(decision)
+    setActionError('')
+    try {
+      const project = await window.makerMind('mutation:decide', { id: active.id, decision })
+      await bindMakerMindProject(project)
       setDismissed((current) => new Set(current).add(active.id))
       await refresh()
     } catch (cause) {
@@ -591,6 +609,14 @@ export function MakerMindMutationHost(): React.JSX.Element | null {
               </Button>
               <Button type="button" size="sm" disabled={Boolean(busy)} onClick={close}>
                 保留候选并关闭
+              </Button>
+              <Button type="button" size="sm" variant="outline" disabled={Boolean(busy) || taskRunning}
+                onClick={() => void decide('discard')}>
+                放弃候选
+              </Button>
+              <Button type="button" size="sm" disabled={Boolean(busy) || taskRunning}
+                onClick={() => void decide('accept')}>
+                接受并打开
               </Button>
             </>
           ) : (

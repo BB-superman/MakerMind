@@ -412,7 +412,10 @@ export async function startMakerMind() {
       );
       const kind = isDraftProjectPath(path) ? "draft" : candidate ? "candidate" :
         path || uuid ? "existing" : "none";
-      return { path, uuid, project, kind, versionId: candidate?.id || "" };
+      const accepted = path && [...mutations.cache.values()].find(item =>
+        item.acceptedPath && normalizeProjectPath(item.acceptedPath) === normalizeProjectPath(path)
+      );
+      return { path, uuid, project, kind, versionId: candidate?.id || accepted?.id || "" };
     },
     ready: async () => {
       await ensureEdaExecutable(true);
@@ -821,6 +824,25 @@ export async function startMakerMind() {
         throw failure;
       }
       return mutations.get(args.id);
+    }
+    if (op === "mutation:decide") {
+      const result = await mutations.decide(args.id, args.decision,
+        () => eda.status().path, path => eda.openProjectPath(path));
+      running = true;
+      syncCurrentProjectToLibrary();
+      const project = conversations.current();
+      for (const s of conversations.sessions.values()) {
+        if (s.change?.id !== args.id || s.running) continue;
+        if (args.decision === "accept") Object.assign(s, project);
+        s.change.state = args.decision;
+        conversations.save(s);
+      }
+      await audit.append({
+        type: "mutation." + args.decision, transactionId: args.id,
+        details: {projectId: project.uuid, versionId: project.versionId}
+      });
+      notifyRail();
+      return result;
     }
     if (op === "mutation:rollback") {
       return mutations.rollback(args.id);

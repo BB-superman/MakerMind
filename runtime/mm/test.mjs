@@ -2523,3 +2523,32 @@ test('platformio discovery scans explicit env and standard user home without har
   assert.equal(discovered.path,standard)
  }finally{await rm(root,{recursive:true,force:true})}
 })
+
+test('candidate decisions survive restart, isolate accepted files and reject stale copies',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'mm-decision-'))
+ t.after(()=>rm(root,{recursive:true,force:true}))
+ const source=await mutationFixture(root)
+ const open=()=>new MutationService({root:join(root,'workcopies'),adapter:new MockMutationAdapter(source)})
+ const service=open()
+ const original=await manifestDirectory(source)
+ let selected=source
+ const activate=async path=>{selected=path;return {path}}
+ const current=()=>selected
+ const create=async()=>service.apply((await service.propose({sourcePath:source,operation:{kind:'schematic.setComponentName',ref:'R1',value:'20k'}})).id)
+ const stale=await create()
+ writeFileSync(join(stale.candidatePath,'index.eprj3'),'tampered')
+ await assert.rejects(service.decide(stale.id,'accept',current,activate),/候选内容已变化/)
+ const discard=await service.decide(stale.id,'discard',current,activate)
+ assert.equal(discard.path,source)
+ assert.equal((await open().get(stale.id)).decision,'discard')
+ await assert.rejects(service.decide(stale.id,'accept',current,activate),/已处理/)
+ const v=await create()
+ const expected=await manifestDirectory(v.candidatePath)
+ await assert.rejects(service.decide(v.id,'accept',()=>join(root,'other'),activate),/切回/)
+ const accepted=await service.decide(v.id,'accept',current,activate)
+ assert.notEqual(accepted.path,v.candidatePath)
+ assert.equal((await open().get(v.id)).acceptedPath,selected)
+ await service.restoreCheckpoint(v.checkpoint.id)
+ assert.deepEqual(await manifestDirectory(accepted.path),expected)
+ assert.deepEqual(await manifestDirectory(source),original)
+})

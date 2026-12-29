@@ -33,3 +33,15 @@ test('same local connectivity cannot clear an official mismatch or affect unrela
  assert.deepEqual(mismatch.evidence.raw,items[0])
  assert.equal(report.findings.find(x=>x.ruleId==='OFFICIAL-PCB-DRC').evidence.comparison,undefined)
 })
+test('distinct unconnected pads on one PCB retain separate official findings',()=>{
+ const {components,board}=fixture()
+ const items=board.components[0].pads.map((pad,i)=>{
+  pad.padId='pad'+i
+  return {ruleName:'Common',errorType:'No Connection',obj1:pad.padId,explanation:'Common'}
+ })
+ const report=analyzeProjectGraph({components,pcbBoards:[{...board,nets:[],outline:[]}],officialChecks:{pcbDrc:[{boardId:'a',pcbId:'pcb',checked:true,items}]}})
+ const disconnected=report.findings.filter(f=>f.ruleId==='OFFICIAL-PCB-DRC')
+ assert.equal(disconnected.length,2)
+ assert.ok(disconnected.some(f=>f.message.includes('R1.1 · IN')))
+ assert.ok(disconnected.some(f=>f.message.includes('R1.2 · OUT')))
+})

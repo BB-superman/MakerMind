@@ -729,6 +729,8 @@ export function analyzeProjectGraph(graph) {
   }
   for (const entry of graph.officialChecks?.pcbDrc || []) {
     const board=pcbBoards.find(b=>b.boardId===entry.boardId&&b.pcbId===entry.pcbId)
+    const padById=new Map()
+    for(const c of board?.components||[])for(const pad of c.pads||[])if(pad.padId)padById.set(pad.padId,{ref:c.ref,pin:pad.number,net:pad.net})
     let comparison
     if (entry.error) {
       findings.push(
@@ -750,15 +752,20 @@ export function analyzeProjectGraph(graph) {
     }
     for (const item of entry.items || []) {
       const isNetlist = /Netlist|Import Changes/i.test(`${item?.ruleName || ""} ${item?.errorType || ""} ${item?.explanation || ""}`);
+      const pad=padById.get(item?.obj1)
+      const disconnected=item?.errorType==="No Connection"&&pad
+      const location=disconnected?pad.ref+"."+pad.pin+" · "+(pad.net||"无网络"):""
+      const objects=[{kind:"document",id:entry.pcbId,name:"PCB"}]
+      if(pad)objects.push({kind:"pin",id:item.obj1,...pad,boardId:entry.boardId})
       if(isNetlist&&board)comparison??=compareBoardNetlist(components,board)
       const severity = severityFromOfficial(item, "error");
       findings.push(
         makeFinding(
           isNetlist ? "OFFICIAL-NETLIST-MISMATCH" : "OFFICIAL-PCB-DRC",
           severity,
-          String(item?.ruleName || item?.errorType || "PCB 官方 DRC"),
-          rawOfficialMessage(item, "官方 PCB DRC 检出违规")+(isNetlist&&comparison?comparisonText(comparison):""),
-          [{ kind: "document", id: entry.pcbId, name: "PCB" }],
+          disconnected?location+" 未连接":String(item?.ruleName || item?.errorType || "PCB 官方 DRC"),
+          disconnected?location+" 焊盘未连接，请检查实际走线。":rawOfficialMessage(item, "官方 PCB DRC 检出违规")+(isNetlist&&comparison?comparisonText(comparison):""),
+          objects,
           { boardId: entry.boardId, pcbId: entry.pcbId, raw: item, ...(isNetlist&&comparison?{comparison}:{}) },
           isNetlist ? "在嘉立创 EDA 中执行“更新 PCB”并逐项核对原理图与 PCB 网络差异。" : "在嘉立创 EDA 中查看该 DRC 项并按官方提示修正。",
           "official-drc",

@@ -10,6 +10,8 @@ const spec={
  eda_get_component_stats:['components','统计当前页电阻电容和 U 位号数量'],
  eda_find_component:['components','按位号查询单个器件的型号及封装'],
  eda_get_project_summary:['project','工程及当前文档概览'],
+ eda_run_review:['project','读取当前完整嘉立创工程并运行本地只读工程体检，返回有证据位置的 ReviewReport。不会修改或保存原工程。'],
+ eda_get_review:['project','读取 MakerMind 最近一次持久化的本地工程体检报告。'],
  eda_propose_change:['project','直接为修改请求生成真实工程变更计划并等待用户确认，绝不直接修改或保存工程。原理图改名时可省略 expected，由服务端读取当前值。'],
  wish_generate:['project','在 MakerMind 新建的空白本地工程草稿中，按用户许愿调用已安装的嘉立创官方 Skill 生成并校验原理图和 PCB。仅用于从零设计新电路，不用于查询或修改已有工程。'],
  skill_list:['','列出已安装的 EasyEDA Skill、版本、许可证和本地验证状态'],
@@ -38,8 +40,51 @@ export function reference(key){
  }
  return references[key]||''
 }
+function compactReview(report) {
+ if(!report||typeof report!=='object')return null
+ const evidenceText=value=>{
+  if(value===undefined)return undefined
+  try{const text=JSON.stringify(value);return text.length>360?text.slice(0,357)+'...':text}
+  catch{return undefined}
+ }
+ const findings=Array.isArray(report.findings)?report.findings:[]
+ return {
+  id:report.id,
+  generatedAt:report.generatedAt,
+  trigger:report.trigger,
+  project:report.project,
+  summary:report.summary,
+  stats:report.stats,
+  officialChecks:report.officialChecks,
+  findings:findings.slice(0,40).map(item=>({
+   id:item.id,
+   ruleId:item.ruleId,
+   category:item.category,
+   severity:item.severity,
+   title:item.title,
+   message:item.message,
+   objects:item.objects,
+   evidence:evidenceText(item.evidence),
+   suggestion:item.suggestion,
+   confidence:item.confidence,
+   evidenceSource:item.evidenceSource,
+  })),
+  truncatedFindings:Math.max(0,findings.length-40),
+  notice:'以上结论来自本地规则或嘉立创官方只读接口。未验证能力与缺失数据不得表述为通过。',
+ }
+}
 export async function execute(eda,fn,deps={}){
  if(!Object.hasOwn(spec,fn.name))throw Error('禁止调用未授权工具')
+ if(fn.name==='eda_run_review'||fn.name==='eda_get_review'){
+  let raw
+  try{raw=JSON.parse(fn.arguments||'{}')}catch{throw Error('工具参数无效')}
+  if(!raw||Array.isArray(raw)||typeof raw!=='object'||Object.keys(raw).length)throw Error('工具参数无效')
+  if(!deps.review)throw Error('工程体检服务不可用')
+  if(fn.name==='eda_get_review')return {report:compactReview(deps.review.get())}
+  if(typeof eda.projectGraph!=='function')throw Error('当前 EDA 适配器不支持完整工程读取')
+  const graph=await eda.projectGraph()
+  return {report:compactReview(deps.review.run(graph,{trigger:'assistant'}))}
+ }
  if(fn.name==='skill_list')return {skills:deps.skills?.list?.()||[]}
  if(fn.name==='skill_inspect'){
   let raw

@@ -268,3 +268,57 @@ it('shows the fast preview first and upgrades it in the background with the high
     expect.objectContaining({ mode: '2d', quality: 'high' })
   )
 })
+
+it('runs the local review only on demand and shows evidence-linked findings in the inspector', async () => {
+  const report = {
+    id: 'review-1',
+    generatedAt: Date.now(),
+    trigger: 'user',
+    project: { uuid: 'p1', name: 'Live fixture', path: 'D:/Live.eprj3' },
+    summary: {
+      status: 'failed',
+      passed: false,
+      errors: 1,
+      warnings: 0,
+      info: 0,
+      total: 1
+    },
+    stats: { boards: 1, pages: 1, components: 1, nets: 2, pcbComponents: 1, pcbNets: 2 },
+    findings: [
+      {
+        id: 'MM-DUPLICATE-REF:component:R1',
+        ruleId: 'MM-DUPLICATE-REF',
+        category: 'annotation-and-bom',
+        severity: 'error',
+        title: '位号 R1 重复',
+        message: '工程中发现 2 个位号均为 R1 的器件。',
+        objects: [{ kind: 'component', ref: 'R1', pageName: 'P1' }],
+        suggestion: '在嘉立创 EDA 中修改重复位号。',
+        confidence: 'deterministic',
+        evidenceSource: 'topology'
+      }
+    ],
+    officialChecks: { schematicDrcRuns: 1, pcbDrcRuns: 1 }
+  }
+  const makerMind = vi.fn(async (operation: string) => {
+    if (operation === 'design-live') return snapshot(160)
+    if (operation === 'review-get') return null
+    if (operation === 'review-run') return report
+    return null
+  })
+  window.makerMind = makerMind
+  render(<MakerMindDesignWorkspace />)
+  expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
+  expect(makerMind).not.toHaveBeenCalledWith('review-run')
+
+  fireEvent.click(screen.getByRole('tab', { name: '体检' }))
+  await waitFor(() => expect(makerMind).toHaveBeenCalledWith('review-get'))
+  expect(await screen.findByText('尚未运行工程体检')).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('button', { name: '运行体检' }))
+  await waitFor(() => expect(makerMind).toHaveBeenCalledWith('review-run'))
+  expect(await screen.findByText('位号 R1 重复')).toBeTruthy()
+  expect(screen.getByText('MM-DUPLICATE-REF')).toBeTruthy()
+  expect(screen.getByText('R1 · P1')).toBeTruthy()
+  expect(screen.getByText('发现 1 项错误')).toBeTruthy()
+})

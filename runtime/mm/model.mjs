@@ -15,7 +15,7 @@ export async function planTools(cfg,body,signal,pool){
  if(Array.isArray(caps)){cfg.capability=caps.includes('tools')?'tools':'chat';if(cfg.capability==='chat')return []}
  }catch{}
  }
- const hint={role:'system',content:'Select a tool only for a live EDA request. When the user asks to design or generate a new circuit or PCB from a wish in a newly created MakerMind project, call wish_generate directly with the complete user requirement. Never use wish_generate for queries or edits to an existing project. For any request to modify or move a component, call eda_propose_change directly in this turn; do not call read-only EDA tools first. expected may be omitted because the server reads the real current value. eda_propose_change never applies changes, so never claim the project was modified. Use eda_find_component only for a plain lookup of one reference. For other tasks answer SKIP. /no_think'}
+ const hint={role:'system',content:'Select a tool only for a live EDA request. When the user asks to design or generate a new circuit or PCB from a wish in a newly created MakerMind project, call wish_generate directly with the complete user requirement. Never use wish_generate for queries or edits to an existing project. When the user asks for a project review, check, ERC/DRC summary, or missing-connection/BOM risk audit, call eda_run_review. eda_run_review is local and read-only; never claim that unknown checks passed. For any request to modify or move a component, call eda_propose_change directly in this turn; do not call read-only EDA tools first. expected may be omitted because the server reads the real current value. eda_propose_change never applies changes, so never claim the project was modified. Use eda_find_component only for a plain lookup of one reference. For other tasks answer SKIP. /no_think'}
  try{
  const r=await (pool ? chatWithPool(cfg,pool.entries,{messages:[hint,...body.messages.filter(m=>['assistant','user'].includes(m.role)).slice(-6)],tools},signal,pool.enabled,pool.cooldowns,pool.beforeAttempt) : chat(cfg,{messages:[hint,...body.messages.filter(m=>['assistant','user'].includes(m.role)).slice(-6)],tools},signal))
  const msg=(await r.json()).choices?.[0]?.message
@@ -161,6 +161,7 @@ export async function gateway(config, eda, confirm, options = {}) {
         if(context()!==stamp)throw Error('工程已切换，请重试')
         const data=await execute(eda,call.function,{
           mutation:options.mutation,
+          review:options.review,
           skills:options.skills,
           wish:options.wish?{generate:(wish)=>options.wish.generate(cfg,wish,{signal})}:undefined,
         })

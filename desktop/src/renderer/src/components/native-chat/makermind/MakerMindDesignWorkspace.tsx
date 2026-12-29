@@ -10,7 +10,9 @@ import {
   LocateFixed,
   PanelLeftClose,
   Plus,
-  RefreshCw
+  RefreshCw,
+  ShieldCheck,
+  TriangleAlert
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
@@ -56,6 +58,68 @@ type DesignOperation = {
   message: string
   name?: string
   cached?: boolean
+}
+
+type ReviewObject = {
+  kind?: string
+  id?: string
+  ref?: string
+  pin?: string
+  net?: string
+  name?: string
+  pageId?: string
+  pageName?: string
+  boardId?: string
+}
+
+type ReviewFinding = {
+  id: string
+  ruleId: string
+  category?: string
+  severity: 'error' | 'warning' | 'info'
+  title: string
+  message: string
+  objects?: ReviewObject[]
+  evidence?: Record<string, unknown>
+  suggestion?: string
+  recommendation?: string
+  confidence?: string
+  evidenceSource?: string
+}
+
+type ReviewReport = {
+  id: string
+  generatedAt: number
+  trigger?: string
+  project?: { uuid?: string; name?: string; path?: string }
+  summary?: {
+    status?: 'failed' | 'passed_with_warnings' | 'passed'
+    passed?: boolean
+    errors?: number
+    warnings?: number
+    info?: number
+    total?: number
+  }
+  stats?: {
+    boards?: number
+    pages?: number
+    components?: number
+    nets?: number
+    pcbComponents?: number
+    pcbNets?: number
+  }
+  findings?: ReviewFinding[]
+  officialChecks?: { schematicDrcRuns?: number; pcbDrcRuns?: number }
+  sources?: Record<string, unknown>
+  persistenceError?: string
+}
+
+function reviewObjectLabel(object: ReviewObject): string {
+  const local =
+    object.kind === 'pin' && object.ref && object.pin
+      ? `${object.ref}.${object.pin}`
+      : object.ref || object.net || object.name || object.id || ''
+  return [local, object.pageName].filter(Boolean).join(' · ')
 }
 
 function DesignOperationPanel({ operation }: { operation: DesignOperation }): React.JSX.Element {
@@ -108,13 +172,15 @@ export function MakerMindDesignWorkspace({
   const [previewBusy, setPreviewBusy] = useState(false)
   const [operation, setOperation] = useState<DesignOperation | null>(null)
   const [busyTarget, setBusyTarget] = useState('')
-  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview'>('nets')
+  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'review'>('nets')
   const [previewMode, setPreviewMode] = useState<'2d' | '3d'>('2d')
   const [selectedNet, setSelectedNet] = useState('')
   const [componentFilter, setComponentFilter] = useState<'all' | 'top' | 'bottom'>('all')
   const [componentQuery, setComponentQuery] = useState('')
   const [layerBusy, setLayerBusy] = useState(false)
   const [layerPreset, setLayerPreset] = useState<'all' | 'top' | 'bottom' | 'copper'>('all')
+  const [reviewReport, setReviewReport] = useState<ReviewReport | null>(null)
+  const [reviewBusy, setReviewBusy] = useState(false)
   const [changedRefs, setChangedRefs] = useState<Set<string>>(() => new Set())
   const rootRef = useRef<HTMLElement | null>(null)
   const activeChatScope = activeMakerMindChatScope()
@@ -167,6 +233,7 @@ export function MakerMindDesignWorkspace({
           setComponentQuery('')
           setComponentFilter('all')
           setLayerPreset('all')
+          setReviewReport(null)
         }
         lastContext.current = contextKey
         const nextMap = new Map(
@@ -359,6 +426,7 @@ export function MakerMindDesignWorkspace({
         setSnapshot((current) =>
           current?.project?.uuid && current.project.uuid !== detail.uuid ? null : current
         )
+        setReviewReport(null)
       }
       setNotice('正在读取嘉立创工程…')
       void refreshAll(1).finally(() => setNotice(''))
@@ -520,6 +588,57 @@ export function MakerMindDesignWorkspace({
     }
   }
 
+  const loadReview = useCallback(async (): Promise<void> => {
+    if (!window.makerMind || reviewBusy) return
+    const activeProject = lastContext.current.split('|')[0] || ''
+    setReviewBusy(true)
+    try {
+      const report = (await window.makerMind('review-get')) as ReviewReport | null
+      if (
+        !activeProject ||
+        lastContext.current.split('|')[0] !== activeProject ||
+        report?.project?.uuid !== activeProject
+      ) {
+        setReviewReport(null)
+        return
+      }
+      setReviewReport(report)
+      setNotice('')
+    } catch (cause) {
+      setNotice(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setReviewBusy(false)
+    }
+  }, [reviewBusy])
+
+  const runReview = useCallback(async (): Promise<void> => {
+    if (!window.makerMind || reviewBusy) return
+    const activeProject = lastContext.current.split('|')[0] || ''
+    setReviewBusy(true)
+    setNotice('')
+    try {
+      const report = (await window.makerMind('review-run')) as ReviewReport | null
+      if (
+        !activeProject ||
+        lastContext.current.split('|')[0] !== activeProject ||
+        report?.project?.uuid !== activeProject
+      ) {
+        setReviewReport(null)
+        setNotice('工程已切换，旧体检结果已失效，请重新运行')
+        return
+      }
+      setReviewReport(report)
+      if (report?.persistenceError) {
+        setNotice(`体检已完成，但报告未能保存：${report.persistenceError}`)
+      }
+    } catch (cause) {
+      setReviewReport(null)
+      setNotice(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setReviewBusy(false)
+    }
+  }, [reviewBusy])
+
   if (!snapshot?.project || snapshot.boards.length === 0) {
     const hasDraft = Boolean(snapshot?.project)
     return (
@@ -624,6 +743,10 @@ export function MakerMindDesignWorkspace({
     const query = componentQuery.trim().toLowerCase()
     return !query || component.ref.toLowerCase().includes(query) || (component.name || '').toLowerCase().includes(query) || (component.manufacturerId || '').toLowerCase().includes(query)
   })
+  const activeReview =
+    reviewReport?.project?.uuid && reviewReport.project.uuid === snapshot.project.uuid
+      ? reviewReport
+      : null
 
   const resizeInspectorTo = (value: number): void => {
     const available = rootRef.current?.clientHeight || 0
@@ -911,7 +1034,8 @@ export function MakerMindDesignWorkspace({
             ['nets', '网络'],
             ...(isPcb ? [['layers', '图层']] : []),
             ['components', '器件'],
-            ['overview', isPcb ? '概览' : '页信息']
+            ['overview', isPcb ? '概览' : '页信息'],
+            ['review', '体检']
           ] as Array<[typeof inspectorTab, string]>).map(([id, label]) => (
             <button
               key={id}
@@ -922,6 +1046,7 @@ export function MakerMindDesignWorkspace({
               onClick={() => {
                 setInspectorTab(id)
                 if (id === 'components' && !isPcb) setComponentFilter('all')
+                if (id === 'review' && !activeReview) void loadReview()
               }}
             >
               {label}
@@ -1158,6 +1283,135 @@ export function MakerMindDesignWorkspace({
                 {current ? '当前文档没有读取到器件' : '暂无活动文档'}
               </div>
             )}
+            </div>
+          </div>
+        ) : null}
+
+        {inspectorOpen && inspectorTab === 'review' ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex shrink-0 items-center gap-2 border-b border-border px-2.5 py-1.5 text-2xs">
+              {activeReview?.summary?.status === 'failed' ? (
+                <TriangleAlert className="size-3.5 text-destructive" aria-hidden />
+              ) : activeReview?.summary?.status === 'passed_with_warnings' ? (
+                <TriangleAlert className="size-3.5 text-status-warning-text" aria-hidden />
+              ) : activeReview?.summary?.status === 'passed' ? (
+                <ShieldCheck className="size-3.5 text-status-success" aria-hidden />
+              ) : (
+                <ShieldCheck className="size-3.5 text-muted-foreground" aria-hidden />
+              )}
+              <span className="min-w-0 flex-1">
+                {activeReview
+                  ? activeReview.summary?.status === 'failed'
+                    ? `发现 ${activeReview.summary.errors || 0} 项错误`
+                    : activeReview.summary?.status === 'passed_with_warnings'
+                      ? `未判定通过，含 ${activeReview.summary?.warnings || 0} 项警告`
+                      : '本地规则未发现问题'
+                  : '尚未运行工程体检'}
+              </span>
+              {activeReview ? (
+                <span className="text-muted-foreground">
+                  {activeReview.stats?.components || 0} 器件 · {activeReview.stats?.nets || 0} 网络
+                </span>
+              ) : null}
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={reviewBusy || refreshing}
+                onClick={() => void runReview()}
+              >
+                {reviewBusy ? (
+                  <>
+                    <LoaderCircle className="size-3 animate-spin" />
+                    读取中
+                  </>
+                ) : activeReview ? (
+                  '重新体检'
+                ) : (
+                  '运行体检'
+                )}
+              </Button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto p-2.5">
+              {activeReview ? (
+                <>
+                  <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-2xs text-muted-foreground">
+                    <span>
+                      {activeReview.findings?.length || 0} 项结论 ·{' '}
+                      {new Date(activeReview.generatedAt).toLocaleTimeString('zh-CN', {
+                        hour12: false
+                      })}
+                    </span>
+                    <span>官方原理图 DRC 轮次 {activeReview.officialChecks?.schematicDrcRuns || 0}</span>
+                    <span>官方 PCB DRC 轮次 {activeReview.officialChecks?.pcbDrcRuns || 0}</span>
+                    <span>官方 DRC 未运行或接口受限时不会标记为通过</span>
+                  </div>
+                  {(activeReview.findings || []).length ? (
+                    <div className="grid gap-1.5">
+                      {(activeReview.findings || []).map((finding) => (
+                        <article
+                          key={finding.id}
+                          className="rounded border border-border/75 bg-muted/20 px-2.5 py-2 text-2xs"
+                        >
+                          <div className="flex items-start gap-1.5">
+                            <span
+                              className={cn(
+                                'mt-1 size-1.5 shrink-0 rounded-full',
+                                finding.severity === 'error'
+                                  ? 'bg-destructive'
+                                  : finding.severity === 'warning'
+                                    ? 'bg-status-warning-text'
+                                    : 'bg-muted-foreground'
+                              )}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-mono text-[10px] text-muted-foreground">
+                                  {finding.ruleId}
+                                </span>
+                                <span className="font-medium">{finding.title}</span>
+                                {finding.confidence ? (
+                                  <span className="rounded bg-muted px-1 text-[10px] text-muted-foreground">
+                                    {finding.confidence}
+                                  </span>
+                                ) : null}
+                              </div>
+                              <p className="mt-0.5 leading-relaxed text-muted-foreground">
+                                {finding.message}
+                              </p>
+                              {(finding.objects || []).length ? (
+                                <div className="mt-1 flex flex-wrap gap-1">
+                                  {(finding.objects || []).map((object, index) => (
+                                    <span
+                                      key={`${object.kind || 'object'}-${index}`}
+                                      className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px]"
+                                    >
+                                      {reviewObjectLabel(object)}
+                                    </span>
+                                  ))}
+                                </div>
+                              ) : null}
+                              {finding.suggestion || finding.recommendation ? (
+                                <div className="mt-1 text-muted-foreground">
+                                  建议：{finding.suggestion || finding.recommendation}
+                                </div>
+                              ) : null}
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid h-full min-h-24 place-items-center text-center text-2xs text-muted-foreground">
+                      本地结构规则与已完成的官方检查均未报告问题。未覆盖或接口受限的项目仍保持未验证状态。
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="grid h-full min-h-24 place-items-center text-center text-2xs text-muted-foreground">
+                  点击“运行体检”读取整个工程，检查重复位号、单端网络、缺失料号和原理图/PCB 一致性。
+                </div>
+              )}
             </div>
           </div>
         ) : null}

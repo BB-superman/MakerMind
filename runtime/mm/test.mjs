@@ -16,6 +16,7 @@ import {discoverCcSwitch,discoverEasyEda,scanRootsForFiles} from './discovery.mj
 import {normalizeBaseUrl,readCcSwitchDatabase} from './cc-switch.mjs'
 import {batchUpdateProjects,importLocalProjects,importWorkspaceProjects,rememberCurrentProject,refreshWorkspaceProjects} from './project-library.mjs'
 import {MutationService,manifestDirectory,normalizeSnapshot,planTarget,semanticChanges,validateOperation} from './mutation.mjs'
+import {ReviewService,analyzeProjectGraph,normalizeProjectGraph} from './review.mjs'
 import {appendMakerMindReferenceContext,extractMakerMindReferenceContext,resolveMakerMindReferences} from './references.mjs'
 import {WishService,renameDirectoryWithRetry,validateWishDesign} from './wish.mjs'
 test('official MCP command mapping covers fixed MakerMind EDA transport operations',()=>{
@@ -414,7 +415,7 @@ test('create project uses official beta APIs and verifies a board with schematic
  await assert.rejects(a.createCloudProject(''),/请输入工程名称/)
 })
 test('tools validate arguments and deduplicate multi-part references',async()=>{
- assert.equal(tools.length,13)
+ assert.equal(tools.length,15)
  const a=new EasyEdaCliAdapter(process.execPath,async ()=>({uuid:'p',type:1,document:'d',components:['R1','C1','U3','U3'].map(ref=>({ref}))}))
  a.selected='a'
  for(const name of ['constructor','exec','eda_get_project'])await assert.rejects(execute(a,{name,arguments:'{"code":"run"}'}))
@@ -1328,4 +1329,187 @@ test('gateway routes a wish through controlled tool execution and allows the ver
  assert.equal(generated,1)
  assert.match(finalBody,/wish_generate/)
  assert.match(finalBody,/status.*generated/)
+})
+
+function reviewFixture(){
+ return {
+  capturedAt:1700000000000,
+  project:{uuid:'project-review',name:'Review Fixture',path:'D:/fixtures/review.eprj3'},
+  boards:[{
+   id:'board-1',name:'Board1',
+   schematic:{
+    pages:[{
+     id:'page-1',name:'P1',
+     components:[
+      {ref:'R1',primitiveId:'rp1',uniqueId:'u1',name:'10k',footprint:'R0603',manufacturerId:'',addIntoBom:true,addIntoPcb:true,pins:[{number:'1',name:'1',type:'IN',noConnected:false},{number:'2',name:'2',type:'IN',noConnected:false}]},
+      {ref:'U1',primitiveId:'up1',uniqueId:'u2',name:'MCU',footprint:'QFN-16',manufacturerId:'',addIntoBom:true,addIntoPcb:true,pins:[{number:'1',name:'VDD',type:'PWR',noConnected:false}]},
+      {ref:'U1',primitiveId:'up2',uniqueId:'u3',name:'MCU duplicate',footprint:'QFN-16',manufacturerId:'',addIntoBom:true,addIntoPcb:true,pins:[{number:'1',name:'VDD',type:'PWR',noConnected:false}]},
+     ],
+     drc:[{ruleName:'Unconnected pin',severity:'error',explanation:'Official ERC detected an unconnected pin.'}],
+    }],
+    netlist:{
+     version:'2',
+     components:{
+      u1:{props:{Designator:'R1',Name:'10k',DeviceName:'10k',FootprintName:'R0603','Add into BOM':'yes','Convert to PCB':'yes','Unique ID':'u1'},pinInfoMap:{'1':{number:'1',name:'1',net:'ONLY_ONE'},'2':{number:'2',name:'2',net:'SHARED'}}},
+      u2:{props:{Designator:'U1',Name:'MCU',DeviceName:'MCU',FootprintName:'QFN-16','Add into BOM':'yes','Convert to PCB':'yes','Unique ID':'u2'},pinInfoMap:{'1':{number:'1',name:'VDD',net:'SHARED'}}},
+     },
+    },
+    netlistError:'',
+   },
+   pcb:{
+    id:'pcb-1',name:'PCB1',
+    components:[
+     {ref:'R1',primitiveId:'pcb-r1',uniqueId:'u1',name:'10k',footprint:'R0603',addIntoBom:true,layer:1,x:1,y:2,rotation:0,pads:[{padId:'p1',number:'1',net:'WRONG',x:1,y:1,layer:1},{padId:'p2',number:'2',net:'SHARED',x:2,y:1,layer:1}]},
+     {ref:'C9',primitiveId:'pcb-c9',uniqueId:'u9',name:'100nF',footprint:'C0603',addIntoBom:true,layer:1,x:3,y:4,rotation:0,pads:[{padId:'p9',number:'1',net:'SHARED',x:3,y:4,layer:1}]},
+     {ref:'R1',primitiveId:'pcb-r1b',uniqueId:'u10',name:'10k',footprint:'R0603',addIntoBom:true,layer:2,x:5,y:6,rotation:0,pads:[]},
+    ],
+    nets:[{name:'SHARED',length:12.5,color:null},{name:'WRONG',length:4,color:null}],
+    drc:{state:'failed',totalCount:1,violations:[{ruleName:'Import Changes',errorType:'Netlist Error',explanation:'PCB and schematic netlist does not match.'}]},
+    drcError:'',
+   },
+  }],
+  schematicNetlist:null,
+  schematicNetlistError:'',
+ }
+}
+
+test('project graph normalization merges official netlist, canvas metadata, PCB pads and official checks',()=>{
+ const graph=normalizeProjectGraph(reviewFixture())
+ assert.equal(graph.schemaVersion,1)
+ assert.equal(graph.project.name,'Review Fixture')
+ assert.equal(graph.pages.length,1)
+ assert.equal(graph.components.length,3)
+ assert.equal(graph.components.find(item=>item.ref==='R1').pins.find(pin=>pin.number==='1').net,'ONLY_ONE')
+ assert.equal(graph.pcbBoards[0].components.length,3)
+ assert.equal(graph.pcbBoards[0].components[0].pads[0].net,'WRONG')
+ assert.equal(graph.nets.find(net=>net.name==='SHARED').pinCount,2)
+ assert.equal(graph.nets.find(net=>net.name==='ONLY_ONE').pinCount,1)
+ assert.equal(graph.officialChecks.schematicDrc.length,1)
+ assert.equal(graph.officialChecks.pcbDrc.length,1)
+ assert.equal(graph.sources.schematicNetlist,'sch_Netlist.getNetlist:json-v2')
+})
+
+test('evidence-based review finds reference, connectivity, BOM, PCB consistency and official DRC evidence',()=>{
+ const report=analyzeProjectGraph(normalizeProjectGraph(reviewFixture()))
+ const rules=new Set(report.findings.map(item=>item.ruleId))
+ for(const expected of [
+  'MM-DUPLICATE-REF',
+  'MM-SINGLE-PIN-NET',
+  'MM-MISSING-MPN',
+  'MM-PCB-DUPLICATE-REF',
+  'MM-PCB-ONLY-COMPONENT',
+  'MM-PAD-NET-MISMATCH',
+  'OFFICIAL-SCH-DRC',
+  'OFFICIAL-NETLIST-MISMATCH',
+ ])assert.equal(rules.has(expected),true,`missing ${expected}`)
+ assert.equal(report.summary.status,'failed')
+ assert.ok(report.summary.errors>=3&&report.summary.warnings>=2)
+ const duplicate=report.findings.find(item=>item.ruleId==='MM-DUPLICATE-REF')
+ assert.equal(duplicate.confidence,'deterministic')
+ assert.equal(duplicate.evidenceSource,'topology')
+ assert.equal(duplicate.category,'annotation-and-bom')
+ assert.ok(duplicate.recommendation)
+ assert.ok(duplicate.objects.some(item=>item.ref==='U1'))
+ assert.match(duplicate.id,/^MM-DUPLICATE-REF:/)
+ const rerun=analyzeProjectGraph(normalizeProjectGraph(reviewFixture()))
+ assert.deepEqual(rerun.findings.map(item=>item.id),report.findings.map(item=>item.id))
+})
+
+test('cross-page duplicate references are distinguished from legitimate multi-unit symbols',()=>{
+ const raw={project:{uuid:'cross-page',name:'Cross page'},boards:[{id:'b1',name:'Board1',schematic:{pages:[
+  {id:'p1',name:'P1',components:[{ref:'U1',uniqueId:'unit-a',primitiveId:'a',name:'MCU A',addIntoPcb:true,pins:[]}],drc:[]},
+  {id:'p2',name:'P2',components:[{ref:'U1',uniqueId:'unit-b',primitiveId:'b',name:'MCU B',addIntoPcb:true,pins:[]}],drc:[]},
+ ]}}],schematicNetlist:null,schematicNetlistError:'offline test'}
+ const report=analyzeProjectGraph(normalizeProjectGraph(raw))
+ const cross=report.findings.find(item=>item.ruleId==='MM-CROSS-PAGE-DUPLICATE-REF')
+ assert.ok(cross)
+ assert.equal(cross.evidence.crossPage,true)
+ assert.deepEqual(cross.evidence.pages,['P1','P2'])
+ assert.equal(report.findings.some(item=>item.ruleId==='MM-DUPLICATE-REF'),false)
+
+ const multiUnit=JSON.parse(JSON.stringify(raw))
+ multiUnit.boards[0].schematic.pages[1].components[0].uniqueId='unit-a'
+ const clean=analyzeProjectGraph(normalizeProjectGraph(multiUnit))
+ assert.equal(clean.findings.some(item=>item.ruleId.includes('DUPLICATE-REF')),false)
+})
+
+test('missing official schematic and PCB checks stay unverified instead of becoming a pass',()=>{
+ const raw={
+  project:{uuid:'unknown-checks',name:'Unknown checks'},
+  boards:[{
+   id:'b1',name:'Board1',
+   schematic:{pages:[{id:'p1',name:'P1',components:[]}],netlist:{components:{}}},
+   pcb:{id:'pcb1',name:'PCB1',components:[],nets:[]},
+  }],
+ }
+ const graph=normalizeProjectGraph(raw)
+ const report=analyzeProjectGraph(graph)
+ const rules=new Set(report.findings.map(item=>item.ruleId))
+ assert.equal(rules.has('OFFICIAL-SCH-DRC-UNAVAILABLE'),true)
+ assert.equal(rules.has('OFFICIAL-PCB-DRC-UNAVAILABLE'),true)
+ assert.equal(report.summary.status,'passed_with_warnings')
+ assert.equal(report.summary.passed,false)
+})
+
+test('review service persists an atomic report without retaining the full graph and reloads it',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'mm-review-'))
+ try{
+  const service=new ReviewService({directory:join(root,'reviews')})
+  await service.init()
+  assert.equal(service.get(),null)
+  const report=service.run(reviewFixture(),{trigger:'user'})
+  assert.equal(report.trigger,'user')
+  assert.equal(report.persistenceError,undefined)
+  assert.equal(Object.hasOwn(report,'graph'),false)
+  const file=join(root,'reviews','latest.json')
+  assert.equal(existsSync(file),true)
+  assert.equal(existsSync(file+'.tmp'),false)
+  const persisted=JSON.parse(readFileSync(file,'utf8'))
+  assert.equal(persisted.id,report.id)
+  assert.equal(Object.hasOwn(persisted,'graph'),false)
+  const restored=new ReviewService({directory:join(root,'reviews')})
+  await restored.init()
+  assert.equal(restored.get().id,report.id)
+  assert.equal(restored.get().project.uuid,'project-review')
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('review service reports persistence failures instead of claiming the report was saved',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'mm-review-fail-'))
+ try{
+  const blocked=join(root,'not-a-directory')
+  writeFileSync(blocked,'occupied')
+  const service=new ReviewService({directory:blocked})
+  const report=service.run(reviewFixture())
+  assert.ok(report.persistenceError)
+  assert.equal(service.get().id,report.id)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('review tools are fixed read-only operations and the adapter uses the official invoke allowlist',async()=>{
+ const names=tools.map(item=>item.function.name)
+ assert.equal(names.includes('eda_run_review'),true)
+ assert.equal(names.includes('eda_get_review'),true)
+ assert.equal(names.some(name=>/execute|terminal|script/.test(name)),false)
+ let code=''
+ const adapter=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  assert.equal(args[0],'invoke')
+  assert.equal(args.includes('--session'),true)
+  code=args[args.indexOf('--code')+1]
+  return reviewFixture()
+ })
+ adapter.version='4.1.140';adapter.selected='review-session';adapter.current={uuid:'project-review'};adapter.currentPath='D:/fixtures/review.eprj3'
+ const root=await mkdtemp(join(tmpdir(),'mm-review-tool-'))
+ try{
+  const reviews=new ReviewService({directory:join(root,'reviews')})
+  const result=await execute(adapter,{name:'eda_run_review',arguments:'{}'},{review:reviews})
+  assert.equal(result.report.project.name,'Review Fixture')
+  assert.equal(result.report.findings.every(item=>item.ruleId),true)
+  assert.equal(code.includes('sch_PrimitiveComponent.getAll'),true)
+  assert.equal(code.includes('pcb_Drc.checkDetailed'),true)
+  assert.equal(code.includes('sch_Netlist.getNetlist'),true)
+  await assert.rejects(()=>execute(adapter,{name:'eda_run_review',arguments:'{"path":"C:/secret"}'},{review:reviews}),/工具参数无效/)
+  const cached=await execute(adapter,{name:'eda_get_review',arguments:'{}'},{review:reviews})
+  assert.equal(cached.report.id,result.report.id)
+ }finally{await rm(root,{recursive:true,force:true})}
 })

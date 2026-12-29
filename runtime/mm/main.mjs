@@ -9,6 +9,7 @@ import { EasyEdaCliAdapter, invoke } from "./eda.mjs";
 import { OfficialMcpTransport } from "./eda-transport.mjs";
 import { EasyEdaMutationAdapter } from "./eda-write.mjs";
 import { MutationService } from "./mutation.mjs";
+import { ReviewService } from "./review.mjs";
 import { resolveMakerMindReferences } from "./references.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
@@ -140,6 +141,8 @@ export async function startMakerMind() {
     adapter: mutationAdapter,
   });
   await mutations.init();
+  const reviews = new ReviewService({ directory: join(folder, "reviews") });
+  await reviews.init();
   let entries = [],
     poolEnabled = false,
     error = "",
@@ -325,7 +328,7 @@ export async function startMakerMind() {
       });
       return r.response === 1;
     },
-    { mutation: mutations, skills, wish },
+    { mutation: mutations, review: reviews, skills, wish },
   );
   app.once("will-quit", () => {
     persistRuntimeState(eda.exportSessionState());
@@ -631,6 +634,11 @@ export async function startMakerMind() {
       return resolveMakerMindReferences(args.references, snapshot);
     }
     if (op === "eda-focus-object") return eda.focusObject(args.target);
+    if (op === "review-run") {
+      const graph = await eda.projectGraph();
+      return reviews.run(graph, { trigger: "user" });
+    }
+    if (op === "review-get") return reviews.get();
     if (op === "list-eda-projects") {
       await ensureEdaExecutable(true)
       if (!eda.exe) throw Error("未检测到嘉立创 EDA 专业版。请启动客户端并登录嘉立创账号")

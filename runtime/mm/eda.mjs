@@ -349,6 +349,117 @@ if(currentDocument) {
 }
 return {projectUuid:projectView.uuid,documentId:currentDocument?.id||"",preview,mode:previewMode}
 `
+const projectGraphCode=`
+const original=await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(()=>null)
+const project=await eda.dmt_Project.getCurrentProjectInfo()
+if(!project?.uuid)return {error:"MM_NO_PROJECT"}
+const safe=(fn,fallback=undefined)=>{try{const value=fn();return value===undefined?fallback:value}catch{return fallback}}
+const boardsRaw=await eda.dmt_Board.getAllBoardsInfo()||[]
+const boards=[]
+let schematicNetlist=null
+let schematicNetlistError=""
+for(const board of boardsRaw){
+ const boardOut={id:String(board.uuid||""),name:String(board.name||"Board"),schematic:{id:String(board.schematic?.uuid||""),name:String(board.schematic?.name||"Schematic"),pages:[],netlist:null,netlistError:""},pcb:null}
+ for(const page of board.schematic?.page||[]){
+  const pageOut={id:String(page.uuid||""),name:String(page.name||"Page"),components:[],drc:null,drcError:""}
+  try{
+   const tab=await eda.dmt_EditorControl.openDocument(page.uuid)
+   if(!tab)throw Error("MM_DOCUMENT_NOT_READY")
+   await eda.dmt_EditorControl.activateDocument(tab)
+   if(!(await eda.dmt_EditorControl.waitForDocumentReady(tab,20000)))throw Error("MM_DOCUMENT_NOT_READY")
+   const components=await eda.sch_PrimitiveComponent.getAll()||[]
+   for(const component of components){
+    const ref=String(safe(()=>component.getState_Designator(),"")||"")
+    if(!ref)continue
+    let rawPins=[]
+    try{rawPins=await (component.getAllPins?.()??[])}catch{}
+    pageOut.components.push({
+     ref,
+     primitiveId:String(safe(()=>component.getState_PrimitiveId(),"")||""),
+     uniqueId:String(safe(()=>component.getState_UniqueId(),"")||""),
+     name:String(safe(()=>component.getState_Name(),"")||""),
+     manufacturer:String(safe(()=>component.getState_Manufacturer(),"")||""),
+     manufacturerId:String(safe(()=>component.getState_ManufacturerId(),"")||""),
+     supplier:String(safe(()=>component.getState_Supplier(),"")||""),
+     supplierId:String(safe(()=>component.getState_SupplierId(),"")||""),
+     footprint:String(safe(()=>component.getState_Footprint?.()?.name,"")||""),
+     footprintTitle:String(safe(()=>component.getState_Footprint?.()?.title,"")||""),
+     addIntoBom:safe(()=>component.getState_AddIntoBom(),true)!==false,
+     addIntoPcb:safe(()=>component.getState_AddIntoPcb(),true)!==false,
+     x:Number(safe(()=>component.getState_X(),0))||0,
+     y:Number(safe(()=>component.getState_Y(),0))||0,
+     rotation:Number(safe(()=>component.getState_Rotation(),0))||0,
+     otherProperty:safe(()=>component.getState_OtherProperty(),{})||{},
+     pins:rawPins.map(pin=>({pinId:String(safe(()=>pin.getState_PrimitiveId(),"")||""),number:String(safe(()=>pin.getState_PinNumber(),"")||""),name:String(safe(()=>pin.getState_PinName(),"")||""),type:String(safe(()=>pin.getState_pinType(),"")||""),noConnected:Boolean(safe(()=>pin.getState_NoConnected(),false))}))
+    })
+   }
+   try{
+    const drc=await eda.sch_Drc.check(true,false,true)
+    pageOut.drc=Array.isArray(drc)?drc:[drc]
+   }catch(e){pageOut.drcError=String(e?.message||e)}
+   if(!boardOut.schematic.netlist&&!boardOut.schematic.netlistError){
+    try{
+     const raw=await eda.sch_Netlist.getNetlist()
+     const parsed=typeof raw==="string"?JSON.parse(raw):raw
+     boardOut.schematic.netlist=parsed
+     if(!schematicNetlist)schematicNetlist=parsed
+    }catch(e){
+     boardOut.schematic.netlistError=String(e?.message||e)
+     if(!schematicNetlistError)schematicNetlistError=boardOut.schematic.netlistError
+    }
+   }
+  }catch(e){pageOut.error=String(e?.message||e)}
+  boardOut.schematic.pages.push(pageOut)
+ }
+ if(board.pcb?.uuid){
+  const pcbOut={id:String(board.pcb.uuid),name:String(board.pcb.name||"PCB"),components:[],nets:[],drc:null,drcError:""}
+  try{
+   const tab=await eda.dmt_EditorControl.openDocument(board.pcb.uuid)
+   if(!tab)throw Error("MM_DOCUMENT_NOT_READY")
+   await eda.dmt_EditorControl.activateDocument(tab)
+   if(!(await eda.dmt_EditorControl.waitForDocumentReady(tab,20000)))throw Error("MM_DOCUMENT_NOT_READY")
+   const components=await eda.pcb_PrimitiveComponent.getAll()||[]
+   for(const component of components){
+    const ref=String(safe(()=>component.getState_Designator(),"")||"")
+    if(!ref)continue
+    let pads=[]
+    try{pads=await (component.getAllPins?.()??[])}catch{}
+    pcbOut.components.push({
+     ref,
+     primitiveId:String(safe(()=>component.getState_PrimitiveId(),"")||""),
+     uniqueId:String(safe(()=>component.getState_UniqueId(),"")||""),
+     name:String(safe(()=>component.getState_Name(),"")||""),
+     manufacturerId:String(safe(()=>component.getState_ManufacturerId(),"")||""),
+     supplierId:String(safe(()=>component.getState_SupplierId(),"")||""),
+     footprint:String(safe(()=>component.getState_Footprint?.()?.name,"")||schematicNetlist?.components?.[ref]?.props?.FootprintName||""),
+     addIntoBom:safe(()=>component.getState_AddIntoBom(),true)!==false,
+     layer:Number(safe(()=>component.getState_Layer(),0))||0,
+     x:Number(safe(()=>component.getState_X(),0))||0,
+     y:Number(safe(()=>component.getState_Y(),0))||0,
+     rotation:Number(safe(()=>component.getState_Rotation(),0))||0,
+     pads:pads.map(pad=>({padId:String(safe(()=>pad.getState_PrimitiveId(),"")||""),number:String(safe(()=>pad.getState_PadNumber(),"")||""),net:String(safe(()=>pad.getState_Net(),"")||""),x:Number(safe(()=>pad.getState_X(),0))||0,y:Number(safe(()=>pad.getState_Y(),0))||0,layer:Number(safe(()=>pad.getState_Layer(),0))||0}))
+    })
+   }
+   pcbOut.nets=(await eda.pcb_Net.getAllNets()||[]).map(net=>({name:String(net?.net||""),length:Number(net?.length||0),color:net?.color||null}))
+   try{
+    if(typeof eda.pcb_Drc.checkDetailed==="function")pcbOut.drc=await eda.pcb_Drc.checkDetailed()
+    else pcbOut.drc={state:"unknown",violations:await eda.pcb_Drc.check(true,false,true)}
+   }catch(e){
+    try{pcbOut.drc={state:"failed",violations:await eda.pcb_Drc.check(true,false,true),error:null}}catch(error){pcbOut.drcError=String(error?.message||error)}
+   }
+  }catch(e){pcbOut.error=String(e?.message||e)}
+  boardOut.pcb=pcbOut
+ }
+ boards.push(boardOut)
+}
+try{
+ if(original?.uuid){
+  const tab=await eda.dmt_EditorControl.openDocument(original.uuid)
+  if(tab)await eda.dmt_EditorControl.activateDocument(tab)
+ }
+}catch{}
+return {project:{uuid:String(project.uuid),name:String(project.friendlyName||project.name||"")},boards,schematicNetlist,schematicNetlistError,capturedAt:Date.now()}
+`
 const layerViewCode=`
 const ids=Array.isArray(__CLI__.args?.layers)?__CLI__.args.layers:[]
 const ok=await eda.pcb_Layer.setLayerVisible(ids,true)
@@ -1048,6 +1159,18 @@ export class EasyEdaCliAdapter{
   report(90,'正在同步工程结构…')
   return project
  })
+ }
+ async projectGraph(){
+  return this.exclusive(async()=>{
+   await this.detect()
+   const id=this.selected,epoch=this.epoch
+   if(!id||!this.current)throw Error('请先打开嘉立创工程')
+   const data=await this.readRun(['invoke','--session',id,'--timeout','110000','--code',projectGraphCode],150000)
+   if(id!==this.selected||epoch!==this.epoch)throw Error('窗口或工程已变化')
+   if(!data||data.error)throw Error(data?.error||'嘉立创 EDA 未返回工程图数据')
+   if(data.project)data.project.path=this.currentPath||''
+   return data
+  })
  }
  async read(which){
  if(!Object.hasOwn(reads,which))throw Error('禁止调用')

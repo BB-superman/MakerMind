@@ -1,6 +1,8 @@
+import {searchDevices} from './device-search.mjs'
 import { validateOperations } from "./mutation.mjs"
 
 const spec={
+ eda_search_devices:['library','全在线查元件库、商城料号、系统库、非系统库及账号可访问的库。关键词为型号或料号，结果仅为候选。'],
  requirements_get:['project','读取当前工程的产品需求'],
  requirements_history:['project','列出需求版本和变更记录'],
  requirements_check:['project','检查冲突、缺失、锁定和待复核需求'],
@@ -29,6 +31,7 @@ const spec={
  skill_inspect:['','读取指定 Skill 的 SKILL.md 或经过路径白名单校验的参考文件']
 }
 export const tools=Object.entries(spec).map(([name,[,description]])=>{
+ if(name==='eda_search_devices')return {type:'function',function:{name,description,parameters:{type:'object',properties:{keyword:{type:'string',maxLength:80},offset:{type:'integer',minimum:0,maximum:1000,multipleOf:5}},required:['keyword'],additionalProperties:false}}}
  if(name==='requirements_propose')return {type:'function',function:{name,description,parameters:{type:'object',properties:{text:{type:'string',maxLength:4000}},required:['text'],additionalProperties:false}}}
  const find=name==='eda_find_component'
  const proposal=name==='eda_propose_change'
@@ -94,6 +97,7 @@ function compactReview(report) {
 }
 export async function execute(eda,fn,deps={}){
  if(!Object.hasOwn(spec,fn.name))throw Error('禁止调用未授权工具')
+ if(fn.name==='eda_search_devices')return searchDevices(eda,JSON.parse(fn.arguments||'{}'))
  if(fn.name.startsWith('requirements_')){
   const args=JSON.parse(fn.arguments||'{}')
   const propose=fn.name==='requirements_propose'

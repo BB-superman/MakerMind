@@ -1,0 +1,104 @@
+{
+  "name": "M9-Passive-Divider",
+  "board": {
+    "width": 2400,
+    "height": 1600,
+    "layers": 2
+  },
+  "sheet": {
+    "schematic": "Schematic1",
+    "name": "P1"
+  },
+  "powers": {
+    "VIN": "up",
+    "GND": "down"
+  },
+  "blocks": [
+    {
+      "title": "RESISTIVE DIVIDER",
+      "parts": ["J1", "R1", "R2", "J2"]
+    }
+  ],
+  "parts": [
+    {
+      "id": "J1",
+      "symbol": {
+        "name": "HDR_2P_VIN",
+        "designator": "J",
+        "pitch": 30,
+        "pins": ["1:VIN", "2:GND"]
+      },
+      "footprint": {
+        "name": "HDR_2P",
+        "designator": "J",
+        "pads": [
+          [1, -50, 0, 60, 60],
+          [2, 50, 0, 60, 60]
+        ],
+        "outline": [-90, -50, 90, 50]
+      },
+      "name": "VIN_INPUT",
+      "value": "VIN",
+      "pins": {
+        "1": "VIN",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "R1",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "10k",
+      "pins": {
+        "1": "VIN",
+        "2": "V_SENSE"
+      }
+    },
+    {
+      "id": "R2",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "20k",
+      "pins": {
+        "1": "V_SENSE",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "J2",
+      "symbol": {
+        "name": "HDR_2P_SENSE",
+        "designator": "J",
+        "pitch": 30,
+        "pins": ["1:V_SENSE", "2:GND"]
+      },
+      "footprint": {
+        "name": "HDR_2P_SENSE",
+        "designator": "J",
+        "pads": [
+          [1, -50, 0, 60, 60],
+          [2, 50, 0, 60, 60]
+        ],
+        "outline": [-90, -50, 90, 50]
+      },
+      "name": "SENSE_OUTPUT",
+      "value": "SENSE",
+      "pins": {
+        "1": "V_SENSE",
+        "2": "GND"
+      }
+    }
+  ],
+  "sch": {},
+  "pcb": {
+    "mode": "placed-only",
+    "place": {
+      "J1": [350, 800, 0],
+      "R1": [900, 800, 0],
+      "R2": [1500, 800, 0],
+      "J2": [2050, 800, 0]
+    },
+    "tracks": [],
+    "vias": []
+  }
+}

@@ -1551,6 +1551,45 @@ export class CrossDomainService {
     return clone(record);
   }
 
+  async productionEligibility(versionId) {
+    await this.init();
+    const record = await this.get(versionId || this.state.activeVersionId);
+    if (!record) throw errorWithCode("VERSION_NOT_FOUND", "工程版本不存在");
+    const report = await this.getReport(record.id);
+    const reasons = [];
+    if (record.status !== "passed" || report?.status !== "passed") {
+      reasons.push({
+        code: "CROSS_DOMAIN_CHECK_FAILED",
+        message: "跨专业版本尚未通过全部结构与固件映射检查",
+      });
+    }
+    if (report?.firmware?.project && report?.firmware?.compile?.status !== "passed") {
+      reasons.push({
+        code: "FIRMWARE_COMPILE_NOT_PASSED",
+        message: "固件工程尚未完成显式编译验证",
+      });
+    }
+    if (report?.firmware?.project && report?.firmware?.onDevice !== "passed") {
+      reasons.push({
+        code: "FIRMWARE_ON_DEVICE_UNVERIFIED",
+        message: "固件尚未烧录并在真实硬件上运行验证",
+      });
+    }
+    reasons.push({
+      code: "OFFICIAL_MANUFACTURING_EXPORT_UNVERIFIED",
+      message: "嘉立创官方制造文件导出尚未完成实机验收，生产导出保持关闭",
+    });
+    return {
+      schemaVersion: 1,
+      versionId: record.id,
+      project: record.project,
+      eligible: reasons.length === 0,
+      productionReady: reasons.length === 0,
+      reasons,
+      checkedAt: this.now(),
+    };
+  }
+
   async autoFix(versionId, findingId = "") {
     await this.init();
     const source = await this.get(versionId || this.state.activeVersionId);

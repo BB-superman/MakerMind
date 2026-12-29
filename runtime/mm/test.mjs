@@ -2472,6 +2472,10 @@ test('CrossDomainService generates and reads back STEP, detects interference and
 
   const compiled=await service.compileFirmware(base.version.id)
   assert.equal(compiled.status,'tool-unavailable')
+  const gate=await service.productionEligibility(base.version.id)
+  assert.equal(gate.eligible,false)
+  assert.equal(gate.productionReady,false)
+  assert.equal(gate.reasons.some(item=>item.code==='OFFICIAL_MANUFACTURING_EXPORT_UNVERIFIED'),true)
   const tool=await execute({}, {name:'eda_cross_domain_status',arguments:'{}'},{crossDomain:service})
   assert.equal(tool.activeVersionId,base.version.id)
   assert.equal(tool.report.version.label,'v01')

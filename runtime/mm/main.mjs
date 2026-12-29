@@ -944,6 +944,9 @@ export async function startMakerMind() {
     if (op === "cross-domain-compile-firmware") {
       return crossDomain.compileFirmware(args?.id);
     }
+    if (op === "cross-domain-production-gate") {
+      return crossDomain.productionEligibility(args?.id);
+    }
     if (op === "rule-profile-list") {
       return ruleProfiles.list();
     }

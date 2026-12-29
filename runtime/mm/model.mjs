@@ -194,6 +194,7 @@ export async function gateway(config, eda, confirm, options = {}) {
           if(turn.mode==='discussion'||live.mode==='discussion'||turn.kind!=='existing')throw Error('当前仅允许讨论和查询')
         }
         const data=await execute(eda,call.function,{
+          requirements:(name,args)=>options.requirements(turn,name,args),
           mutation:options.mutation,
           review:options.review,
           bom:options.bom,

@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { requirementOperations } from "./requirement-workflow.mjs";
 import { localProjectId, workspaceProjectId, normalizeProjectPath } from "./project-library.mjs";
 
 export function requirementProjectId(project, library = []) {
@@ -86,10 +87,16 @@ export function parseRequirements(text) {
   return txt(text)
     .split(/[\n，。；;]+/)
     .map((x) => x.trim())
-    .filter(Boolean)
-    .map((value) => {
+    .filter(value => value && !/^(?:请|麻烦)?(?:用中文|用英文)?(?:简短|简洁|简单|详细|简要)?(?:地)?(?:回答|回复|作答)(?:即可|一下)?[！! ]*$/.test(value))
+    .flatMap((value) => {
+      if (/^(?:请)?锁定/.test(value)) {
+        const locks = requirementOperations(value, {items:[]});
+        if (locks.length) return locks.map(requirementItem);
+      }
       let category = "function";
-      if (/供电|电源/.test(value)) category = "power";
+      if (/分压器|滤波器|温湿度计/.test(value)) category = "type";
+      else if (/供电|电源|输入|输出/.test(value)) category = "power";
+      else if (/电阻|电容/.test(value)) category = "component";
       else if (/预算|成本/.test(value)) category = "budget";
       else if (/尺寸|长宽|毫米|mm\b/i.test(value)) category = "dimensions";
       else if (/接口|I2C|SPI|USB/i.test(value)) category = "interface";
@@ -299,7 +306,17 @@ export class RequirementsStore {
   }
   check(projectId) {
     const { items } = this.get(projectId);
+    const confirmed = items.filter(i => i.confirmed && !i.lock);
+    const conflicts = [];
+    for (const topic of ["联网", "主控", "固件"]) {
+      const negative = new RegExp("(?:无需|无|不需要|禁止|取消|不允许|不要|不)" + topic);
+      const related = confirmed.filter(i => i.text.includes(topic));
+      if (related.some(i => negative.test(i.text)) &&
+          related.some(i => !negative.test(i.text) && /必须|需要|使用|支持|启用/.test(i.text)))
+        conflicts.push({topic, itemIds:related.map(i=>i.id)});
+    }
     return {
+      conflicts,
       missing: items.filter((i) => i.source === "missing"),
       recommendations: items.filter((i) => i.source === "recommendation" && !i.confirmed),
       locks: items.filter((i) => i.lock && i.confirmed),

@@ -1,6 +1,10 @@
 import { validateOperations } from "./mutation.mjs"
 
 const spec={
+ requirements_get:['project','读取当前工程的产品需求'],
+ requirements_history:['project','列出需求版本和变更记录'],
+ requirements_check:['project','检查冲突、缺失、锁定和待复核需求'],
+ requirements_propose:['project','预览一条 AI 建议，不确认、不修改工程'],
  eda_get_status:['status','检测 EDA 是否连接'],
  eda_list_sessions:['sessions','列出 EDA 窗口'],
  eda_get_project:['project','查询当前工程名称和标识'],
@@ -25,6 +29,7 @@ const spec={
  skill_inspect:['','读取指定 Skill 的 SKILL.md 或经过路径白名单校验的参考文件']
 }
 export const tools=Object.entries(spec).map(([name,[,description]])=>{
+ if(name==='requirements_propose')return {type:'function',function:{name,description,parameters:{type:'object',properties:{text:{type:'string',maxLength:4000}},required:['text'],additionalProperties:false}}}
  const find=name==='eda_find_component'
  const proposal=name==='eda_propose_change'
  const inspectSkill=name==='skill_inspect'
@@ -89,6 +94,13 @@ function compactReview(report) {
 }
 export async function execute(eda,fn,deps={}){
  if(!Object.hasOwn(spec,fn.name))throw Error('禁止调用未授权工具')
+ if(fn.name.startsWith('requirements_')){
+  const args=JSON.parse(fn.arguments||'{}')
+  const propose=fn.name==='requirements_propose'
+  if(!args||Array.isArray(args)||typeof args!=='object'||Object.keys(args).length!==(propose?1:0)||(propose&&typeof args.text!=='string'))throw Error('工具参数无效')
+  if(!deps.requirements)throw Error('缺少工程关联')
+  return deps.requirements(fn.name,args)
+ }
  if(fn.name==='eda_run_review'||fn.name==='eda_get_review'){
   let raw
   try{raw=JSON.parse(fn.arguments||'{}')}catch{throw Error('工具参数无效')}

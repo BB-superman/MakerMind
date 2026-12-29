@@ -424,7 +424,7 @@ test('create project uses official beta APIs and verifies a board with schematic
  await assert.rejects(a.createCloudProject(''),/请输入工程名称/)
 })
 test('tools validate arguments and deduplicate multi-part references',async()=>{
- assert.equal(tools.length,22)
+ assert.equal(tools.length,26)
  const a=new EasyEdaCliAdapter(process.execPath,async ()=>({uuid:'p',type:1,document:'d',components:['R1','C1','U3','U3'].map(ref=>({ref}))}))
  a.selected='a'
  for(const name of ['constructor','exec','eda_get_project'])await assert.rejects(execute(a,{name,arguments:'{"code":"run"}'}))

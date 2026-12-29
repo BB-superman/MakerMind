@@ -6,6 +6,22 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { RequirementsStore, requirementProjectId } from "./requirements.mjs";
 import { manifestDirectory } from "./mutation.mjs";
+import {execute} from "./tools.mjs";
+test("agent cannot confirm, restore or select a different project", async () => {
+  const deps={requirements:name=>name};
+  for(const name of ["requirements_apply","requirements_restore"])
+    await assert.rejects(execute({}, {name}, deps),/未授权/);
+  await assert.rejects(execute({}, {name:"requirements_get",arguments:'{"projectId":"other"}'}, deps),/参数/);
+  assert.equal(await execute({}, {name:"requirements_check"},deps),"requirements_check");
+});
+test("cloud divider prompt separates output style, parameters and explicit locks", async t => {
+  const {key,open}=await fixture(t);
+  const store=open();
+  const record=store.initialize(key,"分压器","设计一个无主控分压器，5V 输入，两个10kΩ电阻，输出2.5V。请简短回答。锁定屏幕和 USB","v1");
+  assert.deepEqual(record.items.map(i=>i.category),["type","power","component","power","lock","lock"]);
+  store.apply(key,1,[{action:"add",text:"必须使用主控"}],"v1");
+  assert.equal(store.check(key).conflicts[0].topic,"主控");
+});
 async function fixture(t) {
   const dir = await mkdtemp(join(tmpdir(), "mm-requirements-"));
   t.after(() => rm(dir, { recursive: true, force: true }));

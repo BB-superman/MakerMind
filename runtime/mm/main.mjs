@@ -476,7 +476,23 @@ export async function startMakerMind() {
       });
       return r.response === 1;
     },
-    { mutation: mutations, review: reviews, bom: boms, evidence: partEvidence, blocks: blockRegistry, simulation: simulations, crossDomain, skills, conversations },
+    { mutation: mutations, review: reviews, bom: boms, evidence: partEvidence, blocks: blockRegistry, simulation: simulations, crossDomain, skills, conversations,
+      requirements(turn,name,args) {
+        const s = conversations.validate(turn);
+        if (s.kind !== "existing") throw Error("请先打开正式工程");
+        const projectId = metadataKey(s);
+        const current = requirements.get(projectId);
+        if (current.version !== turn.requirementsVersion) throw Error("需求已变化，请重新发送");
+        if (name === "requirements_check") return requirements.check(projectId);
+        if (name === "requirements_history") return requirements.history(projectId).map(({version,createdAt,changed})=>({version,createdAt,changed}));
+        if (name === "requirements_get") return current;
+        if (name !== "requirements_propose" || turn.mode !== "auto" || s.requirementDraft)
+          throw Error("请先处理当前需求预览或切换至自动模式");
+        s.requirementDraft = requirementFlow.propose({scope:s.scope,projectId,baseVersion:current.version,
+          operations:[{action:"add",source:"recommendation",text:args.text}]});
+        conversations.save(s);
+        return {preview:args.text,confirmed:false};
+      } },
   );
   app.once("will-quit", () => {
     persistRuntimeState(eda.exportSessionState());
@@ -666,6 +682,7 @@ export async function startMakerMind() {
       const s=conversations.state(args.scope);
       const projectId=metadataKey(s);
       const before=requirements.get(projectId);
+      turn.requirementsVersion=before.version;
       const operations=requirementOperations(args.text,before);
       if (operations.length || /查看需求|产品需求|需求历史|需求清单|哪些需求/.test(args.text)) {
         turn.type="requirements";

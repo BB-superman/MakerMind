@@ -5,7 +5,8 @@ import { randomUUID } from "node:crypto";
 import { gateway, chat, endpoint, planTools } from "./model.mjs";
 import {reference} from './tools.mjs'
 import { catalog } from "./catalog.mjs";
-import { EasyEdaCliAdapter } from "./eda.mjs";
+import { EasyEdaCliAdapter, invoke } from "./eda.mjs";
+import { OfficialMcpTransport } from "./eda-transport.mjs";
 import { EasyEdaMutationAdapter } from "./eda-write.mjs";
 import { MutationService } from "./mutation.mjs";
 import { resolveMakerMindReferences } from "./references.mjs";
@@ -84,7 +85,29 @@ export async function startMakerMind() {
   const folder = app.getPath("userData"),
     file = join(folder, "mm-connections.bin"),
     home = join(folder, "mm-pi"),
-    projectLibraryFile = join(folder, "project-library.json");
+    projectLibraryFile = join(folder, "project-library.json"),
+    runtimeStateFile = join(folder, "mm-runtime-state.json");
+  let runtimeState = { version: 1, onlineSessionId: "", ownedSessions: [] };
+  try {
+    if (existsSync(runtimeStateFile)) {
+      const loaded = JSON.parse(readFileSync(runtimeStateFile, "utf8"));
+      runtimeState = {
+        version: 1,
+        onlineSessionId: typeof loaded?.onlineSessionId === "string" ? loaded.onlineSessionId : "",
+        ownedSessions: Array.isArray(loaded?.ownedSessions)
+          ? loaded.ownedSessions
+              .filter((item) => item && typeof item.sessionId === "string")
+              .map((item) => ({
+                sessionId: item.sessionId,
+                path: typeof item.path === "string" ? item.path : "",
+                mode: typeof item.mode === "string" ? item.mode : "",
+                kind: item.kind === "online" ? "online" : "local",
+                lastUsedAt: Number(item.lastUsedAt) || 0,
+              }))
+          : [],
+      };
+    }
+  } catch {}
   const runtime = app.isPackaged
     ? join(process.resourcesPath, "mm-runtime")
     : join(app.getAppPath(), "..", "runtime");
@@ -92,8 +115,26 @@ export async function startMakerMind() {
   process.env.MAKERMIND_PI_HOME = home;
   process.env.MAKERMIND_PI_BIN = join(runtime, "node_modules", ".bin");
   process.env.PATH = process.env.MAKERMIND_PI_BIN + delimiter + process.env.PATH;
-  const eda = new EasyEdaCliAdapter();
-  const mutationAdapter = new EasyEdaMutationAdapter(() => eda.exe);
+  const edaTransport = new OfficialMcpTransport({ fallback: invoke });
+  let eda;
+  const persistRuntimeState = (nextState) => {
+    try {
+      const state = nextState || eda?.exportSessionState();
+      if (!state) return;
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(runtimeStateFile + ".tmp", JSON.stringify(state, null, 2));
+      renameSync(runtimeStateFile + ".tmp", runtimeStateFile);
+    } catch {}
+  };
+  eda = new EasyEdaCliAdapter(undefined, undefined, {
+    sessionState: runtimeState,
+    onSessionStateChange: persistRuntimeState,
+  });
+  eda.run = edaTransport.run.bind(edaTransport);
+  const mutationAdapter = new EasyEdaMutationAdapter(
+    () => eda.exe,
+    edaTransport.run.bind(edaTransport),
+  );
   const mutations = new MutationService({
     root: join(folder, "workcopies"),
     adapter: mutationAdapter,
@@ -141,6 +182,11 @@ export async function startMakerMind() {
   } catch {
     projectLibrary = [];
   }
+  eda.setKnownProjectPaths(
+    projectLibrary
+      .filter((entry) => entry?.source === "local" && typeof entry.localPath === "string")
+      .map((entry) => entry.localPath),
+  );
   const persistProjectLibrary = () => {
     mkdirSync(folder, { recursive: true });
     writeFileSync(projectLibraryFile + ".tmp", JSON.stringify({ version: 1, projects: projectLibrary }, null, 2));
@@ -282,6 +328,8 @@ export async function startMakerMind() {
     { mutation: mutations, skills, wish },
   );
   app.once("will-quit", () => {
+    persistRuntimeState(eda.exportSessionState());
+    edaTransport.stop();
     eda.close();
     proxy.server.close();
   });
@@ -323,6 +371,7 @@ export async function startMakerMind() {
     discoverySources: edaDiscoverySources,
     candidateCount: edaCandidateCount,
     account: edaAccount,
+    transport: edaTransport.status(),
   });
 
   async function chooseEdaExecutable(executable) {
@@ -404,7 +453,8 @@ export async function startMakerMind() {
     try {
       await ensureEdaExecutable(true);
       if (!eda.exe) throw Error("未检测到嘉立创 EDA 专业版");
-      updateStartup({stage:"launching",progress:25,message:"正在启动嘉立创 EDA 后台服务"});
+      updateStartup({stage:"launching",progress:25,message:"正在恢复嘉立创 EDA 后台会话"});
+      await eda.initializeSessionState();
       await eda.startHeadless();
       running = true;
       updateStartup({stage:"connecting",progress:45,message:"正在连接嘉立创编辑器"});
@@ -418,6 +468,7 @@ export async function startMakerMind() {
       updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});
       syncAllWorkspaceProjects(listed);
       updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",loggedIn:true,canRetry:false,canSkip:false});
+      setTimeout(() => { void eda.prewarmRecentSession().catch(() => {}); }, 200);
     } catch(cause) {
       updateStartup({stage:"failed",message:String(cause?.message||cause),error:String(cause?.message||cause),canRetry:true,canSkip:true});
     }
@@ -558,11 +609,20 @@ export async function startMakerMind() {
       return result;
     }
     if (op === "design-live") {
-      const result = await eda.liveDesign({ fresh: args?.fresh === true });
+      const result = await eda.liveDesign({
+        fresh: args?.fresh === true,
+        quality: args?.quality === "high" ? "high" : "fast",
+      });
       if (result?.project) result.project.draft = isDraftProjectPath(result.project.path || "");
       return result;
     }
-    if (op === "design-preview") return eda.highQualityPreview(args?.mode, { fresh: args?.fresh === true });
+    if (op === "design-preview") {
+      return eda.highQualityPreview(args?.mode, {
+        fresh: args?.fresh === true,
+        quality: args?.quality === "fast" ? "fast" : "high",
+        background: args?.background === true,
+      });
+    }
     if (op === "design-layer-view") return eda.layerView(args?.layers);
     if (op === "design-net-highlight") return eda.highlightNet(args?.name);
     if (op === "open-eda-document") return eda.openDocument(args.uuid);

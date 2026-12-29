@@ -70,6 +70,7 @@ export type MakerMindLiveDesign = MakerMindDesignStructure & {
     base64: string
     bytes: number
   } | null
+  previewQuality?: 'fast' | 'high'
   updatedAt: number
 }
 

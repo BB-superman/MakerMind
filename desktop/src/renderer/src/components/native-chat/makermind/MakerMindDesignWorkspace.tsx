@@ -105,6 +105,7 @@ export function MakerMindDesignWorkspace({
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [refreshing, setRefreshing] = useState(false)
+  const [previewBusy, setPreviewBusy] = useState(false)
   const [operation, setOperation] = useState<DesignOperation | null>(null)
   const [busyTarget, setBusyTarget] = useState('')
   const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview'>('nets')
@@ -119,7 +120,18 @@ export function MakerMindDesignWorkspace({
   const activeChatScope = activeMakerMindChatScope()
   const references = useMakerMindChatReferences(activeChatScope)
   const refreshRun = useRef<Promise<boolean> | null>(null)
-  const previewInFlight = useRef(false)
+  const previewTasks = useRef<Map<string, Promise<boolean>>>(new Map())
+  const previewCache = useRef<
+    Map<
+      string,
+      {
+        preview: MakerMindLiveDesign['preview']
+        quality: 'fast' | 'high'
+        updatedAt: number
+      }
+    >
+  >(new Map())
+  const previewModeRef = useRef<'2d' | '3d'>('2d')
   const previous = useRef<Map<string, string>>(new Map())
   const snapshotCache = useRef<Map<string, MakerMindLiveDesign>>(new Map())
   const lastContext = useRef('')
@@ -137,7 +149,7 @@ export function MakerMindDesignWorkspace({
       try {
         const next = (await makerMind(
           'design-live',
-          fresh ? { fresh: true } : undefined
+          { quality: 'fast', ...(fresh ? { fresh: true } : {}) }
         )) as MakerMindLiveDesign | undefined
         if (!next?.project || !Array.isArray(next.boards) || next.boards.length === 0) {
           previous.current = new Map()
@@ -176,10 +188,31 @@ export function MakerMindDesignWorkspace({
         } else {
           setChangedRefs(new Set())
         }
-        snapshotCache.current.set(contextKey, next)
-        setSnapshot(next)
+        let currentSnapshot = next
+        if (next.preview) {
+          const previewKey = `${contextKey}|2d`
+          const existing = previewCache.current.get(previewKey)
+          const quality = next.previewQuality === 'high' ? 'high' : 'fast'
+          if (!fresh && existing?.quality === 'high' && quality === 'fast') {
+            currentSnapshot = {
+              ...next,
+              preview: existing.preview,
+              previewQuality: 'high',
+              updatedAt: Math.max(next.updatedAt, existing.updatedAt)
+            }
+          } else {
+            previewCache.current.set(previewKey, {
+              preview: next.preview,
+              quality,
+              updatedAt: next.updatedAt
+            })
+            currentSnapshot = { ...next, previewQuality: quality }
+          }
+        }
+        snapshotCache.current.set(contextKey, currentSnapshot)
+        setSnapshot(currentSnapshot)
         const scope = activeMakerMindChatScope()
-        if (scope) updateMakerMindReferencesFromSnapshot(scope, next)
+        if (scope) updateMakerMindReferencesFromSnapshot(scope, currentSnapshot)
         setError('')
         return true
       } catch (cause) {
@@ -200,40 +233,85 @@ export function MakerMindDesignWorkspace({
     }
   }, [])
 
-  const refreshPreview = useCallback(async (fresh = false): Promise<void> => {
-    if (!window.makerMind || previewInFlight.current) return
-    previewInFlight.current = true
-    try {
-      const next = (await window.makerMind('design-preview', {
-        mode: previewMode,
-        ...(fresh ? { fresh: true } : {})
-      })) as {
-        projectUuid?: string
-        documentId?: string
-        preview?: MakerMindLiveDesign['preview']
-        updatedAt?: number
-      }
-      if (!next?.preview) return
-      setSnapshot((current) => {
-        if (
-          !current?.project ||
-          current.project.uuid !== next.projectUuid ||
-          current.currentDocument?.id !== next.documentId
-        ) {
-          return current
+  const refreshPreview = useCallback(
+    async (
+      fresh = false,
+      quality: 'fast' | 'high' = 'high',
+      mode: '2d' | '3d' = previewModeRef.current,
+      background = false
+    ): Promise<boolean> => {
+      const makerMind = window.makerMind
+      if (!makerMind) return false
+      const [projectUuid = '', documentId = ''] = lastContext.current.split('|')
+      const taskKey = `${projectUuid}|${documentId}|${mode}|${quality}|${fresh ? 'fresh' : 'cache'}`
+      const existing = previewTasks.current.get(taskKey)
+      if (existing) return existing
+      setPreviewBusy(true)
+      const task = (async (): Promise<boolean> => {
+        try {
+          const next = (await makerMind('design-preview', {
+            mode,
+            quality,
+            ...(background ? { background: true } : {}),
+            ...(fresh ? { fresh: true } : {})
+          })) as {
+            projectUuid?: string
+            documentId?: string
+            preview?: MakerMindLiveDesign['preview']
+            previewQuality?: 'fast' | 'high'
+            updatedAt?: number
+          }
+          if (!next?.preview) return false
+          const nextProject = next.projectUuid || projectUuid
+          const nextDocument = next.documentId || documentId
+          const nextQuality = next.previewQuality === 'fast' ? 'fast' : 'high'
+          const updatedAt = next.updatedAt || Date.now()
+          previewCache.current.set(`${nextProject}|${nextDocument}|${mode}`, {
+            preview: next.preview,
+            quality: nextQuality,
+            updatedAt
+          })
+          if (mode === '2d') {
+            const baseKey = `${nextProject}|${nextDocument}`
+            const cached = snapshotCache.current.get(baseKey)
+            if (cached) {
+              snapshotCache.current.set(baseKey, {
+                ...cached,
+                preview: next.preview,
+                previewQuality: nextQuality,
+                updatedAt
+              })
+            }
+          }
+          setSnapshot((current) => {
+            if (
+              !current?.project ||
+              current.project.uuid !== nextProject ||
+              current.currentDocument?.id !== nextDocument ||
+              previewModeRef.current !== mode
+            ) {
+              return current
+            }
+            return {
+              ...current,
+              preview: next.preview ?? current.preview,
+              previewQuality: nextQuality,
+              updatedAt
+            }
+          })
+          return true
+        } catch {
+          return false
+        } finally {
+          previewTasks.current.delete(taskKey)
+          if (previewTasks.current.size === 0) setPreviewBusy(false)
         }
-        return {
-          ...current,
-          preview: next.preview ?? current.preview,
-          updatedAt: next.updatedAt || current.updatedAt
-        }
-      })
-    } catch {
-      // The next regular refresh owns visible error reporting.
-    } finally {
-      previewInFlight.current = false
-    }
-  }, [previewMode])
+      })()
+      previewTasks.current.set(taskKey, task)
+      return task
+    },
+    []
+  )
 
   useEffect(() => {
     void refresh(false)
@@ -252,8 +330,12 @@ export function MakerMindDesignWorkspace({
       }
     }
     if (!ready) return
-    if (previewMode === '3d') await refreshPreview(fresh)
-  }, [previewMode, refresh, refreshPreview])
+    if (previewModeRef.current === '3d') {
+      await refreshPreview(fresh, 'high', '3d')
+    } else {
+      void refreshPreview(fresh, 'high', '2d', true)
+    }
+  }, [refresh, refreshPreview])
 
   useEffect(
     () =>
@@ -358,32 +440,39 @@ export function MakerMindDesignWorkspace({
   }, [])
 
   const changePreviewMode = async (mode: '2d' | '3d'): Promise<void> => {
-    if (!window.makerMind || mode === previewMode) return
+    if (!window.makerMind || mode === previewModeRef.current) return
+    previewModeRef.current = mode
     setPreviewMode(mode)
-    try {
-      const next = (await window.makerMind('design-preview', { mode })) as {
-        projectUuid?: string
-        documentId?: string
-        preview?: MakerMindLiveDesign['preview']
-        updatedAt?: number
-      }
-      if (!next?.preview) {
-        setNotice(`${mode.toUpperCase()} 预览当前不可用`)
-        return
-      }
-      setNotice('')
+    setNotice('')
+    const [projectUuid = '', documentId = ''] = lastContext.current.split('|')
+    const cached =
+      projectUuid && documentId
+        ? previewCache.current.get(`${projectUuid}|${documentId}|${mode}`)
+        : null
+    if (cached?.preview) {
       setSnapshot((current) => {
         if (
           !current?.project ||
-          (next.projectUuid && next.projectUuid !== current.project.uuid) ||
-          (next.documentId && next.documentId !== current.currentDocument?.id)
+          current.project.uuid !== projectUuid ||
+          current.currentDocument?.id !== documentId
         ) {
           return current
         }
-        return { ...current, preview: next.preview ?? null, updatedAt: next.updatedAt || current.updatedAt }
+        return {
+          ...current,
+          preview: cached.preview,
+          previewQuality: cached.quality,
+          updatedAt: cached.updatedAt
+        }
       })
-    } catch (cause) {
-      setError(String(cause).replace(/^.*Error: /, ''))
+      if (mode === '2d' && cached.quality === 'fast') {
+        void refreshPreview(false, 'high', '2d', true)
+      }
+      return
+    }
+    const ready = await refreshPreview(false, 'high', mode)
+    if (!ready && previewModeRef.current === mode) {
+      setNotice(`${mode.toUpperCase()} 预览当前不可用`)
     }
   }
 
@@ -395,7 +484,15 @@ export function MakerMindDesignWorkspace({
     try {
       const next = (await window.makerMind('design-layer-view', { layers: ids })) as { projectUuid?: string; documentId?: string; preview?: MakerMindLiveDesign['preview']; updatedAt?: number }
       setLayerPreset(preset)
-      if (next?.preview) setSnapshot((current) => current && current.project?.uuid === next.projectUuid && current.currentDocument?.id === next.documentId ? { ...current, preview: next.preview ?? null, updatedAt: next.updatedAt || current.updatedAt } : current)
+      if (next?.preview) {
+        const updatedAt = next.updatedAt || Date.now()
+        const cacheKey = `${next.projectUuid}|${next.documentId}|2d`
+        previewCache.current.set(cacheKey, { preview: next.preview, quality: 'high', updatedAt })
+        const baseKey = `${next.projectUuid}|${next.documentId}`
+        const cached = snapshotCache.current.get(baseKey)
+        if (cached) snapshotCache.current.set(baseKey, { ...cached, preview: next.preview, previewQuality: 'high', updatedAt })
+        setSnapshot((current) => current && current.project?.uuid === next.projectUuid && current.currentDocument?.id === next.documentId ? { ...current, preview: next.preview ?? null, previewQuality: 'high', updatedAt } : current)
+      }
       setNotice('')
     } catch (cause) {
       setNotice(String(cause).replace(/^.*Error: /, ''))
@@ -409,7 +506,14 @@ export function MakerMindDesignWorkspace({
     if (!window.makerMind || !isPcb) return
     try {
       const next = (await window.makerMind('design-net-highlight', { name })) as { projectUuid?: string; documentId?: string; preview?: MakerMindLiveDesign['preview']; updatedAt?: number }
-      if (next?.preview) setSnapshot((current) => current && current.project?.uuid === next.projectUuid && current.currentDocument?.id === next.documentId ? { ...current, preview: next.preview ?? null, updatedAt: next.updatedAt || current.updatedAt } : current)
+      if (next?.preview) {
+        const updatedAt = next.updatedAt || Date.now()
+        previewCache.current.set(`${next.projectUuid}|${next.documentId}|2d`, { preview: next.preview, quality: 'high', updatedAt })
+        const baseKey = `${next.projectUuid}|${next.documentId}`
+        const cached = snapshotCache.current.get(baseKey)
+        if (cached) snapshotCache.current.set(baseKey, { ...cached, preview: next.preview, previewQuality: 'high', updatedAt })
+        setSnapshot((current) => current && current.project?.uuid === next.projectUuid && current.currentDocument?.id === next.documentId ? { ...current, preview: next.preview ?? null, previewQuality: 'high', updatedAt } : current)
+      }
       setNotice('')
     } catch (cause) {
       setNotice(String(cause).replace(/^.*Error: /, ''))
@@ -621,8 +725,22 @@ export function MakerMindDesignWorkspace({
           </div>
         </div>
         <span className="inline-flex items-center gap-1 text-2xs text-muted-foreground">
-          <span className={cn('size-1.5 rounded-full', operation || refreshing ? 'bg-foreground/50 motion-safe:animate-pulse' : snapshot.project.draft ? 'bg-status-warning-text' : 'bg-muted-foreground/45')} />
-          {operation ? (operation.state === 'switching' ? '切换中' : '打开中') : snapshot.project.draft ? '空白草稿' : refreshing ? '读取中' : '只读'}
+          <span className={cn('size-1.5 rounded-full', operation || refreshing || previewBusy ? 'bg-foreground/50 motion-safe:animate-pulse' : snapshot.project.draft ? 'bg-status-warning-text' : 'bg-muted-foreground/45')} />
+          {operation
+            ? operation.state === 'switching'
+              ? '切换中'
+              : '打开中'
+            : snapshot.project.draft
+              ? '空白草稿'
+              : refreshing
+                ? '读取中'
+                : previewBusy
+                  ? previewMode === '3d'
+                    ? '3D 渲染中'
+                    : snapshot.previewQuality === 'fast'
+                      ? '高清更新中'
+                      : '更新中'
+                  : '只读'}
         </span>
         {isPcb ? (
           <span className="inline-flex overflow-hidden rounded border border-border">

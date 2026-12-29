@@ -233,3 +233,38 @@ it('shows a visited document from cache immediately while the official switch co
     'aGVsbG8='
   )
 })
+
+it('shows the fast preview first and upgrades it in the background with the high preview', async () => {
+  const makerMind = vi.fn(async (operation: string) => {
+    if (operation === 'design-live') {
+      return {
+        ...snapshot(160),
+        preview: { mime: 'image/png', base64: 'ZmFzdA==', bytes: 4 },
+        previewQuality: 'fast'
+      }
+    }
+    if (operation === 'design-preview') {
+      return {
+        projectUuid: 'p1',
+        documentId: 'pcb-1',
+        preview: { mime: 'image/png', base64: 'aGlnaA==', bytes: 5 },
+        previewQuality: 'high',
+        updatedAt: Date.now()
+      }
+    }
+    return null
+  })
+  window.makerMind = makerMind
+  render(<MakerMindDesignWorkspace />)
+  expect((await screen.findByAltText('PCB1 实时画面')).getAttribute('src')).toContain('ZmFzdA==')
+
+  fireEvent.click(screen.getByAltText('PCB1 实时画面'))
+
+  await waitFor(() =>
+    expect(screen.getByAltText('PCB1 实时画面').getAttribute('src')).toContain('aGlnaA==')
+  )
+  expect(makerMind).toHaveBeenCalledWith(
+    'design-preview',
+    expect.objectContaining({ mode: '2d', quality: 'high' })
+  )
+})

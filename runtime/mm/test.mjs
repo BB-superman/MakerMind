@@ -5,7 +5,10 @@ import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
+import {EventEmitter} from 'node:events'
+import {PassThrough} from 'node:stream'
 import {EasyEdaCliAdapter} from './eda.mjs'
+import {OfficialMcpTransport,parseMcpCommand} from './eda-transport.mjs'
 import {execute,tools} from './tools.mjs'
 import {chatWithPool,gateway,endpoint} from './model.mjs'
 import {catalog} from './catalog.mjs'
@@ -15,6 +18,72 @@ import {batchUpdateProjects,importLocalProjects,importWorkspaceProjects,remember
 import {MutationService,manifestDirectory,normalizeSnapshot,planTarget,semanticChanges,validateOperation} from './mutation.mjs'
 import {appendMakerMindReferenceContext,extractMakerMindReferenceContext,resolveMakerMindReferences} from './references.mjs'
 import {WishService,renameDirectoryWithRetry,validateWishDesign} from './wish.mjs'
+test('official MCP command mapping covers fixed MakerMind EDA transport operations',()=>{
+ assert.deepEqual(parseMcpCommand(['session','list']),{path:'session.list',input:{}})
+ assert.deepEqual(parseMcpCommand(['open','--no-headless','--mode','half_offline','--path','D:/Demo.eprj3']),{path:'open',input:{headless:false,mode:'half_offline',path:'D:/Demo.eprj3'}})
+ assert.deepEqual(parseMcpCommand(['invoke','--session','s1','--timeout','5000','--args','{"x":1}','--code','return __CLI__.args']),{path:'invoke',input:{session:'s1',code:'return __CLI__.args',timeout:5000,args:{x:1}}})
+ assert.deepEqual(parseMcpCommand(['session','close','--session','s1','--destroy']),{path:'session.close',input:{session:'s1',destroy:true}})
+ assert.equal(parseMcpCommand(['unknown-command']),null)
+})
+test('official MCP transport stays resident and normalizes fixed tool calls',async()=>{
+ let spawned=0
+ const requests=[]
+ const spawnFake=()=>{
+  spawned++
+  const child=new EventEmitter();child.stdout=new PassThrough();child.stderr=new PassThrough();child.pid=4321;child.killed=false
+  child.kill=()=>{child.killed=true;queueMicrotask(()=>child.emit('exit',0))}
+  queueMicrotask(()=>child.stdout.write('[mcp] HTTP transport listening on http://127.0.0.1:45678\n'))
+  return child
+ }
+ const fetchFake=async (_,options)=>{
+  const body=JSON.parse(options.body);requests.push(body)
+  if(body.method==='initialize')return new Response(JSON.stringify({jsonrpc:'2.0',id:body.id,result:{}}))
+  const command=body.params.arguments
+  const data=command.path==='session.list'?[{sessionId:'s1',status:'alive'}]:{args:command.input.args}
+  return new Response(JSON.stringify({jsonrpc:'2.0',id:body.id,result:{isError:false,content:[{type:'text',text:JSON.stringify({ok:true,path:command.path,data})}]}}))
+ }
+ const transport=new OfficialMcpTransport({fallback:async()=>{throw Error('fallback must not run')},spawn:spawnFake,fetch:fetchFake,choosePort:async()=>45678})
+ const rows=await transport.run('D:/fake/lceda-pro.exe',['session','list'],10000)
+ assert.deepEqual(rows,[{sessionId:'s1',status:'alive'}])
+ const invoked=await transport.run('D:/fake/lceda-pro.exe',['invoke','--session','s1','--timeout','5000','--args','{"x":1}','--code','return __CLI__.args'],10000,{retry:'safe-read'})
+ assert.deepEqual(invoked,{args:{x:1}})
+ assert.equal(spawned,1)
+ assert.equal(requests.filter(x=>x.method==='tools/call').length,2)
+ assert.equal(transport.status().mode,'mcp-http')
+ transport.stop()
+})
+test('official MCP transport falls back for unsupported clients and never retries side effects',async()=>{
+ let fallbackCalls=0,spawned=0
+ const unsupportedSpawn=()=>{
+  spawned++
+  const child=new EventEmitter();child.stdout=new PassThrough();child.stderr=new PassThrough();child.pid=4322;child.killed=false
+  child.kill=()=>{child.killed=true}
+  queueMicrotask(()=>{child.stderr.write('UNKNOWN_COMMAND: Unknown command: --mcp\n');child.emit('exit',1)})
+  return child
+ }
+ const fallbackFn=async (_,args)=>args[0]==='invoke'?{value:1}:[{sessionId:'fallback'}]
+ const transport=new OfficialMcpTransport({fallback:async (...args)=>{fallbackCalls++;return fallbackFn(...args)},spawn:unsupportedSpawn,fetch:async()=>{throw Error('fetch should not run')},choosePort:async()=>45679})
+ assert.deepEqual(await transport.run('D:/fake/laceda.exe',['session','list'],10000),[{sessionId:'fallback'}])
+ assert.deepEqual(await transport.run('D:/fake/laceda.exe',['session','list'],10000),[{sessionId:'fallback'}])
+ assert.equal(fallbackCalls,2)
+ assert.equal(spawned,1)
+
+ let safeFallback=0
+ const rejectingFetch=async (_,options)=>{
+  const body=JSON.parse(options.body)
+  if(body.method==='initialize')return new Response(JSON.stringify({jsonrpc:'2.0',id:body.id,result:{}}))
+  throw Error('socket closed')
+ }
+ const sideEffectTransport=new OfficialMcpTransport({fallback:async ()=>{safeFallback++;return {value:9}},spawn:()=>{
+  const child=new EventEmitter();child.stdout=new PassThrough();child.stderr=new PassThrough();child.pid=4323;child.killed=false
+  child.kill=()=>{child.killed=true;queueMicrotask(()=>child.emit('exit',0))}
+  queueMicrotask(()=>child.stdout.write('[mcp] HTTP transport listening on http://127.0.0.1:45680\n'))
+  return child
+ },fetch:rejectingFetch,choosePort:async()=>45680})
+ await assert.rejects(()=>sideEffectTransport.run('D:/fake/laceda.exe',['invoke','--session','s1','--code','save()'],10000),/官方 MCP 传输异常/)
+ assert.equal(safeFallback,0)
+ sideEffectTransport.stop()
+})
 test('multi-window selection, invalidation, disconnection and CLI allowlist',async()=>{
  let rows=['a','b'], doc=0
  const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
@@ -28,7 +97,7 @@ test('multi-window selection, invalidation, disconnection and CLI allowlist',asy
  a.select('a')
  a.lastLive={project:{uuid:'a'}};a.lastStructure={project:{uuid:'a'}};a.previewCache.set('a',{})
  a.select('b')
- assert.equal(a.lastLive,null);assert.equal(a.lastStructure,null);assert.equal(a.previewCache.size,0)
+ assert.equal(a.lastLive,null);assert.equal(a.lastStructure,null);assert.equal(a.previewCache.size,1)
  a.select('a')
  await assert.rejects(a.read('execute'),/禁止/)
  await assert.rejects(a.read('components'),/切换/)
@@ -212,7 +281,7 @@ test('local project open activates a readable schematic page when the CLI opens 
  assert.equal(a.current.document,'page-1')
  assert.ok(calls.some(args=>args[0]==='invoke'))
 })
-test('opening a project reuses one live snapshot for structure, design and preview reads',async()=>{
+test('opening a project reuses the fast snapshot for structure and design and caches high preview separately',async()=>{
  const calls=[]
  const live={
   project:{uuid:'cached-project',name:'Cached project'},
@@ -224,9 +293,14 @@ test('opening a project reuses one live snapshot for structure, design and previ
   selection:{documentId:'pcb-1',primitiveIds:[],componentRefs:[],updatedAt:1},
   preview:{mime:'image/png',base64:'aGVsbG8=',bytes:5},
  }
- const a=new EasyEdaCliAdapter('unused',async (_,args)=>{
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
   calls.push(args)
+  if(args[0]==='--help')return '4.1.140'
   if(args[0]==='open')return {sessionId:'cached-session'}
+  if(args[0]==='invoke'){
+   const cliArgs=args.includes('--args')?JSON.parse(args[args.indexOf('--args')+1]):{}
+   if(cliArgs.mode&&!cliArgs.previewQuality)return {projectUuid:'cached-project',documentId:'pcb-1',preview:live.preview,mode:cliArgs.mode}
+  }
   return live
  })
  const progress=[]
@@ -240,13 +314,50 @@ test('opening a project reuses one live snapshot for structure, design and previ
  assert.equal(structure.project.uuid,'cached-project')
  assert.equal(design.components[0].ref,'R1')
  assert.equal(preview.preview.base64,'aGVsbG8=')
- assert.equal(calls.filter(args=>args[0]==='invoke').length,1)
+ assert.equal(calls.filter(args=>args[0]==='invoke').length,2)
+ const cachedPreview=await a.highQualityPreview('2d')
+ assert.equal(cachedPreview.preview.base64,'aGVsbG8=')
+ assert.equal(calls.filter(args=>args[0]==='invoke').length,2)
  const reusedProgress=[]
  const reopened=await a.openProjectPath('D:/MakerMind-tests/Cached.eprj3',{onProgress(value){reusedProgress.push(value)}})
  assert.deepEqual(reusedProgress,[20,45,90])
  assert.equal(reopened.project,'Cached project')
  assert.equal(calls.filter(args=>args[0]==='open').length,1)
- assert.equal(calls.filter(args=>args[0]==='invoke').length,2)
+ assert.equal(calls.filter(args=>args[0]==='invoke').length,3)
+})
+test('startup adopts persisted hidden sessions, removes duplicates and prewarms the recent project',async()=>{
+ const calls=[]
+ const rows=[
+  {sessionId:'online1',renderId:1,status:'alive',headless:true,mode:'ONLINE',origin:'cli',path:null,title:'Online'},
+  {sessionId:'old-a',renderId:2,status:'alive',headless:true,mode:'HALF_OFFLINE',origin:'cli',path:'C:/Tests/A.eprj3',title:'A old'},
+  {sessionId:'new-a',renderId:5,status:'alive',headless:true,mode:'HALF_OFFLINE',origin:'cli',path:'C:\\Tests\\A.eprj3',title:'A new'},
+  {sessionId:'kept-b',renderId:4,status:'alive',headless:true,mode:'HALF_OFFLINE',origin:'cli',path:'C:/Tests/B.eprj3',title:'B'},
+  {sessionId:'user-visible',renderId:6,status:'alive',headless:false,mode:'HALF_OFFLINE',origin:'user',path:'C:/Tests/A.eprj3',title:'User A'},
+ ]
+ const live={project:{uuid:'project-a',name:'Project A'},boards:[{id:'b1',name:'Board1',schematic:{id:'s1',name:'Schematic1',pages:[{id:'p1',name:'P1'}]},pcb:{id:'pcb1',name:'PCB1'}}],currentDocument:{id:'p1',tabId:'p1',type:1,name:'P1'},components:[{ref:'R1',name:'10k'}],nets:[],pcbLayers:[],selection:{documentId:'p1',primitiveIds:[],componentRefs:[],updatedAt:1},preview:{mime:'image/png',base64:'aGVsbG8=',bytes:5}}
+ const stateEvents=[]
+ const a=new EasyEdaCliAdapter('unused',async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='session'&&args[1]==='list')return rows
+  if(args[0]==='session'&&args[1]==='close')return {}
+  if(args[0]==='invoke')return live
+  return null
+ },{maxLocalSessions:2,sessionState:{version:1,onlineSessionId:'online1',ownedSessions:[{sessionId:'kept-b',path:'C:/Tests/B.eprj3',mode:'HALF_OFFLINE',kind:'local',lastUsedAt:100},{sessionId:'dead',path:'C:/Tests/Dead.eprj3',mode:'HALF_OFFLINE',kind:'local',lastUsedAt:1}]},onSessionStateChange:(state)=>stateEvents.push(state)})
+ a.setKnownProjectPaths(['C:/Tests/A.eprj3','C:/Tests/B.eprj3'])
+ const initialized=await a.initializeSessionState()
+ assert.equal(a.onlineSessionId,'online1')
+ assert.equal(a.pathSessions.get('c:/tests/a.eprj3'),'new-a')
+ assert.equal(a.pathSessions.get('c:/tests/b.eprj3'),'kept-b')
+ assert.equal(a.sessionRecords.has('dead'),false)
+ assert.ok(calls.some(args=>args.join(' ').includes('close --session old-a --destroy')))
+ assert.ok(!calls.some(args=>args.join(' ').includes('user-visible')))
+ assert.ok(initialized.adopted.includes('new-a'))
+ assert.ok(stateEvents.length>0)
+ assert.equal(await a.prewarmRecentSession(),'project-a')
+ const openCallsBefore=calls.filter(args=>args[0]==='open').length
+ const status=await a.openProjectPath('C:/Tests/A.eprj3',{onProgress(){}})
+ assert.equal(status.project,'Project A')
+ assert.equal(calls.filter(args=>args[0]==='open').length,openCallsBefore)
 })
 test('project structure, live design preview and document activation use official read-only CLI operations',async()=>{
  const calls=[]

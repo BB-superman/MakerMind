@@ -817,7 +817,7 @@ export class MutationService {
     };
   }
 
-  async apply(id) {
+  async apply(id, options = {}) {
     await this.init();
     const key = String(id || "");
     if (this.busy.has(key)) throw mutationError("BUSY", "该工程变更正在处理中");
@@ -844,12 +844,31 @@ export class MutationService {
       transaction.updatedAt = this.now();
       await this.persist(transaction);
     };
+    const signal = options.signal;
+    const total = operations.length;
+    const report = async (stage, completed, message) => {
+      if (typeof options.onProgress !== "function") return;
+      await options.onProgress({
+        stage,
+        completed,
+        total,
+        message,
+        transactionId: transaction.id,
+      });
+    };
+    const ensureActive = () => {
+      if (signal?.aborted) throw mutationError("CANCELLED", "任务已取消，停止后续阶段");
+    };
     try {
+      await report("checking-source", 0, "正在核对源工程指纹");
+      ensureActive();
       const currentSource = await manifestDirectory(transaction.sourcePath);
       if (currentSource.fingerprint !== transaction.sourceFingerprint) {
         throw mutationError("SOURCE_CHANGED", "源工程已变化，旧计划失效，请重新生成变更计划");
       }
       await mark("copying");
+      await report("copying", 0, "正在创建基线与候选副本");
+      ensureActive();
       await rm(candidateRoot, { recursive: true, force: true });
       await rm(baselineRoot, { recursive: true, force: true });
       await copyDirectory(transaction.sourcePath, baseline);
@@ -868,6 +887,8 @@ export class MutationService {
       };
       transaction.baselineFingerprint = transaction.baselineManifest.fingerprint;
       await this.persist(transaction);
+      await report("checkpoint", 0, "工程检查点已建立");
+      ensureActive();
       await copyDirectory(baseline, candidate);
       await mark("applying", {
         candidatePath: candidate,
@@ -912,6 +933,8 @@ export class MutationService {
       transaction.expectedAfter = clone(currentTargets[0].expectedAfter);
       await mark("applying");
       for (let index = 0; index < operations.length; index++) {
+        ensureActive();
+        await report("applying", index, `正在执行第 ${index + 1} / ${total} 项`);
         await this.adapter.applyOperation(
           candidate,
           operations[index],
@@ -921,8 +944,11 @@ export class MutationService {
         transaction.completedOperations = index + 1;
         transaction.updatedAt = this.now();
         await this.persist(transaction);
+        await report("applying", index + 1, `第 ${index + 1} / ${total} 项已保存`);
       }
+      ensureActive();
       await mark("verifying");
+      await report("verifying", total, "正在重新打开候选工程并核对语义差异");
       const reopenedSnapshot = normalizeSnapshot(
         await this.adapter.inspectProject(candidate, onSession),
       );
@@ -962,7 +988,10 @@ export class MutationService {
         afterManifest,
       );
       transaction.candidateFingerprint = afterManifest.fingerprint;
+      delete transaction.error;
+      delete transaction.partialApplication;
       await mark("verified");
+      await report("verified", total, "候选工程已验证，原工程保持不变");
       return publicTransaction(transaction);
     } catch (error) {
       const normalized =
@@ -988,6 +1017,209 @@ export class MutationService {
       await this.persist(transaction);
       const failure = mutationError(transaction.error.code, transaction.error.message);
       throw failure;
+    } finally {
+      this.busy.delete(key);
+    }
+  }
+
+  async resume(id, options = {}) {
+    await this.init();
+    const key = String(id || "");
+    if (this.busy.has(key)) throw mutationError("BUSY", "该工程变更正在处理中");
+    this.busy.add(key);
+    const transaction = this.cache.get(key);
+    if (!transaction) {
+      this.busy.delete(key);
+      throw mutationError("NOT_FOUND", "找不到工程变更事务");
+    }
+    const operations = Array.isArray(transaction.operations)
+      ? transaction.operations
+      : [transaction.operation];
+    const targets = Array.isArray(transaction.targets)
+      ? transaction.targets
+      : [transaction.target];
+    if (
+      !["failed", "interrupted"].includes(transaction.state) ||
+      !transaction.checkpoint ||
+      targets.length !== operations.length
+    ) {
+      this.busy.delete(key);
+      throw mutationError("NOT_RESUMABLE", "当前变更事务没有可继续的检查点和操作进度");
+    }
+    const candidateRoot = this.ownedPath(key, "candidate");
+    const baseline = this.projectCopyPath(key, "baseline", transaction.sourcePath);
+    const candidate = this.projectCopyPath(key, "candidate", transaction.sourcePath);
+    const signal = options.signal;
+    const total = operations.length;
+    const report = async (stage, completed, message) => {
+      if (typeof options.onProgress !== "function") return;
+      await options.onProgress({
+        stage,
+        completed,
+        total,
+        message,
+        transactionId: transaction.id,
+      });
+    };
+    const ensureActive = () => {
+      if (signal?.aborted) throw mutationError("CANCELLED", "任务已取消，停止后续阶段");
+    };
+    const mark = async (state, extra = {}) => {
+      transaction.state = state;
+      Object.assign(transaction, extra);
+      transaction.updatedAt = this.now();
+      await this.persist(transaction);
+    };
+    try {
+      await report("checking-source", 0, "正在核对可继续的已完成操作");
+      ensureActive();
+      const currentSource = await manifestDirectory(transaction.sourcePath);
+      if (currentSource.fingerprint !== transaction.sourceFingerprint) {
+        throw mutationError("SOURCE_CHANGED", "源工程已变化，旧检查点不能继续应用");
+      }
+      const baselineManifest = await manifestDirectory(baseline);
+      if (baselineManifest.fingerprint !== transaction.baselineFingerprint) {
+        throw mutationError("CHECKPOINT_CORRUPTED", "变更前基线指纹不一致，拒绝继续");
+      }
+      const completed = Math.max(
+        0,
+        Math.min(total, Number(transaction.completedOperations) || 0),
+      );
+      let candidateExists = true;
+      try {
+        candidateExists = (await stat(candidate)).isDirectory();
+      } catch {
+        candidateExists = false;
+      }
+      if (!candidateExists) {
+        if (completed > 0) {
+          throw mutationError("RESUME_STATE_MISSING", "已完成操作的候选副本缺失，不能安全继续");
+        }
+        await rm(candidateRoot, { recursive: true, force: true });
+        await copyDirectory(baseline, candidate);
+      }
+      await mark("applying", {
+        candidatePath: candidate,
+        baselineFingerprint: baselineManifest.fingerprint,
+        confirmation: transaction.confirmation || {
+          confirmedAt: this.now(),
+          confirmedBy: "local-user",
+        },
+        completedOperations: completed,
+        resumedAt: this.now(),
+        resumeCount: Number(transaction.resumeCount || 0) + 1,
+      });
+      const onSession = async (sessionId) => {
+        transaction.edaSessionId = sessionId || "";
+        transaction.updatedAt = this.now();
+        await this.persist(transaction);
+      };
+      ensureActive();
+      const currentSnapshot = normalizeSnapshot(
+        await this.adapter.inspectProject(candidate, onSession),
+      );
+      const completedActual = semanticChanges(
+        transaction.baselineSnapshot,
+        currentSnapshot,
+      );
+      const completedExpected = expectedChangesForSet(
+        targets.slice(0, completed),
+        operations.slice(0, completed),
+      );
+      if (!sameChanges(completedActual, completedExpected)) {
+        throw mutationError(
+          "RESUME_STATE_MISMATCH",
+          "候选副本与已完成操作进度不一致，拒绝继续或重复执行已完成副作用",
+        );
+      }
+      await report("applying", completed, `从第 ${completed + 1} 项继续`);
+      for (let index = completed; index < operations.length; index++) {
+        ensureActive();
+        await report("applying", index, `正在执行第 ${index + 1} / ${total} 项`);
+        await this.adapter.applyOperation(
+          candidate,
+          operations[index],
+          targets[index],
+          onSession,
+        );
+        transaction.completedOperations = index + 1;
+        transaction.updatedAt = this.now();
+        await this.persist(transaction);
+        await report("applying", index + 1, `第 ${index + 1} / ${total} 项已保存`);
+      }
+      ensureActive();
+      await mark("verifying");
+      await report("verifying", total, "正在重新打开候选工程并核对全部语义差异");
+      const reopenedSnapshot = normalizeSnapshot(
+        await this.adapter.inspectProject(candidate, onSession),
+      );
+      const actualChanges = semanticChanges(
+        transaction.baselineSnapshot,
+        reopenedSnapshot,
+      );
+      const plannedChanges = expectedChangesForSet(targets, operations);
+      const reopenedItems = reopenedResults(reopenedSnapshot, operations, targets);
+      transaction.reopenedChanges = reopenedItems;
+      transaction.reopenedAfter =
+        operations.length === 1 ? reopenedItems[0]?.reopenedAfter || {} : undefined;
+      if (!sameChanges(actualChanges, plannedChanges)) {
+        transaction.semanticDiff = {
+          expected: plannedChanges,
+          actual: actualChanges,
+          unexpected: actualChanges.filter(
+            (change) => !plannedChanges.some((planned) => planned.path === change.path),
+          ),
+          matched: false,
+        };
+        throw mutationError(
+          "VERIFY_MISMATCH",
+          "继续执行并重开后，工程变化与总计划不一致",
+          transaction.semanticDiff,
+        );
+      }
+      const afterManifest = await manifestDirectory(candidate);
+      if (afterManifest.fingerprint === transaction.baselineFingerprint) {
+        throw mutationError("NO_FILE_CHANGE", "重新打开后未检测到候选文件变化");
+      }
+      transaction.semanticDiff = {
+        expected: plannedChanges,
+        actual: actualChanges,
+        unexpected: [],
+        matched: true,
+      };
+      transaction.changedFiles = compareManifests(
+        transaction.baselineManifest,
+        afterManifest,
+      );
+      transaction.candidateFingerprint = afterManifest.fingerprint;
+      delete transaction.error;
+      delete transaction.partialApplication;
+      await mark("verified");
+      await report("verified", total, "继续执行完成，候选工程已验证");
+      return publicTransaction(transaction);
+    } catch (error) {
+      const normalized =
+        error instanceof Error ? error : Error(typeof error === "string" ? error : "继续执行失败");
+      transaction.state = "failed";
+      transaction.error = {
+        code: normalized.code || "RESUME_FAILED",
+        message: normalized.message || "继续执行失败",
+      };
+      if (Number(transaction.completedOperations) > 0) {
+        transaction.partialApplication = {
+          completed: Number(transaction.completedOperations),
+          total,
+        };
+      }
+      transaction.updatedAt = this.now();
+      if (transaction.edaSessionId && this.adapter.closeSession) {
+        try {
+          await this.adapter.closeSession(transaction.edaSessionId);
+        } catch {}
+        transaction.edaSessionId = "";
+      }
+      await this.persist(transaction);
+      throw mutationError(transaction.error.code, transaction.error.message);
     } finally {
       this.busy.delete(key);
     }

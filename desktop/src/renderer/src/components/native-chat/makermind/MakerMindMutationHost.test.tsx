@@ -186,3 +186,188 @@ it('shows every ChangeSet item and restores its verified baseline by checkpoint 
     })
   )
 })
+
+it('shows real persistent task progress and cancels the active task', async () => {
+  const changes = [
+    {
+      operation: {
+        kind: 'schematic.setComponentName' as const,
+        ref: 'R1',
+        expected: '10k',
+        value: '20k'
+      },
+      target: { documentType: '原理图', documentName: 'P1', ref: 'R1' },
+      before: { name: '10k' },
+      expectedAfter: { name: '20k' }
+    },
+    {
+      operation: { kind: 'pcb.moveComponentBy' as const, ref: 'R2', dx: 10, dy: 5 },
+      target: { documentType: 'PCB', documentName: 'PCB1', ref: 'R2' },
+      before: { x: 350, y: 150 },
+      expectedAfter: { x: 360, y: 155 }
+    }
+  ]
+  const applying = {
+    id: 'change-set-running',
+    state: 'applying' as const,
+    projectName: 'Controlled fixture',
+    sourcePath: 'D:/Tests/Controlled.eprj3',
+    candidatePath: 'D:/workcopies/running/candidate/Controlled.eprj3',
+    operations: changes.map((item) => item.operation),
+    targets: changes.map((item) => item.target),
+    changes,
+    changeCount: 2,
+    checkpoint: {
+      id: 'cp-running',
+      transactionId: 'change-set-running',
+      name: '运行基线',
+      state: 'available',
+      baselineFingerprint: 'baseline',
+      fileCount: 5
+    }
+  }
+  const runningTask = {
+    id: 'task-running',
+    kind: 'change-set-apply',
+    title: '应用 2 项工程变更',
+    transactionId: applying.id,
+    projectName: applying.projectName,
+    state: 'running' as const,
+    stage: 'applying',
+    progress: { completed: 1, total: 2, percent: 52, message: '第 1 / 2 项已保存', updatedAt: 1 },
+    attempts: 1,
+    resumeCount: 0,
+    retryCount: 0,
+    reapplyCount: 0,
+    canCancel: true,
+    canResume: false,
+    canRetry: false,
+    canReapply: false
+  }
+  const makerMind = vi.fn(async (operation: string) => {
+    if (operation === 'mutation:get') return [applying]
+    if (operation === 'task-list') return [runningTask]
+    if (operation === 'task-cancel') return { ...runningTask, state: 'cancelling', canCancel: true }
+    return null
+  })
+  window.makerMind = makerMind
+  render(<MakerMindMutationHost />)
+
+  expect(await screen.findByRole('heading', { name: '正在执行 2 项工程变更' })).toBeTruthy()
+  expect(screen.getByRole('progressbar', { name: '工程变更任务进度' }).getAttribute('aria-valuenow')).toBe('52')
+  expect(screen.getByText('第 1 / 2 项已保存')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: '取消任务' }))
+  await waitFor(() => expect(makerMind).toHaveBeenCalledWith('task-cancel', { id: 'task-running' }))
+  expect(await screen.findByText(/当前官方调用结束后不会继续后续阶段/)).toBeTruthy()
+})
+
+it('continues a cancelled task from progress and makes reapply idempotent', async () => {
+  const changes = [
+    {
+      operation: {
+        kind: 'schematic.setComponentName' as const,
+        ref: 'R1',
+        expected: '10k',
+        value: '20k'
+      },
+      target: { documentType: '原理图', documentName: 'P1', ref: 'R1' },
+      before: { name: '10k' },
+      expectedAfter: { name: '20k' }
+    }
+  ]
+  let transactionState: 'failed' | 'verified' = 'failed'
+  let taskState: 'cancelled' | 'completed' = 'cancelled'
+  const baseTransaction = {
+    id: 'change-set-cancelled',
+    projectName: 'Controlled fixture',
+    sourcePath: 'D:/Tests/Controlled.eprj3',
+    candidatePath: 'D:/workcopies/cancelled/candidate/Controlled.eprj3',
+    operations: changes.map((item) => item.operation),
+    targets: changes.map((item) => item.target),
+    changes,
+    changeCount: 1,
+    before: { name: '10k' },
+    expectedAfter: { name: '20k' },
+    checkpoint: {
+      id: 'cp-cancelled',
+      transactionId: 'change-set-cancelled',
+      name: '恢复基线',
+      state: 'available',
+      baselineFingerprint: 'baseline',
+      fileCount: 5
+    }
+  }
+  const baseTask = {
+    id: 'task-cancelled',
+    kind: 'change-set-apply',
+    title: '应用 1 项工程变更',
+    transactionId: baseTransaction.id,
+    projectName: baseTransaction.projectName,
+    stage: 'applying',
+    progress: { completed: 0, total: 1, percent: 15, message: '任务已取消', updatedAt: 1 },
+    attempts: 1,
+    resumeCount: 0,
+    retryCount: 0,
+    reapplyCount: 0,
+    error: { code: 'CANCELLED', message: '任务已取消，未继续后续阶段' },
+    canCancel: false,
+    canResume: true,
+    canRetry: true,
+    canReapply: true
+  }
+  const makerMind = vi.fn(async (operation: string) => {
+    if (operation === 'mutation:get') {
+      return [{ ...baseTransaction, state: transactionState, completedOperations: transactionState === 'verified' ? 1 : 0 }]
+    }
+    if (operation === 'task-list') {
+      return [
+        {
+          ...baseTask,
+          state: taskState,
+          progress:
+            taskState === 'completed'
+              ? { completed: 1, total: 1, percent: 100, message: '任务完成并已回读验证', updatedAt: 2 }
+              : baseTask.progress,
+          canResume: taskState === 'cancelled',
+          canRetry: taskState === 'cancelled',
+          canReapply: true,
+          error: taskState === 'completed' ? undefined : baseTask.error
+        }
+      ]
+    }
+    if (operation === 'task-resume') {
+      taskState = 'completed'
+      transactionState = 'verified'
+      return {
+        ...baseTask,
+        state: 'running',
+        resumeCount: 1,
+        canResume: false,
+        canRetry: false,
+        canReapply: false
+      }
+    }
+    if (operation === 'task-reapply') {
+      return {
+        status: 'already_applied',
+        task: {
+          ...baseTask,
+          state: 'completed',
+          reapplyCount: 1,
+          progress: { completed: 1, total: 1, percent: 100, message: '任务完成并已回读验证', updatedAt: 3 }
+        }
+      }
+    }
+    return null
+  })
+  window.makerMind = makerMind
+  render(<MakerMindMutationHost />)
+
+  expect(await screen.findByRole('heading', { name: '工程变更失败，原工程未被修改' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: '继续任务' }))
+  await waitFor(() => expect(makerMind).toHaveBeenCalledWith('task-resume', { id: 'task-cancelled' }))
+  expect(await screen.findByRole('heading', { name: '工程变更已在副本中验证' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: '重新应用' }))
+  await waitFor(() => expect(makerMind).toHaveBeenCalledWith('task-reapply', { id: 'task-cancelled' }))
+  expect(await screen.findByText('该任务已经完成，MakerMind 没有重复执行副作用')).toBeTruthy()
+})

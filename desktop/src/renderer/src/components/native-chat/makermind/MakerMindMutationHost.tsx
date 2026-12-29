@@ -54,6 +54,32 @@ type ProjectCheckpoint = {
   restoreCount?: number
 }
 
+type PersistentTask = {
+  id: string
+  kind: string
+  title: string
+  transactionId: string
+  projectName: string
+  state: 'queued' | 'running' | 'cancelling' | 'cancelled' | 'completed' | 'failed' | 'interrupted'
+  stage: string
+  progress: {
+    completed: number
+    total: number
+    percent: number
+    message: string
+    updatedAt: number
+  }
+  attempts: number
+  resumeCount: number
+  retryCount: number
+  reapplyCount: number
+  canCancel: boolean
+  canResume: boolean
+  canRetry: boolean
+  canReapply: boolean
+  error?: { code: string; message: string }
+}
+
 type SemanticChange = {
   path: string
   before: unknown
@@ -159,21 +185,32 @@ function statusTitle(transaction: MutationTransaction, count: number): string {
   if (transaction.state === 'verified') return '工程变更已在副本中验证'
   if (transaction.state === 'failed') return '工程变更失败，原工程未被修改'
   if (transaction.state === 'interrupted') return '上次工程变更被中断'
+  if (['copying', 'applying', 'verifying'].includes(transaction.state)) {
+    return `正在执行 ${count} 项工程变更`
+  }
   return count > 1 ? `确认 ${count} 项工程变更计划` : '确认工程变更计划'
 }
 
 export function MakerMindMutationHost(): React.JSX.Element | null {
   const enabled = isMakerMindDesktop()
   const [transactions, setTransactions] = useState<MutationTransaction[]>([])
+  const [tasks, setTasks] = useState<PersistentTask[]>([])
   const [dismissed, setDismissed] = useState<Set<string>>(() => new Set())
   const [busy, setBusy] = useState<'' | 'apply' | 'restore'>('')
   const [actionError, setActionError] = useState('')
+  const [taskNotice, setTaskNotice] = useState('')
 
   const refresh = useCallback(async (): Promise<void> => {
     if (!enabled || !window.makerMind) return
     try {
-      const result = (await window.makerMind('mutation:get')) as MutationTransaction[]
-      if (Array.isArray(result)) setTransactions(result)
+      const [transactionResult, taskResult] = await Promise.all([
+        window.makerMind('mutation:get'),
+        window.makerMind('task-list', { limit: 50 })
+      ])
+      if (Array.isArray(transactionResult)) {
+        setTransactions(transactionResult as MutationTransaction[])
+      }
+      if (Array.isArray(taskResult)) setTasks(taskResult as PersistentTask[])
     } catch {}
   }, [enabled])
 
@@ -189,6 +226,9 @@ export function MakerMindMutationHost(): React.JSX.Element | null {
       if (dismissed.has(transaction.id)) return false
       return (
         transaction.state === 'proposed' ||
+        transaction.state === 'copying' ||
+        transaction.state === 'applying' ||
+        transaction.state === 'verifying' ||
         ((transaction.state === 'verified' ||
           transaction.state === 'failed' ||
           transaction.state === 'interrupted') &&
@@ -201,6 +241,11 @@ export function MakerMindMutationHost(): React.JSX.Element | null {
 
   const changes = transactionChanges(active)
   const changeCount = changes.length || active.changeCount || 1
+  const activeTask = tasks.find((task) => task.transactionId === active.id)
+  const taskRunning = Boolean(
+    activeTask &&
+      ['queued', 'running', 'cancelling'].includes(activeTask.state)
+  )
 
   const apply = async (): Promise<void> => {
     if (!window.makerMind || busy) return
@@ -219,6 +264,52 @@ export function MakerMindMutationHost(): React.JSX.Element | null {
       await refresh()
     } finally {
       setBusy('')
+    }
+  }
+
+  const cancelTask = async (): Promise<void> => {
+    if (!window.makerMind || !activeTask || activeTask.state === 'cancelling') return
+    setActionError('')
+    try {
+      const result = (await window.makerMind('task-cancel', {
+        id: activeTask.id
+      })) as PersistentTask
+      setTasks((current) => [
+        result,
+        ...current.filter((task) => task.id !== result.id)
+      ])
+      setTaskNotice('已请求取消，当前官方调用结束后不会继续后续阶段')
+    } catch (cause) {
+      setActionError(String(cause).replace(/^.*Error: /, ''))
+    }
+  }
+
+  const continueTask = async (
+    operation: 'task-resume' | 'task-retry' | 'task-reapply'
+  ): Promise<void> => {
+    if (!window.makerMind || !activeTask) return
+    setActionError('')
+    setTaskNotice('')
+    try {
+      const result = (await window.makerMind(operation, {
+        id: activeTask.id
+      })) as PersistentTask | { status: string; task: PersistentTask }
+      const task = 'task' in result ? result.task : result
+      setTasks((current) => [task, ...current.filter((item) => item.id !== task.id)])
+      if ('status' in result && result.status === 'already_applied') {
+        setTaskNotice('该任务已经完成，MakerMind 没有重复执行副作用')
+      } else {
+        setTaskNotice(
+          operation === 'task-retry'
+            ? '正在从已完成操作边界重试'
+            : operation === 'task-reapply'
+              ? '正在从检查点重新应用未完成部分'
+              : '正在继续未完成任务'
+        )
+      }
+      await refresh()
+    } catch (cause) {
+      setActionError(String(cause).replace(/^.*Error: /, ''))
     }
   }
 
@@ -311,6 +402,58 @@ export function MakerMindMutationHost(): React.JSX.Element | null {
             ) : null}
           </dl>
 
+          {activeTask ? (
+            <div className="rounded-md border border-border bg-muted/20 p-3 text-xs">
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate font-medium">
+                  {activeTask.title}
+                </span>
+                <span className="text-muted-foreground">
+                  {activeTask.state === 'running'
+                    ? activeTask.stage
+                    : activeTask.state === 'cancelling'
+                      ? '正在取消'
+                      : activeTask.state === 'cancelled'
+                        ? '已取消'
+                        : activeTask.state === 'failed'
+                          ? '失败'
+                          : activeTask.state === 'interrupted'
+                            ? '已中断'
+                            : activeTask.state === 'completed'
+                              ? '已完成'
+                              : '等待中'}
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="工程变更任务进度"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={activeTask.progress.percent}
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
+              >
+                <div
+                  className="h-full rounded-full bg-foreground/80 transition-[width] duration-300"
+                  style={{ width: `${activeTask.progress.percent}%` }}
+                />
+              </div>
+              <div className="mt-1.5 flex items-center gap-2 text-muted-foreground">
+                <span className="min-w-0 flex-1 truncate">
+                  {activeTask.progress.message}
+                </span>
+                <span className="shrink-0 tabular-nums">
+                  {activeTask.progress.completed} / {activeTask.progress.total} ·{' '}
+                  {activeTask.progress.percent}%
+                </span>
+              </div>
+              {activeTask.error ? (
+                <div className="mt-1.5 text-destructive">
+                  {activeTask.error.code} · {activeTask.error.message}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
           <div className="grid gap-2">
             {changes.map((change, index) => {
               const values = beforeAfter(change)
@@ -374,13 +517,40 @@ export function MakerMindMutationHost(): React.JSX.Element | null {
               检测到 {unexpected.length} 项计划外变化：{unexpected.map((item) => item.path).join('、')}
             </DialogError>
           ) : null}
+          {taskNotice ? (
+            <p
+              role="status"
+              className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
+            >
+              {taskNotice}
+            </p>
+          ) : null}
           {active.error?.message || actionError ? (
             <DialogError>{actionError || active.error?.message}</DialogError>
           ) : null}
         </div>
 
         <DialogFooter>
-          {active.state === 'proposed' ? (
+          {taskRunning ||
+          busy === 'apply' ||
+          ['copying', 'applying', 'verifying'].includes(active.state) ? (
+            <>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={!activeTask || activeTask.state === 'cancelling'}
+                onClick={() => void cancelTask()}
+              >
+                {activeTask?.state === 'cancelling' ? '正在取消…' : '取消任务'}
+              </Button>
+              <Button type="button" size="sm" disabled>
+                {activeTask
+                  ? `正在执行 ${activeTask.progress.completed} / ${activeTask.progress.total}`
+                  : `正在执行 ${changeCount} 项…`}
+              </Button>
+            </>
+          ) : active.state === 'proposed' ? (
             <>
               <Button
                 type="button"
@@ -392,15 +562,24 @@ export function MakerMindMutationHost(): React.JSX.Element | null {
                 {busy === 'restore' ? '正在取消…' : '取消'}
               </Button>
               <Button type="button" size="sm" disabled={Boolean(busy)} onClick={() => void apply()}>
-                {busy === 'apply'
-                  ? `正在执行 ${changeCount} 项并重新读取…`
-                  : changeCount > 1
-                    ? `在副本中应用 ${changeCount} 项`
-                    : '在副本中应用'}
+                {changeCount > 1
+                  ? `在副本中应用 ${changeCount} 项`
+                  : '在副本中应用'}
               </Button>
             </>
           ) : verified ? (
             <>
+              {activeTask?.canReapply ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={Boolean(busy) || taskRunning}
+                  onClick={() => void continueTask('task-reapply')}
+                >
+                  重新应用
+                </Button>
+              ) : null}
               <Button
                 type="button"
                 size="sm"
@@ -416,6 +595,21 @@ export function MakerMindMutationHost(): React.JSX.Element | null {
             </>
           ) : (
             <>
+              {activeTask?.canResume || activeTask?.canRetry ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={Boolean(busy) || taskRunning}
+                  onClick={() =>
+                    void continueTask(
+                      activeTask.canResume ? 'task-resume' : 'task-retry'
+                    )
+                  }
+                >
+                  继续任务
+                </Button>
+              ) : null}
               <Button
                 type="button"
                 size="sm"

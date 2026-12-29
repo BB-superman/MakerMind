@@ -10,6 +10,8 @@ import { OfficialMcpTransport } from "./eda-transport.mjs";
 import { EasyEdaMutationAdapter } from "./eda-write.mjs";
 import { MutationService } from "./mutation.mjs";
 import { ReviewService } from "./review.mjs";
+import { AuditLog } from "./audit.mjs";
+import { TaskManager } from "./tasks.mjs";
 import { resolveMakerMindReferences } from "./references.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
@@ -143,6 +145,14 @@ export async function startMakerMind() {
   await mutations.init();
   const reviews = new ReviewService({ directory: join(folder, "reviews") });
   await reviews.init();
+  const audit = new AuditLog({ directory: join(folder, "audit") });
+  await audit.init();
+  const tasks = new TaskManager({
+    root: join(folder, "tasks"),
+    mutations,
+    audit,
+  });
+  await tasks.init();
   let entries = [],
     poolEnabled = false,
     error = "",
@@ -684,7 +694,17 @@ export async function startMakerMind() {
       });
     }
     if (op === "mutation:apply") {
-      return mutations.apply(args.id);
+      const started = await tasks.startChangeSetApply(args.id);
+      const finished = await tasks.waitForCompletion(started.id);
+      if (finished.state !== "completed") {
+        const failure = Error(
+          finished.error?.message ||
+            (finished.state === "cancelled" ? "任务已取消" : "工程变更任务失败"),
+        );
+        failure.code = finished.error?.code || "TASK_FAILED";
+        throw failure;
+      }
+      return mutations.get(args.id);
     }
     if (op === "mutation:rollback") {
       return mutations.rollback(args.id);
@@ -703,6 +723,36 @@ export async function startMakerMind() {
     }
     if (op === "diff-compare") {
       return mutations.diff(args?.id);
+    }
+    if (op === "task-list") {
+      return tasks.list({ limit: args?.limit, offset: args?.offset });
+    }
+    if (op === "task-get") {
+      return tasks.get(args?.id);
+    }
+    if (op === "task-cancel") {
+      return tasks.cancel(args?.id);
+    }
+    if (op === "task-resume") {
+      return tasks.resume(args?.id);
+    }
+    if (op === "task-retry") {
+      return tasks.retry(args?.id);
+    }
+    if (op === "task-reapply") {
+      return tasks.reapply(args?.id);
+    }
+    if (op === "task-wait") {
+      return tasks.wait(args?.id, args?.waitMs);
+    }
+    if (op === "audit-list") {
+      return audit.list({
+        limit: args?.limit,
+        offset: args?.offset,
+        type: args?.type,
+        taskId: args?.taskId,
+        transactionId: args?.transactionId,
+      });
     }
     if (op === "import-workspace-projects") {
       const result = importWorkspaceProjects(projectLibrary, args.projects || []);

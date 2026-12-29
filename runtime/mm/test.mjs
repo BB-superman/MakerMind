@@ -17,6 +17,8 @@ import {normalizeBaseUrl,readCcSwitchDatabase} from './cc-switch.mjs'
 import {batchUpdateProjects,importLocalProjects,importWorkspaceProjects,rememberCurrentProject,refreshWorkspaceProjects} from './project-library.mjs'
 import {MutationService,manifestDirectory,normalizeSnapshot,planTarget,semanticChanges,validateOperation,validateOperations} from './mutation.mjs'
 import {ReviewService,analyzeProjectGraph,normalizeProjectGraph} from './review.mjs'
+import {AuditLog} from './audit.mjs'
+import {TaskManager} from './tasks.mjs'
 import {appendMakerMindReferenceContext,extractMakerMindReferenceContext,resolveMakerMindReferences} from './references.mjs'
 import {WishService,renameDirectoryWithRetry,validateWishDesign} from './wish.mjs'
 test('official MCP command mapping covers fixed MakerMind EDA transport operations',()=>{
@@ -1067,6 +1069,170 @@ test('ChangeSet validation limits operation count, rejects duplicate targets and
  assert.equal(result.plan.changeCount,2)
  assert.equal(result.plan.operations.length,2)
  assert.equal(tools.some(item=>/apply|rollback|save/.test(item.function.name)&&item.function.name.startsWith('eda_')),false)
+})
+
+test('persistent TaskManager cancels between operations, resumes without repeating completed side effects and records audit',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-tasks-'))
+ try{
+  const source=await mutationFixture(root)
+  const adapter=new MockMutationAdapter(source)
+  const originalApply=adapter.applyOperation.bind(adapter)
+  let firstCall=true
+  let enteredResolve
+  let releaseResolve
+  const entered=new Promise(resolve=>{enteredResolve=resolve})
+  const release=new Promise(resolve=>{releaseResolve=resolve})
+  adapter.applyOperation=async (...args)=>{
+   if(firstCall){firstCall=false;enteredResolve();await release}
+   return originalApply(...args)
+  }
+  const mutations=new MutationService({root:join(root,'workcopies'),adapter})
+  const audit=new AuditLog({directory:join(root,'audit')})
+  await audit.init()
+  const tasks=new TaskManager({root:join(root,'tasks'),mutations,audit})
+  await tasks.init()
+  const original=await manifestDirectory(source)
+  const proposal=await mutations.propose({sourcePath:source,operations:[
+   {kind:'schematic.setComponentName',ref:'R1',expected:'10k',value:'20k'},
+   {kind:'pcb.moveComponentBy',ref:'R2',dx:10,dy:5},
+  ],checkpointName:'任务检查点'})
+  const started=await tasks.startChangeSetApply(proposal.id)
+  await entered
+  const requested=await tasks.cancel(started.id)
+  assert.equal(requested.state,'cancelling')
+  releaseResolve()
+  const cancelled=await tasks.waitForCompletion(started.id)
+  assert.equal(cancelled.state,'cancelled')
+  assert.equal(cancelled.error.code,'CANCELLED')
+  assert.equal(cancelled.canResume,true)
+  assert.equal(adapter.appliedCount,1)
+  const interruptedTransaction=await mutations.get(proposal.id)
+  assert.equal(interruptedTransaction.state,'failed')
+  assert.equal(interruptedTransaction.error.code,'CANCELLED')
+  assert.equal(interruptedTransaction.completedOperations,1)
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+  const resumed=await tasks.resume(started.id)
+  assert.equal(resumed.state,'running')
+  const completed=await tasks.waitForCompletion(started.id)
+  assert.equal(completed.state,'completed')
+  assert.equal(completed.resumeCount,1)
+  assert.equal(completed.progress.completed,2)
+  assert.equal(completed.progress.percent,100)
+  assert.equal(adapter.appliedCount,2)
+  const verified=await mutations.get(proposal.id)
+  assert.equal(verified.state,'verified')
+  assert.equal(verified.completedOperations,2)
+  assert.equal(verified.error,undefined)
+  assert.equal(verified.partialApplication,undefined)
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+  const reapplied=await tasks.reapply(started.id)
+  assert.equal(reapplied.status,'already_applied')
+  assert.equal(adapter.appliedCount,2)
+  assert.equal(reapplied.task.reapplyCount,1)
+  const events=await audit.list({transactionId:proposal.id,limit:100})
+  const types=events.map(event=>event.type)
+  for(const expected of ['task.created','task.started','task.cancel_requested','task.cancelled','task.resumed','task.completed','task.reapply_already_applied'])assert.equal(types.includes(expected),true,`missing ${expected}`)
+  assert.equal(events.some(event=>JSON.stringify(event).includes('R2')),false)
+  const reloaded=new TaskManager({root:join(root,'tasks'),mutations:new MutationService({root:join(root,'workcopies'),adapter}),audit:new AuditLog({directory:join(root,'audit')})})
+  await reloaded.init()
+  const persisted=await reloaded.get(started.id)
+  assert.equal(persisted.state,'completed')
+  assert.equal(persisted.progress.completed,2)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('TaskManager retry continues from completed operation boundary and does not duplicate the first write',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-task-retry-'))
+ try{
+  const source=await mutationFixture(root)
+  const adapter=new MockMutationAdapter(source)
+  adapter.failOnOperation=2
+  const mutations=new MutationService({root:join(root,'workcopies'),adapter})
+  const audit=new AuditLog({directory:join(root,'audit')})
+  const tasks=new TaskManager({root:join(root,'tasks'),mutations,audit})
+  const original=await manifestDirectory(source)
+  const proposal=await mutations.propose({sourcePath:source,operations:[
+   {kind:'schematic.setComponentName',ref:'R1',expected:'10k',value:'20k'},
+   {kind:'pcb.moveComponentBy',ref:'R2',dx:7,dy:3},
+  ]})
+  const started=await tasks.startChangeSetApply(proposal.id)
+  const failed=await tasks.waitForCompletion(started.id)
+  assert.equal(failed.state,'failed')
+  assert.equal(failed.canRetry,true)
+  assert.equal(adapter.appliedCount,2)
+  assert.equal((await mutations.get(proposal.id)).completedOperations,1)
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+  adapter.failOnOperation=0
+  const retrying=await tasks.retry(started.id)
+  assert.equal(retrying.state,'running')
+  const completed=await tasks.waitForCompletion(started.id)
+  assert.equal(completed.state,'completed')
+  assert.equal(completed.retryCount,1)
+  assert.equal(adapter.appliedCount,3)
+  assert.equal((await mutations.get(proposal.id)).state,'verified')
+  assert.equal((await mutations.get(proposal.id)).error,undefined)
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+  const events=await audit.list({taskId:started.id,limit:100})
+  assert.equal(events.some(event=>event.type==='task.retry_started'),true)
+  assert.equal(events.at(-1).type,'task.finished')
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('TaskManager restart marks unfinished work interrupted and never reruns it automatically',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-task-restart-'))
+ try{
+  const id='task-restart-0001'
+  const folder=join(root,'tasks',id)
+  mkdirSync(folder,{recursive:true})
+  const persisted={
+   id,kind:'change-set-apply',title:'应用 2 项工程变更',transactionId:'transaction-restart',projectName:'Restart fixture',
+   state:'running',stage:'applying',progress:{completed:1,total:2,percent:52,message:'正在执行',updatedAt:1},
+   attempts:1,resumeCount:0,retryCount:0,reapplyCount:0,resumable:false,createdAt:1,updatedAt:1,startedAt:1,
+  }
+  writeFileSync(join(folder,'task.json'),JSON.stringify(persisted))
+  const audit=new AuditLog({directory:join(root,'audit')})
+  let applyCalls=0
+  const mutations={
+   get:async()=>({state:'interrupted',checkpoint:{id:'cp-restart'}}),
+   apply:async()=>{applyCalls++;return {}},
+   resume:async()=>{applyCalls++;return {}},
+  }
+  const tasks=new TaskManager({root:join(root,'tasks'),mutations,audit})
+  await tasks.init()
+  const recovered=await tasks.get(id)
+  assert.equal(recovered.state,'interrupted')
+  assert.equal(recovered.error.code,'INTERRUPTED')
+  assert.equal(recovered.canResume,true)
+  assert.equal(applyCalls,0)
+  const disk=JSON.parse(readFileSync(join(folder,'task.json'),'utf8'))
+  assert.equal(disk.state,'interrupted')
+  const events=await audit.list({taskId:id})
+  assert.equal(events.some(event=>event.type==='task.interrupted'),true)
+  await new Promise(resolve=>setTimeout(resolve,30))
+  assert.equal(applyCalls,0)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('AuditLog persists filtered events and strips unapproved sensitive details',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-audit-'))
+ try{
+  const audit=new AuditLog({directory:join(root,'audit')})
+  await audit.init()
+  await audit.append({type:'task.progress',taskId:'task-1',transactionId:'tx-1',state:'running',stage:'applying',message:'已保存第 1 项',details:{completed:1,total:2,apiKey:'sk-secret-value',content:'完整工程机密正文'}})
+  await audit.append({type:'task.completed',taskId:'task-1',transactionId:'tx-1',state:'completed',details:{completed:2,total:2}})
+  const filtered=await audit.list({taskId:'task-1',type:'task.progress'})
+  assert.equal(filtered.length,1)
+  assert.equal(filtered[0].details.completed,1)
+  assert.equal(filtered[0].details.total,2)
+  assert.equal(Object.hasOwn(filtered[0].details,'apiKey'),false)
+  assert.equal(Object.hasOwn(filtered[0].details,'content'),false)
+  const raw=readFileSync(join(root,'audit','events.json'),'utf8')
+  assert.equal(raw.includes('sk-secret-value'),false)
+  assert.equal(raw.includes('完整工程机密正文'),false)
+  const paged=await audit.list({limit:1,offset:1})
+  assert.equal(paged.length,1)
+  assert.equal(paged[0].type,'task.progress')
+ }finally{await rm(root,{recursive:true,force:true})}
 })
 
 test('gateway lets the model propose a change but exposes no apply, save or rollback tool',async(t)=>{

@@ -27,6 +27,7 @@ import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discov
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
 import { inspectSkill, listSkills } from "./skills.mjs";
 import { Conversations } from "./conversations.mjs";
+import { RequirementsStore, requirementProjectId } from "./requirements.mjs";
 import { WishService } from "./wish.mjs";
 import { batchUpdateProjects, importLocalProjects, importWorkspaceProjects, normalizeProjectPath, refreshWorkspaceProjects, rememberCurrentProject } from "./project-library.mjs";
 
@@ -401,9 +402,26 @@ export async function startMakerMind() {
     }
   }
   const skills = { list: listSkills, inspect: inspectSkill };
+  const requirements = new RequirementsStore(join(folder, "project-metadata"));
+  function metadataKey(project) {
+    const path = normalizeProjectPath(project.path);
+    if (path) {
+      const accepted = [...mutations.cache.values()].find(t =>
+        t.acceptedPath && normalizeProjectPath(t.acceptedPath) === path);
+      if (accepted) return accepted.requirementsId || requirementProjectId({path:accepted.sourcePath},projectLibrary);
+      const known = [...conversations.sessions.values()].find(s =>
+        s.requirementsId && normalizeProjectPath(s.path) === path);
+      if (known) return known.requirementsId;
+    }
+    return requirementProjectId(project,projectLibrary);
+  }
   const conversations = new Conversations({
     file: join(folder, "mm-conversations.json"),
     wish, audit,
+    onGenerated: s => {
+      s.requirementsId = metadataKey(s);
+      requirements.initialize(s.requirementsId, s.project, s.text, s.versionId);
+    },
     models: () => entries,
     current: () => {
       const { path = "", uuid = "", project = "" } = eda.status();
@@ -597,6 +615,12 @@ export async function startMakerMind() {
       !/^file:.*\/renderer\/index\.html(?:[?#]|$)/.test(frame.url)
     )
       throw Error("非本地工作台");
+    if (op === "requirements_get" || op === "requirements_history" || op === "requirements_check") {
+      const key = metadataKey(conversations.current());
+      if (op === "requirements_history") return requirements.history(key);
+      if (op === "requirements_check") return requirements.check(key);
+      return requirements.get(key, args?.version);
+    }
     if(op==='chat-session')return conversations.action(args)
     if(op==='chat-prepare')return conversations.prepare(args.scope,args.text,args.message)
     if (op === "rail-status") {
@@ -826,8 +850,11 @@ export async function startMakerMind() {
       return mutations.get(args.id);
     }
     if (op === "mutation:decide") {
+      const transaction = await mutations.get(args.id);
+      if (!transaction?.sourcePath) throw Error("找不到候选版本");
+      const requirementsId = metadataKey({path:transaction.sourcePath});
       const result = await mutations.decide(args.id, args.decision,
-        () => eda.status().path, path => eda.openProjectPath(path));
+        () => eda.status().path, path => eda.openProjectPath(path), requirementsId);
       running = true;
       syncCurrentProjectToLibrary();
       const project = conversations.current();

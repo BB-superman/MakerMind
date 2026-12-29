@@ -13,8 +13,8 @@ export function intent(text) {
 }
 
 export class Conversations {
-  constructor({ file, current, wish, models, audit, notify, ready }) {
-    Object.assign(this, { file, current, wish, models, audit, notify, ready });
+  constructor({ file, current, wish, models, audit, notify, ready, onGenerated }) {
+    Object.assign(this, { file, current, wish, models, audit, notify, ready, onGenerated });
     this.sessions = new Map();
     if (existsSync(file)) {
       try {
@@ -257,6 +257,12 @@ export class Conversations {
         stage: "generated",
         message: result.message,
       });
+      this.save(s);
+      try {
+        this.onGenerated?.(s);
+      } catch (error) {
+        s.message += " 需求记录保存失败，已保留原对话：" + error.message;
+      }
       await log("bound");
       await log("generated");
     } catch (error) {

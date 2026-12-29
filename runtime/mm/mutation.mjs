@@ -1316,7 +1316,7 @@ export class MutationService {
     }
   }
 
-  async decide(id, decision, currentPath, activate) {
+  async decide(id, decision, currentPath, activate, requirementsId) {
     await this.init();
     const item = this.cache.get(id);
     if (!item || item.state !== "verified" || !["accept", "discard"].includes(decision))
@@ -1362,7 +1362,8 @@ export class MutationService {
       const opened = await activate(path);
       if (!currentPath() || resolve(currentPath()).toLowerCase() !== resolve(path).toLowerCase())
         throw mutationError("STALE_PROJECT", "未能切换到目标版本");
-      await this.persist({...item, decision, acceptedPath: decision === "accept" ? path : "", updatedAt:this.now()});
+      await this.persist({...item, decision, requirementsId: item.requirementsId || requirementsId,
+        acceptedPath: decision === "accept" ? path : "", updatedAt:this.now()});
       return {...opened, path, workspacePath:path, decision, versionId:decision === "accept" ? id : ""};
     } finally {
       this.busy.delete(id);

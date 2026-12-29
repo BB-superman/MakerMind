@@ -28,6 +28,7 @@ import { readCcSwitchDatabase } from "./cc-switch.mjs";
 import { inspectSkill, listSkills } from "./skills.mjs";
 import { Conversations } from "./conversations.mjs";
 import { RequirementsStore, requirementProjectId } from "./requirements.mjs";
+import { RequirementWorkflow, requirementOperations } from "./requirement-workflow.mjs";
 import { WishService } from "./wish.mjs";
 import { batchUpdateProjects, importLocalProjects, importWorkspaceProjects, normalizeProjectPath, refreshWorkspaceProjects, rememberCurrentProject } from "./project-library.mjs";
 
@@ -441,6 +442,23 @@ export async function startMakerMind() {
     },
     notify: payload => broadcast("mm:wish-progress", payload),
   });
+  const requirementFlow = new RequirementWorkflow({
+    store: requirements, current: conversations.current, key: metadataKey, audit,
+    session: scope => {
+      const session = conversations.state(scope);
+      conversations.check(session);
+      return session;
+    },
+    notify: (draft, record) => {
+      for (const s of conversations.sessions.values()) {
+        if (!s.path || normalizeProjectPath(s.path) !== normalizeProjectPath(draft.path)) continue;
+        delete s.requirementDraft;
+        s.requirementVersion = record.version;
+        conversations.save(s);
+      }
+      notifyRail();
+    },
+  });
   const proxy = await gateway(
     Object.assign(() => entries, { poolEnabled: () => poolEnabled }),
     eda,
@@ -621,8 +639,45 @@ export async function startMakerMind() {
       if (op === "requirements_check") return requirements.check(key);
       return requirements.get(key, args?.version);
     }
-    if(op==='chat-session')return conversations.action(args)
-    if(op==='chat-prepare')return conversations.prepare(args.scope,args.text,args.message)
+    if (op === "requirements_propose") return requirementFlow.propose(args);
+    if (op === "requirements_apply" || op === "requirements_restore")
+      return requirementFlow.confirm(args, op === "requirements_restore");
+    if (op === "requirements_dismiss") {
+      const s = conversations.state(args.scope);
+      if (s.requirementDraft?.id === args.id) {
+        requirementFlow.pending.delete(args.id);
+        delete s.requirementDraft;
+        conversations.save(s);
+      }
+      return;
+    }
+    if(op==='chat-session'){
+      const s=await conversations.action(args);
+      if (s?.requirementDraft && !requirementFlow.pending.has(s.requirementDraft.id))
+        delete s.requirementDraft;
+      return s;
+    }
+    if(op==='chat-prepare'){
+      const id=conversations.prepare(args.scope,args.text);
+      const turn=conversations.requests.get(id);
+      if (turn.kind !== "existing") return id;
+      const s=conversations.state(args.scope);
+      const projectId=metadataKey(s);
+      const before=requirements.get(projectId);
+      const operations=requirementOperations(args.text,before);
+      if (operations.length || /查看需求|产品需求|需求历史|需求清单|哪些需求/.test(args.text)) {
+        turn.type="requirements";
+        if (operations.length && turn.mode==="auto") {
+          const draft=requirementFlow.propose({scope:s.scope,projectId,baseVersion:before.version,operations});
+          if (s.requirementDraft) requirementFlow.pending.delete(s.requirementDraft.id);
+          s.requirementDraft=draft;
+          conversations.save(s);
+          turn.hasProposal=true;
+        }
+        turn.requirementContext=JSON.stringify(before.items.map(({text,confirmed,source})=>({text,confirmed,source})));
+      }
+      return id;
+    }
     if (op === "rail-status") {
       const { project, uuid, path, selected, running } = edaStatus();
       const changes = await mutations.railTransactions(path);

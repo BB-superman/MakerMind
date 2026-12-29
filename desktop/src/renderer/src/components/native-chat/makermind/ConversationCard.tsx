@@ -6,8 +6,11 @@ import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/wor
 import { isThreadHomeRequestOrGroup } from '../../../../../shared/folder-workspaces/thread-home'
 import { rememberProjectChat } from '@/lib/makermind-open-project'
 import { navigate } from '@/components/app-rail/mm-navigation'
+import { RequirementPreview, type RequirementDraft } from '@/components/app-rail/RequirementsPanel'
 
 type Conversation = {
+  requirementDraft?: RequirementDraft
+  requirementVersion?: number
   scope: string
   stage: string
   kind: 'none' | 'draft' | 'existing' | 'candidate'
@@ -136,6 +139,11 @@ export function ConversationCard({
           {state.kind === 'candidate' && ' · 候选版本'}
           {state.versionId && ' · ' + state.versionId.slice(0, 8)}
         </span>
+        {state.kind === 'existing' && (
+          <Button size="sm" variant="outline" onClick={() => navigate('mmRequirements')}>
+            需求{state.requirementVersion ? ' V' + state.requirementVersion : ''}
+          </Button>
+        )}
         {state.path && !state.running && (
           <Button size="sm" variant="ghost" onClick={open}>
             打开工程
@@ -159,6 +167,16 @@ export function ConversationCard({
             编辑需求
           </Button>
         )}
+      {state.requirementDraft && (
+        <RequirementPreview
+          key={state.requirementDraft.id}
+          draft={state.requirementDraft}
+          disabled={state.mode === 'discussion'}
+          cancel={() => void window.makerMind?.('requirements_dismiss', {
+            scope, id: state.requirementDraft?.id
+          })}
+        />
+      )}
       {state.control && (
         <Button size="sm" variant="outline" onClick={() => navigate('mmTasks')}>
           查看工程任务 · 取消或继续

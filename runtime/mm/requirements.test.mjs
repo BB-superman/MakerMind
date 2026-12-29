@@ -84,3 +84,58 @@ test("change affects linked evidence only, restore appends and rejects stale wri
   assert.equal(open().history(key).length, 3);
   assert.throws(() => store.recordCheck(key, 2, {}), /版本/);
 });
+
+test("chat and panel share one-use confirmations scoped to the active project", async (t) => {
+  const { RequirementWorkflow, requirementOperations } = await import("./requirement-workflow.mjs");
+  const { key, open } = await fixture(t);
+  const store = open(),
+    trace = [];
+  const p = { path: "A", kind: "existing", uuid: key };
+  const session = { kind: "existing", mode: "auto" };
+  const flow = new RequirementWorkflow({
+    store,
+    current: () => p,
+    key: (p) => p.uuid,
+    session: () => session,
+    notify: () => {},
+    audit: { append: (e) => trace.push(e) },
+  });
+  const first = store.initialize(key, "仪表", "0.96寸 OLED，USB 供电，SHT30 传感器", "v1");
+  const ops = requirementOperations("把显示屏改成 1.3 寸，其他要求不变。", first);
+  assert.equal(ops.length, 1);
+  const request = { scope: "chat", projectId: key, baseVersion: 1, operations: ops };
+  const draft = flow.propose(request);
+  assert.equal(draft.after.items[0].text, "1.3 寸 OLED");
+  assert.deepEqual(store.get(key), first);
+  const confirm = { id: draft.id, confirmed: true };
+  await assert.rejects(flow.confirm({ id: draft.id }, false), /确认/);
+  p.path = "B";
+  await assert.rejects(flow.confirm(confirm, false), /切换/);
+  p.path = "A";
+  session.mode = "discussion";
+  await assert.rejects(flow.confirm(confirm, false), /不能修改/);
+  session.mode = "auto";
+  draft.after.items[0].text = "未授权替换";
+  const next = await flow.confirm(confirm, false);
+  assert.equal(next.items[0].text, "1.3 寸 OLED");
+  assert.deepEqual(next.items.slice(1), first.items.slice(1));
+  await assert.rejects(flow.confirm(confirm, false), /确认/);
+  const restore = flow.propose({ projectId: key, baseVersion: 2, restoreVersion: 1 });
+  const restored = await flow.confirm({ id: restore.id, confirmed: true }, true);
+  assert.equal(restored.version, 3);
+  assert.equal(restored.items[0].text, "0.96寸 OLED");
+  assert.deepEqual(
+    trace.map((e) => e.type),
+    ["requirements.applied", "requirements.restored"],
+  );
+  const button = requirementOperations(
+    "锁定屏幕和 USB，在右侧增加一个按键，用于切换摄氏度和华氏度。",
+    restored,
+  );
+  assert.deepEqual(
+    button.slice(0, 2).map((x) => x.lock.target),
+    ["屏幕", "USB"],
+  );
+  assert.match(button[2].text, /右侧.*切换/);
+  assert.deepEqual(requirementOperations("为什么使用 SHT30？", restored), []);
+});

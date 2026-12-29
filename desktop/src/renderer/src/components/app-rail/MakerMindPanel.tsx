@@ -7,6 +7,7 @@ import { updateMakerMindWorkbenchLayout } from '@/lib/makermind-workbench-layout
 import { pages, navigate, type Page } from './mm-navigation'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
+import { RequirementsPanel } from './RequirementsPanel'
 
 type Row = {
   id: string
@@ -276,6 +277,9 @@ export function MakerMindPanel({ page }: { page: Page }) {
           </div>
         )}
         {page === 'mmChats' && <ChatList query={q} />}
+        {page === 'mmRequirements' && (snapshot?.project
+          ? <RequirementsPanel key={snapshot.path || snapshot.uuid} revision={revision} />
+          : <p>打开工程后可查看和编辑需求。</p>)}
         {page === 'mmReview' && (
           <>
             <p className="text-muted-foreground">

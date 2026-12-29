@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { MessageSquare, GitCompare, ListChecks, ClipboardCheck, Blocks } from 'lucide-react'
+import { MessageSquare, GitCompare, ListChecks, ClipboardCheck, Blocks, NotebookText } from 'lucide-react'
 export const pages = [
   { id: 'mmChats', label: '对话', icon: MessageSquare },
+  { id: 'mmRequirements', label: '需求', icon: NotebookText },
   { id: 'mmChanges', label: '变更', icon: GitCompare },
   { id: 'mmTasks', label: '任务', icon: ListChecks },
   { id: 'mmReview', label: '检查', icon: ClipboardCheck },

@@ -36,3 +36,8 @@ test('商城完整编号排除近似命中',async()=>{
  const r=await execute(adapter,libraryRequest('查库 c1523'))
  assert.deepEqual(r.results.flatMap(x=>x.items.map(d=>d.supplierPart)),['C1523'])
 })
+test('首页商城自然语言识别唯一料号，不猜多个料号或工程位号',()=>{
+ assert.equal(JSON.parse(libraryRequest('请帮我查立创商城 C1523 是什么型号？').arguments).keyword,'C1523')
+ assert.equal(libraryRequest('请帮我查立创商城 C1523 和 C17168'),null)
+ assert.equal(libraryRequest('帮我查 C1523 的网络'),null)
+})

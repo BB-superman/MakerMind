@@ -107,7 +107,7 @@ export class Conversations {
     if (this.requests.size >= 1024) this.requests.delete(this.requests.keys().next().value);
     const {mode, kind, path, uuid, versionId, taskId, modelId} = s;
     this.requests.set(requestId, {
-      requestId, scope, sessionId: scope, mode, type, kind, path, uuid,
+      requestId, scope, sessionId: scope, mode, type, kind, path, uuid, queryText:value,
       projectId: uuid || path, versionId, taskId, modelId,
     });
     return requestId;

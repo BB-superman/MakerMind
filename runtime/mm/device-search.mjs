@@ -1,4 +1,8 @@
 export function libraryRequest(message){
+ if(typeof message!=='string')return null
+ const codes=message.match(/\bC\d{3,12}\b/gi)
+ if(codes?.length===1&&/立创商城|器件库|元件库|查库|搜库/.test(message)&&/查询|查|搜|找|型号|封装|什么/.test(message))
+  return {name:'eda_search_devices',arguments:JSON.stringify({keyword:codes[0].toUpperCase()})}
  const m=typeof message==='string'&&message.trim().match(/^(?:请)?(?:搜索|查询|查找|搜|查)(?:一下)?(?:所有|全部|在线|全)?(?:器件库|元件库|库)[：:\s]+(.{1,80})$/u)
  return m?{name:'eda_search_devices',arguments:JSON.stringify({keyword:m[1].trim()})}:null
 }

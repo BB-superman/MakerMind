@@ -117,3 +117,119 @@ it('shows the official live image, component values, PCB coordinates and updates
   const row = screen.getByText('R1').closest('tr')
   expect(row?.className).toContain('bg-accent')
 })
+
+it('shows a clear empty state instead of disappearing when no project is open', async () => {
+  window.makerMind = vi.fn(async () => null)
+  render(<MakerMindDesignWorkspace />)
+
+  expect(await screen.findByText('还没有打开嘉立创工程')).toBeTruthy()
+  expect(screen.getByRole('button', { name: '重新读取' })).toBeTruthy()
+})
+
+it('makes a failed design read visible with the actual error', async () => {
+  window.makerMind = vi.fn(async () => {
+    throw new Error('CLI 超时')
+  })
+  render(<MakerMindDesignWorkspace />)
+
+  expect(await screen.findByText('工程画面读取失败')).toBeTruthy()
+  expect(screen.getAllByText(/CLI 超时/).length).toBeGreaterThan(0)
+})
+
+it('replaces the old project preview after project-ready without leaving stale values', async () => {
+  let current = snapshot(160)
+  window.makerMind = vi.fn(async (operation: string) => {
+    if (operation === 'design-live') return current
+    return null
+  })
+  render(<MakerMindDesignWorkspace />)
+  expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
+
+  current = {
+    ...snapshot(205),
+    project: { uuid: 'p2', name: 'Second project', path: 'D:/Second.eprj3' }
+  }
+  act(() => {
+    window.dispatchEvent(
+      new CustomEvent('makermind-project-ready', { detail: { uuid: 'p2', path: 'D:/Second.eprj3' } })
+    )
+  })
+
+  await waitFor(() => expect(document.body.textContent).toContain('Second project'))
+  fireEvent.click(screen.getByRole('tab', { name: '器件' }))
+  expect(screen.getByText('205.00')).toBeTruthy()
+  expect(screen.queryByText('160.00')).toBeNull()
+})
+
+it('shows a neutral animated progress state while a document is switching', async () => {
+  window.makerMind = vi.fn(async () => null)
+  const { container } = render(<MakerMindDesignWorkspace />)
+  expect(await screen.findByText('还没有打开嘉立创工程')).toBeTruthy()
+
+  act(() => {
+    window.dispatchEvent(
+      new CustomEvent('makermind-design-busy', {
+        detail: {
+          state: 'switching',
+          progress: 35,
+          message: '正在切换到 PCB1…',
+          id: 'pcb-1',
+          name: 'PCB1'
+        }
+      })
+    )
+  })
+
+  expect(await screen.findByText('正在切换到 PCB1…')).toBeTruthy()
+  expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('35')
+  expect(container.innerHTML).toContain('bg-foreground/80')
+
+  act(() => {
+    window.dispatchEvent(
+      new CustomEvent('makermind-design-busy', { detail: { state: 'done', progress: 100 } })
+    )
+  })
+  await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull())
+})
+
+it('shows a visited document from cache immediately while the official switch completes', async () => {
+  let current = snapshot(160)
+  window.makerMind = vi.fn(async (operation: string) => {
+    if (operation === 'design-live') return current
+    return null
+  })
+  render(<MakerMindDesignWorkspace />)
+  expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
+
+  current = {
+    ...snapshot(160),
+    currentDocument: { id: 'page-1', tabId: 'page-1', type: 1, name: 'P1' },
+    preview: { mime: 'image/png', base64: 'c2NoZW1hdGlj', bytes: 8 }
+  }
+  act(() => {
+    window.dispatchEvent(
+      new CustomEvent('makermind-project-ready', { detail: { uuid: 'p1', path: 'D:/Live.eprj3' } })
+    )
+  })
+  expect(await screen.findByAltText('P1 实时画面')).toBeTruthy()
+
+  act(() => {
+    window.dispatchEvent(
+      new CustomEvent('makermind-design-busy', {
+        detail: {
+          state: 'switching',
+          progress: 20,
+          message: '正在切换到 PCB1…',
+          id: 'pcb-1',
+          name: 'PCB1'
+        }
+      })
+    )
+  })
+
+  expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
+  expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('20')
+  expect(screen.getByRole('img', { name: 'PCB1 实时画面' }).getAttribute('src')).toContain(
+    'aGVsbG8='
+  )
+})

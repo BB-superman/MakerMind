@@ -26,6 +26,10 @@ test('multi-window selection, invalidation, disconnection and CLI allowlist',asy
  assert.equal(a.selected,'')
  assert.throws(()=>a.select('unknown'))
  a.select('a')
+ a.lastLive={project:{uuid:'a'}};a.lastStructure={project:{uuid:'a'}};a.previewCache.set('a',{})
+ a.select('b')
+ assert.equal(a.lastLive,null);assert.equal(a.lastStructure,null);assert.equal(a.previewCache.size,0)
+ a.select('a')
  await assert.rejects(a.read('execute'),/禁止/)
  await assert.rejects(a.read('components'),/切换/)
  rows=[]
@@ -171,8 +175,10 @@ test('open project uses a hidden official CLI session and reads back the selecte
  if(args[0]==='open')return {sessionId:'opened-session'}
  return {uuid:'project-1',project:'Test project',document:null}
  })
+ a.pending=Promise.resolve()
  const status=await a.openProjectPath('D:/MakerMind-tests/Test.eprj3')
  assert.equal(status.selected,'opened-session')
+ assert.equal(a.pending,null)
  assert.equal(status.project,'Test project')
  assert.deepEqual(calls[0].args,['open','--headless','true','--mode','half_offline','--path','D:/MakerMind-tests/Test.eprj3'])
  assert.equal(calls[0].timeout,90000)
@@ -187,7 +193,7 @@ test('open project waits for the live EDA project to finish loading',async()=>{
  })
  const status=await a.openProjectPath('D:/MakerMind-tests/Slow.eprj3')
  assert.equal(status.project,'Loaded project')
- assert.equal(reads,3)
+ assert.equal(reads,2)
 })
 test('local project open activates a readable schematic page when the CLI opens without an active document',async()=>{
  const calls=[]
@@ -197,7 +203,7 @@ test('local project open activates a readable schematic page when the CLI opens 
   if(args[0]==='open')return {sessionId:'local-session'}
   if(args[0]==='invoke' && String(args[args.indexOf('--code')+1]||'').includes('openDocument')){
    document='page-1'
-   return {opened:true,target:'page-1'}
+   return {uuid:'local-project',project:'Local fixture',document:'page-1'}
   }
   return {uuid:'local-project',project:'Local fixture',document}
  })
@@ -205,6 +211,42 @@ test('local project open activates a readable schematic page when the CLI opens 
  assert.equal(status.project,'Local fixture')
  assert.equal(a.current.document,'page-1')
  assert.ok(calls.some(args=>args[0]==='invoke'))
+})
+test('opening a project reuses one live snapshot for structure, design and preview reads',async()=>{
+ const calls=[]
+ const live={
+  project:{uuid:'cached-project',name:'Cached project'},
+  boards:[{id:'board-1',name:'Board1',schematic:{id:'sch-1',name:'Schematic1',pages:[{id:'page-1',name:'P1'}]},pcb:{id:'pcb-1',name:'PCB1'}}],
+  currentDocument:{id:'pcb-1',tabId:'pcb-1',type:3,name:'PCB1'},
+  components:[{ref:'R1',name:'10k',footprint:'R0603'}],
+  nets:['GND','VCC'],
+  pcbLayers:[],
+  selection:{documentId:'pcb-1',primitiveIds:[],componentRefs:[],updatedAt:1},
+  preview:{mime:'image/png',base64:'aGVsbG8=',bytes:5},
+ }
+ const a=new EasyEdaCliAdapter('unused',async (_,args)=>{
+  calls.push(args)
+  if(args[0]==='open')return {sessionId:'cached-session'}
+  return live
+ })
+ const progress=[]
+ const status=await a.openProjectPath('D:/MakerMind-tests/Cached.eprj3',{onProgress(value){progress.push(value)}})
+ assert.deepEqual(progress,[12,35,50,90])
+ assert.equal(status.project,'Cached project')
+ assert.equal(calls.filter(args=>args[0]==='invoke').length,1)
+ const structure=await a.projectStructure()
+ const design=await a.liveDesign()
+ const preview=await a.highQualityPreview('2d')
+ assert.equal(structure.project.uuid,'cached-project')
+ assert.equal(design.components[0].ref,'R1')
+ assert.equal(preview.preview.base64,'aGVsbG8=')
+ assert.equal(calls.filter(args=>args[0]==='invoke').length,1)
+ const reusedProgress=[]
+ const reopened=await a.openProjectPath('D:/MakerMind-tests/Cached.eprj3',{onProgress(value){reusedProgress.push(value)}})
+ assert.deepEqual(reusedProgress,[20,45,90])
+ assert.equal(reopened.project,'Cached project')
+ assert.equal(calls.filter(args=>args[0]==='open').length,1)
+ assert.equal(calls.filter(args=>args[0]==='invoke').length,2)
 })
 test('project structure, live design preview and document activation use official read-only CLI operations',async()=>{
  const calls=[]
@@ -214,7 +256,8 @@ test('project structure, live design preview and document activation use officia
   if(args[0]==='session')return [{sessionId:'live-session',status:'alive',path:'D:/Tests/Live.eprj3',mode:'HALF_OFFLINE'}]
   if(args[0]==='invoke'){
    const code=args[args.indexOf('--code')+1]
-   if(code.includes('MM_DOCUMENT_NOT_FOUND'))return {uuid:'pcb-1',tabId:'pcb-1'}
+   const cliArgs=args.includes('--args')?JSON.parse(args[args.indexOf('--args')+1]):{}
+   if(cliArgs.openDocumentId)return {uuid:cliArgs.openDocumentId,tabId:cliArgs.openDocumentId}
    if(code.includes('getCurrentRenderedAreaImage'))return {project:{uuid:'p1',name:'Live'},boards:[{id:'b1',name:'Board1',schematic:{id:'s1',name:'Schematic1',pages:[{id:'page1',name:'P1'}]},pcb:{id:'pcb-1',name:'PCB1'}}],currentDocument:{id:'pcb-1',tabId:'pcb-1',type:3,name:'PCB1'},components:[{ref:'R1',x:160,y:150}],nets:['GND','VCC'],selection:{documentId:'pcb-1',primitiveIds:['id-r1'],componentRefs:['R1'],updatedAt:1},preview:{mime:'image/png',base64:'aGVsbG8=',bytes:5}}
    if(code.includes('const project=await eda.dmt_Project.getCurrentProjectInfo'))return {project:{uuid:'p1',name:'Live'},boards:[{id:'b1',name:'Board1',schematic:{id:'s1',name:'Schematic1',pages:[{id:'page1',name:'P1'}]},pcb:{id:'pcb-1',name:'PCB1'}}],currentDocument:{id:'pcb-1',tabId:'pcb-1',type:3,name:'PCB1'}}
    return {uuid:'p1',project:'Live',document:'pcb-1',title:'PCB1',type:3}
@@ -239,8 +282,9 @@ test('project structure, live design preview and document activation use officia
  const opened=await a.openDocument('pcb-1')
  assert.equal(opened.uuid,'pcb-1')
  await assert.rejects(a.openDocument('../bad'),/文档标识无效/)
- const activation=calls.find(args=>args[0]==='invoke'&&String(args[args.indexOf('--code')+1]).includes('MM_DOCUMENT_NOT_FOUND'))
- assert.match(activation[activation.indexOf('--code')+1],/openDocument\(target\)/)
+ const activation=calls.find(args=>args[0]==='invoke'&&args.includes('--args')&&JSON.parse(args[args.indexOf('--args')+1]).openDocumentId)
+ assert.match(activation[activation.indexOf('--code')+1],/openDocument\(forcedDocument\)/)
+ assert.ok(!calls.some(args=>args[0]==='invoke'&&String(args[args.indexOf('--code')+1]).includes('openPcb2DPreview')))
 })
 test('create project uses official beta APIs and verifies a board with schematic and PCB',async()=>{
  const calls=[]

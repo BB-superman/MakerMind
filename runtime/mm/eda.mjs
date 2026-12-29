@@ -28,6 +28,9 @@ data.nets=await eda.pcb_Net.getAllNetName()
 return data`}
 const workspaceProjects=`
 const user=eda.sys_Environment.getUserInfo?.()||{}
+const realAccount=Boolean(user.uuid||user.username)&&!(user.username==='LCSC'&&!user.customerCode)
+const account={loggedIn:realAccount,displayName:realAccount?(user.nickname||user.username||''):'',avatar:realAccount?(user.avatar||''):''}
+if(!realAccount&&__CLI__.args?.allowLoggedOut===true)return {account,workspace:null,teams:0,projects:[],loggedIn:false}
 const current=await eda.dmt_Workspace.getCurrentWorkspaceInfo()
 const tree=await eda.dmt_Workspace.getWorkspaceTree()
 if(!tree)throw Error('MM_WORKSPACE_UNAVAILABLE')
@@ -45,22 +48,43 @@ const walk=(node,team,path)=>{
 }
 for(const team of tree.teams||[])walk(team,team,[])
 projects.sort((a,b)=>String(b.lastModifiedAt).localeCompare(String(a.lastModifiedAt))||a.name.localeCompare(b.name))
-const realAccount=Boolean(user.uuid||user.username)&&!(user.username==='LCSC'&&!user.customerCode)
 return {
- account:{loggedIn:realAccount,displayName:realAccount?(user.nickname||user.username||''):'',avatar:realAccount?(user.avatar||''):''},
+ account,
  workspace:{uuid:current?.uuid||tree.uuid||'',name:current?.name||tree.name||''},
  teams:(tree.teams||[]).length,
  projects,
+ loggedIn:true,
 }`
 const desktopLogin=`
-const user=eda.sys_Environment.getUserInfo?.()||{}
-const realAccount=Boolean(user.uuid||user.username)&&!(user.username==='LCSC'&&!user.customerCode)
-if(realAccount)return {alreadyLoggedIn:true,displayName:user.nickname||user.username||'',avatar:user.avatar||''}
+const readUser=()=>eda.sys_Environment.getUserInfo?.()||{}
+const isReal=(value)=>Boolean(value.uuid||value.username)&&!(value.username==='LCSC'&&!value.customerCode)
+let user=readUser()
+if(isReal(user))return {alreadyLoggedIn:true,loggedIn:true,displayName:user.nickname||user.username||'',avatar:user.avatar||''}
 const api=globalThis.window?.electronAPI
 if(!api?.isElectron||typeof api.openWindowSelf!=='function')throw Error('MM_LOGIN_UNAVAILABLE')
 const loginUrl=globalThis.location.origin+'/login?from=editor&agreementSwitch=true'
 api.openWindowSelf(loginUrl)
-return {opened:true,loginUrl,desktop:true}
+const waitMs=Math.max(0,Math.min(120000,Number(__CLI__.args?.waitMs)||0))
+const deadline=Date.now()+waitMs
+while(Date.now()<deadline){
+ await new Promise(resolve=>setTimeout(resolve,1000))
+ user=readUser()
+ if(isReal(user))return {opened:true,loggedIn:true,alreadyLoggedIn:false,displayName:user.nickname||user.username||'',avatar:user.avatar||''}
+}
+return {opened:true,loggedIn:false,loginUrl,desktop:true}
+`
+const waitForLoginCode=`
+const readUser=()=>eda.sys_Environment.getUserInfo?.()||{}
+const isReal=(value)=>Boolean(value.uuid||value.username)&&!(value.username==='LCSC'&&!value.customerCode)
+const waitMs=Math.max(0,Math.min(120000,Number(__CLI__.args?.waitMs)||0))
+const deadline=Date.now()+waitMs
+let user=readUser()
+while(!isReal(user)&&Date.now()<deadline){
+ await new Promise(resolve=>setTimeout(resolve,1000))
+ user=readUser()
+}
+const loggedIn=isReal(user)
+return {loggedIn,displayName:loggedIn?(user.nickname||user.username||''):'',avatar:loggedIn?(user.avatar||''):''}
 `
 const accountInfo=`
 const user=eda.sys_Environment.getUserInfo?.()||{}
@@ -105,10 +129,61 @@ while(Date.now()<deadline){
 return {opened:false}
 `
 const structureBase=`
-const project=await eda.dmt_Project.getCurrentProjectInfo()
-if(!project?.uuid)return {project:null,boards:[],currentDocument:null}
-const items=await eda.dmt_Board.getAllBoardsInfo()
-const current=await eda.dmt_SelectControl.getCurrentDocumentInfo()
+const cliArgs=__CLI__.args||{}
+const waitProjectMs=Math.max(0,Math.min(90000,Number(cliArgs.waitProjectMs||0)))
+const waitDeadline=Date.now()+waitProjectMs
+let project=null
+while(true){
+ project=await eda.dmt_Project.getCurrentProjectInfo().catch(()=>null)
+ if(project?.uuid)break
+ if(Date.now()>=waitDeadline)return {project:null,boards:[],currentDocument:null}
+ await new Promise(resolve=>setTimeout(resolve,350))
+}
+let items=(await eda.dmt_Board.getAllBoardsInfo().catch(()=>[]))||[]
+let current=await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(()=>null)
+const forcedDocument=String(cliArgs.openDocumentId||"")
+if(forcedDocument){
+ const allowed=(items||[]).flatMap((board)=>[board.schematic?.uuid,...(board.schematic?.page||[]).map((page)=>page.uuid),board.pcb?.uuid]).filter(Boolean).map(String)
+ if(!allowed.includes(forcedDocument))throw Error('MM_DOCUMENT_NOT_FOUND')
+ const tab=await eda.dmt_EditorControl.openDocument(forcedDocument)
+ if(!tab)throw Error('MM_DOCUMENT_NOT_READY')
+ await eda.dmt_EditorControl.activateDocument(tab)
+ if(!(await eda.dmt_EditorControl.waitForDocumentReady(tab,30000)))throw Error('MM_DOCUMENT_NOT_READY')
+ current=await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(()=>null)
+ if(!current?.uuid)throw Error('MM_DOCUMENT_NOT_READY')
+}else if(waitProjectMs>0&&(!current?.uuid||![1,3].includes(Number(current.documentType)))){
+ while(Date.now()<waitDeadline){
+  try{
+   items=(await eda.dmt_Board.getAllBoardsInfo())||[]
+   const target=items[0]?.schematic?.page?.[0]?.uuid||items[0]?.pcb?.uuid||""
+   if(target){
+    const tab=await eda.dmt_EditorControl.openDocument(target)
+    if(tab){
+     await eda.dmt_EditorControl.activateDocument(tab)
+     const remaining=Math.max(1000,Math.min(20000,waitDeadline-Date.now()))
+     await eda.dmt_EditorControl.waitForDocumentReady(tab,remaining)
+    }
+   }
+   current=await eda.dmt_SelectControl.getCurrentDocumentInfo()
+   if(current?.uuid&&[1,3].includes(Number(current.documentType)))break
+  }catch{}
+  if(Date.now()>=waitDeadline)break
+  await new Promise(resolve=>setTimeout(resolve,500))
+ }
+}
+if(current?.uuid&&![1,3].includes(Number(current.documentType))){
+ const target=items[0]?.schematic?.page?.[0]?.uuid||items[0]?.pcb?.uuid||""
+ if(target){
+  try{
+   const tab=await eda.dmt_EditorControl.openDocument(target)
+   if(tab){
+    await eda.dmt_EditorControl.activateDocument(tab)
+    await eda.dmt_EditorControl.waitForDocumentReady(tab,15000)
+    current=await eda.dmt_SelectControl.getCurrentDocumentInfo()
+   }
+  }catch{}
+ }
+}
 const boards=(items||[]).map((board)=>({
  id:String(board.uuid||""),
  name:String(board.name||"Board"),
@@ -183,17 +258,39 @@ if(currentDocument) {
 }
 let preview=null
 if(currentDocument) {
- try{
-  const blob=await eda.dmt_EditorControl.getCurrentRenderedAreaImage(currentDocument.tabId)
-  if(blob&&typeof blob.arrayBuffer==="function"&&blob.size<=6000000){
-   const bytes=new Uint8Array(await blob.arrayBuffer())
-   let binary=""
-   for(let index=0;index<bytes.length;index+=32768){
-    binary+=String.fromCharCode(...bytes.subarray(index,index+32768))
+ let bytes=null
+ let mime="image/png"
+ let blob=null
+ const highQuality=cliArgs.previewQuality==="high"
+ if(highQuality&&currentDocument.type===1){
+  try{
+   const file=await eda.sch_ManufactureData.getPngFile("makermind-preview",{width:2400})
+   if(file&&typeof file.arrayBuffer==="function"&&file.size<=6000000){
+    const candidate=new Uint8Array(await file.arrayBuffer())
+    if(candidate.length>24&&candidate[0]===137&&candidate[1]===80&&candidate[2]===78&&candidate[3]===71){
+     bytes=candidate
+     mime=file.type||"image/png"
+    }
    }
-   preview={mime:blob.type||"image/png",base64:btoa(binary),bytes:blob.size}
+  }catch{}
+ }
+ if(highQuality&&currentDocument.type===3){
+  try{await eda.dmt_EditorControl.zoomToAllPrimitives(currentDocument.tabId)}catch{}
+ }
+ if(!bytes){
+  if(!blob)try{blob=await eda.dmt_EditorControl.getCurrentRenderedAreaImage(currentDocument.tabId)}catch{}
+  if(blob&&typeof blob.arrayBuffer==="function"&&blob.size<=6000000){
+   bytes=new Uint8Array(await blob.arrayBuffer())
+   mime=blob.type||"image/png"
   }
- }catch{}
+ }
+ if(bytes&&bytes.length<=6000000){
+  let binary=""
+  for(let index=0;index<bytes.length;index+=32768){
+   binary+=String.fromCharCode(...bytes.subarray(index,index+32768))
+  }
+  preview={mime,base64:btoa(binary),bytes:bytes.length}
+ }
 }
 return {project:projectView,boards,currentDocument,components,nets,pcbLayers,selection,preview}
 `
@@ -227,16 +324,8 @@ if(currentDocument) {
    }
   }catch{}
  }
- if(!bytes&&!blob&&currentDocument.type===3){
-  let previewTab=""
-  try{
-   previewTab=await eda.dmt_EditorControl.openPcb2DPreview(currentDocument.tabId)
-   if(previewTab)await eda.dmt_EditorControl.activateDocument(previewTab)
-   if(previewTab&&await eda.dmt_EditorControl.waitForDocumentReady(previewTab,15000)){
-    blob=await eda.dmt_EditorControl.getCurrentRenderedAreaImage(previewTab)
-   }
-  }catch{}
-  try{if(previewTab)await eda.dmt_EditorControl.activateDocument(currentDocument.tabId)}catch{}
+ if(!bytes&&!blob&&currentDocument.type===3&&previewMode==="2d"){
+  try{await eda.dmt_EditorControl.zoomToAllPrimitives(currentDocument.tabId)}catch{}
  }
  if(!bytes){
   if(!blob){
@@ -344,8 +433,9 @@ export async function invoke(exe,args,timeout=45000){
  throw Error('CLI '+code+(message?'：'+message:''))}
  return r.value
 }
+function emptyLiveDesign(){return {project:null,boards:[],currentDocument:null,components:[],nets:[],pcbLayers:[],selection:{documentId:'',primitiveIds:[],componentRefs:[],updatedAt:Date.now()},preview:null,updatedAt:Date.now()}}
 export class EasyEdaCliAdapter{
- constructor(exe,run=invoke,options={}){this.exe=exe;this.run=run;this.windows=[];this.selected='';this.labels={};this.currentPath='';this.fault='';this.epoch=0;this.editorMirrors=new Set();this.accountReadyTimeout=options.accountReadyTimeout??8000;this.lastStructure=null;this.lastLive=null;this.previewCache=new Map()}
+ constructor(exe,run=invoke,options={}){this.exe=exe;this.run=run;this.windows=[];this.selected='';this.labels={};this.currentPath='';this.fault='';this.epoch=0;this.editorMirrors=new Set();this.accountReadyTimeout=options.accountReadyTimeout??8000;this.lastStructure=null;this.lastLive=null;this.lastSnapshotAt=0;this.lastSnapshotEpoch=-1;this.previewCache=new Map();this.pathSessions=new Map();this.onlineSessionId='';this.accountInfo=null}
  async launch(open){await this.detect();const msg=await open(this.exe);if(msg)throw Error(msg)}
  async detect(){
  if(!this.exe||!existsSync(this.exe))throw Error('未检测到嘉立创 EDA')
@@ -355,38 +445,108 @@ export class EasyEdaCliAdapter{
  return version}
  async listSessions(){return (await this.run(this.exe,['session','list'])).filter(x=>x.status==='alive')}
  async openProjectPath(path,options={}){
+ if(options?.__insideExclusive===true)return this._openProjectPath(path,options)
+ return this.exclusive(()=>this._openProjectPath(path,options))
+ }
+ normalizeBootstrapLive(data,path){
+ if(data?.project?.uuid)return this.cacheLive({...data,project:{...data.project,...(path?{path}:{})}})
+ const uuid=String(data?.uuid||'')
+ const name=String(data?.project||data?.name||'')
+ const document=String(data?.document||data?.currentDocument?.id||'')
+ if(!uuid&&!name)return null
+ return this.cacheLive({...emptyLiveDesign(),project:{uuid,name,...(path?{path}:{})},boards:Array.isArray(data?.boards)?data.boards:[],currentDocument:data?.currentDocument||(document?{id:document,tabId:String(data?.tabId||document),type:Number(data?.type||0),name:String(data?.title||'')}:null),components:Array.isArray(data?.components)?data.components:[],nets:Array.isArray(data?.nets)?data.nets:[],preview:data?.preview||null})
+ }
+ cacheLive(data){
+ const updatedAt=Date.now()
+ const result={...data,updatedAt}
+ if(!result.project?.uuid)return result
+ this.lastLive=result
+ this.lastStructure={project:result.project,boards:Array.isArray(result.boards)?result.boards:[],currentDocument:result.currentDocument||null}
+ this.lastSnapshotAt=updatedAt
+ this.lastSnapshotEpoch=this.epoch
+ if(result.preview){
+  const documentId=result.currentDocument?.id||''
+  this.previewCache.set(result.project.uuid+'|'+documentId+'|2d',{projectUuid:result.project.uuid,documentId,preview:result.preview,mode:'2d',updatedAt})
+ }
+ return result
+ }
+ async _readLiveInExclusive({waitProjectMs=0,previewQuality='high',openDocumentId=''}={}){
+ await this.detect()
+ const id=this.selected,epoch=this.epoch
+ if(!id||!this.current)return {...emptyLiveDesign(),updatedAt:Date.now()}
+ const args={previewQuality,waitProjectMs,...(openDocumentId?{openDocumentId}:{})}
+ const cliTimeout=waitProjectMs>0?'75000':'45000'
+ const outerTimeout=waitProjectMs>0?100000:65000
+ const data=await this.run(this.exe,['invoke','--session',id,'--timeout',cliTimeout,'--args',JSON.stringify(args),'--code',liveDesignCode],outerTimeout)
+ if(id!==this.selected||epoch!==this.epoch)throw Error('窗口或工程已变化')
+ if(!data?.project)return {...emptyLiveDesign(),updatedAt:Date.now()}
+ const normalized={...data,project:{...data.project,...(this.currentPath?{path:this.currentPath}:{})}}
+ return this.cacheLive(normalized)
+ }
+ async _openProjectPath(path,options={}){
  if(typeof path!=='string'||!path.trim())throw Error('请选择嘉立创工程路径')
  // Project selection stays inside MakerMind. A visible client is opened only
  // when the user explicitly asks to edit an object in EasyEDA.
  const visible=options?.visible===true
  const keepSelection=options?.keepSelection===true
+ const report=(progress,message)=>{try{options?.onProgress?.(progress,message)}catch{}}
+ const sessionKey=String(path).replaceAll('\\','/').replace(/\/+$/,'').toLowerCase()
+ const cachedSession=!visible&&!keepSelection?this.pathSessions.get(sessionKey):''
+ if(cachedSession){
+  report(20,'正在恢复已打开的工程会话…')
+  if(!this.windows.includes(cachedSession))this.windows=[...this.windows,cachedSession]
+  this.select(cachedSession)
+  try{
+   report(45,'正在读取图纸与生成预览…')
+   const data=await this.run(this.exe,['invoke','--session',cachedSession,'--timeout','30000','--args',JSON.stringify({waitProjectMs:0,previewQuality:'high'}),'--code',liveDesignCode],45000)
+   const ready=this.normalizeBootstrapLive(data,path)
+   if(ready?.project?.uuid){
+    const document=ready.currentDocument?.id||data?.document||''
+    this.current={project:ready.project.name||ready.project.friendlyName||'',uuid:ready.project.uuid,...(document?{document}:{})}
+    this.currentPath=path
+    this.fault=''
+    this.lastSnapshotEpoch=this.epoch
+    report(90,'正在同步工程结构…')
+    return this.status()
+   }
+  }catch{}
+  this.pathSessions.delete(sessionKey)
+  this.windows=this.windows.filter(id=>id!==cachedSession)
+ }
  const args=visible?['open','--no-headless','--mode','half_offline','--path',path]:['open','--headless','true','--mode','half_offline','--path',path]
+ report(12,'正在启动嘉立创后台工程会话…')
  const result=await this.run(this.exe,args,90000)
  if(!result?.sessionId)throw Error('CLI 未返回工程会话')
  const sessionId=result.sessionId
  this.windows=[...new Set([...this.windows,result.sessionId])]
  this.labels={...this.labels,[result.sessionId]:basename(path)+' · '+result.sessionId.slice(0,6)}
  if(!keepSelection)this.select(sessionId)
- // CLI session creation can return before the project has finished loading. Poll the
- // real session for up to 90 seconds and only report success after project identity is read.
- const deadline=Date.now()+90000
+ if(!keepSelection)this.pathSessions.set(sessionKey,sessionId)
+ report(35,'工程会话已创建，正在等待图纸加载…')
  let lastError
- while(Date.now()<deadline){
+ for(let attempt=0;attempt<2;attempt++){
   try{
-   const current=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','30000','--code',reads.project],60000)
-   if(current?.uuid){
-    let ready=current
-    if(!current.document){
-     const opened=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','70000','--code',activateDocument],85000).catch(()=>({opened:false}))
-     if(opened?.opened)ready=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','30000','--code',reads.project],60000)
-    }
-    if(keepSelection)return {selected:sessionId,project:ready.project,uuid:ready.uuid,path,fault:''}
-    this.current=ready;this.currentPath=path;this.fault='';return this.status()
+   if(attempt===0)report(50,'正在读取图纸与生成高清预览…')
+   const data=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','40000','--args',JSON.stringify({waitProjectMs:35000,previewQuality:keepSelection?'fast':'high'}),'--code',liveDesignCode],55000)
+   const ready=this.normalizeBootstrapLive(data,path)
+   if(!ready?.project?.uuid){
+    lastError=Error('工程窗口已打开，但尚未读到有效工程')
+    break
    }
+   const projectName=ready.project.name||ready.project.friendlyName||''
+   const uuid=ready.project.uuid||''
+   const document=ready.currentDocument?.id||data?.document||''
+   if(keepSelection)return {selected:sessionId,project:projectName,uuid,path,fault:''}
+   this.current={project:projectName,uuid,...(document?{document}: {})}
+   this.currentPath=path
+   this.fault=''
+   this.lastSnapshotEpoch=this.epoch
+   report(90,'正在同步工程结构…')
+   return this.status()
   }catch(e){lastError=e}
-  await new Promise(resolve=>setTimeout(resolve,1000))
+  if(attempt===0)await new Promise(resolve=>setTimeout(resolve,1000))
  }
- this.fault='工程窗口已打开，但读取工程信息超时。请确认登录状态、工程文件格式和窗口加载情况，再点“测试连接”重试。'
+ this.fault='工程窗口已打开，但读取工程信息超时。请确认登录状态、工程文件格式和窗口加载情况，再点“刷新连接状态”重试。'
  throw Error(lastError?.message?`${this.fault}（${lastError.message}）`:this.fault)
  }
  async createCloudProject(name){
@@ -402,7 +562,7 @@ export class EasyEdaCliAdapter{
  const code=`const uuid=await eda.dmt_Project.createProject(${JSON.stringify(friendlyName)});if(!uuid)throw Error('MM_CREATE_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const board=await eda.dmt_Board.createBoard();if(!board)throw Error('MM_BOARD_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const p=await eda.dmt_Project.getProjectInfo(uuid);const boards=await eda.dmt_Board.getAllBoardsInfo();return {uuid,name:p?.friendlyName||p?.name||${JSON.stringify(friendlyName)},boards:boards.map(x=>({name:x.name,schematic:x.schematic?.name,pcb:x.pcb?.name}))}`
  const project=await this.run(this.exe,['invoke','--session',id,'--timeout','30000','--code',code],60000)
  if(!project?.uuid)throw Error('未能回读新建工程')
- this.current={project:project.name,uuid:project.uuid}
+ this.current={project:project.name,uuid:project.uuid};this.resetReadCache()
  this.currentPath=''
  this.fault='已连接'
  return project
@@ -426,8 +586,13 @@ export class EasyEdaCliAdapter{
  async refresh(running){
  try{
  await this.detect()
+ this.resetReadCache()
  let rows
  try{rows=running?await this.listSessions():[]}catch(e){this.disconnect();throw e}
+ const headlessOnline=rows.find(row=>row.status==='alive'&&row.headless===true&&(!row.mode||row.mode==='ONLINE'))
+ if(headlessOnline)this.onlineSessionId=headlessOnline.sessionId
+ else if(this.onlineSessionId&&!rows.some(row=>row.sessionId===this.onlineSessionId&&row.status==='alive'))this.onlineSessionId=''
+ for(const [key,id] of this.pathSessions.entries())if(!rows.some(row=>row.sessionId===id&&row.status==='alive'))this.pathSessions.delete(key)
  const selectable=rows.map(x=>x.sessionId)
  this.windows=selectable
  this.labels=Object.fromEntries(rows.map(x=>[x.sessionId,(x.path?basename(x.path):x.title||'嘉立创 EDA')+' · '+x.sessionId.slice(0,6)]))
@@ -450,11 +615,13 @@ export class EasyEdaCliAdapter{
  }catch(e){this.fault=e.message;this.current=null;if(!this.windows.includes(this.selected))this.disconnect()}
  }
  selectSession(id){return this.select(id)}
- select(id){if(id&&!this.windows.includes(id))throw Error('窗口已失效');this.selected=id;this.current=null;this.epoch++}
+ resetReadCache(){this.lastStructure=null;this.lastLive=null;this.lastSnapshotAt=0;this.lastSnapshotEpoch=-1;this.previewCache.clear()}
+ select(id){if(id&&!this.windows.includes(id))throw Error('窗口已失效');this.selected=id;this.current=null;this.epoch++;this.resetReadCache()}
  status(){return {windows:this.windows,selected:this.selected,labels:this.labels,version:this.version,fault:this.fault,project:this.current?.project,uuid:this.current?.uuid||'',path:this.currentPath}}
- disconnect(){this.select('');this.windows=[];this.currentPath=''}
+ disconnect(){this.select('');this.windows=[];this.currentPath='';this.onlineSessionId=''}
  close(){this.disconnect()}
  async onlineSession(){
+ if(this.onlineSessionId)return this.onlineSessionId
  const rows=await this.listSessions()
  const online=rows.filter(row=>row.status==='alive'&&(!row.mode||row.mode==='ONLINE'))
  let id=online.some(row=>row.sessionId===this.selected)
@@ -465,6 +632,8 @@ export class EasyEdaCliAdapter{
   id=String(session?.sessionId||'')
  }
  if(!id)throw Error('嘉立创 EDA 静默启动失败')
+ const row=online.find(item=>item.sessionId===id)||rows.find(item=>item.sessionId===id)
+ if(row?.headless===true&&(!row.mode||row.mode==='ONLINE'))this.onlineSessionId=id
  return id
  }
  async waitForOnlineAccount(sessionId,timeoutMs=this.accountReadyTimeout){
@@ -480,46 +649,42 @@ export class EasyEdaCliAdapter{
  }
  return last
  }
- async projectStructure(){
- const fresh=await this.tryExclusive(async()=>{
-  await this.detect()
-  const id=this.selected
-  if(!id||!this.current)return {project:null,boards:[],currentDocument:null}
-  const data=await this.run(this.exe,['invoke','--session',id,'--timeout','20000','--code',projectStructureCode],30000)
-  if(id!==this.selected)throw Error('窗口已切换')
-  if(data?.project)data.project.path=this.currentPath||''
-  return data
- })
- if(!fresh)return this.lastStructure||{project:null,boards:[],currentDocument:null}
- this.lastStructure=fresh
- return fresh
+ async projectStructure(options={}){
+ const fresh=options?.fresh===true
+ if(!fresh&&this.lastStructure&&this.lastSnapshotEpoch===this.epoch&&Date.now()-this.lastSnapshotAt<8000)return this.lastStructure
+ await this.liveDesign({fresh})
+ return this.lastStructure||{project:null,boards:[],currentDocument:null}
  }
- async liveDesign(){
- const fresh=await this.tryExclusive(async()=>{
-  await this.detect()
-  const id=this.selected
-  if(!id||!this.current)return {project:null,boards:[],currentDocument:null,components:[],nets:[],preview:null,updatedAt:Date.now()}
-  const data=await this.run(this.exe,['invoke','--session',id,'--timeout','30000','--code',liveDesignCode],45000)
-  if(id!==this.selected)throw Error('窗口已切换')
-  if(data?.project)data.project.path=this.currentPath||''
-  return {...data,updatedAt:Date.now()}
+ async liveDesign(options={}){
+ const fresh=options?.fresh===true
+ const cached=this.lastLive&&this.lastSnapshotEpoch===this.epoch&&Date.now()-this.lastSnapshotAt<8000?this.lastLive:null
+ if(!fresh&&cached)return cached
+ return this.exclusive(async()=>{
+  if(!fresh&&this.lastLive&&this.lastSnapshotEpoch===this.epoch&&Date.now()-this.lastSnapshotAt<8000)return this.lastLive
+  return this._readLiveInExclusive({previewQuality:'high',waitProjectMs:0})
  })
- if(!fresh)return this.lastLive||{project:null,boards:[],currentDocument:null,components:[],nets:[],preview:null,updatedAt:Date.now()}
- this.lastLive=fresh
- return fresh
  }
- async highQualityPreview(mode="2d"){
+ async highQualityPreview(mode="2d",options={}){
  const previewMode=mode==="3d"?"3d":"2d"
  const cached=()=>{
   const key=(this.current?.uuid||'')+'|'+(this.current?.document||'')+'|'+previewMode
   return this.previewCache.get(key)||{projectUuid:this.current?.uuid||'',documentId:this.current?.document||'',preview:null,mode:previewMode,updatedAt:Date.now()}
  }
- const fresh=await this.tryExclusive(async()=>{
+ if(!options?.fresh){
+  const hit=this.previewCache.get((this.current?.uuid||'')+'|'+(this.current?.document||'')+'|'+previewMode)
+  if(hit)return hit
+ }
+ if(previewMode==='2d'){
+  await this.liveDesign({fresh:options?.fresh===true})
+  const hit=this.previewCache.get((this.current?.uuid||'')+'|'+(this.current?.document||'')+'|2d')
+  if(hit)return hit
+ }
+ const fresh=await this.exclusive(async()=>{
   await this.detect()
-  const id=this.selected
+  const id=this.selected,epoch=this.epoch
   if(!id||!this.current)return null
   const data=await this.run(this.exe,['invoke','--session',id,'--timeout','35000','--args',JSON.stringify({mode:previewMode}),'--code',previewCode],50000)
-  if(id!==this.selected)throw Error('窗口已切换')
+  if(id!==this.selected||epoch!==this.epoch)throw Error('窗口或工程已变化')
   if(!data?.projectUuid||!data?.preview)return null
   const result={...data,updatedAt:Date.now()}
   this.previewCache.set(data.projectUuid+'|'+data.documentId+'|'+previewMode,result)
@@ -561,11 +726,20 @@ export class EasyEdaCliAdapter{
   await this.detect()
   const id=this.selected
   if(!id)throw Error('请先打开嘉立创工程')
-  const code=`const target=${JSON.stringify(uuid)};const boards=await eda.dmt_Board.getAllBoardsInfo();const allowed=(boards||[]).flatMap((board)=>[board.schematic?.uuid,...(board.schematic?.page||[]).map((page)=>page.uuid),board.pcb?.uuid]).filter(Boolean);if(!allowed.includes(target))throw Error('MM_DOCUMENT_NOT_FOUND');const tab=await eda.dmt_EditorControl.openDocument(target);if(!tab)throw Error('MM_DOCUMENT_NOT_READY');await eda.dmt_EditorControl.activateDocument(tab);const ready=await eda.dmt_EditorControl.waitForDocumentReady(tab,30000);if(!ready)throw Error('MM_DOCUMENT_NOT_READY');return {uuid:target,tabId:String(tab)}`
-  const opened=await this.run(this.exe,['invoke','--session',id,'--timeout','40000','--code',code],60000)
-  if(id!==this.selected)throw Error('窗口已切换')
-  this.current={...this.current,project:this.current?.project||'',uuid:this.current?.uuid||'',document:opened.uuid}
-  return opened
+  const epoch=this.epoch
+  const data=await this.run(this.exe,['invoke','--session',id,'--timeout','50000','--args',JSON.stringify({openDocumentId:uuid,previewQuality:'high'}),'--code',liveDesignCode],70000)
+  if(id!==this.selected||epoch!==this.epoch)throw Error('窗口或工程已变化')
+  if(data?.project?.uuid){
+   const result=this.cacheLive({...data,project:{...data.project,...(this.currentPath?{path:this.currentPath}:{})}})
+   this.current={...this.current,project:data.project.name||this.current?.project||'',uuid:data.project.uuid,document:result.currentDocument?.id||uuid}
+   return {uuid:result.currentDocument?.id||uuid,tabId:result.currentDocument?.tabId||String(uuid)}
+  }
+  if(data?.uuid){
+   this.current={...this.current,project:this.current?.project||'',uuid:this.current?.uuid||'',document:data.uuid}
+   this.resetReadCache()
+   return {uuid:data.uuid,tabId:data.tabId||String(data.uuid)}
+  }
+  throw Error('嘉立创 EDA 未返回切换后的文档')
  })
  }
  async focusObject(target){
@@ -589,7 +763,7 @@ export class EasyEdaCliAdapter{
     id=reusable.sessionId
     label=(reusable.path?basename(reusable.path):reusable.title||'嘉立创 EDA')+' · '+id.slice(0,6)
    }else{
-    const opened=await this.openProjectPath(this.currentPath,{visible:true,keepSelection:true})
+    const opened=await this.openProjectPath(this.currentPath,{visible:true,keepSelection:true,__insideExclusive:true})
     id=opened.selected
     label=basename(this.currentPath)+' · '+id.slice(0,6)
    }
@@ -619,58 +793,88 @@ export class EasyEdaCliAdapter{
   await this.detect()
   let rows=[]
   try{rows=await this.listSessions()}catch{}
-  const existing=rows.find(row=>row.status==='alive')
-  if(existing)return existing
+  const existing=rows.find(row=>row.status==='alive'&&row.headless===true&&(!row.mode||row.mode==='ONLINE'))||rows.find(row=>row.status==='alive')
+  if(existing){this.onlineSessionId=existing.sessionId;return existing}
   const session=await this.run(this.exe,['open','--headless','--mode','online'],90000)
   if(!session?.sessionId)throw Error('嘉立创 EDA 静默启动失败')
+  this.onlineSessionId=session.sessionId
   return session
  })
  }
- async openDesktopLogin(){
+ async openDesktopLogin(options={}){
  return this.exclusive(async()=>{
   await this.detect()
-  let rows=[]
-  try{rows=await this.listSessions()}catch{}
-  const online=rows.filter(row=>row.status==='alive'&&(!row.mode||row.mode==='ONLINE'))
-  let sessionId=online.find(row=>row.headless)?.sessionId||online[0]?.sessionId
+  let sessionId=this.onlineSessionId
   if(!sessionId){
-   const session=await this.run(this.exe,['open','--headless','--mode','online'],90000)
-   sessionId=session?.sessionId
+   let rows=[]
+   try{rows=await this.listSessions()}catch{}
+   const online=rows.filter(row=>row.status==='alive'&&(!row.mode||row.mode==='ONLINE'))
+   sessionId=online.find(row=>row.headless)?.sessionId||online[0]?.sessionId
+   if(!sessionId){
+    const session=await this.run(this.exe,['open','--headless','--mode','online'],90000)
+    sessionId=session?.sessionId
+   }
+   if(sessionId)this.onlineSessionId=sessionId
   }
   if(!sessionId)throw Error('嘉立创 EDA 静默启动失败')
-  const result=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','20000','--code',desktopLogin],30000)
+  const waitMs=Math.max(0,Math.min(120000,Number(options?.waitMs)||0))
+  const args=waitMs>0?['--args',JSON.stringify({waitMs})]:[]
+  const result=await this.run(this.exe,['invoke','--session',sessionId,'--timeout',String(waitMs>0?Math.max(20000,waitMs+5000):20000),...args,'--code',desktopLogin],waitMs>0?waitMs+30000:30000)
   if(!result?.opened&&!result?.alreadyLoggedIn)throw Error('嘉立创桌面登录窗口未能打开')
+  if(result?.loggedIn||result?.alreadyLoggedIn)this.accountInfo=result
   return result
  })
  }
- async getAccountInfo(){
+ async waitForLogin(timeoutMs=30000){
+  return this.exclusive(async()=>{
+   await this.detect()
+   const sessionId=await this.onlineSession()
+   const waitMs=Math.max(0,Math.min(120000,Number(timeoutMs)||0))
+   const result=await this.run(this.exe,['invoke','--session',sessionId,'--timeout',String(Math.max(15000,waitMs+5000)),'--args',JSON.stringify({waitMs}),'--code',waitForLoginCode],waitMs+20000)
+   if(result?.loggedIn)this.accountInfo=result
+   return result
+  })
+ }
+ async getAccountInfo(options={}){
+ if(this.accountInfo&&options?.fresh!==true)return this.accountInfo
  return this.exclusive(async()=>{
   await this.detect()
   const sessionId=await this.onlineSession()
-  return this.run(this.exe,['invoke','--session',sessionId,'--timeout','15000','--code',accountInfo],25000)
+  const result=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','15000','--code',accountInfo],25000)
+  this.accountInfo=result
+  return result
  })
  }
- async listWorkspaceProjects(){
+ async listWorkspaceProjects(options={}){
  return this.exclusive(async()=>{
   await this.detect()
   const sessionId=await this.onlineSession()
-  const data=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','30000','--code',workspaceProjects],60000)
+  const cliArgs=options?.allowLoggedOut===true?['--args',JSON.stringify({allowLoggedOut:true})]:[]
+  const data=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','30000',...cliArgs,'--code',workspaceProjects],60000)
   if(!data||!Array.isArray(data.projects))throw Error('嘉立创 EDA 未能返回工程列表')
+  if(data.account)this.accountInfo=data.account
   return data
  })
  }
- async openWorkspaceProject(projectUuid){
+ async openWorkspaceProject(projectUuid,options={}){
  if(typeof projectUuid!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(projectUuid))throw Error('工程标识无效')
+ const report=(progress,message)=>{try{options?.onProgress?.(progress,message)}catch{}}
  return this.exclusive(async()=>{
   await this.detect()
-  const rows=await this.listSessions()
-  const online=rows.filter(row=>row.status==='alive'&&(!row.mode||row.mode==='ONLINE'))
-  let sessionId=online.find(row=>row.headless===true)?.sessionId
+  report(15,'正在连接嘉立创工作区…')
+  let sessionId=this.onlineSessionId
+  if(!sessionId){
+   const rows=await this.listSessions()
+   const online=rows.filter(row=>row.status==='alive'&&(!row.mode||row.mode==='ONLINE'))
+   sessionId=online.find(row=>row.headless===true)?.sessionId
+  }
   if(!sessionId){
    const opened=await this.run(this.exe,['open','--headless','--mode','online'],90000)
    sessionId=String(opened?.sessionId||'')
    if(!sessionId)throw Error('嘉立创 EDA 静默启动失败')
   }
+  this.onlineSessionId=sessionId
+  report(35,'正在打开在线工程并等待图纸就绪…')
   const project=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','70000','--args',JSON.stringify({uuid:projectUuid}),'--code',openOnlineProjectCode],90000)
   if(!project?.uuid)throw Error('嘉立创 EDA 未返回打开的工程')
   this.windows=[...new Set([...this.windows,sessionId])]
@@ -678,6 +882,9 @@ export class EasyEdaCliAdapter{
   this.current={project:project.name,uuid:project.uuid,...(project.document?{document:project.document}:{})}
   this.currentPath=''
   this.fault=''
+  report(65,'正在读取图纸与生成预览…')
+  await this._readLiveInExclusive({previewQuality:'high',waitProjectMs:0}).catch(()=>null)
+  report(90,'正在同步工程结构…')
   return project
  })
  }

@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type React from 'react'
 import {
   Check,
@@ -65,6 +65,7 @@ type LibraryProject = {
   pinned: boolean
   addedAt: number
   lastOpenedAt: number
+  draft?: boolean
 }
 
 type LibraryPayload = {
@@ -134,17 +135,22 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
   const [busyId, setBusyId] = useState('')
   const [batchBusy, setBatchBusy] = useState(false)
   const [docBusyId, setDocBusyId] = useState('')
+  const [structureBusy, setStructureBusy] = useState(false)
   const [structure, setStructure] = useState<MakerMindDesignStructure | null>(null)
+  const bindingQueue = useRef(Promise.resolve())
 
   const applyLibrary = useCallback((payload: LibraryPayload | undefined): void => {
     if (Array.isArray(payload?.projects)) setLibrary(payload.projects)
   }, [])
 
-  const refreshStructure = useCallback(async (attempts = 4): Promise<boolean> => {
+  const refreshStructure = useCallback(async (attempts = 4, fresh = false): Promise<boolean> => {
     if (!window.makerMind) return false
     for (let attempt = 0; attempt < attempts; attempt++) {
       try {
-        const next = (await window.makerMind('design-structure')) as MakerMindDesignStructure
+        const next = (await window.makerMind(
+          'design-structure',
+          fresh ? { fresh: true } : undefined
+        )) as MakerMindDesignStructure
         if (next?.project) {
           setStructure(next)
           window.dispatchEvent(
@@ -211,6 +217,13 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
       }) || (() => {}),
     [refresh, refreshStructure]
   )
+  useEffect(
+    () =>
+      window.makerMindOn?.('mm:account-updated', (payload: { loggedIn?: boolean; workspaceSynced?: boolean }) => {
+        if (payload?.loggedIn || payload?.workspaceSynced) void refresh(false)
+      }) || (() => {}),
+    [refresh]
+  )
 
   const currentId = useMemo(() => {
     if (!status) return ''
@@ -273,10 +286,15 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
       const result = (await window.makerMind('open-library-project', {
         id: entry.id
       })) as MakerMindOpenProjectResult & { library?: LibraryPayload }
-      await bindMakerMindProject(result)
       applyLibrary(result.library)
       await refresh(false)
-      await refreshStructure()
+      void refreshStructure(2)
+      bindingQueue.current = bindingQueue.current
+        .then(() => bindMakerMindProject(result))
+        .then(() => refresh(false))
+        .catch((cause: unknown) => {
+          setError(`工程已打开，但聊天工作区绑定失败：${String(cause).replace(/^.*Error: /, '')}`)
+        }) as Promise<void>
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))
     } finally {
@@ -286,13 +304,39 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
 
   const openDesignDocument = async (uuid: string): Promise<void> => {
     if (!window.makerMind || docBusyId) return
+    const target = structure?.boards.flatMap((board) => {
+      const page = board.schematic?.pages.find((item) => item.id === uuid)
+      if (page) return [{ id: page.id, name: page.name, type: 1 }]
+      if (board.pcb?.id === uuid) return [{ id: board.pcb.id, name: board.pcb.name, type: 3 }]
+      return []
+    })?.[0]
+    const message = `正在切换到 ${target?.name || '目标图页'}…`
+    const report = (state: string, progress: number, detail = message): void => {
+      window.dispatchEvent(
+        new CustomEvent('makermind-design-busy', {
+          detail: {
+            state,
+            progress,
+            message: detail,
+            id: uuid,
+            name: target?.name || '图页',
+            type: target?.type
+          }
+        })
+      )
+    }
     setDocBusyId(uuid)
     setError('')
+    report('switching', 20)
     try {
       await window.makerMind('open-eda-document', { uuid })
+      report('switching', 75, '图纸已读取，正在更新工程结构…')
       await Promise.all([refresh(false), refreshStructure()])
+      report('done', 100, '图页已就绪')
     } catch (cause) {
-      setError(String(cause).replace(/^.*Error: /, ''))
+      const message = String(cause).replace(/^.*Error: /, '')
+      report('failed', 100, message)
+      setError(message)
     } finally {
       setDocBusyId('')
     }
@@ -420,7 +464,7 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
         failures.push(`${entry.alias || entry.name}：${String(cause).replace(/^.*Error: /, '')}`)
       }
     }
-    await refresh(false)
+    await Promise.all([refresh(false), refreshStructure(2)])
     setBatchBusy(false)
     if (failures.length) setError(failures.join('；'))
   }
@@ -443,6 +487,17 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
 
   const connectionLabel = getConnectionLabel(status, loading)
   const connected = Boolean(status?.selected)
+  const manualRefresh = async (): Promise<void> => {
+    if (structureBusy) return
+    setStructureBusy(true)
+    setError('')
+    try {
+      await refresh(true)
+      await refreshStructure(1, true)
+    } finally {
+      setStructureBusy(false)
+    }
+  }
 
   return (
     <div
@@ -463,10 +518,10 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
               size="icon-xs"
               aria-label="刷新连接状态和工程库"
               title="刷新连接状态和工程库"
-              disabled={loading || batchBusy}
-              onClick={() => void refresh(true)}
+              disabled={loading || batchBusy || structureBusy}
+              onClick={() => void manualRefresh()}
             >
-              <RefreshCw className={cn('size-3.5', (loading || batchBusy) && 'animate-spin')} />
+              <RefreshCw className={cn('size-3.5', (loading || batchBusy || structureBusy) && 'animate-spin')} />
             </Button>
             <Button
               type="button"
@@ -676,7 +731,11 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
               const selected = selectedIds.has(entry.id)
               const opening = busyId === entry.id
               const meta = [
-                entry.source === 'local' ? '本地工程' : entry.teamName || '个人工程',
+                entry.draft
+                  ? '空白草稿 · 尚未生成'
+                  : entry.source === 'local'
+                    ? '本地工程'
+                    : entry.teamName || '个人工程',
                 shortFolder(entry.folderPath)
               ]
                 .filter(Boolean)
@@ -730,7 +789,15 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
                         <span className="truncate">{meta || '已导入'}</span>
                       </div>
                       <div className="mt-0.5 text-2xs text-muted-foreground">
-                        {opening ? '正在打开…' : current ? '当前工程' : '点击打开'}
+                        {opening
+                          ? '正在打开…'
+                          : entry.draft
+                            ? current
+                              ? '当前草稿 · 在聊天中许愿'
+                              : '点击打开草稿'
+                            : current
+                              ? '当前工程'
+                              : '点击打开'}
                       </div>
                     </button>
                     {!selectionMode ? (

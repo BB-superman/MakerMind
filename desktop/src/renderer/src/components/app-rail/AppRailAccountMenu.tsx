@@ -70,11 +70,11 @@ export function AppRailAccountMenu({
   const hasOpenedMenu = useLatchedOpen(menuOpen)
   const sidebarOpen = useAppStoreKey('sidebarOpen')
   const settingsLabel = t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')
-  const refreshAccount = useCallback(async (): Promise<void> => {
+  const refreshAccount = useCallback(async (force = false): Promise<void> => {
     if (!window.makerMind) return
     try {
       setEdaAccount(
-        (await window.makerMind('eda-account')) as {
+        (await window.makerMind('eda-account', { force })) as {
           available?: boolean
           loggedIn: boolean
           displayName?: string
@@ -87,8 +87,16 @@ export function AppRailAccountMenu({
   }, [])
   useEffect(() => {
     void refreshAccount()
-    const timer = window.setInterval(() => void refreshAccount(), 10000)
-    return () => window.clearInterval(timer)
+    return (
+      window.makerMindOn?.('mm:account-updated', (payload: {
+        available?: boolean
+        loggedIn: boolean
+        displayName?: string
+        avatar?: string
+      }) => {
+        setEdaAccount(payload)
+      }) || (() => {})
+    )
   }, [refreshAccount])
   useEffect(() => {
     setAvatarFailed(false)
@@ -109,9 +117,6 @@ export function AppRailAccountMenu({
         onOpenChange={(open) => {
           if (open) {
             viewAtOpenRef.current = useAppStore.getState().activeView
-            void refreshAccount()
-          } else {
-            void refreshAccount()
           }
           setMenuOpen(open)
           help.handleMenuOpenChange(open)
@@ -187,7 +192,7 @@ export function AppRailAccountMenu({
       <MakerMindProjectPickerDialog
         open={projectsOpen}
         onOpenChange={setProjectsOpen}
-        onOpened={() => void refreshAccount()}
+        onOpened={() => void refreshAccount(false)}
       />
       {milestones ? (
         <span id={setupDescriptionId} className="sr-only">

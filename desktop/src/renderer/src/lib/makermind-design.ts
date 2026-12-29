@@ -31,6 +31,7 @@ export type MakerMindDesignStructure = {
     uuid: string
     name: string
     path?: string
+    draft?: boolean
   } | null
   boards: MakerMindDesignBoard[]
   currentDocument: MakerMindDesignDocument | null

@@ -71,6 +71,15 @@ function scanLocalProjectPaths(roots, maxDepth = 3) {
   return [...new Set(found)];
 }
 
+function isDraftProjectPath(path) {
+  if (!path) return false;
+  try {
+    return JSON.parse(readFileSync(join(path, ".makermind-wish.json"), "utf8")).state === "draft";
+  } catch {
+    return false;
+  }
+}
+
 export async function startMakerMind() {
   const folder = app.getPath("userData"),
     file = join(folder, "mm-connections.bin"),
@@ -148,7 +157,7 @@ export async function startMakerMind() {
     workspaceSync = { count: projects.length, syncedAt: Date.now(), error: "" };
     return result.summary;
   };
-  const syncCurrentProjectToLibrary = (previousPath = "") => {
+  const syncCurrentProjectToLibrary = (previousPath = "", draft) => {
     const status = eda.status();
     if (!status.project || !status.uuid) return;
     const remembered = rememberCurrentProject(projectLibrary, {
@@ -156,6 +165,7 @@ export async function startMakerMind() {
       name: status.project,
       path: status.path || "",
       previousPath,
+      draft: draft === undefined ? isDraftProjectPath(status.path) : draft,
     });
     if (remembered.changed) {
       projectLibrary = remembered.projects;
@@ -187,7 +197,7 @@ export async function startMakerMind() {
     },
     onProjectOpened: (openedProject = {}) => {
       running = true;
-      syncCurrentProjectToLibrary(openedProject.previousPath || "");
+      syncCurrentProjectToLibrary(openedProject.previousPath || "", openedProject.draft === true);
     },
     notify: (payload) => {
       for (const contents of webContents.getAllWebContents()) {
@@ -196,7 +206,10 @@ export async function startMakerMind() {
     },
   });
   const libraryPayload = () => ({
-    projects: projectLibrary,
+    projects: projectLibrary.map((entry) => ({
+      ...entry,
+      draft: entry.draft === true || isDraftProjectPath(entry.localPath),
+    })),
     currentUuid: eda.status().uuid || "",
     currentPath: eda.status().path || "",
     workspaceSync,
@@ -204,32 +217,51 @@ export async function startMakerMind() {
   async function openLibraryEntry(id) {
     const entry = projectLibrary.find((item) => item.id === id);
     if (!entry) throw Error("工程库中找不到该工程");
+    const report = (state, progress, message) =>
+      broadcast("mm:project-progress", {
+        state,
+        progress,
+        message,
+        projectId: entry.id,
+        projectName: entry.name,
+      });
+    report("opening", 8, `正在打开“${entry.name}”…`);
     let result;
     let workspacePath;
-    if (entry.localPath && existsSync(entry.localPath)) {
-      result = await eda.openProjectPath(entry.localPath);
-      workspacePath = entry.localPath.toLowerCase().endsWith(".eprj3")
-        ? entry.localPath
-        : dirname(entry.localPath);
-    } else if (entry.edaProjectUuid) {
-      result = await eda.openWorkspaceProject(entry.edaProjectUuid);
-      workspacePath = join(folder, "eda-workspaces", entry.edaProjectUuid);
-      mkdirSync(workspacePath, { recursive: true });
-    } else {
-      throw Error("本地工程不存在，请重新导入或移除该条目");
+    try {
+      if (entry.localPath && existsSync(entry.localPath)) {
+        result = await eda.openProjectPath(entry.localPath, {
+          onProgress: (progress, message) => report("opening", progress, message),
+        });
+        workspacePath = entry.localPath.toLowerCase().endsWith(".eprj3")
+          ? entry.localPath
+          : dirname(entry.localPath);
+      } else if (entry.edaProjectUuid) {
+        result = await eda.openWorkspaceProject(entry.edaProjectUuid, {
+          onProgress: (progress, message) => report("opening", progress, message),
+        });
+        workspacePath = join(folder, "eda-workspaces", entry.edaProjectUuid);
+        mkdirSync(workspacePath, { recursive: true });
+      } else {
+        throw Error("本地工程不存在，请重新导入或移除该条目");
+      }
+      running = true;
+      entry.lastOpenedAt = Date.now();
+      if (result?.name) entry.name = result.name;
+      persistProjectLibrary();
+      syncCurrentProjectToLibrary();
+      report("done", 100, "工程已就绪");
+      return {
+        ...result,
+        path: result?.path || "",
+        workspacePath,
+        entry,
+        library: libraryPayload(),
+      };
+    } catch (cause) {
+      report("failed", 100, String(cause?.message || cause));
+      throw cause;
     }
-    running = true;
-    entry.lastOpenedAt = Date.now();
-    if (result?.name) entry.name = result.name;
-    persistProjectLibrary();
-    syncCurrentProjectToLibrary();
-    return {
-      ...result,
-      path: result?.path || "",
-      workspacePath,
-      entry,
-      library: libraryPayload(),
-    };
   }
   const skills = { list: listSkills, inspect: inspectSkill };
   const proxy = await gateway(
@@ -260,6 +292,29 @@ export async function startMakerMind() {
   let edaDiscoverySources = [];
   let edaCandidateCount = 0;
   let edaAccount = null;
+  let edaAccountAt = 0;
+  let accountWaitInFlight = false;
+  const broadcast = (channel, payload) => {
+    for (const contents of webContents.getAllWebContents()) {
+      if (!contents.isDestroyed()) contents.send(channel, payload);
+    }
+  };
+  const rememberEdaAccount = (account, options = {}) => {
+    if (!account) return null;
+    const loggedIn = account.loggedIn === true || account.alreadyLoggedIn === true;
+    edaAccount = {
+      loggedIn,
+      displayName: loggedIn ? account.displayName || account.nickname || "" : "",
+      avatar:
+        normalizeEdaAvatar(account.avatar) ||
+        (loggedIn ? edaAccount?.avatar || "" : ""),
+    };
+    edaAccountAt = Date.now();
+    if (options.broadcast === true) {
+      broadcast("mm:account-updated", { ...edaAccount, ...(options.extra || {}) });
+    }
+    return edaAccount;
+  };
   if (rememberedEda && existsSync(rememberedEda)) eda.exe = rememberedEda;
   const edaStatus = () => ({
     ...eda.status(),
@@ -354,13 +409,13 @@ export async function startMakerMind() {
       running = true;
       updateStartup({stage:"connecting",progress:45,message:"正在连接嘉立创编辑器"});
       updateStartup({stage:"account",progress:65,message:"正在恢复嘉立创账号",loggedIn:false});
-      const account=await eda.getAccountInfo();
+      const listed=await eda.listWorkspaceProjects({allowLoggedOut:true});
+      const account=rememberEdaAccount(listed?.account||{loggedIn:false});
       if(!account?.loggedIn){
         updateStartup({stage:"needs-login",progress:65,message:"请登录嘉立创账号后继续",loggedIn:false,canSkip:true});
         return;
       }
       updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});
-      const listed=await eda.listWorkspaceProjects();
       syncAllWorkspaceProjects(listed);
       updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",loggedIn:true,canRetry:false,canSkip:false});
     } catch(cause) {
@@ -385,13 +440,19 @@ export async function startMakerMind() {
     if(op==="startup-skip"){updateStartup({stage:"ready",progress:100,message:"已进入未连接模式",canRetry:false,canSkip:false});return startupState}
     if(op==="startup-login"){
       updateStartup({stage:"account",progress:65,message:"等待嘉立创账号登录",canRetry:false,canSkip:true})
-      eda.openDesktopLogin().then(async()=>{
-        for(let i=0;i<120;i++){
-          const account=await eda.getAccountInfo().catch(()=>null)
-          if(account?.loggedIn){updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});try{const listed=await eda.listWorkspaceProjects();syncAllWorkspaceProjects(listed);updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",canRetry:false,canSkip:false})}catch(cause){updateStartup({stage:"failed",message:String(cause.message||cause),error:String(cause.message||cause),canRetry:true,canSkip:true})}return}
-          await new Promise(resolve=>setTimeout(resolve,500))
+      eda.openDesktopLogin({waitMs:60000}).then(async(login)=>{
+        const account=rememberEdaAccount(login?.loggedIn||login?.alreadyLoggedIn?login:null)
+        if(!account?.loggedIn){
+          updateStartup({stage:"needs-login",progress:65,message:"登录尚未完成，请重试",canRetry:true,canSkip:true})
+          return
         }
-        updateStartup({stage:"needs-login",progress:65,message:"登录尚未完成，请重试",canRetry:true,canSkip:true})
+        updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true})
+        try{
+          const listed=await eda.listWorkspaceProjects()
+          rememberEdaAccount(listed?.account||account)
+          syncAllWorkspaceProjects(listed)
+          updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",canRetry:false,canSkip:false})
+        }catch(cause){updateStartup({stage:"failed",message:String(cause.message||cause),error:String(cause.message||cause),canRetry:true,canSkip:true})}
       }).catch(cause=>updateStartup({stage:"failed",message:String(cause.message||cause),error:String(cause.message||cause),canRetry:true,canSkip:true}))
       return startupState
     }
@@ -406,38 +467,41 @@ export async function startMakerMind() {
     if (op === "select") {eda.selectSession(args.id);await detect(false);return edaStatus()}
     if (op === "eda-account") {
       await ensureEdaExecutable(false);
-      if (!eda.exe || !(await isExecutableRunning(eda.exe))) {
-        running = false;
+      if (!eda.exe) {
         return { available: false, loggedIn: false, displayName: "" };
       }
-      try {
-        const account = await eda.getAccountInfo();
-        edaAccount = {
-          loggedIn: account.loggedIn === true,
-          displayName: account.displayName || "",
-          avatar: normalizeEdaAvatar(account.avatar),
-        };
-        return { available: true, ...edaAccount };
-      } catch (cause) {
-        return {
-          available: false,
-          ...(edaAccount || { loggedIn: false, displayName: "", avatar: "" }),
-          error: cause.message,
-        };
+      if (args?.force === true && !eda.pending && edaAccountAt < Date.now() - 15000) {
+        try {
+          const account = await eda.getAccountInfo({ fresh: true });
+          rememberEdaAccount(account, { broadcast: true });
+        } catch (cause) {
+          return {
+            available: Boolean(running),
+            ...(edaAccount || { loggedIn: false, displayName: "", avatar: "" }),
+            error: cause.message,
+          };
+        }
       }
+      return { available: Boolean(running), ...(edaAccount || { loggedIn: false, displayName: "", avatar: "" }) };
     }
     if (op === "login-eda") {
       await ensureEdaExecutable(true);
       if (!eda.exe) throw Error("未检测到嘉立创 EDA 专业版，无法静默启动后台服务");
-      const login = await eda.openDesktopLogin();
+      const login = await eda.openDesktopLogin({ waitMs: 0 });
       running = true;
-      await detect(false);
-      if (login.alreadyLoggedIn) {
-        edaAccount = {
-          loggedIn: true,
-          displayName: login.displayName || "",
-          avatar: normalizeEdaAvatar(login.avatar) || edaAccount?.avatar || "",
-        };
+      if (login.alreadyLoggedIn || login.loggedIn) {
+        rememberEdaAccount(login, { broadcast: true });
+      } else if (!accountWaitInFlight) {
+        accountWaitInFlight = true;
+        void eda.waitForLogin(30000).then(async(account)=>{
+          if(!account?.loggedIn)return;
+          rememberEdaAccount(account,{broadcast:true});
+          try{
+            const listed=await eda.listWorkspaceProjects();
+            rememberEdaAccount(listed?.account||account,{broadcast:true,extra:{workspaceSynced:true}});
+            syncAllWorkspaceProjects(listed);
+          }catch{}
+        }).catch(()=>{}).finally(()=>{accountWaitInFlight=false});
       }
       return login;
     }
@@ -471,9 +535,14 @@ export async function startMakerMind() {
         if(r.canceled||!r.filePaths[0])return
         projectPath=r.filePaths[0]
       }
-      const result=await eda.openProjectPath(projectPath)
-      running=true
-      return result
+      const report=(state,progress,message)=>broadcast("mm:project-progress",{state,progress,message,projectName:basename(projectPath)})
+      report("opening",8,"正在准备打开本地工程…")
+      try{
+        const result=await eda.openProjectPath(projectPath,{onProgress:(progress,message)=>report("opening",progress,message)})
+        running=true
+        report("done",100,"工程已就绪")
+        return result
+      }catch(cause){report("failed",100,String(cause?.message||cause));throw cause}
     }
     if(op==="create-project"){
       await ensureEdaExecutable(true)
@@ -483,9 +552,17 @@ export async function startMakerMind() {
       return result
     }
     if (op === "read") return eda.read(args.which);
-    if (op === "design-structure") return eda.projectStructure();
-    if (op === "design-live") return eda.liveDesign();
-    if (op === "design-preview") return eda.highQualityPreview(args?.mode);
+    if (op === "design-structure") {
+      const result = await eda.projectStructure({ fresh: args?.fresh === true });
+      if (result?.project) result.project.draft = isDraftProjectPath(result.project.path || "");
+      return result;
+    }
+    if (op === "design-live") {
+      const result = await eda.liveDesign({ fresh: args?.fresh === true });
+      if (result?.project) result.project.draft = isDraftProjectPath(result.project.path || "");
+      return result;
+    }
+    if (op === "design-preview") return eda.highQualityPreview(args?.mode, { fresh: args?.fresh === true });
     if (op === "design-layer-view") return eda.layerView(args?.layers);
     if (op === "design-net-highlight") return eda.highlightNet(args?.name);
     if (op === "open-eda-document") return eda.openDocument(args.uuid);
@@ -504,22 +581,23 @@ export async function startMakerMind() {
       const listed = await eda.listWorkspaceProjects()
       syncAllWorkspaceProjects(listed)
       if (listed.account) {
-        edaAccount = {
-          loggedIn: listed.account.loggedIn === true,
-          displayName: listed.account.displayName || "",
-          avatar: normalizeEdaAvatar(listed.account.avatar) || edaAccount?.avatar || "",
-        };
-      } else edaAccount = null;
+        rememberEdaAccount(listed.account, { broadcast: true, extra: { workspaceSynced: true } });
+      }
       return listed
     }
     if (op === "open-eda-project") {
       await ensureEdaExecutable(true)
       if (!eda.exe) throw Error("未检测到嘉立创 EDA 专业版")
-      const opened = await eda.openWorkspaceProject(args.uuid)
-      running = true
-      const workspacePath = join(folder, "eda-workspaces", opened.uuid)
-      mkdirSync(workspacePath, { recursive: true })
-      return { ...opened, path: "", workspacePath }
+      const report=(state,progress,message)=>broadcast("mm:project-progress",{state,progress,message,projectName:""})
+      report("opening",10,"正在准备打开在线工程…")
+      try{
+        const opened = await eda.openWorkspaceProject(args.uuid,{onProgress:(progress,message)=>report("opening",progress,message)})
+        running = true
+        const workspacePath = join(folder, "eda-workspaces", opened.uuid)
+        mkdirSync(workspacePath, { recursive: true })
+        report("done",100,"工程已就绪")
+        return { ...opened, path: "", workspacePath }
+      }catch(cause){report("failed",100,String(cause?.message||cause));throw cause}
     }
     if (op === "project-library") {
       syncCurrentProjectToLibrary();

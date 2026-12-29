@@ -136,7 +136,7 @@ export async function gateway(config, eda, confirm, options = {}) {
       if (last?.role !== "user") throw Error("仅支持纯文本对话");
       const referenceContext=extractMakerMindReferenceContext(last.content)
       if(referenceContext&&!local(cfg)&&!(await confirm(cfg,referenceContext)))throw Error("已取消发送，工程引用仍保留在 MakerMind 中");
-      const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(180000)])
+      const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(420000)])
       const context=()=>JSON.stringify([eda.selected,eda.current?.uuid,eda.current?.document])
       let stamp=context()
       if(cfg.context!==stamp){cfg.context=stamp;cfg.historyStart=body.messages.length-1}
@@ -181,7 +181,7 @@ export async function gateway(config, eda, confirm, options = {}) {
         cfg,
         entries,
         body,
-        AbortSignal.any([controller.signal, AbortSignal.timeout(180000)]),
+        AbortSignal.any([controller.signal, AbortSignal.timeout(420000)]),
         config.poolEnabled?.() === true,
         cooldowns,
         beforeAttempt,

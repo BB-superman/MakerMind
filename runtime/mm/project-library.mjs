@@ -167,7 +167,7 @@ export function refreshWorkspaceProjects(library, workspaceProjects) {
 
 export function rememberCurrentProject(
   library,
-  { uuid, name, path, previousPath },
+  { uuid, name, path, previousPath, draft = false },
   now = Date.now(),
 ) {
   const projectUuid = cleanText(uuid)
@@ -207,6 +207,7 @@ export function rememberCurrentProject(
       addedAt: now,
       lastOpenedAt: now,
       chatWorkspaceId: '',
+      draft: draft === true,
     }
     return { projects: [...library, entry], changed: true, id: entry.id }
   }
@@ -221,6 +222,10 @@ export function rememberCurrentProject(
   }
   if (localPath && entry.localPath !== localPath) {
     entry = { ...entry, localPath }
+    changed = true
+  }
+  if ((entry.draft === true) !== (draft === true)) {
+    entry = { ...entry, draft: draft === true }
     changed = true
   }
   if (!changed) return { projects: library, changed: false, id: entry.id }

@@ -6,6 +6,7 @@ import {
   CircuitBoard,
   FileText,
   Layers3,
+  LoaderCircle,
   LocateFixed,
   PanelLeftClose,
   Plus,
@@ -49,24 +50,62 @@ function documentIcon(type: number): React.JSX.Element {
   )
 }
 
+type DesignOperation = {
+  state: 'opening' | 'switching'
+  progress: number
+  message: string
+  name?: string
+  cached?: boolean
+}
+
+function DesignOperationPanel({ operation }: { operation: DesignOperation }): React.JSX.Element {
+  const progress = Math.min(100, Math.max(0, Math.round(operation.progress)))
+  return (
+    <div className="w-64 rounded-lg border border-border bg-background/95 px-4 py-3 shadow-xl">
+      <div className="flex items-center gap-2 text-xs font-medium">
+        <LoaderCircle className="size-3.5 shrink-0 animate-spin text-foreground/75" />
+        <span className="min-w-0 flex-1 truncate">{operation.message}</span>
+        <span className="shrink-0 tabular-nums text-muted-foreground">{progress}%</span>
+      </div>
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progress}
+        className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"
+      >
+        <div
+          className="relative h-full overflow-hidden rounded-full bg-foreground/80 transition-[width] duration-500 ease-out"
+          style={{ width: `${progress}%` }}
+        >
+          <span className="absolute inset-y-0 right-0 w-8 rounded-full bg-white/25 blur-[2px] motion-safe:animate-pulse" />
+        </div>
+      </div>
+      {operation.name ? (
+        <div className="mt-2 truncate text-2xs text-muted-foreground">{operation.name}</div>
+      ) : null}
+    </div>
+  )
+}
+
 export function MakerMindDesignWorkspace({
   inspectorHeight = INSPECTOR_DEFAULT_HEIGHT,
   inspectorOpen = true,
   onInspectorHeightChange = () => {},
   onInspectorOpenChange = () => {},
-  onCollapse = () => {},
-  onAvailabilityChange = () => {}
+  onCollapse = () => {}
 }: {
   inspectorHeight?: number
   inspectorOpen?: boolean
   onInspectorHeightChange?: (height: number) => void
   onInspectorOpenChange?: (open: boolean) => void
   onCollapse?: () => void
-  onAvailabilityChange?: (available: boolean) => void
-} = {}): React.JSX.Element | null {
+} = {}): React.JSX.Element {
   const [snapshot, setSnapshot] = useState<MakerMindLiveDesign | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [refreshing, setRefreshing] = useState(false)
+  const [operation, setOperation] = useState<DesignOperation | null>(null)
   const [busyTarget, setBusyTarget] = useState('')
   const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview'>('nets')
   const [previewMode, setPreviewMode] = useState<'2d' | '3d'>('2d')
@@ -79,22 +118,50 @@ export function MakerMindDesignWorkspace({
   const rootRef = useRef<HTMLElement | null>(null)
   const activeChatScope = activeMakerMindChatScope()
   const references = useMakerMindChatReferences(activeChatScope)
-  const inFlight = useRef(false)
+  const refreshRun = useRef<Promise<boolean> | null>(null)
   const previewInFlight = useRef(false)
   const previous = useRef<Map<string, string>>(new Map())
+  const snapshotCache = useRef<Map<string, MakerMindLiveDesign>>(new Map())
+  const lastContext = useRef('')
   const flashTimer = useRef<number | null>(null)
 
-  const refresh = useCallback(async (): Promise<boolean> => {
-    if (!window.makerMind || inFlight.current) return false
-    inFlight.current = true
-    try {
-      const next = (await window.makerMind('design-live')) as MakerMindLiveDesign
-      if (next?.project) {
+  const refresh = useCallback(async (fresh = false): Promise<boolean> => {
+    const makerMind = window.makerMind
+    if (!makerMind) return false
+    if (refreshRun.current) {
+      if (!fresh) return refreshRun.current.catch(() => false)
+      await refreshRun.current.catch(() => false)
+    }
+    const run = (async (): Promise<boolean> => {
+      setRefreshing(true)
+      try {
+        const next = (await makerMind(
+          'design-live',
+          fresh ? { fresh: true } : undefined
+        )) as MakerMindLiveDesign | undefined
+        if (!next?.project || !Array.isArray(next.boards) || next.boards.length === 0) {
+          previous.current = new Map()
+          setChangedRefs(new Set())
+          setSnapshot(next?.project ? next : null)
+          setError('')
+          return false
+        }
+        const contextKey = `${next.project.uuid}|${next.currentDocument?.id || ''}`
+        const contextChanged = Boolean(lastContext.current && lastContext.current !== contextKey)
+        if (!lastContext.current) {
+          setInspectorTab(next.currentDocument?.type === 1 ? 'components' : 'nets')
+        } else if (contextChanged) {
+          setSelectedNet('')
+          setComponentQuery('')
+          setComponentFilter('all')
+          setLayerPreset('all')
+        }
+        lastContext.current = contextKey
         const nextMap = new Map(
           next.components.map((component) => [component.ref, componentSignature(component)])
         )
         const changed = new Set<string>()
-        if (previous.current.size > 0) {
+        if (!contextChanged && previous.current.size > 0) {
           for (const [ref, signature] of nextMap) {
             if (previous.current.has(ref) && previous.current.get(ref) !== signature) {
               changed.add(ref)
@@ -106,29 +173,41 @@ export function MakerMindDesignWorkspace({
           setChangedRefs(changed)
           if (flashTimer.current !== null) window.clearTimeout(flashTimer.current)
           flashTimer.current = window.setTimeout(() => setChangedRefs(new Set()), 1800)
+        } else {
+          setChangedRefs(new Set())
         }
-      } else {
+        snapshotCache.current.set(contextKey, next)
+        setSnapshot(next)
+        const scope = activeMakerMindChatScope()
+        if (scope) updateMakerMindReferencesFromSnapshot(scope, next)
+        setError('')
+        return true
+      } catch (cause) {
         previous.current = new Map()
         setChangedRefs(new Set())
+        setSnapshot(null)
+        setError(String(cause).replace(/^.*Error: /, ''))
+        return false
+      } finally {
+        setRefreshing(false)
       }
-      setSnapshot(next)
-      const scope = activeMakerMindChatScope()
-      if (scope) updateMakerMindReferencesFromSnapshot(scope, next)
-      setError('')
-      return true
-    } catch (cause) {
-      setError(String(cause).replace(/^.*Error: /, ''))
-      return false
+    })()
+    refreshRun.current = run
+    try {
+      return await run
     } finally {
-      inFlight.current = false
+      if (refreshRun.current === run) refreshRun.current = null
     }
   }, [])
 
-  const refreshPreview = useCallback(async (): Promise<void> => {
+  const refreshPreview = useCallback(async (fresh = false): Promise<void> => {
     if (!window.makerMind || previewInFlight.current) return
     previewInFlight.current = true
     try {
-      const next = (await window.makerMind('design-preview', { mode: previewMode })) as {
+      const next = (await window.makerMind('design-preview', {
+        mode: previewMode,
+        ...(fresh ? { fresh: true } : {})
+      })) as {
         projectUuid?: string
         documentId?: string
         preview?: MakerMindLiveDesign['preview']
@@ -157,58 +236,152 @@ export function MakerMindDesignWorkspace({
   }, [previewMode])
 
   useEffect(() => {
-    void refresh()
+    void refresh(false)
     return () => {
       if (flashTimer.current !== null) window.clearTimeout(flashTimer.current)
     }
   }, [refresh])
 
-  const refreshAll = useCallback(async (attempts = 1): Promise<void> => {
+  const refreshAll = useCallback(async (attempts = 1, fresh = false): Promise<void> => {
     let ready = false
     for (let attempt = 0; attempt < attempts; attempt++) {
-      ready = await refresh()
+      ready = await refresh(fresh)
       if (ready) break
       if (attempt + 1 < attempts) {
         await new Promise((resolve) => window.setTimeout(resolve, 900 * (attempt + 1)))
       }
     }
     if (!ready) return
-    await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
-    await refreshPreview()
-  }, [refresh, refreshPreview])
+    if (previewMode === '3d') await refreshPreview(fresh)
+  }, [previewMode, refresh, refreshPreview])
 
   useEffect(
     () =>
       window.makerMindOn?.('mm:wish-progress', (payload: { stage?: string; message?: string }) => {
         if (payload?.stage === 'generated') {
-          window.setTimeout(() => void refreshAll(5), 120)
+          window.setTimeout(() => void refreshAll(1), 120)
           setNotice('AI 许愿工程已生成，正在读取嘉立创 EDA 实际内容')
         } else if (payload?.stage === 'failed') {
           setNotice(payload.message || 'AI 许愿生成失败，草稿保持不变')
+        } else if (payload?.message) {
+          setNotice(payload.message)
         }
       }) || (() => {}),
     [refreshAll]
   )
 
   useEffect(() => {
-    const onProjectReady = (): void => {
-      void refreshAll(5)
+    const onProjectReady = (event: Event): void => {
+      const detail = (event as CustomEvent<{ uuid?: string }>).detail
+      if (detail?.uuid) {
+        setSnapshot((current) =>
+          current?.project?.uuid && current.project.uuid !== detail.uuid ? null : current
+        )
+      }
+      setNotice('正在读取嘉立创工程…')
+      void refreshAll(1).finally(() => setNotice(''))
     }
     window.addEventListener('makermind-project-ready', onProjectReady)
     return () => window.removeEventListener('makermind-project-ready', onProjectReady)
   }, [refreshAll])
+
+  useEffect(() => {
+    const offProjectProgress =
+      window.makerMindOn?.(
+        'mm:project-progress',
+        (payload: {
+          state?: string
+          progress?: number
+          message?: string
+          projectName?: string
+        }) => {
+          if (payload?.state === 'opening') {
+            setOperation({
+              state: 'opening',
+              progress: Number(payload.progress) || 0,
+              message: payload.message || '正在打开嘉立创工程…',
+              name: payload.projectName
+            })
+          } else if (payload?.state === 'done') {
+            setOperation(null)
+          } else if (payload?.state === 'failed') {
+            setOperation(null)
+            if (payload.message) setNotice(payload.message)
+          }
+        }
+      ) || (() => {})
+    const onDesignBusy = (event: Event): void => {
+      const detail = (
+        event as CustomEvent<{
+          state?: string
+          progress?: number
+          message?: string
+          id?: string
+          name?: string
+        }>
+      ).detail
+      if (detail?.state === 'switching') {
+        const projectUuid = lastContext.current.split('|')[0]
+        const cached =
+          projectUuid && detail.id
+            ? snapshotCache.current.get(`${projectUuid}|${detail.id}`)
+            : undefined
+        if (cached) {
+          previous.current = new Map()
+          setChangedRefs(new Set())
+          setSelectedNet('')
+          setComponentQuery('')
+          setComponentFilter('all')
+          setLayerPreset('all')
+          setSnapshot(cached)
+          lastContext.current = `${projectUuid}|${detail.id}`
+        }
+        setOperation({
+          state: 'switching',
+          progress: Number(detail.progress) || 15,
+          message: detail.message || `正在切换到 ${detail.name || '目标图页'}…`,
+          name: detail.name,
+          cached: Boolean(cached)
+        })
+      } else if (detail?.state === 'done') {
+        setOperation(null)
+      } else if (detail?.state === 'failed') {
+        setOperation(null)
+        if (detail.message) setNotice(detail.message)
+      }
+    }
+    window.addEventListener('makermind-design-busy', onDesignBusy)
+    return () => {
+      offProjectProgress()
+      window.removeEventListener('makermind-design-busy', onDesignBusy)
+    }
+  }, [])
 
   const changePreviewMode = async (mode: '2d' | '3d'): Promise<void> => {
     if (!window.makerMind || mode === previewMode) return
     setPreviewMode(mode)
     try {
       const next = (await window.makerMind('design-preview', { mode })) as {
+        projectUuid?: string
+        documentId?: string
         preview?: MakerMindLiveDesign['preview']
         updatedAt?: number
       }
-      if (next?.preview) {
-        setSnapshot((current) => current ? { ...current, preview: next.preview ?? null, updatedAt: next.updatedAt || current.updatedAt } : current)
+      if (!next?.preview) {
+        setNotice(`${mode.toUpperCase()} 预览当前不可用`)
+        return
       }
+      setNotice('')
+      setSnapshot((current) => {
+        if (
+          !current?.project ||
+          (next.projectUuid && next.projectUuid !== current.project.uuid) ||
+          (next.documentId && next.documentId !== current.currentDocument?.id)
+        ) {
+          return current
+        }
+        return { ...current, preview: next.preview ?? null, updatedAt: next.updatedAt || current.updatedAt }
+      })
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))
     }
@@ -220,9 +393,9 @@ export function MakerMindDesignWorkspace({
     const ids = preset === 'top' ? [1, 3, 4, 11] : preset === 'bottom' ? [2, 3, 4, 11] : preset === 'copper' ? [1, 2, ...inner] : [1, 2, 3, 4, 11, ...inner]
     setLayerBusy(true)
     try {
-      const next = (await window.makerMind('design-layer-view', { layers: ids })) as { preview?: MakerMindLiveDesign['preview']; updatedAt?: number }
+      const next = (await window.makerMind('design-layer-view', { layers: ids })) as { projectUuid?: string; documentId?: string; preview?: MakerMindLiveDesign['preview']; updatedAt?: number }
       setLayerPreset(preset)
-      if (next?.preview) setSnapshot((current) => current ? { ...current, preview: next.preview ?? null, updatedAt: next.updatedAt || current.updatedAt } : current)
+      if (next?.preview) setSnapshot((current) => current && current.project?.uuid === next.projectUuid && current.currentDocument?.id === next.documentId ? { ...current, preview: next.preview ?? null, updatedAt: next.updatedAt || current.updatedAt } : current)
       setNotice('')
     } catch (cause) {
       setNotice(String(cause).replace(/^.*Error: /, ''))
@@ -235,19 +408,103 @@ export function MakerMindDesignWorkspace({
     setSelectedNet(name)
     if (!window.makerMind || !isPcb) return
     try {
-      const next = (await window.makerMind('design-net-highlight', { name })) as { preview?: MakerMindLiveDesign['preview']; updatedAt?: number }
-      if (next?.preview) setSnapshot((current) => current ? { ...current, preview: next.preview ?? null, updatedAt: next.updatedAt || current.updatedAt } : current)
+      const next = (await window.makerMind('design-net-highlight', { name })) as { projectUuid?: string; documentId?: string; preview?: MakerMindLiveDesign['preview']; updatedAt?: number }
+      if (next?.preview) setSnapshot((current) => current && current.project?.uuid === next.projectUuid && current.currentDocument?.id === next.documentId ? { ...current, preview: next.preview ?? null, updatedAt: next.updatedAt || current.updatedAt } : current)
       setNotice('')
     } catch (cause) {
       setNotice(String(cause).replace(/^.*Error: /, ''))
     }
   }
 
-  useEffect(() => {
-    onAvailabilityChange(Boolean(snapshot?.project && snapshot.boards.length > 0))
-  }, [onAvailabilityChange, snapshot])
-
-  if (!snapshot?.project || snapshot.boards.length === 0) return null
+  if (!snapshot?.project || snapshot.boards.length === 0) {
+    const hasDraft = Boolean(snapshot?.project)
+    return (
+      <aside
+        ref={rootRef}
+        aria-label="嘉立创工程设计工作区"
+        data-testid="makermind-design-workspace"
+        className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-background"
+      >
+        <header className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-2.5">
+          <CircuitBoard className="size-3.5 shrink-0 text-muted-foreground" />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-xs font-semibold">设计工作区</div>
+            <div className="truncate text-2xs text-muted-foreground">
+              {operation?.name || snapshot?.project?.name || '等待选择嘉立创工程'}
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1 text-2xs text-muted-foreground">
+            <span
+              className={cn(
+                'size-1.5 rounded-full',
+                operation || refreshing
+                  ? 'bg-foreground/50 motion-safe:animate-pulse'
+                  : error
+                    ? 'bg-destructive'
+                    : 'bg-muted-foreground/45'
+              )}
+            />
+            {operation ? '打开中' : refreshing ? '读取中' : error ? '读取失败' : hasDraft ? '无图纸' : '未打开'}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            title="刷新实时画面"
+            aria-label="刷新实时画面"
+            disabled={refreshing}
+            onClick={() => void refreshAll(1, true)}
+          >
+            <RefreshCw className={cn('size-3.5', refreshing && 'animate-spin')} />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            title="收起设计工作区"
+            aria-label="收起设计工作区"
+            onClick={onCollapse}
+          >
+            <PanelLeftClose className="size-3.5" />
+          </Button>
+        </header>
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 bg-[#0b0d10] px-8 text-center">
+          {operation ? (
+            <DesignOperationPanel operation={operation} />
+          ) : (
+            <>
+              <CircuitBoard className="size-8 text-muted-foreground/60" />
+              <div className="text-xs font-medium">
+                {refreshing
+                  ? '正在读取当前工程…'
+                  : error
+                    ? '工程画面读取失败'
+                    : hasDraft
+                      ? '这个工程还没有可显示的图纸'
+                      : '还没有打开嘉立创工程'}
+              </div>
+              <p className="max-w-72 text-2xs leading-relaxed text-muted-foreground">
+                {error ||
+                  (hasDraft
+                    ? '空白草稿或生成尚未完成。请在右侧对话中补齐需求后重新生成。'
+                    : '从左侧工程库选择工程，或点击“添加”创建嘉立创工程。')}
+              </p>
+              {!refreshing ? (
+                <Button type="button" size="xs" variant="outline" onClick={() => void refreshAll(1, true)}>
+                  重新读取
+                </Button>
+              ) : null}
+            </>
+          )}
+        </div>
+        {notice ? (
+          <div role="status" className="shrink-0 border-t border-status-warning-text/25 px-2.5 py-1 text-2xs text-status-warning-text">
+            {notice}
+          </div>
+        ) : null}
+      </aside>
+    )
+  }
 
   const current = snapshot.currentDocument
   const isPcb = current?.type === 3
@@ -315,7 +572,7 @@ export function MakerMindDesignWorkspace({
       if (result?.warning) setNotice(result.warning)
       else if (result && result.activated === false)
         setNotice('对象已定位，但未能自动切换到嘉立创 EDA 窗口')
-      requestAnimationFrame(() => void refresh())
+      void refresh()
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))
     } finally {
@@ -339,7 +596,7 @@ export function MakerMindDesignWorkspace({
         activated?: boolean
       }
       if (result?.activated === false) setNotice('文档已打开，但未能自动切换到嘉立创 EDA 窗口')
-      requestAnimationFrame(() => void refresh())
+      void refresh()
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))
     } finally {
@@ -364,8 +621,8 @@ export function MakerMindDesignWorkspace({
           </div>
         </div>
         <span className="inline-flex items-center gap-1 text-2xs text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-status-success motion-safe:animate-pulse" />
-          实时
+          <span className={cn('size-1.5 rounded-full', operation || refreshing ? 'bg-foreground/50 motion-safe:animate-pulse' : snapshot.project.draft ? 'bg-status-warning-text' : 'bg-muted-foreground/45')} />
+          {operation ? (operation.state === 'switching' ? '切换中' : '打开中') : snapshot.project.draft ? '空白草稿' : refreshing ? '读取中' : '只读'}
         </span>
         {isPcb ? (
           <span className="inline-flex overflow-hidden rounded border border-border">
@@ -398,9 +655,10 @@ export function MakerMindDesignWorkspace({
           size="icon-xs"
           title="刷新实时画面"
           aria-label="刷新实时画面"
-          onClick={() => void refreshAll()}
+          disabled={refreshing}
+          onClick={() => void refreshAll(1, true)}
         >
-          <RefreshCw className="size-3.5" />
+          <RefreshCw className={cn('size-3.5', refreshing && 'animate-spin')} />
         </Button>
         <Button
           type="button"
@@ -424,13 +682,37 @@ export function MakerMindDesignWorkspace({
             }
             alt={`${current?.name || '当前文档'} 实时画面`}
             documentId={current?.id || ''}
-            onRefresh={refreshAll}
+            onRefresh={() => void refreshAll(1, true)}
           />
           {current ? (
             <div className="pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1.5 rounded border border-white/10 bg-black/65 px-2 py-1 text-2xs text-white/85 backdrop-blur-sm">
               {documentIcon(current.type)}
               <span className="max-w-48 truncate">{current.name}</span>
               <span className="text-white/45">可缩放 · 只读预览</span>
+            </div>
+          ) : null}
+          {snapshot.project.draft ? (
+            <div className="pointer-events-none absolute right-2 top-2 rounded border border-status-warning-text/35 bg-black/75 px-2 py-1 text-2xs text-status-warning-text backdrop-blur-sm">
+              空白草稿 · 尚未生成完成
+            </div>
+          ) : null}
+          {operation && !(operation.state === 'switching' && operation.cached) ? (
+            <div className="absolute inset-0 z-20 grid place-items-center bg-[#0b0d10]/80 backdrop-blur-[1px]">
+              <DesignOperationPanel operation={operation} />
+            </div>
+          ) : null}
+          {operation?.state === 'switching' && operation.cached ? (
+            <div
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.min(100, Math.max(0, Math.round(operation.progress)))}
+              className="pointer-events-none absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden bg-muted/60"
+            >
+              <div
+                className="h-full rounded-r-full bg-foreground/80 transition-[width] duration-500"
+                style={{ width: `${Math.min(100, Math.max(0, operation.progress))}%` }}
+              />
             </div>
           ) : null}
         </div>

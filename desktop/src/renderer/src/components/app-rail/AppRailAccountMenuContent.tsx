@@ -1,5 +1,5 @@
 import React from 'react'
-import { FolderOpen, LogIn, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react'
+import { FolderOpen, LogIn, PanelLeftClose, PanelLeftOpen, RefreshCw, Settings } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
@@ -26,7 +26,7 @@ export type AppRailAccountMenuContentProps = {
   sidebarOpen: boolean
   onToggleSidebar: () => void
   onOpenProjects: () => void
-  onRefreshAccount?: () => void | Promise<void>
+  onRefreshAccount?: (force?: boolean) => void | Promise<void>
   onOpenSettings: () => void
   onRequestSignOut: () => void
   triggerRef: React.RefObject<HTMLButtonElement | null>
@@ -96,6 +96,10 @@ export function AppRailAccountMenuContent({
         </div>
       </div>
       <DropdownMenuSeparator />
+      <DropdownMenuItem onSelect={() => void onRefreshAccount?.(true)}>
+        <RefreshCw className="size-3.5" />
+        刷新账号状态
+      </DropdownMenuItem>
       <DropdownMenuItem onSelect={onOpenProjects}>
         <FolderOpen className="size-3.5" />
         我的工程

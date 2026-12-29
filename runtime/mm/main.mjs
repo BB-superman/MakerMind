@@ -1,3 +1,4 @@
+import {handlePlanMessage} from './plan-chat.mjs';
 import { app, ipcMain, dialog, safeStorage, shell, webContents } from "electron";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
@@ -757,18 +758,10 @@ export async function startMakerMind() {
       const projectId=metadataKey(s);
       const before=requirements.get(projectId);
       turn.requirementsVersion=before.version;
-      const active=plans.get(projectId);
-      const command=args.text.trim().match(/^(暂停一下|暂停开发|继续开发|取消这次修改|取消开发|重试开发|当前做到哪一步了|查看开发计划|制定开发计划)[？?。]?$/)?.[1];
-      if(command && (active || command==="制定开发计划")){
-        if(turn.mode==="auto"){
-          if(command==="制定开发计划")plans.make(before,requirementFlow.context().projectVersion);
-          else if(/^(暂停|取消|继续|重试)/.test(command)){
-            const action=command.startsWith("暂停")?"pause":command.startsWith("取消")?"cancel":"start";
-            if(action!=="start"||["已暂停","已取消","已失败","已阻塞"].includes(active.status))
-              plans.command(projectId,{planId:active.planId,action});
-          }
-        }
+      const reply=handlePlanMessage({text:args.text,mode:turn.mode,plans,record:before,version:requirementFlow.context().projectVersion});
+      if(reply){
         turn.type="control";
+        turn.planReply=reply;
         return id;
       }
       const operations=requirementOperations(args.text,before);

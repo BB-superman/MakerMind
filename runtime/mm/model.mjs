@@ -1,3 +1,4 @@
+import {sendPlanReply} from './plan-chat.mjs';
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { Readable } from "node:stream";
@@ -155,6 +156,7 @@ export async function gateway(config, eda, confirm, options = {}) {
       if (last?.role !== "user") throw Error("仅支持纯文本对话");
       const requestId = extractRequestId(body.messages)
       const turn = options.conversations?.take(requestId,cfg) ?? {kind:"none",mode:"discussion"}
+      if(turn.planReply)return sendPlanReply(res,body,turn)
       const referenceContext=extractMakerMindReferenceContext(last.content)
       if(referenceContext&&!local(cfg)&&!(await confirm(cfg,referenceContext)))throw Error("已取消发送，工程引用仍保留在 MakerMind 中");
       const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(420000)])

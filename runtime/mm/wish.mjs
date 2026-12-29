@@ -728,7 +728,7 @@ export class WishService {
     } catch {}
   }
 
-  async createDraft(rawName) {
+  async createDraft(rawName, beforeOpen) {
     const name = validateProjectName(rawName);
     mkdirSync(this.root, { recursive: true });
     const id = this.createId();
@@ -745,6 +745,7 @@ export class WishService {
     let opened;
     try {
       if (typeof this.editor.openProject !== "function") throw Error("嘉立创编辑器打开入口不可用");
+      beforeOpen?.();
       opened = await this.editor.openProject(path);
     } catch (error) {
       rmSync(path, { recursive: true, force: true });
@@ -790,7 +791,8 @@ export class WishService {
     return { path: absolute, marker: { ...marker, name: markerName } };
   }
 
-  async generate(cfg, rawWish, { signal = AbortSignal.timeout(300000) } = {}) {
+  async generate(cfg, rawWish, { signal = AbortSignal.timeout(300000), onProgress } = {}) {
+    const publish = state => onProgress ? onProgress(state) : this.publish(state);
     const wish = cleanText(rawWish);
     if (!wish) throw Error("请描述想生成的电路或产品需求");
     if (wish.length > MAX_WISH_LENGTH) throw Error("许愿描述过长，请控制在 4000 字以内");
@@ -811,7 +813,7 @@ export class WishService {
       let planAttempts = 0;
       for (let attempt = 1; attempt <= 3; attempt++) {
         planAttempts = attempt;
-        this.publish({
+        publish({
           stage: "authoring",
           projectName: draft.marker.name,
           attempt,
@@ -836,7 +838,7 @@ export class WishService {
             error?.code !== "ABORT_ERR";
           if (!canRepair) throw error;
           const feedback = messageOf(error).replaceAll(stageRoot, "<临时目录>");
-          this.publish({
+          publish({
             stage: "repairing",
             projectName: draft.marker.name,
             attempt,
@@ -866,7 +868,7 @@ export class WishService {
         const designPath = join(attemptRoot, "design.json");
         const projectPath = join(attemptRoot, "project.eprj3");
         const reportPath = join(attemptRoot, "build-report.json");
-        this.publish({
+        publish({
           stage: "building",
           projectName: draft.marker.name,
           attempt,
@@ -965,7 +967,7 @@ export class WishService {
             error?.code !== "ABORT_ERR";
           if (!canRepair) throw error;
           const safeFeedback = messageOf(error).replaceAll(attemptRoot, "<临时目录>");
-          this.publish({
+          publish({
             stage: "repairing",
             projectName: draft.marker.name,
             attempt,
@@ -982,7 +984,8 @@ export class WishService {
       }
       if (!stagingProject || !summary) throw Error("模型未能在官方 recipe 拓扑上完成通过校验的 PCB 布线");
 
-      this.publish({ stage: "switching", projectName: draft.marker.name, message: "正在发布已验证工程并打开新会话" });
+      signal.throwIfAborted();
+      publish({ stage: "switching", projectName: draft.marker.name, message: "正在发布已验证工程并打开新会话" });
       const draftId = String(draft.marker.id || transaction).replace(/[^a-f0-9]/gi, "").slice(0, 10) || transaction.slice(0, 8);
       const finalPath = join(this.root, `wish-${draftId}-${transaction.slice(0, 8)}.eprj3`);
       if (existsSync(finalPath)) throw Error("已验证工程的目标路径已存在，请重试");
@@ -1001,8 +1004,11 @@ export class WishService {
           "utf8",
         );
       } catch {}
-      const opened = await this.editor.openProject(finalPath);
-      this.onProjectOpened?.({ path: finalPath, previousPath: draft.path, name: draft.marker.name, draft: false });
+      let opened;
+      if (resolve(this.editor.currentPath?.() || ".") === draft.path) {
+        try { opened = await this.editor.openProject(finalPath); } catch { /* retain verified output */ }
+      }
+      if (opened) this.onProjectOpened?.({ path: finalPath, previousPath: draft.path, name: draft.marker.name, draft: false });
       const oldSessions = new Set();
       if (typeof this.editor.sessionIdsForPath === "function") {
         try {
@@ -1012,18 +1018,19 @@ export class WishService {
         } catch {}
       }
       if (typeof this.editor.closeSession === "function") {
-        for (const id of oldSessions) await this.editor.closeSession(id);
+        if (opened) for (const id of oldSessions) await Promise.resolve().then(() => this.editor.closeSession(id)).catch(() => {});
       }
       const result = {
         status: "generated",
         projectName: draft.marker.name,
-        message: "官方 Skill 已生成并校验新的本地嘉立创工程，已在嘉立创 EDA 中重新打开。",
+        path: finalPath, uuid: opened?.uuid || "",
+        message: opened ? "官方 Skill 已生成并校验新的本地嘉立创工程，已在嘉立创 EDA 中重新打开。" : "已生成本地工程，请点击打开工程。",
         summary,
       };
-      this.publish({ ...result, stage: "generated" });
+      publish({ ...result, stage: "generated" });
       return result;
     } catch (error) {
-      this.publish({
+      publish({
         stage: "failed",
         projectName: draft.marker.name,
         message: messageOf(error),

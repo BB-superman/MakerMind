@@ -1,3 +1,4 @@
+import { ConversationCard } from '../../makermind/ConversationCard'
 import { useEffect, type RefObject } from 'react'
 import { BotServerOutageCard } from '@/components/bots/BotServerOutageCard'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
@@ -53,6 +54,14 @@ export function NativeChatStructuredDockFooter({
   return (
     <>
       <NativeChatDockStandaloneJoinedCardSlot />
+      {composerShown && pane.isVisible && isMakerMindDesktop() && (
+        <ConversationCard
+          key={draftScopeKey}
+          tabId={pane.tabId}
+          scope={draftScopeKey}
+          worktreeId={transport?.worktreeId}
+        />
+      )}
       {botServerDown && hostOutage ? (
         <BotServerOutageCard key={hostOutage.environmentId} outage={hostOutage} />
       ) : null}

@@ -2120,7 +2120,7 @@ test('published drafts are cleaned on next startup and project library entries m
   assert.equal(migrated.projects[0].edaProjectUuid,'new')
  }finally{await rm(root,{recursive:true,force:true})}
 })
-test('gateway routes a wish through controlled tool execution and allows the verified project switch',async(t)=>{
+test('gateway rejects direct generation without manual confirmation',async(t)=>{
  const request=global.fetch
  let planCalls=0,finalBody=''
  global.fetch=async(_,options)=>{
@@ -2128,7 +2128,7 @@ test('gateway routes a wish through controlled tool execution and allows the ver
   if(body.tools){
    planCalls++
    const names=body.tools.map(tool=>tool.function.name)
-   assert.equal(names.includes('wish_generate'),true)
+   assert.equal(names.includes('wish_generate'),false)
    assert.equal(names.some(name=>/execute|terminal|script/.test(name)),false)
    return Response.json({choices:[{message:{tool_calls:[{function:{name:'wish_generate',arguments:'{"wish":"做一个串联双电阻回路"}'}}]}}]})
   }
@@ -2143,11 +2143,10 @@ test('gateway routes a wish through controlled tool execution and allows the ver
  const g=await gateway(()=>[cfg],eda,()=>true,{wish})
  t.after(()=>g.server.close())
  const response=await request(g.url+'/x/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+g.token},body:JSON.stringify({model:'m',stream:true,messages:[{role:'user',content:'我想做一个串联双电阻回路'}]})})
- assert.match(await response.text(),/generated/)
+ assert.match(await response.text(),/需求卡/)
  assert.equal(planCalls,1)
- assert.equal(generated,1)
- assert.match(finalBody,/wish_generate/)
- assert.match(finalBody,/status.*generated/)
+ assert.equal(generated,0)
+ assert.equal(finalBody,'')
 })
 
 function reviewFixture(){

@@ -4,6 +4,8 @@ import { join, resolve } from "node:path";
 
 const ALLOWED_DETAIL_KEYS = new Set([
   "attempt",
+  "projectId",
+  "versionId",
   "checkpointId",
   "completed",
   "errorCode",

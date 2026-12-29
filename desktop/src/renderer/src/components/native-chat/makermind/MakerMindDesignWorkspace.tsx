@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   TriangleAlert
 } from 'lucide-react'
+import Landing from '@/components/onboarding/landing/Landing'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import type { MakerMindDesignComponent, MakerMindLiveDesign } from '@/lib/makermind-design'
@@ -814,7 +815,8 @@ export function MakerMindDesignWorkspace({
 
   useEffect(
     () =>
-      window.makerMindOn?.('mm:wish-progress', (payload: { stage?: string; message?: string }) => {
+      window.makerMindOn?.('mm:wish-progress', (payload: { scope?: string; stage?: string; message?: string }) => {
+        if (payload.scope && payload.scope !== activeMakerMindChatScope()) return
         if (payload?.stage === 'generated') {
           window.setTimeout(() => void refreshAll(1), 120)
           setNotice('AI 许愿工程已生成，正在读取嘉立创 EDA 实际内容')
@@ -1352,6 +1354,19 @@ export function MakerMindDesignWorkspace({
             <PanelLeftClose className="size-3.5" />
           </Button>
         </header>
+        {!hasDraft && !operation && !error ? (
+          <>
+            <div className="relative min-h-0 flex-1">
+              <Landing />
+            </div>
+            <div className="flex items-center justify-center gap-2 pb-2 text-xs text-muted-foreground">
+              <span>还没有打开嘉立创工程</span>
+              <Button type="button" variant="ghost" size="xs" disabled={refreshing} onClick={() => void refreshAll(1, true)}>
+                重新读取
+              </Button>
+            </div>
+          </>
+        ) : (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 bg-[#0b0d10] px-8 text-center">
           {operation ? (
             <DesignOperationPanel operation={operation} />
@@ -1380,7 +1395,7 @@ export function MakerMindDesignWorkspace({
               ) : null}
             </>
           )}
-        </div>
+        </div>)}
         {notice ? (
           <div role="status" className="shrink-0 border-t border-status-warning-text/25 px-2.5 py-1 text-2xs text-status-warning-text">
             {notice}

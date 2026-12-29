@@ -1,0 +1,276 @@
+import { createHash, randomUUID } from "node:crypto";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { normalizeProjectPath } from "./project-library.mjs";
+
+export function intent(text) {
+  if (/^(暂停|取消|继续|重试|查看|查询).{0,5}(任务|生成|进度)/.test(text)) return "control";
+  if (/^(为什么|怎么|如何|能否|可以吗|解释|讨论|假如|如果)|[?？]$/.test(text)) return "discussion";
+  if (/检查|审计|体检|DRC|ERC/i.test(text)) return "review";
+  if (/新增|增加|更换|修改|改成|改为|移动|调整|删除/.test(text)) return "change";
+  if (/设计|生成|制作|新建|搭建|创建|做一|做个|画一|build |create |design /i.test(text))
+    return "create";
+  return /工程|器件|电阻|引脚|网络|清单|BOM/i.test(text) ? "query" : "chat";
+}
+
+export class Conversations {
+  constructor({ file, current, wish, models, audit, notify, ready }) {
+    Object.assign(this, { file, current, wish, models, audit, notify, ready });
+    this.sessions = new Map();
+    if (existsSync(file)) {
+      try {
+        this.sessions = new Map(JSON.parse(readFileSync(file, "utf8")));
+      } catch {
+        renameSync(file, file + ".unreadable-" + randomUUID());
+      }
+    }
+    this.requests = new Map();
+    this.active = null;
+    for (const s of this.sessions.values())
+      if (s.running) {
+        Object.assign(s, {
+          running: false,
+          stage: "interrupted",
+          message: "生成已中断，请核对草稿后重试",
+        });
+      }
+  }
+  save(s) {
+    const tmp = this.file + ".tmp";
+    writeFileSync(tmp, JSON.stringify([...this.sessions]));
+    renameSync(tmp, this.file);
+    this.notify({
+      scope: s.scope,
+      taskId: s.taskId,
+      path: s.path,
+      stage: s.stage,
+      message: s.message,
+    });
+  }
+  state(scope, home = false) {
+    if (typeof scope !== "string" || !/^agent-session:.{1,300}$/.test(scope))
+      throw Error("无效会话");
+    if (!this.sessions.has(scope)) {
+      const p = home ? { kind: "none", path: "", uuid: "" } : this.current();
+      this.sessions.set(scope, {
+        scope,
+        ...p,
+        mode: "auto",
+        stage: "idle",
+        text: "",
+        running: false,
+      });
+      this.save(this.sessions.get(scope));
+    }
+    return this.sessions.get(scope);
+  }
+  check(s) {
+    const p = this.current();
+    if (
+      s.kind !== "none" &&
+      (s.kind !== p.kind ||
+        (s.path
+          ? normalizeProjectPath(p.path) !== normalizeProjectPath(s.path)
+          : !s.uuid || s.uuid !== p.uuid))
+    )
+      throw Error("请先切回本对话绑定的工程");
+  }
+  prepare(scope, text, message = text) {
+    const s = this.state(scope);
+    this.check(s);
+    const value = text.trim();
+    const type = intent(value);
+    if (
+      !s.running &&
+      ["none", "draft"].includes(s.kind) &&
+      type === "create" &&
+      s.mode === "auto"
+    ) {
+      s.text = value;
+      s.stage = "proposal";
+      s.message =
+        value.length > 4000 ? "需求过长，请精简至 4000 字以内后确认" : "请核对需求，确认后才会生成";
+      this.save(s);
+    }
+    if (type === "control") {
+      s.control = /^(取消|暂停)/.test(value)
+        ? "cancel"
+        : /^(继续|重试)/.test(value)
+          ? "resume"
+          : "status";
+      this.save(s);
+    }
+    const now = Date.now();
+    for (const [id, r] of this.requests) if (r.until < now) this.requests.delete(id);
+    const id = createHash("sha256").update(message.trim()).digest("hex");
+    if (this.requests.has(id) && this.requests.get(id).scope !== scope)
+      throw Error("另一会话有相同请求正在等待处理，请稍后重试");
+    const mode = this.requests.get(id)?.mode === "discussion" ? "discussion" : s.mode;
+    this.requests.set(id, {
+      scope,
+      mode,
+      type,
+      kind: s.kind,
+      path: s.path,
+      uuid: s.uuid,
+      until: now + 300000,
+    });
+    return id;
+  }
+  take(text, cfg) {
+    const id = createHash("sha256")
+      .update(String(text || "").trim())
+      .digest("hex");
+    const r = this.requests.get(id);
+    this.requests.delete(id);
+    if (!r || r.until < Date.now()) return { mode: "discussion", kind: "none" };
+    const s = this.state(r.scope);
+    this.check(s);
+    if (s.path !== r.path || s.kind !== r.kind || s.uuid !== r.uuid)
+      throw Error("会话绑定已改变，请重新发送");
+    if (!s.running && s.modelId !== cfg.id) {
+      s.modelId = cfg.id;
+      this.save(s);
+    }
+    return { ...r, kind: s.kind, mode: s.mode === "discussion" ? "discussion" : r.mode };
+  }
+  recordChange(turn, plan) {
+    const s = this.state(turn.scope);
+    s.change = { id: plan.id, changeCount: plan.changeCount, state: plan.state };
+    this.save(s);
+  }
+  async action({ scope, action, text, mode, modelId, name, taskId }) {
+    const s = this.state(scope, action === "home");
+    if (action === "home" || action === "get") return s;
+    if (
+      action === "save" &&
+      !s.running &&
+      ["proposal", "failed", "cancelled", "interrupted"].includes(s.stage) &&
+      typeof text === "string" &&
+      text.length <= 4000
+    ) {
+      s.text = text;
+      this.save(s);
+      return s;
+    }
+    if (action === "cancel") {
+      if (
+        !s.running ||
+        this.active?.taskId !== taskId ||
+        taskId !== s.taskId ||
+        s.stage === "switching"
+      )
+        throw Error("任务已结束或正在发布");
+      this.active.controller.abort();
+      return s;
+    }
+    if (s.running) throw Error("当前会话正在生成");
+    if (action === "mode" && ["auto", "discussion"].includes(mode)) {
+      s.mode = mode;
+      this.save(s);
+      return s;
+    }
+    if (action === "edit" && s.mode === "auto" && ["none", "draft"].includes(s.kind)) {
+      s.stage = "proposal";
+      s.message = "确认后才会生成工程";
+      this.save(s);
+      return s;
+    }
+    if (action === "dismiss") {
+      s.stage = "idle";
+      s.message = "";
+      this.save(s);
+      return s;
+    }
+    if (
+      action !== "confirm" ||
+      s.mode !== "auto" ||
+      !["none", "draft"].includes(s.kind) ||
+      !["proposal", "failed", "cancelled", "interrupted"].includes(s.stage)
+    )
+      throw Error("当前状态不允许生成");
+    this.check(s);
+    if (this.active) throw Error("另一个生成任务正在运行");
+    if (typeof text !== "string" || !text.trim() || text.length > 4000)
+      throw Error("请填写 1 到 4000 字的需求");
+    const cfg = this.models().find((m) => m.id === modelId && m.enabled !== false);
+    Object.assign(s, {
+      text: text.trim(),
+      modelId,
+      taskId: randomUUID(),
+      stage: "starting",
+      running: true,
+      message: "正在准备工程",
+    });
+    const controller = new AbortController();
+    this.active = { taskId: s.taskId, controller };
+    const initial = this.current();
+    const log = (type) =>
+      this.audit.append({
+        type: "wish." + type,
+        taskId: s.taskId,
+        transactionId: scope,
+        details: { projectId: s.uuid, versionId: s.versionId },
+        state: s.stage,
+        projectName: s.project,
+      });
+    try {
+      this.save(s);
+      await log("started");
+      if (!cfg) throw Error("请在模型设置中启用模型并重新选择");
+      await this.ready();
+      this.check(s);
+      controller.signal.throwIfAborted();
+      if (s.kind === "none") {
+        const unchanged = () => {
+          controller.signal.throwIfAborted();
+          const current = this.current();
+          if (initial.path !== current.path || initial.uuid !== current.uuid)
+            throw Error("工程已切换，请重新确认生成");
+        };
+        unchanged();
+        const draft = await this.wish.createDraft(name, unchanged);
+        Object.assign(s, {
+          path: draft.path,
+          kind: "draft",
+          project: draft.name,
+          uuid: draft.uuid,
+          versionId: draft.draftId,
+        });
+        this.save(s);
+        await log("bound");
+      }
+      controller.signal.throwIfAborted();
+      this.check(s);
+      const result = await this.wish.generate(cfg, s.text, {
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(420000)]),
+        onProgress: ({ stage, message }) => {
+          if (stage === "generated" || stage === "failed") return;
+          s.stage = stage;
+          s.message = message;
+          this.save(s);
+        },
+      });
+      Object.assign(s, {
+        kind: "existing",
+        project: result.projectName,
+        path: result.path,
+        uuid: result.uuid,
+        versionId: s.taskId,
+        stage: "generated",
+        message: result.message,
+      });
+      await log("bound");
+      await log("generated");
+    } catch (error) {
+      if (s.stage === "generated") throw error;
+      s.stage = controller.signal.aborted ? "cancelled" : "failed";
+      s.message = controller.signal.aborted ? "已取消，继续时将从草稿重新构建" : error.message;
+      await log(s.stage);
+    } finally {
+      this.active = null;
+      s.running = false;
+      this.save(s);
+    }
+    return s;
+  }
+}

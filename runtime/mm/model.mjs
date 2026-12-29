@@ -15,9 +15,10 @@ export async function planTools(cfg,body,signal,pool){
  if(Array.isArray(caps)){cfg.capability=caps.includes('tools')?'tools':'chat';if(cfg.capability==='chat')return []}
  }catch{}
  }
- const hint={role:'system',content:'Select a tool only for a live EDA request. When the user asks to design or generate a new circuit or PCB from a wish in a newly created MakerMind project, call wish_generate directly with the complete user requirement. Never use wish_generate for queries or edits to an existing project. When standard circuits or reusable blocks are relevant, call eda_list_blocks and eda_inspect_block first; do not invent a module topology when a verified official recipe exists. For divider DC, RC low-pass AC/transient, or simulation capability questions, call eda_simulation_capabilities and eda_run_simulation; only fixed benches are allowed and missing engines/models must remain unverified. When the user asks for a project review, check, ERC/DRC summary, or missing-connection/BOM risk audit, call eda_run_review. For BOM grouping, DNP, missing part numbers, price or datasheet questions, call eda_get_bom and eda_get_part_evidence; unknown prices and specs must stay unknown and never be reported as zero or confirmed. eda_run_review is local and read-only; never claim that unknown checks passed. For any request to modify or move one or more components, call eda_propose_change directly in this turn; use the operations array for multiple distinct targets and do not call read-only EDA tools first. expected may be omitted because the server reads the real current value. eda_propose_change never applies changes, so never claim the project was modified. Use eda_find_component only for a plain lookup of one reference. For other tasks answer SKIP. /no_think'}
+ const hint={role:'system',content:'Select a tool only for a live EDA request. When the user asks to design or generate a new circuit or PCB from a wish in a newly created MakerMind project, discuss requirements only; users must confirm generation through the native card. Never use wish_generate for queries or edits to an existing project. When standard circuits or reusable blocks are relevant, call eda_list_blocks and eda_inspect_block first; do not invent a module topology when a verified official recipe exists. For divider DC, RC low-pass AC/transient, or simulation capability questions, call eda_simulation_capabilities and eda_run_simulation; only fixed benches are allowed and missing engines/models must remain unverified. When the user asks for a project review, check, ERC/DRC summary, or missing-connection/BOM risk audit, call eda_run_review. For BOM grouping, DNP, missing part numbers, price or datasheet questions, call eda_get_bom and eda_get_part_evidence; unknown prices and specs must stay unknown and never be reported as zero or confirmed. eda_run_review is local and read-only; never claim that unknown checks passed. For any request to modify or move one or more components, call eda_propose_change directly in this turn; use the operations array for multiple distinct targets and do not call read-only EDA tools first. expected may be omitted because the server reads the real current value. eda_propose_change never applies changes, so never claim the project was modified. Use eda_find_component only for a plain lookup of one reference. For other tasks answer SKIP. /no_think'}
  try{
- const r=await (pool ? chatWithPool(cfg,pool.entries,{messages:[hint,...body.messages.filter(m=>['assistant','user'].includes(m.role)).slice(-6)],tools},signal,pool.enabled,pool.cooldowns,pool.beforeAttempt) : chat(cfg,{messages:[hint,...body.messages.filter(m=>['assistant','user'].includes(m.role)).slice(-6)],tools},signal))
+ const available=tools.filter(tool=>tool.function.name!=='wish_generate')
+ const r=await (pool ? chatWithPool(cfg,pool.entries,{messages:[hint,...body.messages.filter(m=>['assistant','user'].includes(m.role)).slice(-6)],tools:available},signal,pool.enabled,pool.cooldowns,pool.beforeAttempt) : chat(cfg,{messages:[hint,...body.messages.filter(m=>['assistant','user'].includes(m.role)).slice(-6)],tools:available},signal))
  const msg=(await r.json()).choices?.[0]?.message
  const calls=msg?.tool_calls||[]
  if(calls.length)cfg.capability='tools'
@@ -134,11 +135,14 @@ export async function gateway(config, eda, confirm, options = {}) {
       if (body.model !== cfg.model) throw Error("模型已变化，请重新选择");
       const last = body.messages.at(-1);
       if (last?.role !== "user") throw Error("仅支持纯文本对话");
+      const content=Array.isArray(last.content)?last.content.find(x=>x.type==='text'):last
+      const field=content===last?'content':'text'
+      const turn=options.conversations?.take(content?.[field],cfg)
       const referenceContext=extractMakerMindReferenceContext(last.content)
       if(referenceContext&&!local(cfg)&&!(await confirm(cfg,referenceContext)))throw Error("已取消发送，工程引用仍保留在 MakerMind 中");
       const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(420000)])
       const context=()=>JSON.stringify([eda.selected,eda.current?.uuid,eda.current?.document])
-      let stamp=context()
+      const stamp=context()
       if(cfg.context!==stamp){cfg.context=stamp;cfg.historyStart=body.messages.length-1}
       if(cfg.historyStart>0)body.messages=body.messages.slice(Math.min(cfg.historyStart,body.messages.length-1))
       if(!local(cfg)&&body.messages.some(m=>m.role==='assistant')&&!(await confirm(cfg,'包含历史回复，可能含工程信息。取消后仅发送当前问题。')))body.messages=[last]
@@ -152,13 +156,21 @@ export async function gateway(config, eda, confirm, options = {}) {
         if (allowed) authorizedProviders.add(candidate.id)
         return allowed
       }
-      const calls=await planTools(cfg,body,signal,{ entries, enabled: config.poolEnabled?.() === true, cooldowns, beforeAttempt })
+      const skip=turn && ((turn.mode==='discussion'&&turn.type==='change')||turn.kind==='none'||turn.type==='control'||(turn.kind==='draft'&&turn.type==='create'))
+      if(skip) body.messages.unshift({role:'system',content:turn.type==='control'?'请引导用户使用对话中的任务按钮，未点击前不要声称操作已执行。':'当前仅讨论和规划。请用中文解释需求或提出建议。创建工程需用户在需求卡确认。不得声称已执行任何操作。'})
+      const calls=skip?[]:await planTools(cfg,body,signal,{ entries, enabled: config.poolEnabled?.() === true, cooldowns, beforeAttempt })
       if(calls.length>4)throw Error('请缩小查询范围')
       if(calls.length){
        const results=[]
        for(const call of calls){
         signal.throwIfAborted()
         if(context()!==stamp)throw Error('工程已切换，请重试')
+        if(call.function.name==='wish_generate')throw Error('请在需求卡中确认生成，已有工程请使用变更提案')
+        if(turn && call.function.name==='eda_propose_change'){
+          const live=options.conversations.state(turn.scope)
+          options.conversations.check(live)
+          if(turn.mode==='discussion'||live.mode==='discussion'||turn.kind!=='existing')throw Error('当前仅允许讨论和查询')
+        }
         const data=await execute(eda,call.function,{
           mutation:options.mutation,
           review:options.review,
@@ -168,11 +180,10 @@ export async function gateway(config, eda, confirm, options = {}) {
           simulation:options.simulation,
           crossDomain:options.crossDomain,
           skills:options.skills,
-          wish:options.wish?{generate:(wish)=>options.wish.generate(cfg,wish,{signal})}:undefined,
+
         })
-        if(call.function.name==='wish_generate'&&data?.status==='generated'){
-          stamp=context()
-        }else if(data.uuid&&eda.current&&(data.uuid!==eda.current.uuid||data.document!==eda.current.document))throw Error('当前工程发生变化，请重新查询')
+        if(turn && data?.status==='awaiting_user_confirmation') options.conversations.recordChange(turn,data.plan)
+        if(data.uuid&&eda.current&&(data.uuid!==eda.current.uuid||data.document!==eda.current.document))throw Error('当前工程发生变化，请重新查询')
         const key=data.nets?'nets':data.type==='原理图页'&&(data.component||data.total||data.components)?'components':data.document?'document':'project'
  const api=reference(key).split('\n')[0].match(/^\[([\w]+)\(/)?.[1]
  results.push({tool:call.function.name,api,data})

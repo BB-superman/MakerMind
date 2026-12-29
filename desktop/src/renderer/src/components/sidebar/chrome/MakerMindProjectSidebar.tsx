@@ -219,7 +219,8 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
 
   useEffect(
     () =>
-      window.makerMindOn?.('mm:wish-progress', (payload: { stage?: string }) => {
+      window.makerMindOn?.('mm:wish-progress', (payload: { scope?: string; stage?: string }) => {
+        if (payload.scope && payload.scope !== activeMakerMindChatScope()) return
         if (payload?.stage === 'generated') {
           void refresh(false)
           void refreshStructure()

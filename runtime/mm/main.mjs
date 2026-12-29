@@ -26,6 +26,7 @@ import { resolveMakerMindReferences } from "./references.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
 import { inspectSkill, listSkills } from "./skills.mjs";
+import { Conversations } from "./conversations.mjs";
 import { WishService } from "./wish.mjs";
 import { batchUpdateProjects, importLocalProjects, importWorkspaceProjects, normalizeProjectPath, refreshWorkspaceProjects, rememberCurrentProject } from "./project-library.mjs";
 
@@ -400,6 +401,25 @@ export async function startMakerMind() {
     }
   }
   const skills = { list: listSkills, inspect: inspectSkill };
+  const conversations = new Conversations({
+    file: join(folder, "mm-conversations.json"),
+    wish, audit,
+    models: () => entries,
+    current: () => {
+      const { path = "", uuid = "", project = "" } = eda.status();
+      const candidate = path && [...mutations.cache.values()].find(item =>
+        item.candidatePath && normalizeProjectPath(item.candidatePath) === normalizeProjectPath(path)
+      );
+      const kind = isDraftProjectPath(path) ? "draft" : candidate ? "candidate" :
+        path || uuid ? "existing" : "none";
+      return { path, uuid, project, kind, versionId: candidate?.id || "" };
+    },
+    ready: async () => {
+      await ensureEdaExecutable(true);
+      if (!eda.exe) throw Error("未检测到嘉立创 EDA，请检查客户端设置");
+    },
+    notify: payload => broadcast("mm:wish-progress", payload),
+  });
   const proxy = await gateway(
     Object.assign(() => entries, { poolEnabled: () => poolEnabled }),
     eda,
@@ -415,7 +435,7 @@ export async function startMakerMind() {
       });
       return r.response === 1;
     },
-    { mutation: mutations, review: reviews, bom: boms, evidence: partEvidence, blocks: blockRegistry, simulation: simulations, crossDomain, skills, wish },
+    { mutation: mutations, review: reviews, bom: boms, evidence: partEvidence, blocks: blockRegistry, simulation: simulations, crossDomain, skills, conversations },
   );
   app.once("will-quit", () => {
     persistRuntimeState(eda.exportSessionState());
@@ -574,6 +594,8 @@ export async function startMakerMind() {
       !/^file:.*\/renderer\/index\.html(?:[?#]|$)/.test(frame.url)
     )
       throw Error("非本地工作台");
+    if(op==='chat-session')return conversations.action(args)
+    if(op==='chat-prepare')return conversations.prepare(args.scope,args.text,args.message)
     if (op === "rail-status") {
       const { project, uuid, path, selected, running } = edaStatus();
       const changes = await mutations.railTransactions(path);
@@ -593,7 +615,7 @@ export async function startMakerMind() {
     if(op==="startup-state")return startupState
     if(op==="skills-list")return listSkills({ refresh: args?.refresh === true })
     if(op==="skill-inspect")return inspectSkill(args?.id, args?.file)
-    if(op==="wish-state")return wish.lastState
+    if(op==="wish-state")return args.scope ? conversations.state(args.scope) : wish.lastState
     if(op==="startup-retry"){void autoStartEasyEda();return startupState}
     if(op==="startup-skip"){updateStartup({stage:"ready",progress:100,message:"已进入未连接模式",canRetry:false,canSkip:false});return startupState}
     if(op==="startup-login"){

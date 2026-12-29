@@ -1,0 +1,264 @@
+import { useEffect, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+import { isThreadHomeRequestOrGroup } from '../../../../../shared/folder-workspaces/thread-home'
+import { rememberProjectChat } from '@/lib/makermind-open-project'
+import { navigate } from '@/components/app-rail/mm-navigation'
+
+type Conversation = {
+  scope: string
+  stage: string
+  kind: 'none' | 'draft' | 'existing' | 'candidate'
+  mode: 'auto' | 'discussion'
+  text: string
+  versionId?: string
+  taskId?: string
+  running: boolean
+  message?: string
+  project?: string
+  modelId?: string
+  path?: string
+  control?: string
+  change?: { id: string; changeCount: number; state: string }
+}
+type Model = { id: string; name: string; model: string; enabled: boolean }
+const labels = {
+  none: '讨论新产品',
+  draft: '空白草稿',
+  existing: '工程对话',
+  candidate: '候选版本'
+}
+export function ConversationCard({
+  scope,
+  tabId,
+  worktreeId
+}: {
+  scope: string
+  tabId: string
+  worktreeId?: string | null
+}) {
+  const home = useAppStoreKey('folderWorkspaces', (items) =>
+    items.some(
+      (item) =>
+        folderWorkspaceKey(item.id) === worktreeId &&
+        isThreadHomeRequestOrGroup(item.projectGroupId)
+    )
+  )
+  const [state, setState] = useState<Conversation>()
+  const [text, setText] = useState<string>()
+  const [name, setName] = useState('新产品')
+  const [error, setError] = useState('')
+  const [models, setModels] = useState<Model[]>([])
+  const [model, setModel] = useState('')
+  const [pending, setPending] = useState(false)
+  useEffect(() => {
+    const api = window.makerMind
+    if (!api) return
+    let live = true
+    let latest = 0
+    const load = async () => {
+      const version = ++latest
+      try {
+        const current: Conversation = await api('chat-session', {
+          scope,
+          action: home ? 'home' : 'get'
+        })
+        if (!live || version !== latest) return
+        setState(current)
+        const status = await api('status')
+        if (live && version === latest) setModels(status.models.filter((m: Model) => m.enabled))
+      } catch (e) {
+        if (live) setError(String(e))
+      }
+    }
+    void load()
+    const onFocus = () => void load()
+    window.addEventListener('focus', onFocus)
+    const off = window.makerMindOn?.('mm:wish-progress', (event) => {
+      if (event.scope !== scope) return
+      void load()
+      if (event.stage === 'generated' && event.path)
+        window.dispatchEvent(new CustomEvent('makermind-project-ready'))
+    })
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      live = false
+      off?.()
+    }
+  }, [scope, home])
+  useEffect(() => {
+    if (state?.path && tabId) rememberProjectChat(state.path, tabId)
+  }, [state?.path, tabId])
+  if (!state) return error ? <p role="alert">{error}</p> : null
+  const selected = models.find((m) => m.id === (model || state.modelId))?.id || models[0]?.id
+  const proposal =
+    ['proposal', 'cancelled', 'failed', 'interrupted'].includes(state.stage) && !state.running
+  const action = async (action: string) => {
+    setError('')
+    if (action === 'confirm') setPending(true)
+    try {
+      const next = await window.makerMind?.('chat-session', {
+        scope,
+        action,
+        mode: state.mode === 'auto' ? 'discussion' : 'auto',
+        text: text ?? state.text,
+        modelId: selected,
+        taskId: state.taskId,
+        name
+      })
+      setState(next)
+      if (action === 'dismiss' || action === 'confirm') setText(undefined)
+    } catch (e) {
+      setError(String(e))
+    } finally {
+      if (action === 'confirm') setPending(false)
+    }
+  }
+  const open = async () => {
+    try {
+      const result = await window.makerMind?.('open-project', { path: state.path })
+      window.dispatchEvent(new CustomEvent('makermind-project-ready', { detail: result }))
+      setError('')
+    } catch (e) {
+      setError(String(e))
+    }
+  }
+  return (
+    <section
+      className="mx-2 max-h-64 space-y-2 overflow-auto rounded-lg border bg-background p-2 text-xs"
+      aria-label="工程对话"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="min-w-0 flex-1 truncate">
+          {state.project || labels[state.kind]}
+          {state.kind === 'candidate' && ' · 候选版本'}
+          {state.versionId && ' · ' + state.versionId.slice(0, 8)}
+        </span>
+        {state.path && !state.running && (
+          <Button size="sm" variant="ghost" onClick={open}>
+            打开工程
+          </Button>
+        )}
+        <Button
+          size="sm"
+          disabled={state.running || pending}
+          variant="outline"
+          onClick={() => void action('mode')}
+          aria-pressed={state.mode === 'discussion'}
+        >
+          {state.mode === 'auto' ? '自动' : '只讨论'}
+        </Button>
+      </div>
+      {state.mode === 'auto' &&
+        !proposal &&
+        !state.running &&
+        ['none', 'draft'].includes(state.kind) && (
+          <Button size="sm" variant="outline" onClick={() => void action('edit')}>
+            编辑需求
+          </Button>
+        )}
+      {state.control && (
+        <Button size="sm" variant="outline" onClick={() => navigate('mmTasks')}>
+          查看工程任务 · 取消或继续
+        </Button>
+      )}
+      {proposal && (
+        <article className="space-y-2">
+          <strong>确认产品需求</strong>
+          {state.kind === 'none' && (
+            <Input value={name} aria-label="工程名称" onChange={(e) => setName(e.target.value)} />
+          )}
+          <textarea
+            className="block w-full rounded border bg-background p-2"
+            aria-label="产品需求"
+            rows={3}
+            maxLength={4000}
+            value={text ?? state.text}
+            onChange={(e) => setText(e.target.value)}
+            onBlur={(e) => {
+              if (e.target.value !== state.text)
+                void window
+                  .makerMind?.('chat-session', { scope, action: 'save', text: e.target.value })
+                  .catch((e) => setError(String(e)))
+            }}
+          />
+          <select
+            className="w-full rounded border bg-background p-1"
+            aria-label="生成模型"
+            value={selected || ''}
+            onChange={(e) => setModel(e.target.value)}
+          >
+            {!models.length && <option value="">请先在设置中启用模型</option>}
+            {models.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name} · {m.model}
+              </option>
+            ))}
+          </select>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              disabled={
+                pending ||
+                state.mode === 'discussion' ||
+                !models.some((m) => m.id === selected) ||
+                !(text ?? state.text).trim()
+              }
+              onClick={() => void action('confirm')}
+            >
+              {state.stage === 'proposal' ? '确认并生成草稿' : '从草稿重新生成'}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={pending}
+              onClick={() => void action('dismiss')}
+            >
+              收起
+            </Button>
+          </div>
+        </article>
+      )}
+      {state.message && (
+        <p role="status" className="break-words text-muted-foreground">
+          {state.message}
+        </p>
+      )}
+      {state.running && (
+        <article className="flex gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={state.stage === 'switching'}
+            onClick={() => void action('cancel')}
+          >
+            取消生成
+          </Button>
+        </article>
+      )}
+      {state.change && (
+        <article>
+          涉及 {state.change.changeCount} 项变更{' '}
+          <Button size="sm" variant="outline" onClick={() => navigate('mmChanges')}>
+            查看差异与检查点
+          </Button>
+        </article>
+      )}
+      {state.stage === 'generated' && (
+        <article>
+          <Button size="sm" variant="outline" onClick={() => navigate('mmReview')}>
+            查看检查
+          </Button>{' '}
+          可在下方继续修改
+        </article>
+      )}
+      {error && (
+        <p role="alert" className="text-destructive">
+          {error}
+        </p>
+      )}
+    </section>
+  )
+}

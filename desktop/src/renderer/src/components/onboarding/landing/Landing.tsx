@@ -1,14 +1,17 @@
+import { updateMakerMindWorkbenchLayout } from '@/lib/makermind-workbench-layout'
+import { startThread } from '@/components/sidebar/threads/start-thread'
+import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { FolderOpen, Plus } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  LANDING_ACTION_BUTTON_CLASS,
-  LandingBrand
-} from './landing-layout'
+import { LANDING_ACTION_BUTTON_CLASS, LandingBrand } from './landing-layout'
 import { MakerMindCreateEdaProjectDialog } from './MakerMindCreateEdaProjectDialog'
 import { MakerMindProjectPickerDialog } from './MakerMindProjectPickerDialog'
 
 export default function Landing(): React.JSX.Element {
+  const [text, setText] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const t = useTranslate()
   const [createOpen, setCreateOpen] = useState(false)
   const [projectsOpen, setProjectsOpen] = useState(false)
@@ -18,9 +21,54 @@ export default function Landing(): React.JSX.Element {
       <div className="row-start-2 w-full min-w-0 max-w-lg px-6 @max-xs:px-2">
         <div className="flex flex-col items-center gap-4 py-8 @max-xs:gap-3 @max-xs:py-4">
           <LandingBrand />
-          <p className="text-sm text-muted-foreground text-center">
-            {t('makerMind.landing.description', '打开嘉立创 EDA 工程后，可在这里围绕当前设计进行 AI 对话。')}
-          </p>
+          <h1 className="text-xl font-semibold">今天，你想创造什么？</h1>
+          <form
+            className="w-full space-y-2"
+            onSubmit={async (e) => {
+              e.preventDefault()
+              if (!text.trim() || busy) return
+              setBusy(true)
+              setError('')
+              try {
+                updateMakerMindWorkbenchLayout({ chatOpen:true })
+                await startThread(null, () => false, text.trim())
+              } catch (cause) {
+                setError(String(cause))
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            <textarea
+              className="w-full rounded-lg border bg-background p-3 text-sm"
+              rows={3}
+              aria-label="描述你的想法"
+              placeholder="可以先讨论，确认需求后再生成工程"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+            <div className="flex flex-wrap items-center gap-1">
+              {Object.entries({
+                温湿度计: '做一个 USB 供电的桌面温湿度计，显示温度和湿度',
+                分压器: '设计一个无主控分压器，将 5V 分压到 2.5V',
+                'RC 滤波器': '设计一个 1kΩ 和 100nF 的 RC 低通滤波器'
+              }).map(([label, value]) => (
+                <Button
+                  key={label}
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setText(value)}
+                >
+                  {label}
+                </Button>
+              ))}
+              <Button type="submit" className="ml-auto" size="sm" disabled={busy || !text.trim()}>
+                带入对话
+              </Button>
+            </div>
+            {error && <p role="alert">{error}</p>}
+          </form>
           <div className="flex max-w-full flex-wrap items-center justify-center gap-2.5 @max-xs:w-full @max-xs:flex-col">
             <button className={LANDING_ACTION_BUTTON_CLASS} onClick={() => setProjectsOpen(true)}>
               <FolderOpen className="size-3.5" />

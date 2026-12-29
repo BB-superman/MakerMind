@@ -32,7 +32,11 @@ export function createThreadOwnerChangeCheck(hostId: ExecutionHostId) {
     !host || owner !== registration() || useAppStore.getState().activeOrcaProfileId !== profile
 }
 
-export async function startThread(destination: ThreadDestination, cancelled: () => boolean) {
+export async function startThread(
+  destination: ThreadDestination,
+  cancelled: () => boolean,
+  initialDraft?: string
+) {
   const initial = useAppStore.getState()
   const { settings, activeWorktreeId } = initial
   if (!settings) {
@@ -119,6 +123,8 @@ export async function startThread(destination: ThreadDestination, cancelled: () 
   }
   let opening = false
   const result = launchAgentInNewTabWithOutcome({
+    ...(window.makerMind ? { requestedSurface: 'chat' as const } : {}),
+    ...(initialDraft ? { prompt: initialDraft, promptDelivery: 'draft' as const } : {}),
     requestId: createNonSecureContextUuid(),
     agent,
     worktreeId: destinationId,
@@ -153,7 +159,9 @@ export async function startThread(destination: ThreadDestination, cancelled: () 
       return opening
     }
   })
+  if(initialDraft && (!result || 'refused' in result)) throw Error('无法打开原生聊天，请检查模型设置后重试。输入内容已保留。')
   if (!opening && result && 'structuredSettlement' in result) {
     await result.structuredSettlement
   }
+  if (initialDraft && !opening) throw Error('聊天工作区已切换，请重新带入需求。')
 }

@@ -25,7 +25,7 @@ try {
  Invoke-BuildStep {pnpm run build:cli}
  Invoke-BuildStep {node config/scripts/desktop-build/execution/run-electron-vite-build.mjs}
 } finally {Pop-Location}
-Invoke-BuildStep {node --test runtime/mm/test.mjs}
+Invoke-BuildStep {node --test runtime/mm/test.mjs runtime/mm/conversations.test.mjs}
 Invoke-BuildStep {node pack.cjs}
 Invoke-BuildStep {node packaging/icon.mjs}
 Copy-Item packaging/Install.ps1 dist/

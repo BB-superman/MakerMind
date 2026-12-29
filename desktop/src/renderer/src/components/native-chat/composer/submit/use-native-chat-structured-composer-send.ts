@@ -198,6 +198,20 @@ export function useNativeChatStructuredComposerSend({
         }
         text = withNativeChatReplyContext(body.text, reply, formatAgentTypeLabel(agent))
       }
+      const message = appendMakerMindReferenceContext(text, makerMindReferenceContext)
+      if (
+        !hostCommand &&
+        isMakerMindDesktop() &&
+        window.makerMind &&
+        draftScopeKey.startsWith('agent-session:')
+      ) {
+        try {
+          await window.makerMind('chat-prepare', { scope: draftScopeKey, text, message })
+        } catch (cause) {
+          structuredTransport.onError(String(cause))
+          return false
+        }
+      }
       const submission = captureNativeChatComposerSubmission(draftScopeKey)
       let consumed = false
       let replyTakenAt: number | undefined
@@ -282,7 +296,7 @@ export function useNativeChatStructuredComposerSend({
       }
       return dispatchNativeChatStructuredComposerText(
         structuredTransport,
-        appendMakerMindReferenceContext(text, makerMindReferenceContext),
+        message,
         attachments,
         promptSkillRefs(submission.draft?.document),
         {

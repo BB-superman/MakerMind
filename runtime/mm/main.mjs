@@ -845,8 +845,21 @@ export async function startMakerMind() {
     }
     if (op === "eda-focus-object") return eda.focusObject(args.target);
     if (op === "review-run") {
+      const project = conversations.current();
+      const key = metadataKey(project);
+      const version = requirements.get(key).version;
       const graph = await eda.projectGraph();
-      return reviews.run(graph, { trigger: "user" });
+      const report = reviews.run(graph, { trigger: "user" });
+      if (version && !report.persistenceError && metadataKey(conversations.current()) === key) {
+        const proof = join(folder, "reviews", report.id + ".json");
+        writeFileSync(proof, JSON.stringify(report), {flag:"wx"});
+        requirements.recordCheck(key, version, {
+          id:report.id, domain:"verification", projectVersion:project.versionId || project.uuid || key,
+          result:report.summary.status === "passed_with_warnings" ? "unverified" : report.summary.status,
+          evidence:"reviews/" + report.id + ".json",
+        });
+      }
+      return report;
     }
     if (op === "review-get") return reviews.get();
     if (op === "list-eda-projects") {
@@ -1148,6 +1161,8 @@ export async function startMakerMind() {
       return reviewLedger.updateSignoff(args || {});
     }
     if (op === "release-build") {
+      const key = metadataKey(conversations.current());
+      const snapshot = requirements.get(key);
       const graph = await eda.projectGraph();
       const report = await pipeline.run(graph, {
         profileId: args?.profileId || "default",
@@ -1156,7 +1171,10 @@ export async function startMakerMind() {
       const items = await reviewLedger.listItems(report.project.uuid);
       const signoff = await reviewLedger.getSignoff(report.project.uuid, report.id);
       const auditEvents = await audit.list({ limit: 512 });
+      if (metadataKey(conversations.current()) !== key || requirements.get(key).version !== snapshot.version)
+        throw Error("工程或需求已变更，请重新生成交付包");
       return releases.build({
+        requirements: snapshot,
         graph: pipeline.lastGraph,
         report,
         signoff,

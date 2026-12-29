@@ -574,7 +574,7 @@ export class ReleaseService {
     };
   }
 
-  async build({ graph, report, signoff, items, auditEvents = [], capturePreview = null }) {
+  async build({ graph, report, signoff, items, auditEvents = [], capturePreview = null, requirements }) {
     const id = `rel-${this.createId()}`;
     const folder = resolve(this.root, id);
     await mkdir(folder, { recursive: true });
@@ -591,6 +591,10 @@ export class ReleaseService {
         sha256: hashBuffer(bytes),
       });
     };
+    if (requirements?.version) {
+      const {projectId, ...snapshot} = requirements;
+      await writeArtifact("requirements.json", JSON.stringify(snapshot, null, 2), "requirements");
+    }
     await writeArtifact(
       "checks/pipeline.json",
       JSON.stringify(report, null, 2),

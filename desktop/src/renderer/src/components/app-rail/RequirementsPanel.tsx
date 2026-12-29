@@ -19,6 +19,14 @@ type Snapshot = {
   version: number
   name: string
   items: Item[]
+  checks: {
+    id: string
+    version: number
+    projectVersion: string
+    result: string
+    stale: boolean
+    evidence: string
+  }[]
   projectVersion: string
   createdAt: number
 }
@@ -337,6 +345,21 @@ export function RequirementsPanel({ revision }: { revision: number }) {
                 </Button>
               )}
             </form>
+          )}
+          {record.checks?.length > 0 && (
+            <details>
+              <summary className="cursor-pointer">
+                检查记录 · {record.checks.filter((x) => x.stale).length} 项待复核
+              </summary>
+              {[...record.checks].reverse().map((c) => (
+                <p key={c.id} className="break-all border-b py-2">
+                  需求 V{c.version} · 工程 {c.projectVersion.slice(0, 8)} ·{' '}
+                  {c.stale ? '待复核' : labels[c.result]}
+                  <br />
+                  {c.evidence}
+                </p>
+              ))}
+            </details>
           )}
           {!record.items.length && <p>尚无需求记录。确认第一项后保存。</p>}
           {record.items.map((i) => (

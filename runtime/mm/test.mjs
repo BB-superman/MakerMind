@@ -1546,6 +1546,7 @@ test('ReleaseService writes BOM, netlist, checks, screenshot, audit and refuses 
   const signoff=await ledger.getSignoff(report.project.uuid,report.id)
   const releases=new ReleaseService({root:join(root,'releases'),ledger,now:()=>200})
   const built=await releases.build({
+   requirements:{projectId:'local:private-path',version:4,items:[{text:'USB 供电'}]},
    graph:pipeline.lastGraph,
    report,
    signoff,
@@ -1553,6 +1554,9 @@ test('ReleaseService writes BOM, netlist, checks, screenshot, audit and refuses 
    auditEvents:[{type:'task.completed',details:{completed:1}}],
    capturePreview:async()=>({mime:'image/png',base64:Buffer.from('PNG').toString('base64')}),
   })
+  const requirements=JSON.parse(readFileSync(join(built.directory,'requirements.json'),'utf8'))
+  assert.deepEqual(requirements,{version:4,items:[{text:'USB 供电'}]})
+  assert.ok(built.artifacts.some(a=>a.type==='requirements'))
   assert.equal(built.gate.productionReady,false)
   assert.equal(built.gate.incompleteChecks.includes('manufacturing.export'),true)
   for(const path of ['checks/pipeline.json','checks/review.json','bom/bom.csv','netlist/netlist.json','audit/events.json','screenshots/current-document.png','manufacturing/status.json','manifest.json'])assert.equal(existsSync(join(built.directory,path)),true,path)

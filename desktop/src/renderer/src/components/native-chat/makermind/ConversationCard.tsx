@@ -8,6 +8,8 @@ import { rememberProjectChat } from '@/lib/makermind-open-project'
 import { navigate } from '@/components/app-rail/mm-navigation'
 import { RequirementPreview, type RequirementDraft } from '@/components/app-rail/RequirementsPanel'
 
+import { DevelopmentPlan } from '@/components/app-rail/DevelopmentPlan'
+
 type Conversation = {
   requirementDraft?: RequirementDraft
   requirementVersion?: number
@@ -167,6 +169,7 @@ export function ConversationCard({
             编辑需求
           </Button>
         )}
+      {state.kind === 'existing' && <DevelopmentPlan scope={scope} disabled={state.mode === 'discussion'} />}
       {state.requirementDraft && (
         <RequirementPreview
           key={state.requirementDraft.id}

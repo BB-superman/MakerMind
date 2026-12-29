@@ -8,6 +8,7 @@ import { pages, navigate, type Page } from './mm-navigation'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { RequirementsPanel } from './RequirementsPanel'
+import { DevelopmentPlan } from './DevelopmentPlan'
 
 type Row = {
   id: string
@@ -305,8 +306,9 @@ export function MakerMindPanel({ page }: { page: Page }) {
             ))}
           </>
         )}
+        {page === 'mmTasks' && <DevelopmentPlan />}
         {(page === 'mmTasks' || page === 'mmChanges') && snapshot && !rows?.length && (
-          <p>{snapshot.path ? '当前工程暂无记录' : '请打开本地工程查看副本记录'}</p>
+          <p>{snapshot.path ? '当前工程暂无变更副本记录' : '请打开本地工程查看副本记录'}</p>
         )}
         {(page === 'mmTasks' || page === 'mmChanges') &&
           rows?.map((row) => (

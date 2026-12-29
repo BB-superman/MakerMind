@@ -416,8 +416,8 @@ export function RequirementsPanel({ revision }: { revision: number }) {
               )}
             </article>
           ))}
-          <Button size="sm" variant="outline" onClick={() => navigate('mmTasks')}>
-            查看开发任务
+          <Button size="sm" variant="outline" onClick={() => void window.makerMind?.('plan-create').then(() => navigate('mmTasks')).catch(e => setError(String(e)))}>
+            制定开发计划
           </Button>
         </>
       )}

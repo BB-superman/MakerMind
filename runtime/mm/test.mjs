@@ -4,6 +4,7 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises'
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {DatabaseSync} from 'node:sqlite'
 import {EventEmitter} from 'node:events'
 import {PassThrough} from 'node:stream'
@@ -23,6 +24,7 @@ import {BomService,PartEvidenceStore,isDnpComponent,scoreKicadHappyExtraction} f
 import {PipelineService,ReleaseService,ReviewLedger,RuleProfileStore,SIGNOFF_ITEMS,applyRuleProfile} from './pipeline.mjs'
 import {BlockRegistry,BlockService} from './blocks.mjs'
 import {SimulationService,discoverNgspice} from './simulation.mjs'
+import {CrossDomainService,discoverPlatformio,extractBoardGeometry} from './cross-domain.mjs'
 import {appendMakerMindReferenceContext,extractMakerMindReferenceContext,resolveMakerMindReferences} from './references.mjs'
 import {WishService,renameDirectoryWithRetry,validateWishDesign} from './wish.mjs'
 test('official MCP command mapping covers fixed MakerMind EDA transport operations',()=>{
@@ -421,7 +423,7 @@ test('create project uses official beta APIs and verifies a board with schematic
  await assert.rejects(a.createCloudProject(''),/请输入工程名称/)
 })
 test('tools validate arguments and deduplicate multi-part references',async()=>{
- assert.equal(tools.length,21)
+ assert.equal(tools.length,22)
  const a=new EasyEdaCliAdapter(process.execPath,async ()=>({uuid:'p',type:1,document:'d',components:['R1','C1','U3','U3'].map(ref=>({ref}))}))
  a.selected='a'
  for(const name of ['constructor','exec','eda_get_project'])await assert.rejects(execute(a,{name,arguments:'{"code":"run"}'}))
@@ -2325,5 +2327,177 @@ test('review tools are fixed read-only operations and the adapter uses the offic
   await assert.rejects(()=>execute(adapter,{name:'eda_run_review',arguments:'{"path":"C:/secret"}'},{review:reviews}),/工具参数无效/)
   const cached=await execute(adapter,{name:'eda_get_review',arguments:'{}'},{review:reviews})
   assert.equal(cached.report.id,result.report.id)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+function crossDomainFixture(){
+ const pageComponents=[
+  {ref:'U1',primitiveId:'u1p',uniqueId:'u1',name:'ESP32-WROOM-32',footprint:'ESP32_WROOM_32_SUBSET',addIntoBom:true,addIntoPcb:true,pins:[]},
+  {ref:'U2',primitiveId:'u2p',uniqueId:'u2',name:'SHT30-DIS',footprint:'DFN_8_SHT3X_SUBSET',addIntoBom:true,addIntoPcb:true,pins:[]},
+  {ref:'SW1',primitiveId:'swp',uniqueId:'sw',name:'PUSH_BUTTON',footprint:'SW_4P',addIntoBom:true,addIntoPcb:true,pins:[]},
+  {ref:'MH1',primitiveId:'mh1p',uniqueId:'mh1',name:'MOUNTING HOLE',footprint:'MH_M3',addIntoBom:false,addIntoPcb:true,pins:[]},
+  {ref:'MH2',primitiveId:'mh2p',uniqueId:'mh2',name:'MOUNTING HOLE',footprint:'MH_M3',addIntoBom:false,addIntoPcb:true,pins:[]},
+ ]
+ const net=(ref,id,pins)=>({
+  props:{Designator:ref,Name:id,DeviceName:id,FootprintName:'', 'Add into BOM':'yes','Convert to PCB':'yes','Unique ID':id},
+  pinInfoMap:Object.fromEntries(Object.entries(pins).map(([number,value])=>[number,{number,name:number,net:value}])),
+ })
+ const pcb=[
+  ['U1',1700,1200,'ESP32-WROOM-32','ESP32_WROOM_32_SUBSET'],
+  ['U2',850,900,'SHT30-DIS','DFN_8_SHT3X_SUBSET'],
+  ['SW1',2750,1200,'PUSH_BUTTON','SW_4P'],
+  ['MH1',230,230,'MOUNTING HOLE','MH_M3'],
+  ['MH2',2970,230,'MOUNTING HOLE','MH_M3'],
+ ].map(([ref,x,y,name,footprint])=>({ref,primitiveId:'pcb-'+ref,uniqueId:'pcb-'+ref,name,footprint,x,y,rotation:0,layer:1,pads:[]}))
+ return {
+  capturedAt:1700000000000,
+  project:{uuid:'project-cross',name:'Cross Fixture',path:'D:/fixtures/cross.eprj3'},
+  boards:[{
+   id:'board-cross',name:'Board1',
+   schematic:{
+    pages:[{id:'page-cross',name:'P1',components:pageComponents,drc:[]}],
+    netlist:{version:'2',components:{
+     u1:net('U1','u1',{1:'GND',2:'3V3',26:'BTN_SW1',33:'I2C_SDA',36:'I2C_SCL',38:'GND'}),
+     u2:net('U2','u2',{1:'I2C_SDA',2:'GND',3:'NC',4:'I2C_SCL',5:'3V3',6:'3V3',7:'NC',8:'GND'}),
+     sw:net('SW1','sw',{1:'GND',2:'GND',3:'BTN_SW1',4:'BTN_SW1'}),
+     mh1:net('MH1','mh1',{1:'NC'}),
+     mh2:net('MH2','mh2',{1:'NC'}),
+    }},
+    netlistError:'',
+   },
+   pcb:{
+    id:'pcb-cross',name:'PCB1',outline:[[[0,0],[3200,0],[3200,2400],[0,2400]]],
+    components:pcb,
+    nets:['GND','3V3','BTN_SW1','I2C_SDA','I2C_SCL'].map(name=>({name,length:0,color:null})),
+    drc:{state:'passed',violations:[],totalCount:0},drcError:'',
+   },
+  }],
+  schematicNetlist:null,schematicNetlistError:'',
+ }
+}
+
+function crossDomainConfig(){
+ return {
+  enclosure:{
+   marginMm:4,wallMm:2.4,baseThicknessMm:2,lidThicknessMm:2.4,pcbThicknessMm:1.6,
+   standoffHeightMm:3,topClearanceMm:6,standoffOuterDiameterMm:6,standoffHoleDiameterMm:3.2,
+   cutoutEdgeClearanceMm:0.8,
+   cutouts:[{id:'sw1-button',targetRef:'SW1',diameterMm:6.5}],
+  },
+  firmware:{
+   board:'esp32dev',framework:'arduino',environment:'esp32dev',platform:'espressif32',platformVersion:'6.13.0',
+   pinMap:[
+    {mcuRef:'U1',pin:'26',gpio:4},
+    {mcuRef:'U1',pin:'33',gpio:21},
+    {mcuRef:'U1',pin:'36',gpio:22},
+   ],
+   pins:[
+    {id:'sw1-unit-toggle',signal:'unit-toggle',mcuRef:'U1',mcuPin:'26',gpio:4,net:'BTN_SW1',targetRef:'SW1',targetPin:'3'},
+    {id:'sht30-sda',signal:'i2c-sda',mcuRef:'U1',mcuPin:'33',gpio:21,net:'I2C_SDA',targetRef:'U2',targetPin:'1'},
+    {id:'sht30-scl',signal:'i2c-scl',mcuRef:'U1',mcuPin:'36',gpio:22,net:'I2C_SCL',targetRef:'U2',targetPin:'4'},
+   ],
+  },
+  locks:[
+   {kind:'pcb-component',ref:'U1',fields:['x','y','footprint']},
+   {kind:'pcb-component',ref:'MH1',fields:['x','y']},
+  ],
+ }
+}
+
+test('ProjectGraph preserves PCB outline bounds and converts locked geometry to millimetres',()=>{
+ const graph=normalizeProjectGraph(crossDomainFixture())
+ assert.deepEqual(graph.pcbBoards[0].bounds,{minX:0,minY:0,maxX:3200,maxY:2400})
+ assert.equal(graph.pcbBoards[0].units,'mil')
+ const geometry=extractBoardGeometry(graph)
+ assert.equal(geometry.widthMm.toFixed(2),'81.28')
+ assert.equal(geometry.depthMm.toFixed(2),'60.96')
+ assert.equal(geometry.component('SW1').xMm.toFixed(3),'69.850')
+})
+
+test('CrossDomainService generates and reads back STEP, detects interference and lock violations, fixes a candidate and rolls back',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'mm-cross-domain-'))
+ try{
+  const audit=new AuditLog({directory:join(root,'audit')})
+  const service=new CrossDomainService({
+   directory:join(root,'cross-domain'),cadWorker:fileURLToPath(new URL('./cad-worker.mjs',import.meta.url)),audit,
+   platformioResolver:()=>({available:false,path:'',source:'test'}),
+  })
+  await service.init()
+  const raw=crossDomainFixture()
+  const base=await service.createVersion({label:'v01',graph:raw,config:crossDomainConfig()})
+  assert.equal(base.report.status,'passed')
+  assert.equal(base.report.verified,true)
+  assert.equal(base.report.enclosure.result.passed,true)
+  assert.equal(base.report.enclosure.result.openings[0].matched,true)
+  assert.equal(base.report.enclosure.artifacts.length,5)
+  assert.equal(existsSync(base.report.enclosure.result.files.assemblyStep),true)
+  assert.match(base.report.firmware.project.manifestSha256,/^[a-f0-9]{64}$/)
+  assert.equal(base.report.firmware.onDevice,'not-run')
+
+  const moved=JSON.parse(JSON.stringify(raw))
+  const sw=moved.boards[0].pcb.components.find(item=>item.ref==='SW1')
+  sw.x=2900;sw.y=330
+  const conflict=await service.createVersion({label:'v02-conflict',graph:moved,parentId:base.version.id})
+  assert.equal(conflict.report.status,'failed')
+  const interference=conflict.report.findings.find(item=>item.code==='CUTOUT_STANDOFF_INTERFERENCE')
+  assert.ok(interference)
+  assert.match(interference.message,/3\.950mm/)
+
+  const fixed=await service.autoFix(conflict.version.id)
+  assert.equal(fixed.applied,true)
+  assert.equal(fixed.report.status,'passed')
+  assert.equal(fixed.report.findings.length,0)
+  assert.equal(fixed.report.enclosure.result.openings[0].matched,true)
+  assert.equal(fixed.fixedVersion.parentId,base.version.id)
+
+  const locked=JSON.parse(JSON.stringify(raw))
+  const u1=locked.boards[0].pcb.components.find(item=>item.ref==='U1')
+  u1.x=1800
+  const violation=await service.createVersion({label:'v03-locked',graph:locked,parentId:base.version.id})
+  assert.equal(violation.report.status,'failed')
+  assert.equal(violation.report.findings.some(item=>item.code==='LOCK_VIOLATION'&&item.evidence.ref==='U1'),true)
+
+  const autoLocked=await service.autoFix(violation.version.id)
+  assert.equal(autoLocked.applied,false)
+  const rolled=await service.rollback(conflict.version.id,base.version.id)
+  assert.equal(rolled.activeVersionId,base.version.id)
+  assert.equal(rolled.version.label,'v01')
+  assert.equal(rolled.originalProjectChanged,false)
+
+  const bad=JSON.parse(JSON.stringify(crossDomainConfig()))
+  bad.firmware.pinMap[0].gpio=99
+  const badVersion=await service.createVersion({label:'v04-bad-pin',graph:raw,config:bad})
+  assert.equal(badVersion.report.status,'failed')
+  assert.equal(badVersion.report.findings.some(item=>item.code==='FIRMWARE_MCU_PIN_MISMATCH'||item.code==='FIRMWARE_PIN_MAP_MISMATCH'),true)
+
+  const compiled=await service.compileFirmware(base.version.id)
+  assert.equal(compiled.status,'tool-unavailable')
+  const tool=await execute({}, {name:'eda_cross_domain_status',arguments:'{}'},{crossDomain:service})
+  assert.equal(tool.activeVersionId,base.version.id)
+  assert.equal(tool.report.version.label,'v01')
+  await assert.rejects(()=>execute({}, {name:'eda_cross_domain_status',arguments:'{"path":"C:/secret"}'},{crossDomain:service}),/工具参数无效/)
+  const names=tools.map(item=>item.function.name)
+  assert.equal(names.includes('eda_cross_domain_status'),true)
+  assert.equal(names.some(name=>/execute|terminal|script/.test(name)),false)
+  assert.equal((await audit.list({limit:50})).some(item=>item.type==='cross_domain.version.created'),true)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('platformio discovery scans explicit env and standard user home without hardcoded drive paths',async()=>{
+ const root=join(tmpdir(),'mm-pio-discovery-'+Date.now())
+ mkdirSync(root,{recursive:true})
+ try{
+  const executable=join(root,'platformio.exe')
+  writeFileSync(executable,'')
+  const found=discoverPlatformio({env:{MAKERMIND_PLATFORMIO:executable},home:root,exists:path=>path===resolve(executable)})
+  assert.equal(found.available,true)
+  assert.equal(found.path,resolve(executable))
+  const home=join(root,'home')
+  const standard=join(home,'.platformio','penv','Scripts','platformio.exe')
+  mkdirSync(join(home,'.platformio','penv','Scripts'),{recursive:true})
+  writeFileSync(standard,'')
+  const discovered=discoverPlatformio({env:{},home,exists:p=>p===standard})
+  assert.equal(discovered.available,true)
+  assert.equal(discovered.path,standard)
  }finally{await rm(root,{recursive:true,force:true})}
 })

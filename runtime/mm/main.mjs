@@ -21,6 +21,7 @@ import {
 } from "./pipeline.mjs";
 import { BlockRegistry, BlockService } from "./blocks.mjs";
 import { SimulationService } from "./simulation.mjs";
+import { CrossDomainService } from "./cross-domain.mjs";
 import { resolveMakerMindReferences } from "./references.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
@@ -298,6 +299,16 @@ export async function startMakerMind() {
     audit,
   });
   await simulations.init();
+  const cadWorker = existsSync(join(runtime, "mm", "cad-worker.mjs"))
+    ? join(runtime, "mm", "cad-worker.mjs")
+    : join(runtime, "cad-worker.mjs");
+  const crossDomain = new CrossDomainService({
+    directory: join(folder, "cross-domain"),
+    cadWorker,
+    nodeExecutable,
+    audit,
+  });
+  await crossDomain.init();
   const wish = new WishService({
     root: join(folder, "wish-projects"),
     nodeExecutable,
@@ -403,7 +414,7 @@ export async function startMakerMind() {
       });
       return r.response === 1;
     },
-    { mutation: mutations, review: reviews, bom: boms, evidence: partEvidence, blocks: blockRegistry, simulation: simulations, skills, wish },
+    { mutation: mutations, review: reviews, bom: boms, evidence: partEvidence, blocks: blockRegistry, simulation: simulations, crossDomain, skills, wish },
   );
   app.once("will-quit", () => {
     persistRuntimeState(eda.exportSessionState());
@@ -895,6 +906,43 @@ export async function startMakerMind() {
     }
     if (op === "simulation-get") {
       return simulations.get(args?.id);
+    }
+    if (op === "cross-domain-capabilities") {
+      return crossDomain.capabilities();
+    }
+    if (op === "cross-domain-list") {
+      return crossDomain.list({ limit: args?.limit });
+    }
+    if (op === "cross-domain-get") {
+      return crossDomain.get(args?.id);
+    }
+    if (op === "cross-domain-report") {
+      return crossDomain.getReport(args?.id);
+    }
+    if (op === "cross-domain-create") {
+      if (!eda.current?.uuid) throw Error("请先打开嘉立创工程");
+      const graph = await eda.projectGraph();
+      return crossDomain.createVersion({
+        label: args?.label,
+        graph,
+        config: args?.config,
+        parentId: args?.parentId,
+      });
+    }
+    if (op === "cross-domain-recheck") {
+      return crossDomain.recheck(args?.id);
+    }
+    if (op === "cross-domain-autofix") {
+      return crossDomain.autoFix(args?.id, args?.findingId);
+    }
+    if (op === "cross-domain-rollback") {
+      return crossDomain.rollback(args?.id, args?.toVersionId);
+    }
+    if (op === "cross-domain-activate") {
+      return crossDomain.activate(args?.id);
+    }
+    if (op === "cross-domain-compile-firmware") {
+      return crossDomain.compileFirmware(args?.id);
     }
     if (op === "rule-profile-list") {
       return ruleProfiles.list();

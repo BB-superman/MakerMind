@@ -34,6 +34,7 @@
 - `docs/reports/32-M5检查流水线本地签核与发布包.md` 记录 RuleProfile、显式流水线状态矩阵、本地问题台账、按报告签核、发布清单、截图、审计和制造导出未运行门禁。
 - `docs/reports/33-M6官方标准模块组合与跨工程回读.md` 记录 18 个官方 recipe 的 BlockManifest、参数与网络约束、官方合并重命名、两工程三模块复用和真实 EDA 回读。
 - `docs/reports/34-M7-ngspice固定测试台与手算对照.md` 记录官方仿真网表 Beta 边界、ngspice 47 独立进程、分压器 DC/RC 低通 AC/瞬态测试台、手算误差和引擎缺失状态。
+- `docs/reports/35-M8-跨专业版本结构与固件协同.md` 记录真实 EDA 4.1.140 板框与器件回读、Replicad/OCCT WASM STEP/STL 生成与回读、PlatformIO 固件编译、开孔/固定柱干涉修复、锁定拒绝、回滚和发行包哈希。
 - `docs/reuse-decisions/` 保存每个长期里程碑的开源候选、固定提交、许可证、复用方式、排除原因和验证结果；开发前先读对应 `Mx-*.md`。
 - `docs/proposals/` 保存产品方案。
 - `resources/easyeda/` 保存嘉立创官方 CLI、API、Skill 与许可资料。
@@ -87,10 +88,11 @@ node --test runtime/mm/test.mjs
 - M0 能力矩阵和 M1 工程体检已完成：当前运行时通过固定只读工具读取完整工程，并生成带证据的 `ReviewReport`。体检只在用户点击时运行；官方 DRC Beta 的失败、未运行或受限状态必须原样保留，不得写成通过。
 - M1 规则结构参考 MIT 许可的 kicad-happy 提交 `84dd153ff6bb4f9489d8d2d1876bdc94b338bda1`，许可证与来源说明在 `third_party/kicad-happy/`。
 - M2 已完成多操作 `ChangeSet`、`ProjectCheckpoint`、`SemanticDiff`、确认记录和检查点恢复；M3 已完成持久 `TaskManager`、协作取消、继续/重试/重新应用和 `AuditEvent`，二者参考 MIT 许可的 easyeda-copilot 提交 `86a3d434b981427174e0ef5d7b6eb68ad2961a98`，许可证在 `third_party/easyeda-copilot/`。
-- M4 已完成证据化 BOM、DNP/排除项、缺失料号、结构化数据手册证据、质量分和 EDA 多对象高亮；参考 MIT 许可的 kicad-happy 与 InteractiveHtmlBom，许可证在 `third_party/kicad-happy/` 和 `third_party/InteractiveHtmlBom/`。M5–M9 尚未实现，继续按长期计划顺序推进。
-- M5 已完成 RuleProfile、显式检查流水线、本地问题状态、签核清单和条件化发布包；参考 MIT 许可的 easyeda-agent，许可证在 `third_party/easyeda-agent/`，KiBot AGPL 仅作报告组织参考。M6–M9 尚未实现，继续按长期计划顺序推进。
-- M6 已完成官方标准电路模块注册、BlockManifest、参数/网络白名单、候选组合与真实 EDA 回读；直接复用官方 easyeda-eprj3-skill 2.2.13 MIT recipes，tscircuit 仅作版本化思路参考。M7–M9 尚未实现，继续按长期计划顺序推进。
-- M7 已完成官方仿真能力检测、ngspice 47 独立外部进程、三个固定白名单测试台、手算对照和仿真结果卡；官方 Beta 网表接口未返回文件时保持 `unverified`。M8–M9 尚未实现，继续按长期计划顺序推进。
+- M4 已完成证据化 BOM、DNP/排除项、缺失料号、结构化数据手册证据、质量分和 EDA 多对象高亮；参考 MIT 许可的 kicad-happy 与 InteractiveHtmlBom，许可证在 `third_party/kicad-happy/` 和 `third_party/InteractiveHtmlBom/`。
+- M5 已完成 RuleProfile、显式检查流水线、本地问题状态、签核清单和条件化发布包；参考 MIT 许可的 easyeda-agent，许可证在 `third_party/easyeda-agent/`，KiBot AGPL 仅作报告组织参考。
+- M6 已完成官方标准电路模块注册、BlockManifest、参数/网络白名单、候选组合与真实 EDA 回读；直接复用官方 easyeda-eprj3-skill 2.2.13 MIT recipes，tscircuit 仅作版本化思路参考。
+- M7 已完成官方仿真能力检测、ngspice 47 独立外部进程、三个固定白名单测试台、手算对照和仿真结果卡；官方 Beta 网表接口未返回文件时保持 `unverified`。
+- M8 已完成 `ProjectVersion`、结构化外壳/固件/锁定约束、Replicad 1.2.2 + OCCT WASM 1.2.1 的 STEP/STL 生成与回读、PlatformIO 显式编译、检查台“协同”标签、开孔/固定柱冲突自动修复候选、锁定对象拒绝、基线回滚和重启持久化；真实 EDA 4.1.140 验收原工程 SHA-256 不变。M9 尚未实现，继续按长期计划顺序推进。
 - 嘉立创账号、在线工程浏览与在线工程定位使用全在线会话。只有本地 `.eprj3` 使用单会话半离线模式，禁止把该局部模式选择描述为全局默认模式。
 - Pi 代码工具已在 MakerMind 运行环境中关闭，模型只允许调用服务端定义的只读 EDA 工具；不要重新启用 `bash`、终端或任意脚本执行。
 - 用户可见的 Agent 表面已收敛到聊天。历史配置的终端默认值仍在内部保留，MakerMind 的新 Agent 启动不会采用它。共享工作区容器和终端会话恢复代码仍保留，不能称为终端实现已全部删除。

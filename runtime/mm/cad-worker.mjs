@@ -1,0 +1,336 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import init from "replicad-opencascadejs";
+import {
+  exportSTEP,
+  importSTEP,
+  makeBaseBox,
+  makeCylinder,
+  measureVolume,
+  setOC,
+} from "replicad";
+
+function finiteNumber(value, name, min, max) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < min || number > max) {
+    throw Error(`${name} must be a finite number in ${min}..${max}`);
+  }
+  return number;
+}
+
+function normalizeJob(job) {
+  if (!job || job.schemaVersion !== 1 || !job.outDir || !job.parameters) {
+    throw Error("invalid CAD job");
+  }
+  const p = job.parameters;
+  const data = {
+    outDir: path.resolve(String(job.outDir)),
+    outerWidthMm: finiteNumber(p.outerWidthMm, "outerWidthMm", 10, 1000),
+    outerDepthMm: finiteNumber(p.outerDepthMm, "outerDepthMm", 10, 1000),
+    wallMm: finiteNumber(p.wallMm, "wallMm", 0.8, 10),
+    baseThicknessMm: finiteNumber(p.baseThicknessMm, "baseThicknessMm", 0.8, 12),
+    lidThicknessMm: finiteNumber(p.lidThicknessMm, "lidThicknessMm", 0.8, 12),
+    innerHeightMm: finiteNumber(p.innerHeightMm, "innerHeightMm", 2, 200),
+    standoffHeightMm: finiteNumber(p.standoffHeightMm, "standoffHeightMm", 0, 30),
+    standoffs: Array.isArray(p.standoffs) ? p.standoffs : [],
+    cutouts: Array.isArray(p.cutouts) ? p.cutouts : [],
+  };
+  if (data.standoffs.length > 16) throw Error("too many standoffs");
+  if (data.cutouts.length > 12) throw Error("too many cutouts");
+  if (
+    data.outerWidthMm <= data.wallMm * 2 + 1 ||
+    data.outerDepthMm <= data.wallMm * 2 + 1
+  ) {
+    throw Error("outer dimensions leave no usable cavity");
+  }
+  data.standoffs = data.standoffs.map((item, index) => ({
+    ref: String(item?.ref || `MH${index + 1}`).slice(0, 40),
+    xMm: finiteNumber(item?.xMm, `standoffs[${index}].xMm`, -500, 500),
+    yMm: finiteNumber(item?.yMm, `standoffs[${index}].yMm`, -500, 500),
+    outerDiameterMm: finiteNumber(
+      item?.outerDiameterMm,
+      `standoffs[${index}].outerDiameterMm`,
+      1.5,
+      30,
+    ),
+    holeDiameterMm: finiteNumber(
+      item?.holeDiameterMm,
+      `standoffs[${index}].holeDiameterMm`,
+      0.5,
+      20,
+    ),
+  }));
+  data.cutouts = data.cutouts.map((item, index) => ({
+    id: String(item?.id || `cutout-${index + 1}`).slice(0, 40),
+    targetRef: String(item?.targetRef || "").slice(0, 40),
+    xMm: finiteNumber(item?.xMm, `cutouts[${index}].xMm`, -500, 500),
+    yMm: finiteNumber(item?.yMm, `cutouts[${index}].yMm`, -500, 500),
+    diameterMm: finiteNumber(
+      item?.diameterMm,
+      `cutouts[${index}].diameterMm`,
+      0.8,
+      40,
+    ),
+  }));
+  for (const [index, item] of data.standoffs.entries()) {
+    if (item.holeDiameterMm >= item.outerDiameterMm) {
+      throw Error(`standoffs[${index}] hole must be smaller than boss`);
+    }
+  }
+  return data;
+}
+
+async function writeBlob(file, blob) {
+  await fs.writeFile(file, Buffer.from(await blob.arrayBuffer()));
+}
+
+async function run(job) {
+  const data = normalizeJob(job);
+  await fs.mkdir(data.outDir, { recursive: true });
+  const oc = await init();
+  setOC(oc);
+
+  const halfW = data.outerWidthMm / 2;
+  const halfD = data.outerDepthMm / 2;
+  const lowerHeightMm = data.baseThicknessMm + data.innerHeightMm;
+
+  let lower = makeBaseBox(data.outerWidthMm, data.outerDepthMm, lowerHeightMm);
+  let cavity = makeBaseBox(
+    data.outerWidthMm - data.wallMm * 2,
+    data.outerDepthMm - data.wallMm * 2,
+    data.innerHeightMm + 1,
+  );
+  cavity = cavity.translate(0, 0, data.baseThicknessMm);
+  lower = lower.cut(cavity);
+
+  for (const standoff of data.standoffs) {
+    if (data.standoffHeightMm > 0) {
+      const boss = makeCylinder(
+        standoff.outerDiameterMm / 2,
+        data.standoffHeightMm,
+        [standoff.xMm, standoff.yMm, data.baseThicknessMm],
+        [0, 0, 1],
+      );
+      lower = lower.fuse(boss);
+    }
+    const drill = makeCylinder(
+      standoff.holeDiameterMm / 2,
+      lowerHeightMm + 2,
+      [standoff.xMm, standoff.yMm, -1],
+      [0, 0, 1],
+    );
+    lower = lower.cut(drill);
+  }
+
+  let lid = makeBaseBox(data.outerWidthMm, data.outerDepthMm, data.lidThicknessMm);
+  for (const cutout of data.cutouts) {
+    const radius = cutout.diameterMm / 2;
+    const xMin = cutout.xMm - radius;
+    const xMax = cutout.xMm + radius;
+    const yMin = cutout.yMm - radius;
+    const yMax = cutout.yMm + radius;
+    if (
+      xMin <= -halfW + data.wallMm ||
+      xMax >= halfW - data.wallMm ||
+      yMin <= -halfD + data.wallMm ||
+      yMax >= halfD - data.wallMm
+    ) {
+      throw Error(`cutout ${cutout.id} is outside the lid wall`);
+    }
+    const cutter = makeCylinder(
+      radius,
+      data.lidThicknessMm + 2,
+      [cutout.xMm, cutout.yMm, -1],
+      [0, 0, 1],
+    );
+    lid = lid.cut(cutter);
+  }
+
+  const lowerStep = exportSTEP([{ shape: lower, name: "lower-shell" }]);
+  const lidStep = exportSTEP([{ shape: lid, name: "lid" }]);
+  const assembly = exportSTEP([
+    { shape: lower, name: "lower-shell" },
+    { shape: lid.clone().translate(0, 0, lowerHeightMm), name: "lid" },
+  ]);
+  const lowerStl = lower.blobSTL({
+    binary: true,
+    tolerance: 0.05,
+    angularTolerance: 0.1,
+  });
+  const lidStl = lid.blobSTL({
+    binary: true,
+    tolerance: 0.05,
+    angularTolerance: 0.1,
+  });
+
+  const files = {
+    lowerStep: path.join(data.outDir, "lower-shell.step"),
+    lidStep: path.join(data.outDir, "lid.step"),
+    assemblyStep: path.join(data.outDir, "enclosure.step"),
+    lowerStl: path.join(data.outDir, "lower-shell.stl"),
+    lidStl: path.join(data.outDir, "lid.stl"),
+  };
+  await Promise.all([
+    writeBlob(files.lowerStep, lowerStep),
+    writeBlob(files.lidStep, lidStep),
+    writeBlob(files.assemblyStep, assembly),
+    writeBlob(files.lowerStl, lowerStl),
+    writeBlob(files.lidStl, lidStl),
+  ]);
+
+  const reopenedLid = await importSTEP(
+    new Blob([await fs.readFile(files.lidStep)], { type: "model/step" }),
+  );
+  const reopenedLower = await importSTEP(
+    new Blob([await fs.readFile(files.lowerStep)], { type: "model/step" }),
+  );
+  const lidBounds = reopenedLid.boundingBox;
+  const lowerBounds = reopenedLower.boundingBox;
+  const measuredLidVolume = measureVolume(reopenedLid);
+  const expectedLidVolume =
+    data.outerWidthMm * data.outerDepthMm * data.lidThicknessMm -
+    data.cutouts.reduce(
+      (sum, cutout) =>
+        sum +
+        Math.PI *
+          (cutout.diameterMm / 2) ** 2 *
+          data.lidThicknessMm,
+      0,
+    );
+  const cylindrical = [];
+  for (const face of reopenedLid.faces) {
+    if (face.geomType !== "CYLINDRE") continue;
+    const center = face.center;
+    if (!Number.isFinite(center.x) || !Number.isFinite(center.y)) continue;
+    cylindrical.push({ xMm: center.x, yMm: center.y });
+  }
+  const dedupedCylindrical = [];
+  for (const point of cylindrical) {
+    if (
+      !dedupedCylindrical.some(
+        (existing) =>
+          Math.hypot(existing.xMm - point.xMm, existing.yMm - point.yMm) <
+          0.05,
+      )
+    ) {
+      dedupedCylindrical.push(point);
+    }
+  }
+  const openings = data.cutouts.map((cutout) => {
+    let nearest = null;
+    for (const point of dedupedCylindrical) {
+      const distanceMm = Math.hypot(
+        point.xMm - cutout.xMm,
+        point.yMm - cutout.yMm,
+      );
+      if (!nearest || distanceMm < nearest.distanceMm) {
+        nearest = {
+          xMm: point.xMm,
+          yMm: point.yMm,
+          distanceMm,
+        };
+      }
+    }
+    return {
+      id: cutout.id,
+      targetRef: cutout.targetRef,
+      expected: {
+        xMm: cutout.xMm,
+        yMm: cutout.yMm,
+        diameterMm: cutout.diameterMm,
+      },
+      measured: nearest,
+      matched: Boolean(nearest && nearest.distanceMm <= 0.05),
+    };
+  });
+  const volumeErrorMm3 = Math.abs(measuredLidVolume - expectedLidVolume);
+  const volumeToleranceMm3 = Math.max(0.5, expectedLidVolume * 0.002);
+  const passed =
+    Math.abs(lidBounds.width - data.outerWidthMm) <= 0.05 &&
+    Math.abs(lidBounds.height - data.outerDepthMm) <= 0.05 &&
+    Math.abs(lidBounds.depth - data.lidThicknessMm) <= 0.05 &&
+    Math.abs(lowerBounds.width - data.outerWidthMm) <= 0.05 &&
+    Math.abs(lowerBounds.height - data.outerDepthMm) <= 0.05 &&
+    Math.abs(lowerBounds.depth - lowerHeightMm) <= 0.05 &&
+    openings.every((item) => item.matched) &&
+    dedupedCylindrical.length === data.cutouts.length &&
+    volumeErrorMm3 <= volumeToleranceMm3;
+
+  return {
+    ok: true,
+    engine: {
+      name: "replicad-opencascadejs",
+      wrapper: "replicad",
+      wrapperVersion: "1.2.2",
+      kernelVersion: "1.2.1",
+      process: "external-node-worker",
+    },
+    files,
+    dimensions: {
+      outerWidthMm: data.outerWidthMm,
+      outerDepthMm: data.outerDepthMm,
+      lowerHeightMm,
+      lidThicknessMm: data.lidThicknessMm,
+      innerHeightMm: data.innerHeightMm,
+      wallMm: data.wallMm,
+    },
+    readback: {
+      lid: {
+        bounds: {
+          widthMm: lidBounds.width,
+          depthMm: lidBounds.height,
+          heightMm: lidBounds.depth,
+        },
+        measuredVolumeMm3: measuredLidVolume,
+        expectedVolumeMm3: expectedLidVolume,
+        volumeErrorMm3,
+        cylindricalFaces: dedupedCylindrical,
+      },
+      lower: {
+        bounds: {
+          widthMm: lowerBounds.width,
+          depthMm: lowerBounds.height,
+          heightMm: lowerBounds.depth,
+        },
+      },
+    },
+    openings,
+    passed,
+  };
+}
+
+const jobPath = process.argv[2];
+let result;
+try {
+  if (!jobPath) throw Error("missing CAD job path");
+  const job = JSON.parse(await fs.readFile(jobPath, "utf8"));
+  result = await run(job);
+  await fs.writeFile(
+    path.join(path.resolve(job.outDir), "result.json"),
+    JSON.stringify(result, null, 2),
+    "utf8",
+  );
+} catch (error) {
+  result = {
+    ok: false,
+    error: {
+      code: "CAD_WORKER_FAILED",
+      message: String(error?.message || error).slice(0, 500),
+    },
+  };
+  try {
+    if (jobPath) {
+      const job = JSON.parse(await fs.readFile(jobPath, "utf8"));
+      if (job?.outDir) {
+        await fs.mkdir(path.resolve(job.outDir), { recursive: true });
+        await fs.writeFile(
+          path.join(path.resolve(job.outDir), "result.json"),
+          JSON.stringify(result, null, 2),
+          "utf8",
+        );
+      }
+    }
+  } catch {}
+  console.error(result.error.message);
+  process.exitCode = 1;
+}

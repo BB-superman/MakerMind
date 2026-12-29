@@ -166,6 +166,7 @@ export async function gateway(config, eda, confirm, options = {}) {
           evidence:options.evidence,
           blocks:options.blocks,
           simulation:options.simulation,
+          crossDomain:options.crossDomain,
           skills:options.skills,
           wish:options.wish?{generate:(wish)=>options.wish.generate(cfg,wish,{signal})}:undefined,
         })

@@ -18,6 +18,7 @@ const spec={
  eda_inspect_block:['project','读取指定官方标准电路模块的完整 BlockManifest。'],
  eda_simulation_capabilities:['project','检测本机 ngspice 与嘉立创官方仿真网表接口的真实可用状态。'],
  eda_run_simulation:['project','运行固定白名单 DC/AC/瞬态电路测试台，与本地手算对照并返回 SimulationReport；不接受任意网表或脚本。'],
+ eda_cross_domain_status:['project','读取当前激活的电子/结构/固件协同版本、锁定约束、STEP/STL 回读和固件编译状态；只读，不暴露完整工程内容。'],
  eda_propose_change:['project','直接为一个或多个修改请求生成真实工程 ChangeSet 并等待用户确认，绝不直接修改或保存工程。一次最多 8 个不同目标；原理图改名时可省略 expected，由服务端读取当前值。'],
  wish_generate:['project','在 MakerMind 新建的空白本地工程草稿中，按用户许愿调用已安装的嘉立创官方 Skill 生成并校验原理图和 PCB。仅用于从零设计新电路，不用于查询或修改已有工程。'],
  skill_list:['','列出已安装的 EasyEDA Skill、版本、许可证和本地验证状态'],
@@ -147,6 +148,21 @@ export async function execute(eda,fn,deps={}){
   if(!raw||Array.isArray(raw)||typeof raw!=='object')throw Error('工具参数无效')
   if(!deps.simulation)throw Error('仿真服务不可用')
   return {report:await deps.simulation.run(raw)}
+ }
+ if(fn.name==='eda_cross_domain_status'){
+  let raw
+  try{raw=JSON.parse(fn.arguments||'{}')}catch{throw Error('工具参数无效')}
+  if(!raw||Array.isArray(raw)||typeof raw!=='object'||Object.keys(raw).length)throw Error('工具参数无效')
+  if(!deps.crossDomain)throw Error('跨专业协同服务不可用')
+  const listed=await deps.crossDomain.list({limit:8})
+  const active=listed.activeVersionId?await deps.crossDomain.get(listed.activeVersionId):null
+  return {
+   capabilities:deps.crossDomain.capabilities(),
+   activeVersionId:listed.activeVersionId||'',
+   versions:listed.versions,
+   activeVersion:active?{id:active.id,label:active.label,parentId:active.parentId,status:active.status,fingerprint:active.fingerprint,createdAt:active.createdAt}:null,
+   report:active?await deps.crossDomain.getReport(active.id):null,
+  }
  }
  if(fn.name==='skill_list')return {skills:deps.skills?.list?.()||[]}
  if(fn.name==='skill_inspect'){

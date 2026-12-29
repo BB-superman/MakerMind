@@ -137,6 +137,28 @@ export function normalizeProjectGraph(raw) {
     if (board.pcb) {
       const pcb = board.pcb;
       const pcbId = String(pcb.id || boardId);
+      const outline = Array.isArray(pcb.outline)
+        ? pcb.outline
+            .map((points) =>
+              (Array.isArray(points) ? points : [])
+                .map((point) =>
+                  Array.isArray(point) && point.length >= 2
+                    ? [Number(point[0]), Number(point[1])]
+                    : null,
+                )
+                .filter((point) => point && point.every(Number.isFinite)),
+            )
+            .filter((points) => points.length >= 2)
+        : [];
+      const outlinePoints = outline.flat();
+      const bounds = outlinePoints.length
+        ? {
+            minX: Math.min(...outlinePoints.map((point) => point[0])),
+            minY: Math.min(...outlinePoints.map((point) => point[1])),
+            maxX: Math.max(...outlinePoints.map((point) => point[0])),
+            maxY: Math.max(...outlinePoints.map((point) => point[1])),
+          }
+        : null;
       const pcbComponents = (pcb.components || []).map((component) => ({
         ...component,
         ref: normalizedRef(component.ref),
@@ -165,6 +187,9 @@ export function normalizeProjectGraph(raw) {
         name: String(pcb.name || "PCB"),
         components: pcbComponents,
         nets: pcbNets,
+        outline,
+        bounds,
+        units: "mil",
         error: String(pcb.error || ""),
       });
       const drc = pcb.drc && typeof pcb.drc === "object" ? pcb.drc : {};

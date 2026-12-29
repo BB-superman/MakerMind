@@ -237,6 +237,55 @@ type SimulationReport = {
   verified?: boolean
 }
 
+type CrossDomainCheck = {
+  id: string
+  status: string
+}
+
+type CrossDomainFinding = {
+  id: string
+  code: string
+  severity?: string
+  message: string
+  suggestion?: string
+  evidence?: Record<string, unknown>
+}
+
+type CrossDomainReport = {
+  id: string
+  generatedAt: number
+  versionId: string
+  parentVersionId?: string
+  project?: { uuid?: string; name?: string }
+  version?: { id?: string; label?: string; fingerprint?: string }
+  status: 'passed' | 'failed'
+  verified?: boolean
+  checks?: CrossDomainCheck[]
+  findings?: CrossDomainFinding[]
+  enclosure?: {
+    status?: string
+    artifacts?: Array<{ name: string; size: number; sha256: string }>
+    result?: {
+      dimensions?: {
+        outerWidthMm?: number
+        outerDepthMm?: number
+      }
+      openings?: Array<{
+        id: string
+        matched?: boolean
+        inToleranceMm?: number
+      }>
+    }
+  }
+  firmware?: {
+    status?: string
+    projectStatus?: string
+    onDevice?: string
+    project?: { directory?: string; environment?: string; board?: string }
+    compile?: { status?: string; elapsedMs?: number; error?: string } | null
+  }
+}
+
 function reviewObjectLabel(object: ReviewObject): string {
   const local =
     object.kind === 'pin' && object.ref && object.pin
@@ -319,7 +368,7 @@ export function MakerMindDesignWorkspace({
   const [previewBusy, setPreviewBusy] = useState(false)
   const [operation, setOperation] = useState<DesignOperation | null>(null)
   const [busyTarget, setBusyTarget] = useState('')
-  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'bom' | 'review' | 'simulation' | 'release'>('nets')
+  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'bom' | 'review' | 'simulation' | 'collab' | 'release'>('nets')
   const [previewMode, setPreviewMode] = useState<'2d' | '3d'>('2d')
   const [selectedNet, setSelectedNet] = useState('')
   const [componentFilter, setComponentFilter] = useState<'all' | 'top' | 'bottom'>('all')
@@ -350,6 +399,13 @@ export function MakerMindDesignWorkspace({
     frequency: '100Hz',
     time: '100us'
   })
+  const [crossDomainBusy, setCrossDomainBusy] = useState(false)
+  const [crossDomainConfig, setCrossDomainConfig] = useState('')
+  const [crossDomainVersions, setCrossDomainVersions] = useState<
+    Array<{ id: string; label: string; status: string; parentId?: string }>
+  >([])
+  const [crossDomainReport, setCrossDomainReport] = useState<CrossDomainReport | null>(null)
+  const [crossDomainMessage, setCrossDomainMessage] = useState('')
   const [changedRefs, setChangedRefs] = useState<Set<string>>(() => new Set())
   const rootRef = useRef<HTMLElement | null>(null)
   const activeChatScope = activeMakerMindChatScope()
@@ -407,6 +463,8 @@ export function MakerMindDesignWorkspace({
           setPipelineReport(null)
           setReleaseManifest(null)
           setReviewComments({})
+          setCrossDomainReport(null)
+          setCrossDomainMessage('')
         }
         lastContext.current = contextKey
         const nextMap = new Map(
@@ -604,6 +662,8 @@ export function MakerMindDesignWorkspace({
         setPipelineReport(null)
         setReleaseManifest(null)
         setReviewComments({})
+        setCrossDomainReport(null)
+        setCrossDomainMessage('')
       }
       setNotice('正在读取嘉立创工程…')
       void refreshAll(1).finally(() => setNotice(''))
@@ -1179,6 +1239,8 @@ export function MakerMindDesignWorkspace({
     pipelineReport?.project?.uuid === snapshot.project.uuid ? pipelineReport : null
   const activeRelease =
     activePipeline && releaseManifest ? releaseManifest : null
+  const activeCrossDomain =
+    crossDomainReport?.project?.uuid === snapshot.project.uuid ? crossDomainReport : null
 
   const resizeInspectorTo = (value: number): void => {
     const available = rootRef.current?.clientHeight || 0
@@ -1260,6 +1322,151 @@ export function MakerMindDesignWorkspace({
       setError(String(cause).replace(/^.*Error: /, ''))
     } finally {
       setBusyTarget('')
+    }
+  }
+
+  const refreshCrossDomain = async (preferredId = ''): Promise<void> => {
+    if (!window.makerMind) return
+    setCrossDomainBusy(true)
+    setCrossDomainMessage('')
+    try {
+      const listed = (await window.makerMind('cross-domain-list', { limit: 20 })) as {
+        activeVersionId?: string
+        versions?: Array<{ id: string; label: string; status: string; parentId?: string }>
+      } | null
+      setCrossDomainVersions(listed?.versions || [])
+      const versionId = preferredId || listed?.activeVersionId || ''
+      if (!versionId) {
+        setCrossDomainReport(null)
+        return
+      }
+      const report = (await window.makerMind('cross-domain-report', {
+        id: versionId
+      })) as CrossDomainReport | null
+      if (report?.project?.uuid && report.project.uuid !== snapshot.project?.uuid) {
+        setCrossDomainReport(null)
+        setCrossDomainMessage('该协同版本属于其他工程，未加载')
+      } else {
+        setCrossDomainReport(report)
+      }
+    } catch (cause) {
+      setCrossDomainReport(null)
+      setCrossDomainMessage(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setCrossDomainBusy(false)
+    }
+  }
+
+  const createCrossDomain = async (): Promise<void> => {
+    if (!window.makerMind || crossDomainBusy) return
+    let config: unknown = {}
+    const text = crossDomainConfig.trim()
+    if (text) {
+      try {
+        config = JSON.parse(text)
+      } catch {
+        setCrossDomainMessage('协同约束不是有效 JSON')
+        return
+      }
+      if (!config || typeof config !== 'object' || Array.isArray(config)) {
+        setCrossDomainMessage('协同约束必须是 JSON 对象')
+        return
+      }
+    }
+    setCrossDomainBusy(true)
+    setCrossDomainMessage('正在读取真实工程并生成候选外壳与固件约束…')
+    try {
+      const result = (await window.makerMind('cross-domain-create', {
+        label: `v${String(crossDomainVersions.length + 1).padStart(2, '0')}`,
+        config
+      })) as { version: { id: string }; report: CrossDomainReport }
+      setCrossDomainReport(result.report)
+      setCrossDomainMessage(
+        result.report.status === 'passed'
+          ? '候选版本已生成，原工程未修改；可继续编译固件或查看报告'
+          : `候选版本检查未通过：${result.report.findings?.[0]?.message || '请查看发现项'}`
+      )
+      const listed = (await window.makerMind('cross-domain-list', { limit: 20 })) as {
+        versions?: Array<{ id: string; label: string; status: string; parentId?: string }>
+      } | null
+      setCrossDomainVersions(listed?.versions || [])
+    } catch (cause) {
+      setCrossDomainMessage(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setCrossDomainBusy(false)
+    }
+  }
+
+  const compileCrossDomain = async (): Promise<void> => {
+    const report = activeCrossDomain
+    if (!window.makerMind || !report || crossDomainBusy) return
+    setCrossDomainBusy(true)
+    setCrossDomainMessage('正在调用 PlatformIO 编译固件…')
+    try {
+      const compiled = (await window.makerMind('cross-domain-compile-firmware', {
+        id: report.versionId
+      })) as { status?: string; error?: string } | null
+      await refreshCrossDomain(report.versionId)
+      setCrossDomainMessage(
+        compiled?.status === 'passed'
+          ? '固件已通过候选工程生成的 ESP32 编译验证；未进行烧录或硬件运行'
+          : `固件编译未通过：${compiled?.error || compiled?.status || '未知错误'}`
+      )
+    } catch (cause) {
+      setCrossDomainMessage(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setCrossDomainBusy(false)
+    }
+  }
+
+  const autoFixCrossDomain = async (findingId: string): Promise<void> => {
+    const report = activeCrossDomain
+    if (!window.makerMind || !report || crossDomainBusy) return
+    setCrossDomainBusy(true)
+    setCrossDomainMessage('正在计算不改变锁定对象的修复候选…')
+    try {
+      const result = (await window.makerMind('cross-domain-autofix', {
+        id: report.versionId,
+        findingId
+      })) as {
+        applied?: boolean
+        message?: string
+        code?: string
+        fixedVersion?: { id: string }
+        report?: CrossDomainReport
+      } | null
+      if (result?.applied && result.report) {
+        setCrossDomainReport(result.report)
+        setCrossDomainMessage('修复候选已重新生成并回读通过，原工程保持不变')
+      } else {
+        setCrossDomainMessage(result?.message || `无法自动修复：${result?.code || '未知原因'}`)
+      }
+      const listed = (await window.makerMind('cross-domain-list', { limit: 20 })) as {
+        versions?: Array<{ id: string; label: string; status: string; parentId?: string }>
+      } | null
+      setCrossDomainVersions(listed?.versions || [])
+    } catch (cause) {
+      setCrossDomainMessage(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setCrossDomainBusy(false)
+    }
+  }
+
+  const rollbackCrossDomain = async (): Promise<void> => {
+    const report = activeCrossDomain
+    if (!window.makerMind || !report || crossDomainBusy) return
+    setCrossDomainBusy(true)
+    setCrossDomainMessage('正在恢复基线版本引用…')
+    try {
+      const result = (await window.makerMind('cross-domain-rollback', {
+        id: report.versionId
+      })) as { activeVersionId?: string } | null
+      await refreshCrossDomain(result?.activeVersionId || '')
+      setCrossDomainMessage('已恢复基线版本引用，原工程文件未被修改')
+    } catch (cause) {
+      setCrossDomainMessage(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setCrossDomainBusy(false)
     }
   }
 
@@ -1470,6 +1677,7 @@ export function MakerMindDesignWorkspace({
             ['bom', 'BOM'],
             ['review', '体检'],
             ['simulation', '仿真'],
+            ['collab', '协同'],
             ['release', '发布']
           ] as Array<[typeof inspectorTab, string]>).map(([id, label]) => (
             <button
@@ -1482,6 +1690,7 @@ export function MakerMindDesignWorkspace({
                 setInspectorTab(id)
                 if (id === 'components' && !isPcb) setComponentFilter('all')
                 if (id === 'review' && !activeReview) void loadReview()
+                if (id === 'collab' && !crossDomainReport) void refreshCrossDomain()
                 if (id === 'release' && !activePipeline) void loadPipeline()
               }}
             >
@@ -2233,6 +2442,197 @@ export function MakerMindDesignWorkspace({
               ) : (
                 <div className="mt-2 text-muted-foreground">
                   尚未运行仿真。缺失引擎或模型时不会显示为通过。
+                </div>
+              )}
+            </div>
+          </div>
+        ) : null}
+
+        {inspectorOpen && inspectorTab === 'collab' ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex shrink-0 items-center gap-2 border-b border-border px-2.5 py-1.5 text-2xs">
+              <span className="min-w-0 flex-1 truncate">
+                {activeCrossDomain
+                  ? `协同版本 ${activeCrossDomain.version?.label || activeCrossDomain.versionId} · ${workflowStatusLabel(activeCrossDomain.status)}`
+                  : '尚未建立电子 / 结构 / 固件协同版本'}
+              </span>
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                disabled={crossDomainBusy}
+                onClick={() => void refreshCrossDomain(activeCrossDomain?.versionId || '')}
+              >
+                刷新记录
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={crossDomainBusy}
+                onClick={() => void createCrossDomain()}
+              >
+                建立基线
+              </Button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto p-2.5 text-2xs">
+              <div className="mb-2 rounded border border-border bg-muted/15 p-2">
+                <textarea
+                  aria-label="协同约束 JSON"
+                  value={crossDomainConfig}
+                  onChange={(event) => setCrossDomainConfig(event.target.value)}
+                  placeholder='可选：{"enclosure":{},"firmware":{},"locks":[]}'
+                  className="h-16 w-full resize-y rounded border border-border bg-background px-2 py-1.5 font-mono text-2xs outline-none focus-visible:border-ring"
+                />
+                <div className="mt-1 text-muted-foreground">
+                  留空时按当前 PCB 板框自动生成默认外壳；固件只接受结构化引脚映射，不执行模型提供的脚本。
+                </div>
+              </div>
+              {crossDomainMessage ? (
+                <div role="status" className="mb-2 rounded border border-border px-2 py-1.5 text-muted-foreground">
+                  {crossDomainMessage}
+                </div>
+              ) : null}
+              {!activeCrossDomain ? (
+                <div className="grid min-h-24 place-items-center text-center text-muted-foreground">
+                  <div>
+                    <div>点击“建立基线”读取真实工程并生成候选外壳、STEP/STL 与固件约束报告。</div>
+                    <div className="mt-1">所有写入只进入 MakerMind 用户目录，不修改嘉立创原工程。</div>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border pb-1.5">
+                    <span className={workflowStatusClass(activeCrossDomain.status)}>
+                      总体：{workflowStatusLabel(activeCrossDomain.status)}
+                    </span>
+                    <span className="text-muted-foreground">
+                      指纹 {String(activeCrossDomain.version?.fingerprint || '').slice(0, 12) || '—'}
+                    </span>
+                    <span className="text-muted-foreground">
+                      父版本 {activeCrossDomain.parentVersionId ? '已记录' : '无'}
+                    </span>
+                  </div>
+                  <div className="grid gap-1 sm:grid-cols-2">
+                    {(activeCrossDomain.checks || []).map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-2 rounded border border-border px-2 py-1"
+                      >
+                        <span className="min-w-0 truncate">{item.id}</span>
+                        <span className={workflowStatusClass(item.status)}>
+                          {workflowStatusLabel(item.status)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  {(activeCrossDomain.findings || []).length ? (
+                    <div className="space-y-1">
+                      {(activeCrossDomain.findings || []).map((item) => (
+                        <div key={item.id} className="rounded border border-destructive/30 px-2 py-1.5">
+                          <div className="flex items-start gap-2">
+                            <TriangleAlert className="mt-0.5 size-3 shrink-0 text-destructive" />
+                            <div className="min-w-0 flex-1">
+                              <div className="font-medium">{item.code}</div>
+                              <div className="text-muted-foreground">{item.message}</div>
+                              {item.suggestion ? (
+                                <div className="mt-0.5 text-muted-foreground">
+                                  建议：{item.suggestion}
+                                </div>
+                              ) : null}
+                            </div>
+                            {item.code === 'CUTOUT_STANDOFF_INTERFERENCE' ? (
+                              <Button
+                                type="button"
+                                size="xs"
+                                variant="outline"
+                                disabled={crossDomainBusy}
+                                onClick={() => void autoFixCrossDomain(item.id)}
+                              >
+                                修复候选
+                              </Button>
+                            ) : null}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1.5 text-status-success">
+                      <Check className="size-3" />
+                      未发现约束冲突
+                    </div>
+                  )}
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="rounded border border-border p-2">
+                      <div className="mb-1 font-medium">结构与制造预览</div>
+                      <div className="text-muted-foreground">
+                        {activeCrossDomain.enclosure?.result?.dimensions
+                          ? `${activeCrossDomain.enclosure.result.dimensions.outerWidthMm?.toFixed(2)} × ${activeCrossDomain.enclosure.result.dimensions.outerDepthMm?.toFixed(2)} mm`
+                          : '暂无外壳尺寸'}
+                      </div>
+                      <div className="text-muted-foreground">
+                        开孔回读{' '}
+                        {(activeCrossDomain.enclosure?.result?.openings || []).every((item) => item.matched)
+                          ? '通过'
+                          : '无开孔或未通过'}
+                      </div>
+                      <div className="mt-1 space-y-0.5">
+                        {(activeCrossDomain.enclosure?.artifacts || []).map((artifact) => (
+                          <div key={artifact.name} className="flex justify-between gap-2">
+                            <span className="truncate">{artifact.name}</span>
+                            <span className="text-muted-foreground">{artifact.size} B</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="rounded border border-border p-2">
+                      <div className="mb-1 flex items-center justify-between gap-2 font-medium">
+                        <span>固件映射与编译</span>
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="outline"
+                          disabled={
+                            crossDomainBusy ||
+                            !activeCrossDomain.firmware?.project ||
+                            activeCrossDomain.firmware?.projectStatus !== 'passed'
+                          }
+                          onClick={() => void compileCrossDomain()}
+                        >
+                          编译固件
+                        </Button>
+                      </div>
+                      <div className="text-muted-foreground">
+                        目标：
+                        {activeCrossDomain.firmware?.project?.board || '未配置'} ·{' '}
+                        {activeCrossDomain.firmware?.project?.environment || '—'}
+                      </div>
+                      <div className="text-muted-foreground">
+                        编译：
+                        {workflowStatusLabel(activeCrossDomain.firmware?.compile?.status || 'not-run')}
+                        {activeCrossDomain.firmware?.compile?.elapsedMs
+                          ? ` · ${(activeCrossDomain.firmware.compile.elapsedMs / 1000).toFixed(1)}s`
+                          : ''}
+                      </div>
+                      <div className="text-muted-foreground">
+                        烧录与上板运行：{workflowStatusLabel(activeCrossDomain.firmware?.onDevice || 'not-run')}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 pt-0.5">
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="ghost"
+                      disabled={crossDomainBusy || !activeCrossDomain.parentVersionId}
+                      onClick={() => void rollbackCrossDomain()}
+                    >
+                      回滚基线
+                    </Button>
+                    <span className="text-muted-foreground">
+                      已记录 {crossDomainVersions.length} 个协同版本，原工程只读
+                    </span>
+                  </div>
                 </div>
               )}
             </div>

@@ -412,7 +412,7 @@ for(const board of boardsRaw){
   boardOut.schematic.pages.push(pageOut)
  }
  if(board.pcb?.uuid){
-  const pcbOut={id:String(board.pcb.uuid),name:String(board.pcb.name||"PCB"),components:[],nets:[],drc:null,drcError:""}
+  const pcbOut={id:String(board.pcb.uuid),name:String(board.pcb.name||"PCB"),components:[],nets:[],outline:[],drc:null,drcError:""}
   try{
    const tab=await eda.dmt_EditorControl.openDocument(board.pcb.uuid)
    if(!tab)throw Error("MM_DOCUMENT_NOT_READY")
@@ -441,6 +441,27 @@ for(const board of boardsRaw){
     })
    }
    pcbOut.nets=(await eda.pcb_Net.getAllNets()||[]).map(net=>({name:String(net?.net||""),length:Number(net?.length||0),color:net?.color||null}))
+   try{
+    const lines=(await eda.pcb_PrimitivePolyline.getAll()||[]).filter(line=>Number(safe(()=>line.getState_Layer?.(),0))===11)
+    pcbOut.outline=lines.map(line=>{
+     const raw=safe(()=>line.getState_Polygon?.()?.getSource?.(),[])||[]
+     if(Array.isArray(raw)&&raw[0]==="R"&&raw.length>=5&&raw.slice(1,5).every(value=>Number.isFinite(Number(value)))){
+      const [x,y,width,height]=raw.slice(1,5).map(Number)
+      return [[x,y],[x+width,y],[x+width,y-height],[x,y-height]]
+     }
+     const numbers=[]
+     for(const value of Array.isArray(raw)?raw:[]){
+      if(typeof value==="number"&&Number.isFinite(value))numbers.push(value)
+      else if(value&&typeof value==="object"){
+       if(Number.isFinite(Number(value.x)))numbers.push(Number(value.x))
+       if(Number.isFinite(Number(value.y)))numbers.push(Number(value.y))
+      }
+     }
+     const points=[]
+     for(let index=0;index+1<numbers.length;index+=2)points.push([numbers[index],numbers[index+1]])
+     return points
+    }).filter(points=>points.length>=2)
+   }catch{}
    try{
     if(typeof eda.pcb_Drc.checkDetailed==="function")pcbOut.drc=await eda.pcb_Drc.checkDetailed()
     else pcbOut.drc={state:"unknown",violations:await eda.pcb_Drc.check(true,false,true)}

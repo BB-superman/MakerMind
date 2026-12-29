@@ -607,3 +607,126 @@ it('runs the fixed divider simulation bench and shows measured and hand-calculat
   expect(screen.getByText('vout：')).toBeTruthy()
   expect(screen.getByText('手算 vout：')).toBeTruthy()
 })
+
+it('shows cross-domain findings, creates a fixed candidate and compiles firmware explicitly', async () => {
+  const project = { uuid: 'p1', name: 'Live fixture' }
+  const baseReport = {
+    id: 'cross-report-1',
+    generatedAt: Date.now(),
+    versionId: 'cross-v1',
+    parentVersionId: 'cross-v0',
+    project,
+    version: {
+      id: 'cross-v1',
+      label: 'v02-conflict',
+      fingerprint: 'a'.repeat(64)
+    },
+    status: 'failed' as 'passed' | 'failed',
+    verified: false,
+    checks: [
+      { id: 'structure.clearance', status: 'failed' },
+      { id: 'structure.cad', status: 'passed' },
+      { id: 'firmware.compile', status: 'not-run' }
+    ],
+    findings: [
+      {
+        id: 'CUTOUT_STANDOFF_INTERFERENCE:sw1-button:MH2',
+        code: 'CUTOUT_STANDOFF_INTERFERENCE',
+        severity: 'error',
+        message: '开孔 sw1-button（SW1）与固定柱 MH2 干涉 3.950mm',
+        suggestion: '将 SW1 移离 MH2'
+      }
+    ],
+    enclosure: {
+      status: 'passed',
+      artifacts: [
+        { name: 'assemblyStep', size: 69604, sha256: 'b'.repeat(64) },
+        { name: 'lidStl', size: 26084, sha256: 'c'.repeat(64) }
+      ],
+      result: {
+        dimensions: { outerWidthMm: 89.28, outerDepthMm: 68.96 },
+        openings: [{ id: 'sw1-button', matched: true }]
+      }
+    },
+    firmware: {
+      status: 'passed',
+      projectStatus: 'passed',
+      onDevice: 'not-run',
+      project: { board: 'esp32dev', environment: 'esp32dev' },
+      compile: null as { status: string; elapsedMs: number } | null
+    }
+  }
+  let current: typeof baseReport = baseReport
+  const makerMind = vi.fn(async (operation: string, args?: unknown) => {
+    if (operation === 'design-live') return snapshot(160)
+    if (operation === 'cross-domain-list') {
+      return {
+        activeVersionId: current.versionId,
+        versions: [{ id: current.versionId, label: current.version.label, status: current.status }]
+      }
+    }
+    if (operation === 'cross-domain-report') {
+      return (args as { id?: string })?.id === current.versionId ? current : null
+    }
+    if (operation === 'cross-domain-autofix') {
+      current = {
+        ...current,
+        id: 'cross-report-2',
+        versionId: 'cross-v2',
+        version: { ...current.version, id: 'cross-v2', label: 'v02-conflict-fix' },
+        status: 'passed' as const,
+        verified: true,
+        findings: [],
+        checks: current.checks.map((item) =>
+          item.id === 'structure.clearance' ? { ...item, status: 'passed' } : item
+        )
+      }
+      return { applied: true, fixedVersion: { id: 'cross-v2' }, report: current }
+    }
+    if (operation === 'cross-domain-compile-firmware') {
+      current = {
+        ...current,
+        firmware: {
+          ...current.firmware,
+          compile: { status: 'passed', elapsedMs: 1200 }
+        }
+      }
+      return current.firmware.compile
+    }
+    return null
+  })
+  window.makerMind = makerMind
+  render(<MakerMindDesignWorkspace />)
+  expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('tab', { name: '协同' }))
+  await waitFor(() => expect(makerMind).toHaveBeenCalledWith('cross-domain-list', { limit: 20 }))
+  expect(await screen.findByText(/协同版本 v02-conflict/)).toBeTruthy()
+  expect(screen.getByText(/CUTOUT_STANDOFF_INTERFERENCE/)).toBeTruthy()
+  expect(screen.getByText(/干涉 3\.950mm/)).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('button', { name: '修复候选' }))
+  await waitFor(() =>
+    expect(makerMind).toHaveBeenCalledWith(
+      'cross-domain-autofix',
+      expect.objectContaining({
+        id: 'cross-v1',
+        findingId: 'CUTOUT_STANDOFF_INTERFERENCE:sw1-button:MH2'
+      })
+    )
+  )
+  expect(await screen.findByText(/修复候选已重新生成并回读通过/)).toBeTruthy()
+  expect(screen.getByText('未发现约束冲突')).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('button', { name: '编译固件' }))
+  await waitFor(() =>
+    expect(makerMind).toHaveBeenCalledWith('cross-domain-compile-firmware', {
+      id: 'cross-v2'
+    })
+  )
+  expect(await screen.findByText(/未进行烧录或硬件运行/)).toBeTruthy()
+  expect(makerMind).not.toHaveBeenCalledWith(
+    'cross-domain-create',
+    expect.anything()
+  )
+})

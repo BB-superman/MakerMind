@@ -3,6 +3,16 @@ import assert from "node:assert/strict";
 import {develop,bench,scale} from "./development.mjs";
 import {parseRequirements} from "./requirements.mjs";
 const record=text=>({name:"测试",projectId:"p",version:1,items:parseRequirements(text)});
+test("enclosure-only revision retains valid electronics evidence",()=>{
+  const r=record("桌面温湿度计，SHT30");
+  const first=develop(r,"v");
+  for(const task of first.tasks)task.status="已完成";
+  const second=develop({...r,version:2,items:[...r.items,...parseRequirements("外壳开孔")]}, "v",first);
+  const state=id=>second.tasks.find(t=>t.taskId===id).status;
+  assert.equal(state("selection"),"已完成");
+  assert.equal(state("schematic"),"已完成");
+  assert.notEqual(state("enclosure"),"已完成");
+});
 test("scope and product-specific dependencies",()=>{
   assert.equal(scale("什么是分压电路？"),"answer");
   assert.equal(scale("将 R1 改成 10kΩ"),"change");

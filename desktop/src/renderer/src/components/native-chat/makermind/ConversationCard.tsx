@@ -8,7 +8,7 @@ import { rememberProjectChat } from '@/lib/makermind-open-project'
 import { navigate } from '@/components/app-rail/mm-navigation'
 import { RequirementPreview, type RequirementDraft } from '@/components/app-rail/RequirementsPanel'
 
-import { DevelopmentPlan } from '@/components/app-rail/DevelopmentPlan'
+import { DevelopmentPlan, DraftPlan } from '@/components/app-rail/DevelopmentPlan'
 
 type Conversation = {
   requirementDraft?: RequirementDraft
@@ -188,6 +188,7 @@ export function ConversationCard({
       {proposal && (
         <article className="space-y-2">
           <strong>确认产品需求</strong>
+          <DraftPlan scope={scope} text={state.text} />
           {state.kind === 'none' && (
             <Input value={name} aria-label="工程名称" onChange={(e) => setName(e.target.value)} />
           )}

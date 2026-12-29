@@ -76,3 +76,20 @@ export function DevelopmentPlan({ scope, disabled }: { scope?: string; disabled?
     {error && <p role="alert">{error}</p>}
   </article>
 }
+
+export function DraftPlan({ scope, text }: { scope: string; text: string }) {
+  const [plan, setPlan] = useState<Plan>()
+  useEffect(() => {
+    let live = true
+    if (text) void window.makerMind?.('plan-preview', { scope })
+      .then(p => { if (live) setPlan(p) })
+      .catch(() => { if (live) setPlan(undefined) })
+    return () => { live = false }
+  }, [scope, text])
+  if (!text || !plan) return null
+  return <details className="max-h-44 overflow-y-auto text-xs">
+    <summary>开发计划预览 · {plan.tasks.length} 步 · 尚未执行</summary>
+    {plan.impact.map((line, i) => <p key={i}>{line}</p>)}
+    {plan.tasks.map(t => <p key={t.taskId}>{t.title} · {t.reason || '待确认'}</p>)}
+  </details>
+}

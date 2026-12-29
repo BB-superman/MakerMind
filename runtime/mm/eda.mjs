@@ -929,7 +929,7 @@ export class EasyEdaCliAdapter{
  const selectable=rows.map(x=>x.sessionId)
  this.windows=selectable
  this.labels=Object.fromEntries(rows.map(x=>[x.sessionId,(x.path?basename(x.path):x.title||'嘉立创 EDA')+' · '+x.sessionId.slice(0,6)]))
- const projectSessions=rows.filter(x=>x.path).map(x=>x.sessionId)
+ const projectSessions=rows.filter(x=>x.path && !(x.headless===true && x.mode==='HALF_OFFLINE')).map(x=>x.sessionId)
  if(this.selected)this.currentPath=rows.find(x=>x.sessionId===this.selected)?.path||this.currentPath
  if(!selectable.includes(this.selected)){
  const lost=!!this.selected

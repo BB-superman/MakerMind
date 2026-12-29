@@ -407,6 +407,17 @@ test('project structure, live design preview and document activation use officia
  assert.match(activation[activation.indexOf('--code')+1],/openDocument\(forcedDocument\)/)
  assert.ok(!calls.some(args=>args[0]==='invoke'&&String(args[args.indexOf('--code')+1]).includes('openPcb2DPreview')))
 })
+test('online startup never selects a leftover hidden local test project',async()=>{
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  if(args[0]==='--help')return '4.1.140'
+  assert.equal(args[0],'session')
+  return [{sessionId:'hidden',status:'alive',mode:'HALF_OFFLINE',headless:true,path:'D:/local.eprj3'},
+    {sessionId:'cloud',status:'alive',mode:'ONLINE',headless:false}]
+ })
+ await a.connect(true)
+ assert.equal(a.selected,'')
+ assert.deepEqual(a.windows,['cloud'])
+})
 test('create project uses official beta APIs and verifies a board with schematic and PCB',async()=>{
  const calls=[]
  const a=new EasyEdaCliAdapter('unused',async (_,args)=>{

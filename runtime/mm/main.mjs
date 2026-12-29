@@ -683,7 +683,6 @@ export async function startMakerMind() {
       updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});
       syncAllWorkspaceProjects(listed);
       updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",loggedIn:true,canRetry:false,canSkip:false});
-      setTimeout(() => { void eda.prewarmRecentSession().catch(() => {}); }, 200);
     } catch(cause) {
       updateStartup({stage:"failed",message:String(cause?.message||cause),error:String(cause?.message||cause),canRetry:true,canSkip:true});
     }
@@ -910,6 +909,17 @@ export async function startMakerMind() {
     if(op==="create-project"){
       await ensureEdaExecutable(true)
       if(!eda.exe)throw Error("未检测到嘉立创 EDA 专业版。请启动客户端，或在嘉立创 EDA 页面手动选择客户端程序")
+      if(args.mode==="online"){
+        const account=await eda.getAccountInfo({fresh:true});
+        if(!account?.loggedIn)throw Error("请先登录嘉立创账号，再创建全在线工程");
+        const created=await eda.exclusive(()=>eda.createCloudProject(args.name));
+        running=true;
+        syncCurrentProjectToLibrary();
+        const workspacePath=join(folder,"eda-workspaces",created.uuid);
+        mkdirSync(workspacePath,{recursive:true});
+        return {...created,project:created.name,path:"",workspacePath,mode:"online"};
+      }
+      if(args.mode!==undefined && args.mode!=="local")throw Error("未知工程模式");
       const result=await wish.createDraft(args.name)
       running=true
       return result

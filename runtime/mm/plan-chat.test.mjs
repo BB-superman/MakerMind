@@ -11,7 +11,7 @@ import {SimulationService,discoverNgspice} from "./simulation.mjs"
 import {PlanRunner} from "./plan-runner.mjs"
 import {handlePlanMessage} from "./plan-chat.mjs"
 
-test("plan questions use bound local gateway while RC bench executes",{skip:!discoverNgspice().available,timeout:30000},async t=>{
+test("plan questions use bound local gateway while RC bench executes",{skip:!discoverNgspice().available,timeout:120000},async t=>{
  const root=mkdtempSync(join(tmpdir(),"mm-status-"))
  t.after(()=>rmSync(root,{recursive:true,force:true}))
  const requirements=new RequirementsStore(join(root,"records"))
@@ -20,7 +20,15 @@ test("plan questions use bound local gateway while RC bench executes",{skip:!dis
  await service.init()
  const current=()=>({kind:"existing",projectId:"p",projectVersion:"v",uuid:"p",path:"",versionId:"v"})
  const conversations=new Conversations({file:join(root,"chat.json"),current,notify:()=>{}})
- const cfg={id:"cloud",model:"offline",base:"https://offline.invalid"}
+ const cloud=process.env.MM_TEST_ASTRA_PLAN==="1"
+ let cfg={id:"cloud",model:"offline",base:"https://offline.invalid"}
+ if(cloud){
+  const {readCcSwitchDatabase}=await import("./cc-switch.mjs")
+  const {homedir}=await import("node:os")
+  cfg=readCcSwitchDatabase(join(homedir(),".cc-switch","cc-switch.db")).entries.find(x=>x.name==="gpt_pro"&&x.model==="gpt-6.3-astra"&&x.enabled!==false&&x.base.startsWith("https://"))
+  assert.ok(cfg,"未找到启用的 gpt_pro Astra HTTPS 配置")
+  console.log(cfg.name,cfg.model)
+ }
  const proxy=await gateway(()=>[cfg],{},()=>{throw Error("unexpected cloud confirmation")},{conversations})
  t.after(()=>proxy.server.close())
  const scope="agent-session:test"
@@ -29,7 +37,7 @@ test("plan questions use bound local gateway while RC bench executes",{skip:!dis
   const turn=conversations.requests.get(id)
   turn.planReply=handlePlanMessage({text,plans,record,mode:turn.mode,version:"v"})
   const tag=String.fromCodePoint(0xe0001,...Array.from(id,c=>0xe0000+c.charCodeAt(0)),0xe007f)
-  const r=await fetch(proxy.url+"/cloud/v1/chat/completions",{method:"POST",headers:{authorization:"Bearer "+proxy.token},body:JSON.stringify({model:cfg.model,stream,messages:[{role:"user",content:text+tag}]})})
+  const r=await fetch(proxy.url+"/"+cfg.id+"/v1/chat/completions",{method:"POST",headers:{authorization:"Bearer "+proxy.token},body:JSON.stringify({model:cfg.model,stream,messages:[{role:"user",content:text+tag}]})})
   assert.equal(r.status,200)
   if(!stream)return (await r.json()).choices[0].message.content
   const chunks=await r.text()
@@ -39,7 +47,13 @@ test("plan questions use bound local gateway while RC bench executes",{skip:!dis
  let status,paused,measurement
  const plans=new PlanRunner({root,current,requirements,simulate:async request=>{
   const pending=service.run(request)
-  status=await ask("当前做到哪一步了？",true)
+  const [progress,answer]=await Promise.all([ask("当前做到哪一步了？",true),cloud?ask("为什么选择 SHT30 作为温湿度传感器？只说明一般原因，用中文一句话回答。"):null])
+  status=progress
+  if(cloud){
+   console.log(status,answer.slice(0,160))
+   assert.match(answer,/湿度|温湿|精度/)
+   assert.equal(plans.get("p").status,"执行中")
+  }
   paused=await ask("暂停一下")
   measurement=await pending
   return measurement

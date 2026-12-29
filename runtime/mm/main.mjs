@@ -146,7 +146,8 @@ export async function startMakerMind() {
   eda.run = edaTransport.run.bind(edaTransport);
   const mutationAdapter = new EasyEdaMutationAdapter(
     () => eda.exe,
-    edaTransport.run.bind(edaTransport),
+    invoke,
+    eda,
   );
   const mutations = new MutationService({
     root: join(folder, "workcopies"),

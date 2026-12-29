@@ -208,7 +208,8 @@ function sessionIdFrom(value) {
 }
 
 export class EasyEdaMutationAdapter {
-  constructor(getExecutable, run = invoke) {
+  constructor(getExecutable, run = invoke, reader = null) {
+    this.reader = reader;
     this.getExecutable = getExecutable;
     this.run = run;
     this.version = "";
@@ -286,7 +287,10 @@ export class EasyEdaMutationAdapter {
     const executable = await this.executable();
     let sessionId = "";
     try {
-      sessionId = await this.openReady(executable, path, onSession);
+      sessionId = await this.openReady(executable, path, async (id) => {
+        sessionId = id;
+        await onSession?.(id);
+      });
       return await this.run(
         executable,
         [
@@ -313,6 +317,21 @@ export class EasyEdaMutationAdapter {
   }
 
   inspectProject(path, onSession) {
+    // The active project already owns an EDA session. A second open can stall
+    // waiting on the same project lock. Never close the borrowed session.
+    if (!onSession && this.reader?.selected && this.reader.status().path === path) {
+      const selected = this.reader.selected;
+      return this.reader.exclusive(async () => {
+        if (selected !== this.reader.selected || this.reader.status().path !== path)
+          throw Error("工程已切换，请重新检查");
+        const result = await this.run(await this.executable(), [
+          "invoke", "--session", selected, "--timeout", "90000", "--code", INSPECT_SOURCE,
+        ], 120000);
+        if (selected !== this.reader.selected || this.reader.status().path !== path)
+          throw Error("工程已切换，请重新检查");
+        return result;
+      });
+    }
     return this.inSession(path, INSPECT_SOURCE, {}, onSession, 90000);
   }
 

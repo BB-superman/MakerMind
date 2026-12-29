@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { PlanRunner } from "./plan-runner.mjs";
 import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
@@ -47,6 +48,10 @@ function progressPercent(stage, completed, total) {
 }
 
 export class TaskManager {
+  attachPlans(services) {
+    this.plans = new PlanRunner({...services,root:join(this.root,"development"),audit:this.audit});
+    return this.plans;
+  }
   constructor({ root, mutations, audit, now = Date.now, createId = randomUUID }) {
     this.root = resolve(root);
     this.mutations = mutations;

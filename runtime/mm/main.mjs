@@ -421,7 +421,8 @@ export async function startMakerMind() {
     wish, audit,
     onGenerated: s => {
       s.requirementsId = metadataKey(s);
-      requirements.initialize(s.requirementsId, s.project, s.text, s.versionId);
+      const record=requirements.initialize(s.requirementsId, s.project, s.text, s.versionId);
+      plans.make(record,s.versionId);
     },
     models: () => entries,
     current: () => {
@@ -434,7 +435,8 @@ export async function startMakerMind() {
       const accepted = path && [...mutations.cache.values()].find(item =>
         item.acceptedPath && normalizeProjectPath(item.acceptedPath) === normalizeProjectPath(path)
       );
-      return { path, uuid, project, kind, versionId: candidate?.id || accepted?.id || "" };
+      const generated=path && [...conversations.sessions.values()].find(s=>s.stage==="generated"&&s.path&&normalizeProjectPath(s.path)===normalizeProjectPath(path));
+      return { path, uuid, project, kind, versionId: candidate?.id || accepted?.id || generated?.versionId || "" };
     },
     ready: async () => {
       await ensureEdaExecutable(true);
@@ -452,6 +454,7 @@ export async function startMakerMind() {
       return session;
     },
     notify: (draft, record) => {
+      plans.make(record,draft.projectVersion);
       for (const s of conversations.sessions.values()) {
         if (!s.path || normalizeProjectPath(s.path) !== normalizeProjectPath(draft.path)) continue;
         delete s.requirementDraft;
@@ -516,6 +519,11 @@ export async function startMakerMind() {
   };
   const notifyRail = () => broadcast("mm:rail-status-changed", {});
   tasks.onPersist = notifyRail;
+  const plans=tasks.attachPlans({
+    current:()=>requirementFlow.context(),requirements,notify:notifyRail,
+    simulate:request=>simulations.run(request),graph:()=>eda.projectGraph(),
+    review:graph=>reviews.run(graph,{trigger:"user"})
+  });
   const rememberEdaAccount = (account, options = {}) => {
     if (!account) return null;
     const loggedIn = account.loggedIn === true || account.alreadyLoggedIn === true;
@@ -651,6 +659,17 @@ export async function startMakerMind() {
       !/^file:.*\/renderer\/index\.html(?:[?#]|$)/.test(frame.url)
     )
       throw Error("非本地工作台");
+    if (op === "plan-get" || op === "plan-create" || op === "plan-command") {
+      const ctx=requirementFlow.context();
+      if(args.scope){
+        const s=conversations.state(args.scope);
+        conversations.check(s);
+        if(s.kind!=="existing"||metadataKey(s)!==ctx.projectId|| (op!=="plan-get"&&s.mode!=="auto"))throw Error("当前会话不可操作计划");
+      }
+      if(op==="plan-get")return plans.get(ctx.projectId);
+      if(op==="plan-create")return plans.make(requirements.get(ctx.projectId),ctx.projectVersion);
+      return plans.command(ctx.projectId,args);
+    }
     if (op === "requirements_get" || op === "requirements_history" || op === "requirements_check") {
       const key = metadataKey(conversations.current());
       if (op === "requirements_history") return requirements.history(key);
@@ -658,8 +677,14 @@ export async function startMakerMind() {
       return requirements.get(key, args?.version);
     }
     if (op === "requirements_propose") return requirementFlow.propose(args);
-    if (op === "requirements_apply" || op === "requirements_restore")
+    if (op === "requirements_apply" || op === "requirements_restore") {
+      const key=requirementFlow.context().projectId;
+      if(plans.running.has(key)){
+        plans.command(key,{planId:plans.get(key).planId,action:"pause"});
+        throw Error("正在等待工具安全结束，暂停后请再次确认");
+      }
       return requirementFlow.confirm(args, op === "requirements_restore");
+    }
     if (op === "requirements_dismiss") {
       const s = conversations.state(args.scope);
       if (s.requirementDraft?.id === args.id) {
@@ -683,6 +708,20 @@ export async function startMakerMind() {
       const projectId=metadataKey(s);
       const before=requirements.get(projectId);
       turn.requirementsVersion=before.version;
+      const active=plans.get(projectId);
+      const command=args.text.trim().match(/^(暂停一下|暂停开发|继续开发|取消这次修改|取消开发|重试开发|当前做到哪一步了|查看开发计划|制定开发计划)[？?。]?$/)?.[1];
+      if(command && (active || command==="制定开发计划")){
+        if(turn.mode==="auto"){
+          if(command==="制定开发计划")plans.make(before,requirementFlow.context().projectVersion);
+          else if(/^(暂停|取消|继续|重试)/.test(command)){
+            const action=command.startsWith("暂停")?"pause":command.startsWith("取消")?"cancel":"start";
+            if(action!=="start"||["已暂停","已取消","已失败","已阻塞"].includes(active.status))
+              plans.command(projectId,{planId:active.planId,action});
+          }
+        }
+        turn.type="control";
+        return id;
+      }
       const operations=requirementOperations(args.text,before);
       if (operations.length || /查看需求|产品需求|需求历史|需求清单|哪些需求/.test(args.text)) {
         turn.type="requirements";

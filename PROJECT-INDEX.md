@@ -23,6 +23,7 @@
 - `docs/reports/21-高清预览与在线定位状态修复.md` 记录原理图 2400px 与 PCB 2D 预览 2160×1782 高清输出、在线定位精确镜像窗口、后台会话绑定保护以及官方 `openDocument` 激活顺序修复。
 - `docs/reports/22-打开工程与切页响应性能优化.md` 记录高清图与实时数据拆分、低优先级轮询让路、切页和定位的串行调用压缩以及真实耗时。
 - `docs/reports/23-AI许愿生成与官方Skill证据链.md` 记录官方 Skill 实测取舍、新建草稿后在聊天中许愿生成原理图与 PCB、三次修正、校验门禁、草稿保护和运行时接入。
+- `docs/reports/24-基于开源Skill重构原理图与网表闭环.md` 记录对本地开源调研资料中 easyeda-agent、daishuge/pcb-skill、官方增强原理图 Skill 与 recipe 工作流的取舍；许愿生成改为官方 recipe 拓扑、真实几何、标准扇出原理图和写后回读。
 - `docs/proposals/` 保存产品方案。
 - `resources/easyeda/` 保存嘉立创官方 CLI、API、Skill 与许可资料。
 - `desktop/` 是 MakerMind 桌面应用源码。

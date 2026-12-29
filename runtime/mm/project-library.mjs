@@ -167,12 +167,13 @@ export function refreshWorkspaceProjects(library, workspaceProjects) {
 
 export function rememberCurrentProject(
   library,
-  { uuid, name, path },
+  { uuid, name, path, previousPath },
   now = Date.now(),
 ) {
   const projectUuid = cleanText(uuid)
   const projectName = cleanText(name)
   const localPath = cleanText(path)
+  const oldLocalPath = cleanText(previousPath)
   if (!projectUuid || !projectName) return { projects: library, changed: false, id: '' }
   let entry =
     library.find((candidate) => candidate.edaProjectUuid === projectUuid) ||
@@ -181,6 +182,13 @@ export function rememberCurrentProject(
           (candidate) =>
             candidate.localPath &&
             normalizeProjectPath(candidate.localPath) === normalizeProjectPath(localPath),
+        )
+      : undefined) ||
+    (oldLocalPath
+      ? library.find(
+          (candidate) =>
+            candidate.localPath &&
+            normalizeProjectPath(candidate.localPath) === normalizeProjectPath(oldLocalPath),
         )
       : undefined)
   if (!entry) {

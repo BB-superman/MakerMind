@@ -148,13 +148,14 @@ export async function startMakerMind() {
     workspaceSync = { count: projects.length, syncedAt: Date.now(), error: "" };
     return result.summary;
   };
-  const syncCurrentProjectToLibrary = () => {
+  const syncCurrentProjectToLibrary = (previousPath = "") => {
     const status = eda.status();
     if (!status.project || !status.uuid) return;
     const remembered = rememberCurrentProject(projectLibrary, {
       uuid: status.uuid,
       name: status.project,
       path: status.path || "",
+      previousPath,
     });
     if (remembered.changed) {
       projectLibrary = remembered.projects;
@@ -170,12 +171,23 @@ export async function startMakerMind() {
       executable: () => eda.exe || "",
       openProject: (path) => eda.openProjectPath(path),
       closeSession: (id) => mutationAdapter.closeSession(id),
+      standardizeValues: (path, spec) => mutationAdapter.standardizeSchematicValues(path, spec),
       currentPath: () => eda.status().path || "",
       sessionId: () => eda.selected || "",
+      sessionIdsForPath: async (path) => {
+        try {
+          const expected = normalizeProjectPath(path);
+          return (await eda.listSessions())
+            .filter((row) => row.path && normalizeProjectPath(row.path) === expected)
+            .map((row) => row.sessionId);
+        } catch {
+          return [];
+        }
+      },
     },
-    onProjectOpened: () => {
+    onProjectOpened: (openedProject = {}) => {
       running = true;
-      syncCurrentProjectToLibrary();
+      syncCurrentProjectToLibrary(openedProject.previousPath || "");
     },
     notify: (payload) => {
       for (const contents of webContents.getAllWebContents()) {

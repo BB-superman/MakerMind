@@ -14,7 +14,7 @@ import {normalizeBaseUrl,readCcSwitchDatabase} from './cc-switch.mjs'
 import {batchUpdateProjects,importLocalProjects,importWorkspaceProjects,rememberCurrentProject,refreshWorkspaceProjects} from './project-library.mjs'
 import {MutationService,manifestDirectory,normalizeSnapshot,planTarget,semanticChanges,validateOperation} from './mutation.mjs'
 import {appendMakerMindReferenceContext,extractMakerMindReferenceContext,resolveMakerMindReferences} from './references.mjs'
-import {WishService,validateWishDesign} from './wish.mjs'
+import {WishService,renameDirectoryWithRetry,validateWishDesign} from './wish.mjs'
 test('multi-window selection, invalidation, disconnection and CLI allowlist',async()=>{
  let rows=['a','b'], doc=0
  const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
@@ -979,29 +979,51 @@ test('gateway asks before sending MakerMind reference context to an external mod
  assert.equal(fetchCalls,0)
  assert.match(confirmDetail,/R1：当前值=10k/)
 })
-test('wish generation creates a draft, builds and verifies a real eprj3 through the official skill, then swaps only the draft',async()=>{
+test('wish generation builds an official recipe with canonical schematic fanout and geometry-grounded PCB routing',async()=>{
  const root=await mkdtemp(join(tmpdir(),'mm-wish-'))
  try{
   const fixture=JSON.parse(readFileSync(join(process.cwd(),'resources','easyeda','skills','easyeda-eprj3-skill','test','fixtures','ai-resistor-link.json'),'utf8'))
+  fixture.parts[0].value='10k';fixture.parts[1].value='20k'
   const opened=[],closed=[],events=[]
+  let openedProject
   let currentPath='',modelCalls=0
   const service=new WishService({
    root:join(root,'wish-projects'),
    editor:{
     openProject:async path=>{currentPath=path;opened.push(path);return {project:'桌面测试板',path,uuid:opened.length===1?'draft':'generated'}},
     closeSession:async id=>{closed.push(id)},
+    standardizeValues:async(_path,spec)=>{assert.equal(spec.schematicName,'Schematic1');assert.equal(spec.pageName,'P1');return {values:spec.updates.map(item=>({...item,primitiveId:'p-'+item.ref}))}},
     currentPath:()=>currentPath,
     sessionId:()=> 'draft-session',
+    sessionIdsForPath:async()=> ['stale-session','draft-session'],
    },
    complete:async(_cfg,messages)=>{
     modelCalls++
     if(modelCalls===1)return 'not json yet'
-    assert.match(messages.at(-1).content,/未通过/)
-    assert.match(messages.at(-1).content,/不是可解析/)
-    return '结果如下：\n```json\n'+JSON.stringify(fixture)+'\n```'
+    if(modelCalls===2){
+     assert.match(messages.at(-1).content,/官方 recipe\.js/)
+     assert.match(messages.at(-1).content,/不是可解析/)
+     return '规划如下：\n```json\n'+JSON.stringify({
+      recipe:'led-indicator',set:{rf:'1k'},net:{LED_CTRL:'+5V'},board:{width:900,height:500,layers:2},
+      pcb:{place:{J1:[150,250,0],R1:[450,250,0],D1:[750,250,0]}}
+     })+'\n```'
+    }
+    assert.match(messages[0].content,/Routing Geometry/)
+    assert.match(messages[0].content,/420\.34/)
+    assert.match(messages[0].content,/781\.1/)
+    return '```json\n'+JSON.stringify({pcb:{
+     tracks:[
+      {net:'+5V',layer:1,width:12,points:[[100,250],[100,350],[420.34,350],[420.34,250]]},
+      {net:'LED_A',layer:1,width:12,points:[[479.66,250],[479.66,150],[781.1,150],[781.1,250]]},
+      {net:'GND',layer:1,width:16,points:[[200,250],[200,220]]},
+      {net:'GND',layer:2,width:16,points:[[200,220],[718.9,220]]},
+      {net:'GND',layer:1,width:16,points:[[718.9,220],[718.9,250]]},
+     ],
+     vias:[{net:'GND',at:[200,220],diameter:26,drill:12},{net:'GND',at:[718.9,220],diameter:26,drill:12}],
+    }})+'\n```'
    },
    notify:payload=>events.push(payload),
-   onProjectOpened:()=>{},
+   onProjectOpened:project=>{openedProject=project},
    now:()=>1234,
   })
   const draft=await service.createDraft('桌面测试板')
@@ -1010,15 +1032,33 @@ test('wish generation creates a draft, builds and verifies a real eprj3 through 
   assert.equal(existsSync(join(draft.path,'.makermind-wish.json')),true)
   const result=await service.generate({},'做一个 USB 供电的串联双电阻回路')
   assert.equal(result.status,'generated')
-  assert.equal(result.summary.parts,2)
+  assert.equal(result.summary.parts,3)
   assert.equal(result.summary.routed,true)
-  assert.equal(result.summary.attempts,2)
-  assert.equal(modelCalls,2)
+  assert.equal(result.summary.attempts,3)
+  assert.equal(result.summary.planAttempts,2)
+  assert.equal(result.summary.routeAttempts,1)
+  assert.equal(result.summary.recipe,'led-indicator')
+  assert.equal(result.summary.schematicStyle,'module-box-net-fanout')
+  assert.equal(modelCalls,3)
+  assert.equal(result.summary.schematic.segments,6)
+  assert.equal(result.summary.schematic.flags,4)
+  assert.equal(result.summary.schematic.ports,2)
+  assert.equal(result.summary.tracks,9)
+  assert.equal(result.summary.vias,2)
+  assert.equal(result.summary.audit.lintScore,100)
+  assert.ok(result.summary.audit.drcScore >= 90)
+  assert.deepEqual(result.summary.valueReadback.map(item=>[item.ref,item.value]),[['R1','1k'],['D1','RED']])
+  assert.equal(result.summary.components.find(item=>item.ref==='R1').value,'1k')
+  assert.equal(result.summary.components.find(item=>item.ref==='D1').value,'RED')
   assert.deepEqual(result.summary.gates,{format:true,erc:true,intent:true,layout:true,drc:true,designAudit:true,schematicPcbNetlist:true})
-  assert.deepEqual(closed,['draft-session'])
-  assert.deepEqual(opened,[draft.path,draft.path])
-  assert.equal(existsSync(join(draft.path,'.makermind-wish.json')),false)
-  assert.equal(existsSync(join(draft.path,'桌面测试板.eprj3')),true)
+  assert.deepEqual([...closed].sort(),['draft-session','stale-session'])
+  const finalPath=currentPath
+  assert.notEqual(finalPath,draft.path)
+  assert.deepEqual(opened,[draft.path,finalPath])
+  assert.equal(openedProject.path,finalPath)
+  assert.equal(openedProject.previousPath,draft.path)
+  assert.equal(existsSync(join(finalPath,'桌面测试板.eprj3')),true)
+  assert.equal(JSON.parse(readFileSync(join(draft.path,'.makermind-wish.json'),'utf8')).state,'published')
   assert.equal(events.at(-1).stage,'generated')
   const again=await new WishService({
    root:join(root,'wish-projects'),
@@ -1043,10 +1083,20 @@ test('wish generation creates a draft, builds and verifies a real eprj3 through 
 })
 test('wish inputs reject code, paths, schematic-only output and non-draft projects',()=>{
  const fixture=JSON.parse(readFileSync(join(process.cwd(),'resources','easyeda','skills','easyeda-eprj3-skill','test','fixtures','ai-resistor-link.json'),'utf8'))
+ fixture.parts[0].value='10k';fixture.parts[1].value='20k'
  assert.equal(validateWishDesign(fixture,'改名后的工程').name,'改名后的工程')
  assert.throws(()=>validateWishDesign({...fixture,shell:'whoami'},'x'),/未允许字段/)
  assert.throws(()=>validateWishDesign({...fixture,pcb:false},'x'),/同时交付/)
  assert.throws(()=>validateWishDesign({...fixture,pcb:{...fixture.pcb,mode:'placed-only'}},'x'),/完成布线/)
+ const expandedPreset=JSON.parse(JSON.stringify(fixture))
+ expandedPreset.parts[0].symbol={name:'RES',pins:['1:P1','2:P2']}
+ assert.throws(()=>validateWishDesign(expandedPreset,'x'),/直接写字符串.*RES/)
+ const missingValue=JSON.parse(JSON.stringify(fixture));delete missingValue.parts[0].value
+ assert.throws(()=>validateWishDesign(missingValue,'x'),/真实 value/)
+ const copiedFootprint=JSON.parse(JSON.stringify(fixture));copiedFootprint.parts[0].value='R0603'
+ assert.throws(()=>validateWishDesign(copiedFootprint,'x'),/不能留空或照抄/)
+ const ledWithoutPolarity={...fixture,parts:[{id:'D1',symbol:'LED',footprint:'LED0603',value:'RED',pins:{'1':'LED_A','2':'GND'}}]}
+ assert.throws(()=>validateWishDesign(ledWithoutPolarity,'x'),/polarity/)
  const service=new WishService({root:join(tmpdir(),'mm-wish-外部'),editor:{currentPath:()=>join(tmpdir(),'someone-else.eprj3')}})
  assert.throws(()=>service.draftForCurrentProject(),/只写入 MakerMind/)
  return assert.rejects(()=>service.createDraft('../越界工程'),/路径分隔符/).then(()=>{
@@ -1055,6 +1105,45 @@ test('wish inputs reject code, paths, schematic-only output and non-draft projec
  assert.deepEqual(tool.function.parameters.required,['wish'])
  return assert.rejects(()=>execute({}, {name:'wish_generate',arguments:'{"wish":"灯","path":"C:/secret"}'},{wish:{generate:async()=>({})}}),/工具参数无效/)
  })
+})
+test('wish project swap retries transient Windows directory locks after EasyEDA session close',async()=>{
+ let calls=0
+ const attempts=await renameDirectoryWithRetry('draft','backup',{
+  attempts:5,
+  delay:0,
+  wait:async()=>{},
+  rename:(source,target)=>{
+   calls++
+   assert.equal(source,'draft')
+   assert.equal(target,'backup')
+   if(calls<3){const error=Error('resource busy');error.code='EBUSY';throw error}
+  },
+ })
+ assert.equal(attempts,3)
+ await assert.rejects(()=>renameDirectoryWithRetry('draft','backup',{
+  attempts:2,
+  delay:0,
+  wait:async()=>{},
+  rename:()=>{const error=Error('resource busy');error.code='EBUSY';throw error},
+ }),/resource busy/)
+})
+test('published drafts are cleaned on next startup and project library entries migrate to the promoted path',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'mm-wish-swap-'))
+ try{
+  const draft=join(root,'draft.eprj3')
+  mkdirSync(draft)
+  writeFileSync(join(draft,'.makermind-wish.json'),JSON.stringify({version:1,state:'published',id:'id',name:'Published'}))
+  assert.equal(existsSync(draft),true)
+  new WishService({root})
+  assert.equal(existsSync(draft),false)
+  const migrated=rememberCurrentProject([
+   {id:'local:old',source:'local',edaProjectUuid:'old',localPath:'D:/wish/draft.eprj3',name:'Draft',pinned:false},
+  ],{uuid:'new',name:'Published',path:'D:/wish/final.eprj3',previousPath:'D:/wish/draft.eprj3'})
+  assert.equal(migrated.changed,true)
+  assert.equal(migrated.projects.length,1)
+  assert.equal(migrated.projects[0].localPath,'D:/wish/final.eprj3')
+  assert.equal(migrated.projects[0].edaProjectUuid,'new')
+ }finally{await rm(root,{recursive:true,force:true})}
 })
 test('gateway routes a wish through controlled tool execution and allows the verified project switch',async(t)=>{
  const request=global.fetch

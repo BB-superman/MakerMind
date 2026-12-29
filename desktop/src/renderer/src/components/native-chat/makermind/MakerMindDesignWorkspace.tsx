@@ -84,8 +84,8 @@ export function MakerMindDesignWorkspace({
   const previous = useRef<Map<string, string>>(new Map())
   const flashTimer = useRef<number | null>(null)
 
-  const refresh = useCallback(async (): Promise<void> => {
-    if (!window.makerMind || inFlight.current) return
+  const refresh = useCallback(async (): Promise<boolean> => {
+    if (!window.makerMind || inFlight.current) return false
     inFlight.current = true
     try {
       const next = (await window.makerMind('design-live')) as MakerMindLiveDesign
@@ -115,8 +115,10 @@ export function MakerMindDesignWorkspace({
       const scope = activeMakerMindChatScope()
       if (scope) updateMakerMindReferencesFromSnapshot(scope, next)
       setError('')
+      return true
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))
+      return false
     } finally {
       inFlight.current = false
     }
@@ -161,15 +163,25 @@ export function MakerMindDesignWorkspace({
     }
   }, [refresh])
 
-  const refreshAll = useCallback((): void => {
-    void refresh().then(() => refreshPreview())
+  const refreshAll = useCallback(async (attempts = 1): Promise<void> => {
+    let ready = false
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      ready = await refresh()
+      if (ready) break
+      if (attempt + 1 < attempts) {
+        await new Promise((resolve) => window.setTimeout(resolve, 900 * (attempt + 1)))
+      }
+    }
+    if (!ready) return
+    await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
+    await refreshPreview()
   }, [refresh, refreshPreview])
 
   useEffect(
     () =>
       window.makerMindOn?.('mm:wish-progress', (payload: { stage?: string; message?: string }) => {
         if (payload?.stage === 'generated') {
-          window.setTimeout(() => void refreshAll(), 120)
+          window.setTimeout(() => void refreshAll(5), 120)
           setNotice('AI 许愿工程已生成，正在读取嘉立创 EDA 实际内容')
         } else if (payload?.stage === 'failed') {
           setNotice(payload.message || 'AI 许愿生成失败，草稿保持不变')
@@ -177,6 +189,14 @@ export function MakerMindDesignWorkspace({
       }) || (() => {}),
     [refreshAll]
   )
+
+  useEffect(() => {
+    const onProjectReady = (): void => {
+      void refreshAll(5)
+    }
+    window.addEventListener('makermind-project-ready', onProjectReady)
+    return () => window.removeEventListener('makermind-project-ready', onProjectReady)
+  }, [refreshAll])
 
   const changePreviewMode = async (mode: '2d' | '3d'): Promise<void> => {
     if (!window.makerMind || mode === previewMode) return
@@ -378,7 +398,7 @@ export function MakerMindDesignWorkspace({
           size="icon-xs"
           title="刷新实时画面"
           aria-label="刷新实时画面"
-          onClick={refreshAll}
+          onClick={() => void refreshAll()}
         >
           <RefreshCw className="size-3.5" />
         </Button>

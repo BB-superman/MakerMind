@@ -140,14 +140,28 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
     if (Array.isArray(payload?.projects)) setLibrary(payload.projects)
   }, [])
 
-  const refreshStructure = useCallback(async (): Promise<void> => {
-    if (!window.makerMind) return
-    try {
-      const next = (await window.makerMind('design-structure')) as MakerMindDesignStructure
-      setStructure(next?.project ? next : null)
-    } catch {
-      // Connection status owns the visible error; a stale tree is cleared by the next poll.
+  const refreshStructure = useCallback(async (attempts = 4): Promise<boolean> => {
+    if (!window.makerMind) return false
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      try {
+        const next = (await window.makerMind('design-structure')) as MakerMindDesignStructure
+        if (next?.project) {
+          setStructure(next)
+          window.dispatchEvent(
+            new CustomEvent('makermind-project-ready', {
+              detail: { uuid: next.project.uuid, path: next.project.path || '' }
+            })
+          )
+          return true
+        }
+      } catch {
+        // The CLI bridge can still be waking up immediately after a project swap.
+      }
+      if (attempt + 1 < attempts) {
+        await new Promise((resolve) => window.setTimeout(resolve, 800 * (attempt + 1)))
+      }
     }
+    return false
   }, [])
 
   const refresh = useCallback(

@@ -4,7 +4,9 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   renameSync,
+  rmdirSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -40,6 +42,36 @@ const TOP_LEVEL_FIELDS = new Set([
   "meta",
   "autoNC",
 ]);
+const PRESET_SYMBOLS = new Set([
+  "RES",
+  "CAP",
+  "IND",
+  "DIODE",
+  "LED",
+  "TEST_POINT",
+  "GND",
+  "PGND",
+  "AGND",
+  "5V",
+  "VCC",
+  "PORT_IN",
+  "PORT_OUT",
+  "PORT_BI",
+  "OFFPAGE_IN",
+  "OFFPAGE_OUT",
+  "OFFPAGE_BI",
+]);
+const PRESET_FOOTPRINTS = new Set([
+  "R0402",
+  "R0603",
+  "C0402",
+  "C0603",
+  "L0402",
+  "L0603",
+  "LED0603",
+  "SMA",
+  "TP0.5",
+]);
 
 function cleanText(value) {
   return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim() : "";
@@ -67,6 +99,25 @@ function errorWithCode(code, message) {
 
 function messageOf(error) {
   return cleanText(error?.message || String(error || "未知错误")).slice(0, 500);
+}
+
+export async function renameDirectoryWithRetry(
+  source,
+  target,
+  { rename = renameSync, wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), attempts = 80, delay = 250 } = {},
+) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      rename(source, target);
+      return attempt;
+    } catch (error) {
+      lastError = error;
+      if (!["EBUSY", "EPERM", "EACCES"].includes(error?.code) || attempt === attempts) throw error;
+      await wait(Math.min(1000, delay + (attempt - 1) * 50));
+    }
+  }
+  throw lastError;
 }
 
 function isSafeRelative(root, target) {
@@ -144,6 +195,40 @@ export function validateWishDesign(input, projectName) {
   if (!Array.isArray(input.parts) || input.parts.length < 1 || input.parts.length > 96) {
     throw Error("本次许愿支持 1 至 96 个器件，请缩小或拆分设计");
   }
+  for (const part of input.parts) {
+    if (!part || typeof part !== "object" || Array.isArray(part)) throw Error("design.json 的器件项无效");
+    const symbolName = typeof part.symbol === "string" ? part.symbol : part.symbol?.name || "";
+    if (symbolName && PRESET_SYMBOLS.has(symbolName)) {
+      if (typeof part.symbol !== "string") {
+        throw Error(`器件 ${part.id || "?"} 的符号 "${symbolName}" 是官方预设，请直接写字符串 "symbol":"${symbolName}"，不要展开重画引脚`);
+      }
+    }
+    const footprintName = typeof part.footprint === "string" ? part.footprint : part.footprint?.name || "";
+    if (footprintName && PRESET_FOOTPRINTS.has(footprintName)) {
+      if (typeof part.footprint !== "string") {
+        throw Error(`器件 ${part.id || "?"} 的封装 "${footprintName}" 是官方预设，请直接写字符串 "footprint":"${footprintName}"`);
+      }
+    }
+    const needsEngineeringValue =
+      ["RES", "CAP", "IND", "DIODE", "LED"].includes(symbolName) ||
+      /^(?:R|C|L|D)\d+$/i.test(String(part.id || ""));
+    if (needsEngineeringValue) {
+      const partValue = cleanText(part.value);
+      if (
+        !partValue ||
+        partValue === footprintName ||
+        partValue.toUpperCase() === symbolName.toUpperCase()
+      ) {
+        throw Error(`器件 ${part.id || "?"} 必须填写真实 value（如 1k、100nF、RED 或器件型号），不能留空或照抄封装/符号名`);
+      }
+    }
+    if (
+      symbolName === "LED" &&
+      (part.polarity?.["1"] !== "+" || part.polarity?.["2"] !== "-")
+    ) {
+      throw Error(`LED 器件 ${part.id || "?"} 必须声明 polarity {"1":"+","2":"-"}，防止原理图极性接反`);
+    }
+  }
   const serialized = JSON.stringify(input);
   if (Buffer.byteLength(serialized, "utf8") > MAX_DESIGN_BYTES) {
     throw Error("design.json 过大，请缩小本次许愿范围");
@@ -177,7 +262,9 @@ export function authoringGuide() {
   const skill = inspectSkill("easyeda-eprj3-skill", "SKILL.md");
   const layout = inspectSkill("easyeda-eprj3-skill", "docs/ai-layout.md");
   const build = inspectSkill("easyeda-eprj3-skill", "docs/build.md");
-  const hashes = [skill.sha256, layout.sha256, build.sha256];
+  const blink = inspectSkill("easyeda-eprj3-skill", "test/fixtures/blink.json");
+  const resistorLink = inspectSkill("easyeda-eprj3-skill", "test/fixtures/ai-resistor-link.json");
+  const hashes = [skill.sha256, layout.sha256, build.sha256, blink.sha256, resistorLink.sha256];
   cachedGuide = [
     "以下是已安装并经过本地验证的嘉立创官方 easyeda-eprj3 Skill。请严格遵守其规则，不要改为自行拼装 .eprj3 源记录。",
     `Generator: ${skill.skill.name}@${skill.skill.version} · SHA-256 ${createHash("sha256").update(hashes.join(":")).digest("hex").slice(0, 16)}`,
@@ -190,22 +277,228 @@ export function authoringGuide() {
     "",
     "=== easyeda-eprj3/docs/build.md ===",
     build.text,
+    "",
+    "=== 官方已通过回归的完整布局示例 test/fixtures/blink.json ===",
+    blink.text,
+    "",
+    "=== 官方已通过回归的完整布局示例 test/fixtures/ai-resistor-link.json ===",
+    resistorLink.text,
   ].join("\n");
   return cachedGuide;
 }
 
-function systemPrompt(projectName) {
+const SUPPORTED_RECIPE_MAX_PARTS = 8;
+
+function supportedRecipes(catalog) {
+  return catalog.filter((recipe) => !recipe.deviceClass && Array.isArray(recipe.parts) && recipe.parts.length <= SUPPORTED_RECIPE_MAX_PARTS);
+}
+
+function recipePlanPrompt(projectName, catalog) {
+  const recipes = supportedRecipes(catalog).map((recipe) => ({
+    name: recipe.name,
+    title: recipe.title,
+    blocks: recipe.blocks,
+    parts: recipe.parts,
+    nets: recipe.nets,
+    params: recipe.params,
+    board: recipe.board,
+  }));
+  return `你是 MakerMind 的硬件方案规划阶段。不要自行发明原理图拓扑，必须从嘉立创官方 easyeda-eprj3 Skill 已验证的 recipe 电路块中选择最接近用户需求的一项。
+
+可用官方电路块：
+${JSON.stringify(recipes, null, 2)}
+
+规则：
+1. 只输出一个 JSON 对象，不要 Markdown、解释、命令或 JavaScript。
+2. 只选择一项 recipe。允许用 set 修改已声明参数，用 net 把官方网络名映射为用户需要的网络名。例如 LED 指示电路可选择 led-indicator，set {"rf":"1k"}，net {"LED_CTRL":"+5V"}。
+3. board 指定 width、height（mil）和 layers（2、4 或 6）；不提供时使用 recipe 默认板框。
+4. pcb.place 必须为所选 recipe 的每个器件给出顶层 [x,y,angle]。坐标必须在板框内并给连接器、焊盘和走线留空间；统一用 rotation 0 或 90/180/270。
+5. 不输出 parts、pins、封装或铜线。拓扑、器件值、封装和参数由官方 recipe.js 在本地生成，原理图由官方增强原理图 Skill 的“模块框 + 网标/端口短引线扇出”规范生成，PCB 下一阶段再依据真实焊盘几何布线。
+6. 如果用户需求不在可用官方电路块内，输出 {"error":"明确说明目前只支持哪些已列出的官方标准电路块，并指出缺少哪项能力"}。
+当前工程名：${JSON.stringify(projectName)}
+`;
+}
+
+function routePrompt(wish, design, geometry) {
+  const footprints = Array.isArray(geometry?.footprints)
+    ? geometry.footprints.map((footprint) => ({
+        ref: footprint.ref,
+        bbox: footprint.bbox,
+        place: design.pcb.place[footprint.ref],
+        pads: (footprint.pads || []).map((pad) => ({
+          num: pad.num,
+          net: pad.net,
+          boardAt: pad.boardAt,
+        })),
+      }))
+    : [];
   return `${authoringGuide()}
 
-=== MakerMind 本次执行的固定边界 ===
-1. 你只负责把用户的许愿写成一份完整、可构建的 design.json；MakerMind 随后用上述官方 build.js 原样构建、校验和回读。你不能声称已经创建或验证成功。
-2. 只输出一个 JSON 对象，不要 Markdown 代码块、解释、命令或 JavaScript。对象必须直接满足 docs/build.md 与 docs/ai-layout.md。
-3. 必须同时生成原理图和已布线 PCB：board.width、board.height、sch.place、sch.wires、pcb.place、pcb.tracks 都要由你明确给出。pcb.mode 使用 routed；不要 placed-only。所有非 NC 引脚必须落到导线端点，铜线必须落在对应焊盘并连通。
-4. 优先用 Skill 的安全预设符号和封装。真实多脚 IC 使用 ic + 已核实的引脚映射或 lcsc 编号，让嘉立创客户端解析官方库；无法确认芯片引脚或封装时，使用通用无源/连接器电路并说明限制，禁止凭记忆编造芯片引脚。
-5. 不编造供货、价格、认证或实测结论。设计名称由本地工程名统一写入；不要生成 shell 命令、脚本路径、网络地址或要求执行任意代码的字段。
-6. 若需求无法在以上约束内完成，输出 {"error":"可理解的原因和需要补充的信息"}，不要伪造成功。
-当前 MakerMind 工程名：${JSON.stringify(projectName)}
+=== 阶段二：只完成 PCB 显式布线 ===
+官方 recipe.js 已生成可信的器件与网络数据；MakerMind 已用官方增强原理图 Skill 的模块框、短引线和网标/端口扇出方法生成原理图。--geometry 已返回真实焊盘坐标，下面 Routing Geometry 中的 boardAt 是每根铜线必须精确使用的绝对坐标。
+
+请只输出一个 JSON 对象，格式严格为：
+{"pcb":{"tracks":[{"net":"NET","layer":1,"width":12,"points":[[x,y],...]}],"vias":[{"net":"NET","at":[x,y],"diameter":26,"drill":12}]}}
+不要输出 parts、sch、pcb.place、pcb.mode、解释或 Markdown。不得生成 JavaScript、命令或脚本路径。
+要求：
+- 每个有多个焊盘且未通过同一焊盘重合连接的网络都必须用同层连续 copper track 连通；换层必须用 via。
+- 走线起点/终点精确落在 Geometry 的 boardAt 焊盘坐标；不要只靠同名网络不画铜。
+- 不同网络保持间距，不从其他网络的焊盘或铜线上穿过；线宽遵守 design.pcb.rules/default，电源网络可适当加宽。
+- vias 使用合理直径与 drill，不得放到焊盘上造成焊接问题。
+- 这是受控几何路由，不是自由发挥原理图；原理图和器件已由官方数据固定。
+
+当前工程：${JSON.stringify(design.name)}
+用户许愿：${JSON.stringify(wish)}
+板框：${JSON.stringify(design.board)}
+网络：${JSON.stringify([...new Set((design.parts || []).flatMap((part) => Object.values(part.pins || {})))].sort())}
+Routing Geometry：
+${JSON.stringify({ board: design.board, footprints }, null, 2)}
 `;
+}
+
+function validateRecipePlan(raw, catalog) {
+  const allowed = new Set(["recipe", "set", "net", "board", "pcb", "error"]);
+  const unknown = Object.keys(raw).filter((key) => !allowed.has(key));
+  if (unknown.length) throw Error("方案含未允许字段：" + unknown.join("、"));
+  if (typeof raw.error === "string") {
+    throw errorWithCode("MM_MODEL_REFUSED", cleanText(raw.error) || "当前需求没有匹配的官方 recipe");
+  }
+  const recipe = supportedRecipes(catalog).find((item) => item.name === raw.recipe);
+  if (!recipe) throw Error("必须选择可用官方 recipe，不得自创拓扑");
+  const set = raw.set && typeof raw.set === "object" && !Array.isArray(raw.set) ? raw.set : {};
+  for (const [key, value] of Object.entries(set)) {
+    if (!Object.hasOwn(recipe.params || {}, key)) throw Error(`recipe ${recipe.name} 没有参数 ${key}`);
+    const text = String(value);
+    if (!text || text.length > 80 || /[=,\r\n]/.test(text)) throw Error(`recipe 参数 ${key} 的值无效`);
+  }
+  const net = raw.net && typeof raw.net === "object" && !Array.isArray(raw.net) ? raw.net : {};
+  for (const [from, to] of Object.entries(net)) {
+    if (!recipe.nets.includes(from)) throw Error(`recipe ${recipe.name} 没有网络 ${from}`);
+    if (typeof to !== "string" || !/^[+A-Za-z0-9_.-]{1,60}$/.test(to)) throw Error(`网络映射 ${from} 的目标名称无效`);
+  }
+  const sourceBoard = recipe.board && Number.isFinite(Number(recipe.board.width)) && Number.isFinite(Number(recipe.board.height))
+    ? recipe.board
+    : { width: 1000, height: 700, layers: 2 };
+  const board = raw.board && typeof raw.board === "object" && !Array.isArray(raw.board) ? raw.board : {};
+  const width = Number(board.width ?? sourceBoard.width);
+  const height = Number(board.height ?? sourceBoard.height);
+  const layers = Number(board.layers ?? sourceBoard.layers ?? 2);
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width < 250 || height < 200 || width > 12000 || height > 12000) {
+    throw Error("PCB 板框尺寸无效，需在 250×200 至 12000×12000 mil 范围内");
+  }
+  if (![2, 4, 6].includes(layers)) throw Error("PCB 层数只支持 2、4 或 6");
+  const place = raw.pcb?.place;
+  if (!place || typeof place !== "object" || Array.isArray(place)) throw Error("必须提供 pcb.place 器件坐标");
+  if (Object.keys(place).sort().join(",") !== [...recipe.parts].sort().join(",")) {
+    throw Error("pcb.place 必须且只能覆盖所选 recipe 的全部器件：" + recipe.parts.join("、"));
+  }
+  const normalizedPlace = {};
+  for (const ref of recipe.parts) {
+    const pos = place[ref];
+    if (!Array.isArray(pos) || pos.length !== 3 || pos.some((value) => !Number.isFinite(Number(value)))) {
+      throw Error(`pcb.place.${ref} 必须是 [x,y,angle]`);
+    }
+    const [x, y, angle] = pos.map(Number);
+    if (x < 50 || y < 50 || x > width - 50 || y > height - 50) throw Error(`pcb.place.${ref} 超出板框安全范围`);
+    if (![0, 90, 180, 270].includes(angle)) throw Error(`pcb.place.${ref} 角度无效`);
+    normalizedPlace[ref] = [x, y, angle];
+  }
+  return { recipe: recipe.name, set: Object.fromEntries(Object.entries(set).map(([k, v]) => [k, String(v)])), net: Object.fromEntries(Object.entries(net).map(([k,v])=>[k,String(v)])), board: { width, height, layers }, pcb: { place: normalizedPlace } };
+}
+
+function canonicalSchematic(design, geometry) {
+  const parts = Array.isArray(design.parts) ? design.parts : [];
+  if (parts.length > SUPPORTED_RECIPE_MAX_PARTS) throw Error(`首版标准原理图最多支持 ${SUPPORTED_RECIPE_MAX_PARTS} 个器件`);
+  const place = {};
+  const blockFrames = {};
+  const blocks = (design.blocks || []).filter((block) => Array.isArray(block.parts) && block.parts.length);
+  const assigned = new Set(blocks.flatMap((block) => block.parts));
+  const leftovers = parts.map((part) => part.id).filter((id) => !assigned.has(id));
+  if (leftovers.length) blocks.push({ title: "CIRCUIT", parts: leftovers });
+  let cursorY = 650;
+  for (const block of blocks) {
+    const rows = Math.ceil(block.parts.length / 4);
+    block.parts.forEach((ref, index) => {
+      const row = Math.floor(index / 4);
+      const column = index % 4;
+      place[ref] = [160 + column * 230, cursorY - row * 220, 0];
+    });
+    cursorY -= rows * 220 + 40;
+  }
+  const geometryParts = new Map((geometry.parts || []).map((part) => [part.ref, part]));
+  const wires = [];
+  const flags = [];
+  const ports = [];
+  const pointByNet = new Map();
+  const direction = { 0: [-1, 0], 90: [0, -1], 180: [1, 0], 270: [0, 1] };
+  for (const part of parts) {
+    const measured = geometryParts.get(part.id);
+    if (!measured) throw Error(`几何阶段缺少器件 ${part.id}`);
+    for (const pin of measured.pins || []) {
+      if (!pin.net || /^(?:NC|DNC\d*)$/i.test(pin.net)) continue;
+      if (!Array.isArray(pin.sheetAt) || pin.sheetAt.length !== 2) throw Error(`无法读取 ${part.id}.${pin.num} 的真实引脚坐标`);
+      const rotation = ((Math.round(Number(pin.rotation || 0)) % 360) + 360) % 360;
+      const dir = direction[rotation];
+      if (!dir) throw Error(`${part.id}.${pin.num} 引脚方向不支持`);
+      const [x, y] = pin.sheetAt.map(Number);
+      const tip = [x, y];
+      const stub = [x + dir[0] * 20, y + dir[1] * 20];
+      wires.push({ net: pin.net, points: [tip, stub], label: false });
+      const style = design.powers?.[pin.net];
+      const powerKind = style === "up" || style === "down"
+        ? style
+        : /(?:GND|VSS|0V)$/i.test(pin.net)
+          ? "down"
+          : /^(?:\+|[0-9]+V[0-9]*$|3V3$|5V$|VCC|VDD|VBUS|VIN)/i.test(pin.net)
+            ? "up"
+            : null;
+      if (powerKind) flags.push({ net: pin.net, at: stub, kind: powerKind });
+      else ports.push({ net: pin.net, at: stub, kind: "BI" });
+      if (!pointByNet.has(pin.net)) pointByNet.set(pin.net, []);
+      pointByNet.get(pin.net).push(stub);
+    }
+  }
+  for (let index = 0; index < blocks.length; index++) {
+    const block = blocks[index];
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const ref of block.parts) {
+      const measured = geometryParts.get(ref);
+      const [px, py] = place[ref];
+      const bbox = measured?.bbox || { x1: -40, y1: -40, x2: 40, y2: 40 };
+      minX = Math.min(minX, px + Number(bbox.x1));
+      minY = Math.min(minY, py + Number(bbox.y1));
+      maxX = Math.max(maxX, px + Number(bbox.x2));
+      maxY = Math.max(maxY, py + Number(bbox.y2));
+    }
+    blockFrames[String(index + 1)] = [minX - 50, minY - 45, maxX + 50, maxY + 55];
+  }
+  return { place, wires, flags, ports, frames: blockFrames };
+}
+
+function validateRouteResponse(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw Error("布线响应必须是 JSON 对象");
+  const unknown = Object.keys(raw).filter((key) => key !== "pcb");
+  if (unknown.length) throw Error("布线响应含未允许字段：" + unknown.join("、"));
+  const pcb = raw.pcb;
+  if (!pcb || typeof pcb !== "object" || Array.isArray(pcb)) throw Error("布线响应缺少 pcb");
+  const allowed = new Set(["tracks", "vias"]);
+  const extra = Object.keys(pcb).filter((key) => !allowed.has(key));
+  if (extra.length) throw Error("布线响应含未允许 PCB 字段：" + extra.join("、"));
+  const tracks = Array.isArray(pcb.tracks) ? pcb.tracks : [];
+  const vias = Array.isArray(pcb.vias) ? pcb.vias : [];
+  if (tracks.length > 2000 || vias.length > 500) throw Error("布线元素过多，请简化设计");
+  for (const track of tracks) {
+    if (!track || typeof track !== "object" || typeof track.net !== "string" || !Array.isArray(track.points) || track.points.length < 2) {
+      throw Error("存在格式无效的 copper track");
+    }
+    if (!Array.isArray(track.points[0]) || track.points.some((point) => !Array.isArray(point) || point.length !== 2 || point.some((value) => !Number.isFinite(Number(value))))) {
+      throw Error(`网络 ${track.net} 的铜线坐标无效`);
+    }
+  }
+  return { tracks, vias };
 }
 
 function responseText(payload) {
@@ -234,6 +527,12 @@ function reportSummary(report) {
   const nets = Array.isArray(report?.netcheck?.nets) ? report.netcheck.nets.length : undefined;
   return {
     parts,
+    components: (report?.bom || []).map((item) => ({
+      ref: item.ref,
+      value: item.value || "",
+      device: item.device || "",
+      footprint: item.footprint || "",
+    })),
     ...(nets === undefined ? {} : { nets }),
     schematic: report?.schematic,
     board: report?.pcb?.board,
@@ -278,6 +577,40 @@ export class WishService {
     this.createId = createId;
     this.pending = new Set();
     this.lastState = null;
+    this.recipes = null;
+    this.cleanupPublishedDrafts();
+  }
+
+  cleanupPublishedDrafts() {
+    let entries = [];
+    try {
+      entries = readdirSync(this.root, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory() || !entry.name.endsWith(".eprj3")) continue;
+      const directory = join(this.root, entry.name);
+      try {
+        const markerPath = join(directory, MARKER);
+        const marker = JSON.parse(readFileSync(markerPath, "utf8"));
+        if (marker?.version === 1 && marker?.state === "published") {
+          let complete = true;
+          for (const child of readdirSync(directory)) {
+            if (child === MARKER) continue;
+            try {
+              rmSync(join(directory, child), { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
+            } catch {
+              complete = false;
+            }
+          }
+          if (complete) {
+            rmSync(markerPath, { force: true });
+            rmdirSync(directory);
+          }
+        }
+      } catch {}
+    }
   }
 
   skillScript(name) {
@@ -319,6 +652,73 @@ export class WishService {
       throw errorWithCode("MM_SKILL_EXECUTION_FAILED", `${message}${code ? `（${code}）` : ""}`);
     }
     return { stdout, stderr };
+  }
+
+  async recipeCatalog(signal) {
+    if (this.recipes) return this.recipes;
+    const { stdout } = await this.runOfficialScript("recipe.js", ["list", "--json"], signal);
+    const rows = JSON.parse(stdout);
+    if (!Array.isArray(rows) || !rows.length) throw Error("官方 recipe 目录为空");
+    this.recipes = rows;
+    return rows;
+  }
+
+  async prepareRecipeDesign(plan, attemptRoot, projectName, signal) {
+    mkdirSync(attemptRoot, { recursive: true });
+    const target = join(attemptRoot, "recipe-empty.json");
+    const resolvedPath = join(attemptRoot, "recipe-resolved.json");
+    writeFileSync(target, "{}", "utf8");
+    const args = ["apply", plan.recipe, "--to", target, "--out", resolvedPath, "--json"];
+    if (Object.keys(plan.set).length) args.push("--set", Object.entries(plan.set).map(([key, value]) => `${key}=${value}`).join(","));
+    if (Object.keys(plan.net).length) args.push("--net", Object.entries(plan.net).map(([from, to]) => `${from}=${to}`).join(","));
+    await this.runOfficialScript("recipe.js", args, signal);
+    let resolved;
+    try {
+      resolved = JSON.parse(readFileSync(resolvedPath, "utf8"));
+    } catch {
+      throw Error("官方 recipe.js 未生成有效设计数据");
+    }
+    resolved.name = projectName;
+    resolved.board = { ...plan.board };
+    const partIds = (resolved.parts || []).map((part) => part.id);
+    if (partIds.length !== Object.keys(plan.pcb.place).length || partIds.some((id) => !plan.pcb.place[id])) {
+      throw Error("官方 recipe 解析后的器件与规划阶段不一致");
+    }
+    const blocks = (resolved.blocks || []).filter((block) => Array.isArray(block.parts) && block.parts.length);
+    const assigned = new Set(blocks.flatMap((block) => block.parts));
+    const leftovers = partIds.filter((id) => !assigned.has(id));
+    if (leftovers.length) resolved.blocks = [...blocks, { title: "CIRCUIT", parts: leftovers }];
+    const skeleton = {
+      ...resolved,
+      sch: {},
+      pcb: { ...(resolved.pcb && typeof resolved.pcb === "object" ? resolved.pcb : {}), mode: "routed", place: plan.pcb.place },
+    };
+    const initialPlace = {};
+    const layoutBlocks = resolved.blocks || [];
+    let cursorY = 650;
+    for (const block of layoutBlocks) {
+      const rows = Math.ceil(block.parts.length / 4);
+      block.parts.forEach((ref, index) => {
+        initialPlace[ref] = [160 + (index % 4) * 230, cursorY - Math.floor(index / 4) * 220, 0];
+      });
+      cursorY -= rows * 220 + 40;
+    }
+    skeleton.sch = { place: initialPlace };
+    const skeletonPath = join(attemptRoot, "skeleton.json");
+    writeFileSync(skeletonPath, JSON.stringify(skeleton, null, 2), "utf8");
+    const { stdout } = await this.runOfficialScript(
+      "build.js",
+      ["--design", skeletonPath, "--dir", join(attemptRoot, "geometry-only"), "--geometry"],
+      signal,
+    );
+    let geometry;
+    try {
+      geometry = JSON.parse(stdout);
+    } catch {
+      throw Error("官方 build.js --geometry 未返回有效几何");
+    }
+    skeleton.sch = canonicalSchematic(resolved, geometry);
+    return { skeleton, geometry };
   }
 
   publish(state) {
@@ -400,38 +800,90 @@ export class WishService {
     const transaction = this.createId();
     const stageRoot = join(this.root, ".staging", transaction);
     let stagingProject = "";
-    let backup = "";
     try {
-      const messages = [
-        { role: "system", content: systemPrompt(draft.marker.name) },
+      const catalog = await this.recipeCatalog(signal);
+      const planMessages = [
+        { role: "system", content: recipePlanPrompt(draft.marker.name, catalog) },
         { role: "user", content: `我的许愿：${wish}` },
       ];
-      let summary;
-      let attempts = 0;
-      let lastReply = "";
+      let plan;
+      let prepared;
+      let planAttempts = 0;
       for (let attempt = 1; attempt <= 3; attempt++) {
-        attempts = attempt;
-        const attemptRoot = join(stageRoot, `attempt-${attempt}`);
-        const designPath = join(attemptRoot, "design.json");
-        const projectPath = join(attemptRoot, "project.eprj3");
-        const reportPath = join(attemptRoot, "build-report.json");
+        planAttempts = attempt;
         this.publish({
           stage: "authoring",
           projectName: draft.marker.name,
           attempt,
-          message: attempt === 1 ? "模型正在按官方 Skill 编写电路和 PCB" : `模型正在按校验反馈修正方案（第 ${attempt} 次）`,
+          message: attempt === 1 ? "模型正在从官方标准电路块中选择方案" : `模型正在修正电路块选择（第 ${attempt} 次）`,
         });
+        let reply = "";
         try {
-          lastReply = await this.complete(cfg, messages, signal);
-          const design = validateWishDesign(parseModelJson(lastReply), draft.marker.name);
-          mkdirSync(attemptRoot, { recursive: true });
-          writeFileSync(designPath, JSON.stringify(design, null, 2), "utf8");
+          reply = await this.complete(cfg, planMessages, signal);
+          plan = validateRecipePlan(parseModelJson(reply), catalog);
+          prepared = await this.prepareRecipeDesign(
+            plan,
+            join(stageRoot, `plan-${attempt}`),
+            draft.marker.name,
+            signal,
+          );
+          break;
+        } catch (error) {
+          const canRepair =
+            attempt < 3 &&
+            !signal.aborted &&
+            error?.code !== "MM_MODEL_REFUSED" &&
+            error?.code !== "ABORT_ERR";
+          if (!canRepair) throw error;
+          const feedback = messageOf(error).replaceAll(stageRoot, "<临时目录>");
           this.publish({
-            stage: "building",
+            stage: "repairing",
             projectName: draft.marker.name,
             attempt,
-            message: "官方 Skill 正在生成并检查工程",
+            message: `电路块方案不通过，正在修正：${feedback}`,
           });
+          planMessages.push(
+            { role: "assistant", content: String(reply || "").slice(0, 60000) },
+            {
+              role: "user",
+              content: `MakerMind 本地用官方 recipe.js 物化该方案时未通过：${feedback}\n请重新选择单个可用官方 recipe，并只输出修正后的方案 JSON。`,
+            },
+          );
+        }
+      }
+      if (!plan || !prepared) throw Error("模型未选出可用的官方标准电路块");
+
+      const routeMessages = [
+        { role: "system", content: routePrompt(wish, prepared.skeleton, prepared.geometry) },
+        { role: "user", content: "请只依据上面的真实焊盘坐标输出 PCB tracks/vias JSON。" },
+      ];
+      let summary;
+      let routeAttempts = 0;
+      let lastReply = "";
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        routeAttempts = attempt;
+        const attemptRoot = join(stageRoot, `route-${attempt}`);
+        const designPath = join(attemptRoot, "design.json");
+        const projectPath = join(attemptRoot, "project.eprj3");
+        const reportPath = join(attemptRoot, "build-report.json");
+        this.publish({
+          stage: "building",
+          projectName: draft.marker.name,
+          attempt,
+          message: attempt === 1
+            ? `官方 ${plan.recipe} 拓扑已生成，模型正在按真实焊盘几何布线`
+            : `模型正在按 DRC/网表反馈修正 PCB 布线（第 ${attempt} 次）`,
+        });
+        try {
+          lastReply = await this.complete(cfg, routeMessages, signal);
+          const route = validateRouteResponse(parseModelJson(lastReply));
+          const design = validateWishDesign({
+            ...prepared.skeleton,
+            sch: prepared.skeleton.sch,
+            pcb: { ...prepared.skeleton.pcb, ...route },
+          }, draft.marker.name);
+          mkdirSync(attemptRoot, { recursive: true });
+          writeFileSync(designPath, JSON.stringify(design, null, 2), "utf8");
           await this.runOfficialScript(
             "build.js",
             ["--design", designPath, "--dir", projectPath, "--report", reportPath, "--quiet"],
@@ -459,11 +911,51 @@ export class WishService {
           ) {
             throw Error("构建结果未通过完整的原理图、PCB 或门禁校验");
           }
+          const displayUpdates = design.parts
+            .filter((part) => {
+              const symbol = typeof part.symbol === "string" ? part.symbol : part.symbol?.name;
+              return ["RES", "CAP", "IND", "DIODE", "LED"].includes(symbol) && cleanText(part.value);
+            })
+            .map((part) => ({ ref: part.id, value: cleanText(part.value) }));
+          let valueReadback = [];
+          if (displayUpdates.length && typeof this.editor.standardizeValues === "function") {
+            const sheet = design.sheet && typeof design.sheet === "object" ? design.sheet : {};
+            const schematicName = cleanText(design.schematic || sheet.schematic || "Schematic1");
+            const pageName = cleanText(design.sheetName || sheet.name || sheet.title || design.sheet || "P1");
+            let standardized;
+            try {
+              standardized = await this.editor.standardizeValues(projectPath, {
+                schematicName,
+                pageName,
+                updates: displayUpdates,
+              });
+            } catch (error) {
+              throw Error("器件值显示标准化失败：" + messageOf(error));
+            }
+            valueReadback = Array.isArray(standardized?.values) ? standardized.values : [];
+            for (const expected of displayUpdates) {
+              if (!valueReadback.some((item) => item.ref === expected.ref && item.value === expected.value)) {
+                throw Error(`器件 ${expected.ref} 的原理图值未能回读为 ${expected.value}`);
+              }
+            }
+          }
           await this.runOfficialScript("validate.js", ["--dir", projectPath], signal).catch(() => {
             throw Error("生成工程的独立结构校验未通过");
           });
           stagingProject = projectPath;
-          summary = { ...candidateSummary, attempts };
+          summary = {
+            ...candidateSummary,
+            attempts: planAttempts + routeAttempts,
+            planAttempts,
+            routeAttempts,
+            recipe: plan.recipe,
+            recipeParams: plan.set,
+            netRenames: plan.net,
+            schematicStyle: "module-box-net-fanout",
+            valueReadback,
+            layers: design.board.layers,
+            powers: Object.keys(design.powers || {}),
+          };
           break;
         } catch (error) {
           const canRepair =
@@ -477,48 +969,60 @@ export class WishService {
             stage: "repairing",
             projectName: draft.marker.name,
             attempt,
-            message: `方案未通过校验，正在让模型修正：${safeFeedback}`,
+            message: `PCB 布线未通过校验，正在让模型修正：${safeFeedback}`,
           });
-          messages.push(
+          routeMessages.push(
             { role: "assistant", content: String(lastReply || "").slice(0, 100000) },
             {
               role: "user",
-              content: `MakerMind 本地运行官方 easyeda-eprj3 Skill 后未通过：${safeFeedback}\n请根据真实错误修正整份方案。只输出修正后的完整 design.json 对象，不要解释或 Markdown。`,
+              content: `MakerMind 本地用官方 easyeda-eprj3 build.js 生成并检查 PCB 后未通过：${safeFeedback}\n请根据真实焊盘坐标和错误修正 tracks/vias。只输出修正后的 PCB tracks/vias JSON，不要修改官方原理图、recipe、器件或板框。`,
             },
           );
         }
       }
-      if (!stagingProject || !summary) throw Error("模型未能生成通过校验的 design.json");
+      if (!stagingProject || !summary) throw Error("模型未能在官方 recipe 拓扑上完成通过校验的 PCB 布线");
 
-      this.publish({ stage: "switching", projectName: draft.marker.name, message: "正在关闭草稿并打开已验证工程" });
-      const draftSession = cleanText(this.editor.sessionId?.());
-      if (draftSession && typeof this.editor.closeSession === "function") {
-        await this.editor.closeSession(draftSession);
-      }
-      backup = join(this.root, `.replaced-${transaction}`);
-      renameSync(draft.path, backup);
+      this.publish({ stage: "switching", projectName: draft.marker.name, message: "正在发布已验证工程并打开新会话" });
+      const draftId = String(draft.marker.id || transaction).replace(/[^a-f0-9]/gi, "").slice(0, 10) || transaction.slice(0, 8);
+      const finalPath = join(this.root, `wish-${draftId}-${transaction.slice(0, 8)}.eprj3`);
+      if (existsSync(finalPath)) throw Error("已验证工程的目标路径已存在，请重试");
       try {
-        renameSync(stagingProject, draft.path);
+        await renameDirectoryWithRetry(stagingProject, finalPath);
       } catch (error) {
-        if (!existsSync(draft.path) && existsSync(backup)) renameSync(backup, draft.path);
+        if (["EBUSY", "EPERM", "EACCES"].includes(error?.code)) {
+          throw Error("官方校验已通过，但新工程暂时无法发布。请稍后重试，草稿未被改动");
+        }
         throw error;
       }
-      rmSync(backup, { recursive: true, force: true });
-      backup = "";
-      const opened = await this.editor.openProject(draft.path);
-      this.onProjectOpened?.({ path: draft.path, name: draft.marker.name, draft: false });
+      try {
+        writeFileSync(
+          join(draft.path, MARKER),
+          JSON.stringify({ ...draft.marker, state: "published", publishedPath: finalPath, publishedAt: this.now() }, null, 2),
+          "utf8",
+        );
+      } catch {}
+      const opened = await this.editor.openProject(finalPath);
+      this.onProjectOpened?.({ path: finalPath, previousPath: draft.path, name: draft.marker.name, draft: false });
+      const oldSessions = new Set();
+      if (typeof this.editor.sessionIdsForPath === "function") {
+        try {
+          for (const id of await this.editor.sessionIdsForPath(draft.path)) {
+            if (cleanText(id)) oldSessions.add(cleanText(id));
+          }
+        } catch {}
+      }
+      if (typeof this.editor.closeSession === "function") {
+        for (const id of oldSessions) await this.editor.closeSession(id);
+      }
       const result = {
         status: "generated",
         projectName: draft.marker.name,
-        message: "官方 Skill 已生成并校验本地嘉立创工程，已在嘉立创 EDA 中重新打开。",
+        message: "官方 Skill 已生成并校验新的本地嘉立创工程，已在嘉立创 EDA 中重新打开。",
         summary,
       };
       this.publish({ ...result, stage: "generated" });
       return result;
     } catch (error) {
-      if (backup && !existsSync(draft.path) && existsSync(backup)) {
-        try { renameSync(backup, draft.path); } catch {}
-      }
       this.publish({
         stage: "failed",
         projectName: draft.marker.name,
@@ -528,9 +1032,6 @@ export class WishService {
     } finally {
       this.pending.delete(draft.path);
       try { rmSync(stageRoot, { recursive: true, force: true }); } catch {}
-      if (backup) {
-        try { rmSync(backup, { recursive: true, force: true }); } catch {}
-      }
     }
   }
 }

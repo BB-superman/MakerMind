@@ -99,6 +99,43 @@ return {
 }
 `;
 
+const STANDARDIZE_VALUES_SOURCE = `
+const args=__CLI__.args
+let project=await eda.dmt_Project.getCurrentProjectInfo()
+for(let i=0;!project?.uuid&&i<40;i++){
+  await new Promise(resolve=>setTimeout(resolve,500))
+  project=await eda.dmt_Project.getCurrentProjectInfo()
+}
+if(!project?.uuid)throw Error("MM_NO_PROJECT")
+const base={
+  projectId:project.uuid,
+  schematicName:String(args.schematicName||"Schematic1"),
+  pageName:String(args.pageName||"P1"),
+  branchUuid:"",
+}
+const values=[]
+for(const item of args.updates||[]){
+  const ref=String(item?.ref||"")
+  const value=String(item?.value||"")
+  if(!ref||!value)throw Error("MM_VALUE_PARAM")
+  const found=await eda.sch_SourcePrimitiveComponent.get({...base,designator:ref})
+  if(!found?.ok||!found.value?.primitiveId)throw Error("MM_VALUE_TARGET:"+ref+":"+JSON.stringify(found?.error||null))
+  const primitiveId=String(found.value.primitiveId)
+  const updated=await eda.sch_SourcePrimitiveComponent.update({
+    ...base,
+    primitiveId,
+    properties:{Name:value},
+  })
+  if(!updated?.ok)throw Error("MM_VALUE_UPDATE:"+ref+":"+JSON.stringify(updated?.error||null))
+  const after=await eda.sch_SourcePrimitiveComponent.get({...base,primitiveId})
+  const actual=String(after?.value?.properties?.Name??"")
+  if(!after?.ok||actual!==value)throw Error("MM_VALUE_READBACK:"+ref+":"+actual)
+  values.push({ref,value:actual,primitiveId})
+}
+await eda.sch_Document.save().catch(()=>false)
+return {values}
+`;
+
 const APPLY_SOURCE = `
 const args=__CLI__.args
 const operation=args.operation||{}
@@ -233,6 +270,16 @@ export class EasyEdaMutationAdapter {
         30000,
       );
     } catch {}
+  }
+
+  standardizeSchematicValues(path, { schematicName, pageName, updates }) {
+    return this.inSession(
+      path,
+      STANDARDIZE_VALUES_SOURCE,
+      { schematicName, pageName, updates },
+      null,
+      60000,
+    );
   }
 
   async inSession(path, source, args, onSession, timeout = 60000) {

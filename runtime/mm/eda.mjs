@@ -109,11 +109,13 @@ const before=await eda.dmt_Project.getProjectInfo(uuid)
 if(!before)throw Error('MM_PROJECT_NOT_FOUND')
 if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED')
 if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY')
-const project=await eda.dmt_Project.getProjectInfo(uuid)
+const project=await eda.dmt_Project.getCurrentProjectInfo()
+if(project?.uuid!==uuid)throw Error("MM_PROJECT_NOT_READY")
 const boards=await eda.dmt_Board.getAllBoardsInfo()
 const target=boards[0]?.schematic?.page?.[0]?.uuid||boards[0]?.pcb?.uuid||''
 if(target){const tab=await eda.dmt_EditorControl.openDocument(target);if(!tab)throw Error('MM_OPEN_FAILED');await eda.dmt_EditorControl.activateDocument(tab);if(!(await eda.dmt_EditorControl.waitForDocumentReady(tab,30000)))throw Error('MM_PROJECT_NOT_READY')}
-return {uuid:project?.uuid||uuid,name:project?.friendlyName||before.friendlyName||project?.name||before.name||'',document:target}
+if((await eda.dmt_Project.getCurrentProjectInfo())?.uuid!==uuid)throw Error("MM_PROJECT_NOT_READY")
+return {uuid:project.uuid,name:project?.friendlyName||before.friendlyName||project?.name||before.name||'',document:target}
 `
 const activateDocument=`
 const deadline=Date.now()+60000
@@ -883,10 +885,11 @@ export class EasyEdaCliAdapter{
  const id=session.sessionId
  this.windows=[...new Set([...this.windows,id])]
  this.labels={...this.labels,[id]:'新建嘉立创工程 · '+id.slice(0,6)}
- this.select(id)
- const code=`const uuid=await eda.dmt_Project.createProject(${JSON.stringify(friendlyName)});if(!uuid)throw Error('MM_CREATE_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const board=await eda.dmt_Board.createBoard();if(!board)throw Error('MM_BOARD_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const p=await eda.dmt_Project.getProjectInfo(uuid);const boards=await eda.dmt_Board.getAllBoardsInfo();return {uuid,name:p?.friendlyName||p?.name||${JSON.stringify(friendlyName)},boards:boards.map(x=>({name:x.name,schematic:x.schematic?.name,pcb:x.pcb?.name}))}`
- const project=await this.run(this.exe,['invoke','--session',id,'--timeout','30000','--code',code],60000)
+ const code=`const uuid=await eda.dmt_Project.createProject(${JSON.stringify(friendlyName)});if(!uuid)throw Error('MM_CREATE_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');if((await eda.dmt_Project.getCurrentProjectInfo())?.uuid!==uuid)throw Error('MM_PROJECT_NOT_READY');const board=await eda.dmt_Board.createBoard();if(!board)throw Error('MM_BOARD_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const p=await eda.dmt_Project.getCurrentProjectInfo();if(p?.uuid!==uuid)throw Error('MM_PROJECT_NOT_READY');const boards=await eda.dmt_Board.getAllBoardsInfo();return {uuid,name:p?.friendlyName||p?.name||${JSON.stringify(friendlyName)},boards:boards.map(x=>({name:x.name,schematic:x.schematic?.name,pcb:x.pcb?.name}))}`
+ const project=await this.run(this.exe,['invoke','--session',id,'--timeout','210000','--code',code],225000)
  if(!project?.uuid)throw Error('未能回读新建工程')
+ if(!project.boards?.some(board=>board.schematic&&board.pcb))throw Error('新建工程缺少原理图或 PCB，请在工作区核对，避免重复创建')
+ this.select(id)
  this.current={project:project.name,uuid:project.uuid};this.resetReadCache()
  this.currentPath=''
  this.fault='已连接'
@@ -1250,7 +1253,7 @@ export class EasyEdaCliAdapter{
   this.onlineSessionId=sessionId
   report(35,'正在打开在线工程并等待图纸就绪…')
   const project=await this.run(this.exe,['invoke','--session',sessionId,'--timeout','70000','--args',JSON.stringify({uuid:projectUuid}),'--code',openOnlineProjectCode],90000)
-  if(!project?.uuid)throw Error('嘉立创 EDA 未返回打开的工程')
+  if(project?.uuid!==projectUuid)throw Error('在线工程回读标识不匹配，已停止绑定')
   this.windows=[...new Set([...this.windows,sessionId])]
   this.select(sessionId)
   await this.recordOwnedSession(sessionId,'','ONLINE','online')

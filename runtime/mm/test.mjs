@@ -434,8 +434,21 @@ test('create project uses official beta APIs and verifies a board with schematic
  assert.deepEqual(calls[0],['open','--no-headless','--mode','online'])
  await assert.rejects(a.createCloudProject(''),/请输入工程名称/)
 })
+test('online workspace refuses wrong UUID and incomplete board readback',async()=>{
+ const a=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+  if(args[0]==='--help')return '4.1.140'
+  if(args[0]==='open')return {sessionId:'new-session'}
+  if(args[0]==='session')return []
+  return {uuid:'other',boards:[{schematic:'Schematic'}]}
+ })
+ await assert.rejects(a.openWorkspaceProject('expected'),/标识不匹配/)
+ assert.ok(!a.current?.uuid)
+ await assert.rejects(a.createCloudProject('Test'),/缺少原理图或 PCB/)
+ assert.ok(!a.current?.uuid)
+})
 test('tools validate arguments and deduplicate multi-part references',async()=>{
- assert.equal(tools.length,26)
+ assert.equal(tools.length,27)
+ assert.equal(tools.filter(t=>t.function.name==='eda_search_devices').length,1)
  const a=new EasyEdaCliAdapter(process.execPath,async ()=>({uuid:'p',type:1,document:'d',components:['R1','C1','U3','U3'].map(ref=>({ref}))}))
  a.selected='a'
  for(const name of ['constructor','exec','eda_get_project'])await assert.rejects(execute(a,{name,arguments:'{"code":"run"}'}))

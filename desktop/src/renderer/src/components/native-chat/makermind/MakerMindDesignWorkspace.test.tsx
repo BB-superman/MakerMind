@@ -643,9 +643,38 @@ it('shows cross-domain findings, creates a fixed candidate and compiles firmware
         { name: 'assemblyStep', size: 69604, sha256: 'b'.repeat(64) },
         { name: 'lidStl', size: 26084, sha256: 'c'.repeat(64) }
       ],
+      parameters: {
+        wallMm: 2.4,
+        standoffs: [
+          {
+            ref: 'MH1',
+            xMm: -34.798,
+            yMm: -24.638,
+            outerDiameterMm: 6,
+            holeDiameterMm: 3.2
+          }
+        ],
+        cutouts: [
+          {
+            id: 'sw1-button',
+            targetRef: 'SW1',
+            xMm: 29.21,
+            yMm: 0,
+            diameterMm: 6.5
+          }
+        ]
+      },
       result: {
         dimensions: { outerWidthMm: 89.28, outerDepthMm: 68.96 },
-        openings: [{ id: 'sw1-button', matched: true }]
+        openings: [
+          {
+            id: 'sw1-button',
+            targetRef: 'SW1',
+            matched: true,
+            expected: { xMm: 29.21, yMm: 0, diameterMm: 6.5 },
+            measured: { xMm: 29.21, yMm: 0, distanceMm: 0 }
+          }
+        ]
       }
     },
     firmware: {
@@ -698,10 +727,13 @@ it('shows cross-domain findings, creates a fixed candidate and compiles firmware
   window.makerMind = makerMind
   render(<MakerMindDesignWorkspace />)
   expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
+  expect(screen.getByRole('button', { name: '打开跨专业协同检查' })).toBeTruthy()
 
   fireEvent.click(screen.getByRole('tab', { name: '协同' }))
   await waitFor(() => expect(makerMind).toHaveBeenCalledWith('cross-domain-list', { limit: 20 }))
   expect(await screen.findByText(/协同版本 v02-conflict/)).toBeTruthy()
+  expect(screen.getByLabelText('外壳俯视预览')).toBeTruthy()
+  expect(screen.getByText('SW1 · Ø6.5')).toBeTruthy()
   expect(screen.getByText(/CUTOUT_STANDOFF_INTERFERENCE/)).toBeTruthy()
   expect(screen.getByText(/干涉 3\.950mm/)).toBeTruthy()
 

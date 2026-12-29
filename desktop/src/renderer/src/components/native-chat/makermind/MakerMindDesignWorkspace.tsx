@@ -265,15 +265,36 @@ type CrossDomainReport = {
   enclosure?: {
     status?: string
     artifacts?: Array<{ name: string; size: number; sha256: string }>
+    parameters?: {
+      wallMm?: number
+      standoffs?: Array<{
+        ref?: string
+        xMm?: number
+        yMm?: number
+        outerDiameterMm?: number
+        holeDiameterMm?: number
+      }>
+      cutouts?: Array<{
+        id?: string
+        targetRef?: string
+        xMm?: number
+        yMm?: number
+        diameterMm?: number
+      }>
+    }
     result?: {
       dimensions?: {
         outerWidthMm?: number
         outerDepthMm?: number
+        wallMm?: number
       }
       openings?: Array<{
         id: string
+        targetRef?: string
         matched?: boolean
         inToleranceMm?: number
+        expected?: { xMm?: number; yMm?: number; diameterMm?: number }
+        measured?: { xMm?: number; yMm?: number; distanceMm?: number } | null
       }>
     }
   }
@@ -344,6 +365,154 @@ function DesignOperationPanel({ operation }: { operation: DesignOperation }): Re
       {operation.name ? (
         <div className="mt-2 truncate text-2xs text-muted-foreground">{operation.name}</div>
       ) : null}
+    </div>
+  )
+}
+
+function CrossDomainShellPreview({ report }: { report: CrossDomainReport }): React.JSX.Element | null {
+  const dimensions = report.enclosure?.result?.dimensions
+  const outerWidth = Number(dimensions?.outerWidthMm)
+  const outerDepth = Number(dimensions?.outerDepthMm)
+  if (!Number.isFinite(outerWidth) || !Number.isFinite(outerDepth) || outerWidth <= 0 || outerDepth <= 0) {
+    return null
+  }
+  const wall = Number(report.enclosure?.parameters?.wallMm ?? dimensions?.wallMm ?? 2.4)
+  const padding = 18
+  const scale = Math.min((420 - padding * 2) / outerWidth, (220 - padding * 2) / outerDepth)
+  const centerX = 210
+  const centerY = 110
+  const xFor = (value: number): number => centerX + value * scale
+  const yFor = (value: number): number => centerY - value * scale
+  const standoffs = report.enclosure?.parameters?.standoffs || []
+  const openings = report.enclosure?.result?.openings || []
+  const cutouts = report.enclosure?.parameters?.cutouts || []
+  return (
+    <div className="overflow-hidden rounded border border-border bg-[#0b1016]">
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/15 px-2 py-1">
+        <span className="font-medium">外壳俯视预览</span>
+        <span className="text-muted-foreground">参数驱动 · STEP 已回读</span>
+      </div>
+      <svg
+        role="img"
+        aria-label="外壳俯视预览"
+        viewBox="0 0 420 220"
+        className="h-auto w-full"
+      >
+        <defs>
+          <pattern id="mm-shell-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+            <path d="M 16 0 L 0 0 0 16" fill="none" stroke="rgba(148,163,184,0.10)" strokeWidth="0.7" />
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="420" height="220" fill="#0b1016" />
+        <rect x="0" y="0" width="420" height="220" fill="url(#mm-shell-grid)" />
+        <rect
+          x={xFor(-outerWidth / 2)}
+          y={yFor(outerDepth / 2)}
+          width={outerWidth * scale}
+          height={outerDepth * scale}
+          rx={Math.min(8, 3 + wall * scale * 0.4)}
+          fill="#111b25"
+          stroke="#60788f"
+          strokeWidth="1.6"
+        />
+        <rect
+          x={xFor(-(outerWidth - wall * 2) / 2)}
+          y={yFor((outerDepth - wall * 2) / 2)}
+          width={(outerWidth - wall * 2) * scale}
+          height={(outerDepth - wall * 2) * scale}
+          rx="4"
+          fill="#0d141b"
+          stroke="#314456"
+          strokeDasharray="4 3"
+        />
+        {standoffs.map((standoff, index) => {
+          const x = Number(standoff.xMm)
+          const y = Number(standoff.yMm)
+          const outerDiameter = Number(standoff.outerDiameterMm)
+          const holeDiameter = Number(standoff.holeDiameterMm)
+          if (![x, y, outerDiameter, holeDiameter].every(Number.isFinite)) return null
+          return (
+            <g key={`${standoff.ref || 'standoff'}-${index}`}>
+              <circle
+                cx={xFor(x)}
+                cy={yFor(y)}
+                r={(outerDiameter / 2) * scale}
+                fill="#263a4d"
+                stroke="#89a8c4"
+                strokeWidth="1"
+              />
+              <circle
+                cx={xFor(x)}
+                cy={yFor(y)}
+                r={(holeDiameter / 2) * scale}
+                fill="#070b0f"
+                stroke="#b4c6d8"
+                strokeWidth="0.7"
+              />
+              {standoff.ref ? (
+                <text
+                  x={xFor(x)}
+                  y={yFor(y) - (outerDiameter / 2) * scale - 3}
+                  textAnchor="middle"
+                  fill="#8fa6bc"
+                  fontSize="8"
+                >
+                  {standoff.ref}
+                </text>
+              ) : null}
+            </g>
+          )
+        })}
+        {openings.map((opening, index) => {
+          const parameter = cutouts.find((item) => item.id === opening.id)
+          const x = Number(opening.measured?.xMm ?? opening.expected?.xMm ?? parameter?.xMm)
+          const y = Number(opening.measured?.yMm ?? opening.expected?.yMm ?? parameter?.yMm)
+          const diameter = Number(opening.expected?.diameterMm ?? parameter?.diameterMm)
+          if (![x, y, diameter].every(Number.isFinite)) return null
+          const label = opening.targetRef || parameter?.targetRef || opening.id
+          const matchColor = opening.matched ? '#5dd4ff' : '#f0ba68'
+          return (
+            <g key={`${opening.id}-${index}`}>
+              <circle
+                cx={xFor(x)}
+                cy={yFor(y)}
+                r={(diameter / 2) * scale}
+                fill="rgba(93,212,255,0.22)"
+                stroke={matchColor}
+                strokeWidth="1.4"
+              />
+              <line
+                x1={xFor(x) - 4}
+                x2={xFor(x) + 4}
+                y1={yFor(y)}
+                y2={yFor(y)}
+                stroke={matchColor}
+                strokeWidth="0.8"
+              />
+              <line
+                x1={xFor(x)}
+                x2={xFor(x)}
+                y1={yFor(y) - 4}
+                y2={yFor(y) + 4}
+                stroke={matchColor}
+                strokeWidth="0.8"
+              />
+              <text
+                x={xFor(x)}
+                y={yFor(y) + (diameter / 2) * scale + 11}
+                textAnchor="middle"
+                fill={matchColor}
+                fontSize="8.5"
+              >
+                {label} · Ø{diameter}
+              </text>
+            </g>
+          )
+        })}
+        <text x="10" y="14" fill="#70869b" fontSize="9">
+          {outerWidth.toFixed(2)} × {outerDepth.toFixed(2)} mm
+        </text>
+      </svg>
     </div>
   )
 }
@@ -1504,6 +1673,20 @@ export function MakerMindDesignWorkspace({
                       : '更新中'
                   : '只读'}
         </span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          title="打开跨专业协同检查"
+          aria-label="打开跨专业协同检查"
+          onClick={() => {
+            setInspectorTab('collab')
+            onInspectorOpenChange(true)
+            if (!crossDomainReport) void refreshCrossDomain()
+          }}
+        >
+          协同
+        </Button>
         {isPcb ? (
           <span className="inline-flex overflow-hidden rounded border border-border">
             {(['2d', '3d'] as const).map((mode) => (
@@ -2494,14 +2677,24 @@ export function MakerMindDesignWorkspace({
                 </div>
               ) : null}
               {!activeCrossDomain ? (
-                <div className="grid min-h-24 place-items-center text-center text-muted-foreground">
+                <div className="grid min-h-32 place-items-center gap-3 text-center text-muted-foreground">
                   <div>
-                    <div>点击“建立基线”读取真实工程并生成候选外壳、STEP/STL 与固件约束报告。</div>
+                    <div>点击下方按钮读取真实工程并生成候选外壳、STEP/STL 与检查报告。</div>
                     <div className="mt-1">所有写入只进入 MakerMind 用户目录，不修改嘉立创原工程。</div>
                   </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={crossDomainBusy}
+                    onClick={() => void createCrossDomain()}
+                  >
+                    一键生成默认外壳与 STEP/STL
+                  </Button>
                 </div>
               ) : (
                 <div className="space-y-2">
+                  <CrossDomainShellPreview report={activeCrossDomain} />
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border pb-1.5">
                     <span className={workflowStatusClass(activeCrossDomain.status)}>
                       总体：{workflowStatusLabel(activeCrossDomain.status)}

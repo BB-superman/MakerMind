@@ -1,3 +1,5 @@
+import { structuredAgentSessionIdOfDraftScope } from '@/components/native-chat/drafts/native-chat-draft-scope'
+import { openAiVaultSessionLazily } from '@/lib/agent-session/open/open-ai-vault-session-lazily'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
@@ -25,9 +27,21 @@ function sameFolderPath(left: string | undefined, right: string): boolean {
 const chatKey = (path: string) =>
   'makermind.last-chat.' + path.replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase()
 
-export function rememberProjectChat(path: string, tabId: string) {
+let bindingSequence = 0
+
+export function rememberProjectChat(
+  path: string,
+  tabId: string,
+  workspaceId?: string | null,
+  scope?: string
+) {
   try {
-    localStorage.setItem(chatKey(path), tabId)
+    const key = chatKey(path)
+    localStorage.setItem(key, tabId)
+    const sessionId = scope && structuredAgentSessionIdOfDraftScope(scope)
+    if (workspaceId && sessionId) {
+      localStorage.setItem(key + '.history', JSON.stringify({ tabId, workspaceId, sessionId }))
+    }
   } catch {
     /* Native history remains available. */
   }
@@ -41,6 +55,8 @@ export async function bindMakerMindProject(
     return result
   }
 
+  const sequence = ++bindingSequence
+  window.dispatchEvent(new CustomEvent('makermind-project-ready', { detail: result }))
   const state = useAppStore.getState()
   let remembered: string | null = null
   try {
@@ -64,6 +80,37 @@ export async function bindMakerMindProject(
         useAppStore.getState().setActiveTab(remembered)
         return result
       }
+    }
+  }
+  if (remembered) {
+    let history
+    try {
+      history = JSON.parse(localStorage.getItem(chatKey(resolvedPath) + '.history') || 'null')
+    } catch {
+      // A legacy or damaged bookmark should not prevent opening the project.
+    }
+    if (
+      history?.tabId === remembered &&
+      typeof history.sessionId === 'string' &&
+      state.folderWorkspaces.some((item) => folderWorkspaceKey(item.id) === history.workspaceId)
+    ) {
+      let superseded = false
+      const current = () => sequence === bindingSequence
+      const reopen = (): Promise<boolean> =>
+        openAiVaultSessionLazily(
+          {
+            structuredSession: { sessionId: history.sessionId, workspaceId: history.workspaceId },
+            executionHostId: LOCAL_EXECUTION_HOST_ID
+          },
+          {
+            current,
+            retry: reopen,
+            onSuperseded: () => {
+              superseded = true
+            }
+          }
+        )
+      if ((await reopen()) || superseded || !current()) return result
     }
   }
   const existing = state.folderWorkspaces.find((workspace) =>
@@ -101,7 +148,7 @@ export async function bindMakerMindProject(
       id: folderWorkspaceKey(folderWorkspace.id),
       hostId: LOCAL_EXECUTION_HOST_ID
     },
-    () => false
+    () => sequence !== bindingSequence
   )
   return result
 }

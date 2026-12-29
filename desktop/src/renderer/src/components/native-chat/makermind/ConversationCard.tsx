@@ -89,8 +89,8 @@ export function ConversationCard({
     }
   }, [scope, home])
   useEffect(() => {
-    if (state?.path && tabId) rememberProjectChat(state.path, tabId)
-  }, [state?.path, tabId])
+    if (state?.path && tabId) rememberProjectChat(state.path, tabId, worktreeId, scope)
+  }, [state?.path, tabId, worktreeId, scope])
   if (!state) return error ? <p role="alert">{error}</p> : null
   const selected = models.find((m) => m.id === (model || state.modelId))?.id || models[0]?.id
   const proposal =

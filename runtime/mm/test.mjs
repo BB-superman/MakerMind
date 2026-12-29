@@ -587,6 +587,27 @@ test('Pi catalog exposes only enabled pool members',async()=>{
  }
 })
 
+test('CC Switch keeps gpt_pro Astra distinct from another account on the same relay',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'mm-astra-'))
+ try{
+  const file=join(root,'cc-switch.db')
+  const db=new DatabaseSync(file)
+  db.exec('CREATE TABLE providers (app_type TEXT,id TEXT,name TEXT,settings_config TEXT,meta TEXT,is_current INTEGER,sort_index INTEGER,website_url TEXT)')
+  for(const [name,model] of [['gpt_pro','gpt-6.2-astra'],['another','gpt-6.3-astra']]){
+   db.prepare('INSERT INTO providers VALUES (?,?,?,?,?,?,?,?)').run('hermes',name,name,JSON.stringify({
+    api:'https://chat.example.test/v1',api_key:'fake-'+name,models:[{id:model}],default_model:model,transport:'chat_completions'
+   }),'{}',0,0,'')
+  }
+  db.close()
+  const first=readCcSwitchDatabase(file).entries
+  const second=readCcSwitchDatabase(file,first).entries
+  assert.deepEqual(first.map(c=>c.id),second.map(c=>c.id))
+  assert.equal(first[0].name,'gpt_pro')
+  assert.equal(first[0].model,'gpt-6.3-astra')
+  assert.deepEqual(first.filter(c=>c.model==='gpt-6.3-astra').map(c=>c.key),['fake-gpt_pro','fake-another'])
+  assert.equal(new Set(first.map(c=>c.id)).size,first.length)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
 test('CC Switch import maps OpenAI-compatible providers, preserves secrets in main-only entries and skips unsupported protocols',async()=>{
  const root=await mkdtemp(join(tmpdir(),'makermind-ccswitch-'))
  const dbPath=join(root,'cc-switch.db')

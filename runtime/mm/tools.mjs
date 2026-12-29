@@ -21,7 +21,7 @@ const spec={
  eda_list_blocks:['project','列出本地已注册的官方标准电路模块清单、版本、来源、许可证、参数、端口和约束。'],
  eda_inspect_block:['project','读取指定官方标准电路模块的完整 BlockManifest。'],
  eda_simulation_capabilities:['project','检测本机 ngspice 与嘉立创官方仿真网表接口的真实可用状态。'],
- eda_run_simulation:['project','运行固定白名单 DC/AC/瞬态电路测试台，与本地手算对照并返回 SimulationReport；不接受任意网表或脚本。'],
+ eda_run_simulation:['project','仅使用对应测试台的参数。divider-dc 只传 analysis,vin,r1,r2。rc-lowpass-ac 只传 analysis,r,c,frequency，禁止传 vin。rc-lowpass-tran 只传 analysis,r,c,vin,time。电容 100nF 写成 100n，电阻 10kΩ 写成 10k。返回手算与真实仿真结果。'],
  eda_cross_domain_status:['project','读取当前激活的电子/结构/固件协同版本、锁定约束、STEP/STL 回读和固件编译状态；只读，不暴露完整工程内容。'],
  eda_propose_change:['project','直接为一个或多个修改请求生成真实工程 ChangeSet 并等待用户确认，绝不直接修改或保存工程。一次最多 8 个不同目标；原理图改名时可省略 expected，由服务端读取当前值。'],
  wish_generate:['project','在 MakerMind 新建的空白本地工程草稿中，按用户许愿调用已安装的嘉立创官方 Skill 生成并校验原理图和 PCB。仅用于从零设计新电路，不用于查询或修改已有工程。'],

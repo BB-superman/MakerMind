@@ -422,9 +422,17 @@ export function readCcSwitchDatabase(dbPath, existingEntries = []) {
     }
   }
 
+  // gpt_pro publishes Astra in its live catalog even when the desktop model list lags.
+  // Keep this route separate from other accounts sharing the same relay.
+  const astra = 'gpt-6.3-astra'
+  const pro = collected.find(c => c.name === 'gpt_pro' && c.model === 'gpt-6.2-astra' &&
+    c.enabled && c.hasRealKey && c.base.startsWith('https://'))
+  if (pro && !collected.some(c => c.providerId === pro.providerId && c.base === pro.base && c.model === astra))
+    collected.push({...pro, model:astra, preferredModel:false})
+  const dedicated = c => c.name === 'gpt_pro' && c.model === astra
   const deduped = new Map()
   for (const candidate of collected) {
-    const key = candidate.base.toLowerCase() + '|' + candidate.model.toLowerCase()
+    const key = candidate.base.toLowerCase() + '|' + candidate.model.toLowerCase() + (dedicated(candidate) ? '|gpt_pro' : '')
     const quality =
       (candidate.currentProvider ? 1000 : 0) +
       candidate.priority +
@@ -435,6 +443,8 @@ export function readCcSwitchDatabase(dbPath, existingEntries = []) {
   }
 
   const ordered = [...deduped.values()].sort((left, right) => {
+    const prioritize = c => dedicated(c) && c.enabled
+    if (prioritize(left) !== prioritize(right)) return prioritize(left) ? -1 : 1
     if (left.currentProvider !== right.currentProvider) return left.currentProvider ? -1 : 1
     if (left.preferredModel !== right.preferredModel) return left.preferredModel ? -1 : 1
     if (left.enabled !== right.enabled) return left.enabled ? -1 : 1
@@ -452,13 +462,17 @@ export function readCcSwitchDatabase(dbPath, existingEntries = []) {
     const previous = existingEntries.find(
       (entry) =>
         entry?.source === 'ccswitch' &&
+        dedicated(entry) === dedicated(candidate) &&
         normalizeBaseUrl(entry.base).toLowerCase() === candidate.base.toLowerCase() &&
         stringValue(entry.model) === candidate.model,
     )
     if (previous) updated++
     else imported++
+    const defaultId = stableId(candidate.base, candidate.model)
+    const ownId = dedicated(candidate) ? stableId(candidate.base, candidate.model + '|gpt_pro') : defaultId
+    const id = previous?.id === defaultId && dedicated(candidate) ? ownId : previous?.id || ownId
     incoming.push({
-      id: previous?.id || stableId(candidate.base, candidate.model),
+      id,
       name: candidate.name,
       base: candidate.base,
       model: candidate.model,
@@ -471,7 +485,8 @@ export function readCcSwitchDatabase(dbPath, existingEntries = []) {
   }
 
   const incomingIds = new Set(incoming.map((entry) => entry.id))
-  const untouched = existingEntries.filter((entry) => !incomingIds.has(entry?.id))
+  const untouched = existingEntries.filter((entry) => !incomingIds.has(entry?.id) &&
+    !(entry.source === 'ccswitch' && dedicated(entry) && incoming.some(c => dedicated(c) && c.base === entry.base)))
   const entries = [...incoming, ...untouched]
   const currentModel = incoming[0]
     ? {

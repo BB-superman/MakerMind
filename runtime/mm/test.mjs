@@ -1,3 +1,4 @@
+import {Conversations} from './conversations.mjs'
 import test from "node:test"
 import assert from "node:assert/strict"
 import {mkdtemp,readFile,rm} from 'node:fs/promises'
@@ -441,6 +442,18 @@ test('tools validate arguments and deduplicate multi-part references',async()=>{
  assert.equal(proposalResult.status,'awaiting_user_confirmation')
  assert.equal(proposed.sourcePath,'')
 })
+async function boundChat(t){
+ const root=await mkdtemp(join(tmpdir(),'mm-turn-'))
+ t.after(()=>rm(root,{recursive:true,force:true}))
+ const conversations=new Conversations({
+  file:join(root,'chat.json'),notify:()=>{},
+  current:()=>({kind:'existing',path:'D:/fixture/Sample.eprj3',uuid:'p'})
+ })
+ return {conversations,message(text){
+  const id=conversations.prepare('agent-session:gateway',text)
+  return text+String.fromCodePoint(0xe0001,...Array.from(id,c=>0xe0000+c.charCodeAt(0)),0xe007f)
+ }}
+}
 test('proxy rejects invalid token, unknown model, unapproved disclosure; streams after approval',async(t)=>{
  assert.throws(()=>endpoint('http://example.org'))
  const request=global.fetch
@@ -455,9 +468,10 @@ test('proxy rejects invalid token, unknown model, unapproved disclosure; streams
  return new Response('data: hello\n\n',{headers:{'content-type':'text/event-stream'}})
  }
  const cfg={name:'test',base:'https://example.org',key:'dummy',id:'x',model:'m'}
- const g=await gateway(()=>[cfg],{read:async()=>({project:'sensitive'})},()=>approved)
+ const {conversations,message}=await boundChat(t)
+ const g=await gateway(()=>[cfg],{read:async()=>({project:'sensitive'})},()=>approved,{conversations})
  t.after(()=>{global.fetch=request;g.server.close()})
- const post=(model='m',token=g.token)=>request(g.url+'/x/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+token},body:JSON.stringify({model,stream:true,messages:[{role:'user',content:'工程'}]})})
+ const post=(model='m',token=g.token)=>request(g.url+'/x/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+token},body:JSON.stringify({model,stream:true,messages:[{role:'user',content:message('工程')}]})})
  assert.equal((await post('m','bad')).status,403)
  assert.equal((await post('wrong')).status,400)
  assert.equal((await post()).status,400)
@@ -1708,9 +1722,10 @@ test('gateway lets the model propose a change but exposes no apply, save or roll
  const cfg={name:'test',base:'https://example.org',key:'dummy',id:'x',model:'m'}
  const eda={status:()=>({path:'D:/fixture/Sample.eprj3'}),read:async()=>({uuid:'p',type:1,document:'d',components:[]})}
  const mutation={propose:async(input)=>({id:'plan-1',state:'proposed',projectName:'Sample',operation:input.operation,target:{documentName:'P1',documentType:'原理图',ref:'R1'},before:{name:'10k'},expectedAfter:{name:'20k'}})}
- const g=await gateway(()=>[cfg],eda,()=>true,{mutation})
+ const {conversations,message}=await boundChat(t)
+ const g=await gateway(()=>[cfg],eda,()=>true,{mutation,conversations})
  t.after(()=>g.server.close())
- const response=await request(g.url+'/x/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+g.token},body:JSON.stringify({model:'m',stream:true,messages:[{role:'user',content:'把 R1 从 10k 改成 20k'}]})})
+ const response=await request(g.url+'/x/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+g.token},body:JSON.stringify({model:'m',stream:true,messages:[{role:'user',content:message('把 R1 从 10k 改成 20k')}]})})
  assert.match(await response.text(),/plan ready/)
  assert.equal(proposed,1)
  assert.match(secondRequest,/工程尚未修改/)
@@ -2140,9 +2155,10 @@ test('gateway rejects direct generation without manual confirmation',async(t)=>{
  const eda={selected:'draft-session',current:{uuid:'draft-uuid',document:''},status:()=>({path:'D:/draft.eprj3'})}
  let generated=0
  const wish={generate:async(cfg,wish,{signal})=>{generated++;assert.ok(signal);eda.selected='generated-session';eda.current={uuid:'generated-uuid',document:''};return {status:'generated',projectName:'Demo',summary:{parts:2,gates:{drc:true}}}}}
- const g=await gateway(()=>[cfg],eda,()=>true,{wish})
+ const {conversations,message}=await boundChat(t)
+ const g=await gateway(()=>[cfg],eda,()=>true,{wish,conversations})
  t.after(()=>g.server.close())
- const response=await request(g.url+'/x/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+g.token},body:JSON.stringify({model:'m',stream:true,messages:[{role:'user',content:'我想做一个串联双电阻回路'}]})})
+ const response=await request(g.url+'/x/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+g.token},body:JSON.stringify({model:'m',stream:true,messages:[{role:'user',content:message('我想做一个串联双电阻回路')}]})})
  assert.match(await response.text(),/需求卡/)
  assert.equal(planCalls,1)
  assert.equal(generated,0)

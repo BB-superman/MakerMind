@@ -13,6 +13,8 @@ import {
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { promisify } from "node:util";
 import { chat } from "./model.mjs";
+import { cp } from "node:fs/promises";
+import { manifestDirectory } from "./mutation.mjs";
 import { inspectSkill, skillsDirectory } from "./skills.mjs";
 
 const execFileAsync = promisify(execFile);
@@ -118,6 +120,30 @@ export async function renameDirectoryWithRetry(
     }
   }
   throw lastError;
+}
+
+export async function publishVerifiedProject(source, target, signal, move = renameDirectoryWithRetry) {
+  if (existsSync(target)) throw Error("目标工程已存在");
+  signal.throwIfAborted();
+  try {
+    await move(source, target, { attempts: 5 });
+    return;
+  } catch (error) {
+    if (!["EBUSY", "EPERM", "EACCES"].includes(error?.code)) throw error;
+  }
+  // Windows can keep an EDA directory handle after session close. Publish only
+  // a byte-identical snapshot, under a new name never opened by the editor.
+  const snapshot = join(resolve(source, ".."), "publish-" + randomUUID());
+  const before = await manifestDirectory(source);
+  signal.throwIfAborted();
+  await cp(source, snapshot, { recursive: true, force: false, errorOnExist: true });
+  for (const path of [snapshot, source]) {
+    if ((await manifestDirectory(path)).fingerprint !== before.fingerprint)
+      throw Error("发布期间工程文件发生变化，请重新校验");
+  }
+  signal.throwIfAborted();
+  if (existsSync(target)) throw Error("目标工程已存在");
+  await renameDirectoryWithRetry(snapshot, target, { attempts: 8 });
 }
 
 function isSafeRelative(root, target) {
@@ -310,7 +336,7 @@ ${JSON.stringify(recipes, null, 2)}
 
 规则：
 1. 只输出一个 JSON 对象，不要 Markdown、解释、命令或 JavaScript。
-2. 只选择一项 recipe。允许用 set 修改已声明参数，用 net 把官方网络名映射为用户需要的网络名。例如 LED 指示电路可选择 led-indicator，set {"rf":"1k"}，net {"LED_CTRL":"+5V"}。
+2. 成功方案只允许顶层字段 recipe、set、net、board、pcb。recipe 为所选电路块的 name 字符串，绝不输出 name 字段。set 的键必须逐字复制所选电路块 params 的键（区分大小写，不能用器件位号代替）。默认值符合要求时省略 set。net 仅用于映射官方网络名。
 3. board 指定 width、height（mil）和 layers（2、4 或 6）；不提供时使用 recipe 默认板框。
 4. pcb.place 必须为所选 recipe 的每个器件给出顶层 [x,y,angle]。坐标必须在板框内并给连接器、焊盘和走线留空间；统一用 rotation 0 或 90/180/270。
 5. 不输出 parts、pins、封装或铜线。拓扑、器件值、封装和参数由官方 recipe.js 在本地生成，原理图由官方增强原理图 Skill 的“模块框 + 网标/端口短引线扇出”规范生成，PCB 下一阶段再依据真实焊盘几何布线。
@@ -990,7 +1016,7 @@ export class WishService {
       const finalPath = join(this.root, `wish-${draftId}-${transaction.slice(0, 8)}.eprj3`);
       if (existsSync(finalPath)) throw Error("已验证工程的目标路径已存在，请重试");
       try {
-        await renameDirectoryWithRetry(stagingProject, finalPath);
+        await publishVerifiedProject(stagingProject, finalPath, signal);
       } catch (error) {
         if (["EBUSY", "EPERM", "EACCES"].includes(error?.code)) {
           throw Error("官方校验已通过，但新工程暂时无法发布。请稍后重试，草稿未被改动");

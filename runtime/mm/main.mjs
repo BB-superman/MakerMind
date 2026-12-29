@@ -12,6 +12,7 @@ import { MutationService } from "./mutation.mjs";
 import { ReviewService } from "./review.mjs";
 import { AuditLog } from "./audit.mjs";
 import { TaskManager } from "./tasks.mjs";
+import { BomService, PartEvidenceStore, BOM_IMPORT_EXTENSIONS } from "./bom.mjs";
 import { resolveMakerMindReferences } from "./references.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
@@ -153,6 +154,11 @@ export async function startMakerMind() {
     audit,
   });
   await tasks.init();
+  const partEvidence = new PartEvidenceStore({
+    directory: join(folder, "part-evidence"),
+  });
+  await partEvidence.init();
+  const boms = new BomService({ evidence: partEvidence, adapter: eda });
   let entries = [],
     poolEnabled = false,
     error = "",
@@ -338,7 +344,7 @@ export async function startMakerMind() {
       });
       return r.response === 1;
     },
-    { mutation: mutations, review: reviews, skills, wish },
+    { mutation: mutations, review: reviews, bom: boms, evidence: partEvidence, skills, wish },
   );
   app.once("will-quit", () => {
     persistRuntimeState(eda.exportSessionState());
@@ -753,6 +759,48 @@ export async function startMakerMind() {
         taskId: args?.taskId,
         transactionId: args?.transactionId,
       });
+    }
+    if (op === "bom-get") {
+      const current = boms.current();
+      if (
+        args?.fresh !== true &&
+        current?.project?.uuid &&
+        current.project.uuid === eda.current?.uuid
+      ) {
+        return current;
+      }
+      const graph = await eda.projectGraph();
+      return boms.buildFromGraph(graph);
+    }
+    if (op === "part-evidence") {
+      return partEvidence.get(args?.mpn);
+    }
+    if (op === "part-evidence-list") {
+      return partEvidence.list();
+    }
+    if (op === "bom-import-evidence") {
+      const picked = await dialog.showOpenDialog({
+        title: "导入数据手册结构化证据",
+        properties: ["openFile", "multiSelections"],
+        filters: [{ name: "器件证据 JSON", extensions: BOM_IMPORT_EXTENSIONS }],
+      });
+      if (picked.canceled || !picked.filePaths.length) {
+        return { cancelled: true, imported: 0, imports: [], bom: boms.current() };
+      }
+      const imports = [];
+      for (const path of picked.filePaths) {
+        imports.push(await partEvidence.importFile(path));
+      }
+      const rebuilt = await boms.rebuildEvidence();
+      return {
+        cancelled: false,
+        imported: imports.reduce((total, item) => total + item.imported, 0),
+        imports,
+        bom: rebuilt || boms.current(),
+      };
+    }
+    if (op === "bom-highlight") {
+      return boms.highlight(args?.refs);
     }
     if (op === "import-workspace-projects") {
       const result = importWorkspaceProjects(projectLibrary, args.projects || []);

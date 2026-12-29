@@ -322,3 +322,109 @@ it('runs the local review only on demand and shows evidence-linked findings in t
   expect(screen.getByText('R1 · P1')).toBeTruthy()
   expect(screen.getByText('发现 1 项错误')).toBeTruthy()
 })
+
+it('loads BOM only on demand, keeps unknown price explicit and highlights the group in EDA', async () => {
+  const bom = {
+    schemaVersion: 1,
+    generatedAt: Date.now(),
+    project: { uuid: 'p1', name: 'Live fixture' },
+    rows: [
+      {
+        key: 'value:10k|r0603|dnp:no',
+        refs: ['R1'],
+        quantity: 1,
+        fittedQuantity: 1,
+        dnp: false,
+        value: '10k',
+        footprint: 'R0603',
+        mpn: '',
+        manufacturer: '',
+        missingMpn: true,
+        issues: ['missing-mpn', 'unknown-evidence'],
+        price: { status: 'unknown', amount: null, currency: null },
+        package: { code: 'R0603', pinCount: null, source: 'easyda-footprint' },
+        quality: {
+          status: 'unknown',
+          score: null,
+          trusted: false,
+          issues: ['未导入该器件的数据手册证据']
+        },
+        evidenceSource: { kind: 'none', version: '', importedAt: null },
+        alternates: []
+      },
+      {
+        key: 'value:20k|r0603|dnp:yes',
+        refs: ['R2'],
+        quantity: 1,
+        fittedQuantity: 0,
+        dnp: true,
+        value: '20k',
+        footprint: 'R0603',
+        mpn: 'RC0603FR-0720KL',
+        manufacturer: 'Yageo',
+        missingMpn: false,
+        issues: ['dnp'],
+        price: { status: 'unknown', amount: null, currency: null },
+        package: { code: 'R0603', pinCount: 2, source: 'datasheet' },
+        quality: { status: 'verified', score: 82, trusted: true, issues: [] },
+        evidenceSource: {
+          kind: 'kicad-happy-datasheet-extraction',
+          version: '1.4/1.0',
+          importedAt: 1
+        },
+        alternates: [{ mpn: 'ALT-20K', manufacturer: 'Example' }]
+      }
+    ],
+    excluded: [],
+    summary: {
+      bomComponents: 2,
+      fittedQuantity: 1,
+      lineCount: 2,
+      dnpComponents: 1,
+      missingMpnLines: 1,
+      unknownEvidenceLines: 1,
+      trustedEvidenceLines: 1,
+      lowQualityLines: 0,
+      priceStatus: 'unknown'
+    }
+  }
+  const makerMind = vi.fn(async (operation: string) => {
+    if (operation === 'design-live') {
+      return {
+        ...snapshot(160),
+        selection: {
+          documentId: 'pcb-1',
+          primitiveIds: ['pcb-r1'],
+          componentRefs: ['R1'],
+          updatedAt: 1
+        }
+      }
+    }
+    if (operation === 'bom-get') return bom
+    if (operation === 'bom-highlight') {
+      return { selectedRefs: ['R1'], skippedRefs: [], zoomed: true, selected: true }
+    }
+    return null
+  })
+  window.makerMind = makerMind
+  render(<MakerMindDesignWorkspace />)
+  expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
+  expect(makerMind).not.toHaveBeenCalledWith('bom-get', expect.anything())
+
+  fireEvent.click(screen.getByRole('tab', { name: 'BOM' }))
+  expect(await screen.findByText('尚未读取当前工程 BOM')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: '读取 BOM' }))
+  await waitFor(() => expect(makerMind).toHaveBeenCalledWith('bom-get', { fresh: true }))
+  expect(await screen.findByText('缺少制造商料号')).toBeTruthy()
+  expect(screen.getByText('DNP')).toBeTruthy()
+  expect(screen.getByText('RC0603FR-0720KL')).toBeTruthy()
+  expect(screen.getByText('可信 82')).toBeTruthy()
+  expect(screen.getAllByText('未知').length).toBeGreaterThanOrEqual(2)
+  expect(screen.getByText('EDA 选中')).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('button', { name: '在嘉立创 EDA 中定位 R1' }))
+  await waitFor(() =>
+    expect(makerMind).toHaveBeenCalledWith('bom-highlight', { refs: ['R1'] })
+  )
+  expect(await screen.findByText('已在嘉立创 EDA 选中 R1')).toBeTruthy()
+})

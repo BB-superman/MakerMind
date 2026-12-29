@@ -19,6 +19,7 @@ import {MutationService,manifestDirectory,normalizeSnapshot,planTarget,semanticC
 import {ReviewService,analyzeProjectGraph,normalizeProjectGraph} from './review.mjs'
 import {AuditLog} from './audit.mjs'
 import {TaskManager} from './tasks.mjs'
+import {BomService,PartEvidenceStore,isDnpComponent,scoreKicadHappyExtraction} from './bom.mjs'
 import {appendMakerMindReferenceContext,extractMakerMindReferenceContext,resolveMakerMindReferences} from './references.mjs'
 import {WishService,renameDirectoryWithRetry,validateWishDesign} from './wish.mjs'
 test('official MCP command mapping covers fixed MakerMind EDA transport operations',()=>{
@@ -417,7 +418,7 @@ test('create project uses official beta APIs and verifies a board with schematic
  await assert.rejects(a.createCloudProject(''),/请输入工程名称/)
 })
 test('tools validate arguments and deduplicate multi-part references',async()=>{
- assert.equal(tools.length,15)
+ assert.equal(tools.length,17)
  const a=new EasyEdaCliAdapter(process.execPath,async ()=>({uuid:'p',type:1,document:'d',components:['R1','C1','U3','U3'].map(ref=>({ref}))}))
  a.selected='a'
  for(const name of ['constructor','exec','eda_get_project'])await assert.rejects(execute(a,{name,arguments:'{"code":"run"}'}))
@@ -1232,6 +1233,160 @@ test('AuditLog persists filtered events and strips unapproved sensitive details'
   const paged=await audit.list({limit:1,offset:1})
   assert.equal(paged.length,1)
   assert.equal(paged[0].type,'task.progress')
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+function kicadHappyEvidenceFixture(){
+ const evidence=(page)=>({confidence:'high',method:'table',page,section:'Electrical Characteristics'})
+ return {
+  schema_version:{base:'1.4',categories:{}},
+  source:{manufacturer:'Texas Instruments',mpn:'LM358DR',lcsc:'C12345',datasheet_revision:'SNOSBT3I',datasheet_date:'2020-11',source_url:'https://example.test/lm358.pdf',local_path:null,sha256:'sha256:'+'a'.repeat(64),page_count:12,family_ref:null},
+  extraction:{extracted_at:'2026-01-01T00:00:00Z',extractor_schema_version:'1.4',quality_score:70,plan_ref:null},
+  categories:[],
+  base:{
+   description:'Dual operational amplifier',
+   family:'Operational amplifier',
+   package:{code:'SOIC-8',pin_count:2,pitch_mm:1.27,evidence:evidence(1)},
+   pinout:[
+    {numbers:['1'],name:'OUT1',type:'output',power_domain:'VCC',description:'Output 1',evidence:evidence(2)},
+    {numbers:['2'],name:'IN1-',type:'input',power_domain:'VCC',description:'Inverting input',evidence:evidence(2)},
+   ],
+   absolute_max:{VIN_max:[{condition:null,min:-0.3,max:32,typ:null,unit:'V',notes:'Input voltage',evidence:evidence(3)}]},
+   recommended_operating:{VIN:[{condition:null,min:3,max:30,typ:null,unit:'V',notes:null,evidence:evidence(3)}],TA:[{condition:null,min:-40,max:85,typ:null,unit:'°C',notes:null,evidence:evidence(3)}]},
+   thermal:{theta_ja:{value:120,unit:'°C/W',evidence:evidence(4)}},
+   esd:{HBM:{value:2000,unit:'V',evidence:evidence(4)}},
+  },
+ }
+}
+function m4Graph(){
+ return {
+  schemaVersion:1, capturedAt:1, project:{uuid:'project-m4',name:'BOM Fixture',path:''},
+  boards:[],pages:[],nets:[],
+  components:[
+   {id:'p1:r1',ref:'R1',name:'10k',manufacturerId:'',supplierId:'',footprint:'R0603',addIntoBom:true,addIntoPcb:true,boardId:'board-1',pageId:'page-1',primitiveId:'sch-r1',otherProperty:{}},
+   {id:'p1:r2',ref:'R2',name:'10k',manufacturerId:'',supplierId:'',footprint:'R0603',addIntoBom:true,addIntoPcb:true,boardId:'board-1',pageId:'page-1',primitiveId:'sch-r2',otherProperty:{}},
+   {id:'p1:r3',ref:'R3',name:'10k',manufacturerId:'',supplierId:'',footprint:'R0603',addIntoBom:true,addIntoPcb:true,boardId:'board-1',pageId:'page-1',primitiveId:'sch-r3',otherProperty:{DNP:'yes'}},
+   {id:'p1:u1',ref:'U1',name:'LM358DR',manufacturer:'Texas Instruments',manufacturerId:'LM358DR',supplierId:'C12345',footprint:'SOIC-8',addIntoBom:true,addIntoPcb:true,boardId:'board-1',pageId:'page-1',primitiveId:'sch-u1',otherProperty:{}},
+   {id:'p1:c1',ref:'C1',name:'100nF',manufacturerId:'',supplierId:'',footprint:'C0603',addIntoBom:false,addIntoPcb:true,boardId:'board-1',pageId:'page-1',primitiveId:'sch-c1',otherProperty:{}},
+  ],
+  pcbBoards:[{boardId:'board-1',boardName:'Board1',pcbId:'pcb-1',name:'PCB1',nets:[],components:[
+   {ref:'R1',primitiveId:'pcb-r1',boardId:'board-1',pads:[]},
+   {ref:'R2',primitiveId:'pcb-r2',boardId:'board-1',pads:[]},
+   {ref:'R3',primitiveId:'pcb-r3',boardId:'board-1',pads:[]},
+   {ref:'U1',primitiveId:'pcb-u1',boardId:'board-1',pads:[]},
+   {ref:'C1',primitiveId:'pcb-c1',boardId:'board-1',pads:[]},
+  ]}],
+  officialChecks:{schematicDrc:[],pcbDrc:[]},sources:{},
+ }
+}
+
+test('kicad-happy v1.4 datasheet evidence imports with source, page evidence, package, pinout, voltage and quality score',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-evidence-'))
+ try{
+  const file=join(root,'LM358DR.json')
+  writeFileSync(file,JSON.stringify(kicadHappyEvidenceFixture(),null,2))
+  const store=new PartEvidenceStore({directory:join(root,'cache'),now:()=>1234})
+  await store.init()
+  const result=await store.importFile(file)
+  assert.equal(result.imported,1)
+  assert.equal(result.parts[0].mpn,'LM358DR')
+  const evidence=await store.get('lm358dr')
+  assert.equal(evidence.manufacturer,'Texas Instruments')
+  assert.equal(evidence.package.code,'SOIC-8')
+  assert.equal(evidence.pinout.length,2)
+  assert.equal(evidence.pinout[0].evidence.page,2)
+  assert.equal(evidence.absoluteMax.VIN_max.max,32)
+  assert.equal(evidence.absoluteMax.VIN_max.evidence.page,3)
+  assert.equal(evidence.source.kind,'kicad-happy-datasheet-extraction')
+  assert.equal(evidence.source.version,'1.4/1.4')
+  assert.equal(evidence.source.pageCount,12)
+  assert.equal(evidence.source.datasheetSha256,'sha256:'+'a'.repeat(64))
+  assert.equal(evidence.source.importedFileSha256.length,64)
+  assert.equal(evidence.quality.score,70)
+  assert.equal(evidence.quality.status,'verified')
+  assert.equal(evidence.quality.trusted,true)
+  assert.equal((await store.get('C12345')).mpn,'LM358DR')
+  assert.equal(await store.get('MISSING'),null)
+  const score=scoreKicadHappyExtraction(kicadHappyEvidenceFixture())
+  assert.ok(score.score>=70&&score.score<=100)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('BOM groups by MPN or value/footprint, separates DNP and excluded parts, marks missing MPN and never invents zero price',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-bom-'))
+ try{
+  const fixture=join(root,'LM358DR.json')
+  writeFileSync(fixture,JSON.stringify(kicadHappyEvidenceFixture()))
+  const evidence=new PartEvidenceStore({directory:join(root,'evidence'),now:()=>100})
+  await evidence.importFile(fixture)
+  const calls=[]
+  const adapter={async highlightComponents(targets){calls.push(targets);return {selected:true,selectedRefs:targets.map(item=>item.ref),skippedRefs:[],documentId:targets[0].documentId,zoomed:true}}}
+  const boms=new BomService({evidence,adapter,now:()=>200})
+  const bom=await boms.buildFromGraph(m4Graph())
+  assert.equal(bom.rows.length,3)
+  const tenK=bom.rows.find(row=>row.refs.includes('R1'))
+  assert.deepEqual(tenK.refs,['R1','R2'])
+  assert.equal(tenK.quantity,2)
+  assert.equal(tenK.fittedQuantity,2)
+  assert.equal(tenK.missingMpn,true)
+  assert.equal(tenK.price.status,'unknown')
+  assert.equal(tenK.price.amount,null)
+  assert.equal(tenK.quality.status,'unknown')
+  assert.equal(tenK.evidenceSource.kind,'none')
+  const dnp=bom.rows.find(row=>row.refs.includes('R3'))
+  assert.equal(dnp.dnp,true)
+  assert.equal(dnp.quantity,1)
+  assert.equal(dnp.fittedQuantity,0)
+  assert.equal(dnp.issues.includes('dnp'),true)
+  const ic=bom.rows.find(row=>row.refs.includes('U1'))
+  assert.equal(ic.mpn,'LM358DR')
+  assert.equal(ic.manufacturer,'Texas Instruments')
+  assert.equal(ic.quality.trusted,true)
+  assert.equal(ic.pinCount,2)
+  assert.equal(ic.voltageLimits.VIN_max.max,32)
+  assert.equal(ic.evidenceSource.kind,'kicad-happy-datasheet-extraction')
+  assert.equal(ic.price.status,'unknown')
+  assert.deepEqual(bom.excluded.map(item=>item.ref),['C1'])
+  assert.equal(bom.summary.bomComponents,4)
+  assert.equal(bom.summary.fittedQuantity,3)
+  assert.equal(bom.summary.dnpComponents,1)
+  assert.equal(bom.summary.missingMpnLines,2)
+  assert.equal(bom.summary.unknownEvidenceLines,2)
+  assert.equal(bom.summary.trustedEvidenceLines,1)
+  assert.equal(bom.summary.priceStatus,'unknown')
+  const highlighted=await boms.highlight(['R1'])
+  assert.deepEqual(highlighted.selectedRefs,['R1'])
+  assert.equal(calls[0][0].documentType,'pcb')
+  assert.equal(calls[0][0].documentId,'pcb-1')
+  assert.equal(calls[0][0].primitiveId,'pcb-r1')
+  assert.equal(isDnpComponent({otherProperty:{'Do Not Populate':'True'}}),true)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('BOM tools stay fixed and read-only, and the EDA adapter only accepts validated highlight targets',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-bom-tools-'))
+ try{
+  const evidence=new PartEvidenceStore({directory:join(root,'evidence')})
+  await evidence.init()
+  const boms=new BomService({evidence,adapter:{}})
+  const bomResult=await execute({projectGraph:async()=>m4Graph()},{name:'eda_get_bom',arguments:'{}'},{bom:boms})
+  assert.equal(bomResult.bom.rows.length,3)
+  assert.equal(bomResult.bom.summary.priceStatus,'unknown')
+  const missingEvidence=await execute({}, {name:'eda_get_part_evidence',arguments:'{"mpn":"NOT-FOUND"}'},{evidence})
+  assert.equal(missingEvidence.status,'unknown')
+  assert.equal(missingEvidence.evidence,null)
+  assert.equal(tools.find(item=>item.function.name==='eda_get_bom').function.parameters.additionalProperties,false)
+  let seen=''
+  const adapter=new EasyEdaCliAdapter(process.execPath,async (_,args)=>{
+   seen=args[args.indexOf('--args')+1]
+   return {selected:true,selectedRefs:['R1'],skippedRefs:[],documentId:'pcb-1',zoomed:true}
+  })
+  adapter.version='4.1.140';adapter.selected='s1';adapter.current={uuid:'project-m4'}
+  const highlighted=await adapter.highlightComponents([{projectUuid:'project-m4',boardId:'board-1',documentId:'pcb-1',documentType:'pcb',primitiveId:'pcb-r1',ref:'R1'}])
+  assert.equal(highlighted.selectedRefs[0],'R1')
+  assert.match(seen,/pcb-r1/)
+  await assert.rejects(adapter.highlightComponents([{projectUuid:'project-m4',boardId:'board-1',documentId:'pcb-1',documentType:'pcb',ref:'R1;rm'}]),/位号无效/)
+  await assert.rejects(adapter.highlightComponents([{projectUuid:'../bad',boardId:'board-1',documentId:'pcb-1',documentType:'pcb',ref:'R1'}]),/目标无效/)
  }finally{await rm(root,{recursive:true,force:true})}
 })
 

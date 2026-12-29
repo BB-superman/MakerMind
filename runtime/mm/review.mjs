@@ -270,6 +270,10 @@ export function normalizeProjectGraph(raw) {
           x: Number(canvas?.x) || 0,
           y: Number(canvas?.y) || 0,
           rotation: Number(canvas?.rotation) || 0,
+          otherProperty:
+            canvas?.otherProperty && typeof canvas.otherProperty === "object"
+              ? { ...canvas.otherProperty }
+              : {},
           pins,
           source: "sch-netlist+canvas",
         });
@@ -299,6 +303,10 @@ export function normalizeProjectGraph(raw) {
       x: Number(canvas.x) || 0,
       y: Number(canvas.y) || 0,
       rotation: Number(canvas.rotation) || 0,
+      otherProperty:
+        canvas.otherProperty && typeof canvas.otherProperty === "object"
+          ? { ...canvas.otherProperty }
+          : {},
       pins: (canvas.pins || []).map((pin) => ({
         number: String(pin.number || ""),
         name: String(pin.name || ""),

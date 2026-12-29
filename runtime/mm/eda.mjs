@@ -524,6 +524,45 @@ if(openWindow){
 }
 return {...result,documentId:String(current.uuid||target.documentId),tabId:String(tab),type:Number(current.documentType||0),windowOpened}
 `
+const highlightComponentsCode=`
+const targets=Array.isArray(__CLI__.args?.targets)?__CLI__.args.targets:[]
+if(!targets.length||targets.length>64)throw Error('MM_TARGET_LIST')
+const first=targets[0]
+const project=await eda.dmt_Project.getCurrentProjectInfo()
+if(!project?.uuid||String(project.uuid)!==String(first.projectUuid))throw Error('MM_TARGET_PROJECT')
+const boards=await eda.dmt_Board.getAllBoardsInfo()
+const board=(boards||[]).find((item)=>String(item.uuid)===String(first.boardId))
+if(!board)throw Error('MM_TARGET_BOARD')
+const allowed=(board.schematic?.page||[]).map((page)=>String(page.uuid)).concat(board.pcb?.uuid?[String(board.pcb.uuid)]:[])
+if(!allowed.includes(String(first.documentId)))throw Error('MM_TARGET_DOCUMENT')
+const tab=await eda.dmt_EditorControl.openDocument(first.documentId)
+if(!tab)throw Error('MM_TARGET_DOCUMENT')
+await eda.dmt_EditorControl.activateDocument(tab)
+if(!(await eda.dmt_EditorControl.waitForDocumentReady(tab,30000)))throw Error('MM_TARGET_DOCUMENT')
+const current=await eda.dmt_SelectControl.getCurrentDocumentInfo()
+const items=Number(current.documentType)===1?await eda.sch_PrimitiveComponent.getAll():await eda.pcb_PrimitiveComponent.getAll()
+const byRef=new Map()
+for(const item of items||[]){
+ const ref=String(item.getState_Designator?.()||'').toUpperCase()
+ const id=String(item.getState_PrimitiveId?.()||'')
+ if(!ref||!id)continue
+ const list=byRef.get(ref)||[];list.push(id);byRef.set(ref,list)
+}
+const selectedRefs=[];const selectedIds=[];const skippedRefs=[]
+for(const target of targets){
+ const ref=String(target.ref||'').toUpperCase()
+ if(String(target.documentId)!==String(first.documentId)){skippedRefs.push(ref);continue}
+ const ids=byRef.get(ref)||[]
+ if(ids.length!==1){skippedRefs.push(ref);continue}
+ selectedRefs.push(ref);selectedIds.push(ids[0])
+}
+if(!selectedIds.length)throw Error('MM_TARGET_NOT_FOUND')
+const selected=Number(current.documentType)===1
+ ? await eda.sch_SelectControl.doSelectPrimitives(selectedIds)
+ : await eda.pcb_SelectControl.doSelectPrimitives(selectedIds)
+const zoomed=Boolean(await eda.dmt_EditorControl.zoomToSelectedPrimitives(tab))
+return {selected:Boolean(selected),selectedRefs,selectedPrimitiveIds:selectedIds,skippedRefs,documentId:String(current.uuid||first.documentId),type:Number(current.documentType||0),tabId:String(tab),zoomed}
+`
 export function cliErrorFromEnvelope(r){
  if(!r||r.ok!==false)return null
  for(const [k,v] of Object.entries({MM_NO_PROJECT:'请打开工程并激活原理图或 PCB',MM_PAGE:'请打开原理图页或 PCB',MM_PCB:'请打开 PCB',MM_CHANGED:'工程已切换',MM_CREATE_FAILED:'嘉立创未能创建工程，请确认客户端账号已登录且有创建权限',MM_PROJECT_NOT_READY:'工程已创建，但客户端工程树未能就绪，请在嘉立创 EDA 中检查',MM_OPEN_FAILED:'工程已创建，但未能在嘉立创 EDA 中打开',MM_BOARD_FAILED:'工程已创建，但板、原理图或 PCB 未能初始化，请在嘉立创 EDA 中检查',MM_PROJECT_NOT_FOUND:'嘉立创 EDA 中找不到该工程，请刷新工程列表后重试',MM_WORKSPACE_UNAVAILABLE:'当前嘉立创 EDA 工作区不可用，请确认客户端已就绪并登录',MM_LOGIN_UNAVAILABLE:'当前嘉立创 EDA 客户端不支持官方桌面登录窗口',MM_LOGIN_REQUIRED:'嘉立创 EDA 账号尚未登录，请在 MakerMind 左下角账号菜单登录后再定位在线工程',MM_VISIBLE_WINDOW_UNAVAILABLE:'当前嘉立创 EDA 客户端不支持打开可见编辑器窗口'}))if(JSON.stringify(r.error).includes(k))return Error(v)
@@ -1046,6 +1085,28 @@ export class EasyEdaCliAdapter{
   if(!this.labels[id]&&label)this.labels={...this.labels,[id]:label}
   return {...result,sessionId:id,projectUuid:target.projectUuid,activated,backgroundSessionId:this.selected}
  })
+ }
+ async highlightComponents(targets){
+  if(!Array.isArray(targets)||targets.length<1||targets.length>64)throw Error('BOM 高亮目标无效')
+  const pattern=/^[A-Za-z0-9_-]{1,100}$/
+  const refPattern=/^[A-Za-z][A-Za-z0-9_.-]{0,39}$/
+  for(const target of targets){
+   if(!target||typeof target!=='object'||Array.isArray(target))throw Error('BOM 高亮目标无效')
+   if(!pattern.test(String(target.projectUuid||''))||!pattern.test(String(target.boardId||''))||!pattern.test(String(target.documentId||'')))throw Error('BOM 高亮目标无效')
+   if(!refPattern.test(String(target.ref||'')))throw Error('BOM 高亮位号无效')
+   if(!['schematic','pcb'].includes(target.documentType))throw Error('BOM 高亮文档类型无效')
+  }
+  return this.exclusive(async()=>{
+   await this.detect()
+   if(!this.current?.uuid)throw Error('请先打开嘉立创工程')
+   if(String(this.current.uuid)!==String(targets[0].projectUuid))throw Error('当前工程已切换，请重新读取 BOM')
+   const id=this.selected,epoch=this.epoch
+   if(!id)throw Error('没有可用的嘉立创 EDA 工程会话')
+   const result=await this.readRun(['invoke','--session',id,'--timeout','60000','--args',JSON.stringify({targets}),'--code',highlightComponentsCode],80000)
+   if(id!==this.selected||epoch!==this.epoch)throw Error('窗口或工程已变化')
+   this.resetReadCache()
+   return result
+  })
  }
  async startHeadless(){
  return this.exclusive(async()=>{

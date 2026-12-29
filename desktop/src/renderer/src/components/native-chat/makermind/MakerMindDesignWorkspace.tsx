@@ -114,6 +114,53 @@ type ReviewReport = {
   persistenceError?: string
 }
 
+type BomQuality = {
+  status: 'verified' | 'low-quality' | 'unknown'
+  score: number | null
+  trusted: boolean
+  issues?: string[]
+}
+
+type BomRow = {
+  key: string
+  refs: string[]
+  quantity: number
+  fittedQuantity: number
+  dnp: boolean
+  value: string
+  footprint: string
+  mpn: string
+  manufacturer: string
+  missingMpn: boolean
+  issues: string[]
+  price: { status: string; amount: number | null; currency: string | null }
+  lifecycle?: { status?: string }
+  package?: { code?: string | null; pinCount?: number | null; source?: string }
+  pinCount?: number | null
+  quality: BomQuality
+  evidenceSource?: { kind?: string; version?: string; importedAt?: number | null }
+  alternates?: Array<{ mpn?: string; manufacturer?: string; reason?: string }>
+}
+
+type BomView = {
+  schemaVersion: number
+  generatedAt: number
+  project?: { uuid?: string; name?: string }
+  rows?: BomRow[]
+  excluded?: Array<{ ref: string; reason: string; value?: string; footprint?: string }>
+  summary?: {
+    bomComponents?: number
+    fittedQuantity?: number
+    lineCount?: number
+    dnpComponents?: number
+    missingMpnLines?: number
+    unknownEvidenceLines?: number
+    trustedEvidenceLines?: number
+    lowQualityLines?: number
+    priceStatus?: string
+  }
+}
+
 function reviewObjectLabel(object: ReviewObject): string {
   const local =
     object.kind === 'pin' && object.ref && object.pin
@@ -172,7 +219,7 @@ export function MakerMindDesignWorkspace({
   const [previewBusy, setPreviewBusy] = useState(false)
   const [operation, setOperation] = useState<DesignOperation | null>(null)
   const [busyTarget, setBusyTarget] = useState('')
-  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'review'>('nets')
+  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'bom' | 'review'>('nets')
   const [previewMode, setPreviewMode] = useState<'2d' | '3d'>('2d')
   const [selectedNet, setSelectedNet] = useState('')
   const [componentFilter, setComponentFilter] = useState<'all' | 'top' | 'bottom'>('all')
@@ -181,6 +228,9 @@ export function MakerMindDesignWorkspace({
   const [layerPreset, setLayerPreset] = useState<'all' | 'top' | 'bottom' | 'copper'>('all')
   const [reviewReport, setReviewReport] = useState<ReviewReport | null>(null)
   const [reviewBusy, setReviewBusy] = useState(false)
+  const [bomView, setBomView] = useState<BomView | null>(null)
+  const [bomBusy, setBomBusy] = useState(false)
+  const [bomHighlightBusy, setBomHighlightBusy] = useState(false)
   const [changedRefs, setChangedRefs] = useState<Set<string>>(() => new Set())
   const rootRef = useRef<HTMLElement | null>(null)
   const activeChatScope = activeMakerMindChatScope()
@@ -234,6 +284,7 @@ export function MakerMindDesignWorkspace({
           setComponentFilter('all')
           setLayerPreset('all')
           setReviewReport(null)
+          setBomView(null)
         }
         lastContext.current = contextKey
         const nextMap = new Map(
@@ -427,6 +478,7 @@ export function MakerMindDesignWorkspace({
           current?.project?.uuid && current.project.uuid !== detail.uuid ? null : current
         )
         setReviewReport(null)
+        setBomView(null)
       }
       setNotice('正在读取嘉立创工程…')
       void refreshAll(1).finally(() => setNotice(''))
@@ -639,6 +691,82 @@ export function MakerMindDesignWorkspace({
     }
   }, [reviewBusy])
 
+  const runBom = useCallback(
+    async (fresh = true): Promise<void> => {
+      if (!window.makerMind || bomBusy) return
+      const activeProject = lastContext.current.split('|')[0] || ''
+      setBomBusy(true)
+      setNotice('')
+      try {
+        const result = (await window.makerMind('bom-get', { fresh })) as BomView | null
+        if (
+          !activeProject ||
+          lastContext.current.split('|')[0] !== activeProject ||
+          result?.project?.uuid !== activeProject
+        ) {
+          setBomView(null)
+          setNotice('工程已切换，旧 BOM 已失效，请重新读取')
+          return
+        }
+        setBomView(result)
+      } catch (cause) {
+        setNotice(String(cause).replace(/^.*Error: /, ''))
+      } finally {
+        setBomBusy(false)
+      }
+    },
+    [bomBusy]
+  )
+
+  const importEvidence = useCallback(async (): Promise<void> => {
+    if (!window.makerMind || bomBusy) return
+    setBomBusy(true)
+    setNotice('')
+    try {
+      const result = (await window.makerMind('bom-import-evidence')) as
+        | { cancelled?: boolean; imported?: number; bom?: BomView | null }
+        | null
+      if (!result || result.cancelled) return
+      if (result.bom?.project?.uuid) setBomView(result.bom)
+      setNotice(
+        result.bom?.project?.uuid
+          ? `已导入 ${result.imported || 0} 条器件数据手册证据并更新 BOM`
+          : `已导入 ${result.imported || 0} 条器件数据手册证据，请读取 BOM`
+      )
+    } catch (cause) {
+      setNotice(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setBomBusy(false)
+    }
+  }, [bomBusy])
+
+  const highlightBom = useCallback(
+    async (refs: string[]): Promise<void> => {
+      if (!window.makerMind || bomHighlightBusy || refs.length === 0) return
+      setBomHighlightBusy(true)
+      setNotice('')
+      try {
+        const result = (await window.makerMind('bom-highlight', { refs })) as {
+          selectedRefs?: string[]
+          skippedRefs?: string[]
+          zoomed?: boolean
+        }
+        const selected = result?.selectedRefs || []
+        const skipped = result?.skippedRefs || []
+        setNotice(
+          skipped.length
+            ? `已在嘉立创 EDA 选中 ${selected.join('、') || '0 项'}，跳过 ${skipped.join('、')}`
+            : `已在嘉立创 EDA 选中 ${selected.join('、') || refs.join('、')}`
+        )
+      } catch (cause) {
+        setNotice(String(cause).replace(/^.*Error: /, ''))
+      } finally {
+        setBomHighlightBusy(false)
+      }
+    },
+    [bomHighlightBusy]
+  )
+
   if (!snapshot?.project || snapshot.boards.length === 0) {
     const hasDraft = Boolean(snapshot?.project)
     return (
@@ -746,6 +874,10 @@ export function MakerMindDesignWorkspace({
   const activeReview =
     reviewReport?.project?.uuid && reviewReport.project.uuid === snapshot.project.uuid
       ? reviewReport
+      : null
+  const activeBom =
+    bomView?.project?.uuid && bomView.project.uuid === snapshot.project.uuid
+      ? bomView
       : null
 
   const resizeInspectorTo = (value: number): void => {
@@ -1035,6 +1167,7 @@ export function MakerMindDesignWorkspace({
             ...(isPcb ? [['layers', '图层']] : []),
             ['components', '器件'],
             ['overview', isPcb ? '概览' : '页信息'],
+            ['bom', 'BOM'],
             ['review', '体检']
           ] as Array<[typeof inspectorTab, string]>).map(([id, label]) => (
             <button
@@ -1283,6 +1416,197 @@ export function MakerMindDesignWorkspace({
                 {current ? '当前文档没有读取到器件' : '暂无活动文档'}
               </div>
             )}
+            </div>
+          </div>
+        ) : null}
+
+        {inspectorOpen && inspectorTab === 'bom' ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex shrink-0 items-center gap-2 border-b border-border px-2.5 py-1.5 text-2xs">
+              <span className="min-w-0 flex-1 truncate">
+                {activeBom
+                  ? `${activeBom.summary?.lineCount || 0} 行 · ${activeBom.summary?.fittedQuantity || 0} 个装机器件`
+                  : '尚未读取当前工程 BOM'}
+              </span>
+              {activeBom ? (
+                <span className="text-muted-foreground">
+                  缺料号 {activeBom.summary?.missingMpnLines || 0} · DNP{' '}
+                  {activeBom.summary?.dnpComponents || 0} · 价格未知
+                </span>
+              ) : null}
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                disabled={bomBusy}
+                onClick={() => void importEvidence()}
+              >
+                导入数据手册证据
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={bomBusy || refreshing}
+                onClick={() => void runBom(true)}
+              >
+                {bomBusy ? (
+                  <>
+                    <LoaderCircle className="size-3 animate-spin" />
+                    读取中
+                  </>
+                ) : activeBom ? (
+                  '刷新 BOM'
+                ) : (
+                  '读取 BOM'
+                )}
+              </Button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto">
+              {activeBom ? (
+                <>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 border-b border-border px-2.5 py-1.5 text-2xs text-muted-foreground">
+                    <span>证据可信 {activeBom.summary?.trustedEvidenceLines || 0} 行</span>
+                    <span>证据未知 {activeBom.summary?.unknownEvidenceLines || 0} 行</span>
+                    <span>低质量 {activeBom.summary?.lowQualityLines || 0} 行</span>
+                    <span>排除 {activeBom.excluded?.length || 0} 个</span>
+                    <span>价格、库存与未提取参数保持未知</span>
+                  </div>
+                  {(activeBom.rows || []).length ? (
+                    <table className="w-full border-collapse text-left text-2xs">
+                      <thead className="sticky top-0 z-[1] bg-background text-muted-foreground">
+                        <tr className="border-b border-border">
+                          <th className="px-2.5 py-1.5 font-medium">位号</th>
+                          <th className="px-2 py-1.5 font-medium">值 / 封装</th>
+                          <th className="px-2 py-1.5 font-medium">制造商料号</th>
+                          <th className="px-2 py-1.5 font-medium">数量</th>
+                          <th className="px-2 py-1.5 font-medium">数据手册证据</th>
+                          <th className="px-2 py-1.5 font-medium">价格</th>
+                          <th className="px-2 py-1.5 text-right font-medium">EDA</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(activeBom.rows || []).map((row) => {
+                          const selectedInEda = row.refs.some((ref) =>
+                            snapshot.selection?.componentRefs.includes(ref)
+                          )
+                          const qualityLabel =
+                            row.quality.status === 'verified'
+                              ? `可信 ${row.quality.score ?? '—'}`
+                              : row.quality.status === 'low-quality'
+                                ? `低质量 ${row.quality.score ?? '—'}`
+                                : '未知'
+                          return (
+                            <tr
+                              key={row.key}
+                              className={cn(
+                                'border-b border-border/60 align-top',
+                                row.dnp && 'text-muted-foreground',
+                                selectedInEda && 'bg-sky-500/10'
+                              )}
+                            >
+                              <td className="max-w-40 px-2.5 py-1.5 font-medium">
+                                <div className="flex flex-wrap gap-1">
+                                  {row.refs.map((ref) => (
+                                    <span key={ref} className="font-mono">
+                                      {ref}
+                                    </span>
+                                  ))}
+                                  {row.dnp ? (
+                                    <span className="rounded bg-muted px-1 text-[10px]">DNP</span>
+                                  ) : null}
+                                  {selectedInEda ? (
+                                    <span className="rounded bg-sky-500/15 px-1 text-[10px] text-sky-500">
+                                      EDA 选中
+                                    </span>
+                                  ) : null}
+                                </div>
+                              </td>
+                              <td className="max-w-44 px-2 py-1.5">
+                                <div className="truncate" title={row.value || '未知'}>
+                                  {row.value || '未知'}
+                                </div>
+                                <div
+                                  className="truncate text-muted-foreground"
+                                  title={row.footprint || '未知'}
+                                >
+                                  {row.footprint || '未知封装'}
+                                </div>
+                              </td>
+                              <td className="max-w-44 px-2 py-1.5">
+                                {row.missingMpn ? (
+                                  <span className="text-status-warning-text">缺少制造商料号</span>
+                                ) : (
+                                  <>
+                                    <div className="truncate font-mono" title={row.mpn}>
+                                      {row.mpn}
+                                    </div>
+                                    <div className="truncate text-muted-foreground">
+                                      {row.manufacturer || '制造商未知'}
+                                    </div>
+                                  </>
+                                )}
+                              </td>
+                              <td className="whitespace-nowrap px-2 py-1.5 tabular-nums">
+                                {row.fittedQuantity} / {row.quantity}
+                              </td>
+                              <td className="max-w-48 px-2 py-1.5">
+                                <div
+                                  className={cn(
+                                    row.quality.trusted
+                                      ? 'text-status-success'
+                                      : row.quality.status === 'low-quality'
+                                        ? 'text-status-warning-text'
+                                        : 'text-muted-foreground'
+                                  )}
+                                >
+                                  {qualityLabel}
+                                </div>
+                                <div className="truncate text-muted-foreground">
+                                  {row.evidenceSource?.kind === 'none' || !row.evidenceSource?.kind
+                                    ? '未导入数据手册'
+                                    : `${row.evidenceSource.kind} · ${row.evidenceSource.version || '版本未知'}`}
+                                </div>
+                                {(row.alternates?.length || 0) > 0 ? (
+                                  <div className="text-muted-foreground">
+                                    替代料 {row.alternates?.length}
+                                  </div>
+                                ) : null}
+                              </td>
+                              <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">
+                                未知
+                              </td>
+                              <td className="px-2 py-1.5 text-right">
+                                <button
+                                  type="button"
+                                  title="在嘉立创 EDA 中选中该 BOM 分组"
+                                  aria-label={`在嘉立创 EDA 中定位 ${row.refs.join(' ')}`}
+                                  disabled={bomHighlightBusy}
+                                  className="grid size-6 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
+                                  onClick={() => void highlightBom(row.refs)}
+                                >
+                                  <LocateFixed
+                                    className={cn('size-3', bomHighlightBusy && 'animate-pulse')}
+                                  />
+                                </button>
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <div className="grid h-full min-h-24 place-items-center text-2xs text-muted-foreground">
+                      当前工程没有进入 BOM 的器件。
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="grid h-full min-h-24 place-items-center gap-2 text-center text-2xs text-muted-foreground">
+                  <div>点击“读取 BOM”从真实工程汇总料号、DNP、替代料和数据手册质量。</div>
+                  <div>未导入证据的器件显示为未知，价格不会被写成 0。</div>
+                </div>
+              )}
             </div>
           </div>
         ) : null}

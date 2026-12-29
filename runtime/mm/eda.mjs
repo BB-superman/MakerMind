@@ -563,6 +563,17 @@ const selected=Number(current.documentType)===1
 const zoomed=Boolean(await eda.dmt_EditorControl.zoomToSelectedPrimitives(tab))
 return {selected:Boolean(selected),selectedRefs,selectedPrimitiveIds:selectedIds,skippedRefs,documentId:String(current.uuid||first.documentId),type:Number(current.documentType||0),tabId:String(tab),zoomed}
 `
+const simulationNetlistCode=`
+try{
+ if(typeof eda.sch_ManufactureData?.getSimulationNetlistFile!=='function')return {supported:false,available:false,error:'当前客户端没有官方仿真网表接口'}
+ const file=await eda.sch_ManufactureData.getSimulationNetlistFile('MakerMind_simulation','Ngspice')
+ if(!file)return {supported:true,available:false,error:'官方接口未返回可运行的 Ngspice 网表文件'}
+ let text=''
+ try{text=await file.text()}catch(e){return {supported:true,available:false,error:'官方网表文件无法读取：'+String(e?.message||e)}}
+ if(!text.trim())return {supported:true,available:false,error:'官方仿真网表为空'}
+ return {supported:true,available:true,name:String(file.name||''),size:Number(file.size)||text.length,text:String(text).slice(0,500000),truncated:String(text).length>500000}
+}catch(e){return {supported:true,available:false,error:String(e?.message||e)}}
+`
 export function cliErrorFromEnvelope(r){
  if(!r||r.ok!==false)return null
  for(const [k,v] of Object.entries({MM_NO_PROJECT:'请打开工程并激活原理图或 PCB',MM_PAGE:'请打开原理图页或 PCB',MM_PCB:'请打开 PCB',MM_CHANGED:'工程已切换',MM_CREATE_FAILED:'嘉立创未能创建工程，请确认客户端账号已登录且有创建权限',MM_PROJECT_NOT_READY:'工程已创建，但客户端工程树未能就绪，请在嘉立创 EDA 中检查',MM_OPEN_FAILED:'工程已创建，但未能在嘉立创 EDA 中打开',MM_BOARD_FAILED:'工程已创建，但板、原理图或 PCB 未能初始化，请在嘉立创 EDA 中检查',MM_PROJECT_NOT_FOUND:'嘉立创 EDA 中找不到该工程，请刷新工程列表后重试',MM_WORKSPACE_UNAVAILABLE:'当前嘉立创 EDA 工作区不可用，请确认客户端已就绪并登录',MM_LOGIN_UNAVAILABLE:'当前嘉立创 EDA 客户端不支持官方桌面登录窗口',MM_LOGIN_REQUIRED:'嘉立创 EDA 账号尚未登录，请在 MakerMind 左下角账号菜单登录后再定位在线工程',MM_VISIBLE_WINDOW_UNAVAILABLE:'当前嘉立创 EDA 客户端不支持打开可见编辑器窗口'}))if(JSON.stringify(r.error).includes(k))return Error(v)
@@ -1106,6 +1117,16 @@ export class EasyEdaCliAdapter{
    if(id!==this.selected||epoch!==this.epoch)throw Error('窗口或工程已变化')
    this.resetReadCache()
    return result
+  })
+ }
+ async simulationNetlist(){
+  return this.exclusive(async()=>{
+   await this.detect()
+   if(!this.current?.uuid||!this.selected)throw Error('请先打开嘉立创工程')
+   const id=this.selected,epoch=this.epoch
+   const result=await this.readRun(['invoke','--session',id,'--timeout','60000','--code',simulationNetlistCode],80000)
+   if(id!==this.selected||epoch!==this.epoch)throw Error('窗口或工程已变化')
+   return {projectUuid:String(this.current.uuid),...result,status:result?.available?'available':result?.supported?'unverified':'api-limited'}
   })
  }
  async startHeadless(){

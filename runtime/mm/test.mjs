@@ -22,6 +22,7 @@ import {TaskManager} from './tasks.mjs'
 import {BomService,PartEvidenceStore,isDnpComponent,scoreKicadHappyExtraction} from './bom.mjs'
 import {PipelineService,ReleaseService,ReviewLedger,RuleProfileStore,SIGNOFF_ITEMS,applyRuleProfile} from './pipeline.mjs'
 import {BlockRegistry,BlockService} from './blocks.mjs'
+import {SimulationService,discoverNgspice} from './simulation.mjs'
 import {appendMakerMindReferenceContext,extractMakerMindReferenceContext,resolveMakerMindReferences} from './references.mjs'
 import {WishService,renameDirectoryWithRetry,validateWishDesign} from './wish.mjs'
 test('official MCP command mapping covers fixed MakerMind EDA transport operations',()=>{
@@ -420,7 +421,7 @@ test('create project uses official beta APIs and verifies a board with schematic
  await assert.rejects(a.createCloudProject(''),/请输入工程名称/)
 })
 test('tools validate arguments and deduplicate multi-part references',async()=>{
- assert.equal(tools.length,19)
+ assert.equal(tools.length,21)
  const a=new EasyEdaCliAdapter(process.execPath,async ()=>({uuid:'p',type:1,document:'d',components:['R1','C1','U3','U3'].map(ref=>({ref}))}))
  a.selected='a'
  for(const name of ['constructor','exec','eda_get_project'])await assert.rejects(execute(a,{name,arguments:'{"code":"run"}'}))
@@ -1632,6 +1633,55 @@ test('BlockService composes official recipes into a candidate and validates rena
   await assert.rejects(service.instantiate({projectName:'../bad',modules:[{blockId:'easyeda-eprj3-skill.led-indicator'}]}),/名称无效/)
   await assert.rejects(service.instantiate({projectName:'Bad Param',modules:[{blockId:'easyeda-eprj3-skill.led-indicator',params:{rf:'330R;run'}}]}),/参数.*无效/)
   await assert.rejects(service.instantiate({projectName:'Bad Net',modules:[{blockId:'easyeda-eprj3-skill.led-indicator',netRenames:{LED_CTRL:'../bad'}}]}),/重命名无效/)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('ngspice fixed benches verify divider DC, RC low-pass AC and transient against hand calculations',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-simulation-'))
+ try{
+  const engine=discoverNgspice()
+  assert.equal(engine.available,true,'local ngspice 47 should be discovered')
+  const service=new SimulationService({directory:join(root,'reports')})
+  const capabilities=await service.capabilities()
+  assert.equal(capabilities.local.available,true)
+  assert.equal(capabilities.local.version,'47')
+  const divider=await service.run({analysis:'divider-dc',vin:'10',r1:'10k',r2:'20k'})
+  assert.equal(divider.status,'passed')
+  assert.ok(Math.abs(divider.measured.vout-6.6666666667)<1e-5)
+  assert.ok(Math.abs(divider.handCalculation.vout-6.6666666667)<1e-9)
+  assert.equal(divider.verified,true)
+  assert.equal(divider.engine.version,'47')
+  assert.equal(divider.netlistSha256.length,64)
+  const cutoff=1/(2*Math.PI*1e3*100e-9)
+  const ac=await service.run({analysis:'rc-lowpass-ac',r:'1k',c:'100n',frequency:`${cutoff}Hz`})
+  assert.equal(ac.status,'passed')
+  assert.ok(Math.abs(ac.measured.magnitude-Math.SQRT1_2)<1e-5)
+  assert.ok(Math.abs(ac.measured.phaseDegrees+45)<0.1)
+  const transient=await service.run({analysis:'rc-lowpass-tran',r:'1k',c:'100n',vin:'5',time:'100us'})
+  assert.equal(transient.status,'passed')
+  assert.ok(Math.abs(transient.handCalculation.vout-(5*(1-Math.exp(-1))))<1e-9)
+  assert.ok(Math.abs(transient.measured.vout-transient.handCalculation.vout)<0.01)
+  await assert.rejects(service.run({analysis:'divider-dc',vin:'10',r1:'10k',r2:'10k',netlist:'* evil'}),/未允许参数/)
+  await assert.rejects(service.run({analysis:'arbitrary-spice'}),/不支持/)
+  await assert.rejects(service.run({analysis:'divider-dc',r1:'0'}),/超出允许范围/)
+  const stored=await service.get(divider.id)
+  assert.equal(stored.status,'passed')
+  assert.equal((await service.list()).length,3)
+  assert.equal(existsSync(join(root,'reports',`${divider.id}.json`)),true)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('SimulationService reports engine unavailable instead of producing a passing result',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-simulation-missing-'))
+ try{
+  const service=new SimulationService({directory:join(root,'reports'),engineResolver:()=>({available:false,path:'',source:'missing'})})
+  const report=await service.run({analysis:'divider-dc'})
+  assert.equal(report.status,'engine-unavailable')
+  assert.equal(report.verified,false)
+  assert.equal(report.measured,undefined)
+  assert.equal(report.error.code,'NGSPICE_UNAVAILABLE')
+  const capabilities=await service.capabilities()
+  assert.equal(capabilities.local.status,'engine-unavailable')
  }finally{await rm(root,{recursive:true,force:true})}
 })
 

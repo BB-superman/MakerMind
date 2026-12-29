@@ -39,6 +39,9 @@ MakerMind 正在从通用代码工作台适配为嘉立创 EDA 工程与 AI 对�
 - 模块组合直接调用官方 `recipe.js apply` 合并多个 recipe，使用官方冲突重命名、参数和网络映射，再由 `build.js --geometry/--schematic-only` 生成 MakerMind 用户目录中的独立候选 `.eprj3`。不自行发明或重写标准电路拓扑。
 - 每个模块候选由全新官方 CLI 会话重新打开并回读，核对冲突重命名后的器件、每个引脚的网络、声明端口和实际网络。一次组合支持 1–4 个模块，总器件数上限 8；需要额外 `$device` 绑定的 typed recipe 暂不实例化。
 - 模型新增固定只读工具 `eda_list_blocks`、`eda_inspect_block`，用于优先选择官方已验证模块；模型不能直接创建候选工程。界面继续使用原生 AI 对话，不增加独立模块市场或硬件卡片页。
+- 新增独立外部进程电路仿真，本机打包 ngspice 47（modified BSD 为主），模型和渲染端只能调用 `divider-dc`、`rc-lowpass-ac`、`rc-lowpass-tran` 三个固定测试台。参数经过数值与单位解析、范围检查后再生成固定网表，不接受任意 `.cir`、`.include`、`.control`、Tcl 或文件路径。
+- 检查台新增“仿真”标签与结果卡，显示引擎版本、实测值、手算值、误差、状态和缺失模型/引擎原因；模型新增固定工具 `eda_simulation_capabilities`、`eda_run_simulation`。
+- 官方 `getSimulationNetlistFile(..., 'Ngspice')` 会显式检测但保留 Beta 边界。本机 4.1.140 测试工程返回“接口存在但无可用网表文件”，产品显示 `unverified`，不把官方仿真写成通过。
 - “新建嘉立创工程”会通过官方 `easyeda-eprj3-skill` 创建本地空白草稿并绑定聊天工作区。用户可在聊天中许愿生成新电路；Agent 只能调用固定 `wish_generate` 工具。模型先选择官方经过验证的 `recipe.js` 标准电路块，再按 `build.js --geometry` 返回的真实引脚与焊盘坐标工作。原理图由 MakerMind 按官方增强原理图 Skill 的“模块框 + 短引线 + 电源网标/信号端口扇出”规范生成，模型只负责基于真实 `boardAt` 布局布铜。构建后通过官方 Source API 写入并回读器件值，门禁覆盖格式、ERC、设计意图、布局、DRC、设计审计和网表。失败不覆盖原工程，最多三阶段修正后仍不通过则明确拒绝。
 - 打开工程后，左侧显示真实的“板 → 原理图页 / PCB”工程树；中间设计工作区实时显示嘉立创官方渲染画面、器件、封装、PCB 坐标和网络，右侧保留 AI 对话。点击树节点可激活对应原理图页或 PCB。
 - 下方工程检查台新增“体检”标签。点击后由本地服务读取整个工程的原理图、每页器件、官方网表、PCB 焊盘与网络，以及官方 DRC 原始结果，生成带规则号、对象位置、证据、置信度和修复建议的 `ReviewReport`。报告原子保存到用户目录 `reviews/latest.json`，工程切换后旧报告立即失效。
@@ -79,6 +82,7 @@ MakerMind 正在从通用代码工作台适配为嘉立创 EDA 工程与 AI 对�
 - `RuleProfile` 持久化和主进程接口已实现；当前“发布”标签固定使用默认规则配置运行，尚未提供逐规则可视化编辑器。
 - M6 模块库当前生成标准原理图候选工程，PCB 布线状态明确为 `not-in-module-library`，不把原理图候选宣称为已布线整板。
 - 当前模块库使用官方 inline 器件 recipe，不处理需要外部器件绑定的 typed recipe；跨工程复用只证明候选生成和回读一致，不代表每个模块已完成制造级 DRC。
+- 电路仿真首版只提供分压器 DC、RC 低通 AC 和 RC 低通瞬态三个固定白名单测试台，不开放任意 SPICE 网表或器件模型；缺少 ngspice、官方网表或模型时保持未验证/不可用。
 - 工程体检首版是本地结构规则与官方 DRC 的只读桥接，不替代嘉立创完整规则配置，也不做自动修复。4.1.140 的 `sch_Drc` 与 `pcb_Drc` 仍属官方 Beta 接口；返回失败时界面如实显示，不会把未运行或受限能力标成通过。
 - `sch_Netlist.getNetlist()` 在本机 4.1.140 可返回完整 JSON v2，但官方扩展开发资料把它标为旧入口。迁移到 `sch_ManufactureData.getNetlistFile()` 前需要独立工程验证。
 
@@ -141,5 +145,7 @@ node --test runtime/mm/test.mjs
 - [M5 检查流水线、本地签核与发布包](docs/reports/32-M5检查流水线本地签核与发布包.md)
 - [M6 标准电路模块库复用决策](docs/reuse-decisions/M6-标准电路模块库.md)
 - [M6 官方标准模块组合与跨工程回读](docs/reports/33-M6官方标准模块组合与跨工程回读.md)
+- [M7 电路仿真验证复用决策](docs/reuse-decisions/M7-电路仿真验证.md)
+- [M7 ngspice 固定测试台与手算对照](docs/reports/34-M7-ngspice固定测试台与手算对照.md)
 - [嘉立创 EDA 界面与工程模型适配方案](docs/proposals/MakerMind-V0.3-嘉立创EDA界面与工程模型适配方案.md)
 - 第三方版权与许可证资料位于 `third_party/` 和相关资源目录。

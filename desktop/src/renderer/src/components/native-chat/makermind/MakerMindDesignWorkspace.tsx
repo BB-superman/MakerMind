@@ -219,6 +219,24 @@ type ReleaseManifest = {
   exclusions?: Array<{ type: string; status: string; reason: string }>
 }
 
+type SimulationReport = {
+  id: string
+  generatedAt: number
+  status: 'passed' | 'failed' | 'unverified' | 'engine-unavailable'
+  request: { analysis: string; [key: string]: string | number }
+  engine?: { name?: string; version?: string; status?: string; engineVersion?: string }
+  measured?: Record<string, number> | null
+  handCalculation?: Record<string, number>
+  comparison?: {
+    status?: string
+    absoluteError?: number
+    magnitudeError?: number
+    phaseErrorDegrees?: number
+  } | null
+  error?: { code: string; message: string }
+  verified?: boolean
+}
+
 function reviewObjectLabel(object: ReviewObject): string {
   const local =
     object.kind === 'pin' && object.ref && object.pin
@@ -237,7 +255,9 @@ function workflowStatusLabel(status: string): string {
       'api-limited': '接口受限',
       blocked: '已阻止',
       incomplete: '未完成',
-      'ready-for-production': '可进入生产评审'
+      'ready-for-production': '可进入生产评审',
+      unverified: '未验证',
+      'engine-unavailable': '引擎不可用'
     }[status] || status
   )
 }
@@ -299,7 +319,7 @@ export function MakerMindDesignWorkspace({
   const [previewBusy, setPreviewBusy] = useState(false)
   const [operation, setOperation] = useState<DesignOperation | null>(null)
   const [busyTarget, setBusyTarget] = useState('')
-  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'bom' | 'review' | 'release'>('nets')
+  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'bom' | 'review' | 'simulation' | 'release'>('nets')
   const [previewMode, setPreviewMode] = useState<'2d' | '3d'>('2d')
   const [selectedNet, setSelectedNet] = useState('')
   const [componentFilter, setComponentFilter] = useState<'all' | 'top' | 'bottom'>('all')
@@ -315,6 +335,21 @@ export function MakerMindDesignWorkspace({
   const [workflowBusy, setWorkflowBusy] = useState(false)
   const [releaseManifest, setReleaseManifest] = useState<ReleaseManifest | null>(null)
   const [reviewComments, setReviewComments] = useState<Record<string, string>>({})
+  const [simulationReport, setSimulationReport] = useState<SimulationReport | null>(null)
+  const [simulationBusy, setSimulationBusy] = useState(false)
+  const [simulationCapabilities, setSimulationCapabilities] = useState<{
+    local?: { available?: boolean; name?: string; version?: string; status?: string }
+    official?: { available?: boolean; status?: string; reason?: string; error?: string }
+  } | null>(null)
+  const [simulationInputs, setSimulationInputs] = useState({
+    vin: '10',
+    r1: '10k',
+    r2: '10k',
+    r: '1k',
+    c: '100n',
+    frequency: '100Hz',
+    time: '100us'
+  })
   const [changedRefs, setChangedRefs] = useState<Set<string>>(() => new Set())
   const rootRef = useRef<HTMLElement | null>(null)
   const activeChatScope = activeMakerMindChatScope()
@@ -991,6 +1026,43 @@ export function MakerMindDesignWorkspace({
     }
   }, [workflowBusy])
 
+  const checkSimulationCapabilities = useCallback(async (): Promise<void> => {
+    if (!window.makerMind || simulationBusy) return
+    setSimulationBusy(true)
+    setNotice('')
+    try {
+      const result = (await window.makerMind('simulation-capabilities')) as {
+        local?: { available?: boolean; name?: string; version?: string; status?: string }
+        official?: { available?: boolean; status?: string; reason?: string; error?: string }
+      }
+      setSimulationCapabilities(result)
+    } catch (cause) {
+      setNotice(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setSimulationBusy(false)
+    }
+  }, [simulationBusy])
+
+  const runSimulation = useCallback(
+    async (request: Record<string, string>): Promise<void> => {
+      if (!window.makerMind || simulationBusy) return
+      setSimulationBusy(true)
+      setNotice('')
+      try {
+        const result = (await window.makerMind('simulation-run', request)) as SimulationReport
+        setSimulationReport(result)
+        if (result.status !== 'passed') {
+          setNotice(result.error?.message || `仿真状态：${result.status}`)
+        }
+      } catch (cause) {
+        setNotice(String(cause).replace(/^.*Error: /, ''))
+      } finally {
+        setSimulationBusy(false)
+      }
+    },
+    [simulationBusy]
+  )
+
   if (!snapshot?.project || snapshot.boards.length === 0) {
     const hasDraft = Boolean(snapshot?.project)
     return (
@@ -1397,6 +1469,7 @@ export function MakerMindDesignWorkspace({
             ['overview', isPcb ? '概览' : '页信息'],
             ['bom', 'BOM'],
             ['review', '体检'],
+            ['simulation', '仿真'],
             ['release', '发布']
           ] as Array<[typeof inspectorTab, string]>).map(([id, label]) => (
             <button
@@ -1964,6 +2037,202 @@ export function MakerMindDesignWorkspace({
               ) : (
                 <div className="grid h-full min-h-24 place-items-center text-center text-2xs text-muted-foreground">
                   点击“运行体检”读取整个工程，检查重复位号、单端网络、缺失料号和原理图/PCB 一致性。
+                </div>
+              )}
+            </div>
+          </div>
+        ) : null}
+
+        {inspectorOpen && inspectorTab === 'simulation' ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex shrink-0 items-center gap-2 border-b border-border px-2.5 py-1.5 text-2xs">
+              <span className="min-w-0 flex-1 truncate">
+                固定白名单测试台 · 原工程只读
+              </span>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={simulationBusy}
+                onClick={() => void checkSimulationCapabilities()}
+              >
+                检测仿真能力
+              </Button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto p-2.5 text-2xs">
+              {simulationCapabilities ? (
+                <div className="mb-2 rounded border border-border bg-muted/20 p-2">
+                  <div>
+                    本机 ngspice：
+                    <span className={simulationCapabilities.local?.available ? 'text-status-success' : 'text-status-warning-text'}>
+                      {simulationCapabilities.local?.available
+                        ? `可用 ${simulationCapabilities.local?.version || ''}`
+                        : '不可用'}
+                    </span>
+                  </div>
+                  <div>
+                    官方仿真网表：
+                    <span className="text-muted-foreground">
+                      {' '}
+                      {simulationCapabilities.official?.available
+                        ? '可用'
+                        : simulationCapabilities.official?.error ||
+                          simulationCapabilities.official?.reason ||
+                          simulationCapabilities.official?.status ||
+                          '未验证'}
+                    </span>
+                  </div>
+                </div>
+              ) : null}
+              <div className="grid gap-2 md:grid-cols-3">
+                <div className="rounded border border-border p-2">
+                  <div className="mb-1.5 font-medium">分压器 DC</div>
+                  <div className="grid gap-1">
+                    {(['vin', 'r1', 'r2'] as const).map((key) => (
+                      <label key={key} className="flex items-center gap-1">
+                        <span className="w-8 text-muted-foreground">{key.toUpperCase()}</span>
+                        <input
+                          aria-label={`分压器 ${key}`}
+                          value={simulationInputs[key]}
+                          onChange={(event) =>
+                            setSimulationInputs((current) => ({ ...current, [key]: event.target.value }))
+                          }
+                          className="h-6 min-w-0 flex-1 rounded border border-border bg-background px-1.5"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <Button
+                    type="button"
+                    size="xs"
+                    className="mt-1.5 w-full"
+                    disabled={simulationBusy}
+                    onClick={() =>
+                      void runSimulation({
+                        analysis: 'divider-dc',
+                        vin: simulationInputs.vin,
+                        r1: simulationInputs.r1,
+                        r2: simulationInputs.r2
+                      })
+                    }
+                  >
+                    运行分压器
+                  </Button>
+                </div>
+                <div className="rounded border border-border p-2">
+                  <div className="mb-1.5 font-medium">RC 低通 AC</div>
+                  <div className="grid gap-1">
+                    {(['r', 'c', 'frequency'] as const).map((key) => (
+                      <label key={key} className="flex items-center gap-1">
+                        <span className="w-12 text-muted-foreground">
+                          {key === 'frequency' ? '频率' : key.toUpperCase()}
+                        </span>
+                        <input
+                          aria-label={`RC AC ${key}`}
+                          value={simulationInputs[key]}
+                          onChange={(event) =>
+                            setSimulationInputs((current) => ({ ...current, [key]: event.target.value }))
+                          }
+                          className="h-6 min-w-0 flex-1 rounded border border-border bg-background px-1.5"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <Button
+                    type="button"
+                    size="xs"
+                    className="mt-1.5 w-full"
+                    disabled={simulationBusy}
+                    onClick={() =>
+                      void runSimulation({
+                        analysis: 'rc-lowpass-ac',
+                        r: simulationInputs.r,
+                        c: simulationInputs.c,
+                        frequency: simulationInputs.frequency
+                      })
+                    }
+                  >
+                    运行 AC
+                  </Button>
+                </div>
+                <div className="rounded border border-border p-2">
+                  <div className="mb-1.5 font-medium">RC 低通瞬态</div>
+                  <div className="grid gap-1">
+                    {(['r', 'c', 'vin', 'time'] as const).map((key) => (
+                      <label key={key} className="flex items-center gap-1">
+                        <span className="w-12 text-muted-foreground">
+                          {key === 'time' ? '时间' : key.toUpperCase()}
+                        </span>
+                        <input
+                          aria-label={`RC 瞬态 ${key}`}
+                          value={simulationInputs[key]}
+                          onChange={(event) =>
+                            setSimulationInputs((current) => ({ ...current, [key]: event.target.value }))
+                          }
+                          className="h-6 min-w-0 flex-1 rounded border border-border bg-background px-1.5"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <Button
+                    type="button"
+                    size="xs"
+                    className="mt-1.5 w-full"
+                    disabled={simulationBusy}
+                    onClick={() =>
+                      void runSimulation({
+                        analysis: 'rc-lowpass-tran',
+                        r: simulationInputs.r,
+                        c: simulationInputs.c,
+                        vin: simulationInputs.vin,
+                        time: simulationInputs.time
+                      })
+                    }
+                  >
+                    运行瞬态
+                  </Button>
+                </div>
+              </div>
+
+              {simulationReport ? (
+                <div className="mt-2 rounded border border-border p-2">
+                  <div className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1 font-medium">
+                      仿真结果 · {simulationReport.request.analysis}
+                    </span>
+                    <span className={workflowStatusClass(simulationReport.status)}>
+                      {workflowStatusLabel(simulationReport.status)}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-muted-foreground">
+                    引擎：{simulationReport.engine?.name || '—'}{' '}
+                    {simulationReport.engine?.version || simulationReport.engine?.engineVersion || ''}
+                  </div>
+                  {simulationReport.measured ? (
+                    <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 font-mono">
+                      {Object.entries(simulationReport.measured).map(([key, value]) => (
+                        <div key={key}>
+                          <span className="text-muted-foreground">{key}：</span>
+                          {Number(value).toPrecision(7)}
+                        </div>
+                      ))}
+                      {Object.entries(simulationReport.handCalculation || {}).map(([key, value]) => (
+                        <div key={`hand-${key}`}>
+                          <span className="text-muted-foreground">手算 {key}：</span>
+                          {Number(value).toPrecision(7)}
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                  {simulationReport.error ? (
+                    <div className="mt-1 text-destructive">
+                      {simulationReport.error.code} · {simulationReport.error.message}
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="mt-2 text-muted-foreground">
+                  尚未运行仿真。缺失引擎或模型时不会显示为通过。
                 </div>
               )}
             </div>

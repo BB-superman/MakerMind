@@ -20,6 +20,7 @@ import {
   RuleProfileStore,
 } from "./pipeline.mjs";
 import { BlockRegistry, BlockService } from "./blocks.mjs";
+import { SimulationService } from "./simulation.mjs";
 import { resolveMakerMindReferences } from "./references.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
@@ -292,6 +293,11 @@ export async function startMakerMind() {
       }
     },
   });
+  const simulations = new SimulationService({
+    directory: join(folder, "simulation", "reports"),
+    audit,
+  });
+  await simulations.init();
   const wish = new WishService({
     root: join(folder, "wish-projects"),
     nodeExecutable,
@@ -397,7 +403,7 @@ export async function startMakerMind() {
       });
       return r.response === 1;
     },
-    { mutation: mutations, review: reviews, bom: boms, evidence: partEvidence, blocks: blockRegistry, skills, wish },
+    { mutation: mutations, review: reviews, bom: boms, evidence: partEvidence, blocks: blockRegistry, simulation: simulations, skills, wish },
   );
   app.once("will-quit", () => {
     persistRuntimeState(eda.exportSessionState());
@@ -866,6 +872,29 @@ export async function startMakerMind() {
         projectName: args?.projectName,
         modules: args?.modules,
       });
+    }
+    if (op === "simulation-capabilities") {
+      let official;
+      try {
+        official = await eda.simulationNetlist();
+      } catch (cause) {
+        official = {
+          supported: false,
+          available: false,
+          status: "api-limited",
+          error: String(cause?.message || cause),
+        };
+      }
+      return simulations.capabilities({ official });
+    }
+    if (op === "simulation-run") {
+      return simulations.run(args || {});
+    }
+    if (op === "simulation-list") {
+      return simulations.list({ limit: args?.limit });
+    }
+    if (op === "simulation-get") {
+      return simulations.get(args?.id);
     }
     if (op === "rule-profile-list") {
       return ruleProfiles.list();

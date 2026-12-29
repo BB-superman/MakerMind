@@ -552,3 +552,58 @@ it('runs the M5 pipeline only manually, records local issue/signoff state and sh
   expect(screen.getByText('已阻止')).toBeTruthy()
   expect(screen.getByText(/生产就绪：否/)).toBeTruthy()
 })
+
+it('runs the fixed divider simulation bench and shows measured and hand-calculated values', async () => {
+  const makerMind = vi.fn(async (operation: string, args?: unknown) => {
+    if (operation === 'design-live') return snapshot(160)
+    if (operation === 'simulation-capabilities') {
+      return {
+        local: { available: true, name: 'ngspice', version: '47', status: 'available' },
+        official: {
+          available: false,
+          status: 'unverified',
+          error: '官方接口未返回可运行的 Ngspice 网表文件'
+        }
+      }
+    }
+    if (operation === 'simulation-run') {
+      expect(args).toEqual({
+        analysis: 'divider-dc',
+        vin: '10',
+        r1: '10k',
+        r2: '10k'
+      })
+      return {
+        id: 'sim-1',
+        generatedAt: Date.now(),
+        status: 'passed',
+        request: { analysis: 'divider-dc', vin: 10, r1: 10000, r2: 10000 },
+        engine: { name: 'ngspice', version: '47' },
+        measured: { vout: 5 },
+        handCalculation: { vout: 5 },
+        comparison: { status: 'passed', absoluteError: 0 },
+        verified: true
+      }
+    }
+    return null
+  })
+  window.makerMind = makerMind
+  render(<MakerMindDesignWorkspace />)
+  expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
+  fireEvent.click(screen.getByRole('tab', { name: '仿真' }))
+  fireEvent.click(screen.getByRole('button', { name: '检测仿真能力' }))
+  expect(await screen.findByText('可用 47')).toBeTruthy()
+  expect(screen.getByText(/官方接口未返回可运行的 Ngspice 网表文件/)).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('button', { name: '运行分压器' }))
+  await waitFor(() =>
+    expect(makerMind).toHaveBeenCalledWith(
+      'simulation-run',
+      expect.objectContaining({ analysis: 'divider-dc', vin: '10', r1: '10k', r2: '10k' })
+    )
+  )
+  expect(await screen.findByText('仿真结果 · divider-dc')).toBeTruthy()
+  expect(screen.getByText('通过')).toBeTruthy()
+  expect(screen.getByText('vout：')).toBeTruthy()
+  expect(screen.getByText('手算 vout：')).toBeTruthy()
+})

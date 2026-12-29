@@ -17,6 +17,11 @@ copy('desktop/LICENSE',res+'/THIRD-PARTY-LICENSES.txt')
 copy('runtime/node_modules',res+'/mm-runtime/node_modules')
 copy(process.execPath,res+'/mm-runtime/node_modules/.bin/node.exe')
 copy('resources/easyeda/skills',res+'/easyeda-skills')
+const ngspiceSource=path.resolve('local-data/Tools/ngspice-47/Spice64')
+if(fs.existsSync(path.join(ngspiceSource,'bin','ngspice_con.exe'))){
+ copy(path.join(ngspiceSource,'bin'),res+'/ngspice/bin')
+ copy(path.join(ngspiceSource,'docs','COPYING'),res+'/ngspice/COPYING')
+}
 
 const {createPackageWithOptions}=require('./packaging/node_modules/@electron/asar/lib/asar.js')
 createPackageWithOptions(app,res+'/app.asar',{unpackDir:'out/main'}).catch(e=>{console.error(e);process.exitCode=1})

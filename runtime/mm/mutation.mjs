@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { enforceLocks } from "./requirement-locks.mjs";
 import {
   copyFile,
   mkdir,
@@ -182,6 +183,9 @@ function clone(value) {
 
 function componentView(component, type) {
   return {
+    primitiveId:component.primitiveId || "",
+    rotationKnown:component.rotationKnown ?? Number.isFinite(component.rotation),
+    pins:component.pins || [],
     ref: String(component.ref || "").toUpperCase(),
     name: typeof component.name === "string" ? component.name : "",
     manufacturerId:
@@ -215,6 +219,7 @@ function snapshotDoc(doc, type) {
     ...(type === "pcb"
       ? {
           nets: [...new Set((Array.isArray(doc.nets) ? doc.nets : []).map(String))].sort(),
+          outline:doc.outline || [],
         }
       : {}),
   };
@@ -628,6 +633,41 @@ export class MutationService {
     return join(parent, basename(sourcePath));
   }
 
+  checkLocks(path, operations, before, after) {
+    if (this.requirements) enforceLocks(this.requirements(path).items, operations, before, after);
+  }
+
+  async recoverLocked(transaction) {
+    if (transaction.error?.code !== "LOCK_CONFLICT") return;
+    const {id,checkpoint,sourcePath,baselineFingerprint} = transaction;
+    let state = "refused";
+    try {
+      if (checkpoint && transaction.completedOperations > 0) {
+        const baseline = this.projectCopyPath(id,"baseline",sourcePath);
+        if ((await manifestDirectory(baseline)).fingerprint !== baselineFingerprint)
+          throw Error("基线损坏，无法自动恢复");
+        const candidate = this.projectCopyPath(id,"candidate",sourcePath);
+        await rm(this.ownedPath(id,"candidate"),{recursive:true,force:true});
+        await copyDirectory(baseline,candidate);
+        if ((await manifestDirectory(candidate)).fingerprint !== baselineFingerprint)
+          throw Error("锁定冲突恢复校验失败");
+        transaction.completedOperations=0;
+        delete transaction.partialApplication;
+        transaction.state="rolledBack";
+        transaction.restoredFingerprint=baselineFingerprint;
+        checkpoint.restoreCount=(checkpoint.restoreCount||0)+1;
+        checkpoint.restoredAt=this.now();
+        state="rolledBack";
+      }
+    } catch (error) {
+      transaction.error.message += "；" + error.message;
+      state="failed";
+    }
+    await this.persist(transaction);
+    await this.audit?.append({type:"requirements.lockConflict",transactionId:id,state,
+      message:transaction.error.message,details:{checkpointId:checkpoint?.id}});
+  }
+
   async propose({
     sourcePath,
     operation: rawOperation,
@@ -675,6 +715,7 @@ export class MutationService {
       throw mutationError("SOURCE_CHANGED", "读取期间源工程发生了变化，请保存后重试");
     }
     const baselineSnapshot = normalizeSnapshot(rawSnapshot);
+    this.checkLocks(absolute,operations,baselineSnapshot);
     const targets = [];
     for (const operation of operations) {
       if (operation.kind === "schematic.setComponentName" && !operation.expected) {
@@ -881,6 +922,7 @@ export class MutationService {
         throw mutationError("SOURCE_CHANGED", "源工程已变化，旧计划失效，请重新生成变更计划");
       }
       await mark("copying");
+      this.checkLocks(transaction.sourcePath,operations,transaction.baselineSnapshot);
       await report("copying", 0, "正在创建基线与候选副本");
       ensureActive();
       await rm(candidateRoot, { recursive: true, force: true });
@@ -924,6 +966,7 @@ export class MutationService {
       };
       const rawBefore = await this.adapter.inspectProject(candidate, onSession);
       const beforeSnapshot = normalizeSnapshot(rawBefore);
+      this.checkLocks(transaction.sourcePath,operations,transaction.baselineSnapshot,beforeSnapshot);
       const copiedChanges = semanticChanges(transaction.baselineSnapshot, beforeSnapshot);
       if (copiedChanges.length > 0) {
         throw mutationError("COPY_MISMATCH", "候选副本读取结果与源工程基线不一致");
@@ -949,6 +992,7 @@ export class MutationService {
       for (let index = 0; index < operations.length; index++) {
         ensureActive();
         await report("applying", index, `正在执行第 ${index + 1} / ${total} 项`);
+        this.checkLocks(transaction.sourcePath,operations,transaction.baselineSnapshot);
         await this.adapter.applyOperation(
           candidate,
           operations[index],
@@ -966,6 +1010,7 @@ export class MutationService {
       const reopenedSnapshot = normalizeSnapshot(
         await this.adapter.inspectProject(candidate, onSession),
       );
+      this.checkLocks(transaction.sourcePath,operations,beforeSnapshot,reopenedSnapshot);
       const actualChanges = semanticChanges(beforeSnapshot, reopenedSnapshot);
       const plannedChanges = expectedChangesForSet(currentTargets, operations);
       const reopenedItems = reopenedResults(reopenedSnapshot, operations, currentTargets);
@@ -1029,6 +1074,7 @@ export class MutationService {
         transaction.edaSessionId = "";
       }
       await this.persist(transaction);
+      await this.recoverLocked(transaction);
       const failure = mutationError(transaction.error.code, transaction.error.message);
       throw failure;
     } finally {
@@ -1132,6 +1178,7 @@ export class MutationService {
       const currentSnapshot = normalizeSnapshot(
         await this.adapter.inspectProject(candidate, onSession),
       );
+      this.checkLocks(transaction.sourcePath,operations,transaction.baselineSnapshot,currentSnapshot);
       const completedActual = semanticChanges(
         transaction.baselineSnapshot,
         currentSnapshot,
@@ -1150,6 +1197,7 @@ export class MutationService {
       for (let index = completed; index < operations.length; index++) {
         ensureActive();
         await report("applying", index, `正在执行第 ${index + 1} / ${total} 项`);
+        this.checkLocks(transaction.sourcePath,operations,transaction.baselineSnapshot);
         await this.adapter.applyOperation(
           candidate,
           operations[index],
@@ -1167,6 +1215,7 @@ export class MutationService {
       const reopenedSnapshot = normalizeSnapshot(
         await this.adapter.inspectProject(candidate, onSession),
       );
+      this.checkLocks(transaction.sourcePath,operations,transaction.baselineSnapshot,reopenedSnapshot);
       const actualChanges = semanticChanges(
         transaction.baselineSnapshot,
         reopenedSnapshot,
@@ -1233,6 +1282,7 @@ export class MutationService {
         transaction.edaSessionId = "";
       }
       await this.persist(transaction);
+      await this.recoverLocked(transaction);
       throw mutationError(transaction.error.code, transaction.error.message);
     } finally {
       this.busy.delete(key);
@@ -1335,6 +1385,7 @@ export class MutationService {
     try {
       let path = item.sourcePath;
       if (decision === "accept") {
+        this.checkLocks(item.sourcePath,item.operations || [item.operation],item.baselineSnapshot);
         if ((await manifestDirectory(path)).fingerprint !== item.sourceFingerprint)
           throw mutationError("SOURCE_CHANGED", "原工程已变化，请重新生成提案");
         path = this.projectCopyPath(id, "accepted", item.sourcePath);

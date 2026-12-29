@@ -2552,3 +2552,31 @@ test('candidate decisions survive restart, isolate accepted files and reject sta
  assert.deepEqual(await manifestDirectory(accepted.path),expected)
  assert.deepEqual(await manifestDirectory(source),original)
 })
+
+test('requirements locks are reread at execution and roll back unexpected changes with audit',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'mm-locks-'))
+ t.after(()=>rm(root,{recursive:true,force:true}))
+ const source=await mutationFixture(root)
+ const adapter=new MockMutationAdapter(source)
+ const service=new MutationService({root:join(root,'workcopies'),adapter})
+ service.audit=new AuditLog({directory:join(root,'audit')})
+ let locks=[]
+ service.requirements=()=>({items:locks})
+ const lock=(kind,target)=>({confirmed:true,lock:{kind,target}})
+ const move=()=>service.propose({sourcePath:source,operation:{kind:'pcb.moveComponentBy',ref:'R1',dx:10,dy:10}})
+ const allowed=await move()
+ locks=[lock('position','R1')]
+ await assert.rejects(move(),/锁定对象 R1/)
+ await assert.rejects(service.apply(allowed.id),/锁定对象 R1/)
+ assert.equal(adapter.appliedCount,0)
+ locks=[lock('model','R2')]
+ const change=await service.propose({sourcePath:source,operation:{kind:'schematic.setComponentName',ref:'R1',value:'20k'}})
+ adapter.unexpected=true
+ await assert.rejects(service.apply(change.id),/锁定对象 R2/)
+ const result=await service.get(change.id)
+ assert.equal(result.state,'rolledBack')
+ assert.deepEqual(await manifestDirectory(result.candidatePath),await manifestDirectory(source))
+ assert.equal((await service.audit.list()).at(-1).state,'rolledBack')
+ locks=[lock('interface','USB')]
+ await assert.rejects(move(),/无法唯一识别/)
+})

@@ -27,6 +27,7 @@ const component=(item)=>({
   x:number(()=>item.getState_X?.()),
   y:number(()=>item.getState_Y?.()),
   rotation:number(()=>item.getState_Rotation?.())??0,
+  rotationKnown:number(()=>item.getState_Rotation?.())!==null,
 })
 const project=await eda.dmt_Project.getCurrentProjectInfo()
 if(!project?.uuid)throw Error("MM_NO_PROJECT")
@@ -51,10 +52,25 @@ for(const pcb of pcbs||[]) {
   if(!ready)throw Error("MM_DOC_NOT_READY")
   const items=await eda.pcb_PrimitiveComponent.getAll()
   const nets=await eda.pcb_Net.getAllNetName()
+  const components=[]
+  for(const item of items||[]){
+    const view=component(item)
+    if(!view.ref)continue
+    try{
+      const pads=await item.getAllPins()
+      view.pins=pads.map(p=>[String(p.getState_PadNumber()??""),String(p.getState_Net()??"")]).sort()
+    }catch{}
+    components.push(view)
+  }
+  let outline=[]
+  try{
+    outline=(await eda.pcb_PrimitivePolyline.getAll()).filter(x=>x.getState_Layer()===11)
+      .map(x=>JSON.stringify(x.getState_Polygon().getSource())).filter(x=>x&&x!=="[]").sort()
+  }catch{}
   boards.push({
     uuid:pcb.uuid,
     name:pcb.name||"",
-    components:(items||[]).map(component).filter((item)=>item.ref),
+    components,outline,
     nets:(nets||[]).map(String),
   })
 }

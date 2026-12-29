@@ -442,6 +442,8 @@ export async function startMakerMind() {
     },
     notify: payload => broadcast("mm:wish-progress", payload),
   });
+  mutations.requirements = path => requirements.get(metadataKey({path}));
+  mutations.audit = audit;
   const requirementFlow = new RequirementWorkflow({
     store: requirements, current: conversations.current, key: metadataKey, audit,
     session: scope => {

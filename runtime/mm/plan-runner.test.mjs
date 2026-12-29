@@ -65,3 +65,34 @@ test("actual RC bench, pause at safe boundary, recover, reuse and invalidate evi
  runner.command("p",{planId,action:"cancel"});
  assert.equal(open().get("p").status,"已取消");
 });
+test("edited acceptance, independent task order and optional omissions survive restart",t=>{
+ const root=mkdtempSync(join(tmpdir(),"mm-edit-"));
+ t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const requirements=new RequirementsStore(join(root,"meta"));
+ for(const [projectId,text] of [["passive","RC 低通 10kΩ 100nF"],["device","桌面温湿度计，USB 供电，OLED 显示"]]){
+  const record=requirements.initialize(projectId,projectId,text,"v");
+  const open=()=>new PlanRunner({root,requirements,current:()=>({projectId,projectVersion:"v"})});
+  const runner=open();
+  const {planId}=runner.make(record,"v");
+  const edit=(action,taskId,value)=>runner.command(projectId,{planId,action,taskId,value});
+  edit("acceptance",undefined,"保留原始测量证据");
+  if(projectId==="passive"){
+   edit("up","schematic");
+   assert.throws(()=>edit("up","schematic"),/依赖/);
+  }else{
+   edit("omit","enclosure");
+   assert.throws(()=>edit("omit","pcb"),/安全检查/);
+  }
+  const saved=open().get(projectId);
+  assert.equal(saved.acceptance,"保留原始测量证据");
+  assert.equal(saved.status,"等待确认");
+  if(projectId==="passive")assert.deepEqual(saved.tasks.slice(2,4).map(t=>t.taskId),["schematic","simulation"]);
+  else assert.deepEqual(saved.omitted,["enclosure"]);
+  const done=new Set();
+  for(const task of saved.tasks){
+   assert.ok(task.dependencies.every(dep=>done.has(dep)));
+   assert.notEqual(task.taskId,"enclosure");
+   done.add(task.taskId);
+  }
+ }
+});

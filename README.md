@@ -91,5 +91,6 @@ node --test runtime/mm/test.mjs
 - [打开工程与切页响应性能优化](docs/reports/22-打开工程与切页响应性能优化.md)
 - [AI 许愿生成与官方 Skill 证据链](docs/reports/23-AI许愿生成与官方Skill证据链.md)
 - [基于开源 Skill 重构原理图与工程回读闭环](docs/reports/24-基于开源Skill重构原理图与网表闭环.md)
+- [开源 USB-C 板复刻对照](docs/reports/25-开源USB-C板复刻对照.md)
 - [嘉立创 EDA 界面与工程模型适配方案](docs/proposals/MakerMind-V0.3-嘉立创EDA界面与工程模型适配方案.md)
 - 第三方版权与许可证资料位于 `third_party/` 和相关资源目录。

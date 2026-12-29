@@ -81,3 +81,108 @@ it('cancels a proposed plan without applying it', async () => {
   )
   expect(makerMind).not.toHaveBeenCalledWith('mutation:apply', expect.anything())
 })
+
+it('shows every ChangeSet item and restores its verified baseline by checkpoint id', async () => {
+  const changes = [
+    {
+      operation: {
+        kind: 'schematic.setComponentName' as const,
+        ref: 'R1',
+        expected: '10k',
+        value: '20k'
+      },
+      target: { documentType: '原理图', documentName: 'P1', ref: 'R1' },
+      before: { name: '10k' },
+      expectedAfter: { name: '20k' }
+    },
+    {
+      operation: { kind: 'pcb.moveComponentBy' as const, ref: 'R2', dx: 15, dy: -5 },
+      target: { documentType: 'PCB', documentName: 'PCB1', ref: 'R2' },
+      before: { x: 350, y: 150 },
+      expectedAfter: { x: 365, y: 145 }
+    }
+  ]
+  const proposed = {
+    id: 'change-set-12345678',
+    state: 'proposed' as const,
+    projectName: 'Controlled fixture',
+    sourcePath: 'D:/Tests/Controlled.eprj3',
+    candidatePath: '',
+    operation: changes[0].operation,
+    target: changes[0].target,
+    operations: changes.map((item) => item.operation),
+    changes,
+    changeCount: 2,
+    before: changes[0].before,
+    expectedAfter: changes[0].expectedAfter,
+    checkpoint: {
+      id: 'cp-change-set-12345678',
+      transactionId: 'change-set-12345678',
+      name: '共同基线',
+      state: 'available',
+      baselineFingerprint: 'baseline-hash',
+      fileCount: 5
+    }
+  }
+  const verified = {
+    ...proposed,
+    state: 'verified' as const,
+    candidatePath: 'D:/workcopies/change-set/candidate/Controlled.eprj3',
+    completedOperations: 2,
+    changes: changes.map((item) =>
+      item.operation.kind === 'schematic.setComponentName'
+        ? { ...item, reopenedAfter: { name: '20k' } }
+        : { ...item, reopenedAfter: { x: 365, y: 145 } }
+    ),
+    reopenedChanges: changes.map((item) =>
+      item.operation.kind === 'schematic.setComponentName'
+        ? { ...item, reopenedAfter: { name: '20k' } }
+        : { ...item, reopenedAfter: { x: 365, y: 145 } }
+    ),
+    changedFiles: ['index.eprj3', 'sch/P1.esch2', 'pcb/PCB1.epcb2'],
+    semanticDiff: {
+      expected: [
+        { path: 'schematic.sch-1.components.R1.name', before: '10k', after: '20k' },
+        { path: 'pcb.pcb-1.components.R2.x', before: 350, after: 365 },
+        { path: 'pcb.pcb-1.components.R2.y', before: 150, after: 145 }
+      ],
+      actual: [
+        { path: 'schematic.sch-1.components.R1.name', before: '10k', after: '20k' },
+        { path: 'pcb.pcb-1.components.R2.x', before: 350, after: 365 },
+        { path: 'pcb.pcb-1.components.R2.y', before: 150, after: 145 }
+      ],
+      unexpected: [],
+      matched: true
+    }
+  }
+  const restored = {
+    checkpoint: { ...proposed.checkpoint, restoreCount: 1 },
+    transaction: { ...verified, state: 'rolledBack' as const }
+  }
+  const makerMind = vi.fn(async (operation: string) => {
+    if (operation === 'mutation:get') return [proposed]
+    if (operation === 'mutation:apply') return verified
+    if (operation === 'checkpoint-restore') return restored
+    return null
+  })
+  window.makerMind = makerMind
+  render(<MakerMindMutationHost />)
+
+  expect(await screen.findByRole('heading', { name: '确认 2 项工程变更计划' })).toBeTruthy()
+  expect(screen.getByText('修改原理图器件显示值 · R1')).toBeTruthy()
+  expect(screen.getByText('移动 PCB 器件 · R2')).toBeTruthy()
+  expect(screen.getByText('共同基线 · cp-change-set-12345678')).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('button', { name: '在副本中应用 2 项' }))
+  expect(await screen.findByRole('heading', { name: '工程变更已在副本中验证' })).toBeTruthy()
+  expect(screen.getByText('重开后读取：20k')).toBeTruthy()
+  expect(screen.getByText('重开后读取：X 365 · Y 145')).toBeTruthy()
+  expect(screen.getByText(/计划 3 项，回读 3 项，计划外 0 项/)).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('button', { name: '恢复检查点' }))
+  await waitFor(() =>
+    expect(makerMind).toHaveBeenCalledWith('checkpoint-restore', {
+      id: 'cp-change-set-12345678'
+    })
+  )
+})

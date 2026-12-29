@@ -15,7 +15,7 @@ import {catalog} from './catalog.mjs'
 import {discoverCcSwitch,discoverEasyEda,scanRootsForFiles} from './discovery.mjs'
 import {normalizeBaseUrl,readCcSwitchDatabase} from './cc-switch.mjs'
 import {batchUpdateProjects,importLocalProjects,importWorkspaceProjects,rememberCurrentProject,refreshWorkspaceProjects} from './project-library.mjs'
-import {MutationService,manifestDirectory,normalizeSnapshot,planTarget,semanticChanges,validateOperation} from './mutation.mjs'
+import {MutationService,manifestDirectory,normalizeSnapshot,planTarget,semanticChanges,validateOperation,validateOperations} from './mutation.mjs'
 import {ReviewService,analyzeProjectGraph,normalizeProjectGraph} from './review.mjs'
 import {appendMakerMindReferenceContext,extractMakerMindReferenceContext,resolveMakerMindReferences} from './references.mjs'
 import {WishService,renameDirectoryWithRetry,validateWishDesign} from './wish.mjs'
@@ -745,6 +745,8 @@ class MockMutationAdapter{
   this.candidates=new Map()
   this.closed=[]
   this.failApply=false
+  this.failOnOperation=0
+  this.appliedCount=0
   this.unexpected=false
  }
  candidate(path){
@@ -761,7 +763,8 @@ class MockMutationAdapter{
   return item||null
  }
  async applyOperation(path,operation){
-  if(this.failApply)throw Error('模拟保存失败')
+  this.appliedCount++
+  if(this.failApply||this.failOnOperation&&this.appliedCount===this.failOnOperation)throw Error('模拟保存失败')
   const snapshot=this.candidate(path)
   if(operation.kind==='schematic.setComponentName'){
    snapshot.schematics[0].components.find(component=>component.ref===operation.ref).name=operation.value
@@ -823,6 +826,7 @@ test('controlled mutation rejects stale, failed and unexpected changes without t
   await assert.rejects(service.apply(expired.id),/源工程已变化/)
   assert.equal((await service.get(expired.id)).state,'failed')
   assert.equal((await manifestDirectory(source)).fingerprint!==original.fingerprint,true)
+  assert.equal((await service.rollback(expired.id)).state,'discarded')
 
   const second=await mkdtemp(join(tmpdir(),'makermind-mutation-anomaly-'))
   try{
@@ -871,6 +875,200 @@ test('controlled mutation marks interrupted work and validates strict plans',asy
   assert.equal(semanticChanges(mutationSnapshot(),moved)[0].path,'pcb.pcb-1.components.R1.x')
  }finally{await rm(root,{recursive:true,force:true})}
 })
+
+test('multi-operation ChangeSet applies once, verifies every semantic change and restores by checkpoint id',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-changeset-'))
+ try{
+  const source=await mutationFixture(root)
+  const adapter=new MockMutationAdapter(source)
+  const service=new MutationService({root:join(root,'workcopies'),adapter})
+  const original=await manifestDirectory(source)
+  const operations=[
+   {kind:'schematic.setComponentName',ref:'R1',value:'20k'},
+   {kind:'pcb.moveComponentBy',ref:'R2',dx:15,dy:-5},
+  ]
+  const proposal=await service.propose({sourcePath:source,operations,checkpointName:'  共同基线  '})
+  assert.equal(proposal.state,'proposed')
+  assert.equal(proposal.changeCount,2)
+  assert.equal(proposal.operations.length,2)
+  assert.equal(proposal.targets.length,2)
+  assert.equal(proposal.operations[0].expected,'10k')
+  assert.equal(proposal.changes[0].expectedAfter.name,'20k')
+  assert.deepEqual([proposal.changes[1].expectedAfter.x,proposal.changes[1].expectedAfter.y],[365,145])
+  assert.equal(proposal.checkpoint,undefined)
+  const plannedDiff=await service.diff(proposal.id)
+  assert.equal(plannedDiff.matched,false)
+  assert.equal(plannedDiff.expected.length,3)
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+  const verified=await service.apply(proposal.id)
+  assert.equal(verified.state,'verified')
+  assert.equal(verified.completedOperations,2)
+  assert.equal(verified.confirmation.confirmedBy,'local-user')
+  assert.ok(verified.confirmation.confirmedAt>0)
+  assert.equal(verified.checkpoint.name,'共同基线')
+  assert.equal(verified.checkpoint.state,'available')
+  assert.equal(verified.checkpoint.fileCount,1)
+  assert.equal(verified.semanticDiff.matched,true)
+  assert.equal(verified.semanticDiff.expected.length,3)
+  assert.equal(verified.semanticDiff.actual.length,3)
+  assert.deepEqual(verified.semanticDiff.unexpected,[])
+  assert.equal(verified.reopenedChanges.length,2)
+  assert.equal(verified.reopenedChanges[0].reopenedAfter.name,'20k')
+  assert.deepEqual([verified.reopenedChanges[1].reopenedAfter.x,verified.reopenedChanges[1].reopenedAfter.y],[365,145])
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+  assert.notEqual((await manifestDirectory(verified.candidatePath)).fingerprint,original.fingerprint)
+  const diff=await service.diff(proposal.id)
+  assert.equal(diff.matched,true)
+  assert.equal(diff.actual.length,3)
+  const listed=await service.listCheckpoints({limit:10,offset:0})
+  assert.equal(listed.length,1)
+  assert.equal(listed[0].id,verified.checkpoint.id)
+  assert.equal(Object.hasOwn(listed[0],'content'),false)
+  assert.equal((await service.getCheckpoint(listed[0].id)).baselineFingerprint,original.fingerprint)
+  const restored=await service.restoreCheckpoint(listed[0].id)
+  assert.equal(restored.transaction.state,'rolledBack')
+  assert.equal(restored.checkpoint.restoreCount,1)
+  assert.equal(restored.checkpoint.restoredFingerprint,original.fingerprint)
+  assert.equal(restored.transaction.restoredFingerprint,original.fingerprint)
+  assert.equal((await manifestDirectory(restored.transaction.candidatePath)).fingerprint,original.fingerprint)
+  const restoredAgain=await service.restoreCheckpoint(listed[0].id)
+  assert.equal(restoredAgain.checkpoint.restoreCount,2)
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+  const reloaded=new MutationService({root:join(root,'workcopies'),adapter:new MockMutationAdapter(source)})
+  await reloaded.init()
+  const persisted=await reloaded.get(proposal.id)
+  assert.equal(persisted.operations.length,2)
+  assert.equal(persisted.confirmation.confirmedBy,'local-user')
+  assert.equal(persisted.checkpoint.restoreCount,2)
+  assert.equal((await reloaded.listCheckpoints()).length,1)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('checkpoints with duplicate names restore distinct transactions by id',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-checkpoint-names-'))
+ try{
+  const source=await mutationFixture(root)
+  const adapter=new MockMutationAdapter(source)
+  const service=new MutationService({root:join(root,'workcopies'),adapter})
+  const name='同名里程碑'
+  const first=await service.propose({sourcePath:source,operation:{kind:'pcb.moveComponentBy',ref:'R1',dx:1,dy:0},checkpointName:name})
+  const second=await service.propose({sourcePath:source,operation:{kind:'pcb.moveComponentBy',ref:'R2',dx:2,dy:0},checkpointName:name})
+  const firstVerified=await service.apply(first.id)
+  const secondVerified=await service.apply(second.id)
+  assert.notEqual(firstVerified.checkpoint.id,secondVerified.checkpoint.id)
+  const listed=(await service.listCheckpoints({limit:16})).filter(item=>item.name===name)
+  assert.equal(listed.length,2)
+  assert.equal(new Set(listed.map(item=>item.id)).size,2)
+  const restored=await service.restoreCheckpoint(firstVerified.checkpoint.id)
+  assert.equal(restored.transaction.id,first.id)
+  assert.equal((await service.get(second.id)).state,'verified')
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('a later failure in a ChangeSet records completed operations, keeps source intact and can restore checkpoint',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-changeset-partial-'))
+ try{
+  const source=await mutationFixture(root)
+  const adapter=new MockMutationAdapter(source)
+  adapter.failOnOperation=2
+  const service=new MutationService({root:join(root,'workcopies'),adapter})
+  const original=await manifestDirectory(source)
+  const proposal=await service.propose({sourcePath:source,operations:[
+   {kind:'schematic.setComponentName',ref:'R1',expected:'10k',value:'20k'},
+   {kind:'pcb.moveComponentBy',ref:'R2',dx:10,dy:10},
+  ]})
+  await assert.rejects(service.apply(proposal.id),/模拟保存失败/)
+  const failed=await service.get(proposal.id)
+  assert.equal(failed.state,'failed')
+  assert.equal(failed.completedOperations,1)
+  assert.deepEqual(failed.partialApplication,{completed:1,total:2})
+  assert.equal(failed.semanticDiff,undefined)
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+  assert.notEqual((await manifestDirectory(failed.candidatePath)).fingerprint,original.fingerprint)
+  const restored=await service.restoreCheckpoint(failed.checkpoint.id)
+  assert.equal(restored.transaction.state,'rolledBack')
+  assert.equal((await manifestDirectory(restored.transaction.candidatePath)).fingerprint,original.fingerprint)
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('checkpoint restore refuses a corrupted baseline before touching the candidate',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-checkpoint-corrupt-'))
+ try{
+  const source=await mutationFixture(root)
+  const adapter=new MockMutationAdapter(source)
+  const service=new MutationService({root:join(root,'workcopies'),adapter})
+  const original=await manifestDirectory(source)
+  const proposal=await service.propose({sourcePath:source,operation:{kind:'pcb.moveComponentBy',ref:'R1',dx:5,dy:0}})
+  const verified=await service.apply(proposal.id)
+  const changedCandidate=await manifestDirectory(verified.candidatePath)
+  writeFileSync(join(root,'workcopies',proposal.id,'baseline','Sample.eprj3','index.eprj3'),'corrupted checkpoint')
+  await assert.rejects(service.restoreCheckpoint(verified.checkpoint.id),/基线指纹不一致/)
+  assert.equal((await service.get(proposal.id)).state,'verified')
+  assert.equal((await manifestDirectory(verified.candidatePath)).fingerprint,changedCandidate.fingerprint)
+  assert.equal((await manifestDirectory(source)).fingerprint,original.fingerprint)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('checkpoint restore is rejected while the same transaction is applying',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-checkpoint-busy-'))
+ try{
+  const source=await mutationFixture(root)
+  const adapter=new MockMutationAdapter(source)
+  const service=new MutationService({root:join(root,'workcopies'),adapter})
+  const proposal=await service.propose({sourcePath:source,operation:{kind:'schematic.setComponentName',ref:'R1',expected:'10k',value:'20k'}})
+  const originalApply=adapter.applyOperation.bind(adapter)
+  let enteredResolve
+  let releaseResolve
+  const entered=new Promise(resolve=>{enteredResolve=resolve})
+  const release=new Promise(resolve=>{releaseResolve=resolve})
+  adapter.applyOperation=async (...args)=>{
+   enteredResolve()
+   await release
+   return originalApply(...args)
+  }
+  const pending=service.apply(proposal.id)
+  await entered
+  const checkpoint=(await service.get(proposal.id)).checkpoint
+  await assert.rejects(service.restoreCheckpoint(checkpoint.id),/正在处理中/)
+  releaseResolve()
+  const verified=await pending
+  assert.equal(verified.state,'verified')
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('ChangeSet validation limits operation count, rejects duplicate targets and model tool stays proposal-only',async()=>{
+ assert.throws(()=>validateOperations([]),/1 到 8/)
+ assert.throws(()=>validateOperations(Array.from({length:9},(_,index)=>({kind:'pcb.moveComponentBy',ref:`R${index+1}`,dx:1,dy:0}))),/1 到 8/)
+ assert.throws(()=>validateOperations([
+  {kind:'pcb.moveComponentBy',ref:'R1',dx:1,dy:0},
+  {kind:'pcb.moveComponentBy',ref:'r1',dx:2,dy:0},
+ ]),/重复修改同一个目标/)
+ const toolspec=tools.find(item=>item.function.name==='eda_propose_change')
+ assert.equal(toolspec.function.parameters.properties.operations.type,'array')
+ assert.equal(toolspec.function.parameters.properties.operations.maxItems,8)
+ let captured
+ const proposal={id:'plan-2',state:'proposed',projectName:'Sample',changeCount:2,
+  operation:{kind:'schematic.setComponentName',ref:'R1',expected:'10k',value:'20k'},
+  target:{documentName:'P1',documentType:'原理图',ref:'R1'},before:{name:'10k'},expectedAfter:{name:'20k'},
+  changes:[
+   {operation:{kind:'schematic.setComponentName',ref:'R1',expected:'10k',value:'20k'},target:{documentName:'P1',documentType:'原理图',ref:'R1'},before:{name:'10k'},expectedAfter:{name:'20k'}},
+   {operation:{kind:'pcb.moveComponentBy',ref:'R2',dx:1,dy:2},target:{documentName:'PCB1',documentType:'PCB',ref:'R2'},before:{x:1,y:2},expectedAfter:{x:2,y:4}},
+  ]}
+ const result=await execute({status:()=>({path:'D:/fixture/Sample.eprj3'})},{
+  name:'eda_propose_change',
+  arguments:JSON.stringify({operations:[
+   {kind:'schematic.setComponentName',ref:'R1',expected:'10k',value:'20k'},
+   {kind:'pcb.moveComponentBy',ref:'R2',dx:1,dy:2},
+  ]}),
+ },{mutation:{propose:async input=>{captured=input;return proposal}}})
+ assert.equal(captured.operations.length,2)
+ assert.equal(result.proposalOnly,true)
+ assert.equal(result.plan.changeCount,2)
+ assert.equal(result.plan.operations.length,2)
+ assert.equal(tools.some(item=>/apply|rollback|save/.test(item.function.name)&&item.function.name.startsWith('eda_')),false)
+})
+
 test('gateway lets the model propose a change but exposes no apply, save or rollback tool',async(t)=>{
  const request=global.fetch
  let proposed=0,secondRequest=''

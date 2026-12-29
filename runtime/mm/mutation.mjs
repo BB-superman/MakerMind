@@ -25,6 +25,7 @@ export const MUTATION_STATES = [
 
 const REF = /^[A-Za-z][\w.-]{0,39}$/;
 const ACTIVE_STATES = new Set(["copying", "applying", "verifying"]);
+export const MAX_CHANGE_SET_OPERATIONS = 8;
 
 function mutationError(code, message, detail) {
   const error = Error(message);
@@ -90,6 +91,28 @@ export function validateOperation(raw) {
     throw mutationError("INVALID_VALUE", "移动距离无效");
   }
   return { kind, ref, dx, dy };
+}
+
+export function validateOperations(rawOperations) {
+  if (!Array.isArray(rawOperations)) {
+    throw mutationError("INVALID_OPERATION", "变更操作列表格式无效");
+  }
+  if (rawOperations.length < 1 || rawOperations.length > MAX_CHANGE_SET_OPERATIONS) {
+    throw mutationError(
+      "INVALID_OPERATION",
+      `一次变更必须包含 1 到 ${MAX_CHANGE_SET_OPERATIONS} 个操作`,
+    );
+  }
+  const operations = rawOperations.map(validateOperation);
+  const targets = new Set();
+  for (const operation of operations) {
+    const key = `${operation.kind}:${operation.ref.toUpperCase()}`;
+    if (targets.has(key)) {
+      throw mutationError("DUPLICATE_TARGET", "同一变更集中不能重复修改同一个目标");
+    }
+    targets.add(key);
+  }
+  return operations;
 }
 
 async function walkFiles(root, current = root, files = []) {
@@ -359,18 +382,28 @@ function expectedChanges(target, operation) {
       },
     ].sort((x, y) => x.path.localeCompare(y.path));
   }
-  return [
-    {
+  const changes = [];
+  if (!sameNumber(target.before.x, target.expectedAfter.x)) {
+    changes.push({
       path: `pcb.${target.documentUuid}.components.${target.ref}.x`,
       before: target.before.x,
       after: target.expectedAfter.x,
-    },
-    {
+    });
+  }
+  if (!sameNumber(target.before.y, target.expectedAfter.y)) {
+    changes.push({
       path: `pcb.${target.documentUuid}.components.${target.ref}.y`,
       before: target.before.y,
       after: target.expectedAfter.y,
-    },
-  ].sort((x, y) => x.path.localeCompare(y.path));
+    });
+  }
+  return changes.sort((x, y) => x.path.localeCompare(y.path));
+}
+
+function expectedChangesForSet(targets, operations) {
+  return operations
+    .flatMap((operation, index) => expectedChanges(targets[index], operation))
+    .sort((left, right) => left.path.localeCompare(right.path));
 }
 
 function sameChanges(actual, expected) {
@@ -385,19 +418,16 @@ function sameChanges(actual, expected) {
   });
 }
 
-function reopenedTarget(snapshot, transaction) {
-  const kind =
-    transaction.operation.kind === "schematic.setComponentName"
-      ? "schematic.setComponentName"
-      : "pcb.moveComponentBy";
+function reopenedTarget(snapshot, operation, target) {
+  const kind = operation.kind;
   const component = rawComponent(
     snapshot,
     kind,
-    transaction.target.documentUuid,
-    transaction.target.ref,
+    target.documentUuid,
+    target.ref,
   );
   if (!component) return null;
-  return transaction.operation.kind === "schematic.setComponentName"
+  return operation.kind === "schematic.setComponentName"
     ? {
         ref: component.ref,
         name: component.name,
@@ -413,8 +443,71 @@ function reopenedTarget(snapshot, transaction) {
       };
 }
 
-function publicTransaction(transaction) {
+function reopenedResults(snapshot, operations, targets) {
+  return operations.map((operation, index) => {
+    const target = targets[index];
+    return {
+      index,
+      operation: clone(operation),
+      target: clone(target),
+      before: clone(target.before),
+      expectedAfter: clone(target.expectedAfter),
+      reopenedAfter: reopenedTarget(snapshot, operation, target),
+    };
+  });
+}
+
+function checkpointIdFor(transactionId) {
+  return `cp-${transactionId}`;
+}
+
+function checkpointName(transaction) {
+  if (transaction.requestedCheckpointName) return transaction.requestedCheckpointName;
+  const operationCount = transaction.operations?.length || 1;
+  return `变更前基线 · ${transaction.projectName} · ${operationCount} 项`;
+}
+
+function publicCheckpoint(transaction) {
+  const checkpoint = transaction?.checkpoint;
+  if (!checkpoint) return undefined;
   return {
+    id: checkpoint.id,
+    transactionId: transaction.id,
+    name: checkpoint.name,
+    projectName: transaction.projectName,
+    sourcePath: transaction.sourcePath,
+    sourceFingerprint: transaction.sourceFingerprint,
+    baselineFingerprint: checkpoint.baselineFingerprint,
+    state: checkpoint.state,
+    fileCount: checkpoint.fileCount,
+    createdAt: checkpoint.createdAt,
+    ...(checkpoint.restoredAt ? { restoredAt: checkpoint.restoredAt } : {}),
+    ...(checkpoint.restoredFingerprint
+      ? { restoredFingerprint: checkpoint.restoredFingerprint }
+      : {}),
+    ...(checkpoint.restoreCount ? { restoreCount: checkpoint.restoreCount } : {}),
+  };
+}
+
+function publicTransaction(transaction) {
+  const operations = clone(transaction.operations || [transaction.operation]);
+  const targets = clone(transaction.targets || [transaction.target]);
+  const changes = clone(
+    transaction.changes ||
+      operations.map((operation, index) => ({
+        operation,
+        target: targets[index],
+        before: targets[index].before,
+        expectedAfter: targets[index].expectedAfter,
+        ...(transaction.reopenedChanges?.[index]?.reopenedAfter !== undefined
+          ? { reopenedAfter: transaction.reopenedChanges[index].reopenedAfter }
+          : {}),
+      })),
+  );
+  const firstOperation = operations[0];
+  const firstTarget = targets[0];
+  return {
+    schemaVersion: 2,
     id: transaction.id,
     state: transaction.state,
     projectName: transaction.projectName,
@@ -422,11 +515,26 @@ function publicTransaction(transaction) {
     candidatePath: transaction.state === "proposed" ? "" : transaction.candidatePath,
     sourceFingerprint: transaction.sourceFingerprint,
     baselineFingerprint: transaction.baselineFingerprint || "",
-    operation: clone(transaction.operation),
-    target: clone(transaction.target),
-    before: clone(transaction.before),
-    expectedAfter: clone(transaction.expectedAfter),
+    operations,
+    targets,
+    changes,
+    changeCount: operations.length,
+    operation: clone(firstOperation),
+    target: clone(firstTarget),
+    before: clone(firstTarget.before),
+    expectedAfter: clone(firstTarget.expectedAfter),
+    ...(transaction.confirmation ? { confirmation: clone(transaction.confirmation) } : {}),
+    ...(transaction.checkpoint ? { checkpoint: publicCheckpoint(transaction) } : {}),
+    ...(transaction.completedOperations !== undefined
+      ? { completedOperations: transaction.completedOperations }
+      : {}),
+    ...(transaction.partialApplication
+      ? { partialApplication: clone(transaction.partialApplication) }
+      : {}),
     ...(transaction.reopenedAfter ? { reopenedAfter: clone(transaction.reopenedAfter) } : {}),
+    ...(transaction.reopenedChanges
+      ? { reopenedChanges: clone(transaction.reopenedChanges) }
+      : {}),
     ...(transaction.semanticDiff ? { semanticDiff: clone(transaction.semanticDiff) } : {}),
     ...(transaction.changedFiles ? { changedFiles: [...transaction.changedFiles] } : {}),
     ...(transaction.restoredFingerprint
@@ -518,8 +626,30 @@ export class MutationService {
     return join(parent, basename(sourcePath));
   }
 
-  async propose({ sourcePath, operation: rawOperation }) {
+  async propose({
+    sourcePath,
+    operation: rawOperation,
+    operations: rawOperations,
+    checkpointName: rawCheckpointName,
+  }) {
     await this.init();
+    if (rawOperation !== undefined && rawOperations !== undefined) {
+      throw mutationError("INVALID_OPERATION", "单操作与多操作字段不能同时提供");
+    }
+    let requestedCheckpointName = "";
+    if (rawCheckpointName !== undefined) {
+      if (typeof rawCheckpointName !== "string" || rawCheckpointName.trim().length > 200) {
+        throw mutationError("INVALID_VALUE", "检查点名称必须是不超过 200 个字符的文本");
+      }
+      requestedCheckpointName = rawCheckpointName.trim();
+    }
+    const operations = validateOperations(
+      rawOperations !== undefined
+        ? rawOperations
+        : rawOperation !== undefined
+          ? [rawOperation]
+          : [],
+    );
     if (typeof sourcePath !== "string" || !sourcePath.trim()) {
       throw mutationError("UNSUPPORTED_SOURCE", "请先打开一个本地 .eprj3 文件夹工程");
     }
@@ -536,7 +666,6 @@ export class MutationService {
     if (!sourceInfo.isDirectory()) {
       throw mutationError("UNSUPPORTED_SOURCE", "当前只支持本地 .eprj3 文件夹工程");
     }
-    const operation = validateOperation(rawOperation);
     const beforeManifest = await manifestDirectory(absolute);
     const rawSnapshot = await this.adapter.inspectProject(absolute);
     const afterManifest = await manifestDirectory(absolute);
@@ -544,32 +673,33 @@ export class MutationService {
       throw mutationError("SOURCE_CHANGED", "读取期间源工程发生了变化，请保存后重试");
     }
     const baselineSnapshot = normalizeSnapshot(rawSnapshot);
-    if (
-      operation.kind === "schematic.setComponentName" &&
-      !operation.expected
-    ) {
-      const matches = targetCandidates(baselineSnapshot, operation);
-      if (matches.length === 0) {
-        throw mutationError("TARGET_NOT_FOUND", `当前工程中找不到位号 ${operation.ref}`);
+    const targets = [];
+    for (const operation of operations) {
+      if (operation.kind === "schematic.setComponentName" && !operation.expected) {
+        const matches = targetCandidates(baselineSnapshot, operation);
+        if (matches.length === 0) {
+          throw mutationError("TARGET_NOT_FOUND", `当前工程中找不到位号 ${operation.ref}`);
+        }
+        if (matches.length > 1) {
+          throw mutationError("TARGET_DUPLICATED", `位号 ${operation.ref} 不唯一，无法安全修改`);
+        }
+        operation.expected = matches[0].component.name;
+        if (operation.expected === operation.value) {
+          throw mutationError("NO_CHANGE", "新的器件值与当前值相同");
+        }
       }
-      if (matches.length > 1) {
-        throw mutationError("TARGET_DUPLICATED", `位号 ${operation.ref} 不唯一，无法安全修改`);
-      }
-      operation.expected = matches[0].component.name;
-      if (operation.expected === operation.value) {
-        throw mutationError("NO_CHANGE", "新的器件值与当前值相同");
-      }
-    }
-    const target = planTarget(baselineSnapshot, operation);
-    let rawTarget = targetCandidates(baselineSnapshot, operation)[0]?.component;
-    if (rawTarget) {
-      rawTarget = rawSnapshot[
+      const target = planTarget(baselineSnapshot, operation);
+      const rawTarget = rawSnapshot[
         operation.kind === "schematic.setComponentName" ? "schematics" : "pcbs"
-      ]?.find((doc) => doc.uuid === target.documentUuid)?.components?.find(
-        (component) => String(component.ref || "").toUpperCase() === target.ref,
-      );
+      ]
+        ?.find((doc) => doc.uuid === target.documentUuid)
+        ?.components?.find(
+          (component) => String(component.ref || "").toUpperCase() === target.ref,
+        );
       if (rawTarget?.primitiveId) target.primitiveId = String(rawTarget.primitiveId);
+      targets.push(target);
     }
+    const plannedChanges = expectedChangesForSet(targets, operations);
     const timestamp = this.now();
     const transaction = {
       id: this.createId(),
@@ -579,10 +709,14 @@ export class MutationService {
       candidatePath: "",
       sourceFingerprint: afterManifest.fingerprint,
       baselineFingerprint: "",
-      operation,
-      target,
-      before: clone(target.before),
-      expectedAfter: clone(target.expectedAfter),
+      operations,
+      targets,
+      operation: clone(operations[0]),
+      target: clone(targets[0]),
+      before: clone(targets[0].before),
+      expectedAfter: clone(targets[0].expectedAfter),
+      plannedChanges,
+      requestedCheckpointName,
       edaVersion: this.adapter.version || "",
       createdAt: timestamp,
       updatedAt: timestamp,
@@ -605,6 +739,84 @@ export class MutationService {
     return transaction ? publicTransaction(transaction) : null;
   }
 
+  async checkpointAvailability(transaction) {
+    if (!transaction?.checkpoint || !transaction.baselineFingerprint) return null;
+    try {
+      const baseline = this.projectCopyPath(transaction.id, "baseline", transaction.sourcePath);
+      const info = await stat(baseline);
+      if (!info.isDirectory()) return { ...publicCheckpoint(transaction), state: "missing" };
+      return publicCheckpoint(transaction);
+    } catch {
+      return { ...publicCheckpoint(transaction), state: "missing" };
+    }
+  }
+
+  async listCheckpoints({ limit = 100, offset = 0 } = {}) {
+    await this.init();
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 512) {
+      throw mutationError("INVALID_ARGUMENT", "检查点数量必须是 1 到 512 的整数");
+    }
+    if (!Number.isSafeInteger(offset) || offset < 0) {
+      throw mutationError("INVALID_ARGUMENT", "检查点偏移量必须是非负整数");
+    }
+    const transactions = [...this.cache.values()]
+      .filter((transaction) => transaction.checkpoint)
+      .sort((left, right) => right.checkpoint.createdAt - left.checkpoint.createdAt);
+    const page = transactions.slice(offset, offset + limit);
+    const checkpoints = [];
+    for (const transaction of page) {
+      const checkpoint = await this.checkpointAvailability(transaction);
+      if (checkpoint) checkpoints.push(checkpoint);
+    }
+    return checkpoints;
+  }
+
+  async getCheckpoint(id) {
+    await this.init();
+    const key = String(id || "");
+    const transaction = [...this.cache.values()].find(
+      (item) => item.checkpoint?.id === key,
+    );
+    return transaction ? this.checkpointAvailability(transaction) : null;
+  }
+
+  async diff(id) {
+    await this.init();
+    const transaction = this.cache.get(String(id || ""));
+    if (!transaction) throw mutationError("NOT_FOUND", "找不到工程变更事务");
+    const expected = transaction.semanticDiff?.expected || transaction.plannedChanges || [];
+    const actual = transaction.semanticDiff?.actual || [];
+    return {
+      transactionId: transaction.id,
+      projectName: transaction.projectName,
+      state: transaction.state,
+      expected: clone(expected),
+      actual: clone(actual),
+      unexpected: clone(transaction.semanticDiff?.unexpected || []),
+      matched: transaction.semanticDiff?.matched === true,
+      ...(transaction.changedFiles ? { changedFiles: [...transaction.changedFiles] } : {}),
+    };
+  }
+
+  async restoreCheckpoint(id) {
+    await this.init();
+    const checkpointId = String(id || "");
+    const transaction = [...this.cache.values()].find(
+      (item) => item.checkpoint?.id === checkpointId,
+    );
+    if (!transaction || !transaction.checkpoint) {
+      throw mutationError("NOT_FOUND", "找不到工程检查点");
+    }
+    const restored = await this.restoreTransaction(transaction, {
+      allowDiscard: false,
+      checkpointId,
+    });
+    return {
+      checkpoint: await this.checkpointAvailability(transaction),
+      transaction: restored,
+    };
+  }
+
   async apply(id) {
     await this.init();
     const key = String(id || "");
@@ -619,6 +831,9 @@ export class MutationService {
       this.busy.delete(key);
       throw mutationError("INVALID_STATE", "该工程变更计划已失效或已经执行");
     }
+    const operations = Array.isArray(transaction.operations)
+      ? transaction.operations
+      : [transaction.operation];
     const candidateRoot = this.ownedPath(key, "candidate");
     const baselineRoot = this.ownedPath(key, "baseline");
     const candidate = this.projectCopyPath(key, "candidate", transaction.sourcePath);
@@ -642,10 +857,26 @@ export class MutationService {
       if (transaction.baselineManifest.fingerprint !== transaction.sourceFingerprint) {
         throw mutationError("COPY_MISMATCH", "工作副本复制后校验不一致");
       }
+      const checkpointTimestamp = this.now();
+      transaction.checkpoint = {
+        id: checkpointIdFor(transaction.id),
+        name: checkpointName(transaction),
+        state: "available",
+        baselineFingerprint: transaction.baselineManifest.fingerprint,
+        fileCount: transaction.baselineManifest.files.length,
+        createdAt: checkpointTimestamp,
+      };
+      transaction.baselineFingerprint = transaction.baselineManifest.fingerprint;
+      await this.persist(transaction);
       await copyDirectory(baseline, candidate);
       await mark("applying", {
         candidatePath: candidate,
         baselineFingerprint: transaction.baselineManifest.fingerprint,
+        confirmation: {
+          confirmedAt: this.now(),
+          confirmedBy: "local-user",
+        },
+        completedOperations: 0,
       });
       const candidateManifest = await manifestDirectory(candidate);
       if (candidateManifest.fingerprint !== transaction.baselineFingerprint) {
@@ -662,38 +893,53 @@ export class MutationService {
       if (copiedChanges.length > 0) {
         throw mutationError("COPY_MISMATCH", "候选副本读取结果与源工程基线不一致");
       }
-      const currentTarget = planTarget(beforeSnapshot, transaction.operation);
-      const rawTarget = rawBefore[
-        transaction.operation.kind === "schematic.setComponentName"
-          ? "schematics"
-          : "pcbs"
-      ]
-        ?.find((doc) => doc.uuid === currentTarget.documentUuid)
-        ?.components?.find(
-          (component) =>
-            String(component.ref || "").toUpperCase() === currentTarget.ref,
-        );
-      if (rawTarget?.primitiveId) currentTarget.primitiveId = String(rawTarget.primitiveId);
-      transaction.target = currentTarget;
+      const currentTargets = operations.map((operation) => {
+        const currentTarget = planTarget(beforeSnapshot, operation);
+        const rawTarget = rawBefore[
+          operation.kind === "schematic.setComponentName" ? "schematics" : "pcbs"
+        ]
+          ?.find((doc) => doc.uuid === currentTarget.documentUuid)
+          ?.components?.find(
+            (component) =>
+              String(component.ref || "").toUpperCase() === currentTarget.ref,
+          );
+        if (rawTarget?.primitiveId) currentTarget.primitiveId = String(rawTarget.primitiveId);
+        return currentTarget;
+      });
+      transaction.targets = currentTargets;
+      transaction.target = clone(currentTargets[0]);
+      transaction.before = clone(currentTargets[0].before);
+      transaction.expectedAfter = clone(currentTargets[0].expectedAfter);
       await mark("applying");
-      await this.adapter.applyOperation(
-        candidate,
-        transaction.operation,
-        currentTarget,
-        onSession,
-      );
+      for (let index = 0; index < operations.length; index++) {
+        await this.adapter.applyOperation(
+          candidate,
+          operations[index],
+          currentTargets[index],
+          onSession,
+        );
+        transaction.completedOperations = index + 1;
+        transaction.updatedAt = this.now();
+        await this.persist(transaction);
+      }
       await mark("verifying");
-      const reopened = normalizeSnapshot(await this.adapter.inspectProject(candidate, onSession));
-      const actualChanges = semanticChanges(beforeSnapshot, reopened);
-      const plannedChanges = expectedChanges(currentTarget, transaction.operation);
+      const reopenedSnapshot = normalizeSnapshot(
+        await this.adapter.inspectProject(candidate, onSession),
+      );
+      const actualChanges = semanticChanges(beforeSnapshot, reopenedSnapshot);
+      const plannedChanges = expectedChangesForSet(currentTargets, operations);
+      const reopenedItems = reopenedResults(reopenedSnapshot, operations, currentTargets);
+      transaction.reopenedChanges = reopenedItems;
+      transaction.reopenedAfter =
+        operations.length === 1 ? reopenedItems[0]?.reopenedAfter || {} : undefined;
       if (!sameChanges(actualChanges, plannedChanges)) {
-        transaction.reopenedAfter = reopenedTarget(reopened, transaction) || {};
         transaction.semanticDiff = {
           expected: plannedChanges,
           actual: actualChanges,
           unexpected: actualChanges.filter(
             (change) => !plannedChanges.some((planned) => planned.path === change.path),
           ),
+          matched: false,
         };
         throw mutationError(
           "VERIFY_MISMATCH",
@@ -705,11 +951,11 @@ export class MutationService {
       if (afterManifest.fingerprint === transaction.baselineFingerprint) {
         throw mutationError("NO_FILE_CHANGE", "重新打开后未检测到副本文件变化");
       }
-      transaction.reopenedAfter = reopenedTarget(reopened, transaction);
       transaction.semanticDiff = {
         expected: plannedChanges,
         actual: actualChanges,
         unexpected: [],
+        matched: true,
       };
       transaction.changedFiles = compareManifests(
         transaction.baselineManifest,
@@ -726,6 +972,12 @@ export class MutationService {
         code: normalized.code || "APPLY_FAILED",
         message: normalized.message || "工程修改失败",
       };
+      if (Number(transaction.completedOperations) > 0) {
+        transaction.partialApplication = {
+          completed: Number(transaction.completedOperations),
+          total: operations.length,
+        };
+      }
       transaction.updatedAt = this.now();
       if (transaction.edaSessionId && this.adapter.closeSession) {
         try {
@@ -741,15 +993,15 @@ export class MutationService {
     }
   }
 
-  async rollback(id) {
-    await this.init();
-    const key = String(id || "");
+  async restoreTransaction(transaction, { allowDiscard = false, checkpointId = "" } = {}) {
+    const key = transaction.id;
     if (this.busy.has(key)) throw mutationError("BUSY", "该工程变更正在处理中");
     this.busy.add(key);
     try {
-      const transaction = this.cache.get(key);
-      if (!transaction) throw mutationError("NOT_FOUND", "找不到工程变更事务");
       if (transaction.state === "proposed" || transaction.state === "discarded") {
+        if (!allowDiscard) {
+          throw mutationError("CHECKPOINT_UNAVAILABLE", "该事务尚未创建可恢复基线");
+        }
         transaction.state = "discarded";
         transaction.candidatePath = "";
         transaction.updatedAt = this.now();
@@ -757,8 +1009,20 @@ export class MutationService {
         await this.persist(transaction);
         return publicTransaction(transaction);
       }
-      if (!["verified", "failed", "interrupted"].includes(transaction.state)) {
+      if (!transaction.checkpoint && allowDiscard) {
+        transaction.state = "discarded";
+        transaction.candidatePath = "";
+        transaction.updatedAt = this.now();
+        await rm(this.ownedPath(key, "candidate"), { recursive: true, force: true });
+        await rm(this.ownedPath(key, "baseline"), { recursive: true, force: true });
+        await this.persist(transaction);
+        return publicTransaction(transaction);
+      }
+      if (!["verified", "failed", "interrupted", "rolledBack"].includes(transaction.state)) {
         throw mutationError("INVALID_STATE", "当前事务无需或无法回滚");
+      }
+      if (!transaction.checkpoint && checkpointId) {
+        throw mutationError("CHECKPOINT_UNAVAILABLE", "事务没有可恢复的工程检查点");
       }
       if (transaction.edaSessionId && this.adapter.closeSession) {
         try {
@@ -769,7 +1033,18 @@ export class MutationService {
       const candidateRoot = this.ownedPath(key, "candidate");
       const baseline = this.projectCopyPath(key, "baseline", transaction.sourcePath);
       const candidate = this.projectCopyPath(key, "candidate", transaction.sourcePath);
-      const baselineManifest = await manifestDirectory(baseline);
+      let baselineManifest;
+      try {
+        baselineManifest = await manifestDirectory(baseline);
+      } catch {
+        throw mutationError("CHECKPOINT_UNAVAILABLE", "工程检查点基线副本不可用");
+      }
+      if (
+        transaction.baselineFingerprint &&
+        baselineManifest.fingerprint !== transaction.baselineFingerprint
+      ) {
+        throw mutationError("CHECKPOINT_CORRUPTED", "工程检查点基线指纹不一致，拒绝恢复");
+      }
       await rm(candidateRoot, { recursive: true, force: true });
       await copyDirectory(baseline, candidate);
       const restored = await manifestDirectory(candidate);
@@ -778,12 +1053,29 @@ export class MutationService {
       }
       transaction.state = "rolledBack";
       transaction.restoredFingerprint = restored.fingerprint;
+      if (transaction.checkpoint) {
+        transaction.checkpoint = {
+          ...transaction.checkpoint,
+          state: "available",
+          restoredAt: this.now(),
+          restoredFingerprint: restored.fingerprint,
+          restoreCount: Number(transaction.checkpoint.restoreCount || 0) + 1,
+        };
+      }
       transaction.updatedAt = this.now();
       await this.persist(transaction);
       return publicTransaction(transaction);
     } finally {
       this.busy.delete(key);
     }
+  }
+
+  async rollback(id) {
+    await this.init();
+    const key = String(id || "");
+    const transaction = this.cache.get(key);
+    if (!transaction) throw mutationError("NOT_FOUND", "找不到工程变更事务");
+    return this.restoreTransaction(transaction, { allowDiscard: true });
   }
 
   async resetForTests() {

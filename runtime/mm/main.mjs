@@ -677,7 +677,10 @@ export async function startMakerMind() {
     if (op === "mutation:propose") {
       return mutations.propose({
         sourcePath: eda.status().path || "",
-        operation: args.operation || args,
+        ...(Array.isArray(args.operations)
+          ? { operations: args.operations }
+          : { operation: args.operation || args }),
+        ...(typeof args.name === "string" ? { checkpointName: args.name } : {}),
       });
     }
     if (op === "mutation:apply") {
@@ -685,6 +688,21 @@ export async function startMakerMind() {
     }
     if (op === "mutation:rollback") {
       return mutations.rollback(args.id);
+    }
+    if (op === "checkpoint-list") {
+      return mutations.listCheckpoints({
+        limit: args?.limit,
+        offset: args?.offset,
+      });
+    }
+    if (op === "checkpoint-get") {
+      return mutations.getCheckpoint(args?.id);
+    }
+    if (op === "checkpoint-restore") {
+      return mutations.restoreCheckpoint(args?.id);
+    }
+    if (op === "diff-compare") {
+      return mutations.diff(args?.id);
     }
     if (op === "import-workspace-projects") {
       const result = importWorkspaceProjects(projectLibrary, args.projects || []);

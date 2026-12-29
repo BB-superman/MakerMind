@@ -1,4 +1,4 @@
-import { validateOperation } from "./mutation.mjs"
+import { validateOperations } from "./mutation.mjs"
 
 const spec={
  eda_get_status:['status','检测 EDA 是否连接'],
@@ -12,7 +12,7 @@ const spec={
  eda_get_project_summary:['project','工程及当前文档概览'],
  eda_run_review:['project','读取当前完整嘉立创工程并运行本地只读工程体检，返回有证据位置的 ReviewReport。不会修改或保存原工程。'],
  eda_get_review:['project','读取 MakerMind 最近一次持久化的本地工程体检报告。'],
- eda_propose_change:['project','直接为修改请求生成真实工程变更计划并等待用户确认，绝不直接修改或保存工程。原理图改名时可省略 expected，由服务端读取当前值。'],
+ eda_propose_change:['project','直接为一个或多个修改请求生成真实工程 ChangeSet 并等待用户确认，绝不直接修改或保存工程。一次最多 8 个不同目标；原理图改名时可省略 expected，由服务端读取当前值。'],
  wish_generate:['project','在 MakerMind 新建的空白本地工程草稿中，按用户许愿调用已安装的嘉立创官方 Skill 生成并校验原理图和 PCB。仅用于从零设计新电路，不用于查询或修改已有工程。'],
  skill_list:['','列出已安装的 EasyEDA Skill、版本、许可证和本地验证状态'],
  skill_inspect:['','读取指定 Skill 的 SKILL.md 或经过路径白名单校验的参考文件']
@@ -21,15 +21,19 @@ export const tools=Object.entries(spec).map(([name,[,description]])=>{
  const find=name==='eda_find_component'
  const proposal=name==='eda_propose_change'
  const inspectSkill=name==='skill_inspect'
-  const wish=name==='wish_generate'
- return {type:'function',function:{name,description,parameters:{type:'object',properties:find?{ref:{type:'string',description:'位号如 U3'}}:inspectSkill?{id:{type:'string',description:'Skill 标识'},file:{type:'string',description:'可选的 Skill 内相对文件路径，默认 SKILL.md'}}:wish?{wish:{type:'string',description:'用户希望生成的电路或产品的完整需求，包含电源、接口、功能和尺寸约束'}}:proposal?{
+ const wish=name==='wish_generate'
+ const operationProperties={
   kind:{type:'string',enum:['schematic.setComponentName','pcb.moveComponentBy'],description:'修改原理图器件名称或移动 PCB 器件'},
   ref:{type:'string',description:'唯一器件位号，如 R1'},
   expected:{type:'string',description:'原理图器件当前显示值，可省略，由服务端读取并绑定'},
   value:{type:'string',description:'原理图器件新显示值，仅名称修改时提供'},
   dx:{type:'number',description:'PCB X 方向增量，仅移动时提供'},
   dy:{type:'number',description:'PCB Y 方向增量，仅移动时提供'},
- }:{},required:find?['ref']:inspectSkill?['id']:wish?['wish']:proposal?['kind','ref']:[],additionalProperties:false}}}
+ }
+ return {type:'function',function:{name,description,parameters:{type:'object',properties:find?{ref:{type:'string',description:'位号如 U3'}}:inspectSkill?{id:{type:'string',description:'Skill 标识'},file:{type:'string',description:'可选的 Skill 内相对文件路径，默认 SKILL.md'}}:wish?{wish:{type:'string',description:'用户希望生成的电路或产品的完整需求，包含电源、接口、功能和尺寸约束'}}:proposal?{
+  ...operationProperties,
+  operations:{type:'array',minItems:1,maxItems:8,description:'一次确认的多个不同目标修改；与顶层 kind/ref 二选一',items:{type:'object',properties:operationProperties,required:['kind','ref'],additionalProperties:false}},
+ }:{},required:find?['ref']:inspectSkill?['id']:wish?['wish']:[],additionalProperties:false}}}
 })
 export function reference(key){
  const references={
@@ -105,15 +109,20 @@ export async function execute(eda,fn,deps={}){
   if(!deps.mutation)throw Error('工程变更服务不可用')
   let raw
   try{raw=JSON.parse(fn.arguments||'{}')}catch{throw Error('工具参数无效')}
-  const operation=validateOperation(raw)
+  if(!raw||Array.isArray(raw)||typeof raw!=='object')throw Error('工具参数无效')
+  const hasOperations=Object.hasOwn(raw,'operations')
+  if(hasOperations&&Object.keys(raw).some(key=>key!=='operations'))throw Error('工具参数无效')
+  const operations=validateOperations(hasOperations?raw.operations:[raw])
   const status=eda.status?.()||{}
-  const proposal=await deps.mutation.propose({sourcePath:status.path||'',operation})
+  const proposal=await deps.mutation.propose({sourcePath:status.path||'',operations})
   return {status:'awaiting_user_confirmation',proposalOnly:true,plan:{
    id:proposal.id,
    state:proposal.state,
    projectName:proposal.projectName,
+   changeCount:proposal.changeCount,
    operation:proposal.operation,
    target:{documentName:proposal.target.documentName,documentType:proposal.target.documentType,ref:proposal.target.ref},
+   operations:(proposal.changes||[]).map(item=>({operation:item.operation,target:{documentName:item.target.documentName,documentType:item.target.documentType,ref:item.target.ref},before:item.before,expectedAfter:item.expectedAfter})),
    before:proposal.before,
    expectedAfter:proposal.expectedAfter,
    message:'仅生成了待确认计划，工程尚未修改。请让用户在 MakerMind 确认框中确认或取消。',

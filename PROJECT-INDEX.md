@@ -28,6 +28,7 @@
 - `docs/reports/26-工程切换空白与交互响应修复.md` 记录取消账号 CLI 轮询、合并工程读取、避免切工程返回旧缓存、工作区空/错/草稿状态、真实阶段进度条、折叠布局修复以及 PCB 2D 改为官方编辑器电路视图的实机结果。
 - `docs/reports/27-官方MCP常驻与极致响应优化.md` 记录官方 MCP HTTP 常驻传输、快速首屏与高清后台升级、预览分缓存、跨重启热会话接管、重复会话清理以及真实调用耗时。
 - `docs/reports/28-M0-M1全工程读取与体检.md` 记录官方能力矩阵基线、三套真实工程的全工程读取、原工程 SHA-256、证据化工程体检、自动测试和 Windows 构建结果。
+- `docs/reports/29-M2多步受控变更与检查点恢复.md` 记录最多 8 个不同目标的 ChangeSet、逐项回读语义差异、检查点分页与按 ID 恢复、部分失败和损坏基线保护。
 - `docs/reuse-decisions/` 保存每个长期里程碑的开源候选、固定提交、许可证、复用方式、排除原因和验证结果；开发前先读对应 `Mx-*.md`。
 - `docs/proposals/` 保存产品方案。
 - `resources/easyeda/` 保存嘉立创官方 CLI、API、Skill 与许可资料。
@@ -79,7 +80,8 @@ node --test runtime/mm/test.mjs
 - 在线定位必须在已登录隐藏在线会话内完成对象定位，再打开携带精确工程与文档 ID 的可见镜像窗口。定位不得切换 MakerMind 内部 `selected` 会话，也不得因定位失败改写当前工程和账号状态。
 - AI 对话“向右拆分”后的空窗格必须铺满窗格并居中，且可由窗格内按钮关闭。新空窗格不得贴顶或溢出到相邻窗格。
 - M0 能力矩阵和 M1 工程体检已完成：当前运行时通过固定只读工具读取完整工程，并生成带证据的 `ReviewReport`。体检只在用户点击时运行；官方 DRC Beta 的失败、未运行或受限状态必须原样保留，不得写成通过。
-- M1 规则结构参考 MIT 许可的 kicad-happy 提交 `84dd153ff6bb4f9489d8d2d1876bdc94b338bda1`，许可证与来源说明在 `third_party/kicad-happy/`。M2–M9 尚未实现，继续按长期计划顺序推进。
+- M1 规则结构参考 MIT 许可的 kicad-happy 提交 `84dd153ff6bb4f9489d8d2d1876bdc94b338bda1`，许可证与来源说明在 `third_party/kicad-happy/`。
+- M2 已完成多操作 `ChangeSet`、`ProjectCheckpoint`、`SemanticDiff`、确认记录和检查点恢复；参考 MIT 许可的 easyeda-copilot 提交 `86a3d434b981427174e0ef5d7b6eb68ad2961a98`，许可证在 `third_party/easyeda-copilot/`。M3–M9 尚未实现，继续按长期计划顺序推进。
 - 嘉立创账号、在线工程浏览与在线工程定位使用全在线会话。只有本地 `.eprj3` 使用单会话半离线模式，禁止把该局部模式选择描述为全局默认模式。
 - Pi 代码工具已在 MakerMind 运行环境中关闭，模型只允许调用服务端定义的只读 EDA 工具；不要重新启用 `bash`、终端或任意脚本执行。
 - 用户可见的 Agent 表面已收敛到聊天。历史配置的终端默认值仍在内部保留，MakerMind 的新 Agent 启动不会采用它。共享工作区容器和终端会话恢复代码仍保留，不能称为终端实现已全部删除。

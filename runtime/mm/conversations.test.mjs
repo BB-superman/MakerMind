@@ -72,13 +72,13 @@ test("home discussion cannot invoke a write, project binding survives restart", 
 test("turn permissions expire after use and reject a changed project", async (t) => {
   const { open, switchTo, cfg } = await setup(t);
   const chat = open();
-  chat.prepare(scope, "修改 R1");
+  const change = chat.prepare(scope, "修改 R1");
   await chat.action({ scope, action: "mode", mode: "discussion" });
-  assert.equal(chat.take("修改 R1", cfg).mode, "discussion");
-  assert.equal(chat.take("修改 R1", cfg).kind, "none");
-  chat.prepare(scope, "查看引脚");
+  assert.equal(chat.take(change, cfg).mode, "discussion");
+  assert.equal(chat.take(change, cfg).kind, "none");
+  const query = chat.prepare(scope, "查看引脚");
   switchTo({ kind: "existing", path: "B.eprj3", uuid: "b" });
-  assert.throws(() => chat.take("查看引脚", cfg), /切回/);
+  assert.throws(() => chat.take(query, cfg), /切回/);
   await assert.rejects(chat.action(confirm), /不允许/);
 });
 test("cancellation is scoped and retry reuses the same draft", async (t) => {
@@ -105,4 +105,40 @@ test("cancellation is scoped and retry reuses the same draft", async (t) => {
   assert.equal((await c.action(confirm)).stage, "failed");
   assert.equal(c.state(scope).path, "local.eprj3");
   assert.equal(c.state(scope).text, confirm.text);
+});
+test("identical prompts have isolated one-use contexts", async t => {
+  const {open,cfg} = await setup(t);
+  const chat = open();
+  const a = chat.prepare(scope, "查看引脚");
+  const b = chat.prepare("agent-session:2", "查看引脚");
+  assert.notEqual(a,b);
+  assert.equal(chat.take(b,cfg).sessionId,"agent-session:2");
+  const turn = chat.take(a,cfg);
+  assert.equal(turn.sessionId,scope);
+  chat.state(scope).versionId = "new";
+  assert.throws(()=>chat.validate(turn), /绑定/);
+  assert.equal(chat.take(a,cfg).kind,"none");
+});
+
+test("follow-up requirements survive confirmation prompt", async t => {
+  const chat = (await setup(t)).open();
+  await chat.action({scope, action:"home"});
+  const inputs = ["我想做一个桌面温湿度计","使用 USB 供电，OLED 显示，不需要联网","传感器换成 SHT30"];
+  for (const text of [...inputs,"确认生成"]) chat.prepare(scope,text);
+  assert.equal(chat.state(scope).text,inputs.join("\n"));
+});
+
+test("gateway strips request tags from history and rejects ambiguous messages", async t => {
+  const {extractRequestId} = await import("./model.mjs");
+  const chat = (await setup(t)).open();
+  const id = chat.prepare(scope, "查看引脚");
+  const tag = String.fromCodePoint(0xe0001, ...Array.from(id,c=>0xe0000+c.charCodeAt(0)),0xe007f);
+  const messages = [
+    {role:"user", content:"之前"+tag},
+    {role:"user", content:[{type:"text",text:"改写后的问题"+tag}]},
+  ];
+  assert.equal(extractRequestId(messages), id);
+  assert.equal(messages[0].content,"之前");
+  assert.equal(messages[1].content[0].text,"改写后的问题");
+  assert.equal(extractRequestId([{role:"user",content:tag+tag}]),undefined);
 });

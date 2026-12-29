@@ -110,6 +110,23 @@ export async function chatWithPool(
   throw error
 }
 
+export function extractRequestId(messages) {
+  const ids = [];
+  for (const message of messages) {
+    const clean = text => typeof text !== "string" ? text : text.replace(
+      /\u{e0001}([\u{e002d}\u{e0030}-\u{e0039}\u{e0061}-\u{e0066}]{36})\u{e007f}/gu,
+      (_, encoded) => {
+        if (message === messages.at(-1) && message.role === "user")
+          ids.push(Array.from(encoded, c => String.fromCharCode(c.codePointAt(0) - 0xe0000)).join(""));
+        return "";
+      });
+    if (Array.isArray(message.content)) {
+      for (const part of message.content) if (part.type === "text") part.text = clean(part.text);
+    } else message.content = clean(message.content);
+  }
+  return ids.length === 1 ? ids[0] : undefined;
+}
+
 export async function gateway(config, eda, confirm, options = {}) {
   const token = randomBytes(32).toString("hex");
   const cooldowns = new Map();
@@ -135,16 +152,15 @@ export async function gateway(config, eda, confirm, options = {}) {
       if (body.model !== cfg.model) throw Error("模型已变化，请重新选择");
       const last = body.messages.at(-1);
       if (last?.role !== "user") throw Error("仅支持纯文本对话");
-      const content=Array.isArray(last.content)?last.content.find(x=>x.type==='text'):last
-      const field=content===last?'content':'text'
-      const turn=options.conversations?.take(content?.[field],cfg)
+      const requestId = extractRequestId(body.messages)
+      const turn = options.conversations?.take(requestId,cfg) ?? {kind:"none",mode:"discussion"}
       const referenceContext=extractMakerMindReferenceContext(last.content)
       if(referenceContext&&!local(cfg)&&!(await confirm(cfg,referenceContext)))throw Error("已取消发送，工程引用仍保留在 MakerMind 中");
       const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(420000)])
       const context=()=>JSON.stringify([eda.selected,eda.current?.uuid,eda.current?.document])
       const stamp=context()
-      if(cfg.context!==stamp){cfg.context=stamp;cfg.historyStart=body.messages.length-1}
-      if(cfg.historyStart>0)body.messages=body.messages.slice(Math.min(cfg.historyStart,body.messages.length-1))
+      if(!turn.scope && cfg.context!==stamp){cfg.context=stamp;cfg.historyStart=body.messages.length-1}
+      if(!turn.scope && cfg.historyStart>0)body.messages=body.messages.slice(Math.min(cfg.historyStart,body.messages.length-1))
       if(!local(cfg)&&body.messages.some(m=>m.role==='assistant')&&!(await confirm(cfg,'包含历史回复，可能含工程信息。取消后仅发送当前问题。')))body.messages=[last]
       const authorizedProviders = new Set([cfg.id])
       const beforeAttempt = async (candidate) => {
@@ -165,6 +181,7 @@ export async function gateway(config, eda, confirm, options = {}) {
        for(const call of calls){
         signal.throwIfAborted()
         if(context()!==stamp)throw Error('工程已切换，请重试')
+        options.conversations.validate(turn)
         if(call.function.name==='wish_generate')throw Error('请在需求卡中确认生成，已有工程请使用变更提案')
         if(turn && call.function.name==='eda_propose_change'){
           const live=options.conversations.state(turn.scope)

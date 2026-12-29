@@ -198,7 +198,7 @@ export function useNativeChatStructuredComposerSend({
         }
         text = withNativeChatReplyContext(body.text, reply, formatAgentTypeLabel(agent))
       }
-      const message = appendMakerMindReferenceContext(text, makerMindReferenceContext)
+      let message = appendMakerMindReferenceContext(text, makerMindReferenceContext)
       if (
         !hostCommand &&
         isMakerMindDesktop() &&
@@ -206,7 +206,14 @@ export function useNativeChatStructuredComposerSend({
         draftScopeKey.startsWith('agent-session:')
       ) {
         try {
-          await window.makerMind('chat-prepare', { scope: draftScopeKey, text, message })
+          const id = await window.makerMind('chat-prepare', { scope: draftScopeKey, text })
+          if (typeof id !== 'string') throw new Error('请求标识无效')
+          // The local gateway removes Unicode tags before forwarding native chat history.
+          message += String.fromCodePoint(
+            0xe0001,
+            ...Array.from(id, (c) => 0xe0000 + c.charCodeAt(0)),
+            0xe007f
+          )
         } catch (cause) {
           structuredTransport.onError(String(cause))
           return false

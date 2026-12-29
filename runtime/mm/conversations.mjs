@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { normalizeProjectPath } from "./project-library.mjs";
 
@@ -74,7 +74,7 @@ export class Conversations {
     )
       throw Error("请先切回本对话绑定的工程");
   }
-  prepare(scope, text, message = text) {
+  prepare(scope, text) {
     const s = this.state(scope);
     this.check(s);
     const value = text.trim();
@@ -82,13 +82,15 @@ export class Conversations {
     if (
       !s.running &&
       ["none", "draft"].includes(s.kind) &&
-      type === "create" &&
+      !/^(确认|开始|立即)生成/.test(value) &&
+      (type === "create" || (s.stage === "proposal" && !["control","discussion","review"].includes(type) &&
+        /使用|换成|改为|改成|不要|需要|增加|供电|显示|尺寸|预算|传感器|接口|锁定|[0-9]\s*(V|mm|寸|Ω)/i.test(value))) &&
       s.mode === "auto"
     ) {
-      s.text = value;
+      s.text = s.stage === "proposal" && s.text ? (s.text.endsWith(value) ? s.text : s.text + "\n" + value) : value;
       s.stage = "proposal";
       s.message =
-        value.length > 4000 ? "需求过长，请精简至 4000 字以内后确认" : "请核对需求，确认后才会生成";
+        s.text.length > 4000 ? "需求过长，请精简至 4000 字以内后确认" : "请核对需求，确认后才会生成";
       this.save(s);
     }
     if (type === "control") {
@@ -99,34 +101,30 @@ export class Conversations {
           : "status";
       this.save(s);
     }
-    const now = Date.now();
-    for (const [id, r] of this.requests) if (r.until < now) this.requests.delete(id);
-    const id = createHash("sha256").update(message.trim()).digest("hex");
-    if (this.requests.has(id) && this.requests.get(id).scope !== scope)
-      throw Error("另一会话有相同请求正在等待处理，请稍后重试");
-    const mode = this.requests.get(id)?.mode === "discussion" ? "discussion" : s.mode;
-    this.requests.set(id, {
-      scope,
-      mode,
-      type,
-      kind: s.kind,
-      path: s.path,
-      uuid: s.uuid,
-      until: now + 300000,
+    const requestId = randomUUID();
+    if (this.requests.size >= 1024) this.requests.delete(this.requests.keys().next().value);
+    const {mode, kind, path, uuid, versionId, taskId, modelId} = s;
+    this.requests.set(requestId, {
+      requestId, scope, sessionId: scope, mode, type, kind, path, uuid,
+      projectId: uuid || path, versionId, taskId, modelId,
     });
-    return id;
+    return requestId;
   }
-  take(text, cfg) {
-    const id = createHash("sha256")
-      .update(String(text || "").trim())
-      .digest("hex");
-    const r = this.requests.get(id);
-    this.requests.delete(id);
-    if (!r || r.until < Date.now()) return { mode: "discussion", kind: "none" };
+  validate(r) {
     const s = this.state(r.scope);
     this.check(s);
-    if (s.path !== r.path || s.kind !== r.kind || s.uuid !== r.uuid)
+    if (s.path !== r.path || s.kind !== r.kind || s.uuid !== r.uuid ||
+        s.versionId !== r.versionId || s.taskId !== r.taskId)
       throw Error("会话绑定已改变，请重新发送");
+    if (s.mode === "discussion") r.mode = "discussion";
+    return s;
+  }
+  take(id, cfg) {
+    const r = this.requests.get(id);
+    this.requests.delete(id);
+    if (!r) return { mode: "discussion", kind: "none" };
+    const s = this.validate(r);
+    r.modelId = cfg.id;
     if (!s.running && s.modelId !== cfg.id) {
       s.modelId = cfg.id;
       this.save(s);

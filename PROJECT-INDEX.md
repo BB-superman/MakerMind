@@ -32,6 +32,7 @@
 - `docs/reports/30-M3持久任务取消继续与审计.md` 记录 TaskManager 持久状态、真实进度、操作间取消、从已完成边界继续、失败重试、重启不自动重跑、幂等重新应用和白名单审计。
 - `docs/reports/31-M4-BOM数据手册证据与交叉高亮.md` 记录证据化 BOM、DNP/排除项、缺失料号、未知价格、kicad-happy 质量规则、结构化数据手册导入和嘉立创官方多对象高亮。
 - `docs/reports/32-M5检查流水线本地签核与发布包.md` 记录 RuleProfile、显式流水线状态矩阵、本地问题台账、按报告签核、发布清单、截图、审计和制造导出未运行门禁。
+- `docs/reports/33-M6官方标准模块组合与跨工程回读.md` 记录 18 个官方 recipe 的 BlockManifest、参数与网络约束、官方合并重命名、两工程三模块复用和真实 EDA 回读。
 - `docs/reuse-decisions/` 保存每个长期里程碑的开源候选、固定提交、许可证、复用方式、排除原因和验证结果；开发前先读对应 `Mx-*.md`。
 - `docs/proposals/` 保存产品方案。
 - `resources/easyeda/` 保存嘉立创官方 CLI、API、Skill 与许可资料。
@@ -87,6 +88,7 @@ node --test runtime/mm/test.mjs
 - M2 已完成多操作 `ChangeSet`、`ProjectCheckpoint`、`SemanticDiff`、确认记录和检查点恢复；M3 已完成持久 `TaskManager`、协作取消、继续/重试/重新应用和 `AuditEvent`，二者参考 MIT 许可的 easyeda-copilot 提交 `86a3d434b981427174e0ef5d7b6eb68ad2961a98`，许可证在 `third_party/easyeda-copilot/`。
 - M4 已完成证据化 BOM、DNP/排除项、缺失料号、结构化数据手册证据、质量分和 EDA 多对象高亮；参考 MIT 许可的 kicad-happy 与 InteractiveHtmlBom，许可证在 `third_party/kicad-happy/` 和 `third_party/InteractiveHtmlBom/`。M5–M9 尚未实现，继续按长期计划顺序推进。
 - M5 已完成 RuleProfile、显式检查流水线、本地问题状态、签核清单和条件化发布包；参考 MIT 许可的 easyeda-agent，许可证在 `third_party/easyeda-agent/`，KiBot AGPL 仅作报告组织参考。M6–M9 尚未实现，继续按长期计划顺序推进。
+- M6 已完成官方标准电路模块注册、BlockManifest、参数/网络白名单、候选组合与真实 EDA 回读；直接复用官方 easyeda-eprj3-skill 2.2.13 MIT recipes，tscircuit 仅作版本化思路参考。M7–M9 尚未实现，继续按长期计划顺序推进。
 - 嘉立创账号、在线工程浏览与在线工程定位使用全在线会话。只有本地 `.eprj3` 使用单会话半离线模式，禁止把该局部模式选择描述为全局默认模式。
 - Pi 代码工具已在 MakerMind 运行环境中关闭，模型只允许调用服务端定义的只读 EDA 工具；不要重新启用 `bash`、终端或任意脚本执行。
 - 用户可见的 Agent 表面已收敛到聊天。历史配置的终端默认值仍在内部保留，MakerMind 的新 Agent 启动不会采用它。共享工作区容器和终端会话恢复代码仍保留，不能称为终端实现已全部删除。

@@ -19,6 +19,7 @@ import {
   ReviewLedger,
   RuleProfileStore,
 } from "./pipeline.mjs";
+import { BlockRegistry, BlockService } from "./blocks.mjs";
 import { resolveMakerMindReferences } from "./references.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
@@ -263,6 +264,34 @@ export async function startMakerMind() {
   };
   const bundledNode = join(runtime, "node_modules", ".bin", "node.exe");
   const nodeExecutable = process.versions.electron && existsSync(bundledNode) ? bundledNode : process.execPath;
+  const blockRegistry = new BlockRegistry({
+    directory: join(folder, "block-library"),
+  });
+  await blockRegistry.init();
+  const blockService = new BlockService({
+    registry: blockRegistry,
+    root: join(folder, "block-workcopies"),
+    nodeExecutable,
+    inspector: async (candidatePath) => {
+      if (!eda.exe || !existsSync(eda.exe)) {
+        throw Error("未检测到嘉立创 EDA 专业版，无法回读标准模块候选");
+      }
+      const temporary = new EasyEdaCliAdapter(
+        eda.exe,
+        edaTransport.run.bind(edaTransport),
+        { maxLocalSessions: 1 },
+      );
+      try {
+        await temporary.openProjectPath(candidatePath);
+        return await temporary.projectGraph();
+      } finally {
+        if (temporary.selected) {
+          await temporary.closeOwnedSession(temporary.selected).catch(() => {});
+        }
+        temporary.close();
+      }
+    },
+  });
   const wish = new WishService({
     root: join(folder, "wish-projects"),
     nodeExecutable,
@@ -368,7 +397,7 @@ export async function startMakerMind() {
       });
       return r.response === 1;
     },
-    { mutation: mutations, review: reviews, bom: boms, evidence: partEvidence, skills, wish },
+    { mutation: mutations, review: reviews, bom: boms, evidence: partEvidence, blocks: blockRegistry, skills, wish },
   );
   app.once("will-quit", () => {
     persistRuntimeState(eda.exportSessionState());
@@ -825,6 +854,18 @@ export async function startMakerMind() {
     }
     if (op === "bom-highlight") {
       return boms.highlight(args?.refs);
+    }
+    if (op === "block-list") {
+      return blockRegistry.list();
+    }
+    if (op === "block-get") {
+      return blockRegistry.get(args?.id);
+    }
+    if (op === "block-instantiate") {
+      return blockService.instantiate({
+        projectName: args?.projectName,
+        modules: args?.modules,
+      });
     }
     if (op === "rule-profile-list") {
       return ruleProfiles.list();

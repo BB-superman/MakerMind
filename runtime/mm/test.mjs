@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import {mkdtemp,readFile,rm} from 'node:fs/promises'
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {join,resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {EventEmitter} from 'node:events'
 import {PassThrough} from 'node:stream'
@@ -21,6 +21,7 @@ import {AuditLog} from './audit.mjs'
 import {TaskManager} from './tasks.mjs'
 import {BomService,PartEvidenceStore,isDnpComponent,scoreKicadHappyExtraction} from './bom.mjs'
 import {PipelineService,ReleaseService,ReviewLedger,RuleProfileStore,SIGNOFF_ITEMS,applyRuleProfile} from './pipeline.mjs'
+import {BlockRegistry,BlockService} from './blocks.mjs'
 import {appendMakerMindReferenceContext,extractMakerMindReferenceContext,resolveMakerMindReferences} from './references.mjs'
 import {WishService,renameDirectoryWithRetry,validateWishDesign} from './wish.mjs'
 test('official MCP command mapping covers fixed MakerMind EDA transport operations',()=>{
@@ -419,7 +420,7 @@ test('create project uses official beta APIs and verifies a board with schematic
  await assert.rejects(a.createCloudProject(''),/请输入工程名称/)
 })
 test('tools validate arguments and deduplicate multi-part references',async()=>{
- assert.equal(tools.length,17)
+ assert.equal(tools.length,19)
  const a=new EasyEdaCliAdapter(process.execPath,async ()=>({uuid:'p',type:1,document:'d',components:['R1','C1','U3','U3'].map(ref=>({ref}))}))
  a.selected='a'
  for(const name of ['constructor','exec','eda_get_project'])await assert.rejects(execute(a,{name,arguments:'{"code":"run"}'}))
@@ -1546,6 +1547,91 @@ test('ReleaseService writes BOM, netlist, checks, screenshot, audit and refuses 
   const list=await releases.list()
   assert.equal(list.length,1)
   assert.equal((await releases.get(built.id)).gate.status,'incomplete')
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+function rawGraphFromResolvedDesign(design,projectName){
+ const components=[];const netlist={components:{}};
+ const pcbComponents=[];
+ for(const part of design.parts||[]){
+  const ref=String(part.id||'')
+  const footprint=typeof part.footprint==='string'?part.footprint:part.footprint?.name||''
+  const pins=part.pins&&typeof part.pins==='object'?part.pins:{}
+  const pinInfoMap=Object.fromEntries(Object.entries(pins).map(([pin,net])=>[pin,{number:String(pin),name:String(pin),net:String(net)}]))
+  components.push({ref,primitiveId:`sch-${ref}`,uniqueId:ref,name:String(part.value||part.name||ref),manufacturerId:'',footprint,addIntoBom:true,addIntoPcb:true,pins:Object.keys(pins).map(pin=>({number:String(pin),name:String(pin),type:'passive',noConnected:false})),otherProperty:{}})
+  netlist.components[ref]={props:{Designator:ref,Name:String(part.value||ref),FootprintName:footprint,'Add into BOM':'yes','Convert to PCB':'yes','Unique ID':ref},pinInfoMap}
+  pcbComponents.push({ref,primitiveId:`pcb-${ref}`,uniqueId:ref,name:String(part.value||ref),manufacturerId:'',footprint,addIntoBom:true,layer:1,x:0,y:0,rotation:0,pads:Object.entries(pins).map(([pin,net],index)=>({padId:`pad-${ref}-${pin}`,number:String(pin),net:String(net),x:index*10,y:0,layer:1}))})
+ }
+ const nets=[...new Set(Object.values(netlist.components).flatMap(item=>Object.values(item.pinInfoMap).map(pin=>pin.net)))].map(name=>({name,length:0}))
+ return {project:{uuid:`project-${projectName}`,name:projectName,path:''},boards:[{id:'board-1',name:'Board1',schematic:{id:'sch-1',name:'Schematic1',pages:[{id:'page-1',name:'P1',components,drc:[]}],netlist,netlistError:''},pcb:{id:'pcb-1',name:'PCB1',components:pcbComponents,nets,drc:{state:'passed',totalCount:0,violations:[]},drcError:''}}],schematicNetlist:null,schematicNetlistError:''}
+}
+
+test('official standard block registry exposes source, version, license, hash, params, ports and constraints',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-blocks-registry-'))
+ try{
+  const registry=new BlockRegistry({directory:join(root,'index'),now:()=>10})
+  await registry.init()
+  const list=await registry.list()
+  assert.equal(list.length>=3,true)
+  const led=await registry.get('easyeda-eprj3-skill.led-indicator')
+  const rc=await registry.get('easyeda-eprj3-skill.rc-lowpass')
+  const divider=await registry.get('easyeda-eprj3-skill.divider')
+  assert.equal(led.name,'led-indicator')
+  assert.equal(led.source.kind,'official-easyeda-recipe')
+  assert.equal(led.source.skillVersion,'2.2.13')
+  assert.equal(led.source.license,'MIT')
+  assert.equal(led.source.sha256.length,64)
+  assert.equal(led.parameters.some(item=>item.name==='rf'&&item.default==='330R'),true)
+  assert.deepEqual(led.validationCases[0].expectedPorts,['GND','LED_CTRL'])
+  assert.deepEqual(rc.validationCases[0].expectedPorts,['GND','SIG_IN','SIG_OUT'])
+  assert.deepEqual(divider.validationCases[0].expectedPorts,['DIV_MID','GND','VIN'])
+  assert.equal(rc.constraints.officialRecipeRequired,true)
+  assert.equal(rc.constraints.instantiation,'schematic-only-candidate')
+  assert.equal(existsSync(join(root,'index','index.json')),true)
+  const toolsList=await execute({}, {name:'eda_list_blocks',arguments:'{}'},{blocks:registry})
+  assert.equal(toolsList.blocks.length>=3,true)
+  const toolInspect=await execute({}, {name:'eda_inspect_block',arguments:'{"id":"easyeda-eprj3-skill.rc-lowpass"}'},{blocks:registry})
+  assert.equal(toolInspect.block.name,'rc-lowpass')
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('BlockService composes official recipes into a candidate and validates renamed refs, ports and nets after readback',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-blocks-build-'))
+ try{
+  const registry=new BlockRegistry({directory:join(root,'library')})
+  await registry.init()
+  const service=new BlockService({
+   registry,root:join(root,'workcopies'),nodeExecutable:process.execPath,
+   inspector:async(candidatePath)=>{
+    const transactionRoot=resolve(candidatePath,'..','..')
+    const resolved=JSON.parse(readFileSync(join(transactionRoot,'work','module-2.json'),'utf8'))
+    return rawGraphFromResolvedDesign(resolved,'Reusable Frontend')
+   },
+   now:()=>100,
+  })
+  const result=await service.instantiate({
+   projectName:'Reusable Frontend',
+   modules:[
+    {blockId:'easyeda-eprj3-skill.rc-lowpass',params:{r:'2k2',c:'47nF'}},
+    {blockId:'easyeda-eprj3-skill.divider',netRenames:{DIV_MID:'V_SENSE'}},
+   ],
+  })
+  assert.equal(result.modules.length,2)
+  assert.equal(result.modules[0].blockId,'easyeda-eprj3-skill.rc-lowpass')
+  assert.equal(result.modules[0].blockSha256.length,64)
+  assert.equal(result.modules[0].license,'MIT')
+  assert.equal(result.modules[1].renames.R1,'R1_2')
+  assert.equal(result.validation.status,'passed')
+  assert.equal(result.validation.componentCount,7)
+  assert.equal(result.validation.netCount>=5,true)
+  assert.equal(result.validation.mismatches.length,0)
+  assert.equal(result.validation.checkedPorts.some(item=>item.name==='V_SENSE'&&item.direction==='output'&&item.present),true)
+  assert.equal(existsSync(result.candidatePath),true)
+  assert.equal(result.candidateFingerprint.length,64)
+  assert.equal(existsSync(join(root,'workcopies',result.id,'instance.json')),true)
+  await assert.rejects(service.instantiate({projectName:'../bad',modules:[{blockId:'easyeda-eprj3-skill.led-indicator'}]}),/名称无效/)
+  await assert.rejects(service.instantiate({projectName:'Bad Param',modules:[{blockId:'easyeda-eprj3-skill.led-indicator',params:{rf:'330R;run'}}]}),/参数.*无效/)
+  await assert.rejects(service.instantiate({projectName:'Bad Net',modules:[{blockId:'easyeda-eprj3-skill.led-indicator',netRenames:{LED_CTRL:'../bad'}}]}),/重命名无效/)
  }finally{await rm(root,{recursive:true,force:true})}
 })
 

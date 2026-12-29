@@ -14,6 +14,8 @@ const spec={
  eda_get_review:['project','读取 MakerMind 最近一次持久化的本地工程体检报告。'],
  eda_get_bom:['project','读取当前嘉立创工程并生成本地 BOM。未知料号、价格和数据手册证据保持未知，不会伪装成 0 或已确认。'],
  eda_get_part_evidence:['project','按制造商料号读取本地缓存的数据手册证据，包含来源、版本、质量、引脚、极限参数和替代料。'],
+ eda_list_blocks:['project','列出本地已注册的官方标准电路模块清单、版本、来源、许可证、参数、端口和约束。'],
+ eda_inspect_block:['project','读取指定官方标准电路模块的完整 BlockManifest。'],
  eda_propose_change:['project','直接为一个或多个修改请求生成真实工程 ChangeSet 并等待用户确认，绝不直接修改或保存工程。一次最多 8 个不同目标；原理图改名时可省略 expected，由服务端读取当前值。'],
  wish_generate:['project','在 MakerMind 新建的空白本地工程草稿中，按用户许愿调用已安装的嘉立创官方 Skill 生成并校验原理图和 PCB。仅用于从零设计新电路，不用于查询或修改已有工程。'],
  skill_list:['','列出已安装的 EasyEDA Skill、版本、许可证和本地验证状态'],
@@ -24,6 +26,7 @@ export const tools=Object.entries(spec).map(([name,[,description]])=>{
  const proposal=name==='eda_propose_change'
  const inspectSkill=name==='skill_inspect'
  const partEvidence=name==='eda_get_part_evidence'
+ const inspectBlock=name==='eda_inspect_block'
  const wish=name==='wish_generate'
  const operationProperties={
   kind:{type:'string',enum:['schematic.setComponentName','pcb.moveComponentBy'],description:'修改原理图器件名称或移动 PCB 器件'},
@@ -33,10 +36,10 @@ export const tools=Object.entries(spec).map(([name,[,description]])=>{
   dx:{type:'number',description:'PCB X 方向增量，仅移动时提供'},
   dy:{type:'number',description:'PCB Y 方向增量，仅移动时提供'},
  }
- return {type:'function',function:{name,description,parameters:{type:'object',properties:find?{ref:{type:'string',description:'位号如 U3'}}:inspectSkill?{id:{type:'string',description:'Skill 标识'},file:{type:'string',description:'可选的 Skill 内相对文件路径，默认 SKILL.md'}}:partEvidence?{mpn:{type:'string',description:'制造商料号或供应商料号'}}:wish?{wish:{type:'string',description:'用户希望生成的电路或产品的完整需求，包含电源、接口、功能和尺寸约束'}}:proposal?{
+ return {type:'function',function:{name,description,parameters:{type:'object',properties:find?{ref:{type:'string',description:'位号如 U3'}}:inspectSkill?{id:{type:'string',description:'Skill 标识'},file:{type:'string',description:'可选的 Skill 内相对文件路径，默认 SKILL.md'}}:partEvidence?{mpn:{type:'string',description:'制造商料号或供应商料号'}}:inspectBlock?{id:{type:'string',description:'BlockManifest 标识'}}:wish?{wish:{type:'string',description:'用户希望生成的电路或产品的完整需求，包含电源、接口、功能和尺寸约束'}}:proposal?{
   ...operationProperties,
   operations:{type:'array',minItems:1,maxItems:8,description:'一次确认的多个不同目标修改；与顶层 kind/ref 二选一',items:{type:'object',properties:operationProperties,required:['kind','ref'],additionalProperties:false}},
- }:{},required:find?['ref']:inspectSkill?['id']:partEvidence?['mpn']:wish?['wish']:[],additionalProperties:false}}}
+ }:{},required:find?['ref']:inspectSkill?['id']:partEvidence?['mpn']:inspectBlock?['id']:wish?['wish']:[],additionalProperties:false}}}
 })
 export function reference(key){
  const references={
@@ -109,6 +112,20 @@ export async function execute(eda,fn,deps={}){
   const evidence=await deps.evidence.get(raw.mpn.trim())
   if(!evidence)return {mpn:raw.mpn.trim(),status:'unknown',evidence:null,notice:'本地没有该料号的数据手册证据，未知参数不能视为已确认'}
   return {mpn:evidence.mpn,status:evidence.quality.status,evidence:{manufacturer:evidence.manufacturer,description:evidence.description,package:evidence.package,pinout:evidence.pinout.slice(0,80),absoluteMax:evidence.absoluteMax,recommendedOperating:evidence.recommendedOperating,lifecycle:evidence.lifecycle,alternates:evidence.alternates,source:evidence.source,quality:evidence.quality}}
+ }
+ if(fn.name==='eda_list_blocks'){
+  let raw
+  try{raw=JSON.parse(fn.arguments||'{}')}catch{throw Error('工具参数无效')}
+  if(!raw||Array.isArray(raw)||typeof raw!=='object'||Object.keys(raw).length)throw Error('工具参数无效')
+  if(!deps.blocks)throw Error('标准模块注册表不可用')
+  return {blocks:await deps.blocks.list()}
+ }
+ if(fn.name==='eda_inspect_block'){
+  let raw
+  try{raw=JSON.parse(fn.arguments||'{}')}catch{throw Error('工具参数无效')}
+  if(!raw||Array.isArray(raw)||typeof raw!=='object'||Object.keys(raw).length!==1||typeof raw.id!=='string'||!raw.id.trim()||raw.id.length>160)throw Error('工具参数无效')
+  if(!deps.blocks)throw Error('标准模块注册表不可用')
+  return {block:await deps.blocks.get(raw.id.trim())}
  }
  if(fn.name==='skill_list')return {skills:deps.skills?.list?.()||[]}
  if(fn.name==='skill_inspect'){

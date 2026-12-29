@@ -1,3 +1,4 @@
+import {compareBoardNetlist,comparisonText} from './netlist-comparison.mjs'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -727,6 +728,8 @@ export function analyzeProjectGraph(graph) {
     }
   }
   for (const entry of graph.officialChecks?.pcbDrc || []) {
+    const board=pcbBoards.find(b=>b.boardId===entry.boardId&&b.pcbId===entry.pcbId)
+    let comparison
     if (entry.error) {
       findings.push(
         makeFinding("OFFICIAL-PCB-DRC-ERROR", "warning", "PCB 官方 DRC 未完成或结果不完整", entry.error, [{ kind: "document", id: entry.pcbId, name: "PCB" }], { boardId: entry.boardId }, "在嘉立创 EDA 中打开 PCB 后重新运行官方 DRC。", "official-drc"),
@@ -747,15 +750,16 @@ export function analyzeProjectGraph(graph) {
     }
     for (const item of entry.items || []) {
       const isNetlist = /Netlist|Import Changes/i.test(`${item?.ruleName || ""} ${item?.errorType || ""} ${item?.explanation || ""}`);
-      const severity = severityFromOfficial(item, isNetlist ? "error" : "error");
+      if(isNetlist&&board)comparison??=compareBoardNetlist(components,board)
+      const severity = severityFromOfficial(item, "error");
       findings.push(
         makeFinding(
           isNetlist ? "OFFICIAL-NETLIST-MISMATCH" : "OFFICIAL-PCB-DRC",
           severity,
           String(item?.ruleName || item?.errorType || "PCB 官方 DRC"),
-          rawOfficialMessage(item, "官方 PCB DRC 检出违规"),
+          rawOfficialMessage(item, "官方 PCB DRC 检出违规")+(isNetlist&&comparison?comparisonText(comparison):""),
           [{ kind: "document", id: entry.pcbId, name: "PCB" }],
-          { boardId: entry.boardId, pcbId: entry.pcbId, raw: item },
+          { boardId: entry.boardId, pcbId: entry.pcbId, raw: item, ...(isNetlist&&comparison?{comparison}:{}) },
           isNetlist ? "在嘉立创 EDA 中执行“更新 PCB”并逐项核对原理图与 PCB 网络差异。" : "在嘉立创 EDA 中查看该 DRC 项并按官方提示修正。",
           "official-drc",
         ),

@@ -368,8 +368,29 @@ export async function startMakerMind() {
     report("opening", 8, `正在打开“${entry.name}”…`);
     let result;
     let workspacePath;
+    let previousPath;
     try {
-      if (entry.localPath && existsSync(entry.localPath)) {
+      if(entry.source==="local" && entry.localPath && !existsSync(entry.localPath)){
+        const picked=await dialog.showOpenDialog({title:"工程文件已丢失，请重新定位同一工程（取消将保留对话）",properties:["openDirectory"]});
+        const path=picked.filePaths[0];
+        if(picked.canceled||!path)throw Error("未重新定位，已保留原对话");
+        if(!entry.edaProjectUuid||!path.toLowerCase().endsWith(".eprj3")||projectLibrary.some(p=>p.id!==id&&normalizeProjectPath(p.localPath)===normalizeProjectPath(path)))
+          throw Error("请选择未绑定且能够核对工程标识的 .eprj3 目录");
+        const old=entry.localPath;
+        const bound=[...conversations.sessions.values()].filter(s=>normalizeProjectPath(s.path)===normalizeProjectPath(old));
+        if(bound.some(s=>s.running)||plans.running.has(metadataKey({path:old})))throw Error("请先停止工程任务");
+        result=await eda.openProjectPath(path);
+        if(eda.status().uuid!==entry.edaProjectUuid)throw Error("工程标识不同，已保留原对话，未重新绑定");
+        previousPath=old;
+        entry.localPath=path;
+        for(const s of bound){
+          s.path=path;
+          delete s.requirementDraft;
+          conversations.save(s);
+        }
+        workspacePath=path;
+        await audit.append({type:"project.relocated",details:{projectId:entry.id}});
+      } else if (entry.localPath && existsSync(entry.localPath)) {
         result = await eda.openProjectPath(entry.localPath, {
           onProgress: (progress, message) => report("opening", progress, message),
         });
@@ -395,6 +416,7 @@ export async function startMakerMind() {
         ...result,
         path: result?.path || "",
         workspacePath,
+        previousPath,
         entry,
         library: libraryPayload(),
       };
@@ -480,7 +502,7 @@ export async function startMakerMind() {
       });
       return r.response === 1;
     },
-    { mutation: mutations, review: reviews, bom: boms, evidence: partEvidence, blocks: blockRegistry, simulation: simulations, crossDomain, skills, conversations,
+    { mutation: mutations, review: {get:()=>reviews.get(),run:graph=>reviewWithEvidence(graph,"assistant")}, bom: boms, evidence: partEvidence, blocks: blockRegistry, simulation: simulations, crossDomain, skills, conversations,
       requirements(turn,name,args) {
         const s = conversations.validate(turn);
         if (s.kind !== "existing") throw Error("请先打开正式工程");
@@ -520,10 +542,25 @@ export async function startMakerMind() {
   };
   const notifyRail = () => broadcast("mm:rail-status-changed", {});
   tasks.onPersist = notifyRail;
+  function reviewWithEvidence(graph,trigger="user"){
+    const project=conversations.current();
+    const key=metadataKey(project);
+    const version=requirements.get(key).version;
+    const report=reviews.run(graph,{trigger});
+    if(version && !report.persistenceError){
+      writeFileSync(join(folder,"reviews",report.id+".json"),JSON.stringify(report),{flag:"wx"});
+      requirements.recordCheck(key,version,{
+        id:report.id,domain:"verification",projectVersion:project.versionId||project.uuid||key,
+        result:report.summary.status==="passed_with_warnings"?"unverified":report.summary.status,
+        evidence:"reviews/"+report.id+".json"
+      });
+    }
+    return report;
+  }
   const plans=tasks.attachPlans({
     current:()=>requirementFlow.context(),requirements,notify:notifyRail,
     simulate:request=>simulations.run(request),graph:()=>eda.projectGraph(),
-    review:graph=>reviews.run(graph,{trigger:"user"})
+    review:reviewWithEvidence,inspect:path=>mutationAdapter.inspectProject(path)
   });
   const rememberEdaAccount = (account, options = {}) => {
     if (!account) return null;
@@ -911,17 +948,9 @@ export async function startMakerMind() {
       const key = metadataKey(project);
       const version = requirements.get(key).version;
       const graph = await eda.projectGraph();
-      const report = reviews.run(graph, { trigger: "user" });
-      if (version && !report.persistenceError && metadataKey(conversations.current()) === key) {
-        const proof = join(folder, "reviews", report.id + ".json");
-        writeFileSync(proof, JSON.stringify(report), {flag:"wx"});
-        requirements.recordCheck(key, version, {
-          id:report.id, domain:"verification", projectVersion:project.versionId || project.uuid || key,
-          result:report.summary.status === "passed_with_warnings" ? "unverified" : report.summary.status,
-          evidence:"reviews/" + report.id + ".json",
-        });
-      }
-      return report;
+      if (metadataKey(conversations.current())!==key||requirements.get(key).version!==version||
+          conversations.current().versionId!==project.versionId)throw Error("工程或需求已变化，请重新检查");
+      return reviewWithEvidence(graph);
     }
     if (op === "review-get") return reviews.get();
     if (op === "list-eda-projects") {

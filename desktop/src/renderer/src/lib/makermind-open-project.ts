@@ -60,6 +60,12 @@ export async function bindMakerMindProject(
   const state = useAppStore.getState()
   let remembered: string | null = null
   try {
+    if (typeof result?.previousPath === 'string' && result.previousPath) {
+      for (const suffix of ['', '.history']) {
+        const saved = localStorage.getItem(chatKey(result.previousPath) + suffix)
+        if (saved) localStorage.setItem(chatKey(resolvedPath) + suffix, saved)
+      }
+    }
     remembered = localStorage.getItem(chatKey(resolvedPath))
   } catch {
     /* storage disabled */

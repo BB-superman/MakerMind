@@ -2,11 +2,12 @@ import {join} from "node:path";
 import {existsSync,readFileSync,writeFileSync,renameSync,mkdirSync} from "node:fs";
 import {randomUUID} from "node:crypto";
 import {develop,digest,bench} from "./development.mjs";
-import {manifestDirectory} from "./mutation.mjs";
+import {manifestDirectory,normalizeSnapshot} from "./mutation.mjs";
+import {enforceLocks} from "./requirement-locks.mjs";
 
 export class PlanRunner {
-  constructor({root,current,requirements,audit,simulate,graph,review,notify}) {
-    Object.assign(this,{root,current,requirements,audit,simulate,graph,review,notify});
+  constructor({root,current,requirements,audit,simulate,graph,review,notify,inspect}) {
+    Object.assign(this,{root,current,requirements,audit,simulate,graph,review,notify,inspect});
     mkdirSync(root,{recursive:true});
     this.cache=new Map();
     this.running=new Set();
@@ -90,7 +91,8 @@ export class PlanRunner {
       const ctx=this.check(p);
       if(t.dependencies.some(id=>!p.tasks.some(x=>x.taskId===id&&x.status==="已完成")))continue;
       if(t.reason)continue;
-      const fileBound=["schematic","verification"].includes(t.taskId);
+      const fileBound=["schematic","verification"].includes(t.taskId) ||
+        (t.taskId==="requirements" && this.requirements.check(p.projectId).locks.length>0);
       const fingerprint=async()=>fileBound?(await manifestDirectory(ctx.path)).fingerprint:"";
       const before=await fingerprint();
       this.check(p);
@@ -111,7 +113,7 @@ export class PlanRunner {
         t.message=result.summary;
       }catch(err){t.status="已失败";t.message=err.message}
       this.save(p,t.taskId+" "+t.status);
-      await this.audit?.append({type:"development.step",transactionId:p.planId,details:{projectId:p.projectId,taskId:t.taskId,state:t.status}});
+      await this.audit?.append({type:"development.step",transactionId:p.planId,taskId:t.taskId,state:t.status,details:{projectId:p.projectId,versionId:String(p.requirementsVersion)}});
       if(t.status!=="已完成"&&p.status==="执行中"){
         p.status=t.status;this.save(p,"停止调度");return;
       }
@@ -131,6 +133,11 @@ export class PlanRunner {
       case "requirements":{
         const issues=this.requirements.check(p.projectId);
         if(!items.length||issues.missing.length||issues.conflicts.length)return block("存在待确认或冲突需求，请在需求面板处理");
+        if(issues.locks.length){
+          const snapshot=normalizeSnapshot(await this.inspect(this.check(p).path));
+          try{enforceLocks(items,[],snapshot)}catch(error){return block(error.message)}
+          return ok("已核对确认项及 "+issues.locks.length+" 个工程锁定对象",{record,snapshot});
+        }
         return ok("已核对 "+items.length+" 条确认项",record);
       }
       case "calculate":

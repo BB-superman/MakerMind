@@ -65,6 +65,8 @@ export class Conversations {
   }
   check(s) {
     const p = this.current();
+    if(s.kind==="existing" && s.versionId && p.versionId && s.versionId!==p.versionId)
+      throw Error("工程版本变化，请重新打开工程");
     if (
       s.kind !== "none" &&
       (s.kind !== p.kind ||

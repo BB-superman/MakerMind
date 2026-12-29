@@ -97,7 +97,7 @@ function compactReview(report) {
 }
 export async function execute(eda,fn,deps={}){
  if(!Object.hasOwn(spec,fn.name))throw Error('禁止调用未授权工具')
- if(fn.name==='eda_search_devices')return searchDevices(eda,JSON.parse(fn.arguments||'{}'))
+ if(fn.name==='eda_search_devices')return searchDevices(eda,JSON.parse(fn.arguments||'{}'),deps.includeProject)
  if(fn.name.startsWith('requirements_')){
   const args=JSON.parse(fn.arguments||'{}')
   const propose=fn.name==='requirements_propose'

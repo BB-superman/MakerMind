@@ -90,6 +90,7 @@ export class RequirementWorkflow {
       throw Error("当前对话不能修改需求");
     return {
       projectId: this.key(p),
+      uuid: p.uuid || "",
       projectVersion: p.versionId || p.uuid || p.path,
       path: p.path || "",
     };

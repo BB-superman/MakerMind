@@ -54,7 +54,7 @@ async function query(eda,{keyword,offset,project}){
  return {keyword,offset,loggedIn,results,errors,note:'每个来源最多展示5项，来源可能重叠。模糊命中不证明型号、商城库存、封装或电气兼容性。'}
 }
 
-export async function searchDevices(eda,args){
+export async function searchDevices(eda,args,includeProject=true){
  const keyword=args?.keyword
  const offset=args?.offset??0
  if(typeof keyword!=='string'||!keyword.trim()||keyword.length>80||/[\x00-\x1f]/.test(keyword)||Object.keys(args).some(k=>!['keyword','offset'].includes(k))||!Number.isInteger(offset)||offset<0||offset>1000||offset%5)throw Error('器件检索参数无效')
@@ -64,6 +64,6 @@ export async function searchDevices(eda,args){
  const online=rows.filter(x=>x.mode==='ONLINE')
  const id=online.find(x=>x.sessionId===selected&&x.headless)?.sessionId||online.find(x=>x.headless)?.sessionId||await eda.onlineSession()
  if(!(await eda.listSessions()).some(x=>x.mode==='ONLINE'&&x.sessionId===id))throw Error('全在线会话不可用')
- const project=id===selected?uuid||'':''
+ const project=includeProject&&id===selected?uuid||'':''
  return eda.readRun(['invoke','--session',id,'--timeout','60000','--args',JSON.stringify({keyword:keyword.trim(),offset,project}),'--code','return await ('+query.toString()+')(eda,__CLI__.args)'],70000)
 }

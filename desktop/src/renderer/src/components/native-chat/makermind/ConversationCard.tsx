@@ -13,6 +13,7 @@ import { DevelopmentPlan, DraftPlan } from '@/components/app-rail/DevelopmentPla
 type Conversation = {
   requirementDraft?: RequirementDraft
   requirementVersion?: number
+  projectActive?: boolean
   scope: string
   stage: string
   kind: 'none' | 'draft' | 'existing' | 'candidate'
@@ -125,6 +126,7 @@ export function ConversationCard({
     try {
       const result = await window.makerMind?.('open-project', { path: state.path })
       window.dispatchEvent(new CustomEvent('makermind-project-ready', { detail: result }))
+      setState(await window.makerMind?.('chat-session', { scope, action: 'get' }))
       setError('')
     } catch (e) {
       setError(String(e))
@@ -142,7 +144,7 @@ export function ConversationCard({
           {state.versionId && ' · ' + state.versionId.slice(0, 8)}
         </span>
         {state.kind === 'existing' && (
-          <Button size="sm" variant="outline" onClick={() => navigate('mmRequirements')}>
+          <Button size="sm" variant="outline" disabled={state.projectActive === false} onClick={() => navigate('mmRequirements')}>
             需求{state.requirementVersion ? ' V' + state.requirementVersion : ''}
           </Button>
         )}
@@ -169,7 +171,10 @@ export function ConversationCard({
             编辑需求
           </Button>
         )}
-      {state.kind === 'existing' && <DevelopmentPlan scope={scope} disabled={state.mode === 'discussion'} />}
+      {state.kind === 'existing' && state.projectActive === false && (
+        <p>请先打开此对话绑定的工程，再查看需求与计划。</p>
+      )}
+      {state.kind === 'existing' && state.projectActive !== false && <DevelopmentPlan scope={scope} disabled={state.mode === 'discussion'} />}
       {state.requirementDraft && (
         <RequirementPreview
           key={state.requirementDraft.id}

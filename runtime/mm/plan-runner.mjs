@@ -26,8 +26,8 @@ export class PlanRunner {
       const p=JSON.parse(readFileSync(this.file(id),"utf8"));
       if(p.projectId!==id)throw Error("计划工程不匹配");
       this.cache.set(id,p);
-      if(p.status==="执行中"){
-        p.status="已暂停";
+      if(p.status==="执行中"||p.tasks.some(t=>t.status==="执行中")){
+        if(p.status==="执行中")p.status="已暂停";
         for(const t of p.tasks)if(t.status==="执行中")t.status="待复核";
         this.save(p,"重启后等待回读");
       }
@@ -93,11 +93,12 @@ export class PlanRunner {
       if(t.reason)continue;
       const fileBound=["schematic","verification"].includes(t.taskId) ||
         (t.taskId==="requirements" && this.requirements.check(p.projectId).locks.length>0);
-      const fingerprint=async()=>fileBound?(await manifestDirectory(ctx.path)).fingerprint:"";
+      const online=fileBound&&!ctx.path;
+      const fingerprint=async()=>fileBound&&!online?(await manifestDirectory(ctx.path)).fingerprint:"";
       const before=await fingerprint();
       this.check(p);
       if(p.status!=="执行中")return;
-      if(t.status==="已完成"&&t.projectHash===before&&t.artifacts.length&&t.artifacts.every(a=>existsSync(a.path)&&digest(readFileSync(a.path))===a.hash))continue;
+      if(!online&&t.status==="已完成"&&t.projectHash===before&&t.artifacts.length&&t.artifacts.every(a=>existsSync(a.path)&&digest(readFileSync(a.path))===a.hash))continue;
       t.status="执行中";t.message="";
       this.save(p,t.taskId);
       try{
@@ -108,7 +109,7 @@ export class PlanRunner {
         t.verificationEvidence.push({path,version:p.requirementsVersion,summary:result.summary});
         this.check(p);
         if(before!==await fingerprint())throw Error("回读期间文件变化，需要重新验证");
-        t.projectHash=before;
+        t.projectHash=online?result.projectHash||"":before;
         t.status=result.status;
         t.message=result.summary;
       }catch(err){t.status="已失败";t.message=err.message}
@@ -124,6 +125,11 @@ export class PlanRunner {
     }
   }
   async execute(p,t){
+    const ctx=this.check(p);
+    const verifyIdentity=uuid=>{
+      this.check(p);
+      if(!ctx.path && (!ctx.uuid || uuid!==ctx.uuid))throw Error("在线工程标识不匹配，请重新打开目标工程");
+    };
     const record=this.requirements.get(p.projectId);
     const items=record.items.filter(i=>i.confirmed);
     const request=bench(items.map(i=>i.text).join("，"));
@@ -134,9 +140,11 @@ export class PlanRunner {
         const issues=this.requirements.check(p.projectId);
         if(!items.length||issues.missing.length||issues.conflicts.length)return block("存在待确认或冲突需求，请在需求面板处理");
         if(issues.locks.length){
-          const snapshot=normalizeSnapshot(await this.inspect(this.check(p).path));
+          const raw=await this.inspect(ctx.path);
+          verifyIdentity(raw.uuid);
+          const snapshot=normalizeSnapshot(raw);
           try{enforceLocks(items,[],snapshot)}catch(error){return block(error.message)}
-          return ok("已核对确认项及 "+issues.locks.length+" 个工程锁定对象",{record,snapshot});
+          return {...ok("已核对确认项及 "+issues.locks.length+" 个工程锁定对象",{record,snapshot}),projectHash:digest(snapshot)};
         }
         return ok("已核对 "+items.length+" 条确认项",record);
       }
@@ -150,15 +158,18 @@ export class PlanRunner {
       }
       case "schematic":{
         const data=await this.graph();
+        verifyIdentity(data.project?.uuid);
         const n=Object.keys(data.schematicNetlist?.components||{}).length;
-        return n?ok("原理图网表回读 "+n+" 个器件",data):block("未读到原理图网表，请检查 EDA");
+        return n?{...ok("原理图网表回读 "+n+" 个器件",data),projectHash:digest(data.schematicNetlist)}:block("未读到原理图网表，请检查 EDA");
       }
       case "verification":{
         const graph=await this.graph();
-        this.check(p);
+        verifyIdentity(graph.project?.uuid);
+        if(!ctx.path && digest(graph.schematicNetlist||null)!==p.tasks.find(x=>x.taskId==="schematic").projectHash)
+          return block("在线网表已变化，请重新回读后再检查");
         const data=this.review(graph);
         const status=data.summary.status;
-        return {status:status==="passed"&&data.officialChecks.schematicDrcRuns?"已完成":status==="failed"?"已失败":"已阻塞",summary:status+" "+data.findings.map(f=>f.ruleId).join(" "),data};
+        return {projectHash:digest([graph.schematicNetlist,graph.boards]),status:status==="passed"&&data.officialChecks.schematicDrcRuns?"已完成":status==="failed"?"已失败":"已阻塞",summary:status+" "+data.findings.map(f=>f.ruleId).join(" "),data};
       }
       default:throw Error("能力待接入");
     }

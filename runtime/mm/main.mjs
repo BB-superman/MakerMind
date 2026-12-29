@@ -479,7 +479,7 @@ export async function startMakerMind() {
     notify: (draft, record) => {
       plans.make(record,draft.projectVersion);
       for (const s of conversations.sessions.values()) {
-        if (!s.path || normalizeProjectPath(s.path) !== normalizeProjectPath(draft.path)) continue;
+        if (s.kind !== "existing" || (!s.path && !s.uuid) || metadataKey(s)!==draft.projectId) continue;
         delete s.requirementDraft;
         s.requirementVersion = record.version;
         conversations.save(s);
@@ -737,7 +737,14 @@ export async function startMakerMind() {
       return;
     }
     if(op==='chat-session'){
-      const s=await conversations.action(args);
+      const session=await conversations.action(args);
+      const s=session && {...session};
+      if(s?.kind==="existing" && (s.path||s.uuid)){
+        let bound=true;
+        try { conversations.check(s) } catch { bound=false }
+        s.requirementVersion=requirements.get(metadataKey(s)).version;
+        s.projectActive=bound;
+      }
       if (s?.requirementDraft && !requirementFlow.pending.has(s.requirementDraft.id))
         delete s.requirementDraft;
       return s;

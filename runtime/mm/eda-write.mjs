@@ -76,6 +76,7 @@ for(const pcb of pcbs||[]) {
 }
 return {
   project:project.friendlyName||project.name||"",
+  uuid:String(project.uuid),
   schematics,
   pcbs:boards,
 }
@@ -333,6 +334,8 @@ export class EasyEdaMutationAdapter {
   }
 
   inspectProject(path, onSession) {
+    if (!path && (!this.reader?.selected || this.reader.status().path || onSession))
+      throw Error("请先连接全在线工程，无法回读锁定对象");
     // The active project already owns an EDA session. A second open can stall
     // waiting on the same project lock. Never close the borrowed session.
     if (!onSession && this.reader?.selected && this.reader.status().path === path) {

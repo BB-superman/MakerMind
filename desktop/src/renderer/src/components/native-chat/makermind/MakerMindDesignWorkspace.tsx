@@ -161,12 +161,92 @@ type BomView = {
   }
 }
 
+type PipelineCheck = {
+  id: string
+  label: string
+  status: 'passed' | 'failed' | 'warning' | 'not-run' | 'api-limited'
+  reason?: string
+}
+
+type PipelineReviewItem = {
+  id: string
+  ruleId: string
+  severity: 'error' | 'warning' | 'info'
+  title: string
+  message: string
+  status: 'open' | 'fixed' | 'false-positive' | 'waived' | 'accepted-risk'
+  comment: string
+  active: boolean
+}
+
+type PipelineSignoff = {
+  projectUuid: string
+  pipelineId: string
+  items: Array<{
+    id: string
+    label: string
+    required: boolean
+    status: 'pending' | 'signed'
+    comment: string
+  }>
+}
+
+type PipelineReport = {
+  id: string
+  generatedAt: number
+  project?: { uuid?: string; name?: string }
+  profile?: { id?: string; name?: string }
+  trigger?: string
+  checks?: PipelineCheck[]
+  summary?: Record<string, unknown>
+  reviewItems?: PipelineReviewItem[]
+  signoff?: PipelineSignoff
+}
+
+type ReleaseManifest = {
+  id: string
+  directory: string
+  createdAt: number
+  gate: {
+    status: 'blocked' | 'incomplete' | 'ready-for-production'
+    productionReady: boolean
+    failedChecks: string[]
+    incompleteChecks: string[]
+    openErrorItems: string[]
+    pendingSignoffs: string[]
+  }
+  artifacts?: Array<{ path: string; type: string; size: number; sha256: string }>
+  exclusions?: Array<{ type: string; status: string; reason: string }>
+}
+
 function reviewObjectLabel(object: ReviewObject): string {
   const local =
     object.kind === 'pin' && object.ref && object.pin
       ? `${object.ref}.${object.pin}`
       : object.ref || object.net || object.name || object.id || ''
   return [local, object.pageName].filter(Boolean).join(' · ')
+}
+
+function workflowStatusLabel(status: string): string {
+  return (
+    {
+      passed: '通过',
+      failed: '失败',
+      warning: '警告',
+      'not-run': '未运行',
+      'api-limited': '接口受限',
+      blocked: '已阻止',
+      incomplete: '未完成',
+      'ready-for-production': '可进入生产评审'
+    }[status] || status
+  )
+}
+
+function workflowStatusClass(status: string): string {
+  if (status === 'passed' || status === 'ready-for-production') return 'text-status-success'
+  if (status === 'failed' || status === 'blocked') return 'text-destructive'
+  if (status === 'warning' || status === 'incomplete') return 'text-status-warning-text'
+  return 'text-muted-foreground'
 }
 
 function DesignOperationPanel({ operation }: { operation: DesignOperation }): React.JSX.Element {
@@ -219,7 +299,7 @@ export function MakerMindDesignWorkspace({
   const [previewBusy, setPreviewBusy] = useState(false)
   const [operation, setOperation] = useState<DesignOperation | null>(null)
   const [busyTarget, setBusyTarget] = useState('')
-  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'bom' | 'review'>('nets')
+  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'bom' | 'review' | 'release'>('nets')
   const [previewMode, setPreviewMode] = useState<'2d' | '3d'>('2d')
   const [selectedNet, setSelectedNet] = useState('')
   const [componentFilter, setComponentFilter] = useState<'all' | 'top' | 'bottom'>('all')
@@ -231,6 +311,10 @@ export function MakerMindDesignWorkspace({
   const [bomView, setBomView] = useState<BomView | null>(null)
   const [bomBusy, setBomBusy] = useState(false)
   const [bomHighlightBusy, setBomHighlightBusy] = useState(false)
+  const [pipelineReport, setPipelineReport] = useState<PipelineReport | null>(null)
+  const [workflowBusy, setWorkflowBusy] = useState(false)
+  const [releaseManifest, setReleaseManifest] = useState<ReleaseManifest | null>(null)
+  const [reviewComments, setReviewComments] = useState<Record<string, string>>({})
   const [changedRefs, setChangedRefs] = useState<Set<string>>(() => new Set())
   const rootRef = useRef<HTMLElement | null>(null)
   const activeChatScope = activeMakerMindChatScope()
@@ -285,6 +369,9 @@ export function MakerMindDesignWorkspace({
           setLayerPreset('all')
           setReviewReport(null)
           setBomView(null)
+          setPipelineReport(null)
+          setReleaseManifest(null)
+          setReviewComments({})
         }
         lastContext.current = contextKey
         const nextMap = new Map(
@@ -479,6 +566,9 @@ export function MakerMindDesignWorkspace({
         )
         setReviewReport(null)
         setBomView(null)
+        setPipelineReport(null)
+        setReleaseManifest(null)
+        setReviewComments({})
       }
       setNotice('正在读取嘉立创工程…')
       void refreshAll(1).finally(() => setNotice(''))
@@ -767,6 +857,140 @@ export function MakerMindDesignWorkspace({
     [bomHighlightBusy]
   )
 
+  const loadPipeline = useCallback(async (): Promise<void> => {
+    if (!window.makerMind || workflowBusy) return
+    const activeProject = lastContext.current.split('|')[0] || ''
+    setWorkflowBusy(true)
+    try {
+      const result = (await window.makerMind('pipeline-get')) as PipelineReport | null
+      if (result?.project?.uuid === activeProject) {
+        setPipelineReport(result)
+        setReviewComments(
+          Object.fromEntries((result.reviewItems || []).map((item) => [item.id, item.comment || '']))
+        )
+      } else {
+        setPipelineReport(null)
+      }
+    } catch {}
+    finally {
+      setWorkflowBusy(false)
+    }
+  }, [workflowBusy])
+
+  const runPipeline = useCallback(async (): Promise<void> => {
+    if (!window.makerMind || workflowBusy) return
+    const activeProject = lastContext.current.split('|')[0] || ''
+    setWorkflowBusy(true)
+    setNotice('')
+    try {
+      const result = (await window.makerMind('pipeline-run', {
+        profileId: 'default',
+        trigger: 'manual'
+      })) as PipelineReport
+      if (result?.project?.uuid !== activeProject) {
+        setNotice('工程已切换，旧流水线结果已丢弃')
+        return
+      }
+      setPipelineReport(result)
+      setReleaseManifest(null)
+      setReviewComments(
+        Object.fromEntries((result.reviewItems || []).map((item) => [item.id, item.comment || '']))
+      )
+    } catch (cause) {
+      setNotice(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setWorkflowBusy(false)
+    }
+  }, [workflowBusy])
+
+  const updateSignoff = useCallback(
+    async (
+      pipeline: PipelineReport,
+      itemId: string,
+      status: 'pending' | 'signed'
+    ): Promise<void> => {
+      if (!window.makerMind || workflowBusy) return
+      setWorkflowBusy(true)
+      try {
+        const signoff = (await window.makerMind('review-signoff-update', {
+          projectUuid: pipeline.project?.uuid || '',
+          pipelineId: pipeline.id,
+          itemId,
+          status,
+          comment: ''
+        })) as PipelineSignoff
+        setPipelineReport((current) => (current ? { ...current, signoff } : current))
+      } catch (cause) {
+        setNotice(String(cause).replace(/^.*Error: /, ''))
+      } finally {
+        setWorkflowBusy(false)
+      }
+    },
+    [workflowBusy]
+  )
+
+  const updateReviewItem = useCallback(
+    async (
+      item: PipelineReviewItem,
+      status: PipelineReviewItem['status'],
+      comment: string
+    ): Promise<void> => {
+      if (!window.makerMind || workflowBusy) return
+      setWorkflowBusy(true)
+      try {
+        const updated = (await window.makerMind('review-item-update', {
+          id: item.id,
+          status,
+          comment
+        })) as PipelineReviewItem
+        setPipelineReport((current) =>
+          current
+            ? {
+                ...current,
+                reviewItems: (current.reviewItems || []).map((row) =>
+                  row.id === updated.id ? updated : row
+                )
+              }
+            : current
+        )
+      } catch (cause) {
+        setNotice(String(cause).replace(/^.*Error: /, ''))
+      } finally {
+        setWorkflowBusy(false)
+      }
+    },
+    [workflowBusy]
+  )
+
+  const buildRelease = useCallback(async (): Promise<void> => {
+    if (!window.makerMind || workflowBusy) return
+    const activeProject = lastContext.current.split('|')[0] || ''
+    setWorkflowBusy(true)
+    setNotice('')
+    try {
+      const manifest = (await window.makerMind('release-build', {
+        profileId: 'default'
+      })) as ReleaseManifest
+      if (manifest) setReleaseManifest(manifest)
+      const report = (await window.makerMind('pipeline-get')) as PipelineReport | null
+      if (report?.project?.uuid === activeProject) {
+        setPipelineReport(report)
+        setReviewComments(
+          Object.fromEntries((report.reviewItems || []).map((item) => [item.id, item.comment || '']))
+        )
+      }
+      if (manifest?.gate?.productionReady) {
+        setNotice(`发布包 ${manifest.id} 已生成`)
+      } else if (manifest) {
+        setNotice(`发布包 ${manifest.id} 已生成，但门禁状态为 ${manifest.gate.status}`)
+      }
+    } catch (cause) {
+      setNotice(String(cause).replace(/^.*Error: /, ''))
+    } finally {
+      setWorkflowBusy(false)
+    }
+  }, [workflowBusy])
+
   if (!snapshot?.project || snapshot.boards.length === 0) {
     const hasDraft = Boolean(snapshot?.project)
     return (
@@ -879,6 +1103,10 @@ export function MakerMindDesignWorkspace({
     bomView?.project?.uuid && bomView.project.uuid === snapshot.project.uuid
       ? bomView
       : null
+  const activePipeline =
+    pipelineReport?.project?.uuid === snapshot.project.uuid ? pipelineReport : null
+  const activeRelease =
+    activePipeline && releaseManifest ? releaseManifest : null
 
   const resizeInspectorTo = (value: number): void => {
     const available = rootRef.current?.clientHeight || 0
@@ -1168,7 +1396,8 @@ export function MakerMindDesignWorkspace({
             ['components', '器件'],
             ['overview', isPcb ? '概览' : '页信息'],
             ['bom', 'BOM'],
-            ['review', '体检']
+            ['review', '体检'],
+            ['release', '发布']
           ] as Array<[typeof inspectorTab, string]>).map(([id, label]) => (
             <button
               key={id}
@@ -1180,6 +1409,7 @@ export function MakerMindDesignWorkspace({
                 setInspectorTab(id)
                 if (id === 'components' && !isPcb) setComponentFilter('all')
                 if (id === 'review' && !activeReview) void loadReview()
+                if (id === 'release' && !activePipeline) void loadPipeline()
               }}
             >
               {label}
@@ -1734,6 +1964,196 @@ export function MakerMindDesignWorkspace({
               ) : (
                 <div className="grid h-full min-h-24 place-items-center text-center text-2xs text-muted-foreground">
                   点击“运行体检”读取整个工程，检查重复位号、单端网络、缺失料号和原理图/PCB 一致性。
+                </div>
+              )}
+            </div>
+          </div>
+        ) : null}
+
+        {inspectorOpen && inspectorTab === 'release' ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex shrink-0 items-center gap-2 border-b border-border px-2.5 py-1.5 text-2xs">
+              <span className="min-w-0 flex-1 truncate">
+                {activePipeline
+                  ? `${activePipeline.profile?.name || '默认工程审查'} · ${workflowStatusLabel(String(activePipeline.summary?.status || 'incomplete'))}`
+                  : '尚未运行检查流水线'}
+              </span>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={workflowBusy || refreshing}
+                onClick={() => void runPipeline()}
+              >
+                {workflowBusy ? (
+                  <>
+                    <LoaderCircle className="size-3 animate-spin" />
+                    处理中
+                  </>
+                ) : activePipeline ? (
+                  '重新运行检查'
+                ) : (
+                  '运行检查流水线'
+                )}
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                disabled={workflowBusy || refreshing}
+                onClick={() => void buildRelease()}
+              >
+                生成发布包
+              </Button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto p-2.5 text-2xs">
+              {activePipeline ? (
+                <div className="grid gap-2.5">
+                  <div className="grid gap-1">
+                    {(activePipeline.checks || []).map((check) => (
+                      <div
+                        key={check.id}
+                        className="flex items-start gap-2 rounded border border-border/70 bg-muted/15 px-2 py-1.5"
+                      >
+                        <span className={cn('mt-1 size-1.5 shrink-0 rounded-full bg-current', workflowStatusClass(check.status))} />
+                        <div className="min-w-0 flex-1">
+                          <div className="font-medium">{check.label}</div>
+                          {check.reason ? (
+                            <div className="text-muted-foreground">{check.reason}</div>
+                          ) : null}
+                        </div>
+                        <span className={workflowStatusClass(check.status)}>
+                          {workflowStatusLabel(check.status)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="rounded border border-border p-2">
+                    <div className="mb-1.5 font-medium">本地签核清单</div>
+                    <div className="grid gap-1">
+                      {(activePipeline.signoff?.items || []).map((item) => (
+                        <div key={item.id} className="flex items-center gap-2">
+                          <Check
+                            className={cn(
+                              'size-3.5',
+                              item.status === 'signed' ? 'text-status-success' : 'text-muted-foreground'
+                            )}
+                          />
+                          <span className="min-w-0 flex-1">{item.label}</span>
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="ghost"
+                            disabled={workflowBusy}
+                            onClick={() =>
+                              void updateSignoff(
+                                activePipeline,
+                                item.id,
+                                item.status === 'signed' ? 'pending' : 'signed'
+                              )
+                            }
+                          >
+                            {item.status === 'signed' ? '撤销签核' : '签核'}
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {(activePipeline.reviewItems || []).length ? (
+                    <div className="grid gap-1.5">
+                      <div className="font-medium">本地审查问题状态</div>
+                      {(activePipeline.reviewItems || []).slice(0, 40).map((item) => (
+                        <div key={item.id} className="rounded border border-border/70 p-2">
+                          <div className="flex items-center gap-2">
+                            <span className="min-w-0 flex-1 font-medium">
+                              {item.ruleId} · {item.title}
+                            </span>
+                            <select
+                              aria-label={`设置 ${item.ruleId} 状态`}
+                              value={item.status}
+                              disabled={workflowBusy}
+                              className="rounded border border-border bg-background px-1 py-0.5 text-[10px]"
+                              onChange={(event) =>
+                                void updateReviewItem(
+                                  item,
+                                  event.target.value as PipelineReviewItem['status'],
+                                  reviewComments[item.id] ?? item.comment ?? ''
+                                )
+                              }
+                            >
+                              <option value="open">待处理</option>
+                              <option value="fixed">已修复</option>
+                              <option value="false-positive">误报</option>
+                              <option value="waived">已豁免</option>
+                              <option value="accepted-risk">接受风险</option>
+                            </select>
+                          </div>
+                          <div className="mt-1 flex gap-1">
+                            <input
+                              aria-label={`${item.ruleId} 审查备注`}
+                              value={reviewComments[item.id] ?? item.comment ?? ''}
+                              onChange={(event) =>
+                                setReviewComments((current) => ({
+                                  ...current,
+                                  [item.id]: event.target.value
+                                }))
+                              }
+                              placeholder="本地审查备注"
+                              className="h-6 min-w-0 flex-1 rounded border border-border bg-background px-1.5 text-[10px] outline-none"
+                            />
+                            <button
+                              type="button"
+                              disabled={workflowBusy}
+                              className="rounded border border-border px-1.5 text-[10px] text-muted-foreground hover:bg-accent"
+                              onClick={() =>
+                                void updateReviewItem(
+                                  item,
+                                  item.status,
+                                  reviewComments[item.id] ?? item.comment ?? ''
+                                )
+                              }
+                            >
+                              保存备注
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  {activeRelease ? (
+                    <div className="rounded border border-border bg-muted/20 p-2">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="size-3.5 text-muted-foreground" />
+                        <span className="min-w-0 flex-1 font-medium">
+                          发布包 {activeRelease.id}
+                        </span>
+                        <span className={workflowStatusClass(activeRelease.gate.status)}>
+                          {workflowStatusLabel(activeRelease.gate.status)}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-muted-foreground">
+                        {activeRelease.artifacts?.length || 0} 个产物 · 生产就绪：
+                        {activeRelease.gate.productionReady ? '是' : '否'}
+                      </div>
+                      <div className="mt-1 break-all font-mono text-[10px] text-muted-foreground">
+                        {activeRelease.directory}
+                      </div>
+                      {(activeRelease.exclusions || []).length ? (
+                        <div className="mt-1 text-status-warning-text">
+                          未运行项：{(activeRelease.exclusions || []).map((item) => item.type).join('、')}
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="grid h-full min-h-28 place-items-center text-center text-muted-foreground">
+                  <div>
+                    点击“运行检查流水线”显式执行本地体检、官方 DRC、BOM 证据和候选验证检查。
+                    <div className="mt-1">未运行、接口受限和生产制造导出不会显示为通过。</div>
+                  </div>
                 </div>
               )}
             </div>

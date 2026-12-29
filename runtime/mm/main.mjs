@@ -13,6 +13,12 @@ import { ReviewService } from "./review.mjs";
 import { AuditLog } from "./audit.mjs";
 import { TaskManager } from "./tasks.mjs";
 import { BomService, PartEvidenceStore, BOM_IMPORT_EXTENSIONS } from "./bom.mjs";
+import {
+  PipelineService,
+  ReleaseService,
+  ReviewLedger,
+  RuleProfileStore,
+} from "./pipeline.mjs";
 import { resolveMakerMindReferences } from "./references.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
@@ -159,6 +165,24 @@ export async function startMakerMind() {
   });
   await partEvidence.init();
   const boms = new BomService({ evidence: partEvidence, adapter: eda });
+  const workflowDirectory = join(folder, "review-workflow");
+  const ruleProfiles = new RuleProfileStore({ directory: workflowDirectory });
+  await ruleProfiles.init();
+  const reviewLedger = new ReviewLedger({ directory: workflowDirectory, audit });
+  await reviewLedger.init();
+  const pipeline = new PipelineService({
+    profiles: ruleProfiles,
+    ledger: reviewLedger,
+    boms,
+    audit,
+    directory: join(workflowDirectory, "pipeline"),
+  });
+  await pipeline.init();
+  const releases = new ReleaseService({
+    root: join(folder, "releases"),
+    ledger: reviewLedger,
+    audit,
+  });
   let entries = [],
     poolEnabled = false,
     error = "",
@@ -801,6 +825,91 @@ export async function startMakerMind() {
     }
     if (op === "bom-highlight") {
       return boms.highlight(args?.refs);
+    }
+    if (op === "rule-profile-list") {
+      return ruleProfiles.list();
+    }
+    if (op === "rule-profile-get") {
+      return ruleProfiles.get(args?.id || "default");
+    }
+    if (op === "rule-profile-save") {
+      return ruleProfiles.save(args);
+    }
+    if (op === "rule-profile-delete") {
+      return ruleProfiles.delete(args?.id);
+    }
+    if (op === "pipeline-run") {
+      const graph = await eda.projectGraph();
+      let candidate = null;
+      if (args?.transactionId) {
+        const transaction = await mutations.get(args.transactionId);
+        if (transaction) {
+          candidate = {
+            transactionId: transaction.id,
+            state: transaction.state,
+            semanticDiff: transaction.semanticDiff || null,
+            completedOperations: transaction.completedOperations || 0,
+            checkpointId: transaction.checkpoint?.id || "",
+          };
+        }
+      }
+      return pipeline.run(graph, {
+        profileId: args?.profileId || "default",
+        trigger: args?.trigger === "candidate" ? "candidate" : "manual",
+        candidate,
+      });
+    }
+    if (op === "pipeline-get") {
+      return pipeline.get();
+    }
+    if (op === "review-item-list") {
+      const projectUuid =
+        args?.projectUuid || pipeline.get()?.project?.uuid || eda.current?.uuid || "";
+      return reviewLedger.listItems(projectUuid);
+    }
+    if (op === "review-item-update") {
+      return reviewLedger.updateItem(args || {});
+    }
+    if (op === "review-signoff-get") {
+      const report = pipeline.get();
+      return reviewLedger.getSignoff(
+        args?.projectUuid || report?.project?.uuid || "",
+        args?.pipelineId || report?.id || "",
+      );
+    }
+    if (op === "review-signoff-update") {
+      return reviewLedger.updateSignoff(args || {});
+    }
+    if (op === "release-build") {
+      const graph = await eda.projectGraph();
+      const report = await pipeline.run(graph, {
+        profileId: args?.profileId || "default",
+        trigger: "release",
+      });
+      const items = await reviewLedger.listItems(report.project.uuid);
+      const signoff = await reviewLedger.getSignoff(report.project.uuid, report.id);
+      const auditEvents = await audit.list({ limit: 512 });
+      return releases.build({
+        graph: pipeline.lastGraph,
+        report,
+        signoff,
+        items,
+        auditEvents,
+        capturePreview: async () => {
+          const captured = await eda.highQualityPreview("2d", {
+            fresh: true,
+            quality: "high",
+            background: false,
+          });
+          return captured?.preview || null;
+        },
+      });
+    }
+    if (op === "release-list") {
+      return releases.list();
+    }
+    if (op === "release-get") {
+      return releases.get(args?.id);
     }
     if (op === "import-workspace-projects") {
       const result = importWorkspaceProjects(projectLibrary, args.projects || []);

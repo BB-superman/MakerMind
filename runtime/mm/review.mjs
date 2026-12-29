@@ -2,6 +2,29 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 
+export const REVIEW_RULE_IDS = Object.freeze([
+  "MM-NETLIST-UNAVAILABLE",
+  "MM-MISSING-REF",
+  "MM-DUPLICATE-REF",
+  "MM-CROSS-PAGE-DUPLICATE-REF",
+  "MM-NET-NAME-COLLISION",
+  "MM-SINGLE-PIN-NET",
+  "MM-MISSING-MPN",
+  "MM-PCB-UNAVAILABLE",
+  "MM-PCB-DUPLICATE-REF",
+  "MM-SCHEMATIC-ONLY-COMPONENT",
+  "MM-PCB-ONLY-COMPONENT",
+  "MM-PAD-NET-MISMATCH",
+  "OFFICIAL-SCH-DRC-ERROR",
+  "OFFICIAL-SCH-DRC-UNAVAILABLE",
+  "OFFICIAL-SCH-DRC",
+  "OFFICIAL-NETLIST-ERROR",
+  "OFFICIAL-PCB-DRC-ERROR",
+  "OFFICIAL-PCB-DRC-UNAVAILABLE",
+  "OFFICIAL-PCB-DRC",
+  "OFFICIAL-NETLIST-MISMATCH",
+]);
+
 const REF_PATTERN = /^[A-Za-z][A-Za-z0-9_.-]{0,39}$/;
 
 function normalizedRef(value) {

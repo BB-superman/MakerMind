@@ -428,3 +428,127 @@ it('loads BOM only on demand, keeps unknown price explicit and highlights the gr
   )
   expect(await screen.findByText('已在嘉立创 EDA 选中 R1')).toBeTruthy()
 })
+
+it('runs the M5 pipeline only manually, records local issue/signoff state and shows release gate', async () => {
+  const signoff = {
+    projectUuid: 'p1',
+    pipelineId: 'pipeline-1',
+    items: [
+      { id: 'reviewed', label: '已复核工程体检结果', required: true, status: 'pending', comment: '' },
+      { id: 'bom-evidence', label: '已复核 BOM 与证据未知项', required: true, status: 'pending', comment: '' },
+      { id: 'release-scope', label: '已确认发布范围与排除项', required: true, status: 'pending', comment: '' }
+    ]
+  }
+  const report = {
+    id: 'pipeline-1',
+    generatedAt: Date.now(),
+    project: { uuid: 'p1', name: 'Live fixture' },
+    profile: { id: 'default', name: '默认工程审查' },
+    trigger: 'manual',
+    checks: [
+      { id: 'review.local', label: '本地结构规则与证据化体检', status: 'failed' as const },
+      {
+        id: 'official.pcb-drc',
+        label: '嘉立创官方 PCB DRC',
+        status: 'api-limited' as const
+      },
+      {
+        id: 'manufacturing.export',
+        label: '制造文件导出验证',
+        status: 'not-run' as const,
+        reason: '官方导出尚未验证'
+      }
+    ],
+    summary: { status: 'failed' },
+    reviewItems: [
+      {
+        id: 'p1:finding-1',
+        ruleId: 'MM-DUPLICATE-REF',
+        severity: 'error' as const,
+        title: '位号 R1 重复',
+        message: '工程中存在重复位号',
+        status: 'open' as const,
+        comment: '',
+        active: true
+      }
+    ],
+    signoff
+  }
+  const manifest = {
+    id: 'rel-12345678',
+    directory: 'D:/releases/rel-12345678',
+    createdAt: Date.now(),
+    gate: {
+      status: 'blocked' as const,
+      productionReady: false,
+      failedChecks: ['review.local'],
+      incompleteChecks: ['manufacturing.export'],
+      openErrorItems: ['p1:finding-1'],
+      pendingSignoffs: ['reviewed', 'bom-evidence', 'release-scope']
+    },
+    artifacts: [
+      { path: 'bom/bom.csv', type: 'bom', size: 100, sha256: 'a'.repeat(64) }
+    ],
+    exclusions: [{ type: 'manufacturing', status: 'not-run', reason: '官方导出未验证' }]
+  }
+  const makerMind = vi.fn(async (operation: string, args?: unknown) => {
+    if (operation === 'design-live') return snapshot(160)
+    if (operation === 'pipeline-get') return report
+    if (operation === 'pipeline-run') return report
+    if (operation === 'review-signoff-update') {
+      const input = args as { itemId: string }
+      return {
+        ...signoff,
+        items: signoff.items.map((item) =>
+          item.id === input.itemId ? { ...item, status: 'signed' } : item
+        )
+      }
+    }
+    if (operation === 'review-item-update') {
+      const input = args as { status: string; comment: string }
+      return {
+        ...report.reviewItems[0],
+        status: input.status,
+        comment: input.comment
+      }
+    }
+    if (operation === 'release-build') return manifest
+    return null
+  })
+  window.makerMind = makerMind
+  render(<MakerMindDesignWorkspace />)
+  expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
+  expect(makerMind).not.toHaveBeenCalledWith('pipeline-run', expect.anything())
+
+  fireEvent.click(screen.getByRole('tab', { name: '发布' }))
+  await waitFor(() => expect(makerMind).toHaveBeenCalledWith('pipeline-get'))
+  expect(await screen.findByText(/默认工程审查/)).toBeTruthy()
+  expect(screen.getByText('接口受限')).toBeTruthy()
+  expect(screen.getByText('未运行')).toBeTruthy()
+  expect(screen.getByText('失败')).toBeTruthy()
+
+  const signButtons = screen.getAllByRole('button', { name: '签核' })
+  fireEvent.click(signButtons[0])
+  await waitFor(() =>
+    expect(makerMind).toHaveBeenCalledWith(
+      'review-signoff-update',
+      expect.objectContaining({ itemId: 'reviewed', status: 'signed' })
+    )
+  )
+
+  fireEvent.change(screen.getByLabelText('设置 MM-DUPLICATE-REF 状态'), {
+    target: { value: 'waived' }
+  })
+  await waitFor(() =>
+    expect(makerMind).toHaveBeenCalledWith(
+      'review-item-update',
+      expect.objectContaining({ id: 'p1:finding-1', status: 'waived' })
+    )
+  )
+
+  fireEvent.click(screen.getByRole('button', { name: '生成发布包' }))
+  await waitFor(() => expect(makerMind).toHaveBeenCalledWith('release-build', { profileId: 'default' }))
+  expect(await screen.findByText('发布包 rel-12345678')).toBeTruthy()
+  expect(screen.getByText('已阻止')).toBeTruthy()
+  expect(screen.getByText(/生产就绪：否/)).toBeTruthy()
+})

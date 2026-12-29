@@ -20,6 +20,7 @@ import {ReviewService,analyzeProjectGraph,normalizeProjectGraph} from './review.
 import {AuditLog} from './audit.mjs'
 import {TaskManager} from './tasks.mjs'
 import {BomService,PartEvidenceStore,isDnpComponent,scoreKicadHappyExtraction} from './bom.mjs'
+import {PipelineService,ReleaseService,ReviewLedger,RuleProfileStore,SIGNOFF_ITEMS,applyRuleProfile} from './pipeline.mjs'
 import {appendMakerMindReferenceContext,extractMakerMindReferenceContext,resolveMakerMindReferences} from './references.mjs'
 import {WishService,renameDirectoryWithRetry,validateWishDesign} from './wish.mjs'
 test('official MCP command mapping covers fixed MakerMind EDA transport operations',()=>{
@@ -1387,6 +1388,164 @@ test('BOM tools stay fixed and read-only, and the EDA adapter only accepts valid
   assert.match(seen,/pcb-r1/)
   await assert.rejects(adapter.highlightComponents([{projectUuid:'project-m4',boardId:'board-1',documentId:'pcb-1',documentType:'pcb',ref:'R1;rm'}]),/位号无效/)
   await assert.rejects(adapter.highlightComponents([{projectUuid:'../bad',boardId:'board-1',documentId:'pcb-1',documentType:'pcb',ref:'R1'}]),/目标无效/)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+function cleanPipelineRaw(){
+ const component=(unique,ref)=>({ref,uniqueId:unique,primitiveId:`sch-${ref.toLowerCase()}`,name:'LM358DR',manufacturer:'Texas Instruments',manufacturerId:'LM358DR',supplierId:'C12345',footprint:'SOIC-8',addIntoBom:true,addIntoPcb:true,otherProperty:{},pins:[{number:'1',name:'OUT',type:'output',noConnected:false},{number:'2',name:'IN-',type:'input',noConnected:false}]})
+ return {
+  project:{uuid:'project-clean',name:'Clean Pipeline Fixture',path:'D:/Tests/Clean.eprj3'},
+  boards:[{
+   id:'board-1',name:'Board1',
+   schematic:{
+    id:'sch-1',name:'Schematic1',
+    pages:[{
+     id:'page-1',name:'P1',drc:[],
+     components:[component('u1','R1'),component('u2','R2')],
+    }],
+    netlist:{
+     version:'2',
+     components:{
+      u1:{props:{Designator:'R1',Name:'LM358DR',DeviceName:'LM358DR',FootprintName:'SOIC-8',ManufacturerId:'LM358DR',SupplierId:'C12345','Add into BOM':'yes','Convert to PCB':'yes','Unique ID':'u1'},pinInfoMap:{'1':{number:'1',name:'OUT',net:'OUT_A'},'2':{number:'2',name:'IN-',net:'IN_A'}}},
+      u2:{props:{Designator:'R2',Name:'LM358DR',DeviceName:'LM358DR',FootprintName:'SOIC-8',ManufacturerId:'LM358DR',SupplierId:'C12345','Add into BOM':'yes','Convert to PCB':'yes','Unique ID':'u2'},pinInfoMap:{'1':{number:'1',name:'OUT',net:'OUT_A'},'2':{number:'2',name:'IN-',net:'IN_A'}}},
+     },
+    },
+    netlistError:'',
+   },
+   pcb:{
+    id:'pcb-1',name:'PCB1',error:'',drcError:'',
+    components:[
+     {ref:'R1',primitiveId:'pcb-r1',uniqueId:'u1',name:'LM358DR',manufacturerId:'LM358DR',footprint:'SOIC-8',addIntoBom:true,layer:1,x:10,y:10,rotation:0,pads:[{padId:'p1',number:'1',net:'OUT_A'},{padId:'p2',number:'2',net:'IN_A'}]},
+     {ref:'R2',primitiveId:'pcb-r2',uniqueId:'u2',name:'LM358DR',manufacturerId:'LM358DR',footprint:'SOIC-8',addIntoBom:true,layer:1,x:20,y:10,rotation:0,pads:[{padId:'p3',number:'1',net:'OUT_A'},{padId:'p4',number:'2',net:'IN_A'}]},
+    ],
+    nets:[{name:'OUT_A',length:10},{name:'IN_A',length:10}],
+    drc:{state:'passed',totalCount:0,violations:[]},
+   },
+  }],
+  schematicNetlist:null,schematicNetlistError:'',
+ };
+}
+
+test('RuleProfile persists validated rule overrides and reapplies severity and enablement to review findings',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-profiles-'))
+ try{
+  const store=new RuleProfileStore({directory:root,now:()=>100})
+  await store.init()
+  const defaults=await store.list()
+  assert.equal(defaults[0].id,'default')
+  assert.equal(Object.keys(defaults[0].rules).length>=18,true)
+  await assert.rejects(store.save({id:'custom',name:'Bad',rules:{'FAKE-RULE':{enabled:false}}}),/未知规则/)
+  const saved=await store.save({id:'custom',name:'自定义审查',rules:{'MM-DUPLICATE-REF':{enabled:false},'MM-SINGLE-PIN-NET':{enabled:true,severity:'info'}}})
+  assert.equal(saved.rules['MM-DUPLICATE-REF'].enabled,false)
+  assert.equal(saved.rules['MM-SINGLE-PIN-NET'].severity,'info')
+  await assert.rejects(store.delete('default'),/不能删除/)
+  const report=analyzeProjectGraph(normalizeProjectGraph(reviewFixture()))
+  const adjusted=applyRuleProfile(report,saved)
+  assert.equal(adjusted.findings.some(item=>item.ruleId==='MM-DUPLICATE-REF'||item.ruleId==='MM-CROSS-PAGE-DUPLICATE-REF'&&item.severity==='error'),false)
+  const single=adjusted.findings.find(item=>item.ruleId==='MM-SINGLE-PIN-NET')
+  assert.equal(single.severity,'info')
+  assert.equal(adjusted.summary.info>=1,true)
+  const reloaded=new RuleProfileStore({directory:root})
+  await reloaded.init()
+  assert.equal((await reloaded.get('custom')).rules['MM-SINGLE-PIN-NET'].severity,'info')
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('pipeline records explicit passed/failed/not-run states, review issue status and per-pipeline signoff',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-pipeline-'))
+ try{
+  const evidenceFile=join(root,'evidence.json')
+  writeFileSync(evidenceFile,JSON.stringify(kicadHappyEvidenceFixture()))
+  const evidence=new PartEvidenceStore({directory:join(root,'evidence')})
+  await evidence.importFile(evidenceFile)
+  const boms=new BomService({evidence,adapter:{}})
+  const profiles=new RuleProfileStore({directory:join(root,'workflow')})
+  const ledger=new ReviewLedger({directory:join(root,'workflow')})
+  const pipeline=new PipelineService({profiles,ledger,boms,directory:join(root,'workflow','pipeline')})
+  await pipeline.init()
+  const clean=await pipeline.run(cleanPipelineRaw(),{profileId:'default',trigger:'manual'})
+  assert.equal(clean.review.summary.status,'passed')
+  assert.equal(clean.checks.find(item=>item.id==='review.local').status,'passed')
+  assert.equal(clean.checks.find(item=>item.id==='official.schematic-drc').status,'passed')
+  assert.equal(clean.checks.find(item=>item.id==='official.pcb-drc').status,'passed')
+  assert.equal(clean.checks.find(item=>item.id==='bom.part-evidence').status,'passed')
+  assert.equal(clean.checks.find(item=>item.id==='candidate.verification').status,'not-run')
+  assert.equal(clean.checks.find(item=>item.id==='manufacturing.export').status,'not-run')
+  assert.equal(clean.summary.status,'incomplete')
+  assert.equal(clean.reviewItems.length,0)
+  assert.equal(clean.signoff.items.every(item=>item.status==='pending'),true)
+  for(const item of SIGNOFF_ITEMS){
+   await ledger.updateSignoff({projectUuid:clean.project.uuid,pipelineId:clean.id,itemId:item.id,status:'signed',comment:'本地复核'})
+  }
+  const signed=await ledger.getSignoff(clean.project.uuid,clean.id)
+  assert.equal(signed.items.every(item=>item.status==='signed'),true)
+  assert.equal(signed.items.every(item=>item.signedBy==='local-user'),true)
+  const release=new ReleaseService({root:join(root,'releases'),ledger})
+  const gate=await release.gate(clean,signed,clean.reviewItems)
+  assert.equal(gate.status,'incomplete')
+  assert.equal(gate.productionReady,false)
+  assert.equal(gate.pendingSignoffs.length,0)
+  assert.equal(gate.incompleteChecks.includes('manufacturing.export'),true)
+
+  const failing=await pipeline.run(reviewFixture(),{profileId:'default',trigger:'candidate',candidate:{transactionId:'tx',state:'verified',semanticDiff:{matched:true}}})
+  assert.equal(failing.review.summary.status,'failed')
+  assert.equal(failing.reviewItems.some(item=>item.severity==='error'&&item.status==='open'),true)
+  assert.equal(failing.checks.find(item=>item.id==='candidate.verification').status,'passed')
+  const firstError=failing.reviewItems.find(item=>item.severity==='error')
+  const updated=await ledger.updateItem({id:firstError.id,status:'waived',comment:'本地接受风险'})
+  assert.equal(updated.status,'waived')
+  assert.equal(updated.comment,'本地接受风险')
+  const blocked=await release.gate(failing,(await ledger.getSignoff(failing.project.uuid,failing.id)),await ledger.listItems(failing.project.uuid))
+  assert.equal(blocked.status,'blocked')
+  await profiles.save({id:'suppress-official',name:'仅调整本地展示',rules:{'OFFICIAL-NETLIST-MISMATCH':{enabled:false}}})
+  const suppressed=await pipeline.run(reviewFixture(),{profileId:'suppress-official',trigger:'manual'})
+  assert.equal(suppressed.review.findings.some(item=>item.ruleId==='OFFICIAL-NETLIST-MISMATCH'),false)
+  assert.equal(suppressed.checks.find(item=>item.id==='official.pcb-drc').status,'failed')
+  // A signoff from one pipeline report must not carry to a new report.
+  const cleanAgain=await pipeline.run(cleanPipelineRaw(),{profileId:'default',trigger:'manual'})
+  assert.equal(cleanAgain.signoff.items.every(item=>item.status==='pending'),true)
+ }finally{await rm(root,{recursive:true,force:true})}
+})
+
+test('ReleaseService writes BOM, netlist, checks, screenshot, audit and refuses to fake manufacturing outputs',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'makermind-release-'))
+ try{
+  const evidenceFile=join(root,'evidence.json')
+  writeFileSync(evidenceFile,JSON.stringify(kicadHappyEvidenceFixture()))
+  const evidence=new PartEvidenceStore({directory:join(root,'evidence')})
+  await evidence.importFile(evidenceFile)
+  const boms=new BomService({evidence,adapter:{}})
+  const profiles=new RuleProfileStore({directory:join(root,'workflow')})
+  const ledger=new ReviewLedger({directory:join(root,'workflow')})
+  const pipeline=new PipelineService({profiles,ledger,boms,directory:join(root,'workflow','pipeline')})
+  const report=await pipeline.run(cleanPipelineRaw(),{profileId:'default',trigger:'manual'})
+  for(const item of SIGNOFF_ITEMS){
+   await ledger.updateSignoff({projectUuid:report.project.uuid,pipelineId:report.id,itemId:item.id,status:'signed'})
+  }
+  const signoff=await ledger.getSignoff(report.project.uuid,report.id)
+  const releases=new ReleaseService({root:join(root,'releases'),ledger,now:()=>200})
+  const built=await releases.build({
+   graph:pipeline.lastGraph,
+   report,
+   signoff,
+   items:report.reviewItems,
+   auditEvents:[{type:'task.completed',details:{completed:1}}],
+   capturePreview:async()=>({mime:'image/png',base64:Buffer.from('PNG').toString('base64')}),
+  })
+  assert.equal(built.gate.productionReady,false)
+  assert.equal(built.gate.incompleteChecks.includes('manufacturing.export'),true)
+  for(const path of ['checks/pipeline.json','checks/review.json','bom/bom.csv','netlist/netlist.json','audit/events.json','screenshots/current-document.png','manufacturing/status.json','manifest.json'])assert.equal(existsSync(join(built.directory,path)),true,path)
+  const csv=readFileSync(join(built.directory,'bom/bom.csv'),'utf8')
+  assert.match(csv,/Reference,Qty/)
+  assert.equal(csv.includes(',unknown\r\n'),true)
+  const manufacturing=JSON.parse(readFileSync(join(built.directory,'manufacturing/status.json'),'utf8'))
+  assert.equal(manufacturing.status,'not-run')
+  assert.equal(built.artifacts.some(item=>item.type==='screenshot'),true)
+  assert.equal(built.artifacts.some(item=>item.type==='netlist'),true)
+  assert.equal(built.artifacts.every(item=>item.sha256.length===64),true)
+  const list=await releases.list()
+  assert.equal(list.length,1)
+  assert.equal((await releases.get(built.id)).gate.status,'incomplete')
  }finally{await rm(root,{recursive:true,force:true})}
 })
 

@@ -1,0 +1,62 @@
+[
+  {
+    "repo": "cforcomputer/build-hardware-with-ai",
+    "path": "skills/hardware-simulation/SKILL.md",
+    "start": 27,
+    "end": 30,
+    "category": "S",
+    "action": "先用同设置的 RC 阶跃与解析解对照，偏差超限时排查仿真设置。网格求解记录最后两轮目标量。",
+    "condition": "已指定误差门槛、初值、激励与负载。",
+    "limit": "解析对照只能校准该设置，网格收敛判据不直接套用到电路瞬态。"
+  },
+  {
+    "repo": "cforcomputer/build-hardware-with-ai",
+    "path": "skills/hardware-simulation/SKILL.md",
+    "start": 31,
+    "end": 35,
+    "category": "S",
+    "action": "把主导耦合的线缆和外壳纳入模型，对器件公差、相对位置与材料扫参。",
+    "condition": "存在有来源的参数区间和可量化观测量。",
+    "limit": "缺失的耦合路径须标明，预测结果不能记为实测。"
+  },
+  {
+    "repo": "Xulijun180/jlceda-pcb-workflow",
+    "path": "scripts/firmware.py",
+    "start": 5,
+    "end": 19,
+    "category": "U",
+    "action": "核对固件架构、步数、SRAM 地址和预期串口输出，并记录平台缺少的寄存器。",
+    "condition": "可信的小端 ARM ELF32 与 STM32F103 仿真平台。",
+    "limit": "该地址区间和时钟模型不可用于 ESP32-C3，无主控板跳过。"
+  },
+  {
+    "repo": "Xulijun180/jlceda-pcb-workflow",
+    "path": "scripts/firmware.py",
+    "start": 58,
+    "end": 82,
+    "category": "U",
+    "action": "分别核验 SRAM 读值、串口字节和外设时钟使能先后，保存平台摘要和访问记录。",
+    "condition": "已定义外设访问清单并采集带时序的日志。",
+    "limit": "仅覆盖选定的 APB2 外设写操作，不能推断全部时钟或实板运行状态。"
+  },
+  {
+    "repo": "zsy-smu/easyeda-pcb-design",
+    "path": "scripts/check_manufacturing.py",
+    "start": 585,
+    "end": 614,
+    "category": "P",
+    "action": "将设计孔位映射到钻孔坐标，圆孔比中心，槽孔双向比端点，同时核对孔形和直径。标出遗漏、歧义与剩余孔。",
+    "condition": "已校准坐标平移、Y 轴方向和毫米容差。",
+    "limit": "此处未做任意旋转配准，孔位匹配不能证明电镀或连通性。"
+  },
+  {
+    "repo": "zsy-smu/easyeda-pcb-design",
+    "path": "scripts/check_manufacturing.py",
+    "start": 636,
+    "end": 672,
+    "category": "P",
+    "action": "对照设计清单分别核验全量金属化孔和过孔子集，按几何及出现次数证明包含关系后再消除重复计数。",
+    "condition": "钻孔文件角色明确，且两份文件的金属化属性均已确认。",
+    "limit": "子集证明失败保留全部记录，不能仅凭文件名忽略钻孔。"
+  }
+]

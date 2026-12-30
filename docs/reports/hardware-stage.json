@@ -1,6 +1,6 @@
 {
-  "stage": "H7",
-  "state": "离线修复与 PCB Skill 集成",
+  "stage": "PCB",
+  "state": "温湿度计专项，待核实真实环境与输入",
   "sequence": [
     "H2",
     "H3",
@@ -118,6 +118,24 @@
       "离线几何测试": {
         "file": "docs/reports/h6-results.json",
         "sha256": "8b150a9dd837c4bfcdd0f2e7ee21df3fc59c321db8c3953dff4ec09919cefdb6"
+      }
+    },
+    "H7": {
+      "九个接口": {
+        "file": "docs/reports/h7-interfaces.md",
+        "sha256": "d841db3ce74590b3ddacfe2ca0d7381dedc541bc162858ac0f2569b935485bf4"
+      },
+      "受控修复与候选比较": {
+        "file": "docs/reports/h7-repair.md",
+        "sha256": "cc0fff6dfa69e2d413cba69aa9f662f558a58cc5fb4cfed1ef3b70b86b97a934"
+      },
+      "PCB Skill 正式入口": {
+        "file": "docs/reports/h7-entrypoints.md",
+        "sha256": "2c1560e0567b8fcc3ab32a34eebc71c443a6b35e1f4e5d529da97a8a54138869"
+      },
+      "离线集成验收": {
+        "file": "docs/reports/h7-results.json",
+        "sha256": "9b4cc95cd944a918b3063e3f415ca7a96ed1cbb652dc80c866b9f7475f483150"
       }
     }
   },

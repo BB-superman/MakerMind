@@ -1,6 +1,6 @@
 {
-  "stage": "H6",
-  "state": "离线布线与铺铜开发",
+  "stage": "H7",
+  "state": "离线修复与 PCB Skill 集成",
   "sequence": [
     "H2",
     "H3",
@@ -104,6 +104,20 @@
       "离线布局测试": {
         "file": "docs/reports/h5-results.json",
         "sha256": "14597230b2d877b13888e18d239cbf0de37d3dc866610a862a0afee7f9c70087"
+      }
+    },
+    "H6": {
+      "独立布线与清线": {
+        "file": "docs/reports/h6-routing.md",
+        "sha256": "c97045849ebd1cbd98fd53e90dec97b5db451412df3178b5fe80e0cd09e21918"
+      },
+      "地铜与回流": {
+        "file": "docs/reports/h6-copper.md",
+        "sha256": "2093abf8a27bd1025e3827877795a3a85878e29d139d8086080b532f67ee637a"
+      },
+      "离线几何测试": {
+        "file": "docs/reports/h6-results.json",
+        "sha256": "8b150a9dd837c4bfcdd0f2e7ee21df3fc59c321db8c3953dff4ec09919cefdb6"
       }
     }
   },

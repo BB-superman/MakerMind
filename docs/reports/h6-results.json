@@ -1,0 +1,86 @@
+{
+  "offline": true,
+  "files": {
+    "runtime/mm/measure-copper.py": "b2c67b1da3b000cbcdb7d136e99d4abb12a5210e61d0f71368f6a27289305170",
+    "runtime/mm/measure-copper.test.py": "d62132c15df68815ea4d768192850760d6622d3d6a5878e0504ed78f108cca19",
+    "runtime/mm/path-search.mjs": "8eeb3f04d57f97e368971139b06919514111659dca4eebb9b69971ee76bd76df",
+    "runtime/mm/path-search.test.mjs": "9bc88247397513ba0bf3360248fad0c1bd89df1673e49b593f67e8cc255a3d88",
+    "runtime/mm/plan-copper.py": "b5e502cfd4d31f4f4c2e802cd7c9c98cbf473b11c3f465e94b4c38aece8f05c7",
+    "runtime/mm/plan-copper.test.py": "35fdfdfaa3184730123fbe6ab57b7961d8f62be0414ceeb3d30e078a33d19bcc",
+    "runtime/mm/route-cleanup.mjs": "15ffcb0d10f0873cc37a6344ae31053e706d97577198c6dcf65e0029aaa23521",
+    "runtime/mm/route-cleanup.test.mjs": "ed00dfc993089dc30435ddd8c534c8411bef19ce84fa0cc5d0d43ae572017bd7",
+    "runtime/mm/route-offline.mjs": "4d1fd1b9f9f79b654d197f28f9d5181ac3636d0a23ba4a2cc5d77b7d8a883c09",
+    "runtime/mm/route-offline.test.mjs": "b3ac8147d8bbb68cd971c7aaf4efb4af038f18f1de0e34821f95a7eef6855877",
+    "runtime/mm/route-policy.mjs": "50fbb3c52d4badd2224f0940fe6e75b1bd3c13f13c186a056ee94643e33cb563",
+    "runtime/mm/route-policy.test.mjs": "fca9872d84ba572a815a0e9d3928866e0131192afdc26c56091c85503f1b0db6",
+    "runtime/mm/route-tree.mjs": "ebf787df4e95c7a9356085d9f4e79b1b30459d10dd524cfa0c0b7c399e13f611"
+  },
+  "tests": [
+    "ok 1 - straight runs merge; net-specific width and terminal centers survive",
+    "ok 2 - exact off-grid endpoint; no arbitrary angle terminal stub",
+    "ok 3 - continuous diagonals stay short and bends remain 135 degrees",
+    "ok 4 - a foreign rotated pad intercepts the line only after rotation",
+    "ok 5 - avoid unrelated bodies, keepouts, tracks and through vias",
+    "ok 6 - a full-height top keepout requires two legal layer transitions",
+    "ok 7 - through via respects intermediate layer keepout and allowed signal layers",
+    "ok 8 - dense escape prevents turning inside the pad shadow",
+    "ok 9 - history diverts the path without changing geometry",
+    "ok 10 - budget exhaustion never returns a partial path; cancellation propagates",
+    "ok 11 - existing same-net copper cannot be duplicated by a new branch",
+    "ok 12 - edge violation and a sealed destination yield no copper",
+    "ok 13 - zero, reversed duplicate, partial retrace, collinear fragment and isolated residue are audited",
+    "ok 14 - right angle, acute turn and continuous long diagonal receive physical chamfers",
+    "ok 15 - different-net pad envelopes block both elbow orders and preserve the failed measurement",
+    "ok 16 - valid through transition and terminal-bearing branch survive; same-layer via and dangling tail disappear",
+    "ok 17 - do not discard a one-layer via if a pad on the other layer needs its barrel",
+    "ok 18 - test, antenna, locked, differential, high-speed, plane and special nets are never rewritten",
+    "ok 19 - incomplete or disconnected nets retain evidence",
+    "ok 20 - roll back an otherwise valid chamfer if it adds a body crossing",
+    "ok 21 - multi-terminal tree + two filled faces checked against original inventory",
+    "ok 22 - impossible barrier retains terminal identities and skips fill",
+    "ok 23 - transactional displacement, restoration and protected networks",
+    "ok 24 - never clear existing copper, never silently drop GND",
+    "ok 25 - explicit maximum length enforced independently of a connected tree",
+    "ok 26 - ground entry from project, no point-to-point earth fallback",
+    "ok 27 - isolated, RF, high current, multi-layer require explicit topology",
+    "ok 28 - special families remain unverified without declared parameters",
+    "ok 29 - pair inventory and invalid copper layers block routing",
+    "# tests 29",
+    "# pass 29",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 0"
+  ],
+  "python": [
+    {
+      "file": "runtime/mm/measure-copper.test.py",
+      "tests": [
+        "test_contact (__main__.CopperTest.test_contact) ... ok",
+        "test_copper_exclusions (__main__.CopperTest.test_copper_exclusions) ... ok",
+        "test_incomplete_evidence (__main__.CopperTest.test_incomplete_evidence) ... ok",
+        "test_minimum_copper_spacing (__main__.CopperTest.test_minimum_copper_spacing) ... ok",
+        "test_missing_fill (__main__.CopperTest.test_missing_fill) ... ok",
+        "test_neck (__main__.CopperTest.test_neck) ... ok",
+        "test_short_and_reference_gap (__main__.CopperTest.test_short_and_reference_gap) ... ok",
+        "test_two_polygons_are_not_connectivity (__main__.CopperTest.test_two_polygons_are_not_connectivity) ... ok",
+        "test_wrong_anchor_and_float (__main__.CopperTest.test_wrong_anchor_and_float) ... ok"
+      ]
+    },
+    {
+      "file": "runtime/mm/plan-copper.test.py",
+      "tests": [
+        "test_cli_real_polygons_and_single_anchor_stitch (__main__.PlannerTest.test_cli_real_polygons_and_single_anchor_stitch) ... ok",
+        "test_clipped_shoulder_is_not_a_thermal_contact (__main__.PlannerTest.test_clipped_shoulder_is_not_a_thermal_contact) ... ok",
+        "test_existing_drills_and_ring_limits_are_not_repaired_silently (__main__.PlannerTest.test_existing_drills_and_ring_limits_are_not_repaired_silently) ... ok",
+        "test_keepout_hole_and_pad_margins (__main__.PlannerTest.test_keepout_hole_and_pad_margins) ... ok",
+        "test_misdeclared_shared_layer_and_occupied_input_are_rejected (__main__.PlannerTest.test_misdeclared_shared_layer_and_occupied_input_are_rejected) ... ok",
+        "test_no_budget_and_missing_anchor_do_not_pass (__main__.PlannerTest.test_no_budget_and_missing_anchor_do_not_pass) ... ok",
+        "test_plated_pad_joins_and_unplated_cannot (__main__.PlannerTest.test_plated_pad_joins_and_unplated_cannot) ... ok",
+        "test_relief_and_clipped_spokes (__main__.PlannerTest.test_relief_and_clipped_spokes) ... ok",
+        "test_signal_transition_uses_nearby_ground_barrel (__main__.PlannerTest.test_signal_transition_uses_nearby_ground_barrel) ... ok",
+        "test_sliced_plane_keeps_unresolved_islands_visible (__main__.PlannerTest.test_sliced_plane_keeps_unresolved_islands_visible) ... ok",
+        "test_thin_neck_retained_for_review (__main__.PlannerTest.test_thin_neck_retained_for_review) ... ok"
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@ export function carrierReport(revision,text){
   const save=(f,v)=>writeFileSync(join(root,f),v);
   const r=read("build-report.json"),cad=read("enclosure/result.json"),fw=read("firmware/status.json");
   const {spec,notes}=read("interfaces.json");
-  const rows=r.bom.map(p=>[p.ref,p.device,p.device==="I2C_PORT"?"4P":p.value,p.footprint,p.lcsc||"未知",1,"未知"]);
+  const rows=r.bom.map(p=>[p.ref,p.device||({R:"电阻",C:"电容"}[p.ref[0]]??"未知"),p.device==="I2C_PORT"?"4P":p.value,p.footprint,p.lcsc||"未知",1,"未知"]);
   for(const p of spec.ports)rows.push([p.id+" 外接",p.module,"模块","待确认","未知",1,"未知"]);
   const headings=["位号","器件","规格","封装","商城料号","数量","单价"];
   save("BOM.csv","\uFEFF"+[headings,...rows].map(row=>row.map(csv).join(",")).join("\r\n"));

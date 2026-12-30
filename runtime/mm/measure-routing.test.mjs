@@ -117,3 +117,41 @@ test("tight internal angle is distinct from a straight split",()=>{
   b.tracks[1].x2=3;b.tracks[1].y2=.5;
   assert.ok(codes(measureRouting(b,q)).includes("ACUTE"));
 });
+test("plane copper defers connectivity only, preserving reference distances and clearance",()=>{
+  const [b,q]=fixture();
+  b.tracks=[track("P",1,1,5,1),track("P",5,1,9,1,2)];
+  b.pads=[pad("P",1,1),pad("P",9,1,2),pad("GND",2,4),pad("GND",8,4)];
+  b.vias=[via("P",5,1),via("GND",5,2),via("GND",6,3)];
+  q.channels=[];q.differentialPairs=[];
+  q.highSpeed=[{net:"P",referenceNet:"GND",maxReturnViaMm:1}];
+  const unbound=codes(measureRouting(b,q));
+  for(const code of ["MISSING_NET_ROUTE","DISJOINT_COPPER","PAD_ANCHOR"])assert.ok(unbound.includes(code));
+  q.planes={GND:{anchor:"J2.1",layers:[1,2],minNeck:.3}};
+  const r=measureRouting(b,q);
+  assert.deepEqual(r.metrics,{routing:100,signal:100});
+  assert.deepEqual(r.measurements.highSpeed[0].returnDistances,[1]);
+  b.vias[1].y=1.4;
+  assert.ok(codes(measureRouting(b,q)).includes("CLEARANCE"));
+});
+test("impedance requires matching revision, source, stackup and actual ohms",()=>{
+  const [b,q]=fixture();
+  q.highSpeed=[{net:"P",targetOhm:50,toleranceOhm:5}];
+  b.revision="r2";
+  const sample={net:"P",revision:"r2",ohm:55,source:"test-fixture",stackup:"example"};
+  for(const change of [{revision:"r1"},{source:" "},{stackup:null},{net:"N"},{ohm:null}]){
+    b.impedance=[{...sample,...change}];
+    const r=measureRouting(b,q);
+    assert.equal(r.metrics.signal,null);
+    assert.ok(codes(r).includes("MISSING_IMPEDANCE_EVIDENCE"));
+  }
+  b.impedance=[sample];
+  const r=measureRouting(b,q);
+  assert.equal(r.metrics.signal,100);
+  assert.deepEqual(r.measurements.highSpeed[0].impedance,[{
+    revision:"r2",ohm:55,source:"test-fixture",stackup:"example"
+  }]);
+  b.impedance.push({...sample,ohm:44.99});
+  assert.ok(codes(measureRouting(b,q)).includes("IMPEDANCE"));
+  delete q.highSpeed[0].toleranceOhm;
+  assert.equal(measureRouting(b,q).metrics.signal,null);
+});

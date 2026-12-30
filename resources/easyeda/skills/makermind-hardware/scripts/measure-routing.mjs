@@ -3,7 +3,10 @@
 // electrical delay or native DRC inferred. Layer numbers are 1..rules.layers.
 // Extensions (arrays in rules, [] explicitly declares no signal checks):
 // channels [{id,width,nets,layer}] available clear cross-section, no edge margins.
-// highSpeed [{net,maxLengthMm,maxVias,allowedLayers,maxReturnViaMm,referenceNet}]
+// planes {GND:{anchor,layers,minNeck}} defers connectivity to the fill analyzer.
+// highSpeed [{net,maxLengthMm,maxVias,allowedLayers,maxReturnViaMm,referenceNet,
+// targetOhm,toleranceOhm}] uses bound board.impedance records from the caller:
+// [{net,ohm,source,revision,stackup}]. No impedance inferred from geometry.
 // differentialPairs [{p,n,maxSkewMm,minGapMm,maxGapMm,minCoverage}] coverage 0..1.
 // Pair coverage measures the union of same-layer parallel projections within
 // edge-gap limits on each arm; compare the smaller fraction. Length = planar sum.
@@ -182,10 +185,11 @@ export function measureRouting(board={},rules={}){
     const objects=[...n.tracks,...n.vias];
     const groups=new Set(objects.map(root)).size;
     n.unresolved=groups!==1||!n.tracks.length;
-    if(n.tracks.length&&!n.pads.length)missing(route,"NET_TERMINALS",n);
-    if(groups>1)route("DISJOINT_COPPER","unknown",n,groups,1,"同网铜分离，未计铺铜与焊盘外形","补充实铜连通证据");
-    if(n.pads.length>=2&&!n.tracks.length)missing(route,"NET_ROUTE",n);
-    for(const p of n.pads){
+    const plane=Object.hasOwn(rules.planes??{},n.net)&&!!rules.planes[n.net];
+    if(!plane&&n.tracks.length&&!n.pads.length)missing(route,"NET_TERMINALS",n);
+    if(!plane&&groups>1)route("DISJOINT_COPPER","unknown",n,groups,1,"同网铜分离，未计铺铜与焊盘外形","补充实铜连通证据");
+    if(!plane&&n.pads.length>=2&&!n.tracks.length)missing(route,"NET_ROUTE",n);
+    for(const p of plane?[]:n.pads){
       if(!objects.length)continue;
       const anchor={a:viaPoint(p),b:viaPoint(p),width:0};
       if(!objects.some(o=>(!o.layer||o.layer===p.layer)&&edgeGap(o,anchor)<=eps)){
@@ -226,8 +230,29 @@ export function measureRouting(board={},rules={}){
   for(const h of high??[]){
     const n=arm(h.net);
     if(!n)continue;
-    if(![h.maxLengthMm,h.maxVias,h.maxReturnViaMm].some(finite)&&!h.allowedLayers?.length)
+    if(![h.maxLengthMm,h.maxVias,h.maxReturnViaMm,h.targetOhm].some(finite)&&!h.allowedLayers?.length)
       missing(signal,"HIGH_SPEED_LIMITS",h);
+    const impedance=[];
+    if("targetOhm" in h||"toleranceOhm" in h){
+      const text=v=>typeof v==="string"&&v.trim().length>0;
+      const records=Array.isArray(board.impedance)?board.impedance.filter(row=>
+        row?.net===h.net&&row.revision===board.revision):[];
+      if(!finite(h.targetOhm)||h.targetOhm<=0||!finite(h.toleranceOhm)||h.toleranceOhm<0){
+        missing(signal,"IMPEDANCE_RULE",h);
+      }else if(!(text(board.revision)||finite(board.revision))||!records.length){
+        missing(signal,"IMPEDANCE_EVIDENCE",h);
+      }else for(const {ohm,source,revision,stackup} of records){
+        const stackKnown=text(stackup)||(stackup&&typeof stackup==="object"&&Object.keys(stackup).length>0);
+        if(!stackKnown||!text(source)||!finite(ohm)||ohm<=0){
+          missing(signal,"IMPEDANCE_EVIDENCE",h);
+          continue;
+        }
+        impedance.push({ohm,source,revision,stackup});
+        if(Math.abs(ohm-h.targetOhm)>h.toleranceOhm+eps)
+          signal("IMPEDANCE","hard",h,ohm,{targetOhm:h.targetOhm,toleranceOhm:h.toleranceOhm},
+            "同版阻抗证据超出容差","复核实测叠层和目标线宽线距");
+      }
+    }
     if(n.lengthMm>h.maxLengthMm+eps)signal("SIGNAL_LENGTH","hard",h,n.lengthMm,h.maxLengthMm,"高速网超长","缩短主干");
     if(n.vias.length>h.maxVias)signal("SIGNAL_VIAS","hard",h,n.vias.length,h.maxVias,"高速换层过多","优先同层");
     for(const t of n.tracks)if(h.allowedLayers&&!h.allowedLayers.includes(t.layer))
@@ -243,7 +268,7 @@ export function measureRouting(board={},rules={}){
           signal("RETURN_DISTANCE","hard",v,distance,h.maxReturnViaMm,"指定参考孔过远","核实参考铜后调整孔位");
       }
     }
-    measurements.highSpeed.push({net:h.net,lengthMm:n.lengthMm,vias:n.vias.length,returnDistances});
+    measurements.highSpeed.push({net:h.net,lengthMm:n.lengthMm,vias:n.vias.length,returnDistances,impedance});
   }
   for(const r of pairs??[]){
     const p=arm(r.p),n=arm(r.n);

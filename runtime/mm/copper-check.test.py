@@ -30,6 +30,21 @@ class CopperRepair(unittest.TestCase):
         self.assertTrue(all("G" in a["blocked"] for a in fix["attempts"]))
         self.assertEqual(fix["tracks"], [])
 
+    def test_bounded_search(self):
+        board = dict(bounds_mm=[0, 0, 10, 6], lines=[], vias=[],
+                     pads=[pad("A", "SDA", 1, 3), pad("B", "SDA", 9, 3),
+                           pad("C", "GND", 5, 3)])
+        result = repair(board)
+        last = result["attempts"][-1]
+        self.assertEqual(last["strategy"], "astar")
+        self.assertFalse(last["after"]["opens"])
+        self.assertFalse(last["after"]["shorts"])
+        self.assertTrue(result["tracks"])
+        board["pads"][2]["height_mm"] = 6
+        result = repair(board)
+        self.assertFalse(result["tracks"])
+        self.assertLessEqual(len(result["attempts"]), 3)
+
     def test_short(self):
         board = dict(pads=[pad("A", "3V3", 1, 1), pad("B", "GND", 1, 1)], lines=[], vias=[])
         self.assertTrue(check(board)["shorts"])

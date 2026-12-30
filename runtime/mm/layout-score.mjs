@@ -18,6 +18,8 @@ export function scoreInput(design,geometry){
     }
   }
   return {source_file:design.name,lines,
+    bounds_mm:design.board?.layers===2 && design.board.width && design.board.height
+      ? [0,0,mm(design.board.width),mm(design.board.height)] : undefined,
     components:geometry.footprints.map(f=>({id:f.ref,designator:f.ref,layer_id:1,...xy(place[f.ref])})),
     pads:geometry.footprints.flatMap(f=>f.pads.map(p=>({
       id:f.ref+"."+p.num,designator:f.ref,pad_num:p.num,net:p.net,layer_id:p.layer,

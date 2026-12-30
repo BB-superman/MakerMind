@@ -21,6 +21,8 @@
 # SOFTWARE.
 # islands adapted from v0id-byte/lceda-pcb-automation lib/pcbgeo.py @ 8edf100a
 import json
+import math
+import heapq
 import sys
 from shapely import Point, LineString, box, STRtree
 from shapely.affinity import rotate
@@ -108,6 +110,50 @@ def bridges(a, b):
     return [[a, [x+u, y+v], b], [a, [b[0]-u, b[1]-v], b]]
 
 
+def detour(start, goal, obstacles, boundary, radius, evidence):
+    # Eight directions, 10 mil steps, an off-grid elbow at the destination.
+    step = 0.254
+    tree = STRtree([o["shape"] for o in obstacles])
+
+    def free(path):
+        line = LineString(path)
+        return boundary.covers(line) and not len(tree.query(
+            line, predicate="dwithin", distance=radius + 0.152401))
+
+    queue = [(math.dist(start, goal), 0, tuple(start), (), [start])]
+    costs = {}
+    evidence["expanded"] = 0
+    while queue and evidence["expanded"] < 5000:
+        _, cost, point, incoming, path = heapq.heappop(queue)
+        if cost > costs.get((point, incoming), math.inf):
+            continue
+        evidence["expanded"] += 1
+
+        def forward(dx, dy):
+            return not incoming or dx*incoming[0] + dy*incoming[1] > 0
+
+        if math.dist(point, goal) < 1e-7:
+            return path
+        if math.dist(point, goal) <= 3*step:
+            for tail in bridges(point, goal):
+                if forward(tail[1][0]-point[0], tail[1][1]-point[1]) and free(tail):
+                    return path + tail[1:]
+        for dx, dy in [(1,0),(1,1),(0,1),(-1,1),(-1,0),(-1,-1),(0,-1),(1,-1)]:
+            if not forward(dx, dy):
+                continue
+            target = (round(point[0]+dx*step, 6), round(point[1]+dy*step, 6))
+            heading = (dx, dy)
+            turn = incoming != heading
+            score = cost + step*math.hypot(dx, dy) + (0.4 if incoming and turn else 0)
+            key = (target, heading)
+            if score >= costs.get(key, math.inf) or not free([point, target]):
+                continue
+            costs[key] = score
+            route = (path if turn else path[:-1]) + [target]
+            heapq.heappush(queue, (score+math.dist(target, goal), score, target, heading, route))
+    return None
+
+
 def repair(board):
     # Only join two isolated groups on the top layer of a generated carrier.
     report = check(board)
@@ -123,11 +169,27 @@ def repair(board):
                  for path in bridges(pads[a], pads[b])]
         width = 20 if net in ("GND", "3V3") else 10
         obstacles = [o for o in geometry(board) if o["net"] != net and 1 in o["layers"]]
-        for path in sorted(paths, key=lambda p: LineString(p).length)[:3]:
-            trace = LineString(path).buffer(width * 0.0254 / 2)
-            blocked = [o["id"] for o in obstacles if trace.distance(o["shape"]) < 0.1524]
-            attempt = dict(net=net, path_mm=path, clearance_mil=6, blocked=blocked)
+        radius = width * 0.0254 / 2
+        bounds = board.get("bounds_mm")
+        boundary = box(*bounds).buffer(-radius-0.254) if bounds else None
+        ordered = sorted(paths, key=lambda p: LineString(p).length)
+        direct = ordered[:2 if bounds else 3]
+        for index in range(len(direct) + int(bool(bounds and ordered))):
+            search = index == len(direct)
+            attempt = dict(net=net, clearance_mil=6, strategy="astar" if search else "direct")
             attempts.append(attempt)
+            if search:
+                path = detour(ordered[0][0], ordered[0][-1], obstacles, boundary, radius, attempt)
+                if not path:
+                    attempt["blocked"] = ["no path within search budget"]
+                    continue
+            else:
+                path = direct[index]
+            trace = LineString(path).buffer(radius)
+            blocked = [o["id"] for o in obstacles if trace.distance(o["shape"]) < 0.1524]
+            if bounds and not boundary.covers(LineString(path)):
+                blocked.append("board edge")
+            attempt.update(path_mm=path, blocked=blocked)
             if blocked:
                 continue
             lines = [dict(id=f"repair-{len(attempts)}-{i}", net=net, layer_id=1,

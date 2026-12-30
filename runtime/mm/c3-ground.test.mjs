@@ -22,3 +22,13 @@ test("no eligible repair on poured or obstructed board",()=>{
   for(const g of [{...geo,pours:[{}]},{...geo,tracks:[...geo.tracks,{net:"SDA",layer:2,x1:300,y1:0,x2:300,y2:1000,width:8}]}])
     assert.deepEqual(groundBridge(text,g,["X.2"],rules),{text,edits:[]});
 });
+
+test("two top ground pads can reconnect without vias while respecting the keepout",()=>{
+  const board={...geo,vias:[],pads:[...geo.pads,{...geo.pads[0],ref:"Y",x:175,y:180}]};
+  const input=text.split("|\n")[0];
+  const r=groundBridge(input,board,["X.2","Y.2"],rules);
+  assert.equal(r.edits.length,1);
+  assert.ok(r.edits[0].route.every(t=>t.layer===1));
+  assert.ok(!r.text.includes("VIA"));
+  assert.equal(groundBridge(input,board,["X.2","Y.2"],{...rules,antenna:[110,0,120,300]}).edits.length,0);
+});

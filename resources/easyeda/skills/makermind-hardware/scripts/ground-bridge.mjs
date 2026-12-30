@@ -10,7 +10,6 @@ export function groundBridge(text,geo,refs,rules){
   const tracks=geo.tracks.map(t=>({...t,a:[t.x1,t.y1],b:[t.x2,t.y2]}));
   const ground=tracks.filter(t=>t.net==="GND"&&t.layer===1);
   const targets=geo.vias.filter(v=>v.net==="GND");
-  if(!targets.length)return skip;
   const obs=[...clearanceObstacles(geo),...tracks];
   const [x,y,u,v]=rules.antenna;
   const corners=[[x,y],[u,y],[u,v],[x,v]];
@@ -22,6 +21,28 @@ export function groundBridge(text,geo,refs,rules){
       layer!==12&&o.layer!==12&&o.layer!==layer||obstacleGap({a,b,width},o)>=rules.clearanceMil);
   };
   let best;
+  // A pair of reported pads may be on a board without a ground via.
+  // Search orthogonal channels with 45 degree entries at both corners.
+  if(refs.length===2&&!targets.length){
+    const pads=refs.map(ref=>geo.pads.find(p=>p.ref+"."+p.num===ref&&p.net==="GND"&&p.layer===1));
+    if(pads.some(p=>!p)||!ground.length)return skip;
+    const width=Math.max(...ground.map(t=>t.width));
+    for(const flip of [false,true]){
+      const swap=([x,y])=>flip?[y,x]:[x,y];
+      const [[x,y],[u,v]]=pads.map(p=>swap([p.x,p.y])).sort((a,b)=>a[0]-b[0]);
+      const sign=Math.sign(v-y),height=Math.abs(v-y);
+      for(let mid=x+width;mid<=u-width;mid+=2){
+        for(let cut=width;cut<=Math.min(mid-x,u-mid,height/2);cut+=2){
+          const points=[[x,y],[mid-cut,y],[mid,y+sign*cut],[mid,v-sign*cut],[mid+cut,v],[u,v]]
+            .map(p=>swap(p).map(round));
+          const route=points.slice(1).map((b,i)=>({a:points[i],b,layer:1})).filter(t=>dist(t.a,t.b)>0.001);
+          const length=route.reduce((n,t)=>n+dist(t.a,t.b),0);
+          if(best&&best.length<=length||route.some(t=>dist(t.a,t.b)<1||!clear(t.a,t.b,width,1)))continue;
+          best={refs,route,width,length};
+        }
+      }
+    }
+  }
   for(const ref of refs){
     const pad=geo.pads.find(p=>p.ref+"."+p.num===ref&&p.net==="GND");
     if(!pad)continue;
@@ -71,7 +92,7 @@ export function groundBridge(text,geo,refs,rules){
     if(p.netName==="GND"&&!p.locked&&!p.groupId&&
       (head.type==="LINE"||p.viaType==="NORMAL"))templates[head.type]=p;
   }
-  if(!templates.LINE||!templates.VIA)return skip;
+  if(!templates.LINE||best.via&&!templates.VIA)return skip;
   const ids=[];
   function emit(type,data){
     const id=randomBytes(8).toString("hex");
@@ -79,6 +100,6 @@ export function groundBridge(text,geo,refs,rules){
     rows.push(JSON.stringify({type,ticket:++ticket,id})+"||"+JSON.stringify({...templates[type],...data})+"|");
   }
   for(const {a,b,layer} of best.route)emit("LINE",{startX:a[0],startY:a[1],endX:b[0],endY:b[1],layerId:layer,width:best.width});
-  emit("VIA",{centerX:best.via[0],centerY:best.via[1],viaDiameter:best.diameter,holeDiameter:best.hole});
+  if(best.via)emit("VIA",{centerX:best.via[0],centerY:best.via[1],viaDiameter:best.diameter,holeDiameter:best.hole});
   return {text:rows.join("\n").slice(0,-1),edits:[{...best,ids}]};
 }

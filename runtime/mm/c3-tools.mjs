@@ -1,0 +1,8 @@
+import {skillsDirectory} from "./skills.mjs";
+import {join} from "node:path";
+import {pathToFileURL} from "node:url";
+const root=skillsDirectory();
+export const officialScripts=join(root,"easyeda-eprj3-skill","scripts");
+export const {default:cli}=await import(pathToFileURL(join(officialScripts,"lib","cli.js")));
+export const {routeScope,measureRoutes,assessRoute}=await import(
+  pathToFileURL(join(root,"makermind-hardware","scripts","whole-board.mjs")));

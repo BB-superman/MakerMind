@@ -14,7 +14,12 @@ type Step = {
   verificationEvidence: { path: string; summary: string; version: number }[]
 }
 type Evidence = { planId?: string; checks: [string, string][]; report: boolean }
+type Climate = {
+  option?: { address: number; side: string }
+  run?: { stage: string; finished: boolean; summary?: string; candidatePath?: string }
+}
 type Plan = {
+  climate?: Climate
   history?: {
     evidence?: Evidence
     current: number
@@ -97,7 +102,20 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
       .catch(() => { if (live) setPlan(undefined) })
     return () => { live = false }
   }, [scope, text])
+  const planId = plan?.planId
+  const tracking = building || plan?.climate?.run?.finished === false
+  useEffect(() => {
+    if (!tracking || !planId || !plan?.climate) return
+    let live = true
+    const timer = setInterval(() => {
+      void window.makerMind?.('c3-status', { scope, planId }).then((climate: Climate) => {
+        if (live) setPlan(p => p?.planId === planId ? { ...p, climate } : p)
+      }).catch(() => clearInterval(timer))
+    }, 2500)
+    return () => { live = false; clearInterval(timer) }
+  }, [scope, planId, tracking, !!plan?.climate])
   if (!text || !plan) return null
+  const { option, run } = plan.climate ?? {}
   const history = plan.history
   const pending = history?.pending
   const decide = async (action: string, id: string) => {
@@ -110,7 +128,7 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
     }
   }
   const evidence = pending?.evidence ?? history?.evidence
-  const built = !!evidence && evidence.planId === plan.planId
+  const built = !!run?.candidatePath || (!!evidence && evidence.planId === plan.planId)
   return <details className="max-h-44 overflow-y-auto text-xs">
     <summary>开发计划预览 · {plan.tasks.length} 步 · {built ? "已生成本地样件，待验收" : "当前计划尚未生成样件"}</summary>
     {history && <div className="space-y-1">
@@ -128,9 +146,29 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
         <Button size="sm" variant="outline" disabled={!plan.carrier} onClick={() => void decide('discard', pending.id)}>放弃</Button>
       </>}
     </div>}
+    {run && <div role="status" className="break-words">
+      <p>组合板 · {run.stage}</p><p>{run.summary}</p>
+      {run.candidatePath && <Button size="sm" variant="outline" onClick={() =>
+        void window.makerMind?.('c3-show', { scope, planId }).catch(e => setResult(String(e)))}>查看工程副本</Button>}
+    </div>}
+    {option && !pending && <div className="space-y-1 py-1">
+      <p>本地双层组合板 · ESP32-C3-MINI-1、板载 SHT30（0x{option.address.toString(16)}）、外接 OLED、USB-C 供电、启动和复位键、{option.side === 'left' ? '左' : '右'}侧温标键。独立副本，未铺铜。</p>
+      <Button size="sm" disabled={tracking} onClick={async () => {
+        setBuilding(true)
+        setResult('')
+        try {
+          const next = await window.makerMind?.('c3-build', { scope, planId })
+          setPlan(p => p?.planId === planId && p?.climate ? { ...p, climate: { ...p.climate, run: next } } : p)
+        } catch (e) {
+          setResult(String(e))
+        } finally {
+          setBuilding(false)
+        }
+      }}>{run ? '重新生成组合板副本' : '确认生成组合板并布线'}</Button>
+    </div>}
     {plan.carrier && !pending && <div className="space-y-1 py-1">
       <p>转接板建议 · {plan.carrier.ports.map(p => p.module).join(' + ')}{plan.carrier.key && ' + 消抖按键'}</p>
-      <Button size="sm" variant="outline" disabled={building} onClick={async () => {
+      <Button size="sm" variant="outline" disabled={tracking} onClick={async () => {
         setBuilding(true)
         try {
           const draft = await window.makerMind?.('carrier-build', { scope, planId: plan.planId })

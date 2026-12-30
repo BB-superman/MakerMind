@@ -1,0 +1,238 @@
+{
+  "scope": {
+    "fingerprint": "c2a463446627328cc0df888ae77637757b46ec0540a91c534ce4601527ab827f",
+    "nets": [
+      "3V3",
+      "ADDR",
+      "BOOT",
+      "CC1",
+      "CC2",
+      "DN",
+      "DP",
+      "EN",
+      "GND",
+      "NRST",
+      "SCL",
+      "SDA",
+      "STRAP2",
+      "STRAP8",
+      "UNIT",
+      "USB_DM",
+      "USB_DP",
+      "VBUS"
+    ],
+    "pins": 137,
+    "parts": 27,
+    "pads": 145,
+    "rules": {
+      "trackGapMil": 6,
+      "clearanceMil": 10,
+      "antenna": [
+        800,
+        1475,
+        1400,
+        1700
+      ]
+    }
+  },
+  "inputRecorded": true,
+  "regionsVerified": true,
+  "copper": {
+    "mm": 696.96110545452,
+    "tracks": 321,
+    "vias": 18,
+    "byNet": {
+      "SDA": {
+        "mm": 52.69428585128768,
+        "vias": 3,
+        "tracks": 20,
+        "minWidthMil": 8.82
+      },
+      "GND": {
+        "mm": 225.68871507674987,
+        "vias": 0,
+        "tracks": 126,
+        "minWidthMil": 10
+      },
+      "ADDR": {
+        "mm": 1.9513101701907551,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 8.82
+      },
+      "NRST": {
+        "mm": 3.339632319898181,
+        "vias": 0,
+        "tracks": 4,
+        "minWidthMil": 8.82
+      },
+      "SCL": {
+        "mm": 39.721102804609814,
+        "vias": 2,
+        "tracks": 15,
+        "minWidthMil": 8.82
+      },
+      "3V3": {
+        "mm": 108.56016864710406,
+        "vias": 2,
+        "tracks": 45,
+        "minWidthMil": 10
+      },
+      "BOOT": {
+        "mm": 44.082665431977034,
+        "vias": 2,
+        "tracks": 14,
+        "minWidthMil": 10
+      },
+      "STRAP2": {
+        "mm": 5.424461669150257,
+        "vias": 0,
+        "tracks": 3,
+        "minWidthMil": 10
+      },
+      "CC2": {
+        "mm": 1.9605311952573599,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 10
+      },
+      "STRAP8": {
+        "mm": 2.1297840395833916,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 10
+      },
+      "DP": {
+        "mm": 28.148350214913457,
+        "vias": 2,
+        "tracks": 11,
+        "minWidthMil": 10
+      },
+      "UNIT": {
+        "mm": 47.62104755116831,
+        "vias": 2,
+        "tracks": 13,
+        "minWidthMil": 10
+      },
+      "CC1": {
+        "mm": 1.9572696776672311,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 10
+      },
+      "USB_DP": {
+        "mm": 5.265379554217292,
+        "vias": 2,
+        "tracks": 5,
+        "minWidthMil": 10
+      },
+      "DN": {
+        "mm": 30.74818728347559,
+        "vias": 0,
+        "tracks": 8,
+        "minWidthMil": 10
+      },
+      "EN": {
+        "mm": 60.8506180981553,
+        "vias": 3,
+        "tracks": 20,
+        "minWidthMil": 10
+      },
+      "VBUS": {
+        "mm": 29.369162737548866,
+        "vias": 0,
+        "tracks": 21,
+        "minWidthMil": 10
+      },
+      "USB_DM": {
+        "mm": 7.448433131565511,
+        "vias": 0,
+        "tracks": 8,
+        "minWidthMil": 10
+      }
+    }
+  },
+  "placement": {
+    "components": 27,
+    "pads": 145,
+    "maxOffsetMil": 0.07071067811859044,
+    "issues": [],
+    "placementMatches": true,
+    "nativeState": "passed",
+    "violations": {},
+    "productionEligible": false
+  },
+  "router": {
+    "success": true,
+    "totalNetsCount": 18,
+    "successNetsCount": 18,
+    "failedNets": [],
+    "duration": 47169
+  },
+  "netMatch": true,
+  "nativePins": 137,
+  "pinDifferences": [],
+  "missingParts": [],
+  "nativeDrc": "passed",
+  "counts": {
+    "pads": 145,
+    "tracks": 321,
+    "vias": 18,
+    "pours": 0
+  },
+  "drcErrors": 123,
+  "drcWarnings": 6,
+  "findings": {
+    "D001": 123,
+    "D006": 1,
+    "D007": 1,
+    "D010": 4
+  },
+  "padErrors": {
+    "INTRA": 20,
+    "TRACK_CLEAR": 3
+  },
+  "padWarnings": 8,
+  "trackClearance": [
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.107mm < 6mil",
+      "a": "TRK#0d57de",
+      "an": "GND",
+      "b": "TRK#c1af9c",
+      "bn": "SDA",
+      "gap": 0.10654463605188053
+    },
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.107mm < 6mil",
+      "a": "TRK#e524ed",
+      "an": "GND",
+      "b": "TRK#c1af9c",
+      "bn": "SDA",
+      "gap": 0.10654463605188053
+    },
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.107mm < 6mil",
+      "a": "TRK#930805",
+      "an": "GND",
+      "b": "TRK#c1af9c",
+      "bn": "SDA",
+      "gap": 0.1065458470626025
+    }
+  ],
+  "antennaKeepoutMil": [
+    800,
+    1475,
+    1400,
+    1700
+  ],
+  "antennaConflicts": [],
+  "productionEligible": false,
+  "failures": [
+    "clearance",
+    "INTRA",
+    "TRACK_CLEAR"
+  ]
+}

@@ -1,3 +1,4 @@
+import {climateActions} from "./c3-flow.mjs";
 import {extensionSkills} from "./extension-skills.mjs";
 import {createRevision,decideRevision,revisionView} from "./carrier-revisions.mjs";
 import {carrierSpec,buildCarrier} from "./carrier.mjs";
@@ -700,6 +701,8 @@ export async function startMakerMind() {
     }
   }
   void autoStartEasyEda();
+  const climate=climateActions({conversations,audit,service:blockService,bin:()=>eda.exe,
+    key:definitionKey,show:path=>shell.showItemInFolder(path)});
   ipcMain.handle("mm:settings", async (event, op, args = {}) => {
     const frame = event.senderFrame;
     if (
@@ -708,6 +711,7 @@ export async function startMakerMind() {
       !/^file:.*\/renderer\/index\.html(?:[?#]|$)/.test(frame.url)
     )
       throw Error("非本地工作台");
+    if (["c3-build","c3-status","c3-show"].includes(op))return climate.handle(op,args);
     if (op === "carrier-version") {
       const s=conversations.state(args.scope);
       const h=s.carrierHistory;
@@ -771,7 +775,7 @@ export async function startMakerMind() {
       if(!["none","draft"].includes(s.kind)||!s.text)throw Error("请先描述产品需求");
       if(s.definition?.key===definitionKey(s)){
         const saved=plans.get("definition:"+s.scope);
-        if(saved?.planId===s.definition.planId)return {...saved,history:revisionView(s.carrierHistory),carrier:s.mode==="auto"?carrierSpec(s.text):undefined};
+        if(saved?.planId===s.definition.planId)return {...saved,climate:climate.preview(s),history:revisionView(s.carrierHistory),carrier:s.mode==="auto"?carrierSpec(s.text):undefined};
       }
       return develop({projectId:s.scope,name:"需求草稿",version:0,items:draftRequirements(s)},"draft");
     }

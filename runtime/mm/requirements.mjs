@@ -162,6 +162,20 @@ export class RequirementsStore {
     writeFileSync(tmp, JSON.stringify(doc, null, 2), { flag: "wx" });
     renameSync(tmp, file);
   }
+  bindHistory(projectId,projectVersion,name,items,drafts) {
+    const history=drafts.map(snapshot=>({...snapshot,projectId}));
+    const next={name:txt(name,200),items};
+    const prior=history.at(-1) || this.get(projectId);
+    const delta=this.diff(prior,next);
+    if(!history.length || delta.domains.length) {
+      history.push({...next,projectId,projectVersion,version:history.length+1,
+        createdAt:Date.now(),checks:[],...delta});
+    } else {
+      history.at(-1).projectVersion=projectVersion;
+    }
+    this.save({schemaVersion:1,projectId,version:history.length,history});
+    return history.at(-1);
+  }
   initialize(projectId, name, text, projectVersion, proposal) {
     const current = this.get(projectId);
     if (current.version) return current;
@@ -336,7 +350,20 @@ export function initialRequirements(text, proposal) {
   return items;
 }
 
+export function approvedSelection(parts) {
+  return parts?.items?.filter(row=>row.choice).map(row=>[row.id,row.choice]) || [];
+}
+
 export function draftRequirements({text,onlineParts}) {
   const current = onlineParts?.approved && !onlineParts.stale && onlineParts.text === text;
-  return initialRequirements(text, current ? onlineParts.plan?.proposal : undefined);
+  const items=initialRequirements(text,current ? onlineParts.plan?.proposal : undefined);
+  const selection=current && approvedSelection(onlineParts);
+  if(selection?.length) {
+    const chosen=requirementItem({category:"component",source:"engineering",
+      text:"已确认选型 · "+selection.map(([ref,code])=>ref+" "+code).join("、")});
+    items.push({...chosen,confirmed:true,selection});
+    const decision=items.find(i=>i.benchRequest);
+    if(decision)decision.basis=basis(items);
+  }
+  return items;
 }

@@ -359,7 +359,7 @@ export class Conversations {
       });
       this.save(s);
       try {
-        this.onGenerated?.(s, online ? (recovering ? s.onlineWrite.list : list)?.plan?.proposal : undefined);
+        this.onGenerated?.(s, online ? (recovering ? s.onlineWrite.list : list) : undefined);
       } catch (error) {
         s.message += " 需求记录保存失败，已保留原对话：" + error.message;
       }

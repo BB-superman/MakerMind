@@ -42,3 +42,35 @@ test("reference facts stay scoped to matching modules and outside user requireme
   assert.match(referencePrompt("SHT30"),/0x44.*0x45/);
   assert.equal(referencePrompt("做一个分压器"),"");
 });
+
+import {bindDefinition,definitionKey} from "./product-definition.mjs";
+test("generation transfers draft history, approved parts, locks and bench across restart",t=>{
+  const root=mkdtempSync(join(tmpdir(),"mm-transfer-"));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const store=new RequirementsStore(root),plans=new PlanRunner({root});
+  const s={scope:"agent-session:transfer",kind:"none",mode:"auto",text:"做一个分压器，锁定 R1"};
+  const save=()=>s.definition=saveDefinition(s,"ADC",store,plans);
+  save();
+  const first=store.get("definition:"+s.scope);
+  const request={analysis:"divider-dc",vin:5,r1:10000,r2:10000};
+  const list=s.onlineParts={text:s.text,approved:true,plan:{proposal:{text:"两颗分压电阻",request}},
+    items:[{id:"R1",choice:"C25804"},{id:"R2",choice:"C25804"}]};
+  save();
+  assert.equal(save().version,2);
+  list.items[1].choice="C4276764";
+  assert.notEqual(definitionKey(s),s.definition.key);
+  Object.assign(s,{kind:"existing",requirementsId:"board",versionId:"uuid",project:"ADC"});
+  const plan=bindDefinition(s,list,store,plans);
+  const reopened=new RequirementsStore(root);
+  const [one,two,three]=reopened.history("board");
+  assert.equal(plan.requirementsVersion,3);
+  assert.equal(one.items[1].id,first.items[1].id);
+  assert.equal(three.items[1].id,one.items[1].id);
+  assert.equal(three.projectVersion,"uuid");
+  assert.equal(two.items.at(-1).selection[1][1],"C25804");
+  assert.equal(three.items.at(-1).selection[1][1],"C4276764");
+  assert.deepEqual(confirmedBench(two.items),request);
+  assert.deepEqual(confirmedBench(three.items),request);
+  assert.equal(bindDefinition(s,list,reopened,new PlanRunner({root})).planId,plan.planId);
+  assert.equal(reopened.get("definition:"+s.scope).version,2);
+});

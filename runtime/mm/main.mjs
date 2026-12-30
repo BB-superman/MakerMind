@@ -1,4 +1,4 @@
-import {definitionKey,saveDefinition} from "./product-definition.mjs";
+import {definitionKey,saveDefinition,bindDefinition} from "./product-definition.mjs";
 import {handlePlanMessage} from './plan-chat.mjs';
 import { app, ipcMain, dialog, safeStorage, shell, webContents } from "electron";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
@@ -450,10 +450,9 @@ export async function startMakerMind() {
     onlineRecover: (write,signal) => recoverOnline(eda,write,signal),
     onlineGenerate: (list,options) => generateOnline(eda.exe,list,options),
     onlineLookup: (code,args) => lookupOnlineParts(eda,code,args),
-    onGenerated: (s, proposal) => {
+    onGenerated: (s, list) => {
       s.requirementsId = metadataKey(s);
-      const record=requirements.initialize(s.requirementsId, s.project, s.text, s.versionId, proposal);
-      plans.make(record,s.versionId);
+      bindDefinition(s,list,requirements,plans);
     },
     models: () => entries,
     current: () => {

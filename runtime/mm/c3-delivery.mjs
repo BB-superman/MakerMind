@@ -63,7 +63,7 @@ export async function exportClimate(v,result,outputRoot){
   save("BOM.csv","\uFEFF"+rows.map(r=>r.map(csv).join(",")).join("\r\n"));
   save("revision.json",{version:v.version,id:v.id,base:v.base,options:v.option,changes:v.diff,conflicts:v.conflicts,locks:v.locks});
   save("README.txt",["MakerMind 桌面温湿度计 V"+v.version+" · 内部开发副本，禁止生产发布",
-    "解压后打开 index.html，拖动三维模型，使用滑块分解。绿色板体仅表示 PCB 外形。",
+    "解压后打开 index.html，拖动三维模型，使用滑块分解。可切换顶层和底层查看走线。器件显示为尺寸包络或中心标记，仅作定位参考。",
     "嘉立创 EDA V4 打开 C3Climate.eprj3 目录中的同名工程。先查看 version-audit.json 中的未通过项。",
     "J1 外接屏引脚顺序为 3V3、SDA、SCL、GND，核对模块实际排针与地址后再连接。",
     "在 firmware 目录用 PlatformIO 执行 pio run -e thermometer。编译所需依赖由 PlatformIO 管理。",

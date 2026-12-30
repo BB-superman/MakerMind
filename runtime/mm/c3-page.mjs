@@ -1,8 +1,9 @@
+import {boardScene} from "./c3-scene.mjs";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 
 // The viewer runs from file:// without fetching a CDN or a local service.
-function viewer(data,dimensions){
+function viewer(data,dimensions,scene){
   const canvas=document.querySelector("canvas"),g=canvas.getContext("webgl",{antialias:true});
   if(!g){canvas.replaceWith("WebGL 不可用，请打开装配 STEP。");return}
   const program=g.createProgram();
@@ -43,14 +44,34 @@ function viewer(data,dimensions){
     }
     return arr;
   });
-  // Board envelope only. The CAD model does not include component bodies.
-  const board=[];
   const [width,depth,thickness,z,top]=dimensions;
-  const points=Array.from({length:8},(_,i)=>[(i&1?1:-1)*width/2,(i&2?1:-1)*depth/2,i&4?thickness:0]);
-  for(const [a,b,c,d,...normal] of [[0,1,3,2,0,0,-1],[4,5,7,6,0,0,1],[0,1,5,4,0,-1,0],
-    [2,3,7,6,0,1,0],[0,2,6,4,-1,0,0],[1,3,7,5,1,0,0]])
-    for(const i of [a,b,c,a,c,d])board.push(...points[i],...normal);
-  meshes.push(new Float32Array(board));
+  function box(arr,x,y,w,d,h,base,angle=0){
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const rotate=(u,v,t)=>[c*u-s*v,s*u+c*v,t];
+    const points=Array.from({length:8},(_,i)=>{
+      const [u,v]=rotate((i&1?1:-1)*w/2,(i&2?1:-1)*d/2,0);
+      return [x+u,y+v,base+(i&4?h:0)];
+    });
+    for(const [a,b,c,d,...normal] of [[0,1,3,2,0,0,-1],[4,5,7,6,0,0,1],[0,1,5,4,0,-1,0],
+      [2,3,7,6,0,1,0],[0,2,6,4,-1,0,0],[1,3,7,5,1,0,0]])
+      for(const i of [a,b,c,a,c,d])arr.push(...points[i],...rotate(...normal));
+  }
+  const board=[],front=[],back=[],parts=[],marks=[],rings=[];
+  box(board,0,0,width,depth,thickness,0);
+  for(const [x,y,u,v,w,layer] of scene.tracks)
+    box(layer===1?front:back,(x+u)/2,(y+v)/2,Math.hypot(u-x,v-y),w,.015,layer===1?thickness:-.015,Math.atan2(v-y,u-x));
+  for(const [x,y,w,d,h,a] of scene.bodies)box(parts,x,y,w,d,h,thickness,a*Math.PI/180);
+  for(const [x,y,layer] of scene.markers)box(marks,x,y,.8,.8,.02,layer===1?thickness+.02:-.04,Math.PI/4);
+  for(const [x,y,d,hole] of scene.holes)for(const side of [1,-1]){
+    for(let i=0;i<20;i++){
+      for(const [step,r] of [[0,hole],[0,d],[1,d],[1,d],[1,hole],[0,hole]]){
+        const angle=(i+step)*Math.PI/10;
+        rings.push(x+r*Math.cos(angle)/2,y+r*Math.sin(angle)/2,side===1?thickness+.018:-.018,0,0,side);
+      }
+    }
+  }
+  for(const a of [board,front,back,parts,marks,rings])meshes.push(new Float32Array(a));
+  const mode=document.querySelector("#mode");
   const buffers=meshes.map(arr=>{
     const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,arr,g.STATIC_DRAW);return b;
   });
@@ -63,30 +84,39 @@ function viewer(data,dimensions){
     canvas.height=Math.round(canvas.clientHeight*devicePixelRatio);
     g.viewport(0,0,canvas.width,canvas.height);
     g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-    const span=Math.min(canvas.width,canvas.height)/48;
+    const span=Math.min(canvas.width,canvas.height)/(mode.value==="assembly"?48:37);
     g.uniform2f(uniform("scale"),span/canvas.width,span/canvas.height);
     g.uniform2f(uniform("angle"),yaw,pitch);
     meshes.forEach((arr,i)=>{
+      if(i<2&&mode.value!=="assembly")return;
       g.bindBuffer(g.ARRAY_BUFFER,buffers[i]);
       for(const [name,offset] of [["p",0],["n",12]]){
         const loc=g.getAttribLocation(program,name);
         g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,3,g.FLOAT,false,24,offset);
       }
-      g.uniform1f(uniform("offset"),[-gap,top+gap,z][i]-top/2);
-      g.uniform3fv(uniform("color"),[[.22,.36,.43],[.68,.8,.85],[.04,.56,.4]][i]);
+      g.uniform1f(uniform("offset"),(i===0?-gap:i===1?top+gap:z)-(mode.value==="assembly"?top/2:z+thickness/2));
+      g.uniform3fv(uniform("color"),[[.22,.36,.43],[.68,.8,.85],[.04,.42,.32],[1,.69,.23],[.38,.76,1],[.23,.23,.29],[1,.93,.75],[1,.85,.46]][i]);
       g.drawArrays(g.TRIANGLES,0,arr.length/6);
     });
   }
   canvas.onpointerdown=e=>{start=[e.clientX,e.clientY,yaw,pitch];canvas.setPointerCapture(e.pointerId)};
   canvas.onpointermove=e=>{if(start){yaw=start[2]+(e.clientX-start[0])*.012;pitch=start[3]+(e.clientY-start[1])*.012;draw()}};
   canvas.onlostpointercapture=()=>{start=null};
+  mode.onchange=()=>{
+    slider.disabled=mode.value!=="assembly";
+    yaw=slider.disabled?0:-.55;
+    pitch=mode.value==="bottom"?-Math.PI/2:slider.disabled?Math.PI/2:.74;
+    draw();
+  };
   slider.oninput=draw;
   window.addEventListener("resize",draw);draw();
 }
 
 const escape=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 export function productPage(root,v,report,rows){
-  const job=JSON.parse(readFileSync(join(root,"cad-job.json"))).parameters;
+  const cad=JSON.parse(readFileSync(join(root,"cad-job.json"))),job=cad.parameters;
+  const scene=boardScene(readFileSync(join(root,"C3Climate.eprj3/pcb/PCB1.epcb2"),"utf8"),
+    JSON.parse(readFileSync(join(root,"native-placement.json"))),cad);
   const meshes=["lower-shell","lid"].map(name=>{
     const bytes=readFileSync(join(root,"enclosure",name+".stl"));
     if(bytes.length!==84+50*bytes.readUInt32LE(80))throw Error("STL 数据不完整");
@@ -110,11 +140,14 @@ a{color:#006d66;text-decoration:underline;text-underline-offset:4px}em,.failed{c
 <h1>桌面温湿度计</h1><p>ESP32-C3-MINI-1 · SHT30 · 外接 OLED · ${v.option.unitKey?"温标切换键":"无温标键"}</p>
 <nav><a href="C3Climate.eprj3/">EDA 工程</a><a href="enclosure/enclosure.step">装配 STEP</a><a href="firmware/">固件</a><a href="BOM.csv">物料表</a><a href="version-audit.json">审计数据</a><a href="README.txt">使用说明</a></nav>
 <div class="grid"><section><canvas aria-label="外壳与 PCB 外形三维模型"></canvas>
+<select id="mode" aria-label="三维视图"><option value="assembly">整机装配</option><option value="top">PCB 顶层</option><option value="bottom">PCB 底层</option></select>
 <label>装配 <input id="spread" type="range" min="0" max="20" value="12"> 分解</label>
-<small>拖动旋转 · 实际外壳网格与绿色 PCB 外形，不含器件实体</small></section>
+<small>拖动旋转 · ${scene.tracks.length} 段走线（顶层橙、底层蓝） · ${scene.holes.length} 个过孔环<br>
+深色为 ${scene.bodies.length} 个器件尺寸包络，浅色菱形为 ${scene.markers.length} 个尺寸不全的器件中心。未显示焊盘和铺铜，非精确装配模型。</small></section>
 <section><h2>版本概览</h2><p>${dims[0]} × ${dims[1]} mm · 双层板</p><p>${escape(v.summary)}</p>
 <h2>变更与锁定</h2><p>锁定 ${escape(v.locks.join("、")||"无")}</p><ul>${list([...v.diff,...v.conflicts])||"<li>初始开发版本</li>"}</ul></section></div>
 <section><h2>检查记录 · ${report.counts.passed||0} / ${report.checks.length} 通过</h2><table>${report.checks.map(c=>`<tr><td class="${c.state}">${labels[c.state]}</td><td>${escape(c.tool)}</td><td>${escape(c.message)}<small>${escape(c.evidence.join(" · "))}</small></td></tr>`).join("")}</table></section>
 <section><h2>物料 · 总价未知</h2><table>${rows.map((row,i)=>"<tr>"+row.map(value=>i?"<td>"+escape(value)+"</td>":"<th>"+escape(value)+"</th>").join("")+"</tr>").join("")}</table></section>
-<script>(${viewer.toString()})(${JSON.stringify(meshes)},${JSON.stringify(dims)})</script></html>`;
+<script>(${viewer.toString()})(${JSON.stringify(meshes)},${JSON.stringify(dims)},${JSON.stringify(scene)})</script></html>`;
 }
+

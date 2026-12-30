@@ -1,3 +1,4 @@
+import {passiveResponse} from "./simulation.mjs";
 import {carrierSpec,checkCarrierInterfaces} from "./carrier-spec.mjs";
 import {join} from "node:path";
 import {existsSync,readFileSync,writeFileSync,renameSync,mkdirSync} from "node:fs";
@@ -160,7 +161,7 @@ export class PlanRunner {
       }
       case "calculate":
         if(!request)return block("缺少与当前需求一致的仿真方案，请重新核对推荐参数");
-        return ok(request.frequency?"截止频率 "+request.frequency.toFixed(3)+" Hz":"输出 "+request.vin*request.r2/(request.r1+request.r2)+" V",request);
+        return ok(request.frequency?"截止频率 "+request.frequency.toFixed(3)+" Hz":"输出 "+request.vin*passiveResponse(request).gain+" V",request);
       case "simulation":{
         if(!request)return block("缺少仿真参数");
         const data=await this.simulate(request);

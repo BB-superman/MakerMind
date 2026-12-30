@@ -84,3 +84,27 @@ test("passive product keeps approved bench after enclosure edits but invalidates
   assert.equal(confirmedBench(third.items),undefined);
   assert.equal(develop(third,"v",next).tasks.find(t=>t.taskId==="simulation").status,"待复核");
 });
+
+test("loaded divider must meet the functional target under the stated load",()=>{
+  const goal="把 5V 信号降到 2.5V 供采样，ADC 输入阻抗 10kΩ";
+  assert.throws(()=>recommendBench("divider",parts,goal),/不符/);
+  const result=recommendBench("divider",[{id:"R1",value:"5k"},parts[1]],goal);
+  assert.equal(result.request.rl,10000);
+  assert.match(result.text,/2.5V/);
+});
+test("source and load change the RC passband and relative cutoff",()=>{
+  const proposal=recommendBench("rc-lowpass",[parts[0],{id:"C1",value:"100nF"}],
+    "滤除高频噪声，源内阻 2kΩ，负载 12kΩ");
+  assert.equal(proposal.request.rs,2000);
+  assert.equal(proposal.request.rl,12000);
+  assert.equal(proposal.request.frequency.toFixed(3),"265.258");
+  assert.match(proposal.text,/直流增益 0\.5/);
+});
+
+test("restored requirements keep external impedances out of the BOM",()=>{
+  const fromText=text=>confirmedBench([{text,confirmed:true}]);
+  assert.equal(fromText("分压器，5V 输入，一颗 10kΩ 电阻，负载 10kΩ，输出 2.5V"),undefined);
+  assert.deepEqual(fromText("分压器，负载 10kΩ，5V 输入，5kΩ 和 10kΩ，输出 2.5V"),
+    {analysis:"divider-dc",vin:5,r1:5000,r2:10000,rl:10000});
+  assert.equal(fromText("RC 低通，源内阻 2kΩ，负载 12kΩ，10kΩ 100nF").frequency.toFixed(3),"265.258");
+});

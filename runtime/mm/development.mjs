@@ -1,6 +1,7 @@
 import {carrierSpec} from "./carrier-spec.mjs";
 import {circuitReferences} from "./circuit-references.mjs";
-import {basis,signalGoal} from "./functional-wish.mjs";
+import {passiveResponse} from "./simulation.mjs";
+import {basis,signalGoal,passivePorts} from "./functional-wish.mjs";
 import {createHash,randomUUID} from "node:crypto";
 export const digest = data => createHash("sha256").update(JSON.stringify(data)).digest("hex");
 export function scale(text) {
@@ -8,7 +9,8 @@ export function scale(text) {
   if (/增加.*按键|制定.*计划|重新规划|制作|设计|创建/.test(text)) return "plan";
   return /修改|改成|换成|移动/.test(text) ? "change" : "answer";
 }
-export function bench(text) {
+export function bench(input) {
+  const {ports,components:text}=passivePorts(input);
   const resistors = [...text.matchAll(/(\d+(?:\.\d+)?)\s*([kKM]?)\s*(?:Ω|欧|ohm|(?=电阻))/gi)]
     .map(m=>Number(m[1])*({k:1000,K:1000,M:1e6}[m[2]]||1));
   const [r,r2] = resistors;
@@ -16,14 +18,14 @@ export function bench(text) {
     const cap=text.match(/(\d+(?:\.\d+)?)\s*([pnµu])F/i);
     if (!r || !cap) return;
     const c=Number(cap[1])*({p:1e-12,n:1e-9,u:1e-6,µ:1e-6}[cap[2].toLowerCase()]);
-    if(c>0) return {analysis:"rc-lowpass-ac",r,c,frequency:1/(2*Math.PI*r*c)};
+    if(c>0) return {analysis:"rc-lowpass-ac",r,c,...ports,frequency:passiveResponse({r,c,...ports}).cutoff};
   } else if (/分压/.test(text)) {
     const volts=[...text.matchAll(/(\d+(?:\.\d+)?)\s*V/gi)].map(m=>Number(m[1]));
     const pair=/(?:两|二|(?<![\d.])2)\s*(?:个|只|颗|枚|支)\s*(?:(?:相同|等值)(?:的)?\s*)?(?:电阻|\d+(?:\.\d+)?\s*[kKM]?\s*(?:Ω|欧|ohm|电阻))|(?:电阻|阻值|R1\s*(?:和|与|、|及)\s*R2)\s*(?:相同|等值|均为|各为|各)|(?:相同|等值)(?:的)?\s*电阻/i.test(text);
     if(resistors.length>2)return;
     const bottom=r2 ?? (pair?r:0);
-    if(r && bottom && volts.length===2 && Math.abs(volts[0]*bottom/(r+bottom)-volts[1])<1e-6)
-      return {analysis:"divider-dc",vin:volts[0],r1:r,r2:bottom};
+    if(r && bottom && volts.length===2 && Math.abs(volts[0]*passiveResponse({r1:r,r2:bottom,...ports}).gain-volts[1])<1e-6)
+      return {analysis:"divider-dc",vin:volts[0],r1:r,r2:bottom,...ports};
   }
 }
 export function confirmedBench(items) {

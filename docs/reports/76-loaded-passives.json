@@ -1,0 +1,124 @@
+[
+  {
+    "id": "sim-5e56bdc5-9a05-4664-ad3f-0514adacff42",
+    "engine": "47",
+    "request": {
+      "analysis": "divider-dc",
+      "vin": 5,
+      "r1": 10000,
+      "r2": 10000
+    },
+    "netlistSha256": "511f3f0d4f19fd58db1cca552d81836c6e077b7976054c6398f60616c3c1948a",
+    "measured": {
+      "vout": 2.5
+    },
+    "handCalculation": {
+      "vout": 2.5
+    },
+    "comparison": {
+      "status": "passed",
+      "absoluteError": 0
+    },
+    "status": "passed"
+  },
+  {
+    "id": "sim-7ea98005-10d6-4e66-acca-fa5c13fcf710",
+    "engine": "47",
+    "request": {
+      "analysis": "divider-dc",
+      "rl": 10000,
+      "vin": 5,
+      "r1": 10000,
+      "r2": 10000
+    },
+    "netlistSha256": "329a4253fb463f77433b7f33372f3f5dd43069183c545baca7831af6d2f95163",
+    "measured": {
+      "vout": 1.666667
+    },
+    "handCalculation": {
+      "vout": 1.6666666666666665
+    },
+    "comparison": {
+      "status": "passed",
+      "absoluteError": 3.33333333379926e-7
+    },
+    "status": "passed"
+  },
+  {
+    "id": "sim-65a39e6d-9e0d-4ea8-9140-851ecaa68630",
+    "engine": "47",
+    "request": {
+      "analysis": "rc-lowpass-ac",
+      "r": 10000,
+      "c": 1.0000000000000001e-7,
+      "frequency": 159.15494309189532
+    },
+    "netlistSha256": "ce0dfbe3e96ca6d7916c56e93619c282e91ace1d0938e44c136ba45d283dfbfa",
+    "measured": {
+      "magnitude": 0.7071068,
+      "phaseDegrees": -45
+    },
+    "handCalculation": {
+      "magnitude": 0.7071067811865476,
+      "phaseDegrees": -45
+    },
+    "comparison": {
+      "status": "passed",
+      "magnitudeError": 1.881345246257382e-8,
+      "phaseErrorDegrees": 0
+    },
+    "status": "passed"
+  },
+  {
+    "id": "sim-05b8ce15-db14-49e8-bbeb-3db5c547dd0d",
+    "engine": "47",
+    "request": {
+      "analysis": "rc-lowpass-ac",
+      "rs": 2000,
+      "rl": 12000,
+      "r": 10000,
+      "c": 1.0000000000000001e-7,
+      "frequency": 265.2582384864922
+    },
+    "netlistSha256": "8c4e5acd9a3fdce8f9c85a0f68846e6f96567a391ce090e09fdc43473d8c5cf9",
+    "measured": {
+      "magnitude": 0.3535534,
+      "phaseDegrees": -45
+    },
+    "handCalculation": {
+      "magnitude": 0.3535533905932738,
+      "phaseDegrees": -45
+    },
+    "comparison": {
+      "status": "passed",
+      "magnitudeError": 9.40672623128691e-9,
+      "phaseErrorDegrees": 0
+    },
+    "status": "passed"
+  },
+  {
+    "id": "sim-c8be297c-5cff-4fc6-9911-f77644223703",
+    "engine": "47",
+    "request": {
+      "analysis": "rc-lowpass-tran",
+      "rs": 2000,
+      "rl": 12000,
+      "r": 10000,
+      "c": 1.0000000000000001e-7,
+      "vin": 5,
+      "time": 0.0006
+    },
+    "netlistSha256": "e85f8456007b050bc62ac18a82d7224b3854a741aefc92794b456e18df667d7b",
+    "measured": {
+      "vout": 1.580308
+    },
+    "handCalculation": {
+      "vout": 1.5803013970713942
+    },
+    "comparison": {
+      "status": "passed",
+      "absoluteError": 0.0000066029286058810754
+    },
+    "status": "passed"
+  }
+]

@@ -14,9 +14,9 @@ import { join, resolve } from "node:path";
 const execFileAsync = promisify(execFile);
 
 const ANALYSIS_KEYS = {
-  "divider-dc": new Set(["analysis", "vin", "r1", "r2"]),
-  "rc-lowpass-ac": new Set(["analysis", "r", "c", "frequency"]),
-  "rc-lowpass-tran": new Set(["analysis", "r", "c", "vin", "time"]),
+  "divider-dc": new Set(["analysis", "rs", "rl", "vin", "r1", "r2"]),
+  "rc-lowpass-ac": new Set(["analysis", "rs", "rl", "r", "c", "frequency"]),
+  "rc-lowpass-tran": new Set(["analysis", "rs", "rl", "r", "c", "vin", "time"]),
 };
 
 function clean(value) {
@@ -62,9 +62,12 @@ export function parseRequest(raw) {
   const allowed = ANALYSIS_KEYS[analysis];
   if (!allowed) throw Error("不支持的仿真测试台");
   if (Object.keys(raw).some((key) => !allowed.has(key))) throw Error("仿真请求包含未允许参数");
+  const ports = {};
+  if (raw.rs !== undefined) ports.rs = inRange(parseEngineering(raw.rs,"resistance"),0,1e9,"源内阻");
+  if (raw.rl !== undefined) ports.rl = inRange(parseEngineering(raw.rl,"resistance"),1e-3,1e12,"负载电阻");
   if (analysis === "divider-dc") {
     return {
-      analysis,
+      analysis, ...ports,
       vin: inRange(parseEngineering(raw.vin, "voltage", "10"), -1e6, 1e6, "输入电压"),
       r1: inRange(parseEngineering(raw.r1, "resistance", "10k"), 1e-3, 1e9, "R1"),
       r2: inRange(parseEngineering(raw.r2, "resistance", "10k"), 1e-3, 1e9, "R2"),
@@ -72,7 +75,7 @@ export function parseRequest(raw) {
   }
   if (analysis === "rc-lowpass-ac") {
     return {
-      analysis,
+      analysis, ...ports,
       r: inRange(parseEngineering(raw.r, "resistance", "1k"), 1e-3, 1e9, "R"),
       c: inRange(parseEngineering(raw.c, "capacitance", "100n"), 1e-15, 1, "C"),
       frequency: inRange(
@@ -84,7 +87,7 @@ export function parseRequest(raw) {
     };
   }
   return {
-    analysis,
+    analysis, ...ports,
     r: inRange(parseEngineering(raw.r, "resistance", "1k"), 1e-3, 1e9, "R"),
     c: inRange(parseEngineering(raw.c, "capacitance", "100n"), 1e-15, 1, "C"),
     vin: inRange(parseEngineering(raw.vin, "voltage", "5"), -1e6, 1e6, "输入电压"),
@@ -96,12 +99,25 @@ function spiceNumber(value) {
   return Number(value).toPrecision(12);
 }
 
+export function passiveResponse({r, r1, r2, c, rs=0, rl=Infinity}) {
+  const series = (r1 ?? r) + rs;
+  const shunt = r2 === undefined ? rl : 1/(1/r2 + 1/rl);
+  const gain = 1/(1 + series/shunt);
+  const tau = series * gain * c;
+  return c === undefined ? {gain} : {gain, tau, cutoff:1/(2*Math.PI*tau)};
+}
+
 function buildNetlist(request) {
+  const ports = [
+    ...(request.rs ? [`RS in drive ${spiceNumber(request.rs)}`] : []),
+    ...(request.rl ? [`RL out 0 ${spiceNumber(request.rl)}`] : []),
+  ];
+  const drive = request.rs ? "drive" : "in";
   if (request.analysis === "divider-dc") {
     return [
       "* MakerMind fixed divider DC bench",
       `V1 in 0 DC ${spiceNumber(request.vin)}`,
-      `R1 in out ${spiceNumber(request.r1)}`,
+      ...ports, `R1 ${drive} out ${spiceNumber(request.r1)}`,
       `R2 out 0 ${spiceNumber(request.r2)}`,
       ".op",
       ".control",
@@ -118,7 +134,7 @@ function buildNetlist(request) {
     return [
       "* MakerMind fixed RC low-pass AC bench",
       "V1 in 0 DC 0 AC 1",
-      `R1 in out ${spiceNumber(request.r)}`,
+      ...ports, `R1 ${drive} out ${spiceNumber(request.r)}`,
       `C1 out 0 ${spiceNumber(request.c)}`,
       `.ac lin 1 ${f} ${f}`,
       ".control",
@@ -135,7 +151,7 @@ function buildNetlist(request) {
   return [
     "* MakerMind fixed RC low-pass transient bench",
     `V1 in 0 PULSE(0 ${spiceNumber(request.vin)} 0 1n 1n ${spiceNumber(Math.max(request.time * 2, 1e-6))} ${spiceNumber(Math.max(request.time * 4, 2e-6))})`,
-    `R1 in out ${spiceNumber(request.r)}`,
+    ...ports, `R1 ${drive} out ${spiceNumber(request.r)}`,
     `C1 out 0 ${spiceNumber(request.c)}`,
     `.tran ${spiceNumber(request.time / 100)} ${spiceNumber(request.time)}`,
     ".control",
@@ -150,18 +166,19 @@ function buildNetlist(request) {
 }
 
 function handCalculation(request) {
+  const {gain,tau} = passiveResponse(request);
   if (request.analysis === "divider-dc") {
-    return { vout: request.vin * request.r2 / (request.r1 + request.r2) };
+    return { vout: request.vin * gain };
   }
   if (request.analysis === "rc-lowpass-ac") {
-    const omegaRc = 2 * Math.PI * request.frequency * request.r * request.c;
+    const omegaRc = 2 * Math.PI * request.frequency * tau;
     return {
-      magnitude: 1 / Math.sqrt(1 + omegaRc * omegaRc),
+      magnitude: gain / Math.sqrt(1 + omegaRc * omegaRc),
       phaseDegrees: -Math.atan(omegaRc) * 180 / Math.PI,
     };
   }
   return {
-    vout: request.vin * (1 - Math.exp(-request.time / (request.r * request.c))),
+    vout: request.vin * gain * (1 - Math.exp(-request.time / tau)),
   };
 }
 

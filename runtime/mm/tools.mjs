@@ -23,7 +23,7 @@ const spec={
  eda_list_blocks:['project','列出本地已注册的官方标准电路模块清单、版本、来源、许可证、参数、端口和约束。'],
  eda_inspect_block:['project','读取指定官方标准电路模块的完整 BlockManifest。'],
  eda_simulation_capabilities:['project','检测本机 ngspice 与嘉立创官方仿真网表接口的真实可用状态。'],
- eda_run_simulation:['project','仅使用对应测试台的参数。divider-dc 只传 analysis,vin,r1,r2。rc-lowpass-ac 只传 analysis,r,c,frequency，禁止传 vin。rc-lowpass-tran 只传 analysis,r,c,vin,time。电容 100nF 写成 100n，电阻 10kΩ 写成 10k。返回手算与真实仿真结果。'],
+ eda_run_simulation:['project','三种测试台均可附加 rs 信号源串联内阻、rl 输出并联负载，仅明确指定时传入。其余参数如下。divider-dc 只传 analysis,vin,r1,r2。rc-lowpass-ac 只传 analysis,r,c,frequency，禁止传 vin。rc-lowpass-tran 只传 analysis,r,c,vin,time。电容 100nF 写成 100n，电阻 10kΩ 写成 10k。返回手算与真实仿真结果。'],
  eda_cross_domain_status:['project','读取当前激活的电子/结构/固件协同版本、锁定约束、STEP/STL 回读和固件编译状态；只读，不暴露完整工程内容。'],
  eda_propose_change:['project','直接为一个或多个修改请求生成真实工程 ChangeSet 并等待用户确认，绝不直接修改或保存工程。一次最多 8 个不同目标；原理图改名时可省略 expected，由服务端读取当前值。'],
  wish_generate:['project','在 MakerMind 新建的空白本地工程草稿中，按用户许愿调用已安装的嘉立创官方 Skill 生成并校验原理图和 PCB。仅用于从零设计新电路，不用于查询或修改已有工程。'],
@@ -48,7 +48,7 @@ export const tools=Object.entries(spec).map(([name,[,description]])=>{
   dx:{type:'number',description:'PCB X 方向增量，仅移动时提供'},
   dy:{type:'number',description:'PCB Y 方向增量，仅移动时提供'},
  }
- return {type:'function',function:{name,description,parameters:{type:'object',properties:find?{ref:{type:'string',description:'位号如 U3'}}:inspectSkill?{id:{type:'string',description:'Skill 标识'},file:{type:'string',description:'可选的 Skill 内相对文件路径，默认 SKILL.md'}}:partEvidence?{mpn:{type:'string',description:'制造商料号或供应商料号'}}:inspectBlock?{id:{type:'string',description:'BlockManifest 标识'}}:runSimulation?{analysis:{type:'string',enum:['divider-dc','rc-lowpass-ac','rc-lowpass-tran'],description:'固定测试台'},vin:{type:'string',description:'输入电压，如 10 或 5V'},r1:{type:'string',description:'分压上臂电阻，如 10k'},r2:{type:'string',description:'分压下臂电阻，如 20k'},r:{type:'string',description:'RC 电阻，如 1k'},c:{type:'string',description:'RC 电容，如 100n'},frequency:{type:'string',description:'AC 频率，如 100Hz 或 1kHz'},time:{type:'string',description:'瞬态时间点，如 100us'}}:wish?{wish:{type:'string',description:'用户希望生成的电路或产品的完整需求，包含电源、接口、功能和尺寸约束'}}:proposal?{
+ return {type:'function',function:{name,description,parameters:{type:'object',properties:find?{ref:{type:'string',description:'位号如 U3'}}:inspectSkill?{id:{type:'string',description:'Skill 标识'},file:{type:'string',description:'可选的 Skill 内相对文件路径，默认 SKILL.md'}}:partEvidence?{mpn:{type:'string',description:'制造商料号或供应商料号'}}:inspectBlock?{id:{type:'string',description:'BlockManifest 标识'}}:runSimulation?{analysis:{type:'string',enum:['divider-dc','rc-lowpass-ac','rc-lowpass-tran'],description:'固定测试台'},rs:{type:"string",description:"源内阻，如 1k"},rl:{type:"string",description:"负载电阻，如 100k"},vin:{type:'string',description:'输入电压，如 10 或 5V'},r1:{type:'string',description:'分压上臂电阻，如 10k'},r2:{type:'string',description:'分压下臂电阻，如 20k'},r:{type:'string',description:'RC 电阻，如 1k'},c:{type:'string',description:'RC 电容，如 100n'},frequency:{type:'string',description:'AC 频率，如 100Hz 或 1kHz'},time:{type:'string',description:'瞬态时间点，如 100us'}}:wish?{wish:{type:'string',description:'用户希望生成的电路或产品的完整需求，包含电源、接口、功能和尺寸约束'}}:proposal?{
   ...operationProperties,
   operations:{type:'array',minItems:1,maxItems:8,description:'一次确认的多个不同目标修改；与顶层 kind/ref 二选一',items:{type:'object',properties:operationProperties,required:['kind','ref'],additionalProperties:false}},
  }:{},required:find?['ref']:inspectSkill?['id']:partEvidence?['mpn']:inspectBlock?['id']:runSimulation?['analysis']:wish?['wish']:[],additionalProperties:false}}}

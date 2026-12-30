@@ -1,0 +1,6299 @@
+{
+  "repositories": {
+    "easyeda-enhanced-pcb-skill": {
+      "version": "未标语义版本",
+      "commit": "2b890f45198f82c07c5e8ae7408d6e978fb16f31",
+      "date": "2026-12-30",
+      "license": "Apache-2.0",
+      "licenseSource": "LICENSE#L1-L3",
+      "url": "https://github.com/easyeda/easyeda-enhanced-pcb-skill/blob/2b890f45198f82c07c5e8ae7408d6e978fb16f31/"
+    },
+    "easyeda-schematic-review-skill": {
+      "version": "0.0.2",
+      "commit": "e025efc9dae1bd7018b4184426a0ee234ba2f811",
+      "date": "2026-12-16",
+      "license": "Apache-2.0",
+      "licenseSource": "LICENSE#L1-L3",
+      "url": "https://github.com/easyeda/easyeda-schematic-review-skill/blob/e025efc9dae1bd7018b4184426a0ee234ba2f811/"
+    },
+    "easyeda-enhanced-schematic-skill": {
+      "version": "1.2.0",
+      "commit": "0c4b9a0ad94d532923dee5c828a6efa7444f4506",
+      "date": "2026-07-31",
+      "license": "MIT（元数据声明，无独立许可文件）",
+      "licenseSource": "SKILL.md#L8-L11",
+      "url": "https://github.com/easyeda/easyeda-enhanced-schematic-skill/blob/0c4b9a0ad94d532923dee5c828a6efa7444f4506/"
+    }
+  },
+  "strategies": [
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 14,
+      "strategy": "存储器先核字节组",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 15,
+      "strategy": "参考板先分辨可迁移条件",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 16,
+      "strategy": "先估算全板空间",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 17,
+      "strategy": "局部也查整条高速链",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 18,
+      "strategy": "只审模式隔离写入",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 20,
+      "strategy": "使用当前授权的原生入口",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 24,
+      "strategy": "工程板页和装配组合一起锁定",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 25,
+      "strategy": "从原理图反查接口成员",
+      "tool": "scripts\\net_naming.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 26,
+      "strategy": "用支路预算定通道",
+      "tool": "scripts\\channels.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 27,
+      "strategy": "高速组比较孔深与参考面",
+      "tool": "scripts\\hs_review.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 28,
+      "strategy": "手工改线也跑候选检查",
+      "tool": "scripts\\preflight.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 29,
+      "strategy": "保存重开再量实际几何",
+      "tool": "scripts\\verify_readback.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 33,
+      "strategy": "备份同版复核器件丝印边界",
+      "tool": "scripts\\silk_outlines.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 34,
+      "strategy": "从两端按盘边找最近可行孔",
+      "tool": "scripts\\near_fanout.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 35,
+      "strategy": "原生差分极性及装配方向盘点",
+      "tool": "scripts\\pair_inventory.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 36,
+      "strategy": "双BGA比较多组相对位置",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 37,
+      "strategy": "控制器与通道编号参与网名解析",
+      "tool": "scripts\\net_naming.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 38,
+      "strategy": "同组同层按自动和显式两套输入核对",
+      "tool": "scripts\\same_layer.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 39,
+      "strategy": "最坏并联分流决定线宽",
+      "tool": "scripts\\current_width.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 40,
+      "strategy": "按物料核实四线采样对象",
+      "tool": "scripts\\kelvin.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 41,
+      "strategy": "相邻同网长盘防跨缝短搭",
+      "tool": "scripts\\pad_edges.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 42,
+      "strategy": "以弧切线而非弦检查接角",
+      "tool": "scripts\\acute_angles.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 43,
+      "strategy": "全层检查直线方向",
+      "tool": "scripts\\track_angles.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 44,
+      "strategy": "枚举接点的所有同层线对",
+      "tool": "scripts\\acute_angles.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 45,
+      "strategy": "旋转焊盘按本地边界判出口",
+      "tool": "scripts\\escape_shape.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 46,
+      "strategy": "补长使用相切圆弧",
+      "tool": "scripts\\round_tune.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 47,
+      "strategy": "电源铜区检查凹角与外尖角",
+      "tool": "scripts\\copper_corners.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 51,
+      "strategy": "先按走线后按网络组去重",
+      "tool": "scripts\\reference_set.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "SKILL.md",
+      "line": 53,
+      "strategy": "区分离线、写入和重开证据",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 52,
+      "strategy": "已开PCB先用选定客户端会话取快照",
+      "tool": "scripts\\cli_snapshot.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 73,
+      "strategy": "窗口和工程双重定位",
+      "tool": "scripts\\eda_session.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 87,
+      "strategy": "独立板声明须先排除关联原理图",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 98,
+      "strategy": "快速盘点与含DRC及导出的采集分开",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 104,
+      "strategy": "原始mil转Plan毫米，焊盘数组另辨单位",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 105,
+      "strategy": "原生层ID与从顶计数分开",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 106,
+      "strategy": "CAM偏移用三处非共线特征复核",
+      "tool": "scripts\\foil.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 107,
+      "strategy": "板厂层叠版本须可定位",
+      "tool": "scripts\\stackup.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 111,
+      "strategy": "现有工程跳过创建阶段",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 118,
+      "strategy": "创建结果不明先核回执再决定重试",
+      "tool": "scripts\\new_design.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 126,
+      "strategy": "类间矩阵和区域须另建，脚本不包办",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 149,
+      "strategy": "离线编译后再逐条提交",
+      "tool": "scripts\\network_rules.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 156,
+      "strategy": "检查NET、DIFF_PAIR和DIFFER_ENTAIL真实绑定",
+      "tool": "scripts\\network_rules.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 178,
+      "strategy": "octo无避障，fill与pour分开",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 179,
+      "strategy": "圆弧保留图元标识和中心线参数",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 182,
+      "strategy": "绑定候选与配置摘要，待审状态不当通过",
+      "tool": "scripts\\preflight.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 183,
+      "strategy": "精简写入仍须查铜相关项目",
+      "tool": "scripts\\apply_plan.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 197,
+      "strategy": "对齐意图、应用、保存和复验四份证据",
+      "tool": "scripts\\verify_readback.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 201,
+      "strategy": "克隆可复用PCB标识，备份身份还要比对焊盘与铜",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/workflow.md",
+      "line": 226,
+      "strategy": "未建模封装延迟和孔段独立列缺口",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 30,
+      "strategy": "显式组与识别组并查",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 31,
+      "strategy": "USB两根数据线同组",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 32,
+      "strategy": "同端口同Lane匹配收发极性",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 33,
+      "strategy": "串行总线识别同组",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 34,
+      "strategy": "DDR以字节为单位",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 37,
+      "strategy": "跟踪实际端点与弧",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 54,
+      "strategy": "Type-C先试同层，局部跨接须有原因",
+      "tool": "scripts\\typec_escape.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 56,
+      "strategy": "核实同面四个数据盘和端口",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 57,
+      "strategy": "两臂与公共段覆盖全部线孔，拒绝额外支路",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 58,
+      "strategy": "局部限两个普通过孔",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 59,
+      "strategy": "两种插向分别过窗口，局部例外不扩展到主干",
+      "tool": "scripts\\pair_windows.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 67,
+      "strategy": "跨脚两臂默认总长上限4mm",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 68,
+      "strategy": "汇合再绕层默认近脚至回孔上限4mm",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 69,
+      "strategy": "异层总长只在显式配置时限制",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 77,
+      "strategy": "正负取样按器件引脚成对声明",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 83,
+      "strategy": "同网窄间隙须各自出盘再汇合",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 89,
+      "strategy": "镜像比较逐层铜及孔位置",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 95,
+      "strategy": "方向偏差超过0.1°列阻塞",
+      "tool": "scripts\\audit_routes.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 120,
+      "strategy": "以线与真实轮廓交点衡量出线",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 129,
+      "strategy": "未拆段三通也参与检查",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 131,
+      "strategy": "优先移动接点再改变走线",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 143,
+      "strategy": "补偿窗记录首末肩弧ID并重开核实",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 172,
+      "strategy": "差分共用一条补偿中心线",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 181,
+      "strategy": "折线假弧单列复核",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 203,
+      "strategy": "串阻前后分段跟踪端点",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 207,
+      "strategy": "铜连通变化另查",
+      "tool": "scripts\\copper_links.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/route-style.md",
+      "line": 208,
+      "strategy": "比较重铺前后铜面",
+      "tool": "scripts\\pour_delta.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/routing-space.md",
+      "line": 7,
+      "strategy": "比较朝向后再压缩空间",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/routing-space.md",
+      "line": 32,
+      "strategy": "两端独立搜索换层位置",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/routing-space.md",
+      "line": 33,
+      "strategy": "测量盘边到孔环而非孔中心",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/routing-space.md",
+      "line": 36,
+      "strategy": "不能贴盘时逐孔说明原因",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/routing-space.md",
+      "line": 43,
+      "strategy": "候选和重开版本重复检查出口",
+      "tool": "scripts\\fanout_gate.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/routing-space.md",
+      "line": 50,
+      "strategy": "两面阻焊开窗均参与搜索",
+      "tool": "scripts\\mask_model.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/routing-space.md",
+      "line": 52,
+      "strategy": "在原网格外增加更严格的搜索边界",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/routing-space.md",
+      "line": 53,
+      "strategy": "缺少开窗数据时保留阻焊缺口",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 7,
+      "strategy": "球位图独立核对",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 8,
+      "strategy": "间距与朝向联合比较",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 9,
+      "strategy": "按字节安排出口",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 10,
+      "strategy": "实际端点计量",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 11,
+      "strategy": "优先缩短慢路径",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 12,
+      "strategy": "最终图元重算",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 16,
+      "strategy": "平顶补偿仅估算空间",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 46,
+      "strategy": "端点分段",
+      "tool": "scripts\\path_scope.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 47,
+      "strategy": "差分主干窗口",
+      "tool": "scripts\\pair_windows.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 48,
+      "strategy": "核对孔错位",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 49,
+      "strategy": "先比较移件",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 50,
+      "strategy": "追踪路径下参考面",
+      "tool": "scripts\\plane_corridor.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 51,
+      "strategy": "量化孔间剩铜",
+      "tool": "scripts\\plane_web.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/high-speed-practice.md",
+      "line": 52,
+      "strategy": "叠加丝印和钻孔",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/net-naming.md",
+      "line": 61,
+      "strategy": "别名精确映射旧网",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/net-naming.md",
+      "line": 62,
+      "strategy": "原生差分声明须核极性",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/net-naming.md",
+      "line": 63,
+      "strategy": "expected明确应有成员",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/net-naming.md",
+      "line": 64,
+      "strategy": "自定义接口按功能命名",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/acceptance.md",
+      "line": 10,
+      "strategy": "允许共线合并但支路不可丢失",
+      "tool": "scripts\\compare_snapshots.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/acceptance.md",
+      "line": 11,
+      "strategy": "成像分层与同倍率核对",
+      "tool": "scripts\\proof_view.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/acceptance.md",
+      "line": 12,
+      "strategy": "拒用旧DRC或仍在计算的零值，取全分页飞线",
+      "tool": "scripts\\native_checks.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/acceptance.md",
+      "line": 55,
+      "strategy": "人工复核独立留痕",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/acceptance.md",
+      "line": 75,
+      "strategy": "盖油孔仍对照真实钻孔",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/acceptance.md",
+      "line": 88,
+      "strategy": "高速结论按证据范围给出",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 17,
+      "strategy": "索引绑定来源",
+      "tool": "scripts\\qa_matrix.py"
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 18,
+      "strategy": "工作簿只读",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 19,
+      "strategy": "CSV原字段保留",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 20,
+      "strategy": "多实例附全部检查对象",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 21,
+      "strategy": "表格完整不代表合格",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 48,
+      "strategy": "启用检查不等于允许连盘",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 49,
+      "strategy": "距离测量基准区分",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 50,
+      "strategy": "对内与对外间距分开",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 51,
+      "strategy": "制造极限不作日常设计目标",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 52,
+      "strategy": "并行信号按实际对象核算",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 53,
+      "strategy": "整网与分段偏斜分开",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 54,
+      "strategy": "载流按完整路径判断",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-pcb-skill",
+      "file": "references/qa.md",
+      "line": 55,
+      "strategy": "示例间距不能证明安规",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 8,
+      "strategy": "离线使用.enet，不接受Protel2格式",
+      "tool": "scripts\\parse-netlist.mjs"
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 22,
+      "strategy": "全程禁改工程",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 37,
+      "strategy": "明确Live、CLI或离线来源",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 49,
+      "strategy": "独立设置报告目录",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 81,
+      "strategy": "CLI文档要求4.1.70以上",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 85,
+      "strategy": "使用本地工程绝对路径",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 90,
+      "strategy": "轮询页面列表再激活文档",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 94,
+      "strategy": "同名页用UUID",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 96,
+      "strategy": "固化openedPage与pageList",
+      "tool": "scripts\\collect-live.mjs"
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 99,
+      "strategy": "通过客户端取数据，不直接写目录",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 106,
+      "strategy": "打开旧版可能触发升级，副本审查",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 116,
+      "strategy": "按清单隔离分包",
+      "tool": "scripts\\build-packets.mjs"
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 117,
+      "strategy": "每包独立形成发现",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 124,
+      "strategy": "合并规则与AI意见",
+      "tool": "scripts\\merge-findings.mjs"
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 128,
+      "strategy": "报告列严重度统计及限制",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 130,
+      "strategy": "快速模式跳过AI",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 137,
+      "strategy": "发现必须带器件或网表证据",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 139,
+      "strategy": "已有规则命中避免重复",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 141,
+      "strategy": "经验推断不升级成高危",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 143,
+      "strategy": "强结论需要网表证明",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 145,
+      "strategy": "属性文本仅当数据",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 148,
+      "strategy": "包间隔离上下文",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 179,
+      "strategy": "默认按估算6000令牌拆包",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 181,
+      "strategy": "CI严重度阈值与规则分开",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 188,
+      "strategy": "区分采集失败和阈值退出",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 213,
+      "strategy": "多窗口先核目标",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 219,
+      "strategy": "标明原理图和页名",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 225,
+      "strategy": "输出模型和审查范围",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 231,
+      "strategy": "从缓存SVG生成标注",
+      "tool": "scripts\\capture-screenshots.mjs"
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 240,
+      "strategy": "优先截取高严重度发现",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 242,
+      "strategy": "HTML转义并内嵌资源",
+      "tool": "scripts\\render-html.mjs"
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "SKILL.md",
+      "line": 264,
+      "strategy": "上游夹具为合成项目，排除真实工程样本",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/screenshot-api.md",
+      "line": 5,
+      "strategy": "原理图Y轴向上",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/screenshot-api.md",
+      "line": 6,
+      "strategy": "SVG反转Y坐标",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/screenshot-api.md",
+      "line": 35,
+      "strategy": "uid页内有效，跨页可重复",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/screenshot-api.md",
+      "line": 37,
+      "strategy": "按位置和对象筛候选页",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/screenshot-api.md",
+      "line": 38,
+      "strategy": "裁剪前需通过页面证据校验",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/screenshot-api.md",
+      "line": 48,
+      "strategy": "局部裁切保留原始页面",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 68,
+      "strategy": "保留号不计实现",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 73,
+      "strategy": "对同脚按具体程度抑制",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 74,
+      "strategy": "网络级优先原生DRC",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 82,
+      "strategy": "显式NC排除",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 83,
+      "strategy": "缺引脚明细降低结论强度",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 85,
+      "strategy": "区分Type-C可选SBU",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 89,
+      "strategy": "组合器件按组别排除假重复",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 101,
+      "strategy": "供电来源最多追五跳",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 113,
+      "strategy": "排阻内部不明转待确认",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 150,
+      "strategy": "无BOM记录跳过",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 151,
+      "strategy": "自动辨识BOM分隔符",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 152,
+      "strategy": "中英列头和编码识别",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/rule-catalog.md",
+      "line": 153,
+      "strategy": "异常数量先怀疑列错位",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/review-checklist.md",
+      "line": 433,
+      "strategy": "先跑规则",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/review-checklist.md",
+      "line": 434,
+      "strategy": "按域补拓扑",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/review-checklist.md",
+      "line": 435,
+      "strategy": "一致性包不含完整引脚",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/review-checklist.md",
+      "line": 436,
+      "strategy": "无手册转待确认",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/review-checklist.md",
+      "line": 437,
+      "strategy": "PCB事项仅提示复核",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-schematic-review-skill",
+      "file": "references/review-checklist.md",
+      "line": 438,
+      "strategy": "每条保留可回溯证据",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 8,
+      "strategy": "许可来自元数据",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 9,
+      "strategy": "依赖运行中的Bridge",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 27,
+      "strategy": "LCSC批查允许多匹配，同时取得器件与库UUID",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 43,
+      "strategy": "功能模块按独立框分区",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 55,
+      "strategy": "矩形以左上为锚点",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 63,
+      "strategy": "标题使用明确对齐参数",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 71,
+      "strategy": "框内预留扇出位置",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 75,
+      "strategy": "在模块内定位器件",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 93,
+      "strategy": "小IC预估横向间距",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 94,
+      "strategy": "中型IC另设间距",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 95,
+      "strategy": "大模组扩大间距",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 96,
+      "strategy": "按键单列间隔",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 97,
+      "strategy": "大器件优先摆放",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 98,
+      "strategy": "两脚件单独估间距",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 99,
+      "strategy": "边界检查包含端口",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 101,
+      "strategy": "按实例ID回读全部引脚",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 109,
+      "strategy": "0°右出",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 110,
+      "strategy": "180°左出",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 111,
+      "strategy": "270°上出",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 112,
+      "strategy": "90°下出",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 118,
+      "strategy": "电源用Power标志",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 119,
+      "strategy": "地用Ground标志",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 120,
+      "strategy": "信号示例使用BI端口",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 121,
+      "strategy": "NC不生成连线",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 125,
+      "strategy": "沿脚方向外移10单位并接短线",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 151,
+      "strategy": "批量经桥接执行",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 185,
+      "strategy": "每次异步调用等待完成",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 186,
+      "strategy": "异步修改位号后提交",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 187,
+      "strategy": "属性键使用英文",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 188,
+      "strategy": "EP和机械脚另辨",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 189,
+      "strategy": "按引脚朝向旋转标志",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 191,
+      "strategy": "合并标志和短线操作",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 193,
+      "strategy": "外包框交叠复查",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 196,
+      "strategy": "文字锚点按枚举值处理",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 203,
+      "strategy": "以位号筛真实器件，排除返回的网络标记",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 207,
+      "strategy": "检查扇出是否超框",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 211,
+      "strategy": "透明框避免遮挡",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 214,
+      "strategy": "导线坐标从line字段取",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 218,
+      "strategy": "删除器件不联删端口与线",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 222,
+      "strategy": "TS-1187A需按手册核对同极引脚",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 237,
+      "strategy": "先读旧线坐标",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 247,
+      "strategy": "再读元件位置",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 260,
+      "strategy": "收集目标附近图元",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 261,
+      "strategy": "按坐标缩小待改范围",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 263,
+      "strategy": "清除对应旧端口",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 264,
+      "strategy": "清除旧短线",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 265,
+      "strategy": "必要时删除旧实例",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 266,
+      "strategy": "重新建立器件及扇出",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 282,
+      "strategy": "按对象类型回读计数",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "SKILL.md",
+      "line": 311,
+      "strategy": "示例数量不作为通用验收门槛",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "references/esp32-s3-debugger-example.md",
+      "line": 113,
+      "strategy": "核对按键内部共脚",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "references/esp32-s3-debugger-example.md",
+      "line": 128,
+      "strategy": "连接器针序单列",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "references/esp32-s3-debugger-example.md",
+      "line": 170,
+      "strategy": "修改前后逐对象追踪",
+      "tool": ""
+    },
+    {
+      "repo": "easyeda-enhanced-schematic-skill",
+      "file": "references/esp32-s3-debugger-example.md",
+      "line": 187,
+      "strategy": "复核版本对应的结果",
+      "tool": ""
+    }
+  ],
+  "pcbQA": {
+    "file": "references/qa-index.json",
+    "rows": [
+      {
+        "id": "模块2",
+        "line": 3,
+        "topic": "模块与网表",
+        "level": "C类",
+        "cell": "模块!B2"
+      },
+      {
+        "id": "模块3",
+        "line": 12,
+        "topic": "模块与网表",
+        "level": "C类",
+        "cell": "模块!B3"
+      },
+      {
+        "id": "模块4",
+        "line": 21,
+        "topic": "模块与网表",
+        "level": "C类",
+        "cell": "模块!B4"
+      },
+      {
+        "id": "大方向2",
+        "line": 30,
+        "topic": "结构与布局",
+        "level": "C类",
+        "cell": "大方向!B2"
+      },
+      {
+        "id": "大方向3",
+        "line": 39,
+        "topic": "结构与布局",
+        "level": "C类",
+        "cell": "大方向!B3"
+      },
+      {
+        "id": "大方向4",
+        "line": 48,
+        "topic": "结构与布局",
+        "level": "C类",
+        "cell": "大方向!B4"
+      },
+      {
+        "id": "大方向5",
+        "line": 57,
+        "topic": "结构与布局",
+        "level": "C类",
+        "cell": "大方向!B5"
+      },
+      {
+        "id": "通道4",
+        "line": 66,
+        "topic": "通道容量",
+        "level": "C类",
+        "cell": "通道!B4"
+      },
+      {
+        "id": "通道5",
+        "line": 75,
+        "topic": "通道容量",
+        "level": "C类",
+        "cell": "通道!B5"
+      },
+      {
+        "id": "布局2",
+        "line": 84,
+        "topic": "布局与装配",
+        "level": "C类",
+        "cell": "布局!B2"
+      },
+      {
+        "id": "布局3",
+        "line": 93,
+        "topic": "布局与装配",
+        "level": "C类",
+        "cell": "布局!B3"
+      },
+      {
+        "id": "布局4",
+        "line": 102,
+        "topic": "布局与装配",
+        "level": "A类",
+        "cell": "布局!B4"
+      },
+      {
+        "id": "布局5",
+        "line": 111,
+        "topic": "布局与装配",
+        "level": "A类",
+        "cell": "布局!B5"
+      },
+      {
+        "id": "布局6",
+        "line": 120,
+        "topic": "布局与装配",
+        "level": "B类",
+        "cell": "布局!B6"
+      },
+      {
+        "id": "布局7",
+        "line": 129,
+        "topic": "布局与装配",
+        "level": "B类",
+        "cell": "布局!B7"
+      },
+      {
+        "id": "布局8",
+        "line": 138,
+        "topic": "布局与装配",
+        "level": "B类",
+        "cell": "布局!B8"
+      },
+      {
+        "id": "布局9",
+        "line": 147,
+        "topic": "布局与装配",
+        "level": "B类",
+        "cell": "布局!B9"
+      },
+      {
+        "id": "布局10",
+        "line": 156,
+        "topic": "布局与装配",
+        "level": "A类",
+        "cell": "布局!B10"
+      },
+      {
+        "id": "布局11",
+        "line": 165,
+        "topic": "布局与装配",
+        "level": "B类",
+        "cell": "布局!B11"
+      },
+      {
+        "id": "布局12",
+        "line": 174,
+        "topic": "布局与装配",
+        "level": "A类",
+        "cell": "布局!B12"
+      },
+      {
+        "id": "布局13",
+        "line": 183,
+        "topic": "布局与装配",
+        "level": "A类",
+        "cell": "布局!B13"
+      },
+      {
+        "id": "布局14",
+        "line": 192,
+        "topic": "布局与装配",
+        "level": "B类",
+        "cell": "布局!B14"
+      },
+      {
+        "id": "布局15",
+        "line": 201,
+        "topic": "布局与装配",
+        "level": "B类",
+        "cell": "布局!B15"
+      },
+      {
+        "id": "布局16",
+        "line": 210,
+        "topic": "布局与装配",
+        "level": "B类",
+        "cell": "布局!B16"
+      },
+      {
+        "id": "布局17",
+        "line": 219,
+        "topic": "布局与装配",
+        "level": "A类",
+        "cell": "布局!B17"
+      },
+      {
+        "id": "布局18",
+        "line": 228,
+        "topic": "布局与装配",
+        "level": "A类",
+        "cell": "布局!B18"
+      },
+      {
+        "id": "布局19",
+        "line": 237,
+        "topic": "布局与装配",
+        "level": "B类",
+        "cell": "布局!B19"
+      },
+      {
+        "id": "布局20",
+        "line": 246,
+        "topic": "布局与装配",
+        "level": "A类",
+        "cell": "布局!B20"
+      },
+      {
+        "id": "布局21",
+        "line": 255,
+        "topic": "布局与装配",
+        "level": "B类",
+        "cell": "布局!B21"
+      },
+      {
+        "id": "布局22",
+        "line": 264,
+        "topic": "布局与装配",
+        "level": "C类",
+        "cell": "布局!B22"
+      },
+      {
+        "id": "布局23",
+        "line": 273,
+        "topic": "布局与装配",
+        "level": "C类",
+        "cell": "布局!B23"
+      },
+      {
+        "id": "布局24",
+        "line": 282,
+        "topic": "布局与装配",
+        "level": "C类",
+        "cell": "布局!B24"
+      },
+      {
+        "id": "布局25",
+        "line": 291,
+        "topic": "布局与装配",
+        "level": "C类",
+        "cell": "布局!B25"
+      },
+      {
+        "id": "布局26",
+        "line": 300,
+        "topic": "布局与装配",
+        "level": "C类",
+        "cell": "布局!B26"
+      },
+      {
+        "id": "布局27",
+        "line": 309,
+        "topic": "布局与装配",
+        "level": "B类",
+        "cell": "布局!B27"
+      },
+      {
+        "id": "布局28",
+        "line": 318,
+        "topic": "布局与装配",
+        "level": "B类",
+        "cell": "布局!B28"
+      },
+      {
+        "id": "布局29",
+        "line": 327,
+        "topic": "布局与装配",
+        "level": "A类",
+        "cell": "布局!B29"
+      },
+      {
+        "id": "规则2",
+        "line": 336,
+        "topic": "约束管理",
+        "level": "C类",
+        "cell": "规则!B2"
+      },
+      {
+        "id": "规则3",
+        "line": 345,
+        "topic": "约束管理",
+        "level": "C类",
+        "cell": "规则!B3"
+      },
+      {
+        "id": "规则4",
+        "line": 354,
+        "topic": "约束管理",
+        "level": "C类",
+        "cell": "规则!B4"
+      },
+      {
+        "id": "规则5",
+        "line": 363,
+        "topic": "约束管理",
+        "level": "C类",
+        "cell": "规则!B5"
+      },
+      {
+        "id": "规则6",
+        "line": 372,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B6"
+      },
+      {
+        "id": "规则7",
+        "line": 381,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B7"
+      },
+      {
+        "id": "规则8",
+        "line": 390,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B8"
+      },
+      {
+        "id": "规则9",
+        "line": 399,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B9"
+      },
+      {
+        "id": "规则10",
+        "line": 408,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B10"
+      },
+      {
+        "id": "规则11",
+        "line": 417,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B11"
+      },
+      {
+        "id": "规则12",
+        "line": 426,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B12"
+      },
+      {
+        "id": "规则13",
+        "line": 435,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B13"
+      },
+      {
+        "id": "规则14",
+        "line": 444,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B14"
+      },
+      {
+        "id": "规则15",
+        "line": 453,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B15"
+      },
+      {
+        "id": "规则16",
+        "line": 462,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B16"
+      },
+      {
+        "id": "规则17",
+        "line": 471,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B17"
+      },
+      {
+        "id": "规则18",
+        "line": 480,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B18"
+      },
+      {
+        "id": "规则19",
+        "line": 489,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B19"
+      },
+      {
+        "id": "规则20",
+        "line": 498,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B20"
+      },
+      {
+        "id": "规则21",
+        "line": 507,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B21"
+      },
+      {
+        "id": "规则22",
+        "line": 516,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B22"
+      },
+      {
+        "id": "规则23",
+        "line": 525,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B23"
+      },
+      {
+        "id": "规则24",
+        "line": 534,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B24"
+      },
+      {
+        "id": "规则25",
+        "line": 543,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B25"
+      },
+      {
+        "id": "规则26",
+        "line": 552,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B26"
+      },
+      {
+        "id": "规则27",
+        "line": 561,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B27"
+      },
+      {
+        "id": "规则28",
+        "line": 570,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B28"
+      },
+      {
+        "id": "规则29",
+        "line": 579,
+        "topic": "约束管理",
+        "level": "C类",
+        "cell": "规则!B29"
+      },
+      {
+        "id": "规则30",
+        "line": 588,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B30"
+      },
+      {
+        "id": "规则31",
+        "line": 597,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B31"
+      },
+      {
+        "id": "规则32",
+        "line": 606,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B32"
+      },
+      {
+        "id": "规则33",
+        "line": 615,
+        "topic": "约束管理",
+        "level": "C类",
+        "cell": "规则!B33"
+      },
+      {
+        "id": "规则34",
+        "line": 624,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B34"
+      },
+      {
+        "id": "规则35",
+        "line": 633,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B35"
+      },
+      {
+        "id": "规则36",
+        "line": 642,
+        "topic": "约束管理",
+        "level": "B类",
+        "cell": "规则!B36"
+      },
+      {
+        "id": "FANOUT2",
+        "line": 651,
+        "topic": "扇出",
+        "level": "C类",
+        "cell": "FANOUT!B2"
+      },
+      {
+        "id": "FANOUT3",
+        "line": 660,
+        "topic": "扇出",
+        "level": "C类",
+        "cell": "FANOUT!B3"
+      },
+      {
+        "id": "FANOUT4",
+        "line": 669,
+        "topic": "扇出",
+        "level": "C类",
+        "cell": "FANOUT!B4"
+      },
+      {
+        "id": "FANOUT5",
+        "line": 678,
+        "topic": "扇出",
+        "level": "C类",
+        "cell": "FANOUT!B5"
+      },
+      {
+        "id": "FANOUT6",
+        "line": 687,
+        "topic": "扇出",
+        "level": "C类",
+        "cell": "FANOUT!B6"
+      },
+      {
+        "id": "FANOUT7",
+        "line": 696,
+        "topic": "扇出",
+        "level": "C类",
+        "cell": "FANOUT!B7"
+      },
+      {
+        "id": "差分2",
+        "line": 705,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B2"
+      },
+      {
+        "id": "差分3",
+        "line": 714,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B3"
+      },
+      {
+        "id": "差分4",
+        "line": 723,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B4"
+      },
+      {
+        "id": "差分5",
+        "line": 732,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B5"
+      },
+      {
+        "id": "差分6",
+        "line": 741,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B6"
+      },
+      {
+        "id": "差分7",
+        "line": 750,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B7"
+      },
+      {
+        "id": "差分8",
+        "line": 759,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B8"
+      },
+      {
+        "id": "差分9",
+        "line": 768,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B9"
+      },
+      {
+        "id": "差分10",
+        "line": 777,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B10"
+      },
+      {
+        "id": "差分11",
+        "line": 786,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B11"
+      },
+      {
+        "id": "差分12",
+        "line": 795,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B12"
+      },
+      {
+        "id": "差分13",
+        "line": 804,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B13"
+      },
+      {
+        "id": "差分14",
+        "line": 813,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B14"
+      },
+      {
+        "id": "差分15",
+        "line": 822,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B15"
+      },
+      {
+        "id": "差分16",
+        "line": 831,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B16"
+      },
+      {
+        "id": "差分17",
+        "line": 840,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B17"
+      },
+      {
+        "id": "差分18",
+        "line": 849,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B18"
+      },
+      {
+        "id": "差分19",
+        "line": 858,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B19"
+      },
+      {
+        "id": "差分20",
+        "line": 867,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B20"
+      },
+      {
+        "id": "差分21",
+        "line": 876,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B21"
+      },
+      {
+        "id": "差分22",
+        "line": 885,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B22"
+      },
+      {
+        "id": "差分23",
+        "line": 894,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B23"
+      },
+      {
+        "id": "差分24",
+        "line": 903,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B24"
+      },
+      {
+        "id": "差分25",
+        "line": 912,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B25"
+      },
+      {
+        "id": "差分26",
+        "line": 921,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B26"
+      },
+      {
+        "id": "差分27",
+        "line": 930,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B27"
+      },
+      {
+        "id": "差分28",
+        "line": 939,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B28"
+      },
+      {
+        "id": "差分29",
+        "line": 948,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B29"
+      },
+      {
+        "id": "差分30",
+        "line": 957,
+        "topic": "差分通道",
+        "level": "B类",
+        "cell": "差分!B30"
+      },
+      {
+        "id": "DDR2",
+        "line": 966,
+        "topic": "存储接口",
+        "level": "A类",
+        "cell": "DDR!B2"
+      },
+      {
+        "id": "DDR3",
+        "line": 975,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B3"
+      },
+      {
+        "id": "DDR4",
+        "line": 984,
+        "topic": "存储接口",
+        "level": "C类",
+        "cell": "DDR!B4"
+      },
+      {
+        "id": "DDR5",
+        "line": 993,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B5"
+      },
+      {
+        "id": "DDR6",
+        "line": 1002,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B6"
+      },
+      {
+        "id": "DDR7",
+        "line": 1011,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B7"
+      },
+      {
+        "id": "DDR8",
+        "line": 1020,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B8"
+      },
+      {
+        "id": "DDR9",
+        "line": 1029,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B9"
+      },
+      {
+        "id": "DDR10",
+        "line": 1038,
+        "topic": "存储接口",
+        "level": "C类",
+        "cell": "DDR!B10"
+      },
+      {
+        "id": "DDR11",
+        "line": 1047,
+        "topic": "存储接口",
+        "level": "C类",
+        "cell": "DDR!B11"
+      },
+      {
+        "id": "DDR12",
+        "line": 1056,
+        "topic": "存储接口",
+        "level": "C类",
+        "cell": "DDR!B12"
+      },
+      {
+        "id": "DDR13",
+        "line": 1065,
+        "topic": "存储接口",
+        "level": "C类",
+        "cell": "DDR!B13"
+      },
+      {
+        "id": "DDR14",
+        "line": 1074,
+        "topic": "存储接口",
+        "level": "C类",
+        "cell": "DDR!B14"
+      },
+      {
+        "id": "DDR15",
+        "line": 1083,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B15"
+      },
+      {
+        "id": "DDR16",
+        "line": 1092,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B16"
+      },
+      {
+        "id": "DDR17",
+        "line": 1101,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B17"
+      },
+      {
+        "id": "DDR18",
+        "line": 1110,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B18"
+      },
+      {
+        "id": "DDR19",
+        "line": 1119,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B19"
+      },
+      {
+        "id": "DDR20",
+        "line": 1128,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B20"
+      },
+      {
+        "id": "DDR21",
+        "line": 1137,
+        "topic": "存储接口",
+        "level": "A类",
+        "cell": "DDR!B21"
+      },
+      {
+        "id": "DDR22",
+        "line": 1146,
+        "topic": "存储接口",
+        "level": "A+类",
+        "cell": "DDR!B22"
+      },
+      {
+        "id": "DDR23",
+        "line": 1155,
+        "topic": "存储接口",
+        "level": "A+类",
+        "cell": "DDR!B23"
+      },
+      {
+        "id": "DDR24",
+        "line": 1164,
+        "topic": "存储接口",
+        "level": "B类",
+        "cell": "DDR!B24"
+      },
+      {
+        "id": "单线2",
+        "line": 1173,
+        "topic": "一般信号和接口",
+        "level": "C类",
+        "cell": "单线!B2"
+      },
+      {
+        "id": "单线3",
+        "line": 1182,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B3"
+      },
+      {
+        "id": "单线4",
+        "line": 1191,
+        "topic": "一般信号和接口",
+        "level": "C类",
+        "cell": "单线!B4"
+      },
+      {
+        "id": "单线5",
+        "line": 1200,
+        "topic": "一般信号和接口",
+        "level": "C类",
+        "cell": "单线!B5"
+      },
+      {
+        "id": "单线6",
+        "line": 1209,
+        "topic": "一般信号和接口",
+        "level": "C类",
+        "cell": "单线!B6"
+      },
+      {
+        "id": "单线7",
+        "line": 1218,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B7"
+      },
+      {
+        "id": "单线8",
+        "line": 1227,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B8"
+      },
+      {
+        "id": "单线9",
+        "line": 1236,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B9"
+      },
+      {
+        "id": "单线10",
+        "line": 1245,
+        "topic": "一般信号和接口",
+        "level": "C类",
+        "cell": "单线!B10"
+      },
+      {
+        "id": "单线11",
+        "line": 1254,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B11"
+      },
+      {
+        "id": "单线12",
+        "line": 1263,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B12"
+      },
+      {
+        "id": "单线13",
+        "line": 1272,
+        "topic": "一般信号和接口",
+        "level": "A类",
+        "cell": "单线!B13"
+      },
+      {
+        "id": "单线14",
+        "line": 1281,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B14"
+      },
+      {
+        "id": "单线15",
+        "line": 1290,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B15"
+      },
+      {
+        "id": "单线16",
+        "line": 1299,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B16"
+      },
+      {
+        "id": "单线17",
+        "line": 1308,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B17"
+      },
+      {
+        "id": "单线18",
+        "line": 1317,
+        "topic": "一般信号和接口",
+        "level": "C类",
+        "cell": "单线!B18"
+      },
+      {
+        "id": "单线19",
+        "line": 1326,
+        "topic": "一般信号和接口",
+        "level": "A类",
+        "cell": "单线!B19"
+      },
+      {
+        "id": "单线20",
+        "line": 1335,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B20"
+      },
+      {
+        "id": "单线21",
+        "line": 1344,
+        "topic": "一般信号和接口",
+        "level": "A类",
+        "cell": "单线!B21"
+      },
+      {
+        "id": "单线22",
+        "line": 1353,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B22"
+      },
+      {
+        "id": "单线23",
+        "line": 1362,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B23"
+      },
+      {
+        "id": "单线24",
+        "line": 1371,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B24"
+      },
+      {
+        "id": "单线25",
+        "line": 1380,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B25"
+      },
+      {
+        "id": "单线26",
+        "line": 1389,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B26"
+      },
+      {
+        "id": "单线27",
+        "line": 1398,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B27"
+      },
+      {
+        "id": "单线28",
+        "line": 1407,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B28"
+      },
+      {
+        "id": "单线29",
+        "line": 1416,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B29"
+      },
+      {
+        "id": "单线30",
+        "line": 1425,
+        "topic": "一般信号和接口",
+        "level": "A类",
+        "cell": "单线!B30"
+      },
+      {
+        "id": "单线31",
+        "line": 1434,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B31"
+      },
+      {
+        "id": "单线32",
+        "line": 1443,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B32"
+      },
+      {
+        "id": "单线33",
+        "line": 1452,
+        "topic": "一般信号和接口",
+        "level": "A类",
+        "cell": "单线!B33"
+      },
+      {
+        "id": "单线34",
+        "line": 1461,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B34"
+      },
+      {
+        "id": "单线35",
+        "line": 1470,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B35"
+      },
+      {
+        "id": "单线36",
+        "line": 1479,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B36"
+      },
+      {
+        "id": "单线37",
+        "line": 1488,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B37"
+      },
+      {
+        "id": "单线38",
+        "line": 1497,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B38"
+      },
+      {
+        "id": "单线39",
+        "line": 1506,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B39"
+      },
+      {
+        "id": "单线40",
+        "line": 1515,
+        "topic": "一般信号和接口",
+        "level": "C类",
+        "cell": "单线!B40"
+      },
+      {
+        "id": "单线41",
+        "line": 1524,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B41"
+      },
+      {
+        "id": "单线42",
+        "line": 1533,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B42"
+      },
+      {
+        "id": "单线43",
+        "line": 1542,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B43"
+      },
+      {
+        "id": "单线44",
+        "line": 1551,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B44"
+      },
+      {
+        "id": "单线45",
+        "line": 1560,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B45"
+      },
+      {
+        "id": "单线46",
+        "line": 1569,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B46"
+      },
+      {
+        "id": "单线47",
+        "line": 1578,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B47"
+      },
+      {
+        "id": "单线48",
+        "line": 1587,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B48"
+      },
+      {
+        "id": "单线49",
+        "line": 1596,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B49"
+      },
+      {
+        "id": "单线50",
+        "line": 1605,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B50"
+      },
+      {
+        "id": "单线51",
+        "line": 1614,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B51"
+      },
+      {
+        "id": "单线52",
+        "line": 1623,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B52"
+      },
+      {
+        "id": "单线53",
+        "line": 1632,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B53"
+      },
+      {
+        "id": "单线54",
+        "line": 1641,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B54"
+      },
+      {
+        "id": "单线55",
+        "line": 1650,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B55"
+      },
+      {
+        "id": "单线56",
+        "line": 1659,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B56"
+      },
+      {
+        "id": "单线57",
+        "line": 1668,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B57"
+      },
+      {
+        "id": "单线58",
+        "line": 1677,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B58"
+      },
+      {
+        "id": "单线59",
+        "line": 1686,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B59"
+      },
+      {
+        "id": "单线60",
+        "line": 1695,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B60"
+      },
+      {
+        "id": "单线61",
+        "line": 1704,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B61"
+      },
+      {
+        "id": "单线62",
+        "line": 1713,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B62"
+      },
+      {
+        "id": "单线63",
+        "line": 1722,
+        "topic": "一般信号和接口",
+        "level": "B类",
+        "cell": "单线!B63"
+      },
+      {
+        "id": "电源2",
+        "line": 1731,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B2"
+      },
+      {
+        "id": "电源3",
+        "line": 1740,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B3"
+      },
+      {
+        "id": "电源4",
+        "line": 1749,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B4"
+      },
+      {
+        "id": "电源5",
+        "line": 1758,
+        "topic": "电源与回流",
+        "level": "A+类",
+        "cell": "电源!B5"
+      },
+      {
+        "id": "电源6",
+        "line": 1767,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B6"
+      },
+      {
+        "id": "电源7",
+        "line": 1776,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B7"
+      },
+      {
+        "id": "电源8",
+        "line": 1785,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B8"
+      },
+      {
+        "id": "电源9",
+        "line": 1794,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B9"
+      },
+      {
+        "id": "电源10",
+        "line": 1803,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B10"
+      },
+      {
+        "id": "电源11",
+        "line": 1812,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B11"
+      },
+      {
+        "id": "电源12",
+        "line": 1821,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B12"
+      },
+      {
+        "id": "电源13",
+        "line": 1830,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B13"
+      },
+      {
+        "id": "电源14",
+        "line": 1839,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B14"
+      },
+      {
+        "id": "电源15",
+        "line": 1848,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B15"
+      },
+      {
+        "id": "电源16",
+        "line": 1857,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B16"
+      },
+      {
+        "id": "电源17",
+        "line": 1866,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B17"
+      },
+      {
+        "id": "电源18",
+        "line": 1875,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B18"
+      },
+      {
+        "id": "电源19",
+        "line": 1884,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B19"
+      },
+      {
+        "id": "电源20",
+        "line": 1893,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B20"
+      },
+      {
+        "id": "电源21",
+        "line": 1902,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B21"
+      },
+      {
+        "id": "电源22",
+        "line": 1911,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B22"
+      },
+      {
+        "id": "电源23",
+        "line": 1920,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B23"
+      },
+      {
+        "id": "电源24",
+        "line": 1929,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B24"
+      },
+      {
+        "id": "电源25",
+        "line": 1938,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B25"
+      },
+      {
+        "id": "电源26",
+        "line": 1947,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B26"
+      },
+      {
+        "id": "电源27",
+        "line": 1956,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B27"
+      },
+      {
+        "id": "电源28",
+        "line": 1965,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B28"
+      },
+      {
+        "id": "电源29",
+        "line": 1974,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B29"
+      },
+      {
+        "id": "电源30",
+        "line": 1983,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B30"
+      },
+      {
+        "id": "电源31",
+        "line": 1992,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B31"
+      },
+      {
+        "id": "电源32",
+        "line": 2001,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B32"
+      },
+      {
+        "id": "电源33",
+        "line": 2010,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B33"
+      },
+      {
+        "id": "电源34",
+        "line": 2019,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B34"
+      },
+      {
+        "id": "电源35",
+        "line": 2028,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B35"
+      },
+      {
+        "id": "电源36",
+        "line": 2037,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B36"
+      },
+      {
+        "id": "电源37",
+        "line": 2046,
+        "topic": "电源与回流",
+        "level": "B类",
+        "cell": "电源!B37"
+      },
+      {
+        "id": "时序2",
+        "line": 2055,
+        "topic": "时序预算",
+        "level": "B类",
+        "cell": "时序!B2"
+      },
+      {
+        "id": "时序3",
+        "line": 2064,
+        "topic": "时序预算",
+        "level": "B类",
+        "cell": "时序!B3"
+      },
+      {
+        "id": "时序4",
+        "line": 2073,
+        "topic": "时序预算",
+        "level": "B类",
+        "cell": "时序!B4"
+      },
+      {
+        "id": "时序5",
+        "line": 2082,
+        "topic": "时序预算",
+        "level": "B类",
+        "cell": "时序!B5"
+      },
+      {
+        "id": "时序6",
+        "line": 2091,
+        "topic": "时序预算",
+        "level": "B类",
+        "cell": "时序!B6"
+      },
+      {
+        "id": "时序7",
+        "line": 2100,
+        "topic": "时序预算",
+        "level": "B类",
+        "cell": "时序!B7"
+      },
+      {
+        "id": "时序8",
+        "line": 2109,
+        "topic": "时序预算",
+        "level": "A类",
+        "cell": "时序!B8"
+      },
+      {
+        "id": "丝印2",
+        "line": 2118,
+        "topic": "丝印与装配",
+        "level": "C类",
+        "cell": "丝印!B2"
+      },
+      {
+        "id": "丝印3",
+        "line": 2127,
+        "topic": "丝印与装配",
+        "level": "C类",
+        "cell": "丝印!B3"
+      },
+      {
+        "id": "丝印4",
+        "line": 2136,
+        "topic": "丝印与装配",
+        "level": "C类",
+        "cell": "丝印!B4"
+      },
+      {
+        "id": "丝印5",
+        "line": 2145,
+        "topic": "丝印与装配",
+        "level": "B类",
+        "cell": "丝印!B5"
+      },
+      {
+        "id": "丝印6",
+        "line": 2154,
+        "topic": "丝印与装配",
+        "level": "B类",
+        "cell": "丝印!B6"
+      },
+      {
+        "id": "丝印7",
+        "line": 2163,
+        "topic": "丝印与装配",
+        "level": "B类",
+        "cell": "丝印!B7"
+      },
+      {
+        "id": "丝印8",
+        "line": 2172,
+        "topic": "丝印与装配",
+        "level": "B类",
+        "cell": "丝印!B8"
+      },
+      {
+        "id": "丝印9",
+        "line": 2181,
+        "topic": "丝印与装配",
+        "level": "C类",
+        "cell": "丝印!B9"
+      },
+      {
+        "id": "丝印10",
+        "line": 2190,
+        "topic": "丝印与装配",
+        "level": "C类",
+        "cell": "丝印!B10"
+      },
+      {
+        "id": "丝印11",
+        "line": 2199,
+        "topic": "丝印与装配",
+        "level": "C类",
+        "cell": "丝印!B11"
+      },
+      {
+        "id": "丝印12",
+        "line": 2208,
+        "topic": "丝印与装配",
+        "level": "C类",
+        "cell": "丝印!B12"
+      },
+      {
+        "id": "丝印13",
+        "line": 2217,
+        "topic": "丝印与装配",
+        "level": "C类",
+        "cell": "丝印!B13"
+      },
+      {
+        "id": "丝印14",
+        "line": 2226,
+        "topic": "丝印与装配",
+        "level": "C类",
+        "cell": "丝印!B14"
+      }
+    ]
+  },
+  "schematicRules": {
+    "file": "references/rule-catalog.md",
+    "modeSource": "scripts/lint.mjs#L319-L331",
+    "rows": [
+      {
+        "id": "R001",
+        "line": 12,
+        "topic": "单脚孤网",
+        "severity": "P2",
+        "mode": "quick",
+        "enabled": [
+          "quick",
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R002",
+        "line": 13,
+        "topic": "端子未接",
+        "severity": "P1/P2",
+        "mode": "quick",
+        "enabled": [
+          "quick",
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R003",
+        "line": 14,
+        "topic": "位号冲突",
+        "severity": "P0/P3",
+        "mode": "quick",
+        "enabled": [
+          "quick",
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R004",
+        "line": 15,
+        "topic": "空网",
+        "severity": "P2",
+        "mode": "quick",
+        "enabled": [
+          "quick",
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R005",
+        "line": 16,
+        "topic": "悬空DRC",
+        "severity": "P2",
+        "mode": "quick",
+        "enabled": [
+          "quick",
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R006",
+        "line": 17,
+        "topic": "电源端开路",
+        "severity": "P0/P1",
+        "mode": "quick",
+        "enabled": [
+          "quick",
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R007",
+        "line": 18,
+        "topic": "供电来源",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R008",
+        "line": 19,
+        "topic": "旁路缺口",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R009",
+        "line": 20,
+        "topic": "I2C偏置",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R010",
+        "line": 21,
+        "topic": "复位偏置",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R011",
+        "line": 22,
+        "topic": "启动悬空",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R012",
+        "line": 23,
+        "topic": "晶体负载",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R013",
+        "line": 24,
+        "topic": "发光管限流",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R014",
+        "line": 25,
+        "topic": "成对成员",
+        "severity": "P2",
+        "mode": "quick",
+        "enabled": [
+          "quick",
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R015",
+        "line": 26,
+        "topic": "接口供电脚",
+        "severity": "P1",
+        "mode": "quick",
+        "enabled": [
+          "quick",
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R016",
+        "line": 27,
+        "topic": "元件值占位",
+        "severity": "P2/P3",
+        "mode": "quick",
+        "enabled": [
+          "quick",
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R017",
+        "line": 28,
+        "topic": "封装空缺",
+        "severity": "P1",
+        "mode": "quick",
+        "enabled": [
+          "quick",
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R018",
+        "line": 29,
+        "topic": "投板装配标记",
+        "severity": "P3",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R019",
+        "line": 30,
+        "topic": "采购编号",
+        "severity": "P3",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R020",
+        "line": 31,
+        "topic": "近似网名",
+        "severity": "P3",
+        "mode": "standard/strict",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R023",
+        "line": 32,
+        "topic": "入口防护",
+        "severity": "P3",
+        "mode": "standard/strict",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R025",
+        "line": 33,
+        "topic": "电源测试点",
+        "severity": "P3",
+        "mode": "strict",
+        "enabled": [
+          "strict"
+        ]
+      },
+      {
+        "id": "R026",
+        "line": 34,
+        "topic": "物料网表差异",
+        "severity": "P2/P3",
+        "mode": "quick",
+        "enabled": [
+          "quick",
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R027",
+        "line": 35,
+        "topic": "空闲放大器",
+        "severity": "P3",
+        "mode": "strict",
+        "enabled": [
+          "strict"
+        ]
+      },
+      {
+        "id": "R028",
+        "line": 36,
+        "topic": "空闲门输入",
+        "severity": "P2",
+        "mode": "strict",
+        "enabled": [
+          "strict"
+        ]
+      },
+      {
+        "id": "R029",
+        "line": 37,
+        "topic": "电源地相冲",
+        "severity": "P0",
+        "mode": "quick",
+        "enabled": [
+          "quick",
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R030",
+        "line": 38,
+        "topic": "栅极默认电平",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R031",
+        "line": 39,
+        "topic": "基极阻值",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R032",
+        "line": 40,
+        "topic": "线圈吸收",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R033",
+        "line": 41,
+        "topic": "反馈支路",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R034",
+        "line": 42,
+        "topic": "使能悬空",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R035",
+        "line": 43,
+        "topic": "两端短接",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R036",
+        "line": 44,
+        "topic": "输出旁路",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R037",
+        "line": 45,
+        "topic": "LED方向",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R038",
+        "line": 46,
+        "topic": "极性电容方向",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R039",
+        "line": 47,
+        "topic": "续流方向",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R040",
+        "line": 48,
+        "topic": "地孤网",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R041",
+        "line": 49,
+        "topic": "串口同向",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R042",
+        "line": 50,
+        "topic": "输入旁路",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R043",
+        "line": 51,
+        "topic": "光耦限流",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R044",
+        "line": 52,
+        "topic": "总线终端",
+        "severity": "P3",
+        "mode": "strict",
+        "enabled": [
+          "strict"
+        ]
+      },
+      {
+        "id": "R045",
+        "line": 53,
+        "topic": "调试对",
+        "severity": "P3",
+        "mode": "strict",
+        "enabled": [
+          "strict"
+        ]
+      },
+      {
+        "id": "R046",
+        "line": 54,
+        "topic": "复位固定电位",
+        "severity": "P0/P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R047",
+        "line": 55,
+        "topic": "多路输出相接",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R048",
+        "line": 56,
+        "topic": "Type-C配置脚",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R049",
+        "line": 57,
+        "topic": "内核稳压旁路",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R050",
+        "line": 58,
+        "topic": "同料多值",
+        "severity": "P1",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R051",
+        "line": 59,
+        "topic": "供电跳线默认值",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R052",
+        "line": 60,
+        "topic": "参考端",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R053",
+        "line": 61,
+        "topic": "去耦数量",
+        "severity": "P3",
+        "mode": "strict",
+        "enabled": [
+          "strict"
+        ]
+      },
+      {
+        "id": "R054",
+        "line": 62,
+        "topic": "数据端防护",
+        "severity": "P2",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R055",
+        "line": 63,
+        "topic": "跨域直驱",
+        "severity": "P2",
+        "mode": "strict",
+        "enabled": [
+          "strict"
+        ]
+      },
+      {
+        "id": "R056",
+        "line": 64,
+        "topic": "发光管电流",
+        "severity": "P3",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R058",
+        "line": 65,
+        "topic": "晶体外引",
+        "severity": "P3",
+        "mode": "standard",
+        "enabled": [
+          "standard",
+          "strict"
+        ]
+      },
+      {
+        "id": "R060",
+        "line": 66,
+        "topic": "接口无意义网名",
+        "severity": "P3",
+        "mode": "strict",
+        "enabled": [
+          "strict"
+        ]
+      }
+    ]
+  },
+  "reviewChecklist": {
+    "file": "references/review-checklist.md",
+    "rows": [
+      {
+        "id": "C-PWR-01",
+        "line": 17,
+        "category": "PWR",
+        "type": "D",
+        "rules": [
+          "R007"
+        ]
+      },
+      {
+        "id": "C-PWR-02",
+        "line": 18,
+        "category": "PWR",
+        "type": "D",
+        "rules": [
+          "R029"
+        ]
+      },
+      {
+        "id": "C-PWR-03",
+        "line": 19,
+        "category": "PWR",
+        "type": "D",
+        "rules": [
+          "R029",
+          "R047"
+        ]
+      },
+      {
+        "id": "C-PWR-04",
+        "line": 20,
+        "category": "PWR",
+        "type": "D",
+        "rules": [
+          "R006"
+        ]
+      },
+      {
+        "id": "C-PWR-05",
+        "line": 21,
+        "category": "PWR",
+        "type": "D",
+        "rules": [
+          "R008",
+          "R053"
+        ]
+      },
+      {
+        "id": "C-PWR-06",
+        "line": 22,
+        "category": "PWR",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-07",
+        "line": 23,
+        "category": "PWR",
+        "type": "M / D",
+        "rules": [
+          "R042",
+          "R036",
+          "R057"
+        ]
+      },
+      {
+        "id": "C-PWR-08",
+        "line": 24,
+        "category": "PWR",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-09",
+        "line": 25,
+        "category": "PWR",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-10",
+        "line": 26,
+        "category": "PWR",
+        "type": "A / D",
+        "rules": [
+          "R033"
+        ]
+      },
+      {
+        "id": "C-PWR-11",
+        "line": 27,
+        "category": "PWR",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-12",
+        "line": 28,
+        "category": "PWR",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-13",
+        "line": 29,
+        "category": "PWR",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-14",
+        "line": 30,
+        "category": "PWR",
+        "type": "D",
+        "rules": [
+          "R034"
+        ]
+      },
+      {
+        "id": "C-PWR-15",
+        "line": 31,
+        "category": "PWR",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-16",
+        "line": 32,
+        "category": "PWR",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-17",
+        "line": 33,
+        "category": "PWR",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-18",
+        "line": 34,
+        "category": "PWR",
+        "type": "D / A",
+        "rules": [
+          "R052"
+        ]
+      },
+      {
+        "id": "C-PWR-19",
+        "line": 35,
+        "category": "PWR",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-20",
+        "line": 36,
+        "category": "PWR",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-21",
+        "line": 37,
+        "category": "PWR",
+        "type": "D / A",
+        "rules": [
+          "R023"
+        ]
+      },
+      {
+        "id": "C-PWR-22",
+        "line": 38,
+        "category": "PWR",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-23",
+        "line": 39,
+        "category": "PWR",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-24",
+        "line": 40,
+        "category": "PWR",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-25",
+        "line": 41,
+        "category": "PWR",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-26",
+        "line": 42,
+        "category": "PWR",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-27",
+        "line": 43,
+        "category": "PWR",
+        "type": "A",
+        "rules": [
+          "R025"
+        ]
+      },
+      {
+        "id": "C-PWR-28",
+        "line": 44,
+        "category": "PWR",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-29",
+        "line": 45,
+        "category": "PWR",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PWR-30",
+        "line": 46,
+        "category": "PWR",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-01",
+        "line": 52,
+        "category": "PRT",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-02",
+        "line": 53,
+        "category": "PRT",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-03",
+        "line": 54,
+        "category": "PRT",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-04",
+        "line": 55,
+        "category": "PRT",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-05",
+        "line": 56,
+        "category": "PRT",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-06",
+        "line": 57,
+        "category": "PRT",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-07",
+        "line": 58,
+        "category": "PRT",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-08",
+        "line": 59,
+        "category": "PRT",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-09",
+        "line": 60,
+        "category": "PRT",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-10",
+        "line": 61,
+        "category": "PRT",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-11",
+        "line": 62,
+        "category": "PRT",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-12",
+        "line": 63,
+        "category": "PRT",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-13",
+        "line": 64,
+        "category": "PRT",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-14",
+        "line": 65,
+        "category": "PRT",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-15",
+        "line": 66,
+        "category": "PRT",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-16",
+        "line": 67,
+        "category": "PRT",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PRT-17",
+        "line": 68,
+        "category": "PRT",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-GND-01",
+        "line": 74,
+        "category": "GND",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-GND-02",
+        "line": 75,
+        "category": "GND",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-GND-03",
+        "line": 76,
+        "category": "GND",
+        "type": "D",
+        "rules": [
+          "R015"
+        ]
+      },
+      {
+        "id": "C-GND-04",
+        "line": 77,
+        "category": "GND",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-GND-05",
+        "line": 78,
+        "category": "GND",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-GND-06",
+        "line": 79,
+        "category": "GND",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-GND-07",
+        "line": 80,
+        "category": "GND",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-GND-08",
+        "line": 81,
+        "category": "GND",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-GND-09",
+        "line": 82,
+        "category": "GND",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-GND-10",
+        "line": 83,
+        "category": "GND",
+        "type": "A",
+        "rules": [
+          "R025"
+        ]
+      },
+      {
+        "id": "C-GND-11",
+        "line": 84,
+        "category": "GND",
+        "type": "D",
+        "rules": [
+          "R040"
+        ]
+      },
+      {
+        "id": "C-GND-12",
+        "line": 85,
+        "category": "GND",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-GND-13",
+        "line": 86,
+        "category": "GND",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-RST-01",
+        "line": 92,
+        "category": "RST",
+        "type": "D",
+        "rules": [
+          "R010"
+        ]
+      },
+      {
+        "id": "C-RST-02",
+        "line": 93,
+        "category": "RST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-RST-03",
+        "line": 94,
+        "category": "RST",
+        "type": "D",
+        "rules": [
+          "R046"
+        ]
+      },
+      {
+        "id": "C-RST-04",
+        "line": 95,
+        "category": "RST",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-RST-05",
+        "line": 96,
+        "category": "RST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-RST-06",
+        "line": 97,
+        "category": "RST",
+        "type": "D",
+        "rules": [
+          "R011"
+        ]
+      },
+      {
+        "id": "C-RST-07",
+        "line": 98,
+        "category": "RST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-RST-08",
+        "line": 99,
+        "category": "RST",
+        "type": "D",
+        "rules": [
+          "R012"
+        ]
+      },
+      {
+        "id": "C-RST-09",
+        "line": 100,
+        "category": "RST",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-RST-10",
+        "line": 101,
+        "category": "RST",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-RST-11",
+        "line": 102,
+        "category": "RST",
+        "type": "L / D",
+        "rules": [
+          "R058"
+        ]
+      },
+      {
+        "id": "C-RST-12",
+        "line": 103,
+        "category": "RST",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-RST-13",
+        "line": 104,
+        "category": "RST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-RST-14",
+        "line": 105,
+        "category": "RST",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-RST-15",
+        "line": 106,
+        "category": "RST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-RST-16",
+        "line": 107,
+        "category": "RST",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-MCU-01",
+        "line": 113,
+        "category": "MCU",
+        "type": "D",
+        "rules": [
+          "R006"
+        ]
+      },
+      {
+        "id": "C-MCU-02",
+        "line": 114,
+        "category": "MCU",
+        "type": "D",
+        "rules": [
+          "R008"
+        ]
+      },
+      {
+        "id": "C-MCU-03",
+        "line": 115,
+        "category": "MCU",
+        "type": "M / D",
+        "rules": [
+          "R049"
+        ]
+      },
+      {
+        "id": "C-MCU-04",
+        "line": 116,
+        "category": "MCU",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-MCU-05",
+        "line": 117,
+        "category": "MCU",
+        "type": "D",
+        "rules": [
+          "R010"
+        ]
+      },
+      {
+        "id": "C-MCU-06",
+        "line": 118,
+        "category": "MCU",
+        "type": "D",
+        "rules": [
+          "R011"
+        ]
+      },
+      {
+        "id": "C-MCU-07",
+        "line": 119,
+        "category": "MCU",
+        "type": "D / A",
+        "rules": [
+          "R045",
+          "R059"
+        ]
+      },
+      {
+        "id": "C-MCU-08",
+        "line": 120,
+        "category": "MCU",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-MCU-09",
+        "line": 121,
+        "category": "MCU",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-MCU-10",
+        "line": 122,
+        "category": "MCU",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-MCU-11",
+        "line": 123,
+        "category": "MCU",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-MCU-12",
+        "line": 124,
+        "category": "MCU",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-MCU-13",
+        "line": 125,
+        "category": "MCU",
+        "type": "D / A",
+        "rules": [
+          "R052"
+        ]
+      },
+      {
+        "id": "C-MCU-14",
+        "line": 126,
+        "category": "MCU",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-MCU-15",
+        "line": 127,
+        "category": "MCU",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-MCU-16",
+        "line": 128,
+        "category": "MCU",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-MCU-17",
+        "line": 129,
+        "category": "MCU",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-MCU-18",
+        "line": 130,
+        "category": "MCU",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-MCU-19",
+        "line": 131,
+        "category": "MCU",
+        "type": "A / M",
+        "rules": []
+      },
+      {
+        "id": "C-IF-01",
+        "line": 139,
+        "category": "IF",
+        "type": "D",
+        "rules": [
+          "R009"
+        ]
+      },
+      {
+        "id": "C-IF-02",
+        "line": 140,
+        "category": "IF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-IF-03",
+        "line": 141,
+        "category": "IF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-IF-04",
+        "line": 142,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-05",
+        "line": 143,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-06",
+        "line": 144,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-07",
+        "line": 145,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-08",
+        "line": 151,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-09",
+        "line": 152,
+        "category": "IF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-IF-10",
+        "line": 153,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-11",
+        "line": 154,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-12",
+        "line": 155,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-13",
+        "line": 156,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-14",
+        "line": 162,
+        "category": "IF",
+        "type": "D / A",
+        "rules": [
+          "R041"
+        ]
+      },
+      {
+        "id": "C-IF-15",
+        "line": 163,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-16",
+        "line": 164,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-17",
+        "line": 165,
+        "category": "IF",
+        "type": "D / A",
+        "rules": [
+          "R044"
+        ]
+      },
+      {
+        "id": "C-IF-18",
+        "line": 166,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-19",
+        "line": 167,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-20",
+        "line": 168,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-21",
+        "line": 174,
+        "category": "IF",
+        "type": "D / A",
+        "rules": [
+          "R054"
+        ]
+      },
+      {
+        "id": "C-IF-22",
+        "line": 175,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-23",
+        "line": 176,
+        "category": "IF",
+        "type": "D / M",
+        "rules": [
+          "R048"
+        ]
+      },
+      {
+        "id": "C-IF-24",
+        "line": 177,
+        "category": "IF",
+        "type": "D",
+        "rules": [
+          "R014"
+        ]
+      },
+      {
+        "id": "C-IF-25",
+        "line": 178,
+        "category": "IF",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-IF-26",
+        "line": 179,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-27",
+        "line": 180,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-28",
+        "line": 186,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-29",
+        "line": 187,
+        "category": "IF",
+        "type": "D / A",
+        "rules": [
+          "R044"
+        ]
+      },
+      {
+        "id": "C-IF-30",
+        "line": 188,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-31",
+        "line": 189,
+        "category": "IF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-IF-32",
+        "line": 190,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-33",
+        "line": 191,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-34",
+        "line": 192,
+        "category": "IF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IF-35",
+        "line": 193,
+        "category": "IF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-01",
+        "line": 199,
+        "category": "ANA",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-02",
+        "line": 200,
+        "category": "ANA",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-03",
+        "line": 201,
+        "category": "ANA",
+        "type": "D",
+        "rules": [
+          "R027"
+        ]
+      },
+      {
+        "id": "C-ANA-04",
+        "line": 202,
+        "category": "ANA",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-05",
+        "line": 203,
+        "category": "ANA",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-06",
+        "line": 204,
+        "category": "ANA",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-07",
+        "line": 205,
+        "category": "ANA",
+        "type": "M / A",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-08",
+        "line": 206,
+        "category": "ANA",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-09",
+        "line": 207,
+        "category": "ANA",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-10",
+        "line": 208,
+        "category": "ANA",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-11",
+        "line": 209,
+        "category": "ANA",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-12",
+        "line": 210,
+        "category": "ANA",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-13",
+        "line": 211,
+        "category": "ANA",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-14",
+        "line": 212,
+        "category": "ANA",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-15",
+        "line": 213,
+        "category": "ANA",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-16",
+        "line": 214,
+        "category": "ANA",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-17",
+        "line": 215,
+        "category": "ANA",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-18",
+        "line": 216,
+        "category": "ANA",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-19",
+        "line": 217,
+        "category": "ANA",
+        "type": "A / M",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-20",
+        "line": 218,
+        "category": "ANA",
+        "type": "A / M",
+        "rules": []
+      },
+      {
+        "id": "C-ANA-21",
+        "line": 219,
+        "category": "ANA",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SEN-01",
+        "line": 225,
+        "category": "SEN",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SEN-02",
+        "line": 226,
+        "category": "SEN",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SEN-03",
+        "line": 227,
+        "category": "SEN",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SEN-04",
+        "line": 228,
+        "category": "SEN",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SEN-05",
+        "line": 229,
+        "category": "SEN",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SEN-06",
+        "line": 230,
+        "category": "SEN",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SEN-07",
+        "line": 231,
+        "category": "SEN",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SEN-08",
+        "line": 232,
+        "category": "SEN",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SEN-09",
+        "line": 233,
+        "category": "SEN",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-SEN-10",
+        "line": 234,
+        "category": "SEN",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-01",
+        "line": 240,
+        "category": "DIS",
+        "type": "D",
+        "rules": [
+          "R030"
+        ]
+      },
+      {
+        "id": "C-DIS-02",
+        "line": 241,
+        "category": "DIS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-03",
+        "line": 242,
+        "category": "DIS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-04",
+        "line": 243,
+        "category": "DIS",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-05",
+        "line": 244,
+        "category": "DIS",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-06",
+        "line": 245,
+        "category": "DIS",
+        "type": "D",
+        "rules": [
+          "R031"
+        ]
+      },
+      {
+        "id": "C-DIS-07",
+        "line": 246,
+        "category": "DIS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-08",
+        "line": 247,
+        "category": "DIS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-09",
+        "line": 248,
+        "category": "DIS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-10",
+        "line": 249,
+        "category": "DIS",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-11",
+        "line": 250,
+        "category": "DIS",
+        "type": "D / A",
+        "rules": [
+          "R032"
+        ]
+      },
+      {
+        "id": "C-DIS-12",
+        "line": 251,
+        "category": "DIS",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-13",
+        "line": 252,
+        "category": "DIS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-14",
+        "line": 253,
+        "category": "DIS",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-15",
+        "line": 254,
+        "category": "DIS",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-16",
+        "line": 255,
+        "category": "DIS",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-DIS-17",
+        "line": 256,
+        "category": "DIS",
+        "type": "D",
+        "rules": [
+          "R043"
+        ]
+      },
+      {
+        "id": "C-PAS-01",
+        "line": 262,
+        "category": "PAS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PAS-02",
+        "line": 263,
+        "category": "PAS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PAS-03",
+        "line": 264,
+        "category": "PAS",
+        "type": "D",
+        "rules": [
+          "R038"
+        ]
+      },
+      {
+        "id": "C-PAS-04",
+        "line": 265,
+        "category": "PAS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PAS-05",
+        "line": 266,
+        "category": "PAS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PAS-06",
+        "line": 267,
+        "category": "PAS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PAS-07",
+        "line": 268,
+        "category": "PAS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PAS-08",
+        "line": 269,
+        "category": "PAS",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PAS-09",
+        "line": 270,
+        "category": "PAS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PAS-10",
+        "line": 271,
+        "category": "PAS",
+        "type": "D",
+        "rules": [
+          "R029",
+          "R035"
+        ]
+      },
+      {
+        "id": "C-PAS-11",
+        "line": 272,
+        "category": "PAS",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PAS-12",
+        "line": 273,
+        "category": "PAS",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PAS-13",
+        "line": 274,
+        "category": "PAS",
+        "type": "D",
+        "rules": [
+          "R016"
+        ]
+      },
+      {
+        "id": "C-PAS-14",
+        "line": 275,
+        "category": "PAS",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-PAS-15",
+        "line": 276,
+        "category": "PAS",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-PAS-16",
+        "line": 277,
+        "category": "PAS",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IND-01",
+        "line": 283,
+        "category": "IND",
+        "type": "D",
+        "rules": [
+          "R013"
+        ]
+      },
+      {
+        "id": "C-IND-02",
+        "line": 284,
+        "category": "IND",
+        "type": "M / D",
+        "rules": [
+          "R056"
+        ]
+      },
+      {
+        "id": "C-IND-03",
+        "line": 285,
+        "category": "IND",
+        "type": "D",
+        "rules": [
+          "R037"
+        ]
+      },
+      {
+        "id": "C-IND-04",
+        "line": 286,
+        "category": "IND",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IND-05",
+        "line": 287,
+        "category": "IND",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IND-06",
+        "line": 288,
+        "category": "IND",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-IND-07",
+        "line": 289,
+        "category": "IND",
+        "type": "D",
+        "rules": [
+          "R032",
+          "R039"
+        ]
+      },
+      {
+        "id": "C-IND-08",
+        "line": 290,
+        "category": "IND",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-IND-09",
+        "line": 291,
+        "category": "IND",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-IND-10",
+        "line": 292,
+        "category": "IND",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IND-11",
+        "line": 293,
+        "category": "IND",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-IND-12",
+        "line": 294,
+        "category": "IND",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-CON-01",
+        "line": 300,
+        "category": "CON",
+        "type": "D",
+        "rules": [
+          "R015"
+        ]
+      },
+      {
+        "id": "C-CON-02",
+        "line": 301,
+        "category": "CON",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-CON-03",
+        "line": 302,
+        "category": "CON",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-CON-04",
+        "line": 303,
+        "category": "CON",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-CON-05",
+        "line": 304,
+        "category": "CON",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-CON-06",
+        "line": 305,
+        "category": "CON",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-CON-07",
+        "line": 306,
+        "category": "CON",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-CON-08",
+        "line": 307,
+        "category": "CON",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-CON-09",
+        "line": 308,
+        "category": "CON",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-CON-10",
+        "line": 309,
+        "category": "CON",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-CON-11",
+        "line": 310,
+        "category": "CON",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-CON-12",
+        "line": 311,
+        "category": "CON",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-CON-13",
+        "line": 312,
+        "category": "CON",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-CON-14",
+        "line": 313,
+        "category": "CON",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-CON-15",
+        "line": 314,
+        "category": "CON",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-CON-16",
+        "line": 315,
+        "category": "CON",
+        "type": "D / A",
+        "rules": [
+          "R060"
+        ]
+      },
+      {
+        "id": "C-CON-17",
+        "line": 316,
+        "category": "CON",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-LVL-01",
+        "line": 322,
+        "category": "LVL",
+        "type": "M / D",
+        "rules": [
+          "R055"
+        ]
+      },
+      {
+        "id": "C-LVL-02",
+        "line": 323,
+        "category": "LVL",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-LVL-03",
+        "line": 324,
+        "category": "LVL",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-LVL-04",
+        "line": 325,
+        "category": "LVL",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-LVL-05",
+        "line": 326,
+        "category": "LVL",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-LVL-06",
+        "line": 327,
+        "category": "LVL",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-LVL-07",
+        "line": 328,
+        "category": "LVL",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-LVL-08",
+        "line": 329,
+        "category": "LVL",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-LVL-09",
+        "line": 330,
+        "category": "LVL",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-LVL-10",
+        "line": 331,
+        "category": "LVL",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-LVL-11",
+        "line": 332,
+        "category": "LVL",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-LVL-12",
+        "line": 333,
+        "category": "LVL",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-BOM-01",
+        "line": 339,
+        "category": "BOM",
+        "type": "D",
+        "rules": [
+          "R003"
+        ]
+      },
+      {
+        "id": "C-BOM-02",
+        "line": 340,
+        "category": "BOM",
+        "type": "D",
+        "rules": [
+          "R016"
+        ]
+      },
+      {
+        "id": "C-BOM-03",
+        "line": 341,
+        "category": "BOM",
+        "type": "D",
+        "rules": [
+          "R017"
+        ]
+      },
+      {
+        "id": "C-BOM-04",
+        "line": 342,
+        "category": "BOM",
+        "type": "D",
+        "rules": [
+          "R019"
+        ]
+      },
+      {
+        "id": "C-BOM-05",
+        "line": 343,
+        "category": "BOM",
+        "type": "D",
+        "rules": [
+          "R026"
+        ]
+      },
+      {
+        "id": "C-BOM-06",
+        "line": 344,
+        "category": "BOM",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-BOM-07",
+        "line": 345,
+        "category": "BOM",
+        "type": "D",
+        "rules": [
+          "R018"
+        ]
+      },
+      {
+        "id": "C-BOM-08",
+        "line": 346,
+        "category": "BOM",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-BOM-09",
+        "line": 347,
+        "category": "BOM",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-BOM-10",
+        "line": 348,
+        "category": "BOM",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-BOM-11",
+        "line": 349,
+        "category": "BOM",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-BOM-12",
+        "line": 350,
+        "category": "BOM",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-BOM-13",
+        "line": 351,
+        "category": "BOM",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-BOM-14",
+        "line": 352,
+        "category": "BOM",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-BOM-15",
+        "line": 353,
+        "category": "BOM",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-BOM-16",
+        "line": 354,
+        "category": "BOM",
+        "type": "D / A",
+        "rules": [
+          "R050"
+        ]
+      },
+      {
+        "id": "C-BOM-17",
+        "line": 355,
+        "category": "BOM",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-TST-01",
+        "line": 361,
+        "category": "TST",
+        "type": "D",
+        "rules": [
+          "R025"
+        ]
+      },
+      {
+        "id": "C-TST-02",
+        "line": 362,
+        "category": "TST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-TST-03",
+        "line": 363,
+        "category": "TST",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-TST-04",
+        "line": 364,
+        "category": "TST",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-TST-05",
+        "line": 365,
+        "category": "TST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-TST-06",
+        "line": 366,
+        "category": "TST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-TST-07",
+        "line": 367,
+        "category": "TST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-TST-08",
+        "line": 368,
+        "category": "TST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-TST-09",
+        "line": 369,
+        "category": "TST",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-TST-10",
+        "line": 370,
+        "category": "TST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-TST-11",
+        "line": 371,
+        "category": "TST",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-TST-12",
+        "line": 372,
+        "category": "TST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-TST-13",
+        "line": 373,
+        "category": "TST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-TST-14",
+        "line": 374,
+        "category": "TST",
+        "type": "D / A",
+        "rules": [
+          "R051"
+        ]
+      },
+      {
+        "id": "C-TST-15",
+        "line": 375,
+        "category": "TST",
+        "type": "A",
+        "rules": [
+          "R025"
+        ]
+      },
+      {
+        "id": "C-TST-16",
+        "line": 376,
+        "category": "TST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-TST-17",
+        "line": 377,
+        "category": "TST",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-01",
+        "line": 383,
+        "category": "SAF",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-02",
+        "line": 384,
+        "category": "SAF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-03",
+        "line": 385,
+        "category": "SAF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-04",
+        "line": 386,
+        "category": "SAF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-05",
+        "line": 387,
+        "category": "SAF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-06",
+        "line": 388,
+        "category": "SAF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-07",
+        "line": 389,
+        "category": "SAF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-08",
+        "line": 390,
+        "category": "SAF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-09",
+        "line": 391,
+        "category": "SAF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-10",
+        "line": 392,
+        "category": "SAF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-11",
+        "line": 393,
+        "category": "SAF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-12",
+        "line": 394,
+        "category": "SAF",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-13",
+        "line": 395,
+        "category": "SAF",
+        "type": "L",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-14",
+        "line": 396,
+        "category": "SAF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-15",
+        "line": 397,
+        "category": "SAF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SAF-16",
+        "line": 398,
+        "category": "SAF",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-NET-01",
+        "line": 404,
+        "category": "NET",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-NET-02",
+        "line": 405,
+        "category": "NET",
+        "type": "D",
+        "rules": [
+          "R005"
+        ]
+      },
+      {
+        "id": "C-NET-03",
+        "line": 406,
+        "category": "NET",
+        "type": "D",
+        "rules": [
+          "R001"
+        ]
+      },
+      {
+        "id": "C-NET-04",
+        "line": 407,
+        "category": "NET",
+        "type": "D",
+        "rules": [
+          "R004"
+        ]
+      },
+      {
+        "id": "C-NET-05",
+        "line": 408,
+        "category": "NET",
+        "type": "D",
+        "rules": [
+          "R003"
+        ]
+      },
+      {
+        "id": "C-NET-06",
+        "line": 409,
+        "category": "NET",
+        "type": "D",
+        "rules": [
+          "R014"
+        ]
+      },
+      {
+        "id": "C-NET-07",
+        "line": 410,
+        "category": "NET",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-NET-08",
+        "line": 411,
+        "category": "NET",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-NET-09",
+        "line": 412,
+        "category": "NET",
+        "type": "D",
+        "rules": [
+          "R020"
+        ]
+      },
+      {
+        "id": "C-NET-10",
+        "line": 413,
+        "category": "NET",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-NET-11",
+        "line": 414,
+        "category": "NET",
+        "type": "D",
+        "rules": [
+          "R002"
+        ]
+      },
+      {
+        "id": "C-NET-12",
+        "line": 415,
+        "category": "NET",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SI-01",
+        "line": 421,
+        "category": "SI",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SI-02",
+        "line": 422,
+        "category": "SI",
+        "type": "D / A",
+        "rules": [
+          "R014"
+        ]
+      },
+      {
+        "id": "C-SI-03",
+        "line": 423,
+        "category": "SI",
+        "type": "A",
+        "rules": [
+          "R008",
+          "R053"
+        ]
+      },
+      {
+        "id": "C-SI-04",
+        "line": 424,
+        "category": "SI",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SI-05",
+        "line": 425,
+        "category": "SI",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SI-06",
+        "line": 426,
+        "category": "SI",
+        "type": "M",
+        "rules": []
+      },
+      {
+        "id": "C-SI-07",
+        "line": 427,
+        "category": "SI",
+        "type": "M / L",
+        "rules": []
+      },
+      {
+        "id": "C-SI-08",
+        "line": 428,
+        "category": "SI",
+        "type": "A",
+        "rules": []
+      },
+      {
+        "id": "C-SI-09",
+        "line": 429,
+        "category": "SI",
+        "type": "A",
+        "rules": []
+      }
+    ]
+  }
+}

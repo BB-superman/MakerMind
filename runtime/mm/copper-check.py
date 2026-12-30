@@ -302,22 +302,45 @@ def underpass(board, net, start, goal, objects=None, evidence=None, budget=0):
                     yield pt
                     break
 
+    def fan(origin):
+        paths = {tuple(p):[origin,p] for p in exits(origin)}
+        if plane and len(paths)<2:
+            for pitch in (20,40,60):
+                for dx,dy in ((1,0),(0,1),(-1,0),(0,-1),(1,1),(-1,1),(-1,-1),(1,-1)):
+                    bend = [round(v+d*pitch*0.0254,6) for v,d in zip(origin,(dx,dy))]
+                    if not clear(top,[origin,bend]):
+                        continue
+                    for sign in (-1,1):
+                        direction = (dx-sign*dy,dy+sign*dx)
+                        for length in (30,50,70):
+                            p = tuple(round(v+max(-1,min(1,d))*length*0.0254,6) for v,d in zip(bend,direction))
+                            if not clear(top,[bend,p]):
+                                break
+                            if via_area.covers(Point(p)) and not len(holes.query(Point(p),predicate="dwithin",distance=0.558801)):
+                                paths.setdefault(p,[origin,bend,list(p)])
+                                if len(paths)>=5:
+                                    return paths
+                                break
+        return paths
+
     def mil(pt):
         return [round(c/0.0254,6) for c in pt]
 
     candidates = []
-    starts, goals = list(exits(start)), list(exits(goal))
+    starts, goals = fan(start), fan(goal)
     if evidence is not None:
         evidence["viaExits"] = [len(starts),len(goals)]
     detours = []
-    for a in starts:
-        for b in goals:
+    for key in starts:
+        a = list(key)
+        for end in goals:
+            b = list(end)
             if math.dist(a,b) < 0.864:
                 continue
-            detours.append((math.dist(start,a)+math.dist(a,b)+math.dist(b,goal),a,b))
+            detours.append((LineString(starts[key]).length+math.dist(a,b)+LineString(goals[end]).length,a,b))
             for path in bridges(a,b,plane):
                 if clear(bottom, path):
-                    length = math.dist(start,a)+LineString(path).length+math.dist(b,goal)
+                    length = LineString(starts[key]).length+LineString(path).length+LineString(goals[end]).length
                     if plane:
                         length += sum(math.dist(p,q) for p,q in zip([start]+path,path+[goal])
                                       if min(abs(p[0]-q[0]),abs(p[1]-q[1]))>1e-6)
@@ -333,7 +356,7 @@ def underpass(board, net, start, goal, objects=None, evidence=None, budget=0):
     _, path = min(candidates,key=lambda item:item[0])
     a,b = path[0],path[-1]
     tracks = [dict(net=net, layer=layer, width=width, points=list(map(mil,pts)))
-              for layer,pts in [(1,[start,a]),(2,path),(1,[b,goal])]]
+              for layer,pts in [(1,starts[tuple(a)]),(2,path),(1,goals[tuple(b)][::-1])]]
     vias = [dict(net=net,at=mil(pt),diameter=24,drill=12) for pt in (a,b)]
     return tracks, vias
 
@@ -357,7 +380,7 @@ TRACE_LIMIT, UNDERPASS_LIMIT = 4800, 4800
 TRACE_EDGE, UNDERPASS_EDGE = 1200, 2400
 
 
-def _route_once(board, allow_vias, rescue, ground_last):
+def _route_once(board, allow_vias, rescue, ground_last, previous=None):
     """Shortest terminal pairs first. Only return copper for a fully connected board."""
     if board["lines"] or board["vias"] or not board.get("bounds_mm"):
         raise ValueError("Expected a blank rectangular board")
@@ -502,6 +525,13 @@ def _route_once(board, allow_vias, rescue, ground_last):
                     if key in rescue:
                         urgent.setdefault(key,row)
     early = set(urgent.values())
+    if previous:
+        for net, groups in previous:
+            island = {k:i for i,g in enumerate(groups) for k in g}
+            for row in pairs:
+                if row[1]==net and island.get(row[2]) != island.get(row[3]) and not any((k,1) in blocked for k in row[2:]):
+                    early.add(row)
+                    break
     deferred = ("GND",) if ground_last else ("GND","3V3")
     pairs.sort(key=lambda row: (row not in early, row not in priority, row[1] in deferred))
 
@@ -531,7 +561,17 @@ def _route_once(board, allow_vias, rescue, ground_last):
         vias.extend(holes)
         return True
 
-    for _, net, a, b in pairs:
+    via_budget = {net:UNDERPASS_LIMIT for net in pending}
+    def cross(net,a,b):
+        event = dict(net=net,pads=[a,b],strategy="underpass",accepted=False)
+        bridge = underpass(board,net,offsets.get((a,1),points[a]),offsets.get((b,1),points[b]),
+                           objects+zones,event,min(via_budget[net],UNDERPASS_EDGE))
+        via_budget[net] -= event.get("expanded",0)
+        history.append(event)
+        if bridge and accept(net,*bridge):
+            event.update(accepted=True,vias=bridge[1])
+
+    for distance, net, a, b in pairs:
         if connected(net, a, b):
             continue
         attempts = []
@@ -573,18 +613,13 @@ def _route_once(board, allow_vias, rescue, ground_last):
                 done = True
                 break
         if not done and allow_vias and (a,1) not in blocked and (b,1) not in blocked:
-            rejected.append((net,a,b))
-    via_budget = {net:UNDERPASS_LIMIT for net in pending}
+            if previous and (distance,net,a,b) in early:
+                cross(net,a,b)
+            else:
+                rejected.append((net,a,b))
     for net,a,b in rejected:
-        if connected(net,a,b):
-            continue
-        event = dict(net=net,pads=[a,b],strategy="underpass",accepted=False)
-        bridge = underpass(board,net,offsets.get((a,1),points[a]),offsets.get((b,1),points[b]),
-                           objects+zones,event,min(via_budget[net],UNDERPASS_EDGE))
-        via_budget[net] -= event.get("expanded",0)
-        history.append(event)
-        if bridge and accept(net,*bridge):
-            event.update(accepted=True,vias=bridge[1])
+        if not connected(net,a,b):
+            cross(net,a,b)
     report = check(board, objects)
     report["prioritized"] = sorted(urgent)
     report["terminalConflicts"] = conflicts
@@ -610,13 +645,15 @@ def route_all(board, allow_vias=True, max_passes=3):
         sort_keys=True,separators=(",",":")).encode()).hexdigest()
     selected, best, rescue = None, None, set()
     passes = []
-    for mode in ("signal-first", "isolated-first", "ground-last")[:max_passes]:
+    modes = ("signal-first","island-first","combined-islands") if plane else ("signal-first","isolated-first","ground-last")
+    for mode in modes[:max_passes]:
         if mode == "isolated-first" and not rescue:
             continue
         if mode == "ground-last" and not any(p["net"]=="3V3" for p in board["pads"]):
             continue
         t = time.perf_counter()
-        run = _route_once(board, allow_vias, rescue, mode=="ground-last")
+        previous = [(net,g) for p in passes for net,g in p["opens"].items()] if plane else None
+        run = _route_once(board, allow_vias, rescue, mode=="ground-last", previous)
         report = run["report"]
         opens = report["opens"]
         if plane:

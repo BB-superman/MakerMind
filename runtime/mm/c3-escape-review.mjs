@@ -35,3 +35,20 @@ export function escapeReview({footprints},{gap=10,signal=10,power=20}={}){
   }
   return {scope:"opposing rectangular SMD pads within each footprint",gapMil:gap,conflicts};
 }
+
+// Native pcbGeometry already accounts for both footprint and pad rotation.
+export function nativePadReview(design,pads,gapMil=10){
+  const findings=[];
+  for(const [i,p] of pads.entries())for(const q of pads.slice(i+1)){
+    if(q.ref!==p.ref||p.net&&p.net===q.net)continue;
+    if(p.layer!==q.layer&&![p,q].some(x=>x.hole||x.layer===12))continue;
+    const dx=Math.max(0,Math.abs(p.x-q.x)-(p.w+q.w)/2);
+    const dy=Math.max(0,Math.abs(p.y-q.y)-(p.h+q.h)/2);
+    const gap=Math.hypot(dx,dy);
+    if(gap>=gapMil-1e-8)continue;
+    const part=design.parts.find(x=>x.id===p.ref);
+    findings.push({ref:p.ref,model:part?.ic,lcsc:part?.lcsc,pins:[p.num,q.num],
+      nets:[p.net,q.net],envelopeGapMil:+gap.toFixed(5)});
+  }
+  return {source:"嘉立创 EDA V4 PCB1.epcb2",scope:"same-footprint pad envelopes",gapMil,findings};
+}

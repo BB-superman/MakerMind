@@ -1,0 +1,203 @@
+{
+  "source": "嘉立创 EDA V4 PCB1.epcb2",
+  "scope": "same-footprint pad envelopes",
+  "gapMil": 10,
+  "findings": [
+    {
+      "ref": "J2",
+      "model": "TYPE-C-31-M-12",
+      "lcsc": "C165948",
+      "pins": [
+        "B8",
+        "A5"
+      ],
+      "nets": [
+        "",
+        "CC1"
+      ],
+      "envelopeGapMil": 7.879
+    },
+    {
+      "ref": "J2",
+      "model": "TYPE-C-31-M-12",
+      "lcsc": "C165948",
+      "pins": [
+        "B8",
+        "A4B9"
+      ],
+      "nets": [
+        "",
+        "VBUS"
+      ],
+      "envelopeGapMil": 9.6845
+    },
+    {
+      "ref": "J2",
+      "model": "TYPE-C-31-M-12",
+      "lcsc": "C165948",
+      "pins": [
+        "A5",
+        "B7"
+      ],
+      "nets": [
+        "CC1",
+        "DN"
+      ],
+      "envelopeGapMil": 7.869
+    },
+    {
+      "ref": "J2",
+      "model": "TYPE-C-31-M-12",
+      "lcsc": "C165948",
+      "pins": [
+        "B7",
+        "A6"
+      ],
+      "nets": [
+        "DN",
+        "DP"
+      ],
+      "envelopeGapMil": 7.879
+    },
+    {
+      "ref": "J2",
+      "model": "TYPE-C-31-M-12",
+      "lcsc": "C165948",
+      "pins": [
+        "A6",
+        "A7"
+      ],
+      "nets": [
+        "DP",
+        "DN"
+      ],
+      "envelopeGapMil": 7.869
+    },
+    {
+      "ref": "J2",
+      "model": "TYPE-C-31-M-12",
+      "lcsc": "C165948",
+      "pins": [
+        "A7",
+        "B6"
+      ],
+      "nets": [
+        "DN",
+        "DP"
+      ],
+      "envelopeGapMil": 7.879
+    },
+    {
+      "ref": "J2",
+      "model": "TYPE-C-31-M-12",
+      "lcsc": "C165948",
+      "pins": [
+        "B6",
+        "A8"
+      ],
+      "nets": [
+        "DP",
+        ""
+      ],
+      "envelopeGapMil": 7.859
+    },
+    {
+      "ref": "J2",
+      "model": "TYPE-C-31-M-12",
+      "lcsc": "C165948",
+      "pins": [
+        "A8",
+        "B5"
+      ],
+      "nets": [
+        "",
+        "CC2"
+      ],
+      "envelopeGapMil": 7.889
+    },
+    {
+      "ref": "J2",
+      "model": "TYPE-C-31-M-12",
+      "lcsc": "C165948",
+      "pins": [
+        "B5",
+        "B4A9"
+      ],
+      "nets": [
+        "CC2",
+        "VBUS"
+      ],
+      "envelopeGapMil": 9.6945
+    },
+    {
+      "ref": "U1",
+      "model": "SHT30-DIS-B2.5KS",
+      "lcsc": "C77361",
+      "pins": [
+        "5",
+        "6"
+      ],
+      "nets": [
+        "3V3",
+        "NRST"
+      ],
+      "envelopeGapMil": 9.847
+    },
+    {
+      "ref": "U1",
+      "model": "SHT30-DIS-B2.5KS",
+      "lcsc": "C77361",
+      "pins": [
+        "6",
+        "7"
+      ],
+      "nets": [
+        "NRST",
+        "GND"
+      ],
+      "envelopeGapMil": 9.847
+    },
+    {
+      "ref": "U1",
+      "model": "SHT30-DIS-B2.5KS",
+      "lcsc": "C77361",
+      "pins": [
+        "4",
+        "3"
+      ],
+      "nets": [
+        "SCL",
+        ""
+      ],
+      "envelopeGapMil": 9.847
+    },
+    {
+      "ref": "U1",
+      "model": "SHT30-DIS-B2.5KS",
+      "lcsc": "C77361",
+      "pins": [
+        "3",
+        "2"
+      ],
+      "nets": [
+        "",
+        "ADDR"
+      ],
+      "envelopeGapMil": 9.847
+    },
+    {
+      "ref": "U1",
+      "model": "SHT30-DIS-B2.5KS",
+      "lcsc": "C77361",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "nets": [
+        "ADDR",
+        "SDA"
+      ],
+      "envelopeGapMil": 9.837
+    }
+  ]
+}

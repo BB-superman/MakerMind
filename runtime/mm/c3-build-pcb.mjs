@@ -1,7 +1,8 @@
 import {mkdirSync,mkdtempSync,readFileSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {placeC3} from "./c3-placement.mjs";
-import {escapeReview} from "./c3-escape-review.mjs";
+import {createRequire} from "node:module";
+import {escapeReview,nativePadReview} from "./c3-escape-review.mjs";
 
 export async function buildC3Placement(service,src,options={}){
   const read=name=>JSON.parse(readFileSync(join(src,name+".json"),"utf8"));
@@ -24,5 +25,8 @@ export async function buildC3Placement(service,src,options={}){
   const r=JSON.parse(readFileSync(report,"utf8"));
   if(!r.netcheck?.match||r.pcb?.parts!==design.parts.length||r.pcb.mode!=="placed-only"||r.drc.errors)
     throw Error("PCB placement check failed: "+work);
+  const {pcbGeometry}=createRequire(import.meta.url)(join(service.skillRoot(),"scripts","lib","drc.js"));
+  const {pads}=pcbGeometry(join(candidatePath,"pcb","PCB1.epcb2"));
+  save("selection-clearance",nativePadReview(design,pads));
   return {work,candidatePath,productionEligible:false};
 }

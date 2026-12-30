@@ -12,7 +12,8 @@ import {existsSync,readdirSync,readFileSync,mkdtempSync,writeFileSync} from "nod
 import {emitClimateShell} from "./c3-shell.mjs";
 import {compileClimate} from "./c3-firmware.mjs";
 import {carrierSpec} from "./carrier-spec.mjs";
-import {buildC3} from "./c3-board.mjs";
+import {buildC3,c3Board} from "./c3-board.mjs";
+import {selectPassives} from "./c3-passives.mjs";
 import {buildC3Placement} from "./c3-build-pcb.mjs";
 
 export function c3Option(text,previous){
@@ -198,6 +199,22 @@ export function climateActions({lookup,sliceConfig,openPage,saveRevision=saveBoa
     delete record.summary;
     try{
       await log("start",{option:record.option});
+      if(record.selectOnline){
+        record.stage="嘉立创全在线库匹配阻容料号";
+        await onProgress({stage:"selection",completed:0,total:5,percent:0,message:record.stage});
+        const {design}=c3Board(name=>JSON.parse(readFileSync(join(service.skillRoot(),"recipe",name+".json"),"utf8")),record.option);
+        // Already assigned parts have lcsc. Keep unassigned locks in legacy projects generic.
+        const unlocked=design.parts.filter(p=>!record.locks.includes(p.id));
+        const {suggestions,missing,error}=await selectPassives({parts:unlocked},lookup,signal);
+        signal.throwIfAborted();
+        check();
+        record.option.passives.push(...suggestions);
+        record.selectOnline=missing.length>0;
+        await log("selection",{bindings:record.option.passives.map(({ref,code})=>({ref,code})),missing});
+        if(missing.length)throw Error(error||"未匹配到符合规格的阻容料号，待重试 "+missing.join("、"));
+      }
+      signal.throwIfAborted();
+      check();
       const result=await build(service,record.option,bin(),async(stage,source)=>{
         conversations.save(s);
         signal.throwIfAborted();
@@ -312,6 +329,10 @@ export function climateActions({lookup,sliceConfig,openPage,saveRevision=saveBoa
       throw Error("当前会话不可生成组合板");
     const prev=currentBoard(s);
     const locks=boardLocks(s.text,prev);
+    if(!option.unitKey&&locks.some(ref=>ref==="SW3"||ref==="R13"))
+      throw Error("温标键或上拉电阻已锁定，无法移除");
+    if(lookup||prev?.option?.passives)
+      option.passives=(prev?.option?.passives??[]).filter(p=>option.unitKey||p.ref!=="R13");
     if(prev){
       option.locked=Object.fromEntries(locks.map(ref=>{
         const pose=prev.snapshot.poses[ref];
@@ -319,7 +340,7 @@ export function climateActions({lookup,sliceConfig,openPage,saveRevision=saveBoa
         return [ref,pose];
       }));
     }
-    const record={id:randomUUID(),planId,option,base:prev?.id,locks,stage:"准备生成",finished:false};
+    const record={id:randomUUID(),planId,option,base:prev?.id,locks,selectOnline:!!lookup,stage:"准备生成",finished:false};
     active.add(scope);
     try{
       (s.climateRuns??=[]).push(record);

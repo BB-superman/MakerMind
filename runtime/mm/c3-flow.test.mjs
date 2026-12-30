@@ -4,17 +4,84 @@ import {TaskManager} from "./tasks.mjs";
 import {mkdtempSync,mkdirSync,writeFileSync,readFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {fileURLToPath} from "node:url";
 import {climateActions,c3Option,buildClimate} from "./c3-flow.mjs";
 
 const args={scope:"a",planId:"plan"};
-function fixture(build,root=mkdtempSync(join(tmpdir(),"mm-c3-task-")),restored){
+function fixture(build,root=mkdtempSync(join(tmpdir(),"mm-c3-task-")),restored,lookup){
   const tasks=new TaskManager({root});
   const s=restored??{scope:"a",mode:"auto",kind:"none",text:"桌面温湿度计，左侧按键，0x45",definition:{key:"key",planId:"plan"}};
   const events=[],saved=[];
-  const actions=climateActions({saveRevision:()=>{},tasks,build,bin:()=>"cli",key:()=>"key",audit:{append:e=>events.push(e.type)},
+  const service={skillRoot:()=>fileURLToPath(new URL("../../resources/easyeda/skills/easyeda-eprj3-skill",import.meta.url))};
+  const actions=climateActions({lookup,service,saveRevision:()=>{},tasks,build,bin:()=>"cli",key:()=>"key",audit:{append:e=>events.push(e.type)},
     conversations:{state:()=>s,save:x=>saved.push(structuredClone(x))}});
   return {s,events,saved,tasks,root,...actions};
 }
+function listings(keywords){
+  return keywords.map((q,i)=>{
+    if(/^C\d+$/.test(q))return [];
+    const [value,supplierPackage]=q.split(" ");
+    const res=value.endsWith("Ω");
+    return [{name:"MPN-"+value,code:"C"+(100+i),supplierPackage,packageName:(res?"R":"C")+supplierPackage,
+      description:value+(res?" ±1% 100mW":" ±10% 16V")}];
+  });
+}
+test("online selection saves matches, retries only missing parts and reuses all bindings after restart",async()=>{
+  let calls=0;
+  const build=async(_,option)=>{
+    assert.equal(option.passives.length,19);
+    if(++calls===1)throw Error("EDA interrupted");
+    return {failures:[],candidatePath:"copy"};
+  };
+  let missing=true;
+  const f=fixture(build,undefined,undefined,async(_,{keywords})=>{
+    if(!missing)assert.deepEqual(keywords,["100nF 0402"]);
+    return listings(keywords).map((rows,i)=>missing&&keywords[i]==="100nF 0402"?[]:rows);
+  });
+  const {id}=await f.handle("c3-build",args);
+  assert.match((await f.tasks.waitForCompletion(id)).error.message,/C1/);
+  assert.equal(calls,0);
+  assert.equal(f.saved.at(-1).climateRuns[0].option.passives.length,18);
+  missing=false;
+  await f.tasks.retry(id);
+  assert.match((await f.tasks.waitForCompletion(id)).error.message,/EDA interrupted/);
+  const restored=fixture(build,f.root,f.saved.at(-1),async()=>{throw Error("offline")});
+  await restored.tasks.init();
+  await restored.tasks.resume(id);
+  assert.equal((await restored.tasks.waitForCompletion(id)).state,"completed");
+  assert.equal(calls,2);
+  assert.equal(restored.events.includes("climate.selection"),false);
+  assert.deepEqual(restored.s.climateRuns[0].option.passives,f.s.climateRuns[0].option.passives);
+});
+test("a mode change during online lookup stops selection before the first write",async()=>{
+  let writes=0;
+  const f=fixture(async()=>{writes++},undefined,undefined,async(_,{keywords})=>{
+    f.s.mode="discussion";
+    return listings(keywords);
+  });
+  const {id}=await f.handle("c3-build",args);
+  assert.match((await f.tasks.waitForCompletion(id)).error.message,/模式/);
+  assert.equal(writes,0);
+  assert.deepEqual(f.s.climateRuns[0].option.passives,[]);
+});
+test("revision retains bindings, skips generic locks and respects locked key removal",async()=>{
+  const build=async()=>({failures:[],candidatePath:"copy"});
+  const f=fixture(build,undefined,undefined,async(_,{keywords})=>listings(keywords));
+  const {id}=await f.handle("c3-build",args);
+  assert.equal((await f.tasks.waitForCompletion(id)).state,"completed");
+  const option=f.s.climateRuns[0].option;
+  option.passives=option.passives.filter(p=>p.ref!=="R6");
+  const prev={id,option,locks:["R13"],snapshot:{poses:{R5:[1,2,0],R6:[3,4,0]}}};
+  f.s.climateHistory={current:id,versions:[prev]};
+  f.s.text="移除温标键，锁定 R5 和 R6";
+  await assert.rejects(f.handle("c3-build",args),/已锁定/);
+  prev.locks=[];
+  const next=await f.handle("c3-build",args);
+  assert.equal((await f.tasks.waitForCompletion(next.id)).state,"completed");
+  const selected=f.s.climateRuns[1].option.passives;
+  assert.deepEqual(selected,option.passives.filter(p=>p.ref!=="R13"));
+  assert.equal(option.passives.length,18);
+});
 test("C3 creation keeps alternatives explicit",()=>{
   assert.deepEqual(c3Option("桌面温湿度计，左侧按键，0x45"),{side:"left",address:69,displayAddress:60,unitKey:true});
   for(const text of ["无主控分压器","RC 滤波器","温湿度计无屏","温湿度计不要按键","锁定温湿度计","温湿度计裸片"])

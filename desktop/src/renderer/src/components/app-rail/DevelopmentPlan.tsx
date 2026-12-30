@@ -19,7 +19,10 @@ type Climate = {
   editable?: boolean
   history?: BoardHistory
   option?: { address: number; side: string; unitKey: boolean; displayAddress: number }
-  run?: { id: string; canCancel?: boolean; canResume?: boolean; stage: string; finished: boolean; summary?: string; candidatePath?: string }
+  run?: {
+    id: string; canCancel?: boolean; canResume?: boolean; stage: string; finished: boolean; summary?: string; candidatePath?: string
+    option?: { passives?: { ref: string; code: string; mpn: string; packageName: string }[] }
+  }
 }
 type Plan = {
   climate?: Climate
@@ -179,6 +182,10 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
         void window.makerMind?.('c3-show', { scope, planId }).catch(e => setResult(String(e)))}>查看工程副本</Button>}
     </div>}
     {boards && <BoardWorkspace key={scope + planId} boards={boards} reviews={reviews} editable={editable} tracking={tracking} change={changeBoard} result={result} />}
+    {!!run?.option?.passives?.length && <details className="break-words">
+      <summary className="cursor-pointer">本次任务已选阻容 · {run.option.passives.length} 个</summary>
+      {run.option.passives.map(p => <p key={p.ref}>{p.ref} · {p.code} · {p.mpn} · {p.packageName}</p>)}
+    </details>}
     {result && <p role="status" className="break-all">{result}</p>}
     <details className="space-y-2">
     <summary className="cursor-pointer text-muted-foreground">{boards ? '开发计划与生成选项' : '查看开发计划'} · {plan.tasks.length} 步</summary>
@@ -199,6 +206,7 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
     </div>}
     {option && !pending && !candidate && <div className="space-y-1 py-1">
       <p>本地双层组合板 · ESP32-C3-MINI-1、板载 SHT30（0x{option.address.toString(16)}）、外接 OLED（方案地址 0x{option.displayAddress.toString(16)}）、USB-C 供电、启动和复位键{option.unitKey ? (option.side === 'left' ? '、左侧温标键' : '、右侧温标键') : '，无温标键'}。独立副本，未铺铜。</p>
+      <p>确认后从嘉立创全在线库自动匹配阻容料号。改版沿用已选料号，跳过锁定器件。缺料时暂停，可继续匹配。</p>
       <Button size="sm" disabled={tracking} onClick={async () => {
         setBuilding(true)
         setResult('')

@@ -1,3 +1,4 @@
+import { previewOnlineParts } from "./online-parts.mjs";
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import {
@@ -817,6 +818,79 @@ export class WishService {
     return { path: absolute, marker: { ...marker, name: markerName } };
   }
 
+  async prepareOnlineWish(cfg, rawWish, projectName, { invoke, signal = AbortSignal.timeout(300000), onProgress = () => {} } = {}) {
+    const wish = cleanText(rawWish);
+    if (!wish) throw Error("请描述想生成的电路或产品需求");
+    if (wish.length > MAX_WISH_LENGTH) throw Error("许愿描述过长，请控制在 4000 字以内");
+    signal.throwIfAborted();
+    const stageRoot = join(this.root, ".staging", this.createId());
+    try {
+      const result = await this.planRecipe(cfg, wish, projectName, stageRoot, signal, onProgress);
+      if (!invoke) return result;
+      onProgress({ stage: "matching", projectName, message: "正在核对在线器件规格和封装" });
+      const preview = await previewOnlineParts(result.prepared.skeleton.parts, invoke, signal);
+      return { ...result, preview };
+    } finally {
+      rmSync(stageRoot, { recursive: true, force: true });
+    }
+  }
+
+  async planRecipe(cfg, wish, projectName, stageRoot, signal, publish) {
+    const catalog = await this.recipeCatalog(signal);
+    const planMessages = [
+      { role: "system", content: recipePlanPrompt(projectName, catalog) },
+      { role: "user", content: `我的许愿：${wish}` },
+    ];
+    let plan;
+    let prepared;
+    let planAttempts = 0;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      planAttempts = attempt;
+      publish({
+        stage: "authoring",
+        projectName: projectName,
+        attempt,
+        message: attempt === 1 ? "模型正在从官方标准电路块中选择方案" : `模型正在修正电路块选择（第 ${attempt} 次）`,
+      });
+      let reply = "";
+      try {
+        reply = await this.complete(cfg, planMessages, signal);
+        plan = validateRecipePlan(parseModelJson(reply), catalog);
+        prepared = await this.prepareRecipeDesign(
+          plan,
+          join(stageRoot, `plan-${attempt}`),
+          projectName,
+          signal,
+        );
+        break;
+      } catch (error) {
+        const canRepair =
+          attempt < 3 &&
+          !signal.aborted &&
+          error?.code !== "MM_MODEL_REFUSED" &&
+          error?.code !== "ABORT_ERR";
+        if (!canRepair) throw error;
+        const feedback = messageOf(error).replaceAll(stageRoot, "<临时目录>");
+        publish({
+          stage: "repairing",
+          projectName: projectName,
+          attempt,
+          message: `电路块方案不通过，正在修正：${feedback}`,
+        });
+        planMessages.push(
+          { role: "assistant", content: String(reply || "").slice(0, 60000) },
+          {
+            role: "user",
+            content: `MakerMind 本地用官方 recipe.js 物化该方案时未通过：${feedback}\n请重新选择单个可用官方 recipe，并只输出修正后的方案 JSON。`,
+          },
+        );
+      }
+    }
+    if (!plan || !prepared) throw Error("模型未选出可用的官方标准电路块");
+    signal.throwIfAborted();
+    return { plan, prepared, planAttempts };
+  }
+
   async generate(cfg, rawWish, { signal = AbortSignal.timeout(300000), onProgress } = {}) {
     const publish = state => onProgress ? onProgress(state) : this.publish(state);
     const wish = cleanText(rawWish);
@@ -829,57 +903,9 @@ export class WishService {
     const stageRoot = join(this.root, ".staging", transaction);
     let stagingProject = "";
     try {
-      const catalog = await this.recipeCatalog(signal);
-      const planMessages = [
-        { role: "system", content: recipePlanPrompt(draft.marker.name, catalog) },
-        { role: "user", content: `我的许愿：${wish}` },
-      ];
-      let plan;
-      let prepared;
-      let planAttempts = 0;
-      for (let attempt = 1; attempt <= 3; attempt++) {
-        planAttempts = attempt;
-        publish({
-          stage: "authoring",
-          projectName: draft.marker.name,
-          attempt,
-          message: attempt === 1 ? "模型正在从官方标准电路块中选择方案" : `模型正在修正电路块选择（第 ${attempt} 次）`,
-        });
-        let reply = "";
-        try {
-          reply = await this.complete(cfg, planMessages, signal);
-          plan = validateRecipePlan(parseModelJson(reply), catalog);
-          prepared = await this.prepareRecipeDesign(
-            plan,
-            join(stageRoot, `plan-${attempt}`),
-            draft.marker.name,
-            signal,
-          );
-          break;
-        } catch (error) {
-          const canRepair =
-            attempt < 3 &&
-            !signal.aborted &&
-            error?.code !== "MM_MODEL_REFUSED" &&
-            error?.code !== "ABORT_ERR";
-          if (!canRepair) throw error;
-          const feedback = messageOf(error).replaceAll(stageRoot, "<临时目录>");
-          publish({
-            stage: "repairing",
-            projectName: draft.marker.name,
-            attempt,
-            message: `电路块方案不通过，正在修正：${feedback}`,
-          });
-          planMessages.push(
-            { role: "assistant", content: String(reply || "").slice(0, 60000) },
-            {
-              role: "user",
-              content: `MakerMind 本地用官方 recipe.js 物化该方案时未通过：${feedback}\n请重新选择单个可用官方 recipe，并只输出修正后的方案 JSON。`,
-            },
-          );
-        }
-      }
-      if (!plan || !prepared) throw Error("模型未选出可用的官方标准电路块");
+      const { plan, prepared, planAttempts } = await this.planRecipe(
+        cfg, wish, draft.marker.name, stageRoot, signal, publish,
+      );
 
       const routeMessages = [
         { role: "system", content: routePrompt(wish, prepared.skeleton, prepared.geometry) },

@@ -1,0 +1,52 @@
+function specification(part) {
+  const {symbol,footprint,value,pins}=part
+  const two=Object.keys(pins||{}).length===2 && pins[1] && pins[2]
+  if(two && symbol==='RES' && footprint==='R0603' && /^\d+(?:\.\d+)?[kM]?Ω?$/.test(value)){
+    const expected=value.replace(/Ω$/,'')+'Ω'
+    return {keyword:expected+' 0603',expected,packageName:footprint}
+  }
+  if(two && symbol==='CAP' && footprint==='C0603' && /^\d+(?:\.\d+)?[pnuμ]F$/.test(value))
+    return {keyword:value+' 0603',expected:value,packageName:footprint}
+  if(two && /^HDR_2P_(IN|OUT)$/.test(symbol?.name) && ['HDR_2P','HDR_2P_OUT'].includes(footprint?.name))
+    return {keyword:'HDR-M_2.54_1x2P',packageName:'HDR-TH_2P-P2.54-V-M-1'}
+  return null
+}
+
+// Runs inside the EDA host. Only public library reads, no project or document mutations.
+async function queryCandidates(eda,keywords){
+  const groups=await eda.lib_Device.batchSearchDevices({uid:'lcsc',queries:keywords.map(wd=>({wd,limit:5,offset:0}))})
+  const rows=groups.map(g=>g.devices.map(d=>({
+    code:d.attributes?.['Supplier Part'],title:d.displayTitle,packageName:d.footprint?.displayTitle
+  })).filter(d=>/^C\d+$/.test(d.code)))
+  const ids=[...new Set(rows.flat().map(d=>d.code))]
+  const details=ids.length?await eda.lib_Device.getByLcscIds(ids):[]
+  return rows.map(group=>group.flatMap(row=>{
+    const matches=details.filter(d=>d.otherProperty?.['Supplier Part']===row.code)
+    if(matches.length!==1)return []
+    const d=matches[0],a=d.otherProperty
+    if(!d.uuid||!a.Symbol||!a.Footprint)return []
+    return [{...row,uuid:d.uuid,symbol:a.Symbol,footprint:a.Footprint,name:d.name,
+      description:a['LCSC Part Name'],supplierPackage:a['Supplier Footprint']}]
+  }))
+}
+
+export async function previewOnlineParts(parts,invoke,signal){
+  signal?.throwIfAborted()
+  if(!Array.isArray(parts)||!parts.length)throw Error('缺少配方器件')
+  const specs=parts.map(specification)
+  const keywords=[...new Set(specs.filter(Boolean).map(s=>s.keyword))]
+  const groups=keywords.length?await invoke('return await ('+queryCandidates.toString()+')(eda,__CLI__.args.keywords)',{keywords}):[]
+  signal?.throwIfAborted()
+  if(!Array.isArray(groups)||groups.length!==keywords.length)throw Error('在线库回读不完整')
+  const items=parts.map((part,i)=>{
+    const spec=specs[i]
+    if(!spec)return {id:part.id,reason:'缺少封装或引脚核对规则 '+(part.footprint?.name||part.footprint)}
+    const candidates=groups[keywords.indexOf(spec.keyword)].filter(d=>{
+      if(d.packageName!==spec.packageName)return false
+      if(!spec.expected)return d.title===spec.keyword && (d.name===spec.keyword || /^1x2P\s+间距:2\.54mm\s/.test(d.description))
+      return d.supplierPackage==='0603' && String(d.description).split(/\s+/).includes(spec.expected)
+    })
+    return candidates.length?{id:part.id,candidates}:{id:part.id,reason:'未核实规格 '+spec.keyword}
+  })
+  return {items,unresolved:items.filter(x=>x.reason).map(x=>x.id)}
+}

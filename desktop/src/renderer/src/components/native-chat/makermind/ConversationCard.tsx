@@ -11,6 +11,17 @@ import { RequirementPreview, type RequirementDraft } from '@/components/app-rail
 import { DevelopmentPlan, DraftPlan } from '@/components/app-rail/DevelopmentPlan'
 
 type Conversation = {
+  onlineParts?: {
+    name: string
+    modelId: string
+    approved?: boolean
+    items: Array<{
+      id: string
+      reason?: string
+      choice?: string
+      candidates?: Array<{ code: string; name: string; packageName: string; description?: string }>
+    }>
+  }
   requirementDraft?: RequirementDraft
   requirementVersion?: number
   projectActive?: boolean
@@ -54,7 +65,8 @@ export function ConversationCard({
   )
   const [state, setState] = useState<Conversation>()
   const [text, setText] = useState<string>()
-  const [name, setName] = useState('新产品')
+  const [draftName, setName] = useState<string>()
+  const name = draftName ?? state?.onlineParts?.name ?? '新产品'
   const [error, setError] = useState('')
   const [models, setModels] = useState<Model[]>([])
   const [model, setModel] = useState('')
@@ -101,7 +113,8 @@ export function ConversationCard({
   const selected = models.find((m) => m.id === (model || state.modelId))?.id || models[0]?.id
   const proposal =
     ['proposal', 'cancelled', 'failed', 'interrupted'].includes(state.stage) && !state.running
-  const action = async (action: string) => {
+  const parts = state.onlineParts
+  const action = async (action: string, ref?: string, code?: string) => {
     setError('')
     const submitting = action === 'confirm' || action === 'preview-online'
     if (submitting) setPending(true)
@@ -109,6 +122,8 @@ export function ConversationCard({
       const next = await window.makerMind?.('chat-session', {
         scope,
         action,
+        ref,
+        code,
         mode: state.mode === 'auto' ? 'discussion' : 'auto',
         text: text ?? state.text,
         modelId: selected,
@@ -225,6 +240,37 @@ export function ConversationCard({
               </option>
             ))}
           </select>
+          {parts && parts.modelId === selected && parts.name === name.trim() &&
+            (text ?? state.text) === state.text && (
+              <fieldset disabled={pending || state.mode === 'discussion'} className="space-y-2">
+                <legend>{parts.approved ? '已确认器件清单' : '在线候选 · 默认推荐首项'}</legend>
+                {parts.items.map((row) => (
+                  <label key={row.id} className="block text-xs">
+                    {row.id} {row.reason}
+                    {row.candidates && (
+                      <select
+                        className="block w-full rounded border bg-background p-1"
+                        value={row.choice}
+                        onChange={(e) => void action('choose-part', row.id, e.target.value)}
+                      >
+                        {row.candidates.map((c) => (
+                          <option key={c.code} value={c.code}>
+                            {c.code} · {c.name} · {c.packageName} {c.description}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </label>
+                ))}
+                <Button
+                  size="sm"
+                  disabled={parts.approved || parts.items.some((row) => !row.choice || !!row.reason)}
+                  onClick={() => void action('approve-parts')}
+                >
+                  确认器件清单
+                </Button>
+              </fieldset>
+            )}
           <div className="flex flex-wrap gap-2">
             {state.kind === 'none' && (
               <Button

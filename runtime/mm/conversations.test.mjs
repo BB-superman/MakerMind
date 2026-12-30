@@ -187,3 +187,30 @@ test("online preview cancellation preserves the original request",async t=>{
  assert.equal(open().state(scope).text,confirm.text)
  assert.equal(open().state(scope).kind,"none")
 })
+
+test("part approvals are bound to exact proposal, candidate, task, model and project name",async t=>{
+ const {open,wish}=await setup(t)
+ const chat=open()
+ await chat.action({scope,action:"home"})
+ chat.prepare(scope,confirm.text)
+ chat.onlineLookup=async()=>[]
+ wish.prepareOnlineWish=async()=>({plan:{recipe:"divider"},preview:{items:[
+  {id:"R1",candidates:[{code:"C1"},{code:"C2"}]}
+ ],unresolved:[]}})
+ const s=await chat.action({...confirm,action:"preview-online"})
+ const approve={...confirm,action:"approve-parts",taskId:s.taskId}
+ const choose={...approve,action:"choose-part",ref:"R1",code:"C2"}
+ for(const bad of [{modelId:"bad"},{text:"other"},{taskId:"old"},{name:"other"}])
+  await assert.rejects(chat.action({...approve,...bad}),/重新预检/)
+ await assert.rejects(chat.action({...choose,code:"C3"}),/候选/)
+ await chat.action(choose)
+ await chat.action(approve)
+ const saved=open().state(scope)
+ assert.equal(saved.onlineParts.approved,true)
+ assert.equal(saved.onlineParts.items[0].choice,"C2")
+ await chat.action({...choose,code:"C1"})
+ assert.equal(s.onlineParts.approved,undefined)
+ chat.prepare(scope,"改成 20kΩ")
+ assert.equal(s.onlineParts,undefined)
+ await assert.rejects(chat.action(approve),/重新预检/)
+})

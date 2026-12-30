@@ -89,6 +89,7 @@ export class Conversations {
         /使用|换成|改为|改成|不要|需要|增加|供电|显示|尺寸|预算|传感器|接口|锁定|[0-9]\s*(V|mm|寸|Ω)/i.test(value))) &&
       s.mode === "auto"
     ) {
+      delete s.onlineParts;
       s.text = s.stage === "proposal" && s.text ? (s.text.endsWith(value) ? s.text : s.text + "\n" + value) : value;
       s.stage = "proposal";
       s.message =
@@ -128,6 +129,7 @@ export class Conversations {
     const s = this.validate(r);
     r.modelId = cfg.id;
     if (!s.running && s.modelId !== cfg.id) {
+      if (s.onlineParts) { delete s.onlineParts; s.message = "模型已更新，请重新预检"; }
       s.modelId = cfg.id;
       this.save(s);
     }
@@ -138,7 +140,7 @@ export class Conversations {
     s.change = { id: plan.id, changeCount: plan.changeCount, state: plan.state };
     this.save(s);
   }
-  async action({ scope, action, text, mode, modelId, name, taskId }) {
+  async action({ scope, action, text, mode, modelId, name, taskId, ref, code }) {
     const s = this.state(scope, action === "home");
     if (action === "home" || action === "get") return s;
     if (
@@ -149,6 +151,7 @@ export class Conversations {
       text.length <= 4000
     ) {
       if (s.previewOnly && s.text !== text) s.message = "需求已更新，请重新预检";
+      if (s.text !== text) delete s.onlineParts;
       s.text = text;
       this.save(s);
       return s;
@@ -165,6 +168,33 @@ export class Conversations {
       return s;
     }
     if (s.running) throw Error("当前会话正在生成");
+    if (action === "choose-part" || action === "approve-parts") {
+      const list = s.onlineParts;
+      if (!list || s.kind !== "none" || s.mode !== "auto" || s.stage !== "proposal" ||
+          taskId !== s.taskId || list.taskId !== taskId || modelId !== list.modelId ||
+          s.text !== text || list.text !== text || list.name !== name?.trim())
+        throw Error("需求或预检已变化，请重新预检");
+      if (action === "choose-part") {
+        const item = list.items.find(row => row.id === ref);
+        if (item?.candidates?.filter(c => c.code === code).length !== 1)
+          throw Error("所选料号不在该位号的候选中");
+        s.onlineParts = {...list, items:list.items.map(row=>row===item ? {...row,choice:code} : row)};
+        delete s.onlineParts.approved;
+        s.message = "已更新器件选择，请核对后确认清单";
+      } else {
+        if (!list.items.length || list.items.some(row => row.reason ||
+          row.candidates?.filter(c => c.code === row.choice).length !== 1))
+          throw Error("仍有未核实的器件，请先补全清单");
+        await this.audit.append({type:"wish.parts.approved",taskId,transactionId:scope,
+          details:{parts:list.items.map(row=>[row.id,row.choice])}});
+        if (s.onlineParts !== list || s.mode !== "auto" || s.stage !== "proposal")
+          throw Error("预检已更新，请重新确认");
+        list.approved = true;
+        s.message = "器件清单已确认，尚未创建工程";
+      }
+      this.save(s);
+      return s;
+    }
     if (action === "mode" && ["auto", "discussion"].includes(mode)) {
       s.mode = mode;
       this.save(s);
@@ -177,6 +207,7 @@ export class Conversations {
       return s;
     }
     if (action === "dismiss") {
+      delete s.onlineParts;
       s.stage = "idle";
       s.message = "";
       this.save(s);
@@ -194,6 +225,7 @@ export class Conversations {
     if (typeof text !== "string" || !text.trim() || text.length > 4000)
       throw Error("请填写 1 到 4000 字的需求");
     const cfg = this.models().find((m) => m.id === modelId && m.enabled !== false);
+    delete s.onlineParts;
     const previewOnly = action === "preview-online";
     Object.assign(s, {
       previewOnly,
@@ -233,7 +265,7 @@ export class Conversations {
         unchanged();
         if (previewOnly) {
           if (!this.onlineLookup) throw Error("未连接在线器件库");
-          const { plan, preview } = await this.wish.prepareOnlineWish(cfg, s.text, name?.trim() || "在线预检", {
+          const { plan, prepared, preview } = await this.wish.prepareOnlineWish(cfg, s.text, name?.trim() || "在线预检", {
             signal: AbortSignal.any([controller.signal, AbortSignal.timeout(420000)]),
             invoke: this.onlineLookup,
             onProgress: ({ stage, message }) => {
@@ -243,6 +275,11 @@ export class Conversations {
             },
           });
           controller.signal.throwIfAborted();
+          s.onlineParts = {
+            name: name?.trim() || "在线预检", taskId:s.taskId, modelId, text:s.text, plan,
+            parts:prepared?.skeleton?.parts, schematic:prepared?.skeleton?.sch,
+            items: preview.items.map(row => ({...row, choice:row.candidates?.[0]?.code})),
+          };
           const rows = preview.items.map(item => item.id + " " + (item.reason ||
             item.candidates.length + " 个候选（含 " + item.candidates[0].code + "）"));
           s.stage = "proposal";

@@ -1,10 +1,11 @@
+import semver from "semver";
 import {invoke} from "./eda.mjs";
 import {setTimeout as delay} from "node:timers/promises";
 
 function entry(item){
   if(/^[a-z0-9]{32}$/i.test(item.ext_uuid)&&/^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(item.version)){
     const id=item.ext_uuid;
-    return {id,version:item.version,name:item.display_name||item.name,
+    return {id,release:item.current_ver_biz_key,version:item.version,name:item.display_name||item.name,
       publisher:item.publisher||item.nickname||"未知",license:item.license||"未标注",
       description:String(item.description||"").slice(0,500),installs:item.install_num};
   }
@@ -55,6 +56,22 @@ export function parseMarket(html){
   return [...entries.values()];
 }
 
+function menus(config){
+  const labels={pcb:"PCB",pcbView:"PCB",sch:"原理图",schView:"原理图",schematic:"原理图",panel:"面板"};
+  const paths=[];
+  function walk(items,path){
+    if(!Array.isArray(items))return;
+    for(const m of items){
+      if(!m?.title)continue;
+      const next=[...path,m.title];
+      if(m.menuItems?.length)walk(m.menuItems,next);
+      else paths.push(next.join(" · "));
+    }
+  }
+  for(const [view,items] of Object.entries(config?.headerMenus??{}))walk(items,[labels[view]??view]);
+  return paths;
+}
+
 export function marketService({eda,audit,request=fetch,run=invoke,wait=delay}){
   let catalog=[],notice="",pending;
   async function update(){
@@ -78,10 +95,26 @@ export function marketService({eda,audit,request=fetch,run=invoke,wait=delay}){
     if(!session)return [];
     const rows=await run(eda.exe,["functions","--session",session]);
     return rows.filter(x=>x.config).map(({uuid,config:c})=>({id:uuid,name:c.displayName||c.name,version:c.version,
-      menus:Object.entries(c.headerMenus??{}).flatMap(([view,items])=>Array.isArray(items)?
-        items.filter(m=>m.title).map(m=>view+" · "+m.title):[]).slice(0,8)}));
+      menus:menus(c)}));
   };
+  async function detail({id,version}){
+    const ext=catalog.find(x=>x.id===id&&x.version===version);
+    if(!ext)throw Error("扩展版本已变化，请刷新");
+    if(!/^\d+$/.test(ext.release??""))return {state:"unknown",menus:[],readme:"广场未提供该版本的说明"};
+    const res=await request("https://jlc-ext.com/api/v1/extensions/detail?bizKey="+ext.release,
+      {signal:AbortSignal.timeout(12000)});
+    if(!res.ok)throw Error("扩展详情返回 HTTP "+res.status);
+    const {code,result:r}=await res.json();
+    if(code!==0||r?.ext_uuid!==id||r.version!==version)throw Error("广场详情与所选版本不一致，请刷新");
+    const range=String(r.engines?.eda??r.extension?.engines?.eda??"");
+    let current=eda.version;
+    if(!current&&eda.detect)try{current=await eda.detect()}catch{current=eda.version}
+    const known=range.trim()&&semver.validRange(range)&&semver.valid(current);
+    return {range,current,state:known?(semver.satisfies(current,range)?"matches":"mismatch"):"unknown",
+      menus:menus(r.extension),readme:String(r.readme||"").slice(0,50000),category:String(r.categories||"")};
+  }
   return {
+    detail,
     async list(refresh=false){
       const session=eda.selected?String(eda.selected):"";
       if(!catalog.length||refresh||pending){
@@ -105,9 +138,12 @@ export function marketService({eda,audit,request=fetch,run=invoke,wait=delay}){
         return {status:"当前会话已识别此版本",extension:existing};
       }
       if(String(eda.selected)!==session)throw Error("EDA 会话已切换，请刷新");
+      const info=await detail({id,version});
+      if(info.state==="mismatch")throw Error("当前 EDA "+info.current+" 不符合扩展声明 "+info.range);
       const log=state=>audit.append({type:"market.install",transactionId:id,state,message:ext.name+" "+version,details:{versionId:version}});
       await log("requested");
       try{
+        if(String(eda.selected)!==session||!catalog.includes(ext))throw Error("会话或目录已变化，请刷新");
         const started=await run(eda.exe,["extension","install","--session",session,"--uuid",id,"--version",version],90000);
         if(started!==true)throw Error("官方客户端未启动安装");
         for(let i=0;i<3;i++){

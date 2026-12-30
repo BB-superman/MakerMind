@@ -853,6 +853,7 @@ export async function startMakerMind() {
     }
     try {
     if(op==="market-list")return market.list(args.refresh===true)
+    if(op==="market-detail")return market.detail(args)
     if(op==="market-install")return market.install(args)
     if(op==='reference')return reference(args.key)
     if(op==="startup-state")return startupState

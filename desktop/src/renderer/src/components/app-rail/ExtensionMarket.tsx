@@ -4,6 +4,62 @@ import { Button } from '@/components/ui/button'
 type Item = { id: string; name: string; version: string; menus?: string[]; publisher?: string; license?: string; description?: string }
 type Catalog = { session: string; items: Item[]; installed: Item[]; notice: string }
 
+type Guide = {
+  state: 'matches' | 'mismatch' | 'unknown'
+  range?: string
+  current?: string
+  category?: string
+  menus: string[]
+  readme: string
+}
+
+function Installation({ item, disabled, installed, install }: {
+  item: Item
+  disabled: boolean
+  installed: boolean
+  install: () => void
+}) {
+  const [guide, setGuide] = useState<Guide>()
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [open, setOpen] = useState(false)
+  async function toggle() {
+    setOpen(!open)
+    if (open || guide || loading || !window.makerMind) return
+    setLoading(true)
+    setError('')
+    try {
+      setGuide(await window.makerMind('market-detail', { id: item.id, version: item.version }))
+    } catch (e) { setError(String(e)) } finally { setLoading(false) }
+  }
+  return <>
+    <div className="flex flex-wrap gap-2">
+      <Button size="sm" variant="outline" aria-expanded={open} onClick={() => void toggle()}>
+        {open ? '收起说明' : '兼容性与用法'}
+      </Button>
+      {!installed && <Button size="sm" disabled={disabled || loading || guide?.state === 'mismatch'} onClick={install}>
+        安装到当前 EDA 会话
+      </Button>}
+    </div>
+    {guide?.state === 'mismatch' && <p role="alert">当前 EDA {guide.current} 不符合扩展声明 {guide.range}</p>}
+    {open && <div className="space-y-2 rounded border p-2">
+      {loading && <p role="status">读取版本说明…</p>}
+      {error && <p role="alert">{error}</p>}
+      {guide && <>
+        <p>{guide.category} · 本机 {guide.current || '未知'} · 需要 {guide.range || '未声明'}</p>
+        {guide.state !== 'mismatch' && <p>{guide.state === 'matches' ? '符合作者声明的版本范围，功能待实测' : '暂时无法判断兼容性'}</p>}
+        {guide.menus.length > 0 && <ul aria-label="作者声明的菜单">
+          {guide.menus.map((menu, i) => <li key={i}>{menu}</li>)}
+        </ul>}
+        <details>
+          <summary className="cursor-pointer">作者使用说明</summary>
+          <div className="whitespace-pre-wrap">{guide.readme || '作者未提供说明'}</div>
+        </details>
+      </>}
+    </div>}
+  </>
+}
+
 export function SliceSettings() {
   const [rows, setRows] = useState<{key: string; title: string; file: string}[]>([])
   const [error, setError] = useState('')
@@ -85,14 +141,15 @@ export function ExtensionMarket({ revision }: { revision: number }) {
         return <article key={item.id} className="space-y-1 py-3 break-all">
           <strong>{item.name} · {item.version}</strong>
           {!local && <><p>{item.publisher} · {item.license}</p><p>{item.description}</p></>}
-          {found ? <>
+          {!local && <Installation key={item.version + ':' + revision} item={item} installed={!!found}
+            disabled={busy || !data?.session} install={() => void load(item)} />}
+          {found && <>
             <p>会话已识别 {found.version} · 功能待实测</p>
             {found.version !== item.version && <p>版本不同，请在嘉立创扩展管理中选择是否升级。</p>}
             {found.menus?.length ? <ul aria-label="编辑器菜单">
               {found.menus.map((menu, i) => <li key={i}>打开 {menu}</li>)}
             </ul> : <p>请查看编辑器扩展管理中的使用说明</p>}
-          </> :
-            <Button size="sm" disabled={busy || !data?.session} onClick={() => void load(item)}>安装到当前 EDA 会话</Button>}
+          </>}
         </article>
       })}
       {!busy && !visible.length && <p>当前列表无匹配项</p>}

@@ -100,3 +100,27 @@ it('searches beyond the current extension page and resets pagination', async () 
   fireEvent.change(search, { target: { value: '' } })
   expect(screen.getByText('匹配 51 项 · 第 1/3 页')).toBeTruthy()
 })
+
+it('loads author guidance on demand and disables an incompatible release', async () => {
+  const api = vi.fn(async (op: string) => {
+    if (op === 'market-list') return {
+      session: 'active', items: [{ id: 'ext', name: '测试', version: '1.0.0' }], installed: []
+    }
+    if (op === 'market-detail') return {
+      state: 'mismatch', range: '^5.0.0', current: '4.1.140', menus: ['PCB · 布线'], readme: '先打开 PCB 文档'
+    }
+    if (op === 'skills-list' || op === 'block-list') return []
+    return {}
+  })
+  window.makerMind = api
+  render(<MakerMindPanel page="mmModules" />)
+  fireEvent.click(screen.getByRole('button', { name: '嘉立创扩展' }))
+  const button = await screen.findByText('兼容性与用法')
+  expect(api.mock.calls.some(([op]) => op === 'market-detail')).toBe(false)
+  fireEvent.click(button)
+  await screen.findByText('PCB · 布线')
+  expect(screen.getByText('安装到当前 EDA 会话').closest('button')?.disabled).toBe(true)
+  fireEvent.click(screen.getByText('作者使用说明'))
+  expect(screen.getByText('先打开 PCB 文档')).toBeTruthy()
+  expect(api.mock.calls.some(([op]) => op === 'market-install')).toBe(false)
+})

@@ -26,7 +26,7 @@ test("official install uses displayed version and rereads the original session",
   await f.market.list();
   const result=await f.market.install({session,id,version});
   assert.deepEqual(f.calls.find(a=>a[0]==="extension"),["extension","install","--session",session,"--uuid",id,"--version",version]);
-  assert.deepEqual(result.extension.menus,["pcbView · menu"]);
+  assert.deepEqual(result.extension.menus,["PCB · menu"]);
   assert.deepEqual(f.events,["requested","registered"]);
   await f.market.install({session,id,version});
   assert.equal(f.calls.filter(a=>a[0]==="extension").length,1);
@@ -67,3 +67,26 @@ test("homepage fallback discloses partial coverage",async()=>{
   const {market}=fixture(false);
   assert.match((await market.list()).notice,/仅显示广场首页/);
 });
+
+test("published requirements and nested commands are read before installation",async()=>{
+  const eda={selected:session,version:"4.1.140"};
+  const calls=[];
+  let range="^4.1.0",release=version;
+  const market=marketService({eda,run:async (_,args)=>{calls.push(args[0]);return []},
+    request:async url=>({ok:true,json:async()=>({code:0,result:url.includes("/search?")?
+      {page:1,total:1,lists:[{ext_uuid:id,version,current_ver_biz_key:"123"}]}:
+      {ext_uuid:id,version:release,engines:{eda:range},readme:"指南",
+        extension:{headerMenus:{pcb:[{title:"检查",menuItems:[{title:"布线"}]}]}}}})})});
+  await market.list();
+  const guide=await market.detail({id,version});
+  assert.equal(guide.state,"matches");
+  assert.deepEqual(guide.menus,["PCB · 检查 · 布线"]);
+  range="^5.0.0";
+  await assert.rejects(market.install({session,id,version}),/不符合/);
+  assert.ok(!calls.includes("extension"));
+  range="not declared";
+  assert.equal((await market.detail({id,version})).state,"unknown");
+  release="2.0.0";
+  await assert.rejects(market.detail({id,version}),/不一致/);
+});
+

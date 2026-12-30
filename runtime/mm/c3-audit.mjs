@@ -66,6 +66,12 @@ export function auditBoard(v,result){
   add("spacing","drc.js / padcheck.js / MakerMind",status(review?.drcErrors===0&&!Object.keys(review.padErrors).length&&gapOK),
     "独立 DRC "+(review?.drcErrors??"未知")+"，焊盘及走线 "+JSON.stringify(review?.padErrors??null)+details+
     (review?.endpointClearance?"，固定焊盘中心受限 "+review.endpointClearance.anchored.length+"/"+review.endpointClearance.pairs+" 对":""),"route-review.json");
+  const pair=review?.usbPair;
+  const complete=Number.isFinite(pair?.maxStageDeltaMm)&&Number.isFinite(pair?.deltaMm);
+  add("usbPair","MakerMind",complete&&pair.state==="warning"?"warning":"unverified",
+    complete?"USB 正负线平面铜长差 "+Math.abs(pair.deltaMm).toFixed(3)+" mm，分段最大差 "+
+      pair.maxStageDeltaMm.toFixed(3)+" mm，过孔 "+pair.positiveVias+"/"+pair.negativeVias+
+      "，含支路，阻抗、时延及回流待核实":"缺少 USB 差分分段测量",pcb,"route-review.json");
   const pour=source("pour-candidate.json");
   const copperMessage=pour?.report?.fillsVerified?"独立副本已重开核对双层 GND，未采用，回流未验证":
     pour?.error|| (review?.counts.pours?"需复核铺铜及回流":"基线未铺铜");

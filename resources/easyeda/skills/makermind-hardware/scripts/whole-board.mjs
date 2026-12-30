@@ -60,8 +60,27 @@ export function compareRoutes(entries){
   const key=entries[0]?.report.scope.fingerprint;
   if(!key||entries.some(e=>e.report.scope.fingerprint!==key))throw Error("Different layout or rules");
   const runs=entries.map(({name,report:r})=>({name,failures:assessRoute(r),mm:r.copper.mm,
-    vias:r.copper.vias,durationMs:r.router.duration,warnings:r.drcWarnings+r.padWarnings,
+    vias:r.copper.vias,usbPair:r.usbPair??(r.scope.nets.includes("USB_DP")?climateUsb(r.copper):undefined),durationMs:r.router.duration,warnings:r.drcWarnings+r.padWarnings,
     errors:r.drcErrors,padErrors:r.padErrors,antennaHits:r.antennaConflicts.length}));
   const valid=runs.filter(x=>!x.failures.length).sort((a,b)=>a.warnings-b.warnings||a.mm-b.mm||a.vias-b.vias);
   return {fingerprint:key,runs,prePourCandidate:valid[0]?.name??null,productionEligible:false};
 }
+
+// Per-stage planar totals include branches. They do not measure electrical delay.
+export function pairBalance(copper,stages){
+  const rows=stages.map(([positive,negative])=>{
+    const p=copper.byNet[positive],n=copper.byNet[negative];
+    const valid=r=>r?.tracks>0&&Number.isFinite(r.mm)&&r.mm>0&&Number.isInteger(r.vias)&&r.vias>=0;
+    if(!valid(p)||!valid(n))return {positive,negative,missing:true};
+    return {positive,negative,positiveMm:p.mm,negativeMm:n.mm,deltaMm:p.mm-n.mm,
+      positiveVias:p.vias,negativeVias:n.vias,viaMismatch:p.vias!==n.vias};
+  });
+  if(!rows.length||rows.some(r=>r.missing))return {state:"unverified",rows};
+  const sum=k=>rows.reduce((a,r)=>a+r[k],0);
+  return {state:rows.some(r=>r.viaMismatch)?"warning":"unverified",rows,
+    positiveMm:sum("positiveMm"),negativeMm:sum("negativeMm"),positiveVias:sum("positiveVias"),
+    negativeVias:sum("negativeVias"),deltaMm:sum("deltaMm"),
+    maxStageDeltaMm:Math.max(...rows.map(r=>Math.abs(r.deltaMm)))};
+}
+
+export const climateUsb=copper=>pairBalance(copper,[["DP","DN"],["USB_DP","USB_DM"]]);

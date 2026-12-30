@@ -1,6 +1,6 @@
 import {verifyRegions} from "./c3-regions.mjs";
 import {createRequire} from "node:module";
-import {endpointConflicts,officialScripts,routeScope,measureRoutes,assessRoute,reviewCopper} from "./c3-tools.mjs";
+import {endpointConflicts,officialScripts,routeScope,climateUsb,measureRoutes,assessRoute,reviewCopper} from "./c3-tools.mjs";
 import {existsSync,readFileSync,writeFileSync} from "node:fs";
 import {join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -69,6 +69,7 @@ export function reviewRouting(work,base,geometryRoot=base){
     copperReview:reviewCopper(text,snapshot,pads.errors,scope.rules.trackGapMil),
     trackClearance:pads.errors.filter(x=>x.kind==="TRACK_CLEAR"),
     antennaKeepoutMil:zone,antennaConflicts:hits,productionEligible:false};
+  result.usbPair=climateUsb(result.copper);
   result.failures=assessRoute(result);
   writeFileSync(join(work,"route-review.json"),JSON.stringify(result,null,2));
   return result;

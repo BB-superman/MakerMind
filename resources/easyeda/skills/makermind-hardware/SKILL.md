@@ -2,7 +2,7 @@
 name: makermind-hardware
 description: 在 MakerMind 立项、组合开放参考电路、比较布线候选、检查或改版嘉立创工程时使用。纯知识问答无需启动工程操作。
 metadata:
-  version: '0.8.0'
+  version: '0.9.0'
 ---
 
 # MakerMind 硬件开发

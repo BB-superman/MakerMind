@@ -45,3 +45,16 @@ test("embedded rect rotation explains a discrepancy without clearing the origina
   assert.equal(result.originalMm,0);
   assert.equal(result.lowerMm,16*0.0254);
 });
+
+import {climateUsb} from "../../resources/easyeda/skills/makermind-hardware/scripts/whole-board.mjs";
+test("opposite USB imbalances across series resistors cannot cancel the warning",()=>{
+  const leg=(mm,vias)=>({tracks:1,mm,vias});
+  const byNet={DP:leg(10,2),DN:leg(8,0),USB_DP:leg(2,0),USB_DM:leg(4,2)};
+  const pair=climateUsb({byNet});
+  assert.equal(pair.deltaMm,0);
+  assert.equal(pair.maxStageDeltaMm,2);
+  assert.equal(pair.state,"warning");
+  delete byNet.USB_DM;
+  assert.equal(climateUsb({byNet}).state,"unverified");
+  assert.equal(climateUsb({byNet}).deltaMm,undefined);
+});

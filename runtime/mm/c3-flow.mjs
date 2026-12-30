@@ -1,3 +1,4 @@
+import {auditBoard,recordAudit,repairImage} from "./c3-audit.mjs";
 import {currentBoard,pendingBoard,boardView,boardLocks,saveBoard,decideBoard} from "./c3-revisions.mjs";
 import {createHash,randomUUID} from "node:crypto";
 import {execFile} from "node:child_process";
@@ -145,7 +146,7 @@ export function climateActions({saveRevision=saveBoard,cadWorker,tasks,conversat
     }
     const log=async(type,details={})=>{
       conversations.save(s);
-      await audit.append({type:"climate."+type,transactionId:id,taskId:id,details:{planId,scope,...details}});
+      await audit.append({type:"climate."+type,transactionId:id,taskId:id,details:{projectId:planId,versionId:id,...details}});
     };
     const output=()=>({id,candidatePath:record.candidatePath,reviewMessage:record.summary||record.stage});
     if(record?.id===id&&record.candidatePath&&s.climateHistory?.versions.some(v=>v.id===id))return output();
@@ -165,9 +166,9 @@ export function climateActions({saveRevision=saveBoard,cadWorker,tasks,conversat
         await log(stage,{source});
       },{signal,cadWorker,saved:record.checkpoints??={}});
       check();
-      saveRevision(s,record,result);
+      const revision=saveRevision(s,record,result);
       Object.assign(record,result,{finished:true,stage:result.failures.length?"待复核":"已完成铺铜前检查"});
-      await log("review",{evidence:result.evidence,failures:result.failures,compile:result.firmware?.compile,artifact:result.firmware?.artifact,stepReadback:result.shell?.stepReadback,assembly:result.shell?.assembly});
+      await log("review",{versionId:id,checkpointId:revision?.audit?.hash,total:revision?.audit?.checks.length,completed:revision?.audit?.counts.passed,errorCode:revision?.audit?.counts.failed?"REVIEW_FAILED":undefined,evidence:result.evidence,failures:result.failures,compile:result.firmware?.compile,artifact:result.firmware?.artifact,stepReadback:result.shell?.stepReadback,assembly:result.shell?.assembly});
       return output();
     }catch(error){
       Object.assign(record,{finished:true,stage:"生成中断",summary:error.message});
@@ -183,6 +184,19 @@ export function climateActions({saveRevision=saveBoard,cadWorker,tasks,conversat
     if(op==="c3-version"){
       const version=s.climateHistory?.versions.find(v=>v.id===id);
       if(!version)throw Error("组合板版本不存在");
+      if(action==="audit"||action==="repair"){
+        const record=s.climateRuns.find(r=>r.id===id);
+        if(!record)throw Error("缺少生成记录");
+        if(action==="audit")return auditBoard(version,record);
+        if(s.mode!=="auto"||busy||s.running||s.onlineWrite)throw Error("仅空闲自动模式可修复");
+        const repair=repairImage(version,record);
+        version.audit=recordAudit(version,record);
+        conversations.save(s);
+        await audit.append({type:"climate.repair",transactionId:id,state:repair.applied?"recovered":"unresolved",
+          message:repair.reason||repair.attempts?.at(-1)?.error,details:{projectId:version.planId,versionId:id,
+            checkpointId:version.audit.hash,attempt:repair.attempts?.length,total:version.audit.checks.length,completed:version.audit.counts.passed}});
+        return {climate:preview(s),repair};
+      }
       if(action==="show")show(version.candidatePath);
       else{
         if(busy||s.running||s.onlineWrite)throw Error("请等待当前任务结束");
@@ -198,7 +212,7 @@ export function climateActions({saveRevision=saveBoard,cadWorker,tasks,conversat
         }
         decideBoard(s,id,action);
         conversations.save(s);
-        await audit.append({type:"climate."+action,transactionId:id,details:{scope,planId,version:version.version}});
+        await audit.append({type:"climate."+action,transactionId:id,details:{projectId:version.planId,versionId:id,checkpointId:version.audit?.hash}});
       }
       return preview(s);
     }

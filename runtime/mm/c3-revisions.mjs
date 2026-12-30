@@ -1,3 +1,4 @@
+import {recordAudit} from "./c3-audit.mjs";
 import {readFileSync,writeFileSync} from "node:fs";
 import {dirname,join} from "node:path";
 import {createHash} from "node:crypto";
@@ -63,9 +64,11 @@ export function boardRevision(history,record,result,snapshot=boardSnapshot(resul
 export function saveBoard(s,record,result){
   const h=s.climateHistory??={versions:[]};
   const v=boardRevision(h,record,result);
+  v.audit=recordAudit(v,result);
   writeFileSync(join(dirname(result.candidatePath),"c3-revision.json"),JSON.stringify(v,null,2));
   h.versions.push(v);
   h.current??=v.id;
+  return v;
 }
 
 export function decideBoard(s,id,action){
@@ -88,6 +91,6 @@ export function decideBoard(s,id,action){
 export function boardView(s){
   const h=s.climateHistory;
   if(!h)return;
-  return {current:h.current,versions:h.versions.map(({id,version,status,locks,diff,conflicts,summary})=>
-    ({id,version,status,locks,diff,conflicts,summary}))};
+  return {current:h.current,versions:h.versions.map(({id,version,status,locks,diff,conflicts,summary,audit})=>
+    ({id,version,status,locks,diff,conflicts,summary,audit}))};
 }

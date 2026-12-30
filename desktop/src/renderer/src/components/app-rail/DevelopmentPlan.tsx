@@ -14,10 +14,11 @@ type Step = {
   verificationEvidence: { path: string; summary: string; version: number }[]
 }
 type Evidence = { planId?: string; checks: [string, string][]; report: boolean }
+type BoardAudit = { checks: { id: string; state: string; message: string; tool: string; evidence: string[] }[] }
 type Climate = {
   editable?: boolean
   history?: { current: string; versions: {
-    id: string; version: number; status: string; locks: string[]; diff: string[]; conflicts: string[]; summary: string
+    id: string; version: number; status: string; locks: string[]; diff: string[]; conflicts: string[]; summary: string; audit?: BoardAudit
   }[] }
   option?: { address: number; side: string; unitKey: boolean; displayAddress: number }
   run?: { id: string; canCancel?: boolean; canResume?: boolean; stage: string; finished: boolean; summary?: string; candidatePath?: string }
@@ -96,6 +97,7 @@ export function DevelopmentPlan({ scope, disabled }: { scope?: string; disabled?
 
 export function DraftPlan({ scope, text }: { scope: string; text: string }) {
   const [plan, setPlan] = useState<Plan>()
+  const [reviews, setReviews] = useState<Record<string, BoardAudit>>({})
   const [building, setBuilding] = useState(false)
   const [result, setResult] = useState('')
   useEffect(() => {
@@ -124,7 +126,18 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
   const changeBoard = async (id: string, action: string) => {
     try {
       setResult('')
-      const climate = await window.makerMind?.('c3-version', { scope, planId, id, action })
+      const response = await window.makerMind?.('c3-version', { scope, planId, id, action })
+      if (action === 'audit') {
+        setReviews(prev => ({ ...prev, [id]: response }))
+        return
+      }
+      const climate: Climate = action === 'repair' ? response.climate : response
+      if (action === 'repair') {
+        const report = climate.history?.versions.find(v => v.id === id)?.audit
+        if (report) setReviews(prev => ({ ...prev, [id]: report }))
+        setResult(response.repair.applied ? '已从同版本编译缓存恢复固件，已复核' :
+          response.repair.reason || response.repair.attempts?.at(-1)?.error || '未修复，已达到尝试上限')
+      }
       setPlan(p => p && p.planId === planId ? { ...p, climate } : p)
     } catch (e) {
       setResult(String(e))
@@ -179,6 +192,16 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
         {v.diff.map(line => <p key={line}>{line}</p>)}
         {v.conflicts.map(line => <p role="alert" key={line}>{line}</p>)}
         <p>{v.summary}</p>
+        <details>
+          <summary>版本审计 · {reviews[v.id] ? '已重新核对' : '上次记录'}</summary>
+          <Button size="sm" variant="outline" onClick={() => void changeBoard(v.id,'audit')}>重新核对证据</Button>
+          {(reviews[v.id] ?? v.audit)?.checks.map(c => <div key={c.id}>
+            <p>{({passed:'通过',failed:'失败',warning:'警告',unverified:'未验证'} as Record<string,string>)[c.state]} · {c.tool} · {c.message}</p>
+            <small>{c.evidence.join(' · ')}</small>
+            {editable && c.id === 'firmware' && c.state === 'failed' &&
+              <Button size="sm" disabled={tracking} onClick={() => void changeBoard(v.id,'repair')}>从缓存恢复缺失固件</Button>}
+          </div>)}
+        </details>
         <Button size="sm" variant="outline" onClick={() => void changeBoard(v.id,'show')}>查看副本</Button>
         {editable && v.status === 'candidate' && <>
           <Button size="sm" disabled={tracking || !!v.conflicts.length} onClick={() => void changeBoard(v.id,'accept')}>接受为开发版本</Button>

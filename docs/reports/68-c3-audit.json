@@ -1,0 +1,360 @@
+[
+  {
+    "schemaVersion": 1,
+    "versionId": "c3-route-xNgCNO",
+    "version": 1,
+    "options": {
+      "unitKey": false,
+      "side": "right",
+      "address": 68,
+      "displayAddress": 60
+    },
+    "checks": [
+      {
+        "id": "requirements",
+        "tool": "MakerMind",
+        "state": "passed",
+        "message": "温标键、方向、开孔及 I²C 地址",
+        "evidence": [
+          "design.json",
+          "shell-status.json",
+          "firmware/status.json"
+        ]
+      },
+      {
+        "id": "locks",
+        "tool": "MakerMind",
+        "state": "passed",
+        "message": "锁定位号 无",
+        "evidence": [
+          "native-placement.json"
+        ]
+      },
+      {
+        "id": "schematic",
+        "tool": "EDA ERC / DRC",
+        "state": "passed",
+        "message": "原理图回读 131 脚",
+        "evidence": [
+          "verification.json"
+        ]
+      },
+      {
+        "id": "parts",
+        "tool": "EDA DRC",
+        "state": "warning",
+        "message": "ATTRMATCHCODE",
+        "evidence": [
+          "verification.json"
+        ]
+      },
+      {
+        "id": "netlist",
+        "tool": "EDA V4",
+        "state": "passed",
+        "message": "匹配引脚 131",
+        "evidence": [
+          "native-placement.json",
+          "route-review.json"
+        ]
+      },
+      {
+        "id": "pcb",
+        "tool": "EDA V4",
+        "state": "passed",
+        "message": "原生 DRC passed，完成网络 17",
+        "evidence": [
+          "C3Climate.eprj3/pcb/PCB1.epcb2",
+          "route-input.json",
+          "route-review.json",
+          "native-placement.json"
+        ]
+      },
+      {
+        "id": "antenna",
+        "tool": "MakerMind",
+        "state": "passed",
+        "message": "天线预留区走线与过孔冲突 0",
+        "evidence": [
+          "route-review.json"
+        ]
+      },
+      {
+        "id": "spacing",
+        "tool": "drc.js / padcheck.js",
+        "state": "failed",
+        "message": "独立 DRC 103，焊盘及走线 {\"INTRA\":20,\"TRACK_CLEAR\":7}",
+        "evidence": [
+          "route-review.json"
+        ]
+      },
+      {
+        "id": "copper",
+        "tool": "MakerMind",
+        "state": "unverified",
+        "message": "未铺铜",
+        "evidence": [
+          "route-review.json"
+        ]
+      },
+      {
+        "id": "simulation",
+        "tool": "ngspice",
+        "state": "unverified",
+        "message": "本版本无仿真证据",
+        "evidence": []
+      },
+      {
+        "id": "shell",
+        "tool": "OpenCascade",
+        "state": "passed",
+        "message": "板体、USB 开孔与上盖孔位",
+        "evidence": [
+          "enclosure/enclosure.step",
+          "shell-status.json"
+        ]
+      },
+      {
+        "id": "assembly",
+        "tool": "MakerMind",
+        "state": "unverified",
+        "message": "缺少高度的器件 18",
+        "evidence": [
+          "shell-status.json"
+        ]
+      },
+      {
+        "id": "mapping",
+        "tool": "MakerMind",
+        "state": "passed",
+        "message": "原理图、PCB、焊盘和固件接口",
+        "evidence": [
+          "native-placement.json",
+          "firmware/include/climate_mapping.h",
+          "firmware/status.json"
+        ]
+      },
+      {
+        "id": "firmware",
+        "tool": "PlatformIO",
+        "state": "passed",
+        "message": "编译状态与镜像 SHA-256",
+        "evidence": [
+          "firmware/status.json",
+          "firmware/firmware.bin"
+        ]
+      },
+      {
+        "id": "delivery",
+        "tool": "MakerMind",
+        "state": "unverified",
+        "message": "未核实完整交付包和制造条件",
+        "evidence": []
+      }
+    ],
+    "counts": {
+      "passed": 9,
+      "warning": 1,
+      "failed": 1,
+      "unverified": 4
+    },
+    "evidence": {
+      "route-review.json": "1235c51f6c2d51e03c113b8ba9ea600451bed5c34e3bc95034c7d3573656ee97",
+      "native-placement.json": "00db7c64eebeeaa6a1e92e96e5a7d0a3701a428a2b6bb93f600e21c0f63cacb1",
+      "verification.json": "bf727ae7d990ac9e10007f94c78285df007db85baaab7aed9ae207a713e60934",
+      "shell-status.json": "d283a5f95b4969ee73b89a561634e325caaa6255df27f9327a242b2e4ac93052",
+      "firmware/status.json": "72f6d44577402992a192cccc27353ecf39f7d2e83861743f7b316312db0f28f0",
+      "design.json": "a2ccaad139b656111899c4d421903b1e6acfa1deface9f4881eab190a1b0ae73",
+      "route-input.json": "ba9a7a5c6deaea5fd370ba2f6a1439528d19e8621a5a7590a4de40d4fa4b0d5a",
+      "firmware/firmware.bin": "3f16ee95412a97ea675902e90cd297be858b199204eb2af958f29b1e047fe6dd",
+      "firmware/include/climate_mapping.h": "1c01b86e746a63ba177092f3dd1f6637c78ed066d79577bf2e637318d616b248",
+      "C3Climate.eprj3/pcb/PCB1.epcb2": "41058418abc19dfd24a0c8e5f68c3af37438051053248257e2900d2869ed8adc",
+      "enclosure/enclosure.step": "90005b84f209a3f18fda985f8ad63199af84f395172bbc25346b1c488d161642"
+    },
+    "productionEligible": false,
+    "recoveryExperiment": {
+      "copy": "c3-repair-d8YVQt",
+      "failureControl": "c3-repair-failure-MgErOK",
+      "attempts": 3,
+      "repair": {
+        "applied": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "versionId": "c3-route-xNgCNO",
+            "checkpoint": "firmware/1",
+            "applied": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "versionId": "c3-revision-aebbaf7e",
+    "version": 2,
+    "options": {
+      "unitKey": true,
+      "side": "right",
+      "address": 68,
+      "displayAddress": 60
+    },
+    "checks": [
+      {
+        "id": "requirements",
+        "tool": "MakerMind",
+        "state": "passed",
+        "message": "温标键、方向、开孔及 I²C 地址",
+        "evidence": [
+          "design.json",
+          "shell-status.json",
+          "firmware/status.json"
+        ]
+      },
+      {
+        "id": "locks",
+        "tool": "MakerMind",
+        "state": "passed",
+        "message": "锁定位号 J1、J2",
+        "evidence": [
+          "native-placement.json"
+        ]
+      },
+      {
+        "id": "schematic",
+        "tool": "EDA ERC / DRC",
+        "state": "unverified",
+        "message": "缺少原理图回读报告",
+        "evidence": []
+      },
+      {
+        "id": "parts",
+        "tool": "EDA DRC",
+        "state": "unverified",
+        "message": "选型与封装仍需核实",
+        "evidence": []
+      },
+      {
+        "id": "netlist",
+        "tool": "EDA V4",
+        "state": "passed",
+        "message": "匹配引脚 137",
+        "evidence": [
+          "native-placement.json",
+          "route-review.json"
+        ]
+      },
+      {
+        "id": "pcb",
+        "tool": "EDA V4",
+        "state": "passed",
+        "message": "原生 DRC passed，完成网络 18",
+        "evidence": [
+          "C3Climate.eprj3/pcb/PCB1.epcb2",
+          "route-input.json",
+          "route-review.json",
+          "native-placement.json"
+        ]
+      },
+      {
+        "id": "antenna",
+        "tool": "MakerMind",
+        "state": "passed",
+        "message": "天线预留区走线与过孔冲突 0",
+        "evidence": [
+          "route-review.json"
+        ]
+      },
+      {
+        "id": "spacing",
+        "tool": "drc.js / padcheck.js",
+        "state": "failed",
+        "message": "独立 DRC 123，焊盘及走线 {\"INTRA\":20,\"TRACK_CLEAR\":3}",
+        "evidence": [
+          "route-review.json"
+        ]
+      },
+      {
+        "id": "copper",
+        "tool": "MakerMind",
+        "state": "unverified",
+        "message": "未铺铜",
+        "evidence": [
+          "route-review.json"
+        ]
+      },
+      {
+        "id": "simulation",
+        "tool": "ngspice",
+        "state": "unverified",
+        "message": "本版本无仿真证据",
+        "evidence": []
+      },
+      {
+        "id": "shell",
+        "tool": "OpenCascade",
+        "state": "passed",
+        "message": "板体、USB 开孔与上盖孔位",
+        "evidence": [
+          "enclosure/enclosure.step",
+          "shell-status.json"
+        ]
+      },
+      {
+        "id": "assembly",
+        "tool": "MakerMind",
+        "state": "unverified",
+        "message": "缺少高度的器件 20",
+        "evidence": [
+          "shell-status.json"
+        ]
+      },
+      {
+        "id": "mapping",
+        "tool": "MakerMind",
+        "state": "passed",
+        "message": "原理图、PCB、焊盘和固件接口",
+        "evidence": [
+          "native-placement.json",
+          "firmware/include/climate_mapping.h",
+          "firmware/status.json"
+        ]
+      },
+      {
+        "id": "firmware",
+        "tool": "PlatformIO",
+        "state": "passed",
+        "message": "编译状态与镜像 SHA-256",
+        "evidence": [
+          "firmware/status.json",
+          "firmware/firmware.bin"
+        ]
+      },
+      {
+        "id": "delivery",
+        "tool": "MakerMind",
+        "state": "unverified",
+        "message": "未核实完整交付包和制造条件",
+        "evidence": []
+      }
+    ],
+    "counts": {
+      "passed": 8,
+      "unverified": 6,
+      "failed": 1
+    },
+    "evidence": {
+      "route-review.json": "bd781d288668b2618c093cc8da88af21d2e4988ba7967007fb46c4d76046a608",
+      "native-placement.json": "a1432cf31b14eecedea8487215735f22fb64622b0acf46cc6fb335da184f5db2",
+      "shell-status.json": "5ce8aa3d17a60f2dbac495b02c5098cc7de911c1b49caa3590af2caf6428b9c2",
+      "firmware/status.json": "1049f290323a5a5fd650b8df6fd10e3461816046dd861b525572acffce754510",
+      "design.json": "6d8828325e9c2fa9a85630946dac232d58715dfd690785f49ec11b1ece775f9a",
+      "route-input.json": "11874e9411971e33f4871554b931ebd43307c3b8dcea33256ae9c284a3f05e41",
+      "firmware/firmware.bin": "0a95f67466b8bcb3d8569d19adda91228fe3d82cba7b9e6e327456599345a80f",
+      "firmware/include/climate_mapping.h": "0c431ccc9ad4a517dfd317c98b25b905b06d910703c3f90b8685fd6a7d08ecb5",
+      "C3Climate.eprj3/pcb/PCB1.epcb2": "664d26da1b53ba819d79174be07369e5d8559539c29ac021e2cf27009f5b9cd6",
+      "enclosure/enclosure.step": "2180deac3269b32151e323a71b4234dc0f12d477f3ddcc7f185f2e3b5e34c24b"
+    },
+    "productionEligible": false
+  }
+]

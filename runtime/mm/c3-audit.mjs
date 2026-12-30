@@ -1,0 +1,120 @@
+import {readFileSync,writeFileSync,existsSync,mkdirSync,copyFileSync,constants,renameSync} from "node:fs";
+import {join,dirname} from "node:path";
+import {createHash} from "node:crypto";
+import {climateSpec} from "./c3-firmware.mjs";
+import {compareNative} from "./native-netdiff.mjs";
+
+const digest=file=>createHash("sha256").update(readFileSync(file)).digest("hex");
+const json=file=>JSON.parse(readFileSync(file,"utf8"));
+const save=(file,value)=>{
+  writeFileSync(file+".tmp",JSON.stringify(value,null,2));
+  renameSync(file+".tmp",file);
+};
+const status=pass=>pass?"passed":"failed";
+
+export function auditBoard(v,result){
+  const dir=dirname(v.candidatePath);
+  const checks=[],evidence={},invalid=new Set();
+  function source(name,file=join(dir,name)){
+    if(!existsSync(file))return;
+    evidence[name]=digest(file);
+    if(name.endsWith(".json")){try{return json(file)}catch{invalid.add(name);return}}
+    return file;
+  }
+  const add=(id,tool,state,message,...files)=>{
+    const changed=files.filter(f=>invalid.has(f)||(v.audit?.baseline?.[f]&&v.audit.baseline[f]!==evidence[f]));
+    if(changed.length){
+      state="failed";
+      message+="，证据缺失或变更 "+changed.join("、");
+    }
+    checks.push({id,tool,state,message,evidence:files.filter(f=>evidence[f])});
+  };
+  const review=source("route-review.json"),native=source("native-placement.json");
+  const sch=result.schematic&&source("verification.json",join(result.schematic,"verification.json"));
+  const shell=source("shell-status.json"),fw=source("firmware/status.json");
+  const design=source("design.json"),input=source("route-input.json");
+  const bin=source("firmware/firmware.bin"),header=source("firmware/include/climate_mapping.h");
+  const pcb="C3Climate.eprj3/pcb/PCB1.epcb2",step="enclosure/enclosure.step";
+  source(pcb);source(step);
+  const options=v.option;
+  const key=!!design?.parts.some(p=>p.id==="SW3");
+  const keyHole=shell?.openings?.some(o=>o.id==="SW3"&&o.matched);
+  const requested=key===options.unitKey&&key===keyHole&&key===!!fw?.interfaces?.key&&
+    (!key||(options.side==="left"?v.snapshot.poses.SW3?.[0]<design.board.width/2:v.snapshot.poses.SW3?.[0]>design.board.width/2))&&
+    fw?.interfaces?.ports?.[1].address===options.address&&fw?.interfaces?.ports?.[2].address===options.displayAddress;
+  add("requirements","MakerMind",status(requested),"温标键、方向、开孔及 I²C 地址","design.json","shell-status.json","firmware/status.json");
+  add("locks","MakerMind",status(!v.conflicts.length),v.conflicts.join("，")||"锁定位号 "+(v.locks.join("、")||"无"),"native-placement.json");
+  add("schematic","EDA ERC / DRC",sch?status(sch.verified&&sch.schDrc.passed&&sch.check.match):"unverified",
+    sch?"原理图回读 "+sch.check.pins+" 脚":"缺少原理图回读报告","verification.json");
+  const warnings=sch?.schDrc?.violations?.filter(x=>x.type==="warn")??[];
+  add("parts","EDA DRC",warnings.length?"warning":"unverified",warnings.map(x=>x.rule).join("、")||"选型与封装仍需核实","verification.json");
+  const diff=native&&compareNative(native.sch,native.pcb,native.check);
+  add("netlist","EDA V4",status(diff&&review?.netMatch&&!diff.parts.length&&!diff.pins.length&&diff.matchedPins===review.scope.pins),
+    "匹配引脚 "+(diff?.matchedPins??"未知"),"native-placement.json","route-review.json");
+  add("pcb","EDA V4",status(review?.inputRecorded&&input?.fingerprint===review.scope.fingerprint&&
+    native?.check.state==="passed"&&review.placement.placementMatches&&review.router.success&&
+    review.router.successNetsCount===review.scope.nets.length&&evidence[pcb]===v.snapshot.pcb),
+    "原生 DRC "+(native?.check.state??"未知")+"，完成网络 "+(review?.router.successNetsCount??"未知"),pcb,"route-input.json","route-review.json","native-placement.json");
+  add("antenna","MakerMind",status(review?.regionsVerified&&review.antennaConflicts.length===0),
+    "天线预留区走线与过孔冲突 "+(review?.antennaConflicts.length??"未知"),"route-review.json");
+  add("spacing","drc.js / padcheck.js",status(review?.drcErrors===0&&!Object.keys(review.padErrors).length),
+    "独立 DRC "+(review?.drcErrors??"未知")+"，焊盘及走线 "+JSON.stringify(review?.padErrors??null),"route-review.json");
+  add("copper","MakerMind","unverified",review?.counts.pours?"需复核铺铜及回流":"未铺铜","route-review.json");
+  add("simulation","ngspice","unverified","本版本无仿真证据");
+  add("shell","OpenCascade",status(shell?.stepReadback&&shell.boardEnvelope?.passed&&shell.frontPort?.passed&&
+    evidence[step]===v.snapshot.step&&shell.openings.every(o=>o.matched)),"板体、USB 开孔与上盖孔位",step,"shell-status.json");
+  add("assembly","MakerMind","unverified","缺少高度的器件 "+(shell?.missingHeights?.length??"未知"),"shell-status.json");
+  let mapping=false;
+  try{mapping=!!header&&evidence["firmware/include/climate_mapping.h"]===v.snapshot.firmware&&
+    JSON.stringify(climateSpec(native,options.displayAddress))===JSON.stringify(fw.interfaces)}catch{}
+  add("mapping","MakerMind",status(mapping),"原理图、PCB、焊盘和固件接口","native-placement.json","firmware/include/climate_mapping.h","firmware/status.json");
+  add("firmware","PlatformIO",status(bin&&fw?.compile==="passed"&&fw.artifact.sha256===result.firmware.artifact.sha256&&
+    evidence["firmware/firmware.bin"]===fw.artifact.sha256),"编译状态与镜像 SHA-256","firmware/status.json","firmware/firmware.bin");
+  add("delivery","MakerMind","unverified","未核实完整交付包和制造条件");
+  const counts={};
+  for(const c of checks)counts[c.state]=(counts[c.state]??0)+1;
+  return {schemaVersion:1,versionId:v.id,version:v.version,planId:v.planId,options,checks,counts,evidence,productionEligible:false};
+}
+
+export function recordAudit(v,result){
+  const report=auditBoard(v,result);
+  const root=dirname(v.candidatePath);
+  const file=join(root,"version-audit.json");
+  save(file,report);
+  return {counts:report.counts,checks:report.checks,hash:digest(file),baseline:v.audit?.baseline??report.evidence};
+}
+
+// A missing export can be recovered only from the exact compiled image of this version.
+export function repairImage(v,result,copy=copyFileSync){
+  const dir=dirname(v.candidatePath),target=join(dir,"firmware","firmware.bin");
+  const src=join(dir,"firmware",".pio","build","thermometer","firmware.bin");
+  const root=join(dir,"repairs","firmware"),ledger=join(root,"attempts.json");
+  const expected=result.firmware?.artifact?.sha256;
+  if(existsSync(target)||!expected)return {applied:false,reason:"已有文件不覆盖，或缺少原始指纹"};
+  mkdirSync(root,{recursive:true});
+  const attempts=existsSync(ledger)?json(ledger):[];
+  while(attempts.length<3){
+    const n=attempts.length+1,folder=join(root,String(n));
+    mkdirSync(folder,{recursive:true});
+    const before=auditBoard(v,result);
+    save(join(folder,"before.json"),before);
+    const attempt={attempt:n,versionId:v.id,checkpoint:"firmware/"+n,applied:false};
+    attempts.push(attempt);
+    save(ledger,attempts);
+    try{
+      if(!before.checks.some(c=>c.id==="mapping"&&c.state==="passed")||
+        !existsSync(src)||digest(src)!==expected||json(join(dir,"firmware/status.json")).artifact.sha256!==expected)
+        throw Error("缺少同版本编译缓存或接口、镜像指纹不匹配");
+      const staged=join(folder,"firmware.bin");
+      copy(src,staged,constants.COPYFILE_EXCL);
+      if(digest(staged)!==expected)throw Error("暂存镜像校验失败");
+      copyFileSync(staged,target,constants.COPYFILE_EXCL);
+      const after=auditBoard(v,result);
+      save(join(folder,"after.json"),after);
+      attempt.applied=after.checks.find(c=>c.id==="firmware").state==="passed";
+    }catch(e){attempt.error=e.message}
+    save(ledger,attempts);
+    if(attempt.applied||existsSync(target)||!existsSync(src)||attempt.error?.includes("指纹不匹配"))break;
+  }
+  return {applied:!!attempts.at(-1)?.applied&&existsSync(target),attempts};
+}

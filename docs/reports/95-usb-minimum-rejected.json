@@ -1,0 +1,167 @@
+{
+  "rules": {
+    "trackGapMil": 6,
+    "clearanceMil": 10,
+    "antenna": [
+      800,
+      1475,
+      1400,
+      1700
+    ]
+  },
+  "edits": [
+    {
+      "ids": [
+        "613bfb904782bab7",
+        "4bd0e051ab1f01f7",
+        "1dcc040b1480ed00",
+        "1135ba7baa9bb8c7",
+        "7b0f53a7787847ce",
+        "03146f3360d6a81f",
+        "66f8599488efbc31",
+        "f210fd40323a666c",
+        "60f18c6395e20cea",
+        "d07398b8c9e47850",
+        "00b25c29857e6332",
+        "475b469fa65a6dfe",
+        "12cc791b0469ccdd",
+        "208324840e481d6e"
+      ],
+      "from": [
+        1383.1665,
+        1189.157
+      ],
+      "to": [
+        1381.9964,
+        1152.337
+      ],
+      "removedVias": [
+        "12cc791b0469ccdd",
+        "208324840e481d6e"
+      ],
+      "beforeMil": 1289.7313730256992,
+      "afterMil": 1200.235178432026,
+      "attempts": 6380
+    }
+  ],
+  "before": {
+    "sha256": "9eb29ffea9a524a52f5d9382f2ae75ffdeef50cf00f9a8d4c40fb2f64e1e49aa",
+    "mm": 693.2192454004959,
+    "tracks": 315,
+    "vias": 18,
+    "pair": {
+      "state": "warning",
+      "rows": [
+        {
+          "positive": "DP",
+          "negative": "DN",
+          "positiveMm": 28.148350214913457,
+          "negativeMm": 31.06534654215674,
+          "deltaMm": -2.9169963272432824,
+          "positiveVias": 2,
+          "negativeVias": 0,
+          "viaMismatch": true
+        },
+        {
+          "positive": "USB_DP",
+          "negative": "USB_DM",
+          "positiveMm": 5.265379554217292,
+          "negativeMm": 2.287421498091319,
+          "deltaMm": 2.977958056125973,
+          "positiveVias": 2,
+          "negativeVias": 0,
+          "viaMismatch": true
+        }
+      ],
+      "positiveMm": 33.41372976913075,
+      "negativeMm": 33.35276804024806,
+      "positiveVias": 4,
+      "negativeVias": 0,
+      "deltaMm": 0.06096172888269047,
+      "maxStageDeltaMm": 2.977958056125973
+    },
+    "drcErrors": 75,
+    "d001": 75,
+    "drcWarnings": 6,
+    "padErrors": 20,
+    "padWarnings": 3,
+    "match": true,
+    "summary": {
+      "schematic": {
+        "pins": 112,
+        "nets": 18,
+        "parts": 27
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 145
+        }
+      ],
+      "unconnected": 0
+    },
+    "conflicts": 0,
+    "antenna": 0
+  },
+  "after": {
+    "sha256": "b08ab3ed07000f1d2ebfc07423a981538510ed993a9d77564728d1700e8babd4",
+    "mm": 690.9460420578166,
+    "tracks": 313,
+    "vias": 16,
+    "pair": {
+      "state": "warning",
+      "rows": [
+        {
+          "positive": "DP",
+          "negative": "DN",
+          "positiveMm": 27.61791622567547,
+          "negativeMm": 31.06534654215674,
+          "deltaMm": -3.4474303164812703,
+          "positiveVias": 2,
+          "negativeVias": 0,
+          "viaMismatch": true
+        },
+        {
+          "positive": "USB_DP",
+          "negative": "USB_DM",
+          "positiveMm": 3.522610200775976,
+          "negativeMm": 2.287421498091319,
+          "deltaMm": 1.235188702684657,
+          "positiveVias": 0,
+          "negativeVias": 0,
+          "viaMismatch": false
+        }
+      ],
+      "positiveMm": 31.140526426451444,
+      "negativeMm": 33.35276804024806,
+      "positiveVias": 2,
+      "negativeVias": 0,
+      "deltaMm": -2.212241613796613,
+      "maxStageDeltaMm": 3.4474303164812703
+    },
+    "drcErrors": 75,
+    "d001": 75,
+    "drcWarnings": 6,
+    "padErrors": 20,
+    "padWarnings": 3,
+    "match": true,
+    "summary": {
+      "schematic": {
+        "pins": 112,
+        "nets": 18,
+        "parts": 27
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 145
+        }
+      ],
+      "unconnected": 0
+    },
+    "conflicts": 0,
+    "antenna": 0
+  },
+  "nativeCandidateChecked": false,
+  "productionEligible": false
+}

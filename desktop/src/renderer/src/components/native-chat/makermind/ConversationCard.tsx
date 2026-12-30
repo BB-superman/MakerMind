@@ -36,6 +36,8 @@ type Conversation = {
   message?: string
   project?: string
   modelId?: string
+  uuid?: string
+  onlineWrite?: { uuid?: string }
   path?: string
   control?: string
   change?: { id: string; changeCount: number; state: string }
@@ -116,7 +118,7 @@ export function ConversationCard({
   const parts = state.onlineParts
   const action = async (action: string, ref?: string, code?: string) => {
     setError('')
-    const submitting = action === 'confirm' || action === 'preview-online'
+    const submitting = action === 'confirm' || action === 'preview-online' || action === 'generate-online'
     if (submitting) setPending(true)
     try {
       const next = await window.makerMind?.('chat-session', {
@@ -140,7 +142,11 @@ export function ConversationCard({
   }
   const open = async () => {
     try {
-      const result = await window.makerMind?.('open-project', { path: state.path })
+      const result = state.path
+        ? await window.makerMind?.('open-project', { path: state.path })
+        : await window.makerMind?.('open-eda-project', { uuid: state.uuid || state.onlineWrite?.uuid })
+      if (result?.workspacePath && tabId && state.kind === 'existing')
+        rememberProjectChat(result.workspacePath, tabId, worktreeId, scope)
       window.dispatchEvent(new CustomEvent('makermind-project-ready', { detail: result }))
       setState(await window.makerMind?.('chat-session', { scope, action: 'get' }))
       setError('')
@@ -164,7 +170,7 @@ export function ConversationCard({
             需求{state.requirementVersion ? ' V' + state.requirementVersion : ''}
           </Button>
         )}
-        {state.path && !state.running && (
+        {(state.path || state.uuid || state.onlineWrite?.uuid) && !state.running && (
           <Button size="sm" variant="ghost" onClick={open}>
             打开工程
           </Button>
@@ -269,6 +275,11 @@ export function ConversationCard({
                 >
                   确认器件清单
                 </Button>
+                {parts.approved && !state.onlineWrite && (
+                  <Button size="sm" onClick={() => void action('generate-online')}>
+                    确认新建云端工程并生成
+                  </Button>
+                )}
               </fieldset>
             )}
           <div className="flex flex-wrap gap-2">

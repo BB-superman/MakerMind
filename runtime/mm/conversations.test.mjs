@@ -214,3 +214,38 @@ test("part approvals are bound to exact proposal, candidate, task, model and pro
  assert.equal(s.onlineParts,undefined)
  await assert.rejects(chat.action(approve),/重新预检/)
 })
+
+test("online creation binds the verified UUID and never replays an uncertain create after restart",async t=>{
+ for(const fail of [false,true]){
+  const {open,wish}=await setup(t)
+  const chat=open()
+  await chat.action({scope,action:"home"})
+  chat.prepare(scope,confirm.text)
+  chat.onlineLookup=async()=>[]
+  wish.prepareOnlineWish=async()=>({plan:{recipe:"divider"},preview:{items:[
+   {id:"R1",candidates:[{code:"C1"}]}
+  ],unresolved:[]}})
+  let calls=0
+  chat.onlineGenerate=async(list,{checkpoint})=>{
+   assert.ok(list.approved)
+   calls++
+   checkpoint({name:list.name,stage:"creating"})
+   if(fail)throw Error("CLI 超时")
+   checkpoint({name:list.name,stage:"pcb",uuid:"cloud"})
+   return {uuid:"cloud",projectName:list.name,path:"",report:{matched:true},message:"已核对"}
+  }
+  const s=await chat.action({...confirm,action:"preview-online"})
+  const request={...confirm,action:"generate-online",taskId:s.taskId}
+  await assert.rejects(chat.action(request),/已确认清单/)
+  await chat.action({...request,action:"approve-parts"})
+  await chat.action(request)
+  const again=open()
+  again.onlineGenerate=chat.onlineGenerate
+  const saved=again.state(scope)
+  assert.equal(saved.stage,fail?"failed":"generated")
+  if(fail)assert.match(saved.message,/勿重复创建/)
+  else assert.equal(saved.versionId,"cloud")
+  await assert.rejects(again.action(request),/禁止重复创建/)
+  assert.equal(calls,1)
+ }
+})

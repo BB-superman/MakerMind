@@ -13,8 +13,8 @@ export function intent(text) {
 }
 
 export class Conversations {
-  constructor({ file, current, wish, models, audit, notify, ready, onlineLookup, onGenerated }) {
-    Object.assign(this, { file, current, wish, models, audit, notify, ready, onlineLookup, onGenerated });
+  constructor({ file, current, wish, models, audit, notify, ready, onlineLookup, onlineGenerate, onGenerated }) {
+    Object.assign(this, { file, current, wish, models, audit, notify, ready, onlineLookup, onlineGenerate, onGenerated });
     this.sessions = new Map();
     if (existsSync(file)) {
       try {
@@ -30,7 +30,7 @@ export class Conversations {
         Object.assign(s, {
           running: false,
           stage: "interrupted",
-          message: s.previewOnly ? "在线预检已中断，可重新预检" : "生成已中断，请核对草稿后重试",
+          message: s.onlineWrite ? "在线生成中断，请核对云端工程，勿重复创建" : s.previewOnly ? "在线预检已中断，可重新预检" : "生成已中断，请核对草稿后重试",
         });
       }
   }
@@ -213,8 +213,15 @@ export class Conversations {
       this.save(s);
       return s;
     }
+    const online = action === "generate-online";
+    const list = s.onlineParts;
+    if (online && (!this.onlineGenerate || !list?.approved || s.onlineWrite || s.kind !== "none" ||
+        s.stage !== "proposal" || taskId !== list.taskId || taskId !== s.taskId ||
+        modelId !== list.modelId || s.text !== text || text !== list.text || !list.name ||
+        name?.trim() !== list.name || list.name.length > 100))
+      throw Error("请核对云端工程与已确认清单，禁止重复创建");
     if (
-      !(action === "confirm" || (action === "preview-online" && s.kind === "none")) ||
+      !(online || action === "confirm" || (action === "preview-online" && s.kind === "none")) ||
       s.mode !== "auto" ||
       !["none", "draft"].includes(s.kind) ||
       !["proposal", "failed", "cancelled", "interrupted"].includes(s.stage)
@@ -225,7 +232,7 @@ export class Conversations {
     if (typeof text !== "string" || !text.trim() || text.length > 4000)
       throw Error("请填写 1 到 4000 字的需求");
     const cfg = this.models().find((m) => m.id === modelId && m.enabled !== false);
-    delete s.onlineParts;
+    if (!online) delete s.onlineParts;
     const previewOnly = action === "preview-online";
     Object.assign(s, {
       previewOnly,
@@ -255,7 +262,7 @@ export class Conversations {
       await this.ready();
       this.check(s);
       controller.signal.throwIfAborted();
-      if (s.kind === "none") {
+      if (s.kind === "none" && !online) {
         const unchanged = () => {
           controller.signal.throwIfAborted();
           const current = this.current();
@@ -301,7 +308,11 @@ export class Conversations {
       }
       controller.signal.throwIfAborted();
       this.check(s);
-      const result = await this.wish.generate(cfg, s.text, {
+      const result = online ? await this.onlineGenerate(list, {
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(600000)]),
+        progress: (stage,message) => { Object.assign(s,{stage,message}); this.save(s); },
+        checkpoint: write => { s.onlineWrite = write; this.save(s); },
+      }) : await this.wish.generate(cfg, s.text, {
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(420000)]),
         onProgress: ({ stage, message }) => {
           if (stage === "generated" || stage === "failed") return;
@@ -315,7 +326,8 @@ export class Conversations {
         project: result.projectName,
         path: result.path,
         uuid: result.uuid,
-        versionId: s.taskId,
+        versionId: online ? result.uuid : s.taskId,
+        ...(online ? {assembly:result.report} : {}),
         stage: "generated",
         message: result.message,
       });
@@ -331,6 +343,8 @@ export class Conversations {
       if (s.stage === "generated") throw error;
       s.stage = controller.signal.aborted ? "cancelled" : "failed";
       s.message = controller.signal.aborted ? (previewOnly ? "在线预检已取消，未创建工程" : "已取消，继续时将从草稿重新构建") : error.message;
+      if (online) s.message = (controller.signal.aborted ? "在线生成已取消" : error.message) +
+        (s.onlineWrite ? "。请核对云端工程「" + s.onlineWrite.name + "」，勿重复创建" : "。请重新预检");
       await log(previewOnly ? "preview." + s.stage : s.stage);
     } finally {
       this.active = null;

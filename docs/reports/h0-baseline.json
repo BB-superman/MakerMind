@@ -1,0 +1,143 @@
+{
+  "commit": "ae9498886f37095b1a90bbd4b9944ce38aa4ca4a",
+  "skill": "0.14.0",
+  "source": {
+    "benchmarks/hardware/boards.jsonl": "29aab5c7e03aeec80aa9991c87062513a5a0ff3bc4547d287efffdc5ae878d71",
+    "docs/reports/121-replay.json": "27dc3f2bbb8c8a5651cd2b0fd68477d9bdce28f7ead90a3031d02cae6cd51c09",
+    "resources/easyeda/skills/makermind-hardware/SKILL.md": "0b790d7cdadcf2f3d5b3d75ecaa4bcca2164ee30278013e081e831e80f117910",
+    "resources/easyeda/skills/makermind-hardware/agents/openai.yaml": "7274ff892b5e2e47615d65c12781b10db62b02e1ca2d86c091620c020f20ee04",
+    "resources/easyeda/skills/makermind-hardware/references/routing.md": "51dc0879744d8c8a64062498e0529261696662e69931cdaa8222ab509e0329c5",
+    "resources/easyeda/skills/makermind-hardware/references/strategy.md": "ea61f859c5f5d34d85ae33334696ee0b87529fcb59414cd0420080bb0628fc08",
+    "resources/easyeda/skills/makermind-hardware/scripts/board-quality.mjs": "358601de2cb841970becdf0a24f454b17890969df340ee22a10f8f176aefb491",
+    "resources/easyeda/skills/makermind-hardware/scripts/compare_routes.py": "b12cf78ca45ebfc7c9face46912c725f6c52d121cea6e4353545b42b09f3ebdc",
+    "resources/easyeda/skills/makermind-hardware/scripts/copper-review.mjs": "5bfa09a88b45d609c7beb41d86d603cf4484396ff7a091d574866b0763f561bf",
+    "resources/easyeda/skills/makermind-hardware/scripts/ground-bridge.mjs": "e57c4ee1a16e27422beae5204c3b7acf467629632500fceeee20c9bf85e46f3f",
+    "resources/easyeda/skills/makermind-hardware/scripts/repair-bends.mjs": "a71b600bae5a7f61f154f06c1b172fc750ab2f38802d3dc492f6a175aadb2f2d",
+    "resources/easyeda/skills/makermind-hardware/scripts/routing_profile.py": "918e55b7370aa46477db73e5fad3bd83446fcd2e708e7c887d4335f7555b59ff",
+    "resources/easyeda/skills/makermind-hardware/scripts/shorten-pairs.mjs": "bcd6b6298826b8a7bd89a1b72ee72982e77100b9282959b617b649330a44054e",
+    "resources/easyeda/skills/makermind-hardware/scripts/usb-escape.mjs": "f948792aac923731f45957fa711398c0d351480791dd51ccb29d010ab9135a45",
+    "resources/easyeda/skills/makermind-hardware/scripts/whole-board.mjs": "ba05cb537762011742bbca28a5577cbbc92b61e4347593380e3113d9d9ed6d21",
+    "runtime/mm/c3-audit.mjs": "20bab6285867e7cb196eeee7aa1b6a5960962388c58b8c35745b10ca608dcffa",
+    "runtime/mm/c3-bend-repair.mjs": "a21d7a051d6668af568aec10757724ede98c4f82a2c4c582d8388c5faab7df7f",
+    "runtime/mm/c3-board.mjs": "8005849385685f4b41b652b72b3ebef093e6bcf23f51a10cc04ecc93b11638e0",
+    "runtime/mm/c3-build-pcb.mjs": "f94920b924fd34ab7c81fb9f4afd5ce2244243d63c2d43981c1cc48293b97e0f",
+    "runtime/mm/c3-community-score.mjs": "dda91fc91a1e5637b33aa69e0193b60588083df6db48c725e43b0f9e9d91b3fc",
+    "runtime/mm/c3-cost.mjs": "12ef0129955d1a7f5926acba53bdc801887ac1e07f0753aa7cb1d85f2b7641fd",
+    "runtime/mm/c3-delivery.mjs": "3e18a7e0820a461287c30f63ce84e01c9d589143dd468afe0b9b9b627921e6a5",
+    "runtime/mm/c3-escape-review.mjs": "55da61a1567f920e45cdb05cd6eb75296fbaa2332c6b8bd5869e8c3300ab6bdd",
+    "runtime/mm/c3-firmware.mjs": "27821fff6899fac8389a917c3a2831df4d8b95b222b282c328ec18611202a033",
+    "runtime/mm/c3-flow.mjs": "8a7c57c9c798a8c7c3570bd3da6004c89a1706fa0c8b39e82be519c7b37c1de6",
+    "runtime/mm/c3-independent-route.mjs": "cbd60892d0b2b89fc616117f849aa6ea9fdb48388230d428d286f430053f8682",
+    "runtime/mm/c3-page.mjs": "24f8f6785338bfbea73052302cc920afa08dab6da9d29f3351cc793f47f117c2",
+    "runtime/mm/c3-passives.mjs": "4534c4bb43e4a5a5e575d6ebf7d7fc4d38c679640728df0a377fa0ca1aca30dd",
+    "runtime/mm/c3-placement.mjs": "8920a88d31295bd379d628d186574e30d4ecec8e2c5f8f8717478bb3f35a00c8",
+    "runtime/mm/c3-pour.mjs": "7fe4096b809812cd8d84e115017b16657153c07278dd344888791d546bd73c77",
+    "runtime/mm/c3-regions.mjs": "df366b804bca38e086ebf50cd3e25acd909a5236129e74b3f30afa5d278088e6",
+    "runtime/mm/c3-revisions.mjs": "5e9d7237b6fd22bc4582da7ccca1d30c5fb366acb6317d539d438c0bd78a7fae",
+    "runtime/mm/c3-scene.mjs": "f056b96dfb3361e734735a4a8b8c1e2b09b899156375abfd9927d314ae38430a",
+    "runtime/mm/c3-shell.mjs": "c858473da3a857c61cff96b9cc29e0ecc7483a1d75e1421b1d449d736f3373de",
+    "runtime/mm/c3-simulation.mjs": "6d8a792e68ee0941ac00b87c564242e27d7014fbcabbe2a378b6042373c7d3b4",
+    "runtime/mm/c3-tools.mjs": "e128ed7e14f5072d339b4ccefc390aea9c31f6257b45fbc1e137124aac9adb3f",
+    "runtime/mm/carrier.mjs": "e3154117d0dcf056c526955470311893f9109d733b00926949095b6fced96780",
+    "runtime/mm/copper-check.py": "ed19af865795865e30eaa4e59b53def5603a96d80483df3c06305a565fe4f7da",
+    "runtime/mm/layout-score.mjs": "fab8df8903355a31eb0ef4b72a1ee9891ed095aa83ef1814cc79a896ff4d93b3",
+    "runtime/mm/native-netdiff.mjs": "056c7f96208421c87ea08401317d93718e022621e2e7fef499a52388482ab2b1",
+    "runtime/mm/placement.mjs": "05250e893f8818229ed9791e945863c2742587ebcdb6fb4aff71878abc2c3f39",
+    "runtime/mm/review-c3-routing.mjs": "8fec6c5b68966adbaf06461288f5a12282aa6809fbd02ce93445fb9347de6cb2",
+    "runtime/mm/wish.mjs": "af6138d65a6c8496e522a79a61f0d5a60dea568af800ed601df441ae0315e9af",
+    "scripts/preview-c3-ground.mjs": "83b8d5c506b85c795d7653e12c02f5a1340655a158f024f537ed7fdd6d65e880",
+    "scripts/replay-c3-quality.mjs": "77da7ee6550fc9da4e0c2f082d3aeffc942bfb3048f0faa989a85750f22f206f"
+  },
+  "tools": {
+    "rules/lceda-rules.yaml": "c5aac411f6849350a1d8b8d7ef54b99dc6d3f2e1aaefd50d749216790b3529e4",
+    "tools/drc_triage.py": "fbea26e53b4678b72d98c3983e13b9cc62b7a5daa102358d9ba5949702eb7de2",
+    "tools/epru_reader.py": "88fa24adcefd0f7a56f92dd065cb107341ae00df606031eca4e2da5c7aee5958",
+    "tools/extract_layout.py": "c67297338f35127b83d2c02f66446707e9f294e6a4bb51f1530a565f16861254",
+    "tools/route_score.py": "45128c477463d85018c7309e1e04da8343c2a69870646069bd8d3e958ac22e30"
+  },
+  "boards": [
+    {
+      "folder": "local-data/Preview-4-open-de4JP1",
+      "sha256": "5d9ca3168914ea12c49b985ceb95c55714d252e9358517bc076eebd016166527",
+      "metrics": {
+        "narrow": 0,
+        "zero": 1,
+        "offAngle": 0,
+        "longDiagonal": 19,
+        "right": 15,
+        "acute": 8,
+        "fragment": 51,
+        "groundTrace": 97,
+        "misaligned": 2,
+        "returnVia": 12,
+        "pathBends": 8,
+        "viaInPadEnvelope": 0,
+        "pitch": 0
+      },
+      "blockers": [
+        "zero",
+        "longDiagonal",
+        "right",
+        "acute",
+        "groundTrace"
+      ]
+    },
+    {
+      "folder": "local-data/Preview-GND-JUvi0m",
+      "sha256": "12f1d4eeaf7ae1bec9793d20f8c3539e2e301eed27c10bceb89da2daac121690",
+      "metrics": {
+        "narrow": 0,
+        "zero": 0,
+        "offAngle": 0,
+        "longDiagonal": 0,
+        "right": 10,
+        "acute": 4,
+        "fragment": 31,
+        "groundTrace": 0,
+        "misaligned": 0,
+        "returnVia": 12,
+        "pathBends": 5,
+        "viaInPadEnvelope": 0,
+        "pitch": 0
+      },
+      "blockers": [
+        "right",
+        "acute"
+      ]
+    },
+    {
+      "folder": "local-data/c3-route-WibCRZ/c3-ground-5bqY84",
+      "sha256": "b79d4b6779878fad03f7bea1863ab2cecd3dd4d7514de33ecf83b20060805224",
+      "metrics": {
+        "narrow": 0,
+        "zero": 0,
+        "offAngle": 0,
+        "longDiagonal": 19,
+        "right": 15,
+        "acute": 3,
+        "fragment": 53,
+        "groundTrace": 116,
+        "misaligned": 2,
+        "returnVia": 17,
+        "pathBends": 7,
+        "viaInPadEnvelope": 0,
+        "pitch": 0
+      },
+      "blockers": [
+        "longDiagonal",
+        "right",
+        "acute",
+        "groundTrace"
+      ]
+    }
+  ],
+  "environment": {
+    "cli": "4.1.140",
+    "pythonShapely": "3.13.12 2.2.0",
+    "node": "v25.2.1"
+  },
+  "external": "624599a7b3f3783799d01cf60315669afdef4db7",
+  "modelUsage": null,
+  "elapsedGenerationMs": null,
+  "humanInterventions": null
+}

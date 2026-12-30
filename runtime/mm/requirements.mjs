@@ -55,7 +55,7 @@ const txt = (s, max = 4000) => {
   return s.trim();
 };
 export function impact(text) {
-  if (/显示|屏幕|OLED|按键|按钮|主控|传感器|接口|供电|电源|USB|引脚/i.test(text))
+  if (/显示|屏幕|OLED|按键|按钮|主控|传感器|接口|供电|电源|USB|引脚|电阻|电容|分压|滤波|截止频率|阻值|容值|电压|电流|\d\s*(?:[kM]?Ω|[pnumµμ]?F|[mk]?V|[kM]?Hz)/i.test(text))
     return [...disciplines];
   if (/外壳|开孔|安装柱/.test(text)) return ["enclosure", "verification", "delivery"];
   if (/固件|刷新|软件/.test(text)) return ["firmware", "verification", "delivery"];

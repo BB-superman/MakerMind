@@ -27,7 +27,7 @@ export function bench(text) {
 }
 export function confirmedBench(items) {
   const decision=items.find(i=>i.confirmed && i.benchRequest);
-  if (decision) return decision.basis===basis(items) ? decision.benchRequest : undefined;
+  if (decision) return (decision.basis===basis(items) || decision.basis===basis(items,true)) ? decision.benchRequest : undefined;
   return bench(items.filter(i=>i.confirmed).map(i=>i.text).join("，"));
 }
 export function develop(record,projectVersion,previous) {
@@ -73,13 +73,13 @@ export function develop(record,projectVersion,previous) {
   add("verification","工程体检及官方规则检查",["schematic"],"verification");
   const ends=["verification"];
   if(passive) ends.push("simulation");
-  if(!passive||/PCB|布线|打板/i.test(text)){
+  if(!passive||enclosureRequired||/PCB|布线|打板/i.test(text)){
     add("pcb","PCB 布局布线与制造检查",["verification"],"pcb","能力待接入 · 自动布线与制造复核");
     ends.push("pcb");
   }
-  if(!passive){
+  if(!passive || enclosureRequired){
     add("enclosure","结构开孔与装配",["pcb"],"enclosure","能力待接入 · 实板坐标联动",!enclosureRequired);
-    if(!/无主控|无需固件|不需要固件/.test(text))
+    if(!passive && !/无主控|无需固件|不需要固件/.test(text))
       add("firmware","固件与引脚同步",["pcb"],"firmware","能力待接入 · 实板引脚映射");
     add("integration","整机协同验证",plan.tasks.filter(t=>["pcb","enclosure","firmware"].includes(t.taskId)).map(t=>t.taskId),"verification","能力待接入 · 装配和实板验证");
     ends.push("integration");

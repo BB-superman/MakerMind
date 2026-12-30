@@ -64,3 +64,23 @@ test("preview displays real ngspice values before creating a project",{skip:!dis
   assert.match(ac.summary,/159.15 Hz，增益 0.7071，相位 -45.00°/);
   assert.ok(ac.verified);
 });
+
+test("passive product keeps approved bench after enclosure edits but invalidates electrical edits",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"passive-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const store=new RequirementsStore(dir);
+  const proposal=recommendBench("divider",parts,wish,5);
+  const first=store.initialize("p","ADC",wish,"v",proposal);
+  const plan=develop(first,"v");
+  const simulation=plan.tasks.find(t=>t.taskId==="simulation");
+  simulation.status="已完成";
+  const second=store.apply("p",1,[{action:"add",text:"外壳增加安装柱"}],"v");
+  const next=develop(second,"v",plan);
+  assert.deepEqual(confirmedBench(second.items),proposal.request);
+  assert.equal(next.tasks.find(t=>t.taskId==="simulation").status,"已完成");
+  assert.equal(next.tasks.find(t=>t.taskId==="enclosure").optional,false);
+  assert.ok(!next.tasks.some(t=>t.taskId==="firmware"));
+  const third=store.apply("p",2,[{action:"add",text:"外壳不变，分压输出改为 2V"}],"v");
+  assert.equal(confirmedBench(third.items),undefined);
+  assert.equal(develop(third,"v",next).tasks.find(t=>t.taskId==="simulation").status,"待复核");
+});

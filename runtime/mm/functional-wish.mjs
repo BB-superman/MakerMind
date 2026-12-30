@@ -23,8 +23,9 @@ export function recommendBench(recipe, parts, wish, inputVoltage) {
   return {request,text:"RC 低通 R1="+r+"Ω、C1="+value("C1")+"F，假设低阻信号源、高阻输入，预计截止频率 "+Number(frequency.toPrecision(6))+" Hz。需核对信号带宽。"};
 }
 
-export function basis(items) {
-  return JSON.stringify(items.filter(i=>i.confirmed && !i.benchRequest).map(i=>[i.id,i.text,i.lock]));
+export function basis(items, includeAll = false) {
+  return JSON.stringify(items.filter(i=>i.confirmed && !i.benchRequest &&
+    (includeAll || !i.domains || i.domains.includes("selection"))).map(i=>[i.id,i.text,i.lock]));
 }
 
 // Classify the intended analysis only. Component values come from the approved recipe.

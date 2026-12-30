@@ -1,0 +1,813 @@
+[
+  {
+    "repo": "jackwang988/jlceda-pcb-ai-workflow",
+    "files": [
+      {
+        "path": "scripts/geometry_audit.py",
+        "blob": "f2f1a8f0c0fd56fc170df22efaf093d496581b47",
+        "lines": "L13-L18"
+      },
+      {
+        "path": "scripts/geometry_audit.py",
+        "blob": "f2f1a8f0c0fd56fc170df22efaf093d496581b47",
+        "lines": "L78-L93"
+      },
+      {
+        "path": "scripts/geometry_audit.py",
+        "blob": "f2f1a8f0c0fd56fc170df22efaf093d496581b47",
+        "lines": "L180-L251"
+      },
+      {
+        "path": "tests/test_geometry_audit.py",
+        "blob": "6d673b5380e6dde7eb3a8c0aa7e8b9b23f5367ed",
+        "lines": "L131-L161"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "56c6226aec94265911df84b053179095dc14a2e5",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "schema_version=1的实测图元JSON，PCB用mil，原理图用10mil",
+    "chain": "main调audit校验单位、解析边界后按装配面判重叠，再核禁区和开口方向",
+    "parameters": "UNITS和DIRECTIONS为模块常量，禁止对象和层由输入提供",
+    "algorithm": "仅在目标类型匹配且作用层相交时判禁区，缺层或禁止对象则记缺证",
+    "limits": "矩形包络不能确认凹形器件真实碰撞",
+    "tests": "合成测试涵盖天线禁区缺失、铜侵入、分层豁免，另需机械凹口反例",
+    "output": "含domain、overall、counts、metrics的报告",
+    "gaps": "C3预检采用矩形和特定接口边界，需独立记录方向未知",
+    "reuse": "MIT，保留许可，参考缺证分级",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "原生装配轮廓"
+    ]
+  },
+  {
+    "repo": "Mouren-Lee/jlceda-board-design",
+    "files": [
+      {
+        "path": "scripts/pcb_multilayer_router.py",
+        "blob": "b4cde92d98df6f3224e62d91e01e63429395d410",
+        "lines": "L16-L26"
+      },
+      {
+        "path": "scripts/pcb_multilayer_router.py",
+        "blob": "b4cde92d98df6f3224e62d91e01e63429395d410",
+        "lines": "L152-L198"
+      },
+      {
+        "path": "scripts/pcb_multilayer_router.py",
+        "blob": "b4cde92d98df6f3224e62d91e01e63429395d410",
+        "lines": "L552-L567"
+      },
+      {
+        "path": "scripts/pcb_multilayer_router.py",
+        "blob": "b4cde92d98df6f3224e62d91e01e63429395d410",
+        "lines": "L673-L719"
+      },
+      {
+        "path": "scripts/pcb_multilayer_router.py",
+        "blob": "b4cde92d98df6f3224e62d91e01e63429395d410",
+        "lines": "L810-L878"
+      },
+      {
+        "path": "tests/test_tool_smoke.py",
+        "blob": "bb21476a591c836d70c52a9c2ab4fc7123acd53b",
+        "lines": "L418-L440"
+      }
+    ],
+    "input": "PCB快照、目标网或焊盘，尺寸mil",
+    "chain": "main解析参数并调用Router整网或单焊盘搜索，layer_penalty进入换层代价，再写计划",
+    "parameters": "命令默认外层1与2、线宽8、孔12外径24、步长2、间隔6.5，层权重38、55、75来自层分类",
+    "algorithm": "依据层号及名称区分外层、普通内层和平面层，优先较低代价",
+    "limits": "平面名可能不匹配，代价不能替代禁用层约束",
+    "tests": "离线冒烟在STM32快照对PA0生成双层计划，未证实改名平面反例",
+    "output": "pcb_route_plan.json，非完成布板",
+    "gaps": "现有C3双层板不需要内层权重，扩展前需单独测平面连续性",
+    "reuse": "固定树未见许可文件，暂不导入代码",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "许可证授权",
+      "平面层反例"
+    ]
+  },
+  {
+    "repo": "LuweiLiao/jlceda-skill",
+    "files": [
+      {
+        "path": "skills/jlceda-pcb/scripts/check_edit_scope.py",
+        "blob": "54ad4833125ad2062a98dead1186661c71af0f5d",
+        "lines": "L11-L73"
+      },
+      {
+        "path": "tests/test_records.py",
+        "blob": "f868f3d226c9fe3fd19de205968679551f4a3d9d",
+        "lines": "L149-L163"
+      },
+      {
+        "path": "NOTICE.md",
+        "blob": "79ed9a9dec867c45ac7c4753ea56756e43b19691",
+        "lines": "L1-L8"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "a3888314d87b5d709c918a47e87fe63d27139d9e",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "网络对象清册及拟删除清单，按ID和摘要，无距离单位",
+    "chain": "main调用check_edit_scope，验证身份和网络集合后逐项验删除记录",
+    "parameters": "保护与跨界集合可空，删除列表必须非空，摘要来自object_digest",
+    "algorithm": "限制可改集合，要求跨界可编辑，核旧几何摘要、网络和原因",
+    "limits": "只检查声明，未执行重接或证明回退",
+    "tests": "test_records含合法局部删除和远端对象反例，另需真实恢复试验",
+    "output": "scope_record_valid、删除数及异常，退出0、1或2",
+    "gaps": "C3锁定位号无法替代线孔图元清册，建议补删除前摘要",
+    "reuse": "MIT，保留多作者声明和NOTICE",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "实际执行后回退"
+    ]
+  },
+  {
+    "repo": "Xulijun180/jlceda-pcb-workflow",
+    "files": [
+      {
+        "path": "scripts/placement.py",
+        "blob": "fea6ff84d88a02077e2fc723e4fe9433b36cbc2a",
+        "lines": "L9-L94"
+      },
+      {
+        "path": "tests/test_optimize.py",
+        "blob": "207c1c74957232a6953a9f0b2905b638744770d1",
+        "lines": "L21-L36"
+      },
+      {
+        "path": "scripts/optimize.py",
+        "blob": "9bdefddc84102a30277e551531a99e5175161f45",
+        "lines": "L160-L176"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "7d109d69f5e8dd5d0712dd8d0b1dd20d3fd9eac7",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "inspect快照与候选位姿，mil和度",
+    "chain": "optimize产生计划调用screen，projected投影后按边缘和同层冲突筛选",
+    "parameters": "命令的gap和margin必传，未给角度继承原值",
+    "algorithm": "绕封装原点旋转矩形四角，重建轴对齐包络",
+    "limits": "拒绝锁定修改、换面和非90度相对旋转",
+    "tests": "test_optimize断言不写入且加权线长变化，建议另测偏心原点与45度拒绝",
+    "output": "screenPassed、检查数量、违例及单位",
+    "gaps": "placeC3已转角点并计焊盘，需对照偏心封装及锁定换面",
+    "reuse": "MIT，保留版权，参考只读筛选",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "任意角轮廓与原生复测"
+    ]
+  },
+  {
+    "repo": "lalala-code/pcb-eye",
+    "files": [
+      {
+        "path": "src/pcb_eye/geometry/spatial_ir.py",
+        "blob": "1e36f3e47c2d2bd25710fcbcdb6506f56cf69ff0",
+        "lines": "L44-L50"
+      },
+      {
+        "path": "src/pcb_eye/geometry/spatial_ir.py",
+        "blob": "1e36f3e47c2d2bd25710fcbcdb6506f56cf69ff0",
+        "lines": "L202-L232"
+      },
+      {
+        "path": "src/pcb_eye/geometry/spatial_ir.py",
+        "blob": "1e36f3e47c2d2bd25710fcbcdb6506f56cf69ff0",
+        "lines": "L425-L460"
+      },
+      {
+        "path": "src/pcb_eye/geometry/spatial_ir.py",
+        "blob": "1e36f3e47c2d2bd25710fcbcdb6506f56cf69ff0",
+        "lines": "L648-L660"
+      },
+      {
+        "path": "src/pcb_eye/geometry/spatial_ir.py",
+        "blob": "1e36f3e47c2d2bd25710fcbcdb6506f56cf69ff0",
+        "lines": "L952-L978"
+      },
+      {
+        "path": "src/pcb_eye/geometry/spatial_ir.py",
+        "blob": "1e36f3e47c2d2bd25710fcbcdb6506f56cf69ff0",
+        "lines": "L1155-L1158"
+      },
+      {
+        "path": "tests/test_geometry_and_renderer.py",
+        "blob": "cc1255936c71a7d5a815fdb2e16a7d8fc9eee61b",
+        "lines": "L26-L115"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "19eb351df28b4e86c479ffba3db270d0a5cef05e",
+        "lines": "L1-L41"
+      }
+    ],
+    "input": "解析后的BoardDocument，内部mil",
+    "chain": "build_board_model构建层和实际铺铜对象，末尾build_indexes按类型建空间索引",
+    "parameters": "默认阻焊扩展常量2mil，POURED按10倍尺度候选核对",
+    "algorithm": "按层或类型建立几何索引，无边界的器件不纳入器件索引",
+    "limits": "未索引对象不能判无冲突，倍率错误会整体偏移",
+    "tests": "几何测试覆盖弧线、带洞多边形及实际铜区计数，需补缺包络反例",
+    "output": "BoardModel与可查询索引",
+    "gaps": "ground-analysis固定按10mil解码，输入单位应独立核验",
+    "reuse": "MITNC-1.1带排除条款，非普通MIT，仅登记差异，不纳入代码",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "许可适用性",
+      "缺失对象策略"
+    ]
+  },
+  {
+    "repo": "v0id-byte/lceda-pcb-automation",
+    "files": [
+      {
+        "path": "lib/router.py",
+        "blob": "306c2949f8ae7b6e1b89e8c5bfd2276a20e64255",
+        "lines": "L1-L35"
+      },
+      {
+        "path": "lib/router.py",
+        "blob": "306c2949f8ae7b6e1b89e8c5bfd2276a20e64255",
+        "lines": "L64-L91"
+      },
+      {
+        "path": "lib/router.py",
+        "blob": "306c2949f8ae7b6e1b89e8c5bfd2276a20e64255",
+        "lines": "L105-L168"
+      },
+      {
+        "path": "lib/router.py",
+        "blob": "306c2949f8ae7b6e1b89e8c5bfd2276a20e64255",
+        "lines": "L196-L201"
+      },
+      {
+        "path": "tools/route_net.py",
+        "blob": "b82a83ac197881026cd158f8d26ed42a60051fb9",
+        "lines": "L1-L46"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "ebc1ea681375e91b9f55c9db81d393e3fc74bc65",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "实板几何、源目标铜岛、窗口，mil",
+    "chain": "route_net建立Board后调用router.route，经pclr与raster建障碍，再由check.conflicts复查",
+    "parameters": "R=2.5，route默认孔12外径24、换层60、板边12，调用侧另加0.3净距",
+    "algorithm": "走线按半宽及异网净距膨胀，过孔使用独立障碍图，栅格搜索跨层",
+    "limits": "调用侧过滤铺铜冲突，重铺后仍须核实",
+    "tests": "已读调用脚本的无路、无可用端点分支，未见专项测试，建议构造孤岛与狭缝",
+    "output": "路径项与搜索说明，失败返回空结果和原因",
+    "gaps": "copper-check已有同源铜岛分组，候选走线与过孔应分开核净距",
+    "reuse": "MIT，保留Soren Qin版权，避免同源重复计分",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "重铺后的间距",
+      "独立测试"
+    ]
+  },
+  {
+    "repo": "easyeda/easyeda-enhanced-pcb-skill",
+    "files": [
+      {
+        "path": "scripts/audit_routes.py",
+        "blob": "dcb9333a1dec45a739c062617ec1c67440a0d9fb",
+        "lines": "L84-L136"
+      },
+      {
+        "path": "scripts/audit_routes.py",
+        "blob": "dcb9333a1dec45a739c062617ec1c67440a0d9fb",
+        "lines": "L176-L194"
+      },
+      {
+        "path": "scripts/mandatory_layer_selftest.py",
+        "blob": "87a14ae03f4357432db510beb9bc54282fcae743",
+        "lines": "L211-L227"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "板对象、差分定义、配置，长度mm",
+    "chain": "run读取grounds和returnRadius，pair_table双向取样，emit输出pairs",
+    "parameters": "回流半径默认1.27，默认地网GND，按0.25长度上限分段取中点",
+    "algorithm": "同层近邻中心距扣除双方半宽，按长度累积分位值",
+    "limits": "缺同层伙伴按无穷处理，不能从分位值推断阻抗",
+    "tests": "mandatory_layer_selftest直接调用run核回读，需另测局部短并行对长线的影响",
+    "output": "差分长度、层、过孔、P50和P90间距表",
+    "gaps": "C3摆位预留USB通道，仍需在实线两方向计算耦合区间",
+    "reuse": "Apache-2.0，复用留许可和修改说明",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "差分专项实测"
+    ]
+  },
+  {
+    "repo": "89745123/AIPCB",
+    "files": [
+      {
+        "path": "skills/jlc-pcb-route/examples/esp32s3-led-board/plan/integrate-routing.js",
+        "blob": "757b93e20e25c6857b9e7e81d750b8b13fab0018",
+        "lines": "L1-L105"
+      },
+      {
+        "path": "skills/jlc-pcb-route/tests/run.js",
+        "blob": "7e0a965b4823af3a3408aa8909ec33eb96e2c60e",
+        "lines": "L33-L59"
+      },
+      {
+        "path": "skills/jlc-pcb-route/tests/run.js",
+        "blob": "7e0a965b4823af3a3408aa8909ec33eb96e2c60e",
+        "lines": "L170-L180"
+      },
+      {
+        "path": "skills/jlc-pcb-route/tests/run.js",
+        "blob": "7e0a965b4823af3a3408aa8909ec33eb96e2c60e",
+        "lines": "L360-L374"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "9c5d3b769f192191091bcfeb2f7a1e48bfebacc9",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "旧LED板、电源线孔、信号计划，路由夹具采用mil",
+    "chain": "脚本建Model和Router，装入旧电源铜，makeCtx后routePlan，合并地线再verify和写文件",
+    "parameters": "电源名5V和3V3写死，样式chamfered，验证strict为false",
+    "algorithm": "电源先作为障碍，地线及过孔另合并，特定地支线按坐标修补",
+    "limits": "实例会写设计文件且含硬编码，失败退出不等于严格全板检查",
+    "tests": "tests/run.js有直线及整板无寻路失败断言，未证实该合并脚本负例",
+    "output": "合并日志和设计文件",
+    "gaps": "C3现有地网独立诊断已发现多岛，不能沿用该示例地铜假设",
+    "reuse": "MIT，仅参考分离旧铜处理，不复用预制板",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "案例坐标单位跨文件一致性",
+      "合并后地网"
+    ]
+  },
+  {
+    "repo": "Arctic2520/lceda-antenna-design",
+    "files": [
+      {
+        "path": "scripts/board_geometry.py",
+        "blob": "7f44da4c989b8e2709873e9de507ccc63250bc9d",
+        "lines": "L1-L16"
+      },
+      {
+        "path": "scripts/board_geometry.py",
+        "blob": "7f44da4c989b8e2709873e9de507ccc63250bc9d",
+        "lines": "L315-L333"
+      },
+      {
+        "path": "scripts/board_geometry.py",
+        "blob": "7f44da4c989b8e2709873e9de507ccc63250bc9d",
+        "lines": "L571-L652"
+      },
+      {
+        "path": "tests/test_board_geometry21.py",
+        "blob": "729f3c99d0232c54d76fddf7f5dad5d438684c45",
+        "lines": "L221-L271"
+      },
+      {
+        "path": "scripts/product.py",
+        "blob": "36dfef18b14ca5b1ef371953f9d65a5ae4927a3b",
+        "lines": "L14-L17"
+      },
+      {
+        "path": "scripts/board_review.py",
+        "blob": "60ae6b007218f50bc5c07ea366a3cc316e0446b7",
+        "lines": "L109-L159"
+      },
+      {
+        "path": "README.md",
+        "blob": "5e29c0e36e4e850c2931066cc6c18564d84b3b55",
+        "lines": "L138-L138"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "f6cdd22a6c1fbc887e08a215cb4beb3c47048041",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "板记录、器件、天线占用跨度及深度，mm且Y向下",
+    "chain": "board_review调用build构建场景后edges按直边扫描",
+    "parameters": "product.UNIT为0.0254，POURED乘10，跨度及深度大于0至500，余量0至20",
+    "algorithm": "根据轮廓绕向取内法向，将条带内障碍投影到局部直边",
+    "limits": "不足跨度的边跳过，曲面及射频性能不由几何判断",
+    "tests": "test_board_geometry21覆盖异层同坐标、本体占用、未解析对象阻断窗口",
+    "output": "按边输出候选窗口与状态",
+    "gaps": "C3现用U2相对矩形禁区，可增量核板边障碍及方向",
+    "reuse": "README声明程序GPL-3.0-or-later，分离研究，素材许可另核",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "实板射频结果"
+    ]
+  },
+  {
+    "repo": "CreasarVictory0626/lceda-native-flow",
+    "files": [
+      {
+        "path": "lceda_flow/router.py",
+        "blob": "e9a7df4a678f807ecd2c53c3cd296be5f250ab5a",
+        "lines": "L75-L83"
+      },
+      {
+        "path": "lceda_flow/router.py",
+        "blob": "e9a7df4a678f807ecd2c53c3cd296be5f250ab5a",
+        "lines": "L116-L139"
+      },
+      {
+        "path": "lceda_flow/router.py",
+        "blob": "e9a7df4a678f807ecd2c53c3cd296be5f250ab5a",
+        "lines": "L269-L305"
+      },
+      {
+        "path": "lceda_flow/router.py",
+        "blob": "e9a7df4a678f807ecd2c53c3cd296be5f250ab5a",
+        "lines": "L527-L540"
+      },
+      {
+        "path": "lceda_flow/router.py",
+        "blob": "e9a7df4a678f807ecd2c53c3cd296be5f250ab5a",
+        "lines": "L665-L694"
+      },
+      {
+        "path": "tests/test_router_and_patch.py",
+        "blob": "c438aa52481e8834d9b4ec2ea6339f301952e585",
+        "lines": "L7-L110"
+      },
+      {
+        "path": "lceda_flow/pcb.py",
+        "blob": "4c53bd283d3d44a52539abb2761870c295b70945",
+        "lines": "L527-L535"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "4b3a4798a59cfeeaf9d1e0d70d60c67401a90103",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "PadRect、禁区、已有线孔及规则，mm",
+    "chain": "pcb.py转发route_board，按网选规则并建静态障碍，再生成树配对，最后查精确冲突",
+    "parameters": "调用和函数网格默认0.25，线宽0.25、间距0.20、板边0.35、孔外径0.60钻径0.30由规则覆盖",
+    "algorithm": "按线半宽与孔半径分别标栅格，MST分解多端网，复核铜冲突",
+    "limits": "栅格树边顺序可能阻塞后续连接，默认净距不能覆盖更严规则",
+    "tests": "测试含两网冻结、禁过孔、多端覆盖、强制交叉换层",
+    "output": "ok、冲突数、未布通网及路线",
+    "gaps": "MakerMind原有mil规则须先换算并保持原限制，按整网复判",
+    "reuse": "MIT，保留授权声明，作为多端网对照",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "同输入原生回读"
+    ]
+  },
+  {
+    "repo": "EdgarJOJOP/easyeda-api-skill",
+    "files": [
+      {
+        "path": "easyeda_mcp/layout_advisor.py",
+        "blob": "d51329d312b5af999e30a648b6c9f2f1c69c275c",
+        "lines": "L21-L26"
+      },
+      {
+        "path": "easyeda_mcp/layout_advisor.py",
+        "blob": "d51329d312b5af999e30a648b6c9f2f1c69c275c",
+        "lines": "L116-L137"
+      },
+      {
+        "path": "easyeda_mcp/layout_advisor.py",
+        "blob": "d51329d312b5af999e30a648b6c9f2f1c69c275c",
+        "lines": "L294-L369"
+      },
+      {
+        "path": "scripts/selftest.py",
+        "blob": "52f100060489c7ff0172e8ffc140730f0abb5969",
+        "lines": "L1-L12"
+      },
+      {
+        "path": "easyeda_mcp/tools.py",
+        "blob": "7df55f5157a2aeb39e54a556e5085513fc6987b9",
+        "lines": "L815-L842"
+      },
+      {
+        "path": "SKILL.md",
+        "blob": "218243c818a5ab439f8c69e92be5f72f26b849d6",
+        "lines": "L14-L14"
+      }
+    ],
+    "input": "EDA导出的几何与网名，mil",
+    "chain": "eda_pcb_blockers经桥取快照，先net_connected再nearby_components，断开时调用blockers逐件重试channel_reachable",
+    "parameters": "入口半径150，底层nearby_components默认100，普通栅格4，通道判定8，max_candidates为0时不截断",
+    "algorithm": "电连通用几何并查集，通道用泛洪，忽略单个对象后可达才列为阻挡",
+    "limits": "空结果可能无焊盘、原已畅通或需多件联动，不能判网络连通",
+    "tests": "未核到此函数直接断言，建议比较单件封堵、两件联合封堵与空网",
+    "output": "返回connected、候选及阻塞诊断，桥异常单列",
+    "gaps": "C3通道目前对USB条带加权，可对失败网用反事实筛选重摆对象",
+    "reuse": "SKILL元数据标MIT，固定树未见独立许可文本，暂缓复制",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "许可范围",
+      "联合移件测试"
+    ]
+  },
+  {
+    "repo": "FelixxGou/WishBoard",
+    "files": [
+      {
+        "path": "skills/eda-hardware-design/scripts/pcb_layout.py",
+        "blob": "12f54f54f0f288db6860c9aca7ed4842b169c8b5",
+        "lines": "L19-L23"
+      },
+      {
+        "path": "skills/eda-hardware-design/scripts/pcb_layout.py",
+        "blob": "12f54f54f0f288db6860c9aca7ed4842b169c8b5",
+        "lines": "L144-L212"
+      },
+      {
+        "path": "skills/eda-hardware-design/scripts/pcb_layout.py",
+        "blob": "12f54f54f0f288db6860c9aca7ed4842b169c8b5",
+        "lines": "L340-L377"
+      },
+      {
+        "path": "skills/eda-hardware-design/scripts/pcb_layout.py",
+        "blob": "12f54f54f0f288db6860c9aca7ed4842b169c8b5",
+        "lines": "L422-L505"
+      },
+      {
+        "path": "tests/test_pcb_layout.py",
+        "blob": "1704addf958b919f7a2b352168f995f7dd7fa050",
+        "lines": "L29-L140"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "76574b27a84d3e9e1971681df972449bbff3ff41",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "工程副本、规则、器件边界与锚点，mm和度",
+    "chain": "run先算recessed_geometry，plan后用footprint_features拼joined_outline，重开后再比板框",
+    "parameters": "MM_PER_MIL=0.0254，TOLERANCE=0.00001，PADDING=0.001，锚点取输入配置",
+    "algorithm": "将局部凹槽轮廓对齐目标边，组合封装与板框并核重开形状",
+    "limits": "轮廓闭合不代表插拔净空或焊盘退边合格",
+    "tests": "test_pcb_layout核顺序独立、轮廓反向等价和修改后不等价",
+    "output": "布局计划与重开评审，板框不闭合抛错",
+    "gaps": "C3的J2采用固定坐标及专门退边检查，异形接口需额外验证拼接",
+    "reuse": "MIT，保留作者声明，采用轮廓复核思路",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "实际连接器装配与不同板框"
+    ]
+  },
+  {
+    "repo": "JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill",
+    "files": [
+      {
+        "path": "scripts/audit_layout.js",
+        "blob": "f6de5ef4ca8e132307949d0c95c8a3015180d576",
+        "lines": "L1-L51"
+      },
+      {
+        "path": "tests/t1_smoke.js",
+        "blob": "cfa1d8168b8efb0963011f345841b32bb23f90d6",
+        "lines": "L1-L6"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "fd8316709b0e093df5a0d59e2940b0cc697b288f",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "当前原生PCB器件、焊盘、多段线，原始坐标未声明单位",
+    "chain": "顶层脚本打开第一块PCB，按ID前缀分焊盘并聚合边界，两两比较",
+    "parameters": "等待600毫秒，缺焊盘形状时默认31.5乘35.4，紧邻门限12，矩形板框取11层",
+    "algorithm": "以轴交叠乘积估面积，以两轴最大间隙筛紧邻",
+    "limits": "仅近90度交换宽高，无板框时越界为空，前缀可能误配",
+    "tests": "t1_smoke仅覆盖接口连通，需加异形板、斜放及ID前缀冲突反例",
+    "output": "器件数、重叠、紧邻计数及前20对、越界与边界",
+    "gaps": "C3已有显式位号和真实焊盘，不应引入默认尺寸或首板回退",
+    "reuse": "MIT，仅借鉴分类报告",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "坐标单位",
+      "专项负例"
+    ]
+  },
+  {
+    "repo": "Kendery/suny-jlceda-pro",
+    "files": [
+      {
+        "path": "scripts/pcb_apply_prelayout.js",
+        "blob": "e097303aedcc93a2c8cf0fc050fe0f0603ac2f47",
+        "lines": "L15-L50"
+      },
+      {
+        "path": "scripts/pcb_apply_prelayout.js",
+        "blob": "e097303aedcc93a2c8cf0fc050fe0f0603ac2f47",
+        "lines": "L185-L223"
+      },
+      {
+        "path": "tests/test_tools.py",
+        "blob": "207e0c1c7d1d1f305402a056f155cfc17771db73",
+        "lines": "L156-L198"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "6a7f48ca09931bbb348c3a5e65d9a84d8e099118",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "layout规格和原生PCB，毫米输入、左下原点、Y向上，输出mil",
+    "chain": "选择PCB并按配置导入变更，按ID修改位姿后get回读，保存并可选DRC",
+    "parameters": "两轴默认偏移4000mil，每毫米约39.37mil，底层为2，默认角0",
+    "algorithm": "逐件记录写后坐标、旋转和层，汇总违规类别",
+    "limits": "找不到板名会回退首板，DRC异常转空数组会误判成功",
+    "tests": "test_tools检查预览器边界、重叠、孔、禁区，未覆盖写入异常，建议注入DRC失败",
+    "output": "componentsMoved及DRC状态，不能直接信任通过标记",
+    "gaps": "MakerMind要求副本路径匹配，placementReview另比物理焊盘及网络",
+    "reuse": "MIT，参考写后逐项回读，排除异常吞没",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "原生重启后位姿与异常回归"
+    ]
+  },
+  {
+    "repo": "LuweiLiao/pcb-agent-kit",
+    "files": [
+      {
+        "path": "mcps/altium/src/eda_agent/core/placement_order.py",
+        "blob": "dd65d84fa65f710338392396a3ed89c860930105",
+        "lines": "L1-L54"
+      },
+      {
+        "path": "mcps/altium/tests/test_pcb_placement.py",
+        "blob": "0abda6f8ade84147dc80d83fe0a501b6ccfad5cb",
+        "lines": "L1-L36"
+      },
+      {
+        "path": "mcps/altium/LICENSE",
+        "blob": "ddc36d53d56c5e8dcac07915d9aae1be9863fd3e",
+        "lines": "L1-L8"
+      },
+      {
+        "path": "mcps/altium/src/eda_agent/design/easyeda_emitter.py",
+        "blob": "240f6d0b49f254f95ea59f9ccb7678c02885b72c",
+        "lines": "L1-L12"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "a1a5443e45a922144d37ea481e082282ba51f8a9",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "器件refdes与网络节点，无空间单位",
+    "chain": "order_by_connectivity独立函数建邻接表、计算度数、按队列遍历再按位号取回器件",
+    "parameters": "无外部权重，按度数降序、位号次序，节点兼容reference字段",
+    "algorithm": "共网器件两两连边，对未遍历分量重新选根，未见位号的器件追加到尾部",
+    "limits": "同位号字典可覆盖，公共网可能支配排序，未考虑锁定或真实坐标",
+    "tests": "test_pcb_placement覆盖其他构造器，未证实直接调用本函数，建议公共网和重号反例",
+    "output": "重新排序的器件列表",
+    "gaps": "C3先放固定件及指定引脚外围，连接度仅作剩余器件排序候选",
+    "reuse": "对应模块SPDX及Altium子目录为Apache-2.0，不能只看根目录MIT",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "上层调用点",
+      "嘉立创后端启用情况"
+    ]
+  },
+  {
+    "repo": "REX97496/lingshu-pcb-agent-toolkit",
+    "files": [
+      {
+        "path": "lib/route-path.js",
+        "blob": "10db4cd416731c54bfd605a34d0de96ce6818294",
+        "lines": "L147-L196"
+      },
+      {
+        "path": "lib/route-path.js",
+        "blob": "10db4cd416731c54bfd605a34d0de96ce6818294",
+        "lines": "L330-L399"
+      },
+      {
+        "path": "lib/route-path.js",
+        "blob": "10db4cd416731c54bfd605a34d0de96ce6818294",
+        "lines": "L427-L465"
+      },
+      {
+        "path": "test/tools.test.mjs",
+        "blob": "3ae214d82e0c2e56bca805ae837a3225164eb7d4",
+        "lines": "L1-L61"
+      },
+      {
+        "path": "lib/bridge/service.js",
+        "blob": "b47c5a6996e0dd0f18de8c43784e1e363dc35242",
+        "lines": "L607-L621"
+      },
+      {
+        "path": "src/tools.js",
+        "blob": "b392d01ca2e09e64f0b60399c49babf062e91d0b",
+        "lines": "L293-L307"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "1494d33181a2d7ae3268ac932a36674fe5be8e22",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "桥接快照、目标网与起止点，坐标mil，净距参数mm",
+    "chain": "eda_route_path注册到service.routePath，桥接服务把snapshot传入solveRoutePath",
+    "parameters": "默认步长25且至少5mil，间距0.2mm，换层成本10，节点上限200000",
+    "algorithm": "优先试单层，八向栅格搜索配合异层启发项，换层另计成本",
+    "limits": "板框缺失、起点堵塞、搜索超限和无路分别失败，规划不等于实际落板",
+    "tests": "tools测试只见工具注册，未核求解覆盖，建议堵起点、强制换层、超限反例",
+    "output": "按层路径、长度及过孔或失败原因",
+    "gaps": "C3应保留更严净距并对实际折线复核，不可将单网结果外推",
+    "reuse": "MIT，保留声明，参考失败分类",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "整板路由成功率与回读"
+    ]
+  },
+  {
+    "repo": "SUNWEBOKO/lceda-pcb-skill",
+    "files": [
+      {
+        "path": "lceda-pcb/scripts/release_audit.py",
+        "blob": "051b9044536dd104b613cea2b293652a2bf4f6bf",
+        "lines": "L64-L120"
+      },
+      {
+        "path": "lceda-pcb/scripts/release_audit.py",
+        "blob": "051b9044536dd104b613cea2b293652a2bf4f6bf",
+        "lines": "L380-L449"
+      },
+      {
+        "path": "lceda-pcb/SKILL.md",
+        "blob": "92329c483a91a37891d505bbd8e19390d48d96ed",
+        "lines": "L20-L30"
+      },
+      {
+        "path": "lceda-pcb/LICENSE",
+        "blob": "14df12e844d34f68b9739043e1a55cc99ad71159",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "发布目录、规则、CAM、钻孔及检查报告，mil转换至mm",
+    "chain": "run_audit读取配置和产物，require记录失败、review记录待复核，最后汇总",
+    "parameters": "默认checks/rules.json，转换系数0.0254，tol为0.00015，钻点最近距离小于0.005",
+    "algorithm": "校验闭合板框和尺寸、孔数与位置、铜岛报告以及同面包络间距",
+    "limits": "部分检查仅在文件存在时进入，最近邻并非一对一，ok仅依赖失败集合",
+    "tests": "已核缺配置返回失败，未见配套测试，建议删除钻孔文件和重复钻点",
+    "output": "ok、failures、reviews、metrics",
+    "gaps": "MakerMind需检查报告存在与覆盖层，不能以通过数量替代缺证",
+    "reuse": "子目录MIT，保留声明，采用缺件反例",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "钻孔文件缺失时完整门禁"
+    ]
+  },
+  {
+    "repo": "Sepehr-dev632/pcb-agent-playbook",
+    "files": [
+      {
+        "path": "scripts/placement_check.py",
+        "blob": "0fb01b1be15447d56a71b47b1a309ebfc75ec3f5",
+        "lines": "L1-L86"
+      },
+      {
+        "path": "scripts/test_placement_check.py",
+        "blob": "bc72cfc4ec3ac1076fb8bb538bb543f4a5b0cd18",
+        "lines": "L21-L35"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "bb85fa007df1bba0ddd9863c179d24eac1afa81d",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "板上器件、焊盘及本体矩形，mm",
+    "chain": "命令读入数据后check合并规则，hull汇总焊盘，gap分别评估本体及焊盘，再查行列",
+    "parameters": "DEFAULT一般净区1.0、旁路0.8，可被输入覆盖，比较扣0.005",
+    "algorithm": "同侧IC与邻件比较，IC对按名称去重，显式旁路名单选择阈值",
+    "limits": "依赖部件分类与本体数据，矩形近似且不能沿用放宽容差",
+    "tests": "合成测试含干净样本和焊盘净区负例，建议补上下层同坐标及旁路漏标",
+    "output": "发现项与实测计数，失败退出1，测量不足退出2",
+    "gaps": "C3现将本体和焊盘合并包络，分项有助定位违规原因",
+    "reuse": "脚本MIT，文档和规则JSON为CC BY 4.0，分别注明归属",
+    "unverified": [
+      "仅静态复读，未执行第三方代码",
+      "真实封装与实板净距"
+    ]
+  }
+]

@@ -1,0 +1,76 @@
+{
+  "before": {
+    "state": "failed",
+    "totalCount": 1,
+    "failedItems": 0,
+    "violations": [
+      {
+        "ruleName": "Import Changes",
+        "errorType": "Netlist Error",
+        "layerIds": [],
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "obj1": "",
+        "obj1Type": "Schematic Netlist",
+        "obj2Type": "PCB Netlist",
+        "explanation": "PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+        "globalIndex": "err0"
+      }
+    ],
+    "checkedAt": 1798604902257
+  },
+  "after": {
+    "state": "failed",
+    "totalCount": 1,
+    "failedItems": 0,
+    "violations": [
+      {
+        "ruleName": "Import Changes",
+        "errorType": "Netlist Error",
+        "layerIds": [],
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "obj1": "",
+        "obj1Type": "Schematic Netlist",
+        "obj2Type": "PCB Netlist",
+        "explanation": "PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+        "globalIndex": "err0"
+      }
+    ],
+    "checkedAt": 1798604922159
+  },
+  "fill": {
+    "border": true,
+    "faces": 1,
+    "persisted": true
+  },
+  "local": {
+    "mode": "routed",
+    "skipped": [],
+    "findings": [],
+    "errors": 0,
+    "warnings": 0,
+    "score": 100,
+    "counts": {
+      "pads": 24,
+      "tracks": 27,
+      "vias": 0,
+      "pours": 1
+    }
+  },
+  "match": true,
+  "padCounts": {
+    "pads": 24,
+    "holes": 0,
+    "vias": 0,
+    "components": 8,
+    "bodies": 8
+  },
+  "padErrors": [],
+  "verified": false,
+  "productionEligible": false
+}

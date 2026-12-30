@@ -1,0 +1,55 @@
+import {readFileSync,writeFileSync} from "node:fs";
+import {dirname,join,basename} from "node:path";
+
+const changed=(a,b)=>JSON.stringify(a)!==JSON.stringify(b);
+function snapshot(result,spec){
+  const dir=dirname(result.candidatePath);
+  const design=JSON.parse(readFileSync(join(dir,"design.json"),"utf8"));
+  return {ports:spec.ports,parts:design.parts.map(({id,value,pins})=>({id,value,pins})),
+    board:design.board,place:design.pcb.place,tracks:design.pcb.tracks,
+    openings:result.shell.openings,pins:result.firmware.pins};
+}
+export function createRevision(result,spec,definition,text,previous){
+  const dir=dirname(result.candidatePath),current=snapshot(result,spec);
+  const locks=new Set(previous?.locks||[]);
+  for(const segment of text.split(/[。；\n]/)){
+    if(!/锁定|保持|禁止修改|不动/.test(segment))continue;
+    if(/屏幕|显示屏|OLED/i.test(segment))locks.add("J3");
+    if(/USB|主控/i.test(segment))locks.add("J1");
+  }
+  const diff=[],conflicts=[];
+  if(previous){
+    const old=previous.snapshot;
+    for(const [key,label] of Object.entries({ports:"模块及地址",parts:"原理图器件和连接",board:"板框",place:"PCB 布局",tracks:"PCB 走线",openings:"上盖开孔",pins:"固件引脚"})){
+      if(changed(old[key],current[key]))diff.push(label);
+    }
+    for(const ref of locks){
+      const port=v=>[v.ports.find(p=>p.id===ref),v.place[ref]];
+      if(changed(port(old),port(current)))conflicts.push(ref+" 接口或位置发生变化");
+    }
+  }
+  const revision={id:basename(dir),base:previous?.id,version:definition.version,planId:definition.planId,
+    candidatePath:result.candidatePath,locks:[...locks],diff,conflicts,snapshot:current,
+    status:previous?"candidate":"accepted"};
+  writeFileSync(join(dir,"revision.json"),JSON.stringify(revision,null,2));
+  return revision;
+}
+
+export function decideRevision(history,id,action){
+  const candidate=history.versions.find(v=>v.id===id);
+  if(!candidate||candidate.status!=="candidate"||candidate.base!==history.current)throw Error("请刷新候选版本");
+  if(action==="accept"){
+    if(candidate.conflicts.length)throw Error(candidate.conflicts.join("，"));
+    candidate.status="accepted";
+    history.current=id;
+  }else if(action==="discard")candidate.status="discarded";
+  else throw Error("未知版本操作");
+  return history;
+}
+export function revisionView(history){
+  if(!history)return;
+  const active=history.versions.find(v=>v.id===history.current);
+  const pending=history.versions.find(v=>v.status==="candidate");
+  return {current:active.version,currentId:active.id,pending:pending&&{
+    id:pending.id,version:pending.version,diff:pending.diff,conflicts:pending.conflicts}};
+}

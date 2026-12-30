@@ -14,6 +14,11 @@ type Step = {
   verificationEvidence: { path: string; summary: string; version: number }[]
 }
 type Plan = {
+  history?: {
+    current: number
+    currentId: string
+    pending?: { id: string; version: number; diff: string[]; conflicts: string[] }
+  }
   carrier?: { ports: { module: string }[]; key?: { gpio: number } }
   planId: string
   name: string
@@ -91,23 +96,45 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
     return () => { live = false }
   }, [scope, text])
   if (!text || !plan) return null
+  const history = plan.history
+  const pending = history?.pending
+  const decide = async (action: string, id: string) => {
+    try {
+      const updated = await window.makerMind?.('carrier-version', { scope, action, id })
+      setPlan({ ...plan, history: updated })
+      if (action !== 'show') setResult(action === 'accept' ? '已切换本地工程版本' : '保留原版，候选文件已归档')
+    } catch (e) {
+      setResult(String(e))
+    }
+  }
   return <details className="max-h-44 overflow-y-auto text-xs">
     <summary>开发计划预览 · {plan.tasks.length} 步 · 尚未执行</summary>
-    {plan.carrier && <div className="space-y-1 py-1">
+    {history && <div className="space-y-1">
+      <Button size="sm" variant="outline" onClick={() => void decide('show', history.currentId)}>查看当前转接板 V{history.current}</Button>
+      {pending && <>
+        <p>候选 V{pending.version} · {pending.diff.join('、') || '设计参数相同'}</p>
+        {pending.conflicts.map(line => <p key={line} role="alert">{line}</p>)}
+        <Button size="sm" variant="outline" onClick={() => void decide('show', pending.id)}>查看候选</Button>
+        <Button size="sm" disabled={!!pending.conflicts.length || !plan.carrier} onClick={() => void decide('accept', pending.id)}>接受</Button>
+        <Button size="sm" variant="outline" disabled={!plan.carrier} onClick={() => void decide('discard', pending.id)}>放弃</Button>
+      </>}
+    </div>}
+    {plan.carrier && !pending && <div className="space-y-1 py-1">
       <p>转接板建议 · {plan.carrier.ports.map(p => p.module).join(' + ')}{plan.carrier.key && ' + 消抖按键'}</p>
       <Button size="sm" variant="outline" disabled={building} onClick={async () => {
         setBuilding(true)
         try {
           const draft = await window.makerMind?.('carrier-build', { scope, planId: plan.planId })
+          setPlan({ ...plan, history: draft.history })
           setResult(draft.notes.join(' ') + ' ' + draft.candidatePath)
         } catch (e) {
           setResult(String(e))
         } finally {
           setBuilding(false)
         }
-      }}>{building ? '正在构建…' : '按已保存的 V' + plan.requirementsVersion + ' 生成转接板工程和固件'}</Button>
-      {result && <p role="status" className="break-all">{result}</p>}
-    </div> }
+      }}>{building ? '正在构建…' : '按已保存的 V' + plan.requirementsVersion + ' 生成转接板、外壳和固件'}</Button>
+    </div>}
+    {result && <p role="status" className="break-all">{result}</p>}
     {plan.impact.map((line, i) => <p key={i}>{line}</p>)}
     {plan.tasks.map(t => <p key={t.taskId}>{t.title} · {t.reason || '待确认'}</p>)}
   </details>

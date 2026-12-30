@@ -1,3 +1,4 @@
+import {createRevision,decideRevision,revisionView} from "./carrier-revisions.mjs";
 import {carrierSpec,buildCarrier} from "./carrier.mjs";
 import {candidateManifest,onlineStageCode} from "./online-write.mjs";
 import {definitionKey,saveDefinition,bindDefinition} from "./product-definition.mjs";
@@ -706,22 +707,49 @@ export async function startMakerMind() {
       !/^file:.*\/renderer\/index\.html(?:[?#]|$)/.test(frame.url)
     )
       throw Error("非本地工作台");
+    if (op === "carrier-version") {
+      const s=conversations.state(args.scope);
+      const h=s.carrierHistory;
+      if(!h || s.kind!=="none")throw Error("未找到本地转接板版本");
+      if(args.action==="show"){
+        const v=h.versions.find(v=>v.id===args.id);
+        if(v)shell.showItemInFolder(v.candidatePath);
+      }else{
+        if(s.mode!=="auto")throw Error("只讨论模式下不能切换版本");
+        decideRevision(h,args.id,args.action);
+        conversations.save(s);
+        await audit.append({type:"carrier."+args.action,transactionId:args.id});
+      }
+      return revisionView(h);
+    }
     if (op === "carrier-build") {
       const s=conversations.state(args.scope);
       const spec=carrierSpec(s.text);
       if(!spec || s.kind!=="none" || s.mode!=="auto" || s.running || s.onlineWrite ||
           s.definition?.key!==definitionKey(s) || s.definition.planId!==args.planId)
         throw Error("请先在自动模式确认最新立项");
+      const history=s.carrierHistory || {versions:[]};
+      if(revisionView(s.carrierHistory)?.pending)throw Error("请先处理待确认候选");
+      const previous=history.versions.find(v=>v.id===history.current);
       const result=await buildCarrier(blockService,spec,cadWorker);
-      await shell.showItemInFolder(result.candidatePath);
-      return result;
+      if(s.definition?.planId!==args.planId || s.definition.key!==definitionKey(s) ||
+        s.mode!=="auto" || s.carrierHistory?.versions.at(-1)?.status==="candidate" ||
+        s.carrierHistory?.current!==previous?.id)throw Error("立项或版本已变化，请刷新");
+      const revision=createRevision(result,spec,s.definition,s.text,previous);
+      history.versions.push(revision);
+      history.current??=revision.id;
+      s.carrierHistory=history;
+      conversations.save(s);
+      await audit.append({type:"carrier.build",transactionId:revision.id});
+      shell.showItemInFolder(result.candidatePath);
+      return {...result,history:revisionView(history)};
     }
     if (op === "plan-preview") {
       const s=conversations.state(args.scope);
       if(!["none","draft"].includes(s.kind)||!s.text)throw Error("请先描述产品需求");
       if(s.definition?.key===definitionKey(s)){
         const saved=plans.get("definition:"+s.scope);
-        if(saved?.planId===s.definition.planId)return {...saved,carrier:s.mode==="auto"?carrierSpec(s.text):undefined};
+        if(saved?.planId===s.definition.planId)return {...saved,history:revisionView(s.carrierHistory),carrier:s.mode==="auto"?carrierSpec(s.text):undefined};
       }
       return develop({projectId:s.scope,name:"需求草稿",version:0,items:draftRequirements(s)},"draft");
     }

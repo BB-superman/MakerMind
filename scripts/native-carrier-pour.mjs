@@ -23,6 +23,16 @@ function clone(src,dst){
 clone(join(root,name+".eprj3"),project);
 console.log(work);
 const bin=cli.findCli(process.argv[3]);
+import {snapshot} from "./native-net-snapshot.mjs";
+import {compareNative,alignCarrierIds} from "../runtime/mm/native-netdiff.mjs";
+const {sch,pcb,check}=snapshot(bin,project);
+const initial=compareNative(sch,pcb,check);
+writeFileSync(join(work,"before-sync.json"),JSON.stringify(initial,null,2));
+const file=join(project,"pcb","PCB1.epcb2");
+const source=readFileSync(file,"utf8");
+const aligned=alignCarrierIds(source,sch,pcb,check);
+writeFileSync(join(work,"before-sync.epcb2"),source);
+writeFileSync(file,aligned);
 const ready=`
     await eda.dmt_Project.waitForReady();
     let boards;
@@ -53,7 +63,10 @@ const result=run(`
 `);
 writeFileSync(join(work,"native.json"),JSON.stringify(result));
 console.log(result.id,result.filled,result.before.state,result.before.totalCount);
-const drc=run("return await eda.pcb_Drc.checkDetailed({includeGroups:true});");
+const final=snapshot(bin,project);
+const diff=compareNative(final.sch,final.pcb,final.check);
+writeFileSync(join(work,"after-sync.json"),JSON.stringify(diff,null,2));
+const drc=final.check;
 writeFileSync(join(work,"native-drc.json"),JSON.stringify(drc,null,2));
 console.log(drc.state,drc.totalCount,drc.failedItems,JSON.stringify(drc.violations?.[0])?.slice(0,300));
 

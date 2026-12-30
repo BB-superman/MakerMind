@@ -1,0 +1,125 @@
+{
+  "variants": [
+    {
+      "deviceDifferences": 8,
+      "channelDifferences": 8,
+      "matchedPins": 24,
+      "state": "failed",
+      "total": 1,
+      "violations": [
+        {
+          "ruleName": "Import Changes",
+          "errorType": "Netlist Error",
+          "layerIds": [],
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "obj1": "",
+          "obj1Type": "Schematic Netlist",
+          "obj2Type": "PCB Netlist",
+          "explanation": "PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+          "globalIndex": "err0"
+        }
+      ]
+    },
+    {
+      "deviceDifferences": 0,
+      "channelDifferences": 8,
+      "matchedPins": 24,
+      "state": "failed",
+      "total": 1,
+      "violations": [
+        {
+          "ruleName": "Import Changes",
+          "errorType": "Netlist Error",
+          "layerIds": [],
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "obj1": "",
+          "obj1Type": "Schematic Netlist",
+          "obj2Type": "PCB Netlist",
+          "explanation": "PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+          "globalIndex": "err0"
+        }
+      ]
+    },
+    {
+      "deviceDifferences": 8,
+      "channelDifferences": 0,
+      "matchedPins": 24,
+      "state": "failed",
+      "total": 1,
+      "violations": [
+        {
+          "ruleName": "Import Changes",
+          "errorType": "Netlist Error",
+          "layerIds": [],
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "obj1": "",
+          "obj1Type": "Schematic Netlist",
+          "obj2Type": "PCB Netlist",
+          "explanation": "PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+          "globalIndex": "err0"
+        }
+      ]
+    },
+    {
+      "deviceDifferences": 0,
+      "channelDifferences": 0,
+      "matchedPins": 24,
+      "state": "passed",
+      "total": 0,
+      "violations": []
+    }
+  ],
+  "before": {
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": 0,
+    "violations": [],
+    "checkedAt": 1798605304751
+  },
+  "after": {
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": 0,
+    "violations": [],
+    "checkedAt": 1798605327872
+  },
+  "aligned": true,
+  "fill": {
+    "border": true,
+    "faces": 1,
+    "persisted": true
+  },
+  "local": {
+    "mode": "routed",
+    "skipped": [],
+    "findings": [],
+    "errors": 0,
+    "warnings": 0,
+    "score": 100,
+    "counts": {
+      "pads": 24,
+      "tracks": 27,
+      "vias": 0,
+      "pours": 1
+    }
+  },
+  "verified": true,
+  "productionEligible": false,
+  "netMatch": true,
+  "pads": {
+    "pads": 24,
+    "holes": 0,
+    "vias": 0,
+    "components": 8,
+    "bodies": 8
+  }
+}

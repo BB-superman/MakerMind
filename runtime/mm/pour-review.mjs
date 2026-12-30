@@ -1,4 +1,4 @@
-import {readFileSync} from "node:fs";
+import {existsSync,readFileSync} from "node:fs";
 import {join} from "node:path";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
@@ -32,7 +32,10 @@ export function reviewPour(work){
     return JSON.parse(proc.stdout);
   }
   const local=check("drc"),net=check("netcheck"),pads=check("padcheck");
-  return {fill,before:native.before,after:drc,local,net,pads,
-    verified:!!(native.filled&&fill.persisted&&drc.state==="passed"&&drc.totalCount===0&&
+  const diff=existsSync(join(work,"after-sync.json"))?read("after-sync.json"):null;
+  const aligned=!!diff&&diff.matchedPins===pads.counts.pads && diff.matchedPins>0 &&
+    !diff.parts.length&&!diff.pins.length&&diff.metadata.every(m=>m.key==="PCB Layer"&&m.from==="Default"&&m.to==="TopLayer");
+  return {fill,aligned,before:native.before,after:drc,local,net,pads,
+    verified:!!(aligned&&native.filled&&fill.persisted&&drc.state==="passed"&&drc.totalCount===0&&
       local.errors===0&&net.match&&pads.errors.length===0),productionEligible:false};
 }

@@ -24,9 +24,10 @@ function draw(){
  a.href=URL.createObjectURL(new Blob([JSON.stringify(list.map(([group,repo,category,summary,status,license,url])=>({group,repo,category,summary,status,license,url})),null,2)],{type:"application/json"}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
+ const graded=list.filter(r=>r[0]==="H3 来源分级").length;
  const actions=list.filter(r=>r[0]==="H2 工程动作").length;
  const pending=list.filter(r=>r[0]==="H1 来源初筛").length;
- el("count").textContent=list.length?" "+new Set(list.map(r=>r[1])).size+" 个仓库 · "+(list.length-pending-actions)+" 条索引 · "+actions+" 条动作 · "+pending+" 个初筛":"无匹配条目";
+ el("count").textContent=list.length?" "+new Set(list.map(r=>r[1])).size+" 个仓库 · "+(list.length-pending-actions-graded)+" 条索引 · "+actions+" 条动作 · "+pending+" 个初筛 · "+graded+" 个分级":"无匹配条目";
  el("items").replaceChildren();
  for(const [group,repo,cat,summary,state,license,url] of list){
  const tr=el("items").insertRow();

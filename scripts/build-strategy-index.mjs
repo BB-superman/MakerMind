@@ -43,12 +43,17 @@ const h=k=>JSON.parse(readFileSync("docs/reports/h"+k+".json","utf8"));
 const screen=["a","b","c"].flatMap(k=>h("1-"+k)),trees=h("1-trees");
 const discovery=get("discovery");
 if(screen.length!==pending.length||screen.some((x,i)=>x.repo!==pending[i]))throw Error("screen order changed");
-const cards=h("2-actions").cards;
+const database=h("3-database");
+const cards=database.rules.flatMap(g=>g.actions.map(c=>({...c,group:g})));
+for(const s of database.sources){
+ const license=rows.find(r=>r[1]===s.repo)?.[5]||discovery.repos[s.repo]?.license||"待核许可";
+ add("H3 来源分级",s.repo,s.grade+" 级",[s.reason,s.unique,s.decision,s.scope,...s.actionIds].join(" · "),"研究评级 "+s.grade,license,s.url);
+}
 for(const c of cards){
  const source=rows.find(r=>r[1]===c.repo);
  const stages=["蒸馏","编码","接入","测试","有效"];
  const status=["distilled","coded","integrated","tested","effective"].map((k,i)=>stages[i]+(c.evidence[k]?" ✓":" 待证")).join(" · ");
- add("H2 工程动作",c.repo,c.category+" "+c.domain,[c.action,c.condition,c.limit,c.id].join(" · "),status,source?.[5]||"待查",c.url);
+ add("H2 工程动作",c.repo,c.category+" "+c.domain,[c.action,c.condition,c.limit,c.id,c.group.title,...c.group.layers,c.decision,c.group.conflict,c.group.verify].join(" · "),status,source?.[5]||"待查",c.url);
 }
 for(const r of screen){
  const d=discovery.repos[r.repo],t=trees.find(x=>x.repo===r.repo);

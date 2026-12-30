@@ -42,3 +42,18 @@ it('blocks recipes requiring external device binding', async () => {
   await screen.findByText(/需要外部器件绑定/)
   expect(screen.queryByText('创建独立候选')).toBeNull()
 })
+it('resumes the original product task without an open project', async () => {
+  const productTasks = [{
+    id: 'board-a', kind: 'climate-build', projectName: '温湿度计', state: 'interrupted',
+    progress: { completed: 2, total: 5, percent: 40, message: '等待布线' }, canResume: true
+  }]
+  const api = vi.fn(async (op: string) =>
+    op === 'rail-status' ? { queue: [], productTasks } : op === 'plan-get' ? undefined : { state: 'running' }
+  )
+  window.makerMind = api
+  render(<MakerMindPanel page="mmTasks" />)
+  await screen.findByText(/等待布线/)
+  fireEvent.click(screen.getByRole('button', { name: '继续' }))
+  fireEvent.click(screen.getByRole('button', { name: '确认' }))
+  await waitFor(() => expect(api).toHaveBeenCalledWith('task-resume', { id: 'board-a' }))
+})

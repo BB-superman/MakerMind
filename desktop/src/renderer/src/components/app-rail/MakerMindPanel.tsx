@@ -18,7 +18,11 @@ type Row = {
   name?: string
   state: string
   stage?: string
-  progress?: { percent: number }
+  kind?: string
+  projectName?: string
+  blocked?: string
+  resultRef?: { candidatePath?: string }
+  progress?: { percent: number; message?: string; completed?: number; total?: number }
   error?: { message: string }
   checkpoint?: { id: string; name: string }
   candidatePath?: string
@@ -35,6 +39,7 @@ type Snapshot = {
   uuid?: string
   changes: Row[]
   queue: Row[]
+  productTasks: Row[]
   findings?: number
 }
 type Block = {
@@ -198,7 +203,11 @@ export function MakerMindPanel({ page }: { page: Page }) {
     try {
       if (op.startsWith('task-') || op === 'checkpoint-restore' || op === 'diff-compare') {
         const now: Snapshot = await call('rail-status')
-        if (!now.path || now.path !== snapshot?.path || now.uuid !== snapshot?.uuid)
+        if (op.startsWith('task-') && snapshot?.productTasks.some(t => t.id === id)) {
+          const task = now.productTasks.find(t => t.id === id)
+          if (!task || !actions.some(([key, action]) => op === action && task[key]))
+            throw Error(task?.blocked || '任务状态已变化，请重新选择')
+        } else if (!now.path || now.path !== snapshot?.path || now.uuid !== snapshot?.uuid)
           throw Error('工程已切换，请重新选择')
       }
       const value = await call(
@@ -234,7 +243,7 @@ export function MakerMindPanel({ page }: { page: Page }) {
       setBusy(false)
     }
   }
-  const rows = page === 'mmTasks' ? snapshot?.queue : snapshot?.changes
+  const rows = page === 'mmTasks' ? snapshot && [...snapshot.productTasks, ...snapshot.queue] : snapshot?.changes
   const q = query.trim().toLowerCase()
   return (
     <section className="flex min-w-0 flex-1 flex-col border-r border-sidebar-border bg-sidebar text-xs text-sidebar-foreground">
@@ -312,11 +321,17 @@ export function MakerMindPanel({ page }: { page: Page }) {
         )}
         {page === 'mmTasks' && <DevelopmentPlan />}
         {(page === 'mmTasks' || page === 'mmChanges') && snapshot && !rows?.length && (
-          <p>{snapshot.path ? '当前工程暂无变更副本记录' : '请打开本地工程查看副本记录'}</p>
+          <p>{page === 'mmTasks' ? '暂无产品开发或当前工程任务' : snapshot.path ? '当前工程暂无变更副本记录' : '请打开本地工程查看副本记录'}</p>
         )}
         {(page === 'mmTasks' || page === 'mmChanges') &&
-          rows?.map((row) => (
+          rows?.map((row, index) => (
             <article key={row.id} className="space-y-2 rounded border p-2 break-all">
+              {page === 'mmTasks' && (index === 0 || index === snapshot?.productTasks.length) && (
+                <h3 className="border-b pb-2 font-medium text-muted-foreground">
+                  {row.kind === 'climate-build' ? '产品开发 · 全部立项会话' : '当前工程 · 受控变更'}
+                </h3>
+              )}
+              {row.kind === 'climate-build' && <p>{row.projectName} · {row.id.slice(0, 8)}</p>}
               <strong>
                 {row.title || row.checkpoint?.name || String(row.changeCount) + ' 项变更'}
               </strong>
@@ -325,9 +340,18 @@ export function MakerMindPanel({ page }: { page: Page }) {
               </p>
               {row.progress && (
                 <p>
-                  {row.stage} · {row.progress.percent}%
+                  {row.progress.message || row.stage} · {row.progress.percent}%
+                  {row.kind === 'climate-build' && (
+                    <>
+                      <progress className="block w-full" aria-label="开发进度" max={100} value={row.progress.percent} />
+                      已完成 {row.progress.completed}/{row.progress.total} 阶段
+                      {row.state === 'completed' && ' · 制造资格未开放'}
+                    </>
+                  )}
                 </p>
               )}
+              {row.blocked && <p>{row.blocked}</p>}
+              {row.resultRef?.candidatePath && <details><summary>副本位置</summary><code className="select-text">{row.resultRef.candidatePath}</code></details>}
               {row.error && <p className="text-destructive">{row.error.message}</p>}
               {row.candidatePath && <p className="text-muted-foreground">{row.candidatePath}</p>}
               <div className="flex flex-wrap gap-1">
@@ -365,7 +389,7 @@ export function MakerMindPanel({ page }: { page: Page }) {
                         disabled={busy}
                         variant="outline"
                         size="sm"
-                        onClick={() => confirm({ op, label: label + '此副本任务', id: row.id })}
+                        onClick={() => confirm({ op, label: label + (row.kind === 'climate-build' ? '原立项任务' : '此副本任务'), id: row.id })}
                       >
                         {label}
                       </Button>

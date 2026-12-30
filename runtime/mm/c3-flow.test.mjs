@@ -100,6 +100,16 @@ test("cancel after placement, restore from disk and finish without duplicate wri
   const restored=fixture(build,root,first.saved.at(-1));
   await restored.tasks.init();
   assert.ok(restored.preview(restored.s).run.canResume);
+  const queues=await restored.tasks.railQueues([{id}]);
+  assert.equal(queues.queue.length,0);
+  assert.equal(queues.productTasks[0].id,id);
+  restored.s.mode="discussion";
+  const blocked=(await restored.tasks.railQueues([])).productTasks[0];
+  assert.equal(blocked.canResume,false);
+  assert.match(blocked.blocked,/自动模式/);
+  await assert.rejects(restored.tasks.resume(id),/自动模式/);
+  restored.s.mode="auto";
+  assert.equal((await restored.tasks.railQueues([])).productTasks[0].canResume,true);
   await restored.tasks.resume(id);
   const task=await restored.tasks.waitForCompletion(id);
   assert.equal(task.state,"completed");

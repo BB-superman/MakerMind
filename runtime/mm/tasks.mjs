@@ -264,6 +264,7 @@ export class TaskManager {
       task.resumable = false;
       throw taskError("TASK_NOT_RESUMABLE", "任务没有可继续的候选副本和检查点");
     }
+    if (task.kind === "climate-build") this.checkClimate?.(task);
     task.resumeCount = Number(task.resumeCount || 0) + 1;
     task.resumable = true;
     this.dispatch(task, "resume", "resume");
@@ -278,6 +279,7 @@ export class TaskManager {
     if (!RESUMABLE_STATES.has(task.state) || !(await this.canResumeTask(task))) {
       throw taskError("TASK_NOT_RETRYABLE", "任务没有可重试的未完成副作用边界");
     }
+    if (task.kind === "climate-build") this.checkClimate?.(task);
     task.retryCount = Number(task.retryCount || 0) + 1;
     task.resumable = true;
     this.dispatch(task, "resume", "retry");
@@ -482,6 +484,27 @@ export class TaskManager {
     await this.init();
     const task = this.tasks.get(String(id || ""));
     return task ? this.publicTask(task) : null;
+  }
+
+  async railQueues(changes) {
+    await this.init();
+    const ids = new Set(changes.map(change => change.id));
+    const queue = [], productTasks = [];
+    for (const task of this.tasks.values()) {
+      if (task.kind === "climate-build") {
+        const row = this.publicTask(task);
+        if (row.canResume) {
+          try { this.checkClimate?.(task); }
+          catch (error) {
+            row.blocked = error.message;
+            row.canResume = row.canRetry = false;
+          }
+        }
+        productTasks.push(row);
+      } else if (ids.has(task.transactionId)) queue.push(this.publicTask(task));
+    }
+    const recent = (a,b) => b.updatedAt - a.updatedAt;
+    return {queue: queue.sort(recent), productTasks: productTasks.sort(recent)};
   }
 
   async list({ limit = 50, offset = 0 } = {}) {

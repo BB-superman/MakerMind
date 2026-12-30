@@ -139,6 +139,16 @@ export function climateActions({sliceConfig,openPage,saveRevision=saveBoard,cadW
       throw Error("请先保存最新立项");
     return s;
   }
+  tasks.checkClimate=({scope,planId,id})=>{
+    const s=current(scope,planId);
+    const record=s.climateRuns?.at(-1);
+    if(!record||record.id!==id||record.planId!==planId)throw Error("原立项已有更新的任务");
+    if(record.candidatePath&&s.climateHistory?.versions.some(v=>v.id===id))return s;
+    if(s.mode!=="auto")throw Error("请在原会话切换到自动模式");
+    if(s.running||s.onlineWrite)throw Error("原会话正在执行其他操作");
+    if(currentBoard(s)?.id!==record.base||pendingBoard(s))throw Error("原版本已变化或有待处理候选");
+    return s;
+  };
   tasks.climateRunner=async({scope,planId,id},{signal,onProgress})=>{
     const s=current(scope,planId);
     const record=s.climateRuns?.findLast(r=>r.planId===planId);

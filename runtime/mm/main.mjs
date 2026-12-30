@@ -846,16 +846,10 @@ export async function startMakerMind() {
     if (op === "rail-status") {
       const { project, uuid, path, selected, running } = edaStatus();
       const changes = await mutations.railTransactions(path);
-      const ids = new Set(changes.map(item => item.id));
-      const queue = [];
-      if (ids.size) for (let offset=0;;offset+=512) {
-        const page = await tasks.list({limit:512,offset});
-        queue.push(...page.filter(item => ids.has(item.transactionId)));
-        if (page.length < 512) break;
-      }
+      const {queue, productTasks} = await tasks.railQueues(changes);
       const report = reviews.get();
       return {project, uuid, path, selected, running, modelCount:entries.length,
-        changes, queue, findings:uuid && report?.project?.uuid === uuid ? report.findings?.length : undefined};
+        changes, queue, productTasks, findings:uuid && report?.project?.uuid === uuid ? report.findings?.length : undefined};
     }
     try {
     if(op==="market-list")return market.list(args.refresh===true)

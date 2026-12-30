@@ -28,17 +28,22 @@ export function placeC3(design,geometry,{locked={},side="right"}={}){
     U1:[170,h-160,0],J1:[350,Math.round(h/2),0],U3:[610,350,0],
     SW1:[200,180,0],SW2:[w-210,180,0],SW3:[side==="left"?210:w-210,600,0]};
   if(!byRef.has("SW3"))delete anchors.SW3;
+  const compact=w===1600&&h===1350;
+  if(compact)Object.assign(anchors,{J1:[120,840,90],J2:[800,180.5,0],U3:[480,350,0],
+    SW2:[w-200,180,0],...(anchors.SW3?{SW3:[side==="left"?200:w-200,460,0]}:{})});
   const targets={C1:["U1","5"],C2:["U2","3"],C3:["U2","3"],C4:["U2","8"],
     C5:["U3","1"],C6:["U3","5"],R11:["U2","26"],R12:["U2","27"]};
   function legal(ref,box){
     const margin=ref==="J2"?0:10;
-    return box[0]>=margin&&box[1]>=margin&&box[2]<=w-margin&&box[3]<=h-margin&&
+    return box[0]>=margin&&box[1]>=(compact&&ref==="J2"?-26:margin)&&box[2]<=w-margin&&box[3]<=h-margin&&
       !areas.some(other=>overlaps(box,other,25));
   }
   function put(ref,pose){
     const f=byRef.get(ref);
     if(!f||pose.length!==3||pose.some(v=>!Number.isFinite(v))||pose[2]%90)throw Error("Invalid placement "+ref);
     const rect=envelope(f,pose);
+    if(compact&&ref==="J2"&&f.pads.some(p=>point(p.at,pose)[1]-p.height/2<12))
+      throw Error("USB pad edge clearance");
     if(!legal(ref,rect))throw Error("Placement conflict "+ref);
     areas.push(rect);
     place[ref]=pose;
@@ -46,7 +51,7 @@ export function placeC3(design,geometry,{locked={},side="right"}={}){
   for(const [ref,pose] of Object.entries({...anchors,...locked}))put(ref,pose);
   const [mx,my]=place.U2;
   const antenna=[mx-300,my+225,mx+300,h];
-  if(place.U2[2]!==0||my!==h-450||place.J2[1]!==206||place.J2[2]!==0)
+  if(place.U2[2]!==0||my!==h-450||place.J2[1]!==anchors.J2[1]||place.J2[2]!==0)
     throw Error("Edge constraint conflict");
   for(const ref of [...Object.keys(targets),...byRef.keys()]){
     if(place[ref]||!byRef.has(ref))continue;
@@ -63,6 +68,14 @@ export function placeC3(design,geometry,{locked={},side="right"}={}){
         if(!legal(ref,box))continue;
         const pose=[x,y,rotation];
         let cost=anchor?distance(anchor,pose)*6:0;
+        if(compact){
+          const group={C3:"C2",C4:"C2",C6:"C5",R2:"R1",R4:"R3",R7:"R6",R8:"R7",R10:"R9",R12:"R11"};
+          const mate=place[group[ref]];
+          if(mate){
+            cost+=Math.min(Math.abs(x-mate[0]),Math.abs(y-mate[1]),80)*6;
+            if(rotation%180!==mate[2]%180)cost+=250;
+          }
+        }
         for(const [i,p] of f.pads.entries()){
           if(!peers[i].length)continue;
           const at=point(p.at,pose);
@@ -146,3 +159,4 @@ export function placementReview(design,geometry,snapshot){
   return {bindings,catalogCount:catalog.length,components:seen.size,pads,maxOffsetMil,issues,placementMatches:!issues.length,
     nativeState:snapshot.check.state,violations,productionEligible:false};
 }
+

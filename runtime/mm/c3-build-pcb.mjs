@@ -9,6 +9,8 @@ export async function buildC3Placement(service,src,options={}){
   const design=read("design"),geometry=read("geometry");
   if(!read("verification").verified||design.name!=="C3Climate")
     throw Error("Expected verified C3 schematic");
+  if(options.compact&&!Object.keys(options.locked??{}).length)
+    Object.assign(design.board,{width:1600,height:1350});
   const result=placeC3(design,geometry,options);
   result.escapeReview=escapeReview(geometry);
   mkdirSync(service.root,{recursive:true});

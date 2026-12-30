@@ -1,3 +1,4 @@
+import {checkReferenceCircuit} from "./circuit-references.mjs";
 import {recommendBench} from "./functional-wish.mjs";
 import { previewOnlineParts } from "./online-parts.mjs";
 import { execFile } from "node:child_process";
@@ -722,6 +723,7 @@ export class WishService {
       if (point && resolved.parts.find(p=>p.id==="R1").value!==resolved.parts.find(p=>p.id==="R2").value)
         point.name=point.value="DIV_OUT";
     }
+    checkReferenceCircuit(plan.recipe, resolved.parts);
     resolved.name = projectName;
     resolved.board = { ...plan.board };
     const partIds = (resolved.parts || []).map((part) => part.id);

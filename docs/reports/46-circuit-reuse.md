@@ -21,3 +21,11 @@
 60ad8d0b 在 Windows、Node 24.24.0 隔离桌面使用 gpt_pro / gpt-6.3-astra。输入 USB 供电、OLED、SHT30 的桌面温湿度计并锁定屏幕及 USB，确认立项 V1。追加右侧温标按键并保存 V2。重启后通过同会话 IPC 读取相同计划 ID、九个任务、两项锁定与右侧开孔影响。日志 local-data/definition14.log、restart14.log。立项版本独立于 EDA 工程，未执行整机布板，未产生云端写入。
 
 3c805a3a 再次用桌面端从 V1 追加到 V2，计划显示三条可选电路参考和原锁定项，未自动写入器件。见 local-data/definition15.log。45 项定向测试通过。Windows 测试包 MakerMind-M13.1-Online-3c805a3a-Windows-x64.zip，385325381 字节，全量解码通过，SHA-256 F354D8589DDFAF8F490516282F3B7F97CB3AE4B683362034C8D6823DA8575E3A。
+
+## 分压与低通的连接复用
+
+以 [PySpice 固定版本](https://github.com/PySpice-org/PySpice/tree/fe08718d5a1a9af94576b5aef1fa81910f09b037/examples) 的 spice-examples/voltage-divider.cir 和 filter/low-pass-rc-filter.py 为独立拓扑依据。上游附 GPL v3 许可文本。本次仅核对电路关系，未复制或分发上游源码，未引入 Python 依赖。
+
+生成继续使用嘉立创官方 divider 和 rc-lowpass。模型按需求选参数，避免照搬示例的 9k/1k 或 1k/1µF。官方配方完成网络映射后，检查输入、中点、地彼此独立，支路连接到中点，并核对官方配方增加的测试点或两组接口。通过后沿用原有参数化 ngspice 测试台。该步骤无法验证实际负载、PCB 布线或任意网表。
+
+14 项定向测试通过。既有分压会话清单和 RC 工程 skeleton 各回放通过一份。本次没有新增云工程或执行云端写入。

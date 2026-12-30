@@ -35,12 +35,13 @@ test("temperature product planning survives restart and keeps existing constrain
   save();
   assert.equal(confirmedBench(new RequirementsStore(root).get(id).items).vin,5);
 });
-import {circuitReferences,referencePrompt} from "./circuit-references.mjs";
+import {checkReferenceCircuit,circuitReferences,referencePrompt} from "./circuit-references.mjs";
 test("reference facts stay scoped to matching modules and outside user requirements",()=>{
   assert.equal(circuitReferences("做一个桌面温湿度计").length,3);
   assert.deepEqual(circuitReferences("STM32 温湿度计，SHT40，无屏"),[]);
   assert.match(referencePrompt("SHT30"),/0x44.*0x45/);
-  assert.equal(referencePrompt("做一个分压器"),"");
+  assert.match(referencePrompt("做一个分压器"),/voltage-divider/);
+  assert.match(referencePrompt("过滤传感器信号中的高频噪声"),/low-pass-rc/);
 });
 
 import {bindDefinition,definitionKey} from "./product-definition.mjs";
@@ -73,4 +74,17 @@ test("generation transfers draft history, approved parts, locks and bench across
   assert.deepEqual(confirmedBench(three.items),request);
   assert.equal(bindDefinition(s,list,reopened,new PlanRunner({root})).planId,plan.planId);
   assert.equal(reopened.get("definition:"+s.scope).version,2);
+});
+
+test("reference nodes survive renaming and reject shorts or incorrect ports",()=>{
+  const part=(id,a,b)=>({id,pins:{1:a,2:b}});
+  const r=part("R1","source","sense");
+  const divider=[r,part("R2","sense","0"),part("TP1","sense")];
+  const rc=[r,part("C1","sense","0"),part("J1","source","0"),part("J2","sense","0")];
+  checkReferenceCircuit("divider",divider);
+  checkReferenceCircuit("rc-lowpass",rc);
+  rc[3].pins[2]="sense";
+  assert.throws(()=>checkReferenceCircuit("rc-lowpass",rc),/PySpice/);
+  r.pins[1]="sense";
+  assert.throws(()=>checkReferenceCircuit("divider",divider),/PySpice/);
 });

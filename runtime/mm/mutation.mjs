@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { enforceLocks } from "./requirement-locks.mjs";
+import {compareSnapshots} from "./pcb-review.mjs";
 import {
   copyFile,
   mkdir,
@@ -220,6 +221,7 @@ function snapshotDoc(doc, type) {
       ? {
           nets: [...new Set((Array.isArray(doc.nets) ? doc.nets : []).map(String))].sort(),
           outline:doc.outline || [],
+          ...(doc.hardwarePcb ? {hardwarePcb:doc.hardwarePcb} : {}),
         }
       : {}),
   };
@@ -361,6 +363,11 @@ export function semanticChanges(beforeInput, afterInput) {
               ? sameNumber(x[key], y[key])
               : x[key] === y[key];
           if (!same) addChange(changes, `${base}.${key}`, x[key], y[key]);
+        }
+        if(type==="pcb"){
+          const pins=c=>c.pins.map(([pin,net])=>JSON.stringify([String(pin),String(net??"")])).sort();
+          const prev=pins(x),next=pins(y);
+          if(JSON.stringify(prev)!==JSON.stringify(next))addChange(changes,base+".pins",prev,next);
         }
       }
       if (type === "pcb") {
@@ -543,6 +550,7 @@ function publicTransaction(transaction) {
       ? { reopenedChanges: clone(transaction.reopenedChanges) }
       : {}),
     ...(transaction.semanticDiff ? { semanticDiff: clone(transaction.semanticDiff) } : {}),
+    ...(transaction.hardwarePcb ? { hardwarePcb: clone(transaction.hardwarePcb) } : {}),
     ...(transaction.changedFiles ? { changedFiles: [...transaction.changedFiles] } : {}),
     ...(transaction.restoredFingerprint
       ? { restoredFingerprint: transaction.restoredFingerprint }
@@ -849,6 +857,7 @@ export class MutationService {
       actual: clone(actual),
       unexpected: clone(transaction.semanticDiff?.unexpected || []),
       matched: transaction.semanticDiff?.matched === true,
+      hardwarePcb: clone(transaction.hardwarePcb ?? []),
       ...(transaction.changedFiles ? { changedFiles: [...transaction.changedFiles] } : {}),
     };
   }
@@ -1011,6 +1020,7 @@ export class MutationService {
         await this.adapter.inspectProject(candidate, onSession),
       );
       this.checkLocks(transaction.sourcePath,operations,beforeSnapshot,reopenedSnapshot);
+      transaction.hardwarePcb=compareSnapshots(beforeSnapshot,reopenedSnapshot);
       const actualChanges = semanticChanges(beforeSnapshot, reopenedSnapshot);
       const plannedChanges = expectedChangesForSet(currentTargets, operations);
       const reopenedItems = reopenedResults(reopenedSnapshot, operations, currentTargets);
@@ -1216,6 +1226,7 @@ export class MutationService {
         await this.adapter.inspectProject(candidate, onSession),
       );
       this.checkLocks(transaction.sourcePath,operations,transaction.baselineSnapshot,reopenedSnapshot);
+      transaction.hardwarePcb=compareSnapshots(transaction.baselineSnapshot,reopenedSnapshot);
       const actualChanges = semanticChanges(
         transaction.baselineSnapshot,
         reopenedSnapshot,

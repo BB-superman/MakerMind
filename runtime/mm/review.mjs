@@ -1,9 +1,11 @@
 import {compareBoardNetlist,comparisonText} from './netlist-comparison.mjs'
+import {reviewPcb} from './pcb-review.mjs'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 
 export const REVIEW_RULE_IDS = Object.freeze([
+  "MM-PCB-HARDWARE",
   "MM-NETLIST-UNAVAILABLE",
   "MM-MISSING-REF",
   "MM-DUPLICATE-REF",
@@ -191,6 +193,7 @@ export function normalizeProjectGraph(raw) {
         outline,
         bounds,
         units: "mil",
+          ...(pcb.hardwarePcb ? {hardwarePcb:pcb.hardwarePcb} : {}),
         error: String(pcb.error || ""),
       });
       const drc = pcb.drc && typeof pcb.drc === "object" ? pcb.drc : {};
@@ -774,6 +777,17 @@ export function analyzeProjectGraph(graph) {
     }
   }
 
+  const hardwarePcb=pcbBoards.map(reviewPcb);
+  for(const result of hardwarePcb){
+    if(result.status==="passed"||!pcbBoards.some(p=>p.pcbId===result.id&&p.hardwarePcb))continue;
+    const missing=result.status==="unknown";
+    const item=makeFinding("MM-PCB-HARDWARE",missing?"info":"error",
+      missing?"PCB 几何评价待复核":"PCB 几何评价失败",
+      result.issues.map(i=>i.reason||i.code).join("，")||"缺少评价依据",
+      [{kind:"pcb",id:result.id}],result.observed,"核对同版几何、工艺及检查证据");
+    item.verified=!missing;
+    findings.push(item);
+  }
   const uniqueFindings = [...new Map(findings.map((item) => [item.id, item])).values()];
   const counts = { error: 0, warning: 0, info: 0 };
   for (const finding of uniqueFindings) counts[finding.severity] = (counts[finding.severity] || 0) + 1;
@@ -781,6 +795,7 @@ export function analyzeProjectGraph(graph) {
     schemaVersion: 1,
     generatedAt: Date.now(),
     project: graph.project,
+    hardwarePcb,
     summary: {
       status: counts.error > 0 ? "failed" : counts.warning > 0 ? "passed_with_warnings" : "passed",
       passed: counts.error === 0 && counts.warning === 0,

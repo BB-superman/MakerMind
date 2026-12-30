@@ -459,6 +459,14 @@ export class PipelineService {
       { id: "official.schematic-drc", label: "嘉立创官方原理图 DRC", ...schCheck, executable: "official-api" },
       { id: "official.pcb-drc", label: "嘉立创官方 PCB DRC", ...pcbCheck, executable: "official-api" },
       {
+        id:"hardware.pcb",label:"PCB 同版几何与铜面独立评价",
+        status:baseReport.hardwarePcb.some(x=>x.status==="failed")?"failed":
+          baseReport.hardwarePcb.length&&baseReport.hardwarePcb.every(x=>x.status==="passed"&&
+            ["postPour","final"].includes(x.rating?.stage))?"passed":"not-run",
+        boards:baseReport.hardwarePcb.map(({id,status,score,rating})=>({id,status,score,stage:rating?.stage})),
+        productionEligible:false,
+      },
+      {
         id: "bom.part-evidence",
         label: "BOM 料号与数据手册证据",
         status: bom.summary.missingMpnLines || evidenceIssueRows ? "warning" : "passed",

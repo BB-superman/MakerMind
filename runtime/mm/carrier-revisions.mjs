@@ -1,3 +1,4 @@
+import {carrierReport} from "./carrier-report.mjs";
 import {readFileSync,writeFileSync} from "node:fs";
 import {dirname,join,basename} from "node:path";
 
@@ -32,6 +33,7 @@ export function createRevision(result,spec,definition,text,previous){
     candidatePath:result.candidatePath,locks:[...locks],diff,conflicts,snapshot:current,
     status:previous?"candidate":"accepted"};
   writeFileSync(join(dir,"revision.json"),JSON.stringify(revision,null,2));
+  carrierReport(revision,text);
   return revision;
 }
 

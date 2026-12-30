@@ -1,3 +1,4 @@
+import {professionalCall} from "./professional-client.mjs";
 import {exportClimate} from "./c3-delivery.mjs";
 import {auditBoard,recordAudit,repairImage} from "./c3-audit.mjs";
 import {currentBoard,pendingBoard,boardView,boardLocks,saveBoard,decideBoard} from "./c3-revisions.mjs";
@@ -118,7 +119,7 @@ export async function buildClimate(service,options,bin,stage,{saved={},signal,ca
   return record;
 }
 
-export function climateActions({openPage,saveRevision=saveBoard,cadWorker,tasks,conversations,audit,service,bin,key,build=buildClimate,show}){
+export function climateActions({sliceConfig,openPage,saveRevision=saveBoard,cadWorker,tasks,conversations,audit,service,bin,key,build=buildClimate,show}){
   const active=new Set();
   const preview=s=>{
     const run=s.climateRuns?.findLast(r=>r.planId===s.definition?.planId);
@@ -185,6 +186,28 @@ export function climateActions({openPage,saveRevision=saveBoard,cadWorker,tasks,
     if(op==="c3-version"){
       const version=s.climateHistory?.versions.find(v=>v.id===id);
       if(!version)throw Error("组合板版本不存在");
+      if(action==="inspect-step"||action==="slice"){
+        const slicing=action==="slice";
+        if(busy||slicing&&(s.mode!=="auto"||s.running||s.onlineWrite))throw Error("请在空闲自动模式下切片");
+        const root=dirname(version.candidatePath);
+        const tool=slicing?"bambu_slice_local":"cad_inspect_step";
+        const log=(state,hash)=>audit.append({type:"professional."+tool,transactionId:id,state,
+          details:{projectId:version.planId,versionId:id,checkpointId:hash}});
+        active.add(scope);
+        try{
+          const saved=s.climateRuns.find(r=>r.id===id)?.checkpoints?.shell;
+          if(!saved||checkpoint(root,"shell").hash!==saved.hash)throw Error("当前结构文件与版本检查点不一致");
+          await log("started",saved.hash);
+          const result=await professionalCall(root,tool,service.nodeExecutable,slicing?sliceConfig():{});
+          version[tool]=result;
+          conversations.save(s);
+          await log(result.passed===false?"mismatch":"completed",result.sha256);
+          if(slicing)show(result.output);
+          return {message:slicing?"本地切片完成 · "+result.plates+" 盘，未发送打印任务":
+            "装配 STEP · "+result.sizeMm.join(" × ")+" mm · "+result.faces+" 个面 · "+(result.passed?"外形尺寸匹配":"尺寸不符")};
+        }catch(error){await log("failed");throw error}
+        finally{active.delete(scope)}
+      }
       if(action==="export"||action==="page"||action==="archive"){
         if(action==="export"){
           if(s.mode!=="auto"||busy||s.running||s.onlineWrite)throw Error("请在空闲自动模式下导出开发包");

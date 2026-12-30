@@ -4,6 +4,25 @@ import { Button } from '@/components/ui/button'
 type Item = { id: string; name: string; version: string; menus?: string[]; publisher?: string; license?: string; description?: string }
 type Catalog = { session: string; items: Item[]; installed: Item[]; notice: string }
 
+function SliceSettings() {
+  const [rows, setRows] = useState<{key: string; title: string; file: string}[]>([])
+  const [error, setError] = useState('')
+  async function load(id?: string) {
+    try {
+      setError('')
+      setRows(await window.makerMind?.('slice-settings', { id }) ?? [])
+    } catch (e) { setError(String(e)) }
+  }
+  return <details onToggle={e => { if (e.currentTarget.open) void load() }}>
+    <summary className="cursor-pointer py-2 font-medium">拓竹 Studio · 本地切片设置</summary>
+    <p>选择本机程序和三份导出的 JSON。配置完成后，在组合板版本中切片上下壳，仅生成 3MF 文件。</p>
+    {rows.map(row => <div className="my-1 break-all" key={row.key}>
+      <Button size="sm" variant="outline" onClick={() => void load(row.key)}>{row.title}</Button> {row.file || '未配置'}
+    </div>)}
+    {error && <p role="alert">{error}</p>}
+  </details>
+}
+
 export function ExtensionMarket() {
   const [data, setData] = useState<Catalog>()
   const [query, setQuery] = useState('')
@@ -30,7 +49,7 @@ export function ExtensionMarket() {
   }
   const items = (local ? data?.installed : data?.items) ?? []
   const visible = items.filter(item => [item.name, item.publisher, item.description, item.id].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
-  return <details onToggle={e => { if (e.currentTarget.open && !data) void load() }}>
+  return <><SliceSettings /><details onToggle={e => { if (e.currentTarget.open && !data) void load() }}>
     <summary className="cursor-pointer py-2 font-medium">嘉立创扩展广场</summary>
     <p>扩展在嘉立创编辑器内运行。安装前请核对发布者与许可，安装不会自动开放外部交互。</p>
     <div className="my-2 flex flex-wrap gap-1">
@@ -54,5 +73,5 @@ export function ExtensionMarket() {
       })}
       {!busy && !visible.length && <p>当前列表无匹配项</p>}
     </div>
-  </details>
+  </details></>
 }

@@ -127,6 +127,10 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
     try {
       setResult('')
       const response = await window.makerMind?.('c3-version', { scope, planId, id, action })
+      if (action === 'inspect-step' || action === 'slice') {
+        setResult(response.message)
+        return
+      }
       if (action === 'audit') {
         setReviews(prev => ({ ...prev, [id]: response }))
         return
@@ -203,6 +207,8 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
           </div>)}
         </details>
         <Button size="sm" variant="outline" onClick={() => void changeBoard(v.id,'show')}>查看副本</Button>
+        <Button size="sm" variant="outline" disabled={tracking} onClick={() => void changeBoard(v.id,'inspect-step')}>MCP 检查装配 STEP</Button>
+        {editable && <Button size="sm" variant="outline" disabled={tracking} onClick={() => void changeBoard(v.id,'slice')}>拓竹本地切片 · 不打印</Button>}
         {editable && <Button size="sm" variant="outline" disabled={tracking} onClick={() => void changeBoard(v.id,'export')}>{v.exported ? '重新导出开发包' : '导出成果页和开发包'}</Button>}
         {v.exported && <>
           <Button size="sm" onClick={() => void changeBoard(v.id,'page')}>打开三维成果页</Button>

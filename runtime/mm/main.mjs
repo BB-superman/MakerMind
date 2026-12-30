@@ -1,3 +1,4 @@
+import {sliceSettings} from "./slice-settings.mjs";
 import {marketService} from "./market.mjs";
 import {climateActions} from "./c3-flow.mjs";
 import {extensionSkills} from "./extension-skills.mjs";
@@ -703,7 +704,8 @@ export async function startMakerMind() {
     }
   }
   void autoStartEasyEda();
-  const climate=climateActions({openPage:path=>shell.openPath(path),cadWorker,tasks,conversations,audit,service:blockService,bin:()=>eda.exe,
+  const slicer=sliceSettings(folder,dialog);
+  const climate=climateActions({sliceConfig:slicer.get,openPage:path=>shell.openPath(path),cadWorker,tasks,conversations,audit,service:blockService,bin:()=>eda.exe,
     key:definitionKey,show:path=>shell.showItemInFolder(path)});
   ipcMain.handle("mm:settings", async (event, op, args = {}) => {
     const frame = event.senderFrame;
@@ -713,6 +715,7 @@ export async function startMakerMind() {
       !/^file:.*\/renderer\/index\.html(?:[?#]|$)/.test(frame.url)
     )
       throw Error("非本地工作台");
+    if(op==="slice-settings")return slicer.settings(args.id);
     if (["c3-build","c3-status","c3-show","c3-version"].includes(op))return climate.handle(op,args);
     if (op === "carrier-version") {
       const s=conversations.state(args.scope);

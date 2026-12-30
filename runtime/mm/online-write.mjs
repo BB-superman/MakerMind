@@ -1,7 +1,12 @@
 import {readTestPoint} from './online-testpoint.mjs'
 // Only the main process supplies this manifest, from a confirmed persisted preview.
 export function onlineManifest(list){
-  if(!list?.approved || !list.parts?.length || list.parts.length!==list.items?.length)
+  if(!list?.approved)throw Error("请先确认完整器件清单")
+  return candidateManifest(list)
+}
+
+export function candidateManifest(list){
+  if(!list.parts?.length || list.parts.length!==list.items?.length)
     throw Error('请先确认完整器件清单')
   const ids=new Set()
   return list.parts.map(p=>{
@@ -48,7 +53,44 @@ export async function writeOnlineStage(eda,{uuid,items,stage},getPoint){
       return d
     })
   }
-  if(stage==='inspect'){await devices();return true}
+  if(stage==='inspect'||stage==='pins'){
+    const selected=await devices()
+    const cache=new Map()
+    async function rows(api,id,library){
+      const key=library+':'+id
+      if(!cache.has(key)){
+        const source=await api.getDocumentSource(id,library)
+        const records=source.split(/\r?\n/).filter(line=>line.includes('||')).map(line=>{
+          const pos=line.indexOf('||')
+          const {id,type}=JSON.parse(line.slice(0,pos))
+          return {id,type,data:JSON.parse(line.slice(pos+2).trim().replace(/\|$/,''))}
+        })
+        cache.set(key,records)
+      }
+      return cache.get(key)
+    }
+    const evidence=[]
+    for(const [i,x] of items.entries()){
+      const d=selected[i]
+      // readTestPoint has already checked its single pin and 0.5 mm pad.
+      let pins=['1'],pads=['1']
+      if(!x.testPoint){
+        if(d.symbolUuid!==x.symbol||d.footprintUuid!==x.footprint)throw Error(x.ref+' 库关联变化')
+        const symbol=await rows(eda.lib_Symbol,x.symbol,d.symbol?.libraryUuid||d.libraryUuid)
+        const footprint=await rows(eda.lib_Footprint,x.footprint,d.footprint?.libraryUuid||d.libraryUuid)
+        pins=symbol.filter(r=>r.type==='PIN').map(pin=>{
+          const attrs=symbol.filter(r=>r.type==='ATTR'&&r.data.parentId===pin.id&&r.data.key==='Pin Number')
+          return attrs.length===1?String(attrs[0].data.value):''
+        }).sort()
+        pads=footprint.filter(r=>r.type==='PAD').map(r=>String(r.data.num)).sort()
+      }
+      const expected=Object.keys(x.pins).sort()
+      if([pins,pads].some(numbers=>numbers.length!==expected.length||numbers.some((n,j)=>n!==expected[j])))
+        throw Error(x.ref+' 符号引脚或封装焊盘与配方不符，请改选器件')
+      evidence.push({ref:x.ref,code:x.code,pins,pads})
+    }
+    return stage==='pins'?evidence:true
+  }
   if(!uuid||!['schematic','pcb'].includes(stage))throw Error('无效写入目标')
   const project=async()=>{
     if((await eda.dmt_Project.getCurrentProjectInfo())?.uuid!==uuid)throw Error('工程已切换')

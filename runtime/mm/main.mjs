@@ -1,3 +1,4 @@
+import {candidateManifest,onlineStageCode} from "./online-write.mjs";
 import {definitionKey,saveDefinition,bindDefinition} from "./product-definition.mjs";
 import {handlePlanMessage} from './plan-chat.mjs';
 import { app, ipcMain, dialog, safeStorage, shell, webContents } from "electron";
@@ -449,6 +450,7 @@ export async function startMakerMind() {
     wish, audit,
     onlineRecover: (write,signal) => recoverOnline(eda,write,signal),
     onlineGenerate: (list,options) => generateOnline(eda.exe,list,options),
+    verifyParts: list => lookupOnlineParts(eda,onlineStageCode,{stage:"pins",items:candidateManifest(list)}),
     onlineLookup: (code,args) => lookupOnlineParts(eda,code,args),
     onGenerated: (s, list) => {
       s.requirementsId = metadataKey(s);

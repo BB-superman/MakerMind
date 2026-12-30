@@ -15,8 +15,8 @@ export function intent(text) {
 }
 
 export class Conversations {
-  constructor({ file, current, wish, models, audit, notify, ready, onlineLookup, onlineGenerate, onlineRecover, simulate, onGenerated }) {
-    Object.assign(this, { file, current, wish, models, audit, notify, ready, onlineLookup, onlineGenerate, onlineRecover, simulate, onGenerated });
+  constructor({ file, current, wish, models, audit, notify, ready, onlineLookup, verifyParts, onlineGenerate, onlineRecover, simulate, onGenerated }) {
+    Object.assign(this, { file, current, wish, models, audit, notify, ready, onlineLookup, verifyParts, onlineGenerate, onlineRecover, simulate, onGenerated });
     this.sessions = new Map();
     if (existsSync(file)) {
       try {
@@ -184,17 +184,22 @@ export class Conversations {
           throw Error("所选料号不在该位号的候选中");
         s.onlineParts = {...list, items:list.items.map(row=>row===item ? {...row,choice:code} : row)};
         delete s.onlineParts.approved;
+        delete s.onlineParts.pinEvidence;
         s.message = "已更新器件选择，请核对后确认清单";
       } else {
         if (!list.items.length || list.items.some(row => row.reason ||
           row.candidates?.filter(c => c.code === row.choice).length !== 1))
           throw Error("仍有未核实的器件，请先补全清单");
-        await this.audit.append({type:"wish.parts.approved",taskId,transactionId:scope,
-          details:{parts:list.items.map(row=>[row.id,row.choice])}});
+        const pinEvidence=await this.verifyParts?.(list);
         if (s.onlineParts !== list || s.mode !== "auto" || s.stage !== "proposal")
           throw Error("预检已更新，请重新确认");
+        await this.audit.append({type:"wish.parts.approved",taskId,transactionId:scope,
+          details:{pinEvidence,parts:list.items.map(row=>[row.id,row.choice])}});
+        if (s.onlineParts !== list || s.mode !== "auto" || s.stage !== "proposal")
+          throw Error("预检已更新，请重新确认");
+        list.pinEvidence=pinEvidence;
         list.approved = true;
-        s.message = "器件清单已确认，尚未创建工程";
+        s.message = pinEvidence ? "已核对 "+pinEvidence.length+" 个器件的库引脚和焊盘，尚未创建工程" : "器件清单已确认，尚未创建工程";
       }
       this.save(s);
       return s;

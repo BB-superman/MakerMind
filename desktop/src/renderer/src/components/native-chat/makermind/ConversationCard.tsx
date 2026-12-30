@@ -18,6 +18,7 @@ type Conversation = {
     modelId: string
     stale?: boolean
     approved?: boolean
+    pinEvidence?: Array<{ ref: string; pins: string[]; pads: string[] }>
     plan?: { proposal?: { text: string } }
     simulation?: { id?: string; verified: boolean; summary: string }
     items: Array<{
@@ -127,7 +128,7 @@ export function ConversationCard({
   const parts = state.onlineParts
   const action = async (action: string, ref?: string, code?: string) => {
     setError('')
-    const submitting = action === 'confirm' || action === 'preview-online' || action === 'generate-online' || action === 'recover-online'
+    const submitting = action === 'approve-parts' || action === 'confirm' || action === 'preview-online' || action === 'generate-online' || action === 'recover-online'
     if (submitting) setPending(true)
     try {
       const next = await window.makerMind?.('chat-session', {
@@ -315,8 +316,16 @@ export function ConversationCard({
                   disabled={parts.approved || parts.items.some((row) => !row.choice || !!row.reason)}
                   onClick={() => void action('approve-parts')}
                 >
-                  确认器件清单
+                  {pending && !parts.approved ? '正在核对库引脚和焊盘…' : '确认器件清单'}
                 </Button>
+                {parts.approved && parts.pinEvidence && (
+                  <details className="text-xs">
+                    <summary>库引脚与焊盘编号一致 · {parts.pinEvidence.length} 个器件</summary>
+                    {parts.pinEvidence.map(row => (
+                      <p key={row.ref}>{row.ref} · 引脚 {row.pins.join('、')} · 焊盘 {row.pads.join('、')}</p>
+                    ))}
+                  </details>
+                )}
                 {parts.approved && !state.onlineWrite && (
                   <Button size="sm" onClick={() => void action('generate-online')}>
                     确认新建云端工程并生成

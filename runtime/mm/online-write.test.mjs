@@ -6,7 +6,10 @@ const part={ref:'R1',code:'C1',symbol:'s',footprint:'f',uuid:'u',sch:[100,100,0]
 function fixture(){
  const writes=[],cs=[]
  const device={uuid:'u',footprintUuid:'f',symbolUuid:'s',otherProperty:{'Supplier Part':'C1',Symbol:'s',Footprint:'f'}}
+ const rows=data=>data.map(([type,id,item])=>JSON.stringify({type,id})+'||'+JSON.stringify(item)+'|').join('\n')
  const eda={
+  lib_Symbol:{getDocumentSource:async()=>rows([1,2].flatMap(i=>[['PIN',i,{}],['ATTR',i+2,{parentId:i,key:'Pin Number',value:String(i)}]]))},
+  lib_Footprint:{getDocumentSource:async()=>rows([2,1].map(i=>['PAD',i,{num:String(i)}]))},
   lib_Device:{getByLcscIds:async()=>[device]},
   dmt_Project:{getCurrentProjectInfo:async()=>({uuid:'p'})},
   dmt_Board:{getAllBoardsInfo:async()=>[{schematic:{uuid:'sch',page:[{uuid:'page'}]},pcb:{uuid:'pcb'}}]},
@@ -98,4 +101,12 @@ test('divider uses one verified non-purchased test pad and rejects wrong pad or 
  eda.lib_Footprint.getDocumentSource=async()=>fp
  eda.lib_Symbol.getDocumentSource=async()=>sym.replaceAll('"value":"1"','"value":"2"')
  await assert.rejects(lookup(),/引脚/)
+})
+test('library inspection rejects wrong pad numbering before any writing',async()=>{
+ const {run,eda,writes}=fixture()
+ assert.deepEqual(await run('pins'),[{ref:'R1',code:'C1',pins:['1','2'],pads:['1','2']}])
+ const original=eda.lib_Footprint.getDocumentSource
+ eda.lib_Footprint.getDocumentSource=async()=>(await original()).replace('"num":"2"','"num":"3"')
+ await assert.rejects(run('inspect'),/焊盘/)
+ assert.deepEqual(writes,[])
 })

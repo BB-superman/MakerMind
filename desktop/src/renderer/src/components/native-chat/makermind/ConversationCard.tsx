@@ -11,6 +11,8 @@ import { RequirementPreview, type RequirementDraft } from '@/components/app-rail
 import { DevelopmentPlan, DraftPlan } from '@/components/app-rail/DevelopmentPlan'
 
 type Conversation = {
+  definition?: { name: string; version: number; count: number }
+  definitionCurrent?: boolean
   onlineParts?: {
     name: string
     modelId: string
@@ -73,7 +75,7 @@ export function ConversationCard({
   const [state, setState] = useState<Conversation>()
   const [text, setText] = useState<string>()
   const [draftName, setName] = useState<string>()
-  const name = draftName ?? state?.onlineParts?.name ?? '新产品'
+  const name = draftName ?? state?.onlineParts?.name ?? state?.definition?.name ?? '新产品'
   const [error, setError] = useState('')
   const [models, setModels] = useState<Model[]>([])
   const [model, setModel] = useState('')
@@ -239,9 +241,21 @@ export function ConversationCard({
               ngspice 理想电路仿真 · {parts.simulation.verified ? '与手算一致' : '未通过'} · {parts.simulation.summary}
             </p>
           )}
-          <DraftPlan key={parts?.approved && !parts.stale ? 'approved' : 'draft'} scope={scope} text={state.text} />
+          <DraftPlan key={String(state.definition?.version) + (parts?.approved && !parts.stale ? 'approved' : 'draft')} scope={scope} text={state.text} />
           {state.kind === 'none' && (
             <Input value={name} aria-label="工程名称" onChange={(e) => setName(e.target.value)} />
+          )}
+          {state.kind === 'none' && !state.onlineWrite && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button size="sm" variant="outline" disabled={pending || state.mode !== 'auto' || !(text ?? state.text)?.trim()}
+                onClick={() => void action('define')}>确认立项并保存计划</Button>
+              {state.definition && (
+                <span className="text-xs">产品定义 V{state.definition.version} · {state.definition.count} 步 · {
+                  state.definitionCurrent && state.definition.name === name.trim() && (text ?? state.text) === state.text
+                    ? '已保存' : '有变更待确认'
+                }</span>
+              )}
+            </div>
           )}
           <textarea
             className="block w-full rounded border bg-background p-2"

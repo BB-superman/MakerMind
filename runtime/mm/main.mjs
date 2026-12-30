@@ -1,3 +1,4 @@
+import {definitionKey,saveDefinition} from "./product-definition.mjs";
 import {handlePlanMessage} from './plan-chat.mjs';
 import { app, ipcMain, dialog, safeStorage, shell, webContents } from "electron";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
@@ -706,6 +707,10 @@ export async function startMakerMind() {
     if (op === "plan-preview") {
       const s=conversations.state(args.scope);
       if(!["none","draft"].includes(s.kind)||!s.text)throw Error("请先描述产品需求");
+      if(s.definition?.key===definitionKey(s)){
+        const saved=plans.get("definition:"+s.scope);
+        if(saved?.planId===s.definition.planId)return saved;
+      }
       return develop({projectId:s.scope,name:"需求草稿",version:0,items:draftRequirements(s)},"draft");
     }
     if (op === "plan-get" || op === "plan-create" || op === "plan-command") {
@@ -744,8 +749,17 @@ export async function startMakerMind() {
       return;
     }
     if(op==='chat-session'){
+      if(args.action==="define"){
+        const s=conversations.state(args.scope);
+        if(args.text!==s.text)throw Error("请先保存最新需求");
+        s.definition=saveDefinition(s,args.name,requirements,plans);
+        s.message="产品定义与开发计划已保存，尚未创建 EDA 工程";
+        conversations.save(s);
+        return {...s,definitionCurrent:true};
+      }
       const session=await conversations.action(args);
       const s=session && {...session};
+      if(s?.definition)s.definitionCurrent=s.definition.key===definitionKey(s);
       if(s?.kind==="existing" && (s.path||s.uuid)){
         let bound=true;
         try { conversations.check(s) } catch { bound=false }

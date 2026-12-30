@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdtempSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {RequirementsStore} from "./requirements.mjs";
+import {PlanRunner} from "./plan-runner.mjs";
+import {saveDefinition} from "./product-definition.mjs";
+import {confirmedBench} from "./development.mjs";
+
+test("temperature product planning survives restart and keeps existing constraints",t=>{
+  const root=mkdtempSync(join(tmpdir(),"mm-definition-"));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const s={scope:"agent-session:temp",kind:"none",mode:"auto",text:"设计桌面温湿度计，使用 SHT30，锁定屏幕和 USB"};
+  const id="definition:"+s.scope;
+  const save=()=>saveDefinition(s,"温湿度计",new RequirementsStore(root),new PlanRunner({root}));
+  const first=save();
+  assert.deepEqual(save(),first);
+  s.text+="，右侧增加按键切换温标";
+  const second=save();
+  assert.equal(second.version,2);
+  const [a,b]=new RequirementsStore(root).history(id);
+  assert.deepEqual(a.items.map(i=>i.id),b.items.slice(0,a.items.length).map(i=>i.id));
+  const plan=new PlanRunner({root}).get(id);
+  assert.equal(plan.planId,second.planId);
+  assert.ok(plan.impact.some(line=>line.includes("外壳右侧开孔")));
+  assert.equal(b.items.filter(i=>i.lock).length,2);
+  s.mode="discussion";
+  assert.throws(save,/自动模式/);
+  s.mode="auto";
+  s.onlineParts={approved:true,text:s.text="把 5V 降到 2.5V 给 ADC 采样",plan:{proposal:{text:"分压器",request:{analysis:"divider-dc",r1:10000,r2:10000,vin:5}}}};
+  save();
+  s.text+="，使用测试点";
+  s.onlineParts.text=s.text;
+  save();
+  assert.equal(confirmedBench(new RequirementsStore(root).get(id).items).vin,5);
+});

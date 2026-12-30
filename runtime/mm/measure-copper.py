@@ -9,19 +9,12 @@ from shapely.affinity import rotate
 islands = runpy.run_path(str(Path(__file__).with_name("copper-check.py")))["islands"]
 
 
-def measure(board, rules, stage):
+def conductors(board, rules, stage, issue):
     post = stage in ("postPour", "final")
     planes = rules["planes"]
-    objects, issues, holes, coverage, necks, reference = [], [], [], [], [], []
+    objects, holes = [], []
     outline = box(0, 0, board["width"], board["height"])
     layers = list(range(1, rules["layers"] + 1))
-
-    def issue(code, net, actual, required, reason, repair, obj=None, severity="hard"):
-        obj = obj or {}
-        issues.append(dict(code=code, source="MM-K-c34f8ccfc129" if net in planes else "MM-R-77c307c214c7ec30",
-                           severity=severity, net=net, ref=obj.get("id"), layer=obj.get("layers"),
-                           at=list(obj["shape"].representative_point().coords[0]) if "shape" in obj else None,
-                           actual=actual, required=required, reason=reason, repair=repair))
 
     def add(item, kind, geom, key):
         if geom.is_empty or not geom.is_valid or geom.area <= 0:
@@ -77,6 +70,10 @@ def measure(board, rules, stage):
             if p.get("filled") is not True or "layer" not in p:
                 raise ValueError("filled polygon required")
             add(p,"pour",Polygon(p["outer"],p.get("holes",[])),f"pour-{i}")
+    for h in board.get("holes", []):
+        if h["drill"] <= 0 or h.get("plated"):
+            raise ValueError("expected non-plated mechanical through hole")
+        holes.append((layers, Point(h["x"], h["y"]).buffer(h["drill"]/2, quad_segs=64)))
     # Drill voids apply to all conductors on each affected layer. Preserve separated pieces.
     cuts={layer:union_all([h for span,h in holes if layer in span]) for layer in layers}
     copper=[]
@@ -88,6 +85,24 @@ def measure(board, rules, stage):
             raise ValueError("drill removed conductor or split annulus")
         for part in get_parts(g):
             copper.append(dict(o,shape=part))
+    return objects, holes, copper
+
+
+def measure(board, rules, stage):
+    post = stage in ("postPour", "final")
+    planes = rules["planes"]
+    issues, coverage, necks, reference = [], [], [], []
+    outline = box(0, 0, board["width"], board["height"])
+    layers = list(range(1, rules["layers"] + 1))
+
+    def issue(code, net, actual, required, reason, repair, obj=None, severity="hard"):
+        obj = obj or {}
+        issues.append(dict(code=code, source="MM-K-c34f8ccfc129" if net in planes else "MM-R-77c307c214c7ec30",
+                           severity=severity, net=net, ref=obj.get("id"), layer=obj.get("layers"),
+                           at=list(obj["shape"].representative_point().coords[0]) if "shape" in obj else None,
+                           actual=actual, required=required, reason=reason, repair=repair))
+
+    _, _, copper = conductors(board, rules, stage, issue)
     tree=STRtree([c["shape"] for c in copper])
     for i,a in enumerate(copper):
         for j in tree.query(a["shape"].buffer(rules["minClearance"]+1e-9)):

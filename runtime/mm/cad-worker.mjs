@@ -35,6 +35,26 @@ function normalizeJob(job) {
     standoffs: Array.isArray(p.standoffs) ? p.standoffs : [],
     cutouts: Array.isArray(p.cutouts) ? p.cutouts : [],
   };
+  if(p.frontPort){
+    const port=p.frontPort;
+    data.frontPort={
+      xMm:finiteNumber(port.xMm,"frontPort.xMm",-500,500),
+      zMm:finiteNumber(port.zMm,"frontPort.zMm",0,200),
+      widthMm:finiteNumber(port.widthMm,"frontPort.widthMm",1,100),
+      heightMm:finiteNumber(port.heightMm,"frontPort.heightMm",1,100),
+    };
+    if(Math.abs(port.xMm)+port.widthMm/2>=data.outerWidthMm/2-data.wallMm||
+      port.zMm-port.heightMm/2<=data.baseThicknessMm||
+      port.zMm+port.heightMm/2>=data.baseThicknessMm+data.innerHeightMm)
+      throw Error("front port exceeds usable wall");
+  }
+  if(p.board){
+    data.board={
+      widthMm:finiteNumber(p.board.widthMm,"board.widthMm",1,1000),
+      depthMm:finiteNumber(p.board.depthMm,"board.depthMm",1,1000),
+      thicknessMm:finiteNumber(p.board.thicknessMm,"board.thicknessMm",0.1,10)
+    };
+  }
   if (data.standoffs.length > 16) throw Error("too many standoffs");
   if (data.cutouts.length > 12) throw Error("too many cutouts");
   if (
@@ -123,6 +143,12 @@ async function run(job) {
     lower = lower.cut(drill);
   }
 
+  const port=data.frontPort;
+  const portTool=()=>makeBaseBox(port.widthMm,data.wallMm+2,port.heightMm)
+    .translate(port.xMm,-halfD+data.wallMm/2,port.zMm-port.heightMm/2);
+  if(port)lower=lower.cut(portTool());
+  const board=data.board?makeBaseBox(data.board.widthMm,data.board.depthMm,data.board.thicknessMm)
+    .translate(0,0,data.baseThicknessMm+data.standoffHeightMm):null;
   let lid = makeBaseBox(data.outerWidthMm, data.outerDepthMm, data.lidThicknessMm);
   for (const cutout of data.cutouts) {
     const radius = cutout.diameterMm / 2;
@@ -151,6 +177,7 @@ async function run(job) {
   const lidStep = exportSTEP([{ shape: lid, name: "lid" }]);
   const assembly = exportSTEP([
     { shape: lower, name: "lower-shell" },
+    ...(board?[{shape:board,name:"PCB envelope"}]:[]),
     { shape: lid.clone().translate(0, 0, lowerHeightMm), name: "lid" },
   ]);
   const lowerStl = lower.blobSTL({
@@ -246,7 +273,24 @@ async function run(job) {
   });
   const volumeErrorMm3 = Math.abs(measuredLidVolume - expectedLidVolume);
   const volumeToleranceMm3 = Math.max(0.5, expectedLidVolume * 0.002);
+  const checks={};
+  if(port){
+    const blockedMm3=Math.abs(measureVolume(reopenedLower.clone().intersect(portTool())));
+    const expectedRemovalMm3=port.widthMm*port.heightMm*data.wallMm;
+    const expectedLowerMm3=data.outerWidthMm*data.outerDepthMm*lowerHeightMm-
+      (data.outerWidthMm-2*data.wallMm)*(data.outerDepthMm-2*data.wallMm)*data.innerHeightMm+
+      data.standoffs.reduce((v,s)=>v+Math.PI/4*(s.outerDiameterMm**2*data.standoffHeightMm-
+        s.holeDiameterMm**2*(data.standoffHeightMm+data.baseThicknessMm)),0)-expectedRemovalMm3;
+    const volumeErrorMm3=Math.abs(measureVolume(reopenedLower)-expectedLowerMm3);
+    checks.frontPort={...port,blockedMm3,expectedRemovalMm3,volumeErrorMm3,passed:blockedMm3<0.001&&volumeErrorMm3<0.05};
+  }
+  if(board){
+    const lowerMm3=Math.abs(measureVolume(reopenedLower.clone().intersect(board.clone())));
+    const lidMm3=Math.abs(measureVolume(reopenedLid.clone().translate(0,0,lowerHeightMm).intersect(board.clone())));
+    checks.boardEnvelope={lowerMm3,lidMm3,passed:lowerMm3<0.001&&lidMm3<0.001};
+  }
   const passed =
+    Object.values(checks).every(c=>c.passed)&&
     Math.abs(lidBounds.width - data.outerWidthMm) <= 0.05 &&
     Math.abs(lidBounds.height - data.outerDepthMm) <= 0.05 &&
     Math.abs(lidBounds.depth - data.lidThicknessMm) <= 0.05 &&
@@ -276,6 +320,7 @@ async function run(job) {
       wallMm: data.wallMm,
     },
     readback: {
+      ...checks,
       lid: {
         bounds: {
           widthMm: lidBounds.width,

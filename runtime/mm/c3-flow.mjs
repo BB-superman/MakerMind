@@ -4,6 +4,7 @@ import {promisify} from "node:util";
 import {fileURLToPath} from "node:url";
 import {join,dirname} from "node:path";
 import {readdirSync,readFileSync,mkdtempSync,writeFileSync} from "node:fs";
+import {emitClimateShell} from "./c3-shell.mjs";
 import {compileClimate} from "./c3-firmware.mjs";
 import {carrierSpec} from "./carrier-spec.mjs";
 import {buildC3} from "./c3-board.mjs";
@@ -36,7 +37,9 @@ export async function routeClimate(service,base,bin,geometry=base){
 
 
 export function checkpoint(work,stage){
-  const files=stage==="route"?["route-review.json","route-input.json","native-placement.json"]:
+  const files=stage==="shell"?["cad-job.json","shell-status.json","enclosure/result.json",
+    "enclosure/lower-shell.step","enclosure/lid.step","enclosure/enclosure.step","enclosure/lid.stl","enclosure/lower-shell.stl"]:
+    stage==="route"?["route-review.json","route-input.json","native-placement.json"]:
     ["design.json","geometry.json","build-report.json",...(stage==="schematic"?
       ["verification.json","readback.json"]:["placement.json"])];
   const project="C3Climate.eprj3";
@@ -52,8 +55,8 @@ export function checkpoint(work,stage){
   return {work,hash:hash.digest("hex")};
 }
 
-export async function buildClimate(service,options,bin,stage,{saved={},signal,tools={}}={}){
-  const {schematic=buildC3,placement=buildC3Placement,routing=routeClimate,firmware=compileClimate}=tools;
+export async function buildClimate(service,options,bin,stage,{saved={},signal,cadWorker,tools={}}={}){
+  const {schematic=buildC3,placement=buildC3Placement,routing=routeClimate,firmware=compileClimate,enclosure=emitClimateShell}=tools;
   const reuse=name=>{
     const item=saved[name];
     if(!item)return;
@@ -83,22 +86,27 @@ export async function buildClimate(service,options,bin,stage,{saved={},signal,to
   const result=saved.route?.result??await routing(service,placed,bin);
   saved.route={...checkpoint(dirname(result.evidence),"route"),result};
   const work=dirname(result.evidence);
-  await step("firmware",work);
+  const snapshot=JSON.parse(readFileSync(join(work,"native-placement.json"),"utf8"));
+  if(!saved.firmware)await step("firmware",work);
   if(saved.firmware?.artifact){
     const hash=createHash("sha256").update(readFileSync(join(work,"firmware","firmware.bin"))).digest("hex");
     if(hash!==saved.firmware.artifact.sha256)throw Error("已编译固件已变更，请重新生成独立副本");
   }
-  const fw=saved.firmware??await firmware(work,JSON.parse(readFileSync(join(work,"native-placement.json"),"utf8")),options.displayAddress);
+  const fw=saved.firmware??await firmware(work,snapshot,options.displayAddress);
   if(fw.compile==="passed")saved.firmware=fw;
-  const summary=result.summary+(fw.compile==="passed"?" 固件已编译，未烧录或实测。":" 固件未编译通过，详见 firmware/compile.log。");
-  const record={...result,summary,options,schematic:sch,placement:placed,firmware:fw};
+  if(saved.shell)reuse("shell");
+  else await step("shell",work);
+  const shell=saved.shell?.result??await enclosure(work,snapshot,cadWorker,service?.nodeExecutable);
+  if(shell.stepReadback)saved.shell={...checkpoint(work,"shell"),result:shell};
+  const summary=result.summary+(shell.stepReadback?" 外壳 STEP 回读通过，元件装配待核实。":" 外壳回读未通过。")+(fw.compile==="passed"?" 固件已编译，未烧录或实测。":" 固件未编译通过，详见 firmware/compile.log。");
+  const record={...result,summary,options,schematic:sch,placement:placed,firmware:fw,shell,failures:[...result.failures,...(shell.stepReadback?[]:["shell"])]};
   writeFileSync(join(dirname(result.evidence),"climate.json"),JSON.stringify(record,null,2));
   signal?.throwIfAborted();
   if(fw.compile!=="passed")throw Error("固件编译未完成，PCB 已保留，可继续任务。"+work+" · "+fw.reason);
   return record;
 }
 
-export function climateActions({tasks,conversations,audit,service,bin,key,build=buildClimate,show}){
+export function climateActions({cadWorker,tasks,conversations,audit,service,bin,key,build=buildClimate,show}){
   const active=new Set();
   const preview=s=>{
     const run=s.climateRuns?.findLast(r=>r.planId===s.definition?.planId);
@@ -139,14 +147,14 @@ export function climateActions({tasks,conversations,audit,service,bin,key,build=
         conversations.save(s);
         signal.throwIfAborted();
         check();
-        record.stage={schematic:"生成原理图并回读",placement:"布局与导入网络",routing:"整板布线与重开复核",firmware:"按网表生成并编译固件"}[stage];
+        record.stage={schematic:"生成原理图并回读",placement:"布局与导入网络",routing:"整板布线与重开复核",firmware:"按网表生成并编译固件",shell:"按 PCB 回读坐标生成外壳并检查 STEP"}[stage];
         if(source)record.source=source;
-        const completed=["schematic","placement","routing","firmware"].indexOf(stage);
-        await onProgress({stage,completed,total:4,percent:completed*25,message:record.stage});
+        const completed=["schematic","placement","routing","firmware","shell"].indexOf(stage);
+        await onProgress({stage,completed,total:5,percent:completed*20,message:record.stage});
         await log(stage,{source});
-      },{signal,saved:record.checkpoints??={}});
+      },{signal,cadWorker,saved:record.checkpoints??={}});
       Object.assign(record,result,{finished:true,stage:result.failures.length?"待复核":"已完成铺铜前检查"});
-      await log("review",{evidence:result.evidence,failures:result.failures,compile:result.firmware?.compile,artifact:result.firmware?.artifact});
+      await log("review",{evidence:result.evidence,failures:result.failures,compile:result.firmware?.compile,artifact:result.firmware?.artifact,stepReadback:result.shell?.stepReadback,assembly:result.shell?.assembly});
       return output();
     }catch(error){
       Object.assign(record,{finished:true,stage:"生成中断",summary:error.message});

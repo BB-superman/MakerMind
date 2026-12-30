@@ -177,7 +177,7 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
         } finally {
           setBuilding(false)
         }
-      }}>{run ? '重新生成组合板副本' : '确认生成组合板并编译固件'}</Button>
+      }}>{run ? '重新生成组合板副本' : '确认生成组合板、固件与外壳'}</Button>
     </div>}
     {plan.carrier && !pending && <div className="space-y-1 py-1">
       <p>转接板建议 · {plan.carrier.ports.map(p => p.module).join(' + ')}{plan.carrier.key && ' + 消抖按键'}</p>

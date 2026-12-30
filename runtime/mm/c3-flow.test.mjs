@@ -52,6 +52,17 @@ test("discussion, stale plan and duplicate request never dispatch the builder",a
   assert.equal(f.events.at(-1),"climate.failed");
 });
 
+function testShell(calls){
+  return async work=>{
+      calls.push("shell");
+      mkdirSync(join(work,"enclosure"));
+      for(const file of ["cad-job.json","shell-status.json","enclosure/result.json","enclosure/lower-shell.step",
+        "enclosure/lid.step","enclosure/enclosure.step","enclosure/lid.stl","enclosure/lower-shell.stl"])
+        writeFileSync(join(work,file),"test");
+      return {stepReadback:true};
+    };
+}
+
 function stageFiles(dir,stage){
   const work=join(dir,stage);
   mkdirSync(join(work,"C3Climate.eprj3","pcb"),{recursive:true});
@@ -65,6 +76,7 @@ test("cancel after placement, restore from disk and finish without duplicate wri
   const calls=[];
   const entered=Promise.withResolvers(),release=Promise.withResolvers();
   const tools={
+    enclosure:testShell(calls),
     schematic:async()=>{calls.push("sch");return stageFiles(root,"sch")},
     placement:async()=>{
       calls.push("pcb");entered.resolve();await release.promise;
@@ -91,10 +103,10 @@ test("cancel after placement, restore from disk and finish without duplicate wri
   await restored.tasks.resume(id);
   const task=await restored.tasks.waitForCompletion(id);
   assert.equal(task.state,"completed");
-  assert.equal(task.progress.message,"待复核 固件已编译，未烧录或实测。");
+  assert.equal(task.progress.message,"待复核 外壳 STEP 回读通过，元件装配待核实。 固件已编译，未烧录或实测。");
   assert.equal(task.attempts,2);
   assert.equal((await restored.tasks.resume(id)).status,"already_completed");
-  assert.deepEqual(calls,["sch","pcb","route","fw"]);
+  assert.deepEqual(calls,["sch","pcb","route","fw","shell"]);
   assert.equal(restored.preview(restored.s).run.candidatePath,"candidate");
 });
 
@@ -118,6 +130,7 @@ test("restart marks unfinished task interrupted, changed geometry prevents reuse
 test("firmware retry uses the saved full-board result",async()=>{
   const calls=[];
   const tools={
+    enclosure:testShell(calls),
     schematic:async()=>stageFiles(f.root,"sch"),
     placement:async()=>stageFiles(f.root,"pcb"),
     routing:async()=>{
@@ -137,6 +150,6 @@ test("firmware retry uses the saved full-board result",async()=>{
   assert.equal(f.preview(f.s).run.candidatePath,"pcb-copy");
   await f.tasks.retry(id);
   assert.equal((await f.tasks.waitForCompletion(id)).state,"completed");
-  assert.deepEqual(calls,["route","compile","compile"]);
+  assert.deepEqual(calls,["route","compile","shell","compile"]);
   assert.equal(f.preview(f.s).run.stage,"待复核");
 });

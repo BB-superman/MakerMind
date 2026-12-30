@@ -1,0 +1,70 @@
+import {join} from "node:path";
+import {readFileSync,writeFileSync} from "node:fs";
+import {runCadWorker} from "./cross-domain.mjs";
+
+const mm=v=>Number((v*0.0254).toFixed(4));
+export function climateShellJob(text,snapshot,outDir){
+  const outlines=text.split(/\r?\n/).filter(line=>line.startsWith('{"type":"POLY"')&&line.includes('"polyType":"BOARD_OUTLINE"'));
+  if(outlines.length!==1)throw Error("需要单一板框");
+  const [kind,left,top,w,h,rx,ry]=JSON.parse(outlines[0].split("||")[1].replace(/\|$/,"")).path;
+  if(kind!=="R"||rx||ry||!(w>0&&h>0))throw Error("当前组合板需要矩形板框");
+  const point=([x,y])=>({xMm:mm(x-left-w/2),yMm:mm(y-top+h/2)});
+  const centers=Object.fromEntries(snapshot.placement.map(c=>[c.ref,point(c.at)]));
+  const board={widthMm:mm(w),depthMm:mm(h),thicknessMm:1.6};
+  const usb=snapshot.placement.find(c=>c.ref==="J2");
+  if(usb.at[2]!==0||usb.layer!==1||Math.abs(centers.J2.yMm+board.depthMm/2)>6)
+    throw Error("USB-C 未面向前壁或离边过远");
+  const wallMm=1.8,baseThicknessMm=1.8,standoffHeightMm=2.5;
+  const frontPort={xMm:centers.J2.xMm,zMm:baseThicknessMm+standoffHeightMm+board.thicknessMm+1.6,
+    widthMm:12,heightMm:5.4};
+  const cutouts=["SW1","SW2","SW3","J1"].map(ref=>({
+    id:ref,targetRef:ref,...centers[ref],diameterMm:ref==="J1"?10.8:6.4
+  }));
+  for(const offset of [-2,0,2])cutouts.push({id:"vent"+offset,targetRef:"U1",...centers.U1,
+    xMm:centers.U1.xMm+offset,diameterMm:1.3});
+  const standoffs=[];
+  const pads=snapshot.placement.flatMap(c=>c.pads.map(p=>point(p.at)));
+  for(const sx of [-1,1])for(const sy of [-1,1]){
+    let chosen;
+    for(let offset=3;offset<=12;offset++){
+      const xMm=sx*(board.widthMm/2-offset),yMm=sy*(board.depthMm/2-3);
+      if(pads.every(p=>Math.hypot(p.xMm-xMm,p.yMm-yMm)>3)){
+        chosen={xMm,yMm,outerDiameterMm:3.6,holeDiameterMm:0};break;
+      }
+    }
+    if(!chosen)throw Error("板角托台与焊盘冲突");
+    standoffs.push(chosen);
+  }
+  const heights=Object.values(snapshot.pcb.components).map(({props:p})=>{
+    const title=p["3D Model Title"]||"";
+    const height=title.match(/-H(\d+(?:\.\d+)?)(?:-|$)/);
+    return {ref:p.Designator,title,heightMm:height?Number(height[1]):null};
+  });
+  const clearanceMm=0.6;
+  const tallestKnown=Math.max(0,...heights.map(p=>p.heightMm??0));
+  const innerHeightMm=Math.max(14,standoffHeightMm+board.thicknessMm+tallestKnown+1);
+  const parameters={outerWidthMm:board.widthMm+2*(wallMm+clearanceMm),outerDepthMm:board.depthMm+2*(wallMm+clearanceMm),
+    board,wallMm,baseThicknessMm,standoffHeightMm,lidThicknessMm:1.6,innerHeightMm,
+    frontPort,cutouts,standoffs};
+  return {schemaVersion:1,outDir,parameters,heights,centers,
+    assumptions:["板厚按 1.6 mm，板角为无孔实心托台，仅按焊盘中心避让，固定方式待定。",
+      "USB-C 开口按 12 × 5.4 mm，中心高出板面 1.6 mm。插头可达性待核对。",
+      "外接屏通过 J1 走线孔连接，按键需配键帽。高度来自模型标题，缺失值未推断。"]};
+}
+
+export async function emitClimateShell(work,snapshot,workerScript,nodeExecutable){
+  const outDir=join(work,"enclosure"),jobPath=join(work,"cad-job.json");
+  const text=readFileSync(join(work,"C3Climate.eprj3","pcb","PCB1.epcb2"),"utf8");
+  const job=climateShellJob(text,snapshot,outDir);
+  writeFileSync(jobPath,JSON.stringify(job,null,2));
+  const {result,exitCode,stderrTail}=await runCadWorker({workerScript,nodeExecutable,jobPath,outDir});
+  if(exitCode||!result?.ok)throw Error("外壳生成失败 "+(result?.error||stderrTail.join(" ")).slice(-450));
+  const {innerHeightMm,standoffHeightMm,board}=job.parameters;
+  const freeHeightMm=innerHeightMm-standoffHeightMm-board.thicknessMm;
+  const shell={freeHeightMm,knownClearances:job.heights.filter(p=>p.heightMm!==null)
+    .map(p=>({ref:p.ref,clearanceMm:Number((freeHeightMm-p.heightMm).toFixed(3))})),generated:true,stepReadback:result.passed,assembly:"unverified",dimensions:result.dimensions,
+    openings:result.openings,frontPort:result.readback.frontPort,boardEnvelope:result.readback.boardEnvelope,
+    missingHeights:job.heights.filter(p=>p.heightMm===null).map(p=>p.ref),assumptions:job.assumptions};
+  writeFileSync(join(work,"shell-status.json"),JSON.stringify(shell,null,2));
+  return shell;
+}

@@ -701,7 +701,7 @@ export async function startMakerMind() {
     }
   }
   void autoStartEasyEda();
-  const climate=climateActions({tasks,conversations,audit,service:blockService,bin:()=>eda.exe,
+  const climate=climateActions({cadWorker,tasks,conversations,audit,service:blockService,bin:()=>eda.exe,
     key:definitionKey,show:path=>shell.showItemInFolder(path)});
   ipcMain.handle("mm:settings", async (event, op, args = {}) => {
     const frame = event.senderFrame;

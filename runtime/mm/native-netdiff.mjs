@@ -78,3 +78,16 @@ export function alignCarrierIds(text,sch,pcb,check){
   return updated;
 }
 
+export function isolatedGroundPads(snapshot){
+  const errors=snapshot.check?.violations;
+  if(snapshot.check?.state!=="failed"||!errors?.length||!snapshot.placement)return [];
+  const result=[];
+  for(const e of errors){
+    if(e.errorType!=="No Connection"||e.obj1Type!=="SMD Pad")return [];
+    const hits=snapshot.placement.flatMap(c=>c.pads.filter(p=>
+      Math.hypot(p.at[0]-e.position.x,p.at[1]-e.position.y)<0.1).map(p=>({...p,ref:c.ref})));
+    if(hits.length!==1||hits[0].net!=="GND")return [];
+    result.push(hits[0].ref+"."+hits[0].num);
+  }
+  return result;
+}

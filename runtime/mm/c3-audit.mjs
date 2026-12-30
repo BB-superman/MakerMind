@@ -2,7 +2,8 @@ import {readFileSync,writeFileSync,existsSync,mkdirSync,copyFileSync,constants,r
 import {join,dirname} from "node:path";
 import {createHash} from "node:crypto";
 import {climateSpec} from "./c3-firmware.mjs";
-import {compareNative} from "./native-netdiff.mjs";
+import {compareNative,isolatedGroundPads} from "./native-netdiff.mjs";
+import {reviewPassiveBindings} from "./c3-placement.mjs";
 
 const digest=file=>createHash("sha256").update(readFileSync(file)).digest("hex");
 const json=file=>JSON.parse(readFileSync(file,"utf8"));
@@ -37,6 +38,17 @@ export function auditBoard(v,result){
   const pcb="C3Climate.eprj3/pcb/PCB1.epcb2",step="enclosure/enclosure.step";
   source(pcb);source(step);
   const options=v.option;
+  if(options.passives?.length){
+    const rows=design&&native?.placement?reviewPassiveBindings(design,native):[];
+    const failed=options.passives.filter(p=>!rows.some(r=>r.ref===p.ref&&r.code===p.code&&
+      r.mpn===p.mpn&&p.packageName===p.ref[0]+r.size&&!r.issues.length));
+    const extra=rows.filter(r=>!options.passives.some(p=>p.ref===r.ref));
+    const refs=[...failed,...extra].map(p=>p.ref);
+    add("passiveBindings","嘉立创 V4",status(!refs.length),
+      refs.length?"阻容选型与工程回读不一致或缺失 "+refs.join("、"):
+        "原理图、PCB 和焊盘网络与选型一致，共 "+rows.length+" 个阻容",
+      "design.json","native-placement.json");
+  }
   const key=!!design?.parts.some(p=>p.id==="SW3");
   const keyHole=shell?.openings?.some(o=>o.id==="SW3"&&o.matched);
   const requested=key===options.unitKey&&key===keyHole&&key===!!fw?.interfaces?.key&&
@@ -51,10 +63,11 @@ export function auditBoard(v,result){
   const diff=native&&compareNative(native.sch,native.pcb,native.check);
   add("netlist","EDA V4",status(diff&&review?.netMatch&&!diff.parts.length&&!diff.pins.length&&diff.matchedPins===review.scope.pins),
     "匹配引脚 "+(diff?.matchedPins??"未知"),"native-placement.json","route-review.json");
+  const groundPads=native?isolatedGroundPads(native):[];
   add("pcb","EDA V4",status(review?.inputRecorded&&input?.fingerprint===review.scope.fingerprint&&
     native?.check.state==="passed"&&review.placement.placementMatches&&review.router.success&&
     review.router.successNetsCount===review.scope.nets.length&&evidence[pcb]===v.snapshot.pcb),
-    "原生 DRC "+(native?.check.state??"未知")+"，完成网络 "+(review?.router.successNetsCount??"未知"),pcb,"route-input.json","route-review.json","native-placement.json");
+    "原生 DRC "+(native?.check.state??"未知")+"，完成网络 "+(review?.router.successNetsCount??"未知")+(groundPads.length?"，未连接的地焊盘 "+groundPads.join("、"):""),pcb,"route-input.json","route-review.json","native-placement.json");
   add("antenna","MakerMind",status(review?.regionsVerified&&review.antennaConflicts.length===0),
     "天线预留区走线与过孔冲突 "+(review?.antennaConflicts.length??"未知"),"route-review.json");
   const copper=review?.copperReview;

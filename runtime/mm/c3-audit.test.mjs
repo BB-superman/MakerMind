@@ -64,3 +64,11 @@ test("interface samples cannot qualify a board and stale input hashes fail",()=>
   writeFileSync(join(root,pcb),"new");
   assert.equal(check().state,"failed");
 });
+
+test("missing native bindings cannot be inferred from a saved selection",()=>{
+  const {v,result}=fixture();
+  v.option.passives=[{ref:"R5",code:"C25804",mpn:"0603WAF1002T5E",packageName:"R0603"}];
+  const check=auditBoard(v,result).checks.find(c=>c.id==="passiveBindings");
+  assert.equal(check.state,"failed");
+  assert.match(check.message,/R5/);
+});

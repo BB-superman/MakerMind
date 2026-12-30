@@ -1,3 +1,4 @@
+import {isolatedGroundPads} from "./native-netdiff.mjs";
 import {cli} from "./c3-tools.mjs";
 import {copy} from "./c3-bend-repair.mjs";
 import {checkPlacement} from "./check-c3-placement.mjs";
@@ -42,15 +43,18 @@ function inspect(project,bin,rect,create){
   }finally{cli.closeSession(bin,session)}
 }
 
-export function pourCopy(src,base,bin,root){
+export function pourCopy(src,base,bin,root,{repairGround=false}={}){
   const before=read(join(src,"route-review.json")),board=read(join(src,"design.json")).board;
-  if(board.layers!==2||before.counts.pours||!before.regionsVerified||before.nativeDrc!=="passed")throw Error("需要有禁布区且原生检查通过的未铺铜双层副本");
+  const groundPads=repairGround&&before.netMatch&&before.placement.placementMatches?
+    isolatedGroundPads(read(join(src,"native-placement.json"))):[];
+  if(board.layers!==2||before.counts.pours||!before.regionsVerified||
+    (before.nativeDrc!=="passed"&&!groundPads.length))throw Error("铺铜需要禁布区、未铺铜双层副本及原生检查通过或仅有已定位地焊盘断连");
   const work=mkdtempSync(join(root,"c3-pour-")),project=join(work,"C3Climate.eprj3");
   console.log(work);
   const pcb="pcb/PCB1.epcb2",source=join(src,"C3Climate.eprj3",pcb);
   const top=before.scope.rules.antenna[1]-20;
   const rect=["R",20,top,board.width-40,top-20,0,0];
-  const report={original:hash(source),rect,productionEligible:false};
+  const report={original:hash(source),groundPads,rect,productionEligible:false};
   copy(join(src,"C3Climate.eprj3"),project);
   for(const f of ["geometry","design","router","route-input"])copyFileSync(join(src,f+".json"),join(work,f+".json"));
   const save=()=>writeFileSync(join(work,"pour-review.json"),JSON.stringify(report,null,2));

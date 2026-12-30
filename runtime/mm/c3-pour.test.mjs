@@ -21,3 +21,19 @@ test("spacing classification keeps unknown D001 records",()=>{
   assert.deepEqual(spacingGroups(["track (A) is 7 mil from pad U1.3 (B)","pad R1.2 (B) is 9 mil from track (A)","unknown"].map(msg=>({msg,code:"D001"}))),
     {"pad-track":2,other:1});
 });
+
+import {isolatedGroundPads} from "./native-netdiff.mjs";
+test("diagnostic pour only for unambiguous GND disconnects",()=>{
+  const error={errorType:"No Connection",obj1Type:"SMD Pad",position:{x:170,y:1539.995}};
+  const pad={num:"9",net:"GND",at:[170,1540]};
+  const s={check:{state:"failed",violations:[error]},placement:[{ref:"U1",pads:[pad]}]};
+  assert.deepEqual(isolatedGroundPads(s),["U1.9"]);
+  pad.net="3V3";
+  assert.deepEqual(isolatedGroundPads(s),[]);
+  pad.net="GND";
+  s.placement[0].pads.push(pad);
+  assert.deepEqual(isolatedGroundPads(s),[]);
+  s.placement[0].pads.pop();
+  s.check.violations.push({...error,errorType:"Clearance"});
+  assert.deepEqual(isolatedGroundPads(s),[]);
+});

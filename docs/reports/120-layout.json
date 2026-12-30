@@ -1,0 +1,5325 @@
+{
+  "repo": "https://github.com/staystrongluo-eng/lceda-layout-skill",
+  "commit": "624599a7b3f3783799d01cf60315669afdef4db7",
+  "version": "0.6.0",
+  "license": "unverified",
+  "files": {
+    "SKILL.md": {
+      "blob": "e650abbd7aef980ee6b2a95b252084469b8ba588",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "references/analog_sensor_audio.md": {
+      "blob": "45f6482d5bad72d5025f5da5e5931bba17d0143e",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "references/cli_workflow.md": {
+      "blob": "0955b4f6b414f297c9a34399e6539872507606c4",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "references/ei_dfm_mech.md": {
+      "blob": "de9e3d49e4acbbe20336ab39c571b05093d9261a",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "references/high_speed_digital.md": {
+      "blob": "1ddf61849db880c6dcafa9b53a05b73c7e12b6d0",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "references/industrial_auto.md": {
+      "blob": "ef910524d7acd490b485dc73f742fd472e19d3e3",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "references/layout_review.md": {
+      "blob": "beb638940b95da2308dab43fb081ad9ce7a4ed7f",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "references/motor_bms.md": {
+      "blob": "dd6cfcdaad2fc36543adb4066b6a0a6a516b91a0",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "references/power_topologies.md": {
+      "blob": "e45871f292a6475b15218933be90aef49a1765fe",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "references/rf_wireless.md": {
+      "blob": "f5ffec7867e894ac8de4bafed4a02e8b3d094c0b",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "references/stackup_power.md": {
+      "blob": "d77c03ffef4d782182e7b0fa957804c0ce16241a",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "rules/LCEDA-RULES.md": {
+      "blob": "af004bc59bb4b09e726e3a27fc1c77c734e8e6f3",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "rules/lceda-rules.yaml": {
+      "blob": "b2eda75a9bfbfed70ae6125ca5f90028ecf4d6a8",
+      "localBlob": "b2eda75a9bfbfed70ae6125ca5f90028ecf4d6a8",
+      "status": "相同"
+    },
+    "skills/lceda-sch-rules/SKILL.md": {
+      "blob": "2bee3b1ca2e070db9bedeecc26ddaf06c488e98e",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "skills/lceda-sch-rules/scripts/check_sch_rules.py": {
+      "blob": "a48ea39800ea2d58e7b81eef5bebeaac0d5b2ee6",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "tools/auto_cleaner.py": {
+      "blob": "bb078287f7cd571f5b527cc2d2b0a5b41dee26c9",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "tools/cli_bridge.py": {
+      "blob": "16c46761760478e7a1451cfe71bf864b5573861d",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "tools/drc_triage.py": {
+      "blob": "b53b326589c1ddcac546c1bd68a7675719f6aaa2",
+      "localBlob": "b53b326589c1ddcac546c1bd68a7675719f6aaa2",
+      "status": "相同"
+    },
+    "tools/epru_reader.py": {
+      "blob": "0bf1d3d85ef4a29bf7176293164fd999b89a2031",
+      "localBlob": "0bf1d3d85ef4a29bf7176293164fd999b89a2031",
+      "status": "相同"
+    },
+    "tools/extract_layout.py": {
+      "blob": "2710510aa8c107ecbd430cc3453bd818f9031fb5",
+      "localBlob": "2710510aa8c107ecbd430cc3453bd818f9031fb5",
+      "status": "相同"
+    },
+    "tools/gerber_gate.py": {
+      "blob": "16cf530a3c7e3820375be9ad5b98a6f4a3fab8a0",
+      "localBlob": null,
+      "status": "未安装"
+    },
+    "tools/route_score.py": {
+      "blob": "5334b69372a810fcd7ae202381607310cde4ccc4",
+      "localBlob": "5334b69372a810fcd7ae202381607310cde4ccc4",
+      "status": "相同"
+    },
+    "tools/visual_report.py": {
+      "blob": "8ef6fe822e6bf491df87b5892ab531c94b7f3f7f",
+      "localBlob": null,
+      "status": "未安装"
+    }
+  },
+  "counts": {
+    "rules/lceda-rules.yaml": 20,
+    "rules/LCEDA-RULES.md": 259,
+    "SKILL.md": 38,
+    "references/analog_sensor_audio.md": 12,
+    "references/cli_workflow.md": 20,
+    "references/ei_dfm_mech.md": 26,
+    "references/high_speed_digital.md": 16,
+    "references/industrial_auto.md": 12,
+    "references/layout_review.md": 16,
+    "references/motor_bms.md": 13,
+    "references/power_topologies.md": 46,
+    "references/rf_wireless.md": 13,
+    "references/stackup_power.md": 20,
+    "skills/lceda-sch-rules/SKILL.md": 65
+  },
+  "items": [
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 10,
+      "category": "active",
+      "id": "RT-11",
+      "review": "方向容差1°，节点转角另判",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L246-321"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 18,
+      "category": "active",
+      "id": "RT-11B",
+      "review": "45°斜段超过3mm",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L267-275"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 26,
+      "category": "active",
+      "id": "RT-25",
+      "review": "邻接段不足2mm",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L320-321"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 34,
+      "category": "active",
+      "id": "RT-26",
+      "review": "碎段不足0.5mm",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L276-283"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 42,
+      "category": "active",
+      "id": "RT-31",
+      "review": "单路径超过4折",
+      "coverage": "仅总数",
+      "checker": "tools/route_score.py#L561-566"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 50,
+      "category": "active",
+      "id": "RT-33",
+      "review": "距部分器件中心0.35mm内",
+      "coverage": "候选复核",
+      "checker": "tools/route_score.py#L323-357"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 58,
+      "category": "active",
+      "id": "L18",
+      "review": "换层与最近地孔超过1mm",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L358-377"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 66,
+      "category": "active",
+      "id": "RT-23",
+      "review": "同层同网间距不足2W且重叠至少0.5mm",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L501-559"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 74,
+      "category": "active",
+      "id": "RT-32",
+      "review": "长轴出口、中心偏移或过早转向",
+      "coverage": "候选复核",
+      "checker": "tools/route_score.py#L127-202"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 82,
+      "category": "active",
+      "id": "RT-21",
+      "review": "分支与未分割主线相交",
+      "coverage": "候选复核",
+      "checker": "tools/route_score.py#L203-224"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 90,
+      "category": "active",
+      "id": "RT-34",
+      "review": "悬空端点，非密脚搭桥",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L417-474"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 98,
+      "category": "todo",
+      "id": "PL-22",
+      "review": "丝印轮廓冲突",
+      "coverage": "待实现",
+      "checker": null
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 106,
+      "category": "todo",
+      "id": "PW-08",
+      "review": "供电与地间隔",
+      "coverage": "待实现",
+      "checker": null
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 114,
+      "category": "todo",
+      "id": "PW-09",
+      "review": "普通孔按0.5A分摊载流，非内层分岛",
+      "coverage": "待实现",
+      "checker": null
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 122,
+      "category": "active",
+      "id": "PW-10",
+      "review": "SW节点铜面积超过100mm²",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L475-500"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 130,
+      "category": "active",
+      "id": "DFM-01",
+      "review": "贴片焊盘内过孔",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L383-416"
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 138,
+      "category": "todo",
+      "id": "DFM-02",
+      "review": "标记遮挡可焊区",
+      "coverage": "待实现",
+      "checker": null
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 146,
+      "category": "todo",
+      "id": "EI-01",
+      "review": "天线投影净空",
+      "coverage": "待实现",
+      "checker": null
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 154,
+      "category": "todo",
+      "id": "EI-02",
+      "review": "去耦顺序",
+      "coverage": "待实现",
+      "checker": null
+    },
+    {
+      "file": "rules/lceda-rules.yaml",
+      "line": 162,
+      "category": "todo",
+      "id": "DRC-BREAKER",
+      "review": "两次修复无改善时回退",
+      "coverage": "待实现",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 12,
+      "category": "流程",
+      "id": "",
+      "review": "先优化朝向",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 13,
+      "category": "流程",
+      "id": "",
+      "review": "回流规划",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 14,
+      "category": "流程",
+      "id": "",
+      "review": "通道不顺先挪件",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 15,
+      "category": "流程",
+      "id": "",
+      "review": "模块级重布",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 16,
+      "category": "流程",
+      "id": "",
+      "review": "再试其他旋转",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 17,
+      "category": "流程",
+      "id": "",
+      "review": "复核绕行与碎折",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 18,
+      "category": "流程",
+      "id": "",
+      "review": "核查换层回路",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 26,
+      "category": "面板",
+      "id": "",
+      "review": "全局间隙",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 27,
+      "category": "面板",
+      "id": "",
+      "review": "最小与默认宽度",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 28,
+      "category": "面板",
+      "id": "",
+      "review": "孔径与外径",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 29,
+      "category": "面板",
+      "id": "",
+      "review": "铜边退让",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 30,
+      "category": "面板",
+      "id": "",
+      "review": "V割退让",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 31,
+      "category": "面板",
+      "id": "",
+      "review": "孔距与异网铜距",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 32,
+      "category": "面板",
+      "id": "",
+      "review": "异网铺铜间隙",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 33,
+      "category": "面板",
+      "id": "",
+      "review": "丝印尺寸",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 34,
+      "category": "面板",
+      "id": "",
+      "review": "DRC项目启用",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 35,
+      "category": "面板",
+      "id": "",
+      "review": "常用尺寸档",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 43,
+      "category": "网络类",
+      "id": "",
+      "review": "高压供电",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 44,
+      "category": "网络类",
+      "id": "",
+      "review": "低压供电",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 45,
+      "category": "网络类",
+      "id": "",
+      "review": "逻辑电源",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 46,
+      "category": "网络类",
+      "id": "",
+      "review": "模拟信号",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 47,
+      "category": "网络类",
+      "id": "",
+      "review": "数字信号",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 48,
+      "category": "网络类",
+      "id": "",
+      "review": "差分分组",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 54,
+      "category": "网络类",
+      "id": "",
+      "review": "压差决定净距",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 64,
+      "category": "温升",
+      "id": "",
+      "review": "外层载流",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 65,
+      "category": "温升",
+      "id": "",
+      "review": "内层载流",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 79,
+      "category": "摆件",
+      "id": "PL-01",
+      "review": "先固定机械件",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 80,
+      "category": "摆件",
+      "id": "PL-02",
+      "review": "接口朝向",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 81,
+      "category": "摆件",
+      "id": "PL-03",
+      "review": "MCU定向",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 82,
+      "category": "摆件",
+      "id": "PL-04",
+      "review": "信号流向",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 83,
+      "category": "摆件",
+      "id": "PL-05",
+      "review": "模块分组",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 84,
+      "category": "摆件",
+      "id": "PL-06",
+      "review": "多通道一致",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 85,
+      "category": "摆件",
+      "id": "PL-07",
+      "review": "去耦距离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 86,
+      "category": "摆件",
+      "id": "PL-08",
+      "review": "晶振隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 87,
+      "category": "摆件",
+      "id": "PL-09",
+      "review": "热源位置",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 88,
+      "category": "摆件",
+      "id": "PL-10",
+      "review": "贴片离边",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 89,
+      "category": "摆件",
+      "id": "PL-11",
+      "review": "螺钉净空",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 90,
+      "category": "摆件",
+      "id": "PL-12",
+      "review": "结构限高",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 91,
+      "category": "摆件",
+      "id": "PL-13",
+      "review": "板角处理",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 92,
+      "category": "摆件",
+      "id": "PL-14",
+      "review": "双面重件",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 93,
+      "category": "摆件",
+      "id": "PL-15",
+      "review": "极性标记",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 94,
+      "category": "摆件",
+      "id": "PL-16",
+      "review": "调试可达性",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 95,
+      "category": "摆件",
+      "id": "PL-17",
+      "review": "插拔余量",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 96,
+      "category": "摆件",
+      "id": "PL-18",
+      "review": "四向试摆",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 97,
+      "category": "摆件",
+      "id": "PL-19",
+      "review": "共享节点相对",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 98,
+      "category": "摆件",
+      "id": "PL-20",
+      "review": "电源焊盘朝向",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 99,
+      "category": "摆件",
+      "id": "PL-21",
+      "review": "反向调整布局",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 100,
+      "category": "摆件",
+      "id": "PL-22",
+      "review": "丝印框碰撞",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 106,
+      "category": "反例",
+      "id": "",
+      "review": "共享端绕行",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 107,
+      "category": "反例",
+      "id": "",
+      "review": "去耦反置",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 108,
+      "category": "反例",
+      "id": "",
+      "review": "回流中断",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 109,
+      "category": "反例",
+      "id": "",
+      "review": "硬绕",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 110,
+      "category": "反例",
+      "id": "",
+      "review": "固定直角",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 111,
+      "category": "反例",
+      "id": "",
+      "review": "阶梯轨迹",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 112,
+      "category": "反例",
+      "id": "",
+      "review": "长边侧出",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 113,
+      "category": "反例",
+      "id": "",
+      "review": "电源环路",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 114,
+      "category": "反例",
+      "id": "",
+      "review": "跨越阻容",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 115,
+      "category": "反例",
+      "id": "",
+      "review": "密脚短搭",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 126,
+      "category": "走线",
+      "id": "RT-01",
+      "review": "预扇出与地孔",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 127,
+      "category": "走线",
+      "id": "RT-02",
+      "review": "孔阵交错",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 128,
+      "category": "走线",
+      "id": "RT-03",
+      "review": "关键信号顺序",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 129,
+      "category": "走线",
+      "id": "RT-04",
+      "review": "内电层纯平面",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 130,
+      "category": "走线",
+      "id": "RT-05",
+      "review": "敏感线屏蔽",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 131,
+      "category": "走线",
+      "id": "RT-06",
+      "review": "禁跨分割",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 132,
+      "category": "走线",
+      "id": "RT-07",
+      "review": "回路面积",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 133,
+      "category": "走线",
+      "id": "RT-08",
+      "review": "3W隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 134,
+      "category": "走线",
+      "id": "RT-09",
+      "review": "非耦合段配长",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 135,
+      "category": "走线",
+      "id": "RT-10",
+      "review": "高速多层禁自动布线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 136,
+      "category": "走线",
+      "id": "RT-11",
+      "review": "角度控制",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L246-321"
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 137,
+      "category": "走线",
+      "id": "RT-12",
+      "review": "支线长度",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 138,
+      "category": "走线",
+      "id": "RT-13",
+      "review": "水平垂直主干",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 139,
+      "category": "走线",
+      "id": "RT-14",
+      "review": "斜段不超过3W且不超过5mm",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 140,
+      "category": "走线",
+      "id": "RT-15",
+      "review": "特例记录",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 141,
+      "category": "走线",
+      "id": "RT-16",
+      "review": "贴片盘避孔",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 142,
+      "category": "走线",
+      "id": "RT-17",
+      "review": "换层落孔位置",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 143,
+      "category": "走线",
+      "id": "RT-18",
+      "review": "散热盘例外",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 144,
+      "category": "走线",
+      "id": "RT-19",
+      "review": "封装特殊孔规范",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 145,
+      "category": "走线",
+      "id": "RT-20",
+      "review": "转角约束",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 146,
+      "category": "走线",
+      "id": "RT-21",
+      "review": "T形分支",
+      "coverage": "候选复核",
+      "checker": "tools/route_score.py#L203-224"
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 147,
+      "category": "走线",
+      "id": "RT-22",
+      "review": "蚀刻尖角与铜皮优化",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 148,
+      "category": "走线",
+      "id": "RT-23",
+      "review": "同网重复平行",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L501-559"
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 149,
+      "category": "走线",
+      "id": "RT-24",
+      "review": "换层连接",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 150,
+      "category": "走线",
+      "id": "RT-25",
+      "review": "折点密度",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L320-321"
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 151,
+      "category": "走线",
+      "id": "RT-26",
+      "review": "网格碎步",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L276-283"
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 159,
+      "category": "形态",
+      "id": "RT-27",
+      "review": "约束优先级",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 160,
+      "category": "形态",
+      "id": "RT-28",
+      "review": "分组通道",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 161,
+      "category": "形态",
+      "id": "RT-29",
+      "review": "总线对齐",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 162,
+      "category": "形态",
+      "id": "RT-30",
+      "review": "避免贴边",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 163,
+      "category": "形态",
+      "id": "RT-31",
+      "review": "单路径最多四折",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 164,
+      "category": "形态",
+      "id": "RT-32",
+      "review": "端子引出",
+      "coverage": "候选复核",
+      "checker": "tools/route_score.py#L127-202"
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 165,
+      "category": "形态",
+      "id": "RT-33",
+      "review": "穿过小件",
+      "coverage": "候选复核",
+      "checker": "tools/route_score.py#L323-357"
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 166,
+      "category": "形态",
+      "id": "RT-34",
+      "review": "密脚先出盘再汇合",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 172,
+      "category": "代价",
+      "id": "",
+      "review": "线长",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 173,
+      "category": "代价",
+      "id": "",
+      "review": "违规角",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 174,
+      "category": "代价",
+      "id": "",
+      "review": "拐点",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 175,
+      "category": "代价",
+      "id": "",
+      "review": "台阶",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 176,
+      "category": "代价",
+      "id": "",
+      "review": "贴边",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 177,
+      "category": "代价",
+      "id": "",
+      "review": "非平行",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 178,
+      "category": "代价",
+      "id": "",
+      "review": "噪声折点",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 179,
+      "category": "代价",
+      "id": "",
+      "review": "净距不足",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 192,
+      "category": "铜皮",
+      "id": "CU-01",
+      "review": "指定网络",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 193,
+      "category": "铜皮",
+      "id": "CU-02",
+      "review": "双面地铜",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 194,
+      "category": "铜皮",
+      "id": "CU-03",
+      "review": "岛与优化参数",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 195,
+      "category": "铜皮",
+      "id": "CU-04",
+      "review": "重建时机",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 196,
+      "category": "铜皮",
+      "id": "CU-05",
+      "review": "退边",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 197,
+      "category": "铜皮",
+      "id": "CU-06",
+      "review": "晶振及射频禁铜",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 198,
+      "category": "铜皮",
+      "id": "CU-07",
+      "review": "缝合孔分配",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 199,
+      "category": "铜皮",
+      "id": "CU-08",
+      "review": "缝合后复查",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 200,
+      "category": "铜皮",
+      "id": "CU-09",
+      "review": "大电流焊盘连接",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 201,
+      "category": "铜皮",
+      "id": "CU-10",
+      "review": "内层完整性",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 202,
+      "category": "铜皮",
+      "id": "CU-11",
+      "review": "热连接",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 203,
+      "category": "铜皮",
+      "id": "CU-12",
+      "review": "孤岛复查",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 204,
+      "category": "铜皮",
+      "id": "CU-13",
+      "review": "地铜优先、补孔再短线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 214,
+      "category": "供电",
+      "id": "PW-01",
+      "review": "源到负载连续覆盖",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 215,
+      "category": "供电",
+      "id": "PW-02",
+      "review": "转层电流",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 216,
+      "category": "供电",
+      "id": "PW-03",
+      "review": "域间隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 217,
+      "category": "供电",
+      "id": "PW-04",
+      "review": "四层分配",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 218,
+      "category": "供电",
+      "id": "PW-05",
+      "review": "瓶颈宽度",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 219,
+      "category": "供电",
+      "id": "PW-06",
+      "review": "过孔分流",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 220,
+      "category": "供电",
+      "id": "PW-07",
+      "review": "磁件下方净空",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 221,
+      "category": "供电",
+      "id": "PW-08",
+      "review": "电源与地净距",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 222,
+      "category": "供电",
+      "id": "PW-09",
+      "review": "内层主电源与分岛",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 230,
+      "category": "协议",
+      "id": "",
+      "review": "USB2",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 231,
+      "category": "协议",
+      "id": "",
+      "review": "USB3",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 232,
+      "category": "协议",
+      "id": "",
+      "review": "千兆网",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 233,
+      "category": "协议",
+      "id": "",
+      "review": "LVDS与HDMI",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 234,
+      "category": "协议",
+      "id": "",
+      "review": "MIPI",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 235,
+      "category": "协议",
+      "id": "",
+      "review": "PCIe",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 236,
+      "category": "协议",
+      "id": "",
+      "review": "DDR",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 237,
+      "category": "协议",
+      "id": "",
+      "review": "CAN与485",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 243,
+      "category": "差分",
+      "id": "D1",
+      "review": "同层参考",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 244,
+      "category": "差分",
+      "id": "D2",
+      "review": "间距稳定",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 245,
+      "category": "差分",
+      "id": "D3",
+      "review": "补偿段位置",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 246,
+      "category": "差分",
+      "id": "D4",
+      "review": "蛇形间距",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 247,
+      "category": "差分",
+      "id": "D5",
+      "review": "异网隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 248,
+      "category": "差分",
+      "id": "D6",
+      "review": "端接对称",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 249,
+      "category": "差分",
+      "id": "D7",
+      "review": "成对换层",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 250,
+      "category": "差分",
+      "id": "D8",
+      "review": "对称转弯",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 258,
+      "category": "阻抗",
+      "id": "",
+      "review": "微带模型",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 259,
+      "category": "阻抗",
+      "id": "",
+      "review": "耦合微带模型",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 260,
+      "category": "阻抗",
+      "id": "",
+      "review": "带状模型",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 264,
+      "category": "阻抗",
+      "id": "Z1",
+      "review": "层压材料",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 265,
+      "category": "阻抗",
+      "id": "Z2",
+      "review": "阻抗公差",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 266,
+      "category": "阻抗",
+      "id": "Z3",
+      "review": "换层处理",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 267,
+      "category": "阻抗",
+      "id": "Z4",
+      "review": "参考面边界",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 268,
+      "category": "阻抗",
+      "id": "Z5",
+      "review": "阻焊影响",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 276,
+      "category": "DRC外",
+      "id": "L1",
+      "review": "内层完整",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 277,
+      "category": "DRC外",
+      "id": "L2",
+      "review": "热环面积",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 278,
+      "category": "DRC外",
+      "id": "L3",
+      "review": "SW铜范围",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 279,
+      "category": "DRC外",
+      "id": "L4",
+      "review": "开尔文支路",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 280,
+      "category": "DRC外",
+      "id": "L5",
+      "review": "每脚旁路",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 281,
+      "category": "DRC外",
+      "id": "L6",
+      "review": "栅极阻尼",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 282,
+      "category": "DRC外",
+      "id": "L7",
+      "review": "入口器件顺序",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 283,
+      "category": "DRC外",
+      "id": "L8",
+      "review": "保护距离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 284,
+      "category": "DRC外",
+      "id": "L9",
+      "review": "分地汇合",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 285,
+      "category": "DRC外",
+      "id": "L10",
+      "review": "岛连接数",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 286,
+      "category": "DRC外",
+      "id": "L11",
+      "review": "电解避热",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 287,
+      "category": "DRC外",
+      "id": "L12",
+      "review": "紧固区",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 288,
+      "category": "DRC外",
+      "id": "L13",
+      "review": "晶振退边",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 289,
+      "category": "DRC外",
+      "id": "L14",
+      "review": "散热孔",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 290,
+      "category": "DRC外",
+      "id": "L15",
+      "review": "降额",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 291,
+      "category": "DRC外",
+      "id": "L16",
+      "review": "铜颈宽度",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 292,
+      "category": "DRC外",
+      "id": "L17",
+      "review": "长度匹配",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 293,
+      "category": "DRC外",
+      "id": "L18",
+      "review": "地孔距离与回流路径",
+      "coverage": "自动指标",
+      "checker": "tools/route_score.py#L358-377"
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 294,
+      "category": "DRC外",
+      "id": "L19",
+      "review": "重复连线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 295,
+      "category": "DRC外",
+      "id": "L20",
+      "review": "微小台阶",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 303,
+      "category": "出图",
+      "id": "",
+      "review": "违规与飞线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 304,
+      "category": "出图",
+      "id": "",
+      "review": "重新铺铜",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 305,
+      "category": "出图",
+      "id": "",
+      "review": "配长实测",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 306,
+      "category": "出图",
+      "id": "",
+      "review": "丝印",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 307,
+      "category": "出图",
+      "id": "",
+      "review": "工艺边",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 308,
+      "category": "出图",
+      "id": "",
+      "review": "基准点",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 309,
+      "category": "出图",
+      "id": "",
+      "review": "定位孔",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 310,
+      "category": "出图",
+      "id": "",
+      "review": "V割",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 311,
+      "category": "出图",
+      "id": "",
+      "review": "外形闭合",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 319,
+      "category": "收敛",
+      "id": "",
+      "review": "逐阶段检查",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 320,
+      "category": "收敛",
+      "id": "",
+      "review": "聚类排序",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 321,
+      "category": "收敛",
+      "id": "",
+      "review": "批次提交",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 322,
+      "category": "收敛",
+      "id": "",
+      "review": "几何预检",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 323,
+      "category": "收敛",
+      "id": "",
+      "review": "两轮无改善停止",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 335,
+      "category": "来源",
+      "id": "",
+      "review": "手册约束",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 336,
+      "category": "来源",
+      "id": "",
+      "review": "工艺能力",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 337,
+      "category": "来源",
+      "id": "",
+      "review": "兼容取严",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 338,
+      "category": "来源",
+      "id": "",
+      "review": "冲突阻塞",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 344,
+      "category": "手册",
+      "id": "",
+      "review": "脚位",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 345,
+      "category": "手册",
+      "id": "",
+      "review": "额定值",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 346,
+      "category": "手册",
+      "id": "",
+      "review": "典型电路",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 347,
+      "category": "手册",
+      "id": "",
+      "review": "摆放建议",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 348,
+      "category": "手册",
+      "id": "",
+      "review": "焊盘图",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 349,
+      "category": "手册",
+      "id": "",
+      "review": "热参数",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 355,
+      "category": "器件",
+      "id": "",
+      "review": "MCU",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 356,
+      "category": "器件",
+      "id": "",
+      "review": "开关电源",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 357,
+      "category": "器件",
+      "id": "",
+      "review": "LDO",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 358,
+      "category": "器件",
+      "id": "",
+      "review": "ADC",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 359,
+      "category": "器件",
+      "id": "",
+      "review": "晶体",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 360,
+      "category": "器件",
+      "id": "",
+      "review": "射频模组",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 361,
+      "category": "器件",
+      "id": "",
+      "review": "接口与继电器",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 362,
+      "category": "器件",
+      "id": "",
+      "review": "开关管",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 374,
+      "category": "取证",
+      "id": "",
+      "review": "厂商源",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 375,
+      "category": "取证",
+      "id": "",
+      "review": "文档字段",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 376,
+      "category": "取证",
+      "id": "",
+      "review": "页码",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 377,
+      "category": "取证",
+      "id": "",
+      "review": "量化条件",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 378,
+      "category": "取证",
+      "id": "",
+      "review": "冲突决策",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 386,
+      "category": "示例MCU",
+      "id": "",
+      "review": "供电旁路",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 387,
+      "category": "示例MCU",
+      "id": "",
+      "review": "模拟电源",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 388,
+      "category": "示例MCU",
+      "id": "",
+      "review": "复位",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 389,
+      "category": "示例MCU",
+      "id": "",
+      "review": "启动",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 390,
+      "category": "示例MCU",
+      "id": "",
+      "review": "外振",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 391,
+      "category": "示例MCU",
+      "id": "",
+      "review": "晶振下方",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 392,
+      "category": "示例MCU",
+      "id": "",
+      "review": "调试接口",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 393,
+      "category": "示例MCU",
+      "id": "",
+      "review": "热阻",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 399,
+      "category": "示例模组",
+      "id": "",
+      "review": "天线边界",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 400,
+      "category": "示例模组",
+      "id": "",
+      "review": "底板开缺",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 401,
+      "category": "示例模组",
+      "id": "",
+      "review": "周边接地",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 402,
+      "category": "示例模组",
+      "id": "",
+      "review": "射频匹配",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 403,
+      "category": "示例模组",
+      "id": "",
+      "review": "放置方向",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 404,
+      "category": "示例模组",
+      "id": "",
+      "review": "供电",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 412,
+      "category": "出处",
+      "id": "",
+      "review": "ST",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 413,
+      "category": "出处",
+      "id": "",
+      "review": "TI",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 414,
+      "category": "出处",
+      "id": "",
+      "review": "乐鑫",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 415,
+      "category": "出处",
+      "id": "",
+      "review": "商城手册",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 416,
+      "category": "出处",
+      "id": "",
+      "review": "接插件厂商",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 420,
+      "category": "转写",
+      "id": "",
+      "review": "版本页码",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 426,
+      "category": "转写",
+      "id": "",
+      "review": "定位章节",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 432,
+      "category": "转写",
+      "id": "",
+      "review": "位置",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 433,
+      "category": "转写",
+      "id": "",
+      "review": "走线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 434,
+      "category": "转写",
+      "id": "",
+      "review": "层面",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 440,
+      "category": "转写",
+      "id": "",
+      "review": "邻近转距离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 441,
+      "category": "转写",
+      "id": "",
+      "review": "短宽转尺寸",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 442,
+      "category": "转写",
+      "id": "",
+      "review": "回流转路径",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 443,
+      "category": "转写",
+      "id": "",
+      "review": "背面转层别",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 451,
+      "category": "示例电源",
+      "id": "",
+      "review": "输入电容",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 452,
+      "category": "示例电源",
+      "id": "",
+      "review": "输出电容",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 453,
+      "category": "示例电源",
+      "id": "",
+      "review": "电感",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 454,
+      "category": "示例电源",
+      "id": "",
+      "review": "输入路径",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 455,
+      "category": "示例电源",
+      "id": "",
+      "review": "地回路",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 456,
+      "category": "示例电源",
+      "id": "",
+      "review": "分压取样",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 457,
+      "category": "示例电源",
+      "id": "",
+      "review": "反面走线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 469,
+      "category": "电源复核",
+      "id": "",
+      "review": "输入电容",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 470,
+      "category": "电源复核",
+      "id": "",
+      "review": "输出电容",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 471,
+      "category": "电源复核",
+      "id": "",
+      "review": "SW面积",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 472,
+      "category": "电源复核",
+      "id": "",
+      "review": "载流",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 473,
+      "category": "电源复核",
+      "id": "",
+      "review": "地汇接",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 474,
+      "category": "电源复核",
+      "id": "",
+      "review": "FB取点",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 475,
+      "category": "电源复核",
+      "id": "",
+      "review": "噪声隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 476,
+      "category": "电源复核",
+      "id": "",
+      "review": "散热",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 477,
+      "category": "电源复核",
+      "id": "",
+      "review": "阻容距离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 478,
+      "category": "电源复核",
+      "id": "",
+      "review": "芯片下方",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 492,
+      "category": "实践",
+      "id": "EX-01",
+      "review": "对称层次",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 493,
+      "category": "实践",
+      "id": "EX-02",
+      "review": "规格归一",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 494,
+      "category": "实践",
+      "id": "EX-03",
+      "review": "线宽分档",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 495,
+      "category": "实践",
+      "id": "EX-04",
+      "review": "电源铜区",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 496,
+      "category": "实践",
+      "id": "EX-05",
+      "review": "角度统一",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 497,
+      "category": "实践",
+      "id": "EX-06",
+      "review": "地域分离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 498,
+      "category": "实践",
+      "id": "EX-07",
+      "review": "固定孔",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 499,
+      "category": "实践",
+      "id": "EX-08",
+      "review": "电源岛阵列",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 505,
+      "category": "实践反例",
+      "id": "",
+      "review": "碎段比例",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 506,
+      "category": "实践反例",
+      "id": "",
+      "review": "小角折线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "rules/LCEDA-RULES.md",
+      "line": 507,
+      "category": "实践反例",
+      "id": "",
+      "review": "差分分离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 12,
+      "category": "流程",
+      "id": "",
+      "review": "阶段确认",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 13,
+      "category": "流程",
+      "id": "",
+      "review": "实测举证",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 14,
+      "category": "流程",
+      "id": "",
+      "review": "按需引用",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 18,
+      "category": "模块",
+      "id": "",
+      "review": "层叠",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 19,
+      "category": "模块",
+      "id": "",
+      "review": "电源",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 20,
+      "category": "模块",
+      "id": "",
+      "review": "电机",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 21,
+      "category": "模块",
+      "id": "",
+      "review": "高速",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 22,
+      "category": "模块",
+      "id": "",
+      "review": "无线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 23,
+      "category": "模块",
+      "id": "",
+      "review": "模拟",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 24,
+      "category": "模块",
+      "id": "",
+      "review": "工业",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 25,
+      "category": "模块",
+      "id": "",
+      "review": "局部复核",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 26,
+      "category": "模块",
+      "id": "",
+      "review": "装配",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 27,
+      "category": "模块",
+      "id": "",
+      "review": "CLI",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 28,
+      "category": "模块",
+      "id": "",
+      "review": "原理图",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 32,
+      "category": "回执",
+      "id": "",
+      "review": "动作",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 33,
+      "category": "回执",
+      "id": "",
+      "review": "门禁",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 34,
+      "category": "回执",
+      "id": "",
+      "review": "实测",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 35,
+      "category": "回执",
+      "id": "",
+      "review": "阻塞",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 36,
+      "category": "回执",
+      "id": "",
+      "review": "暂停",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 41,
+      "category": "阶段",
+      "id": "",
+      "review": "授权范围",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 45,
+      "category": "阶段",
+      "id": "",
+      "review": "前置条件",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 46,
+      "category": "阶段",
+      "id": "",
+      "review": "只摆件",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 47,
+      "category": "阶段",
+      "id": "",
+      "review": "回路规划",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 48,
+      "category": "阶段",
+      "id": "",
+      "review": "联动走线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 49,
+      "category": "阶段",
+      "id": "",
+      "review": "清理与复核",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 53,
+      "category": "几何",
+      "id": "",
+      "review": "短倒角",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 54,
+      "category": "几何",
+      "id": "",
+      "review": "避件避盘",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 55,
+      "category": "几何",
+      "id": "",
+      "review": "出口优先",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 56,
+      "category": "几何",
+      "id": "",
+      "review": "重铺判断同网",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 57,
+      "category": "几何",
+      "id": "",
+      "review": "防割铜",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 58,
+      "category": "几何",
+      "id": "",
+      "review": "孔净距",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 59,
+      "category": "几何",
+      "id": "",
+      "review": "电源回路",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 64,
+      "category": "审板",
+      "id": "",
+      "review": "只读",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 65,
+      "category": "审板",
+      "id": "",
+      "review": "图示",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 66,
+      "category": "审板",
+      "id": "",
+      "review": "分级",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 67,
+      "category": "审板",
+      "id": "",
+      "review": "致命问题",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 68,
+      "category": "审板",
+      "id": "",
+      "review": "工艺风险",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "SKILL.md",
+      "line": 69,
+      "category": "审板",
+      "id": "",
+      "review": "美观建议",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/analog_sensor_audio.md",
+      "line": 7,
+      "category": "analog_sensor_audio",
+      "id": "",
+      "review": "模数分区",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/analog_sensor_audio.md",
+      "line": 8,
+      "category": "analog_sensor_audio",
+      "id": "",
+      "review": "ADC汇地",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/analog_sensor_audio.md",
+      "line": 11,
+      "category": "analog_sensor_audio",
+      "id": "",
+      "review": "高阻保护",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/analog_sensor_audio.md",
+      "line": 12,
+      "category": "analog_sensor_audio",
+      "id": "",
+      "review": "热电势对称",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/analog_sensor_audio.md",
+      "line": 13,
+      "category": "analog_sensor_audio",
+      "id": "",
+      "review": "基准纯净",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/analog_sensor_audio.md",
+      "line": 16,
+      "category": "analog_sensor_audio",
+      "id": "",
+      "review": "数字音频隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/analog_sensor_audio.md",
+      "line": 17,
+      "category": "analog_sensor_audio",
+      "id": "",
+      "review": "模拟返回",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/analog_sensor_audio.md",
+      "line": 18,
+      "category": "analog_sensor_audio",
+      "id": "",
+      "review": "功放滤波",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/analog_sensor_audio.md",
+      "line": 21,
+      "category": "analog_sensor_audio",
+      "id": "",
+      "review": "复查分区",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/analog_sensor_audio.md",
+      "line": 22,
+      "category": "analog_sensor_audio",
+      "id": "",
+      "review": "复查基准",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/analog_sensor_audio.md",
+      "line": 23,
+      "category": "analog_sensor_audio",
+      "id": "",
+      "review": "复查输入",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/analog_sensor_audio.md",
+      "line": 24,
+      "category": "analog_sensor_audio",
+      "id": "",
+      "review": "复查时钟",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 9,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "解析",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 10,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "评分",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 11,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "局部修复",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 12,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "回读验收",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 14,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "Gerber不一致",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 18,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "CLI版本",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 19,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "命令范围",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 20,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "调用方式",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 21,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "环境诊断",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 22,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "工程DRC",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 23,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "文档检索",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 25,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "画布激活",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 26,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "Shell引用",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 27,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "重铺异常",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 28,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "文件与单位",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 29,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "会话退出",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 33,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "复用工程",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 34,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "窗口归属",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 35,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "桌面复核",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/cli_workflow.md",
+      "line": 36,
+      "category": "cli_workflow",
+      "id": "",
+      "review": "只清理自建副本",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 7,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "四线制",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 8,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "接口保护",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 9,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "射频磁件隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 10,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "天线禁区",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 11,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "电感下方",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 12,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "去耦路径",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 13,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "关键优先",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 14,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "晶体",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 15,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "差分",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 19,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "避盘中孔",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 20,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "焊盘热连接",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 21,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "标记可读",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 25,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "固定件净空",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 26,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "V切退让",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 27,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "热隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 28,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "可测性",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 34,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "变换器",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 35,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "LDO",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 36,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "主控去耦",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 37,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "总线保护",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 45,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "线距档",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 46,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "孔规格",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 47,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "盘内孔工艺",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 48,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "字体",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 49,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "阻焊桥",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/ei_dfm_mech.md",
+      "line": 50,
+      "category": "ei_dfm_mech",
+      "id": "",
+      "review": "板边距",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 7,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "单端阻抗",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 8,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "参考连续",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 9,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "3W隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 12,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "成对出线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 13,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "蛇形约束",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 14,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "手册容差",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 15,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "对内偏差",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 16,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "显示总线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 17,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "DDR分组",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 20,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "耦合电容",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 21,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "源端端接",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 22,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "过孔残桩",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 25,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "复查层压",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 26,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "复查分割",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 27,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "复查配长",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/high_speed_digital.md",
+      "line": 28,
+      "category": "high_speed_digital",
+      "id": "",
+      "review": "复查串件",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/industrial_auto.md",
+      "line": 7,
+      "category": "industrial_auto",
+      "id": "",
+      "review": "浪涌级次",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/industrial_auto.md",
+      "line": 8,
+      "category": "industrial_auto",
+      "id": "",
+      "review": "级间距",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/industrial_auto.md",
+      "line": 9,
+      "category": "industrial_auto",
+      "id": "",
+      "review": "泄放路径",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/industrial_auto.md",
+      "line": 12,
+      "category": "industrial_auto",
+      "id": "",
+      "review": "隔离净空",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/industrial_auto.md",
+      "line": 13,
+      "category": "industrial_auto",
+      "id": "",
+      "review": "机壳地",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/industrial_auto.md",
+      "line": 14,
+      "category": "industrial_auto",
+      "id": "",
+      "review": "网络隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/industrial_auto.md",
+      "line": 17,
+      "category": "industrial_auto",
+      "id": "",
+      "review": "车载入口",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/industrial_auto.md",
+      "line": 18,
+      "category": "industrial_auto",
+      "id": "",
+      "review": "总线匹配",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/industrial_auto.md",
+      "line": 21,
+      "category": "industrial_auto",
+      "id": "",
+      "review": "复查防雷",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/industrial_auto.md",
+      "line": 22,
+      "category": "industrial_auto",
+      "id": "",
+      "review": "复查接地",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/industrial_auto.md",
+      "line": 23,
+      "category": "industrial_auto",
+      "id": "",
+      "review": "复查隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/industrial_auto.md",
+      "line": 24,
+      "category": "industrial_auto",
+      "id": "",
+      "review": "复查总线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 7,
+      "category": "layout_review",
+      "id": "",
+      "review": "按截图定位同类",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 11,
+      "category": "layout_review",
+      "id": "",
+      "review": "接口视图",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 12,
+      "category": "layout_review",
+      "id": "",
+      "review": "封装装配",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 13,
+      "category": "layout_review",
+      "id": "",
+      "review": "先试密集单元",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 14,
+      "category": "layout_review",
+      "id": "",
+      "review": "分层看阻焊",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 18,
+      "category": "layout_review",
+      "id": "",
+      "review": "短过渡",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 19,
+      "category": "layout_review",
+      "id": "",
+      "review": "端子方向",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 20,
+      "category": "layout_review",
+      "id": "",
+      "review": "地铜策略",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 21,
+      "category": "layout_review",
+      "id": "",
+      "review": "局部回流",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 22,
+      "category": "layout_review",
+      "id": "",
+      "review": "逐层填充",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 26,
+      "category": "layout_review",
+      "id": "",
+      "review": "质检",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 30,
+      "category": "layout_review",
+      "id": "",
+      "review": "端子样本",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 31,
+      "category": "layout_review",
+      "id": "",
+      "review": "出线候选",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 32,
+      "category": "layout_review",
+      "id": "",
+      "review": "三通候选",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 34,
+      "category": "layout_review",
+      "id": "",
+      "review": "偏移容差",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/layout_review.md",
+      "line": 36,
+      "category": "layout_review",
+      "id": "",
+      "review": "模拟负载",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 7,
+      "category": "motor_bms",
+      "id": "",
+      "review": "桥臂对称",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 8,
+      "category": "motor_bms",
+      "id": "",
+      "review": "母线吸收",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 9,
+      "category": "motor_bms",
+      "id": "",
+      "review": "驱动隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 10,
+      "category": "motor_bms",
+      "id": "",
+      "review": "电流瓶颈",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 13,
+      "category": "motor_bms",
+      "id": "",
+      "review": "采样引线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 14,
+      "category": "motor_bms",
+      "id": "",
+      "review": "采样避热",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 17,
+      "category": "motor_bms",
+      "id": "",
+      "review": "电芯间距",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 18,
+      "category": "motor_bms",
+      "id": "",
+      "review": "均衡散热",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 19,
+      "category": "motor_bms",
+      "id": "",
+      "review": "串联管组",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 22,
+      "category": "motor_bms",
+      "id": "",
+      "review": "复查桥臂",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 23,
+      "category": "motor_bms",
+      "id": "",
+      "review": "复查门极",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 24,
+      "category": "motor_bms",
+      "id": "",
+      "review": "复查取样",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/motor_bms.md",
+      "line": 25,
+      "category": "motor_bms",
+      "id": "",
+      "review": "复查高压",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 9,
+      "category": "power_topologies",
+      "id": "",
+      "review": "开关铜区",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 10,
+      "category": "power_topologies",
+      "id": "",
+      "review": "高频环路",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 11,
+      "category": "power_topologies",
+      "id": "",
+      "review": "降压路径",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 12,
+      "category": "power_topologies",
+      "id": "",
+      "review": "升压路径",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 13,
+      "category": "power_topologies",
+      "id": "",
+      "review": "贴片去耦",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 14,
+      "category": "power_topologies",
+      "id": "",
+      "review": "自举回路",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 17,
+      "category": "power_topologies",
+      "id": "",
+      "review": "分压位置",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 18,
+      "category": "power_topologies",
+      "id": "",
+      "review": "反馈采点",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 19,
+      "category": "power_topologies",
+      "id": "",
+      "review": "电感净空",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 22,
+      "category": "power_topologies",
+      "id": "",
+      "review": "铜颈",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 23,
+      "category": "power_topologies",
+      "id": "",
+      "review": "分级载流",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 24,
+      "category": "power_topologies",
+      "id": "",
+      "review": "多层并联",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 25,
+      "category": "power_topologies",
+      "id": "",
+      "review": "重载工艺",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 26,
+      "category": "power_topologies",
+      "id": "",
+      "review": "功率盘接法",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 27,
+      "category": "power_topologies",
+      "id": "",
+      "review": "分地",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 28,
+      "category": "power_topologies",
+      "id": "",
+      "review": "热隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 29,
+      "category": "power_topologies",
+      "id": "",
+      "review": "裸盘孔阵",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 33,
+      "category": "power_topologies",
+      "id": "",
+      "review": "隔离带",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 34,
+      "category": "power_topologies",
+      "id": "",
+      "review": "原副边",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 35,
+      "category": "power_topologies",
+      "id": "",
+      "review": "距离依据",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 36,
+      "category": "power_topologies",
+      "id": "",
+      "review": "开槽",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 37,
+      "category": "power_topologies",
+      "id": "",
+      "review": "隔离器下方",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 38,
+      "category": "power_topologies",
+      "id": "",
+      "review": "入口顺序",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 42,
+      "category": "power_topologies",
+      "id": "",
+      "review": "反激钳位",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 43,
+      "category": "power_topologies",
+      "id": "",
+      "review": "Y电容",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 44,
+      "category": "power_topologies",
+      "id": "",
+      "review": "辅助回流",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 45,
+      "category": "power_topologies",
+      "id": "",
+      "review": "原边采样",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 46,
+      "category": "power_topologies",
+      "id": "",
+      "review": "光耦反馈",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 50,
+      "category": "power_topologies",
+      "id": "",
+      "review": "桥中点",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 51,
+      "category": "power_topologies",
+      "id": "",
+      "review": "谐振腔",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 52,
+      "category": "power_topologies",
+      "id": "",
+      "review": "同步检测",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 53,
+      "category": "power_topologies",
+      "id": "",
+      "review": "整流对称",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 57,
+      "category": "power_topologies",
+      "id": "",
+      "review": "驱动隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 58,
+      "category": "power_topologies",
+      "id": "",
+      "review": "并管均流",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 59,
+      "category": "power_topologies",
+      "id": "",
+      "review": "驱动位置",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 60,
+      "category": "power_topologies",
+      "id": "",
+      "review": "独立门极",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 61,
+      "category": "power_topologies",
+      "id": "",
+      "review": "吸收电容",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 65,
+      "category": "power_topologies",
+      "id": "",
+      "review": "能量流",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 66,
+      "category": "power_topologies",
+      "id": "",
+      "review": "磁件正交",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 67,
+      "category": "power_topologies",
+      "id": "",
+      "review": "散热片接地",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 71,
+      "category": "power_topologies",
+      "id": "",
+      "review": "复查拓扑",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 72,
+      "category": "power_topologies",
+      "id": "",
+      "review": "复查铜区",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 73,
+      "category": "power_topologies",
+      "id": "",
+      "review": "复查反馈",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 74,
+      "category": "power_topologies",
+      "id": "",
+      "review": "复查隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 75,
+      "category": "power_topologies",
+      "id": "",
+      "review": "复查对称",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/power_topologies.md",
+      "line": 76,
+      "category": "power_topologies",
+      "id": "",
+      "review": "复查流向",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 7,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "共面阻抗",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 8,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "射频转角",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 9,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "孔围栏",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 12,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "全层净空",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 13,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "馈点匹配",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 14,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "参考地",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 17,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "屏蔽罩",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 18,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "瞬时供电",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 19,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "SIM保护",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 22,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "复查馈线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 23,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "复查匹配",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 24,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "复查参考",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/rf_wireless.md",
+      "line": 25,
+      "category": "rf_wireless",
+      "id": "",
+      "review": "复查电源",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 9,
+      "category": "stackup_power",
+      "id": "",
+      "review": "双层",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 10,
+      "category": "stackup_power",
+      "id": "",
+      "review": "四层",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 11,
+      "category": "stackup_power",
+      "id": "",
+      "review": "六层分地",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 12,
+      "category": "stackup_power",
+      "id": "",
+      "review": "六层信号",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 14,
+      "category": "stackup_power",
+      "id": "",
+      "review": "分区汇接",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 15,
+      "category": "stackup_power",
+      "id": "",
+      "review": "开窗对位",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 19,
+      "category": "stackup_power",
+      "id": "",
+      "review": "手册优先",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 20,
+      "category": "stackup_power",
+      "id": "",
+      "review": "功率铺铜",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 21,
+      "category": "stackup_power",
+      "id": "",
+      "review": "反馈隔离",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 22,
+      "category": "stackup_power",
+      "id": "",
+      "review": "功率地",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 26,
+      "category": "stackup_power",
+      "id": "",
+      "review": "温升前提",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 28,
+      "category": "stackup_power",
+      "id": "",
+      "review": "信号宽度",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 29,
+      "category": "stackup_power",
+      "id": "",
+      "review": "外层载流",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 30,
+      "category": "stackup_power",
+      "id": "",
+      "review": "半安",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 31,
+      "category": "stackup_power",
+      "id": "",
+      "review": "一安",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 32,
+      "category": "stackup_power",
+      "id": "",
+      "review": "两安",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 33,
+      "category": "stackup_power",
+      "id": "",
+      "review": "三安",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 34,
+      "category": "stackup_power",
+      "id": "",
+      "review": "五安以上",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 35,
+      "category": "stackup_power",
+      "id": "",
+      "review": "内层降额",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "references/stackup_power.md",
+      "line": 36,
+      "category": "stackup_power",
+      "id": "",
+      "review": "孔阵",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 48,
+      "category": "原理图",
+      "id": "SCH-SH-01",
+      "review": "标准图框",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L172,174"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 49,
+      "category": "原理图",
+      "id": "SCH-SH-02",
+      "review": "绘图区",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L189"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 50,
+      "category": "原理图",
+      "id": "SCH-SH-03",
+      "review": "标题禁入",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L191,193"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 51,
+      "category": "原理图",
+      "id": "SCH-SH-04",
+      "review": "页名",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L132"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 52,
+      "category": "原理图",
+      "id": "SCH-SH-05",
+      "review": "页密度",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L336"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 53,
+      "category": "原理图",
+      "id": "SCH-SH-06",
+      "review": "重复通道",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 54,
+      "category": "原理图",
+      "id": "SCH-SH-07",
+      "review": "可读性",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 55,
+      "category": "原理图",
+      "id": "SCH-SH-08",
+      "review": "说明精简",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 56,
+      "category": "原理图",
+      "id": "SCH-SH-07",
+      "review": "跨页连接",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 57,
+      "category": "原理图",
+      "id": "SCH-SH-08",
+      "review": "非电气元素",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 69,
+      "category": "原理图",
+      "id": "SCH-BX-01",
+      "review": "线型",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L179,185"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 70,
+      "category": "原理图",
+      "id": "SCH-BX-02",
+      "review": "圆角",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L187"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 71,
+      "category": "原理图",
+      "id": "SCH-BX-03",
+      "review": "对齐",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 72,
+      "category": "原理图",
+      "id": "SCH-BX-04",
+      "review": "内边距",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 73,
+      "category": "原理图",
+      "id": "SCH-BX-05",
+      "review": "越界",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L238,258,330"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 87,
+      "category": "原理图",
+      "id": "SCH-BX-06",
+      "review": "字样",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L202"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 88,
+      "category": "原理图",
+      "id": "SCH-BX-07",
+      "review": "锚点",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L208"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 89,
+      "category": "原理图",
+      "id": "SCH-BX-08",
+      "review": "文案",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 90,
+      "category": "原理图",
+      "id": "SCH-BX-09",
+      "review": "更新标题",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 98,
+      "category": "原理图",
+      "id": "SCH-PL-01",
+      "review": "双栅格",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L328"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 99,
+      "category": "原理图",
+      "id": "SCH-PL-02",
+      "review": "流向",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 100,
+      "category": "原理图",
+      "id": "SCH-PL-03",
+      "review": "电位",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 101,
+      "category": "原理图",
+      "id": "SCH-PL-04",
+      "review": "镜像",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L230"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 102,
+      "category": "原理图",
+      "id": "SCH-PL-05",
+      "review": "IC朝向",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L240"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 103,
+      "category": "原理图",
+      "id": "SCH-PL-06",
+      "review": "无源方向",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 104,
+      "category": "原理图",
+      "id": "SCH-PL-07",
+      "review": "并联间距",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 105,
+      "category": "原理图",
+      "id": "SCH-PL-08",
+      "review": "去耦阵列",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 106,
+      "category": "原理图",
+      "id": "SCH-PL-09",
+      "review": "上下拉间隔",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 107,
+      "category": "原理图",
+      "id": "SCH-PL-10",
+      "review": "支路行距",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 108,
+      "category": "原理图",
+      "id": "SCH-PL-11",
+      "review": "同组平移",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 109,
+      "category": "原理图",
+      "id": "SCH-PL-12",
+      "review": "文字间隔",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 117,
+      "category": "原理图",
+      "id": "SCH-WR-01",
+      "review": "电源色",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L334"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 118,
+      "category": "原理图",
+      "id": "SCH-WR-02",
+      "review": "信号样式",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L332"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 119,
+      "category": "原理图",
+      "id": "SCH-WR-03",
+      "review": "正交",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L324"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 120,
+      "category": "原理图",
+      "id": "SCH-WR-04",
+      "review": "引出长度",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 121,
+      "category": "原理图",
+      "id": "SCH-WR-05",
+      "review": "密脚扇出",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 122,
+      "category": "原理图",
+      "id": "SCH-WR-06",
+      "review": "交接点",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 123,
+      "category": "原理图",
+      "id": "SCH-WR-07",
+      "review": "交叉",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 124,
+      "category": "原理图",
+      "id": "SCH-WR-08",
+      "review": "总线间隔",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 125,
+      "category": "原理图",
+      "id": "SCH-WR-09",
+      "review": "重复线",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L326"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 126,
+      "category": "原理图",
+      "id": "SCH-WR-10",
+      "review": "母线",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 136,
+      "category": "原理图",
+      "id": "SCH-NF-01",
+      "review": "引脚间隔",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L278"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 137,
+      "category": "原理图",
+      "id": "SCH-NF-02",
+      "review": "裸标签",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L290"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 138,
+      "category": "原理图",
+      "id": "SCH-NF-03",
+      "review": "电源符",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 139,
+      "category": "原理图",
+      "id": "SCH-NF-04",
+      "review": "地域",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L262,264,266"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 140,
+      "category": "原理图",
+      "id": "SCH-NF-05",
+      "review": "端口类型",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 141,
+      "category": "原理图",
+      "id": "SCH-NF-06",
+      "review": "水平方向",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 142,
+      "category": "原理图",
+      "id": "SCH-NF-07",
+      "review": "竖向叠字",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L268"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 143,
+      "category": "原理图",
+      "id": "SCH-NF-08",
+      "review": "符号合并",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 153,
+      "category": "原理图",
+      "id": "SCH-LB-01",
+      "review": "可见属性",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L245"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 154,
+      "category": "原理图",
+      "id": "SCH-LB-02",
+      "review": "隐藏元数据",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L247"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 167,
+      "category": "原理图",
+      "id": "SCH-LB-03",
+      "review": "字号",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 168,
+      "category": "原理图",
+      "id": "SCH-LB-04",
+      "review": "重叠",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 174,
+      "category": "原理图",
+      "id": "SCH-LB-05",
+      "review": "位号分段",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 175,
+      "category": "原理图",
+      "id": "SCH-LB-06",
+      "review": "接口前缀",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 176,
+      "category": "原理图",
+      "id": "SCH-LB-07",
+      "review": "网络格式",
+      "coverage": "上游初筛，未装",
+      "checker": "skills/lceda-sch-rules/scripts/check_sch_rules.py#L260"
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 177,
+      "category": "原理图",
+      "id": "SCH-LB-08",
+      "review": "电压与低有效",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 178,
+      "category": "原理图",
+      "id": "SCH-LB-09",
+      "review": "名称简化",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 188,
+      "category": "原理图",
+      "id": "SCH-AP-01",
+      "review": "标题侵入",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 189,
+      "category": "原理图",
+      "id": "SCH-AP-02",
+      "review": "分区越界",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 190,
+      "category": "原理图",
+      "id": "SCH-AP-03",
+      "review": "竖向端口",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 191,
+      "category": "原理图",
+      "id": "SCH-AP-04",
+      "review": "跨页电源色",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 192,
+      "category": "原理图",
+      "id": "SCH-AP-05",
+      "review": "手动绿色",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 193,
+      "category": "原理图",
+      "id": "SCH-AP-06",
+      "review": "标题不同步",
+      "coverage": "人工",
+      "checker": null
+    },
+    {
+      "file": "skills/lceda-sch-rules/SKILL.md",
+      "line": 194,
+      "category": "原理图",
+      "id": "SCH-AP-07",
+      "review": "地域混用",
+      "coverage": "人工",
+      "checker": null
+    }
+  ]
+}

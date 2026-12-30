@@ -16,6 +16,15 @@
  * is additive, not union. Overlaps and off-board bodies invalidate space.
  * criticalPairs: [{a:{ref,pin},b:{ref,pin},maxDistance,net?}] (absolute pads),
  * thermalPairs: [{a:ref,b:ref,minDistance}] (body gap proxy, no temperature),
+ * thermalVias: [{ref,net,radius,minCount}] counts distinct board.vias
+ * [{x,y,net}] of the specified net within radius of part center (inclusive).
+ * No inference about plating, stack span, copper continuity or heat flow.
+ * silkscreen: {angles:[degrees],clearance,refs?:string[]} requires one
+ * board.silkscreen rectangle {ref,x,y,width,height,angle,layer} per target
+ * (all parts by default), on its part face. All supplied labels are checked
+ * against all same-face parts incl. self. Each part must supply courtyard:
+ * {width,height} centered and rotated with the part, enclosing its body.
+ * Text boxes describe visible extents. No font or glyph analysis.
  * alignmentGroups: [{refs,axis:'x'|'y',tolerance,angle?,pitch?}] along axis,
  * access: [{ref,side:'left'|'right'|'top'|'bottom',angle,depth,width}]
  * where top is y=0, angle is required installed orientation and depth is
@@ -100,7 +109,8 @@ function gap(a,b) {
 
 export function measurePlacement(board={},rules={}) {
   const issues = [], measurements = {edges:[],closest:null,density:[],crowding:[],
-    thermal:[],critical:[],alignment:[],access:[],modules:[],whitespace:[]}
+    thermal:[],critical:[],alignment:[],access:[],modules:[],whitespace:[],
+    silkscreen:[],thermalVias:[]}
   const metrics = {placement:null,space:null,visual:null,thermal:null,maintenance:null}
   const missing = new Set()
   function issue(key,code,severity,p,actual,required,reason,repair,penalty=100) {
@@ -241,6 +251,71 @@ export function measurePlacement(board={},rules={}) {
     const d=Math.max(0,gap(a,b))
     measurements.thermal.push({a:a.ref,b:b.ref,gap:d})
     check('thermal','thermal_gap',a,d,pair.minDistance,true,'与 '+b.ref+' 热隔离距离不足','分离热源与敏感器件')
+  }
+  const viaRules=list('thermalVias','thermal')
+  if (rules.thermalVias!==undefined && !viaRules.length) unknown('thermal','thermalVias')
+  for (const r of viaRules) {
+    const p=parts.get(r?.ref)
+    if (!p || !id(r.net) || !positive(r.radius) || !Number.isInteger(r.minCount) || r.minCount<1) {
+      unknown('thermal','thermal_via_rule',r); continue
+    }
+    if (!Array.isArray(board.vias)) { unknown('thermal','vias',p); continue }
+    const sites=[]
+    let ambiguous=false
+    for (const v of board.vias) {
+      if (!point(v)) { ambiguous=true; continue }
+      if (distance(p,v)>r.radius+eps) continue
+      if (!id(v.net)) { ambiguous=true; continue }
+      const prior=sites.find(s=>distance(s,v)<=eps)
+      if (prior && prior.net!==v.net) ambiguous=true
+      if (!prior) sites.push(v)
+    }
+    if (ambiguous) { unknown('thermal','via_geometry_or_net',{...p,net:r.net}); continue }
+    const centers=sites.filter(v=>v.net===r.net).map(v=>[v.x,v.y])
+    measurements.thermalVias.push({ref:p.ref,net:r.net,radius:r.radius,count:centers.length,centers})
+    check('thermal','thermal_via_count',{...p,net:r.net},centers.length,r.minCount,true,
+      '热源附近指定网络过孔数量不足','复核散热焊盘和过孔布置')
+  }
+  if (rules.silkscreen!==undefined) {
+    const s=rules.silkscreen
+    const refs=s?.refs===undefined?[...parts.keys()]:s.refs
+    if (!Array.isArray(s?.angles) || !s.angles.length || !s.angles.every(num) ||
+      !valid(s.clearance) || !Array.isArray(refs) || !refs.length || new Set(refs).size!==refs.length) {
+      unknown('visual','silkscreen_rule')
+    } else if (!Array.isArray(board.silkscreen)) {
+      unknown('visual','silkscreen')
+    } else {
+      const yards=[]
+      for (const p of bodies) {
+        const c=p.courtyard
+        if (!positive(c?.width) || !positive(c.height) || c.width<p.width || c.height<p.height) {
+          unknown('visual','courtyard',p); continue
+        }
+        yards.push(box({...p,width:c.width,height:c.height}))
+      }
+      const seen=new Set()
+      for (const t of board.silkscreen) {
+        const owner=parts.get(t?.ref)
+        if (!owner || !rect(t) || !num(t.angle) || t.layer!==owner.layer || seen.has(t.ref)) {
+          unknown('visual','silkscreen_label',t); continue
+        }
+        seen.add(t.ref)
+        const label=box(t)
+        const error=Math.min(...s.angles.map(a=>angleDiff(t.angle,a)))
+        check('visual','silkscreen_angle',t,error,0,false,'丝印朝向不符合要求','旋转到允许的角度')
+        const result={ref:t.ref,layer:t.layer,angle:t.angle,error,nearest:null,gap:null}
+        measurements.silkscreen.push(result)
+        if (frame) check('visual','silkscreen_edge',t,Math.min(label.left,w-label.right,label.top,h-label.bottom),
+          0,true,'丝印超出板框','移回板内',true)
+        for (const yard of yards) if (sameFace(t,yard)) {
+          const d=gap(label,yard)
+          if (result.gap===null || d<result.gap) { result.nearest=yard.ref; result.gap=d }
+          check('visual','silkscreen_courtyard',t,d,s.clearance,true,
+            '丝印侵入 '+yard.ref+' 庭院净空','移开丝印',true)
+        }
+      }
+      for (const ref of refs) if (!seen.has(ref)) unknown('visual','required_label',{ref})
+    }
   }
   for (const g of list('alignmentGroups','visual')) {
     const ps=Array.isArray(g?.refs)?g.refs.map(ref=>parts.get(ref)):[]

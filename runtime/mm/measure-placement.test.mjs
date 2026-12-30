@@ -120,3 +120,63 @@ test('board expansion cannot dilute density to evade hard limits',()=>{
     assert.ok(r.issues.some(i=>i.code===(axis==='width'?'maxWidth':'maxHeight') && i.severity==='hard'))
   }
 })
+
+function labeled() {
+  const {board,rules}=sample()
+  for (const p of board.parts) {
+    p.layer=0
+    p.courtyard={width:3,height:3}
+  }
+  rules.locks[0].layer=0
+  board.silkscreen=[{ref:'U',layer:0,x:8,y:2.5,width:2,height:1,angle:360}]
+  rules.silkscreen={angles:[0,90],clearance:0.5,refs:['U']}
+  rules.thermalVias=[{ref:'U',net:'GND',radius:1,minCount:2}]
+  board.vias=[{x:8,y:5,net:'GND'},{x:9,y:5,net:'GND'}]
+  return {board,rules}
+}
+test('label at exact clearance and via on radius boundary count',()=>{
+  const {board,rules}=labeled()
+  const r=measurePlacement(board,rules)
+  assert.deepEqual(r.issues,[])
+  assert.equal(r.measurements.silkscreen[0].gap,0.5)
+  assert.equal(r.measurements.thermalVias[0].count,2)
+  assert.equal(r.metrics.visual,100)
+  assert.equal(r.metrics.thermal,100)
+})
+test('silkscreen tests neighboring courtyards, orientation, face and board boundary',()=>{
+  const {board,rules}=labeled()
+  const t=board.silkscreen[0]
+  Object.assign(t,{angle:180,x:4,y:3.5})
+  const r=measurePlacement(board,rules)
+  assert.equal(r.metrics.visual,0)
+  assert.equal(r.measurements.silkscreen[0].nearest,'J')
+  assert.ok(r.issues.some(i=>i.code==='silkscreen_angle'))
+  assert.ok(r.issues.some(i=>i.code==='silkscreen_courtyard' && i.severity==='hard'))
+  board.parts[0].layer=1
+  assert.ok(!measurePlacement(board,rules).issues.some(i=>i.code==='silkscreen_courtyard'))
+  t.y=0
+  assert.ok(measurePlacement(board,rules).issues.some(i=>i.code==='silkscreen_edge'))
+})
+test('omitted labels, duplicate labels, wrong faces and undersized courtyards leave visual unknown',()=>{
+  for (const mutate of [b=>delete b.silkscreen,b=>b.silkscreen.pop(),
+    b=>b.silkscreen.push(b.silkscreen[0]),b=>b.silkscreen[0].layer=1,
+    b=>delete b.silkscreen[0].angle,b=>delete b.parts[1].courtyard,b=>b.parts[1].courtyard.width=1]) {
+    const {board,rules}=labeled()
+    mutate(board)
+    assert.equal(measurePlacement(board,rules).metrics.visual,null)
+  }
+})
+test('duplicate, distant and wrong-net vias cannot raise count; absent or conflicting data stays unknown',()=>{
+  const {board,rules}=labeled()
+  board.vias=[board.vias[0],board.vias[0],{x:9.01,y:5,net:'GND'},{x:8.1,y:5,net:'V'}]
+  const r=measurePlacement(board,rules)
+  assert.equal(r.measurements.thermalVias[0].count,1)
+  assert.equal(r.metrics.thermal,50)
+  assert.ok(r.issues.some(i=>i.code==='thermal_via_count' && i.net==='GND'))
+  board.vias.push({x:8,y:5,net:'V'})
+  assert.equal(measurePlacement(board,rules).metrics.thermal,null)
+  board.vias=[]
+  assert.equal(measurePlacement(board,rules).metrics.thermal,0)
+  delete board.vias
+  assert.equal(measurePlacement(board,rules).metrics.thermal,null)
+})

@@ -305,7 +305,7 @@ export class Conversations {
           const rows = preview.items.map(item => item.id + " " + (item.reason ||
             item.candidates.length + " 个候选（含 " + item.candidates[0].code + "）"));
           s.stage = "proposal";
-          s.message = (plan.proposal ? "AI 推荐（待确认）"+plan.proposal.text+" " : "") + "在线预检 " + plan.recipe + " · " + rows.join("，") +
+          s.message = "在线预检 " + plan.recipe + " · " + rows.join("，") +
             (preview.unresolved.length ? "。缺项待核实。" : "。待核对引脚。") + "未创建工程。";
           await log(preview.unresolved.length ? "preview.unresolved" : "preview.resolved");
           return s;

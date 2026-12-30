@@ -165,11 +165,7 @@ export class RequirementsStore {
   initialize(projectId, name, text, projectVersion, proposal) {
     const current = this.get(projectId);
     if (current.version) return current;
-    const items = parseRequirements(text);
-    if (proposal) {
-      const decision = requirementItem({source:"recommendation",category:"decision",text:proposal.text});
-      items.push({...decision, confirmed:true, benchRequest:proposal.request, basis:basis(items)});
-    }
+    const items = initialRequirements(text, proposal);
     return this.commit(
       projectId,
       0,
@@ -329,4 +325,18 @@ export class RequirementsStore {
       stale: items.filter((i) => i.verification === "stale"),
     };
   }
+}
+
+export function initialRequirements(text, proposal) {
+  const items = parseRequirements(text);
+  if (proposal) {
+    const decision = requirementItem({source:"recommendation",category:"decision",text:proposal.text});
+    items.push({...decision, confirmed:true, benchRequest:proposal.request, basis:basis(items)});
+  }
+  return items;
+}
+
+export function draftRequirements({text,onlineParts}) {
+  const current = onlineParts?.approved && !onlineParts.stale && onlineParts.text === text;
+  return initialRequirements(text, current ? onlineParts.plan?.proposal : undefined);
 }

@@ -36,3 +36,17 @@ test("use resolved values and reject inconsistent ADC ratios",()=>{
   assert.equal(rc.request.frequency.toFixed(3),"159.155");
   assert.equal(recommendBench("other",parts,wish),undefined);
 });
+import {draftRequirements} from "./requirements.mjs";
+test("draft preview uses only the approved, current engineering proposal",()=>{
+  const proposal=recommendBench("divider",parts,wish,5);
+  const list={approved:true,text:wish,plan:{proposal}};
+  const preview=onlineParts=>draftRequirements({text:wish,onlineParts});
+  for(const invalid of [undefined,{...list,approved:false},{...list,stale:true},{...list,text:"旧需求"}]){
+    assert.equal(confirmedBench(preview(invalid)),undefined);
+  }
+  const items=preview(list);
+  assert.deepEqual(confirmedBench(items),proposal.request);
+  const plan=develop({projectId:"draft",version:0,items},"draft");
+  assert.ok(plan.tasks.some(t=>t.taskId==="simulation"));
+  assert.ok(!plan.tasks.some(t=>t.taskId==="firmware"));
+});

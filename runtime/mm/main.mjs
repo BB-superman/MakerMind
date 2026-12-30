@@ -28,7 +28,7 @@ import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discov
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
 import { inspectSkill, listSkills } from "./skills.mjs";
 import { Conversations } from "./conversations.mjs";
-import { RequirementsStore, requirementProjectId, parseRequirements } from "./requirements.mjs";
+import { RequirementsStore, requirementProjectId, draftRequirements } from "./requirements.mjs";
 import { develop } from "./development.mjs";
 import { RequirementWorkflow, requirementOperations } from "./requirement-workflow.mjs";
 import { generateOnline, recoverOnline } from "./online-generation.mjs";
@@ -705,7 +705,7 @@ export async function startMakerMind() {
     if (op === "plan-preview") {
       const s=conversations.state(args.scope);
       if(!["none","draft"].includes(s.kind)||!s.text)throw Error("请先描述产品需求");
-      return develop({projectId:s.scope,name:"需求草稿",version:0,items:parseRequirements(s.text)},"draft");
+      return develop({projectId:s.scope,name:"需求草稿",version:0,items:draftRequirements(s)},"draft");
     }
     if (op === "plan-get" || op === "plan-create" || op === "plan-command") {
       const ctx=requirementFlow.context();

@@ -16,6 +16,7 @@ type Conversation = {
     modelId: string
     stale?: boolean
     approved?: boolean
+    plan?: { proposal?: { text: string } }
     items: Array<{
       id: string
       reason?: string
@@ -229,7 +230,10 @@ export function ConversationCard({
       {proposal && (
         <article className="space-y-2">
           <strong>确认产品需求</strong>
-          <DraftPlan scope={scope} text={state.text} />
+          {parts?.plan?.proposal && !parts.stale && (
+            <p className="text-xs">{parts.approved ? '已采用建议' : 'AI 推荐（待确认）'} · {parts.plan.proposal.text}</p>
+          )}
+          <DraftPlan key={parts?.approved && !parts.stale ? 'approved' : 'draft'} scope={scope} text={state.text} />
           {state.kind === 'none' && (
             <Input value={name} aria-label="工程名称" onChange={(e) => setName(e.target.value)} />
           )}

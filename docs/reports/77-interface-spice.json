@@ -1,0 +1,652 @@
+[
+  {
+    "scope": "EN、SDA、SCL 无源等效阶跃，未覆盖整板",
+    "inputs": {
+      "design.json": "a2ccaad139b656111899c4d421903b1e6acfa1deface9f4881eab190a1b0ae73",
+      "native-placement.json": "00db7c64eebeeaa6a1e92e96e5a7d0a3701a428a2b6bb93f600e21c0f63cacb1",
+      "C3Climate.eprj3/pcb/PCB1.epcb2": "41058418abc19dfd24a0c8e5f68c3af37438051053248257e2900d2869ed8adc"
+    },
+    "cases": [
+      {
+        "net": "EN",
+        "elements": [
+          {
+            "ref": "C4",
+            "remote": "GND",
+            "key": "c",
+            "value": 0.000001
+          },
+          {
+            "ref": "R5",
+            "remote": "3V3",
+            "key": "r",
+            "value": 10000
+          }
+        ],
+        "r": 10000,
+        "c": 0.000001,
+        "excluded": [
+          "SW2",
+          "U2"
+        ],
+        "assumedBusPf": 0,
+        "id": "sim-1ee4b500-367e-4a6a-822b-d7f1f08c201b",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 10000,
+          "c": 0.000001,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 0.02
+        },
+        "measured": {
+          "vout": 2.853423,
+          "rise3070": 0.00847244
+        },
+        "handCalculation": {
+          "rise3070": 0.008472978603872037,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 5.386038720370245e-7,
+          "status": "passed",
+          "absoluteError": 0.000029434680822060244
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "485780486409ee37a6ef66cc77b8a5738b3c7a21969439a6261876b8cbb21bd5"
+      },
+      {
+        "net": "SDA",
+        "elements": [
+          {
+            "ref": "R1",
+            "remote": "3V3",
+            "key": "r",
+            "value": 4700
+          }
+        ],
+        "r": 4700,
+        "c": 0,
+        "excluded": [
+          "J1",
+          "U1",
+          "U2"
+        ],
+        "assumedBusPf": 50,
+        "id": "sim-b71aadc9-a308-40ab-a3f1-f816e6817274",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 4700,
+          "c": 5e-11,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 4.7e-7
+        },
+        "measured": {
+          "vout": 2.852471,
+          "rise3070": 1.99119e-7
+        },
+        "handCalculation": {
+          "rise3070": 1.9911499719099286e-7,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 4.002809007135414e-12,
+          "status": "passed",
+          "absoluteError": 0.0009225653191777816
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "bca887bfc3d043d030c7cb9a2958e872b5ca11c9b2e28c7e2ebfe14c1729a4fe"
+      },
+      {
+        "net": "SDA",
+        "elements": [
+          {
+            "ref": "R1",
+            "remote": "3V3",
+            "key": "r",
+            "value": 4700
+          }
+        ],
+        "r": 4700,
+        "c": 0,
+        "excluded": [
+          "J1",
+          "U1",
+          "U2"
+        ],
+        "assumedBusPf": 100,
+        "id": "sim-bbab444d-ff56-4ccc-8490-ac41ba58714e",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 4700,
+          "c": 1e-10,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 9.4e-7
+        },
+        "measured": {
+          "vout": 2.852947,
+          "rise3070": 3.98235e-7
+        },
+        "handCalculation": {
+          "rise3070": 3.982299943819857e-7,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 5.005618014293895e-12,
+          "status": "passed",
+          "absoluteError": 0.0004465653191778607
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "ecc5b553b70548fb1c877fc5292350a465ebdf6a6ed8c025db38b17ea027c0b0"
+      },
+      {
+        "net": "SDA",
+        "elements": [
+          {
+            "ref": "R1",
+            "remote": "3V3",
+            "key": "r",
+            "value": 4700
+          }
+        ],
+        "r": 4700,
+        "c": 0,
+        "excluded": [
+          "J1",
+          "U1",
+          "U2"
+        ],
+        "assumedBusPf": 200,
+        "id": "sim-c1c4ca6e-a34a-4b67-9845-3c56acabeb6f",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 4700,
+          "c": 2e-10,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 0.00000188
+        },
+        "measured": {
+          "vout": 2.853185,
+          "rise3070": 7.96468e-7
+        },
+        "handCalculation": {
+          "rise3070": 7.964599887639714e-7,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 8.011236028532583e-12,
+          "status": "passed",
+          "absoluteError": 0.00020856531917790022
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "7cbc6e9f2407c3fa831d9c8d6ad6f168bf2525b1e2ca4c2925d3096093289e8f"
+      },
+      {
+        "net": "SCL",
+        "elements": [
+          {
+            "ref": "R2",
+            "remote": "3V3",
+            "key": "r",
+            "value": 4700
+          }
+        ],
+        "r": 4700,
+        "c": 0,
+        "excluded": [
+          "J1",
+          "U1",
+          "U2"
+        ],
+        "assumedBusPf": 50,
+        "id": "sim-21d351bb-9022-4489-841a-4586a650e5af",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 4700,
+          "c": 5e-11,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 4.7e-7
+        },
+        "measured": {
+          "vout": 2.852471,
+          "rise3070": 1.99119e-7
+        },
+        "handCalculation": {
+          "rise3070": 1.9911499719099286e-7,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 4.002809007135414e-12,
+          "status": "passed",
+          "absoluteError": 0.0009225653191777816
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "bca887bfc3d043d030c7cb9a2958e872b5ca11c9b2e28c7e2ebfe14c1729a4fe"
+      },
+      {
+        "net": "SCL",
+        "elements": [
+          {
+            "ref": "R2",
+            "remote": "3V3",
+            "key": "r",
+            "value": 4700
+          }
+        ],
+        "r": 4700,
+        "c": 0,
+        "excluded": [
+          "J1",
+          "U1",
+          "U2"
+        ],
+        "assumedBusPf": 100,
+        "id": "sim-300c3f19-2565-4a19-b69d-88cbae4e573e",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 4700,
+          "c": 1e-10,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 9.4e-7
+        },
+        "measured": {
+          "vout": 2.852947,
+          "rise3070": 3.98235e-7
+        },
+        "handCalculation": {
+          "rise3070": 3.982299943819857e-7,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 5.005618014293895e-12,
+          "status": "passed",
+          "absoluteError": 0.0004465653191778607
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "ecc5b553b70548fb1c877fc5292350a465ebdf6a6ed8c025db38b17ea027c0b0"
+      },
+      {
+        "net": "SCL",
+        "elements": [
+          {
+            "ref": "R2",
+            "remote": "3V3",
+            "key": "r",
+            "value": 4700
+          }
+        ],
+        "r": 4700,
+        "c": 0,
+        "excluded": [
+          "J1",
+          "U1",
+          "U2"
+        ],
+        "assumedBusPf": 200,
+        "id": "sim-e2b92d41-c395-4bd0-83ca-48f5ffcbebc5",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 4700,
+          "c": 2e-10,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 0.00000188
+        },
+        "measured": {
+          "vout": 2.853185,
+          "rise3070": 7.96468e-7
+        },
+        "handCalculation": {
+          "rise3070": 7.964599887639714e-7,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 8.011236028532583e-12,
+          "status": "passed",
+          "absoluteError": 0.00020856531917790022
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "7cbc6e9f2407c3fa831d9c8d6ad6f168bf2525b1e2ca4c2925d3096093289e8f"
+      }
+    ],
+    "productionEligible": false,
+    "status": "partial"
+  },
+  {
+    "scope": "EN、SDA、SCL 无源等效阶跃，未覆盖整板",
+    "inputs": {
+      "design.json": "6d8828325e9c2fa9a85630946dac232d58715dfd690785f49ec11b1ece775f9a",
+      "native-placement.json": "a1432cf31b14eecedea8487215735f22fb64622b0acf46cc6fb335da184f5db2",
+      "C3Climate.eprj3/pcb/PCB1.epcb2": "664d26da1b53ba819d79174be07369e5d8559539c29ac021e2cf27009f5b9cd6"
+    },
+    "cases": [
+      {
+        "net": "EN",
+        "elements": [
+          {
+            "ref": "C4",
+            "remote": "GND",
+            "key": "c",
+            "value": 0.000001
+          },
+          {
+            "ref": "R5",
+            "remote": "3V3",
+            "key": "r",
+            "value": 10000
+          }
+        ],
+        "r": 10000,
+        "c": 0.000001,
+        "excluded": [
+          "SW2",
+          "U2"
+        ],
+        "assumedBusPf": 0,
+        "id": "sim-f611f7a4-8084-4ca6-87e9-f3dc3c0efc69",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 10000,
+          "c": 0.000001,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 0.02
+        },
+        "measured": {
+          "vout": 2.853423,
+          "rise3070": 0.00847244
+        },
+        "handCalculation": {
+          "rise3070": 0.008472978603872037,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 5.386038720370245e-7,
+          "status": "passed",
+          "absoluteError": 0.000029434680822060244
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "485780486409ee37a6ef66cc77b8a5738b3c7a21969439a6261876b8cbb21bd5"
+      },
+      {
+        "net": "SDA",
+        "elements": [
+          {
+            "ref": "R1",
+            "remote": "3V3",
+            "key": "r",
+            "value": 4700
+          }
+        ],
+        "r": 4700,
+        "c": 0,
+        "excluded": [
+          "J1",
+          "U1",
+          "U2"
+        ],
+        "assumedBusPf": 50,
+        "id": "sim-e99673fb-5451-4352-9d22-15b66f34558b",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 4700,
+          "c": 5e-11,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 4.7e-7
+        },
+        "measured": {
+          "vout": 2.852471,
+          "rise3070": 1.99119e-7
+        },
+        "handCalculation": {
+          "rise3070": 1.9911499719099286e-7,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 4.002809007135414e-12,
+          "status": "passed",
+          "absoluteError": 0.0009225653191777816
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "bca887bfc3d043d030c7cb9a2958e872b5ca11c9b2e28c7e2ebfe14c1729a4fe"
+      },
+      {
+        "net": "SDA",
+        "elements": [
+          {
+            "ref": "R1",
+            "remote": "3V3",
+            "key": "r",
+            "value": 4700
+          }
+        ],
+        "r": 4700,
+        "c": 0,
+        "excluded": [
+          "J1",
+          "U1",
+          "U2"
+        ],
+        "assumedBusPf": 100,
+        "id": "sim-80ec67d2-7e55-4ba7-a141-4ded8d3fbc57",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 4700,
+          "c": 1e-10,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 9.4e-7
+        },
+        "measured": {
+          "vout": 2.852947,
+          "rise3070": 3.98235e-7
+        },
+        "handCalculation": {
+          "rise3070": 3.982299943819857e-7,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 5.005618014293895e-12,
+          "status": "passed",
+          "absoluteError": 0.0004465653191778607
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "ecc5b553b70548fb1c877fc5292350a465ebdf6a6ed8c025db38b17ea027c0b0"
+      },
+      {
+        "net": "SDA",
+        "elements": [
+          {
+            "ref": "R1",
+            "remote": "3V3",
+            "key": "r",
+            "value": 4700
+          }
+        ],
+        "r": 4700,
+        "c": 0,
+        "excluded": [
+          "J1",
+          "U1",
+          "U2"
+        ],
+        "assumedBusPf": 200,
+        "id": "sim-60cd43cb-3b4c-483c-a68e-0a77bdb7b4ff",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 4700,
+          "c": 2e-10,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 0.00000188
+        },
+        "measured": {
+          "vout": 2.853185,
+          "rise3070": 7.96468e-7
+        },
+        "handCalculation": {
+          "rise3070": 7.964599887639714e-7,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 8.011236028532583e-12,
+          "status": "passed",
+          "absoluteError": 0.00020856531917790022
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "7cbc6e9f2407c3fa831d9c8d6ad6f168bf2525b1e2ca4c2925d3096093289e8f"
+      },
+      {
+        "net": "SCL",
+        "elements": [
+          {
+            "ref": "R2",
+            "remote": "3V3",
+            "key": "r",
+            "value": 4700
+          }
+        ],
+        "r": 4700,
+        "c": 0,
+        "excluded": [
+          "J1",
+          "U1",
+          "U2"
+        ],
+        "assumedBusPf": 50,
+        "id": "sim-08392245-d569-4f6f-9b37-2a9ad029db56",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 4700,
+          "c": 5e-11,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 4.7e-7
+        },
+        "measured": {
+          "vout": 2.852471,
+          "rise3070": 1.99119e-7
+        },
+        "handCalculation": {
+          "rise3070": 1.9911499719099286e-7,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 4.002809007135414e-12,
+          "status": "passed",
+          "absoluteError": 0.0009225653191777816
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "bca887bfc3d043d030c7cb9a2958e872b5ca11c9b2e28c7e2ebfe14c1729a4fe"
+      },
+      {
+        "net": "SCL",
+        "elements": [
+          {
+            "ref": "R2",
+            "remote": "3V3",
+            "key": "r",
+            "value": 4700
+          }
+        ],
+        "r": 4700,
+        "c": 0,
+        "excluded": [
+          "J1",
+          "U1",
+          "U2"
+        ],
+        "assumedBusPf": 100,
+        "id": "sim-21517a8c-0f48-4fb9-b72c-e01f2a1bda24",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 4700,
+          "c": 1e-10,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 9.4e-7
+        },
+        "measured": {
+          "vout": 2.852947,
+          "rise3070": 3.98235e-7
+        },
+        "handCalculation": {
+          "rise3070": 3.982299943819857e-7,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 5.005618014293895e-12,
+          "status": "passed",
+          "absoluteError": 0.0004465653191778607
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "ecc5b553b70548fb1c877fc5292350a465ebdf6a6ed8c025db38b17ea027c0b0"
+      },
+      {
+        "net": "SCL",
+        "elements": [
+          {
+            "ref": "R2",
+            "remote": "3V3",
+            "key": "r",
+            "value": 4700
+          }
+        ],
+        "r": 4700,
+        "c": 0,
+        "excluded": [
+          "J1",
+          "U1",
+          "U2"
+        ],
+        "assumedBusPf": 200,
+        "id": "sim-9e62fb7f-2d9e-4917-86a4-45d95a3e9400",
+        "request": {
+          "analysis": "rc-lowpass-tran",
+          "r": 4700,
+          "c": 2e-10,
+          "vin": 3.3,
+          "measureRise": true,
+          "time": 0.00000188
+        },
+        "measured": {
+          "vout": 2.853185,
+          "rise3070": 7.96468e-7
+        },
+        "handCalculation": {
+          "rise3070": 7.964599887639714e-7,
+          "vout": 2.8533935653191778
+        },
+        "comparison": {
+          "riseError": 8.011236028532583e-12,
+          "status": "passed",
+          "absoluteError": 0.00020856531917790022
+        },
+        "status": "passed",
+        "engine": "47",
+        "netlistSha256": "7cbc6e9f2407c3fa831d9c8d6ad6f168bf2525b1e2ca4c2925d3096093289e8f"
+      }
+    ],
+    "productionEligible": false,
+    "status": "partial"
+  }
+]

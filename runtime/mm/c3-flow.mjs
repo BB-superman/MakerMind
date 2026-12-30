@@ -1,3 +1,4 @@
+import {simulateInterfaces} from "./c3-simulation.mjs";
 import {professionalCall} from "./professional-client.mjs";
 import {exportClimate} from "./c3-delivery.mjs";
 import {auditBoard,recordAudit,repairImage} from "./c3-audit.mjs";
@@ -100,6 +101,16 @@ export async function buildClimate(service,options,bin,stage,{saved={},signal,ca
   saved.route={...checkpoint(dirname(result.evidence),"route"),result};
   const work=dirname(result.evidence);
   const snapshot=JSON.parse(readFileSync(join(work,"native-placement.json"),"utf8"));
+  if(snapshot.sch?.components&&snapshot.pcb?.components){
+    const file=join(work,"interface-spice.json");
+    const fingerprint=()=>createHash("sha256").update(readFileSync(file)).digest("hex");
+    if(saved.simulation){
+      if(fingerprint()!==saved.simulation.hash)throw Error("仿真报告已变更，请重新生成独立副本");
+    }else{
+      const simulation=await simulateInterfaces(work,work,signal);
+      if(simulation.status==="partial")saved.simulation={hash:fingerprint()};
+    }
+  }
   if(!saved.firmware)await step("firmware",work);
   if(saved.firmware?.artifact){
     const hash=createHash("sha256").update(readFileSync(join(work,"firmware","firmware.bin"))).digest("hex");
@@ -171,7 +182,7 @@ export function climateActions({sliceConfig,openPage,saveRevision=saveBoard,cadW
         conversations.save(s);
         signal.throwIfAborted();
         check();
-        record.stage={schematic:"生成原理图并回读",placement:"布局与导入网络",routing:"整板布线与重开复核",firmware:"按网表生成并编译固件",shell:"按 PCB 回读坐标生成外壳并检查 STEP"}[stage];
+        record.stage={schematic:"生成原理图并回读",placement:"布局与导入网络",routing:"整板布线、重开复核及接口仿真",firmware:"按网表生成并编译固件",shell:"按 PCB 回读坐标生成外壳并检查 STEP"}[stage];
         if(source)record.source=source;
         const completed=["schematic","placement","routing","firmware","shell"].indexOf(stage);
         await onProgress({stage,completed,total:5,percent:completed*20,message:record.stage});

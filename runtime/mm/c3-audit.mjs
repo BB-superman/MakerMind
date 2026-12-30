@@ -60,7 +60,17 @@ export function auditBoard(v,result){
   add("spacing","drc.js / padcheck.js",status(review?.drcErrors===0&&!Object.keys(review.padErrors).length),
     "独立 DRC "+(review?.drcErrors??"未知")+"，焊盘及走线 "+JSON.stringify(review?.padErrors??null),"route-review.json");
   add("copper","MakerMind","unverified",review?.counts.pours?"需复核铺铜及回流":"未铺铜","route-review.json");
-  add("simulation","ngspice","unverified","本版本无仿真证据");
+  const simFile="interface-spice.json",sim=source(simFile);
+  const inputs=["design.json","native-placement.json",pcb];
+  const matches=sim&&inputs.every(file=>evidence[file]&&sim.inputs?.[file]===evidence[file]);
+  const samples=Array.isArray(sim?.cases)?sim.cases:[];
+  const covered=["EN:0","SDA:50","SDA:100","SDA:200","SCL:50","SCL:100","SCL:200"].every(key=>
+    samples.some(c=>c.net+":"+c.assumedBusPf===key&&c.status==="passed"&&c.netlistSha256&&Number.isFinite(c.measured?.vout)&&c.measured.rise3070>0));
+  const rises=samples.filter(c=>c.net==="SDA"||c.net==="SCL").map(c=>c.measured?.rise3070*1e9);
+  add("simulation","ngspice",sim&&!matches?"failed":"unverified",
+    !sim?"本版本无仿真证据":!matches?"仿真输入与当前工程不一致":
+    covered&&sim.status==="partial"?"EN、SDA、SCL 共 7 组无源阶跃已复核，假设 50～200 pF 总线负载，30%～70% 上升时间 "+Math.round(Math.min(...rises))+"～"+Math.round(Math.max(...rises))+" ns，整板未验证":
+    "接口仿真未完成，"+(sim.error||"缺少测量数据"),simFile,...inputs);
   add("shell","OpenCascade",status(shell?.stepReadback&&shell.boardEnvelope?.passed&&shell.frontPort?.passed&&
     evidence[step]===v.snapshot.step&&shell.openings.every(o=>o.matched)),"板体、USB 开孔与上盖孔位",step,"shell-status.json");
   add("assembly","MakerMind","unverified","缺少高度的器件 "+(shell?.missingHeights?.length??"未知"),"shell-status.json");

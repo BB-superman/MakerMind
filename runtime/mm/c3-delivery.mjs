@@ -45,6 +45,7 @@ export async function exportClimate(v,result,outputRoot){
   for(const name of ["design.json","native-placement.json","route-input.json","route-review.json","shell-status.json",
     "enclosure/lid.step","enclosure/lower-shell.step","enclosure/enclosure.step","enclosure/lid.stl","enclosure/lower-shell.stl",
     "firmware/platformio.ini","firmware/src/main.cpp","firmware/include/climate_mapping.h","firmware/include/unit_switch.h","firmware/status.json"])add(name);
+  if(existsSync(join(src,"interface-spice.json")))add("interface-spice.json");
   if(result.schematic&&existsSync(join(result.schematic,"verification.json")))add("verification.json",join(result.schematic,"verification.json"));
   const licenses=join(src,"firmware/.pio/libdeps/thermometer");
   const missing=[];

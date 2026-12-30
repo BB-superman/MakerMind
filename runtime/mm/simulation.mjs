@@ -16,7 +16,7 @@ const execFileAsync = promisify(execFile);
 const ANALYSIS_KEYS = {
   "divider-dc": new Set(["analysis", "rs", "rl", "vin", "r1", "r2"]),
   "rc-lowpass-ac": new Set(["analysis", "rs", "rl", "r", "c", "frequency"]),
-  "rc-lowpass-tran": new Set(["analysis", "rs", "rl", "r", "c", "vin", "time"]),
+  "rc-lowpass-tran": new Set(["analysis", "rs", "rl", "r", "c", "vin", "time", "measureRise"]),
 };
 
 function clean(value) {
@@ -91,6 +91,7 @@ export function parseRequest(raw) {
     r: inRange(parseEngineering(raw.r, "resistance", "1k"), 1e-3, 1e9, "R"),
     c: inRange(parseEngineering(raw.c, "capacitance", "100n"), 1e-15, 1, "C"),
     vin: inRange(parseEngineering(raw.vin, "voltage", "5"), -1e6, 1e6, "输入电压"),
+    ...(raw.measureRise===true?{measureRise:true}:{}),
     time: inRange(parseEngineering(raw.time, "time", "100us"), 1e-12, 1e6, "仿真时间"),
   };
 }
@@ -156,6 +157,9 @@ function buildNetlist(request) {
     `.tran ${spiceNumber(request.time / 100)} ${spiceNumber(request.time)}`,
     ".control",
     "run",
+    ...(request.measureRise ? [
+      `meas tran rise3070 trig v(out) val=${spiceNumber(request.vin*passiveResponse(request).gain*0.3)} rise=1 targ v(out) val=${spiceNumber(request.vin*passiveResponse(request).gain*0.7)} rise=1`
+    ] : []),
     "let n = length(v(out))",
     "print v(out)[n-1]",
     "quit",
@@ -178,6 +182,7 @@ function handCalculation(request) {
     };
   }
   return {
+    ...(request.measureRise?{rise3070:tau*Math.log(7/3)}:{}),
     vout: request.vin * gain * (1 - Math.exp(-request.time / tau)),
   };
 }
@@ -196,6 +201,11 @@ function parseMeasured(request, stdout) {
   }
   const match = /v\(out\)\[n-1\]\s*=\s*([+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?)/i.exec(stdout);
   if (!match) throw Error("ngspice 未返回 RC 瞬态输出");
+  if(request.measureRise){
+    const rise=/rise3070\s*=\s*([\d.]+(?:e[+-]?\d+)?)/i.exec(stdout);
+    if(!rise)throw Error("ngspice 未测到 30% 到 70% 上升时间");
+    return {vout:Number(match[1]),rise3070:Number(rise[1])};
+  }
   return { vout: Number(match[1]) };
 }
 
@@ -215,7 +225,9 @@ function compare(request, measured, hand) {
   }
   const error = Math.abs(measured.vout - hand.vout);
   return {
-    status: error <= Math.max(0.01, Math.abs(hand.vout) * 0.003) ? "passed" : "failed",
+    ...(request.measureRise?{riseError:Math.abs(measured.rise3070-hand.rise3070)}:{}),
+    status: (!request.measureRise||Math.abs(measured.rise3070-hand.rise3070)<=hand.rise3070*0.003) &&
+      error <= Math.max(0.01, Math.abs(hand.vout) * 0.003) ? "passed" : "failed",
     absoluteError: error,
   };
 }

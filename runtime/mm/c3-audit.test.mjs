@@ -43,3 +43,24 @@ test("version, audit digest and counts survive AuditLog persistence",async()=>{
   const [event]=await new AuditLog({directory:root}).list({transactionId:v.id});
   assert.deepEqual(event.details,details);
 });
+
+test("interface samples cannot qualify a board and stale input hashes fail",()=>{
+  const {root,v,result}=fixture();
+  const pcb="C3Climate.eprj3/pcb/PCB1.epcb2";
+  mkdirSync(join(root,"C3Climate.eprj3","pcb"),{recursive:true});
+  writeFileSync(join(root,pcb),"pcb");
+  writeFileSync(join(root,"design.json"),'{"parts":[]}');
+  const empty={components:{}};
+  writeFileSync(join(root,"native-placement.json"),JSON.stringify({sch:empty,pcb:empty,check:{}}));
+  const inputs=auditBoard(v,result).evidence;
+  const cases=["EN:0","SDA:50","SDA:100","SDA:200","SCL:50","SCL:100","SCL:200"].map(key=>{
+    const [net,pf]=key.split(":");
+    return {net,assumedBusPf:Number(pf),status:"passed",netlistSha256:"test",measured:{vout:2,rise3070:4e-7}};
+  });
+  writeFileSync(join(root,"interface-spice.json"),JSON.stringify({inputs,cases,status:"partial"}));
+  const check=()=>auditBoard(v,result).checks.find(c=>c.id==="simulation");
+  assert.equal(check().state,"unverified");
+  assert.match(check().message,/7 组/);
+  writeFileSync(join(root,pcb),"new");
+  assert.equal(check().state,"failed");
+});

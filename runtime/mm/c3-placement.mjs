@@ -19,7 +19,7 @@ function envelope(f,pose){
 const overlaps=([x,y,r,t],[u,v,s,h],g)=>x<s+g&&r>u-g&&y<h+g&&t>v-g;
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 
-export function placeC3(design,geometry,{locked={},side="right"}={}){
+export function placeC3(design,geometry,{locked={},side="right",strategy="compact"}={}){
   verifyC3Geometry(design,geometry);
   const {width:w,height:h}=design.board;
   const byRef=new Map(geometry.footprints.map(f=>[f.ref,f]));
@@ -53,13 +53,17 @@ export function placeC3(design,geometry,{locked={},side="right"}={}){
   const antenna=[mx-300,my+225,mx+300,h];
   if(place.U2[2]!==0||my!==h-450||place.J2[1]!==anchors.J2[1]||place.J2[2]!==0)
     throw Error("Edge constraint conflict");
-  for(const ref of [...Object.keys(targets),...byRef.keys()]){
+  const electrical=strategy==="electrical"||strategy==="balanced";
+  const reserve=strategy==="channel"||strategy==="balanced";
+  const priorities=reserve?["R11","R12","R9","R10"]:[];
+  for(const ref of [...priorities,...Object.keys(targets),...byRef.keys()]){
     if(place[ref]||!byRef.has(ref))continue;
     const f=byRef.get(ref);
     const peers=f.pads.map(p=>Object.keys(place).flatMap(id=>byRef.get(id).pads
       .filter(q=>q.net===p.net&&p.net!=="NC").map(q=>point(q.at,place[id]))));
     const target=targets[ref];
-    const anchor=target&&point(byRef.get(target[0]).pads.find(p=>p.num===target[1]).at,place[target[0]]);
+    const targetPad=target&&byRef.get(target[0]).pads.find(p=>p.num===target[1]);
+    const anchor=target&&point(targetPad.at,place[target[0]]);
     let best=null;
     for(const rotation of [0,90,180,270]){
       const bounds=envelope(f,[0,0,rotation]);
@@ -67,7 +71,15 @@ export function placeC3(design,geometry,{locked={},side="right"}={}){
         const box=bounds.map((v,i)=>v+(i%2?y:x));
         if(!legal(ref,box))continue;
         const pose=[x,y,rotation];
-        let cost=anchor?distance(anchor,pose)*6:0;
+        let cost=anchor?distance(anchor,pose)*(electrical?12:6):0;
+        // Keep the USB breakout strip clear of unrelated parts, even if USB is off center.
+        if(reserve&&!["R11","R12"].includes(ref)){
+          const [jx,jy]=place.J2;
+          const mid=Math.max(jy,Math.min(y,my));
+          const center=jx+(mx-jx)*(mid-jy)/(my-jy);
+          if(box[3]>=jy&&box[1]<=my)
+            cost+=Math.max(0,Math.min(box[2],center+100)-Math.max(box[0],center-100))*(strategy==="balanced"?4:10);
+        }
         if(compact){
           const group={C3:"C2",C4:"C2",C6:"C5",R2:"R1",R4:"R3",R7:"R6",R8:"R7",R10:"R9",R12:"R11"};
           const mate=place[group[ref]];
@@ -79,7 +91,10 @@ export function placeC3(design,geometry,{locked={},side="right"}={}){
         for(const [i,p] of f.pads.entries()){
           if(!peers[i].length)continue;
           const at=point(p.at,pose);
-          cost+=Math.min(...peers[i].map(q=>distance(at,q)))*(["3V3","GND"].includes(p.net)?0.25:1);
+          const weight=["3V3","GND"].includes(p.net)?0.25:electrical?2:1;
+          cost+=Math.min(...peers[i].map(q=>distance(at,q)))*weight;
+          if(electrical&&anchor&&p.net===targetPad.net)
+            cost+=distance(at,anchor)*8;
         }
         if(!best||cost<best.cost)best={ref,pose,cost};
       }

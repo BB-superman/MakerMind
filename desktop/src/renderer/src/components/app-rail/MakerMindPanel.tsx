@@ -1,3 +1,4 @@
+import { openMcpServersSettings } from '../settings/navigation/open-mcp-servers-settings'
 import { useEffect, useState } from 'react'
 import { useAppStore } from '@/store'
 import { startThread } from '@/components/sidebar/threads/start-thread'
@@ -36,6 +37,7 @@ type Snapshot = {
   findings?: number
 }
 type Block = {
+  enabled?: boolean
   id: string
   name: string
   title?: string
@@ -144,6 +146,7 @@ function ChatList({ query }: { query: string }) {
 }
 export function MakerMindPanel({ page }: { page: Page }) {
   const [snapshot, setSnapshot] = useState<Snapshot>()
+  const [github, setGithub] = useState('')
   const [catalog, setCatalog] = useState<Block[]>([])
   const [query, search] = useState('')
   const [error, fail] = useState('')
@@ -382,6 +385,18 @@ export function MakerMindPanel({ page }: { page: Page }) {
                 )}
             </article>
           ))}
+        {page === 'mmModules' && (
+          <div className="space-y-2 rounded border p-2">
+            <div className="flex items-center justify-between">
+              <strong>扩展中心</strong>
+              <Button size="sm" variant="outline" onClick={() => openMcpServersSettings({kind:'local'})}>管理 MCP 服务</Button>
+            </div>
+            <p>内置嘉立创 Skill 始终可用。第三方说明经启用后可由聊天读取，不运行脚本。</p>
+            <input className="w-full rounded border bg-transparent p-2" aria-label="GitHub Skill 地址"
+              placeholder="GitHub 仓库、目录或 SKILL.md 链接" value={github} onChange={e=>setGithub(e.target.value)} />
+            <Button size="sm" disabled={busy||!github.trim()} onClick={()=>void run('skill-import',github.trim())}>从 GitHub 导入</Button>
+          </div>
+        )}
         {page === 'mmModules' &&
           catalog
             .filter((b) =>
@@ -436,6 +451,11 @@ export function MakerMindPanel({ page }: { page: Page }) {
                 ) : (
                   <>
                     <p>{b.evidence}</p>
+                    {typeof b.enabled === 'boolean' && (
+                      <Button size="sm" disabled={busy} onClick={()=>void run('skill-toggle',b.id)}>
+                        {b.enabled?'停用':'启用到聊天'}
+                      </Button>
+                    )}
                     <Button
                       disabled={busy}
                       variant="outline"

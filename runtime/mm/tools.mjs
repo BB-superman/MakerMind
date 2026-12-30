@@ -27,7 +27,7 @@ const spec={
  eda_cross_domain_status:['project','读取当前激活的电子/结构/固件协同版本、锁定约束、STEP/STL 回读和固件编译状态；只读，不暴露完整工程内容。'],
  eda_propose_change:['project','直接为一个或多个修改请求生成真实工程 ChangeSet 并等待用户确认，绝不直接修改或保存工程。一次最多 8 个不同目标；原理图改名时可省略 expected，由服务端读取当前值。'],
  wish_generate:['project','在 MakerMind 新建的空白本地工程草稿中，按用户许愿调用已安装的嘉立创官方 Skill 生成并校验原理图和 PCB。仅用于从零设计新电路，不用于查询或修改已有工程。'],
- skill_list:['','列出已安装的 EasyEDA Skill、版本、许可证和本地验证状态'],
+ skill_list:['','列出内置和已启用的 GitHub Skill、版本、许可证和本地验证状态'],
  skill_inspect:['','读取指定 Skill 的 SKILL.md 或经过路径白名单校验的参考文件']
 }
 export const tools=Object.entries(spec).map(([name,[,description]])=>{

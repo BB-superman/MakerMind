@@ -1,3 +1,4 @@
+import {extensionSkills} from "./extension-skills.mjs";
 import {createRevision,decideRevision,revisionView} from "./carrier-revisions.mjs";
 import {carrierSpec,buildCarrier} from "./carrier.mjs";
 import {candidateManifest,onlineStageCode} from "./online-write.mjs";
@@ -432,7 +433,7 @@ export async function startMakerMind() {
       throw cause;
     }
   }
-  const skills = { list: listSkills, inspect: inspectSkill };
+  const skills = extensionSkills(join(folder,"github-skills"),{ list: listSkills, inspect: inspectSkill });
   const requirements = new RequirementsStore(join(folder, "project-metadata"));
   function metadataKey(project) {
     const path = normalizeProjectPath(project.path);
@@ -829,8 +830,10 @@ export async function startMakerMind() {
     try {
     if(op==='reference')return reference(args.key)
     if(op==="startup-state")return startupState
-    if(op==="skills-list")return listSkills({ refresh: args?.refresh === true })
-    if(op==="skill-inspect")return inspectSkill(args?.id, args?.file)
+    if(op==="skills-list")return skills.list({ refresh: args?.refresh === true },true)
+    if(op==="skill-inspect")return skills.inspect(args?.id, args?.file,true)
+    if(op==="skill-import")return await skills.install(args.id)
+    if(op==="skill-toggle")return skills.toggle(args.id)
     if(op==="wish-state")return args.scope ? conversations.state(args.scope) : wish.lastState
     if(op==="startup-retry"){void autoStartEasyEda();return startupState}
     if(op==="startup-skip"){updateStartup({stage:"ready",progress:100,message:"已进入未连接模式",canRetry:false,canSkip:false});return startupState}

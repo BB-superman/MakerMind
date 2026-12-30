@@ -54,9 +54,10 @@
   {
     "index": 281,
     "repo": "levitation-well/jlc-hw-verify-skills",
-    "decision": "unknown",
-    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
-    "url": "https://github.com/levitation-well/jlc-hw-verify-skills"
+    "decision": "exclude",
+    "reason": "Git 树 HTTP 409，GitHub 仓库页明确显示 This repository is empty.",
+    "url": "https://github.com/levitation-well/jlc-hw-verify-skills",
+    "stage": "仓库页核对"
   },
   {
     "index": 282,
@@ -217,9 +218,11 @@
   {
     "index": 294,
     "repo": "mayurbobde486-sys/PORTFOLIO",
-    "decision": "unknown",
-    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
-    "url": "https://github.com/mayurbobde486-sys/PORTFOLIO"
+    "decision": "exclude",
+    "reason": "个人介绍页，树中仅有 index.html",
+    "url": "https://github.com/mayurbobde486-sys/PORTFOLIO/blob/64be2853e50d13e2034dfdf3fd7c684298e7ba40/index.html",
+    "sha256": "a66d83a22f0d2e12eb300129574abcbc6a1090a63ce8e55dbea4e8fe397b948e",
+    "stage": "固定树和文件静态初筛，未执行，未核集成许可"
   },
   {
     "index": 295,
@@ -328,9 +331,11 @@
   {
     "index": 303,
     "repo": "nareshvarma1416/portfolio",
-    "decision": "unknown",
-    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
-    "url": "https://github.com/nareshvarma1416/portfolio"
+    "decision": "exclude",
+    "reason": "个人作品网页及贷款计算器，无硬件设计源文件",
+    "url": "https://github.com/nareshvarma1416/portfolio/blob/d38edaed184c672ab590726419ff1363592f1c4c/index.html",
+    "sha256": "da39552015b0bb85613a6484d2795a4bba55f847940c0ce9192fa2d81efd78d0",
+    "stage": "固定树和文件静态初筛，未执行，未核集成许可"
   },
   {
     "index": 304,
@@ -426,9 +431,11 @@
   {
     "index": 311,
     "repo": "pahanmanodya/Audio-Amplifier-PCB",
-    "decision": "unknown",
-    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
-    "url": "https://github.com/pahanmanodya/Audio-Amplifier-PCB"
+    "decision": "relevant",
+    "reason": "音频放大器 PCB 课程报告，DOCX 的 INTRODUCTION 说明扬声器信号放大用途，仅作需求案例，无板级源文件",
+    "url": "https://github.com/pahanmanodya/Audio-Amplifier-PCB/blob/b7fed6ec1985b0424953fe51b2fc065de0f61640/Audio_Amplifier_PCB_Design.docx",
+    "sha256": "99457208bee04e0713c2a5a50a9008b52e17c83636218ca5be5bdede04a3f0eb",
+    "stage": "固定树和文件静态初筛，未执行，未核集成许可"
   },
   {
     "index": 312,
@@ -459,9 +466,11 @@
   {
     "index": 314,
     "repo": "pawan3890/Mastery-PCB-DESIGNING",
-    "decision": "unknown",
-    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
-    "url": "https://github.com/pawan3890/Mastery-PCB-DESIGNING"
+    "decision": "relevant",
+    "reason": "LM358 红外接近传感器双层板，含原理图、BOM 和制造文件，可作案例",
+    "url": "https://github.com/pawan3890/Mastery-PCB-DESIGNING/blob/a8cd4a8b28ab2e3889e6d17eb77ef2156d21c41c/IR_Module/README.md",
+    "sha256": "b669fa52365070fbd71a9b9eb70c41613c3d007e795750f48dbbe945d4bacdfb",
+    "stage": "固定树和文件静态初筛，未执行，未核集成许可"
   },
   {
     "index": 315,
@@ -791,9 +800,10 @@
   {
     "index": 340,
     "repo": "settchan2003-design/AD-schematic-review-skill",
-    "decision": "unknown",
-    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
-    "url": "https://github.com/settchan2003-design/AD-schematic-review-skill"
+    "decision": "exclude",
+    "reason": "Git 树 HTTP 409，GitHub 仓库页明确显示 This repository is empty.",
+    "url": "https://github.com/settchan2003-design/AD-schematic-review-skill",
+    "stage": "仓库页核对"
   },
   {
     "index": 341,
@@ -980,9 +990,11 @@
   {
     "index": 355,
     "repo": "suhayllah/asurtv_shell_motorcontrol",
-    "decision": "unknown",
-    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
-    "url": "https://github.com/suhayllah/asurtv_shell_motorcontrol"
+    "decision": "exclude",
+    "reason": "ZIP 中仅有 ./powertrain/ 空目录",
+    "url": "https://github.com/suhayllah/asurtv_shell_motorcontrol/blob/c8e9709ac5b2e6420e1d865a07b4ca91277da459/powertrain-20260213T145635Z-1-001.zip",
+    "sha256": "d4698648d7c218f8d61d304fe14af29695394628b9aa4139001936badfb7d752",
+    "stage": "固定树和文件静态初筛，未执行，未核集成许可"
   },
   {
     "index": 356,
@@ -1078,9 +1090,11 @@
   {
     "index": 363,
     "repo": "ugeugeHigh/codex-skills-for-kicad",
-    "decision": "unknown",
-    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
-    "url": "https://github.com/ugeugeHigh/codex-skills-for-kicad"
+    "decision": "relevant",
+    "reason": "子目录收录原理图评审与 JLCPCB 两层板布局两个 Skill",
+    "url": "https://github.com/ugeugeHigh/codex-skills-for-kicad/blob/c23e336f01d05261ccf2f542e3492727c9d8c27b/kicad-codex-skills-public/README.md",
+    "sha256": "6350a1e0230a9f45b617397b23501222551889061902f7eb7a33a1c49b2c6336",
+    "stage": "固定树和文件静态初筛，未执行，未核集成许可"
   },
   {
     "index": 364,
@@ -1293,9 +1307,10 @@
   {
     "index": 380,
     "repo": "xiao-gaga/xiangwu-jlceda-skill",
-    "decision": "unknown",
-    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
-    "url": "https://github.com/xiao-gaga/xiangwu-jlceda-skill"
+    "decision": "exclude",
+    "reason": "Git 树 HTTP 409，GitHub 仓库页明确显示 This repository is empty.",
+    "url": "https://github.com/xiao-gaga/xiangwu-jlceda-skill",
+    "stage": "仓库页核对"
   },
   {
     "index": 381,
@@ -1378,9 +1393,11 @@
   {
     "index": 387,
     "repo": "xunhuwei-beep/all",
-    "decision": "unknown",
-    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
-    "url": "https://github.com/xunhuwei-beep/all"
+    "decision": "relevant",
+    "reason": "压缩包内 jlceda-eda/SKILL.md 第 3 行描述专业版 CLI 驱动布局、铺铜、DRC 和多格式导出",
+    "url": "https://github.com/xunhuwei-beep/all/blob/3d23e8a3c0118b7fc62fc8fd7c0704c47a00f514/jlceda-eda.zip",
+    "sha256": "643d6d150219c1cf837f7a97cada28e1701e0344237143bfe2e6a11e59fcb709",
+    "stage": "固定树和文件静态初筛，未执行，未核集成许可"
   },
   {
     "index": 388,
@@ -1541,9 +1558,11 @@
   {
     "index": 400,
     "repo": "yuanfeng5721/hardware-design-skill",
-    "decision": "unknown",
-    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
-    "url": "https://github.com/yuanfeng5721/hardware-design-skill"
+    "decision": "exclude",
+    "reason": "固定树仅有 Apache 2.0 许可，无设计内容",
+    "url": "https://github.com/yuanfeng5721/hardware-design-skill/blob/e21b0bd05ae527aac1e350b3697990bdf92ceaa8/LICENSE",
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "stage": "固定树和文件静态初筛，未执行，未核集成许可"
   },
   {
     "index": 401,

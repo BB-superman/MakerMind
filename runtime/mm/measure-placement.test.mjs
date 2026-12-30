@@ -52,7 +52,9 @@ test('empty, incomplete, unsupported and ambiguous inputs cannot earn scores',()
     assert.ok(Object.values(r.metrics).every(v=>v===null))
     assert.ok(r.issues.some(i=>i.severity==='unknown'))
   }
-  assert.ok(Object.values(measurePlacement(board).metrics).every(v=>v===null))
+  const {space,...withoutRules}=measurePlacement(board).metrics
+  assert.ok(Number.isFinite(space))
+  assert.ok(Object.values(withoutRules).every(v=>v===null))
   board.pads.push(board.pads[0])
   assert.equal(measurePlacement(board,rules).metrics.placement,null)
 })
@@ -78,4 +80,43 @@ test('rotated bodies, opposite faces, through holes and zero-clearance overlap',
   assert.equal(run().metrics.placement,0)
   b.x=8
   assert.ok(Math.abs(run().measurements.closest.gap-(2-Math.SQRT2))<1e-8)
+})
+test('numeric faces, rotated area clipped across quadrants and no density target',()=>{
+  const board={width:10,height:10,parts:[{...body('A',5,5),angle:45,layer:0},
+    {...body('B',5,5),layer:1}]}
+  const rules={minEdge:0,minClearance:0}
+  const {metrics,measurements:m,issues}=measurePlacement(board,rules)
+  assert.deepEqual(issues,[])
+  assert.equal(metrics.space,100)
+  assert.deepEqual(m.density,[{layer:0,ratio:0.04},{layer:1,ratio:0.04}])
+  for (const q of m.whitespace) {
+    assert.ok(q.occupied.every(v=>Math.abs(v-1)<1e-8))
+    assert.ok(q.free.every(v=>Math.abs(v-24)<1e-8))
+  }
+  board.parts[0].x=board.parts[0].y=2
+  assert.equal(measurePlacement(board,rules).metrics.space,0)
+})
+test('module span uses farthest pair across faces, without unrelated components',()=>{
+  const {board,rules}=sample()
+  board.parts[0].module='input'
+  board.parts[1].module=board.parts[2].module=0
+  board.parts[2].layer=2
+  rules.maxModuleSpan=4
+  const measured=measurePlacement(board,rules)
+  assert.deepEqual(measured.measurements.modules,[{module:0,count:2,a:'U',b:'C',span:4}])
+  assert.equal(measured.metrics.placement,100)
+  rules.maxModuleSpan=3
+  assert.ok(measurePlacement(board,rules).issues.some(i=>i.code==='module_span'))
+  delete board.parts[2].module
+  assert.equal(measurePlacement(board,rules).metrics.placement,null)
+})
+test('board expansion cannot dilute density to evade hard limits',()=>{
+  for (const axis of ['width','height']) {
+    const {board,rules}=sample()
+    board[axis]*=10
+    const r=measurePlacement(board,rules)
+    assert.ok(r.measurements.density[0].ratio<rules.maxDensity)
+    assert.equal(r.metrics.space,0)
+    assert.ok(r.issues.some(i=>i.code===(axis==='width'?'maxWidth':'maxHeight') && i.severity==='hard'))
+  }
 })

@@ -1,12 +1,19 @@
 /**
  * Offline rectangular body measurements, mm. Board spans [0,width] × [0,height],
  * no custom outline. Parts use center coordinates, local width/height, angle
- * in degrees (default 0, positive X toward positive Y), layer, throughHole?.
+ * in degrees (default 0, positive X toward positive Y), layer (number or
+ * nonempty string, strict equality), throughHole?, module? (name or number).
  * Rules are external inputs, not inferred from the candidate:
  * minClearance, minEdge, optional maxWidth/maxHeight, expectedRefs: string[],
  * locks: [{ref,x,y,angle,layer}], keepouts: [{x,y,width,height,angle?,layer?}]
  * (centered, both sides if unspecified), maxDensity: fraction of board area
  * per face, congestionRadius and maxNeighbors for center-based local crowding.
+ * maxModuleSpan? caps center diameter of each multi-part module in XY.
+ * Without a cap, module spans are descriptive. Without maxDensity, space
+ * uses the worst face's quadrant balance (100 for equal occupied shares,
+ * 0 for all area in one quadrant). This heuristic has no hard threshold.
+ * Quadrants TL,TR,BL,BR use clipped body areas, not centers; occupied area
+ * is additive, not union. Overlaps and off-board bodies invalidate space.
  * criticalPairs: [{a:{ref,pin},b:{ref,pin},maxDistance,net?}] (absolute pads),
  * thermalPairs: [{a:ref,b:ref,minDistance}] (body gap proxy, no temperature),
  * alignmentGroups: [{refs,axis:'x'|'y',tolerance,angle?,pitch?}] along axis,
@@ -27,6 +34,41 @@ const rect = p => point(p) && positive(p.width) && positive(p.height) &&
 const angleDiff = (a,b) => Math.abs(((a-b)%360 + 540)%360 - 180)
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y)
 const sameFace = (a,b) => a.throughHole || b.throughHole || a.layer === b.layer
+
+// Clip a convex polygon to one axis-aligned half-plane.
+function clip(poly,axis,limit,sign) {
+  const out=[]
+  for (let i=0;i<poly.length;i++) {
+    const a=poly[i], b=poly[(i+1)%poly.length]
+    const inside=sign*(a[axis]-limit)>=0
+    if (inside) out.push(a)
+    if (inside !== (sign*(b[axis]-limit)>=0)) {
+      const t=(limit-a[axis])/(b[axis]-a[axis])
+      out.push({x:a.x+t*(b.x-a.x),y:a.y+t*(b.y-a.y)})
+    }
+  }
+  return out
+}
+function area(poly) {
+  return Math.abs(poly.reduce((sum,p,i)=>{
+    const q=poly[(i+1)%poly.length]
+    return sum+p.x*q.y-p.y*q.x
+  },0))/2
+}
+function quadrants(face,w,h) {
+  const occupied=[0,0,0,0]
+  for (const p of face) {
+    const poly=clip(clip(clip(clip(p.corners,'x',0,1),'x',w,-1),'y',0,1),'y',h,-1)
+    for (let i=0;i<4;i++) {
+      const half=clip(poly,'x',w/2,i%2?1:-1)
+      occupied[i]+=area(clip(half,'y',h/2,i<2?-1:1))
+    }
+  }
+  const total=occupied.reduce((a,b)=>a+b,0)
+  const free=occupied.map(n=>w*h/4-n)
+  const imbalance=total>0?occupied.reduce((s,n)=>s+Math.abs(n/total-0.25),0)/1.5:1
+  return {occupied,free,balance:Math.max(0,Math.round(100*(1-imbalance)))}
+}
 
 function box(p) {
   const r = ((p.angle ?? 0)%360)*Math.PI/180
@@ -58,7 +100,7 @@ function gap(a,b) {
 
 export function measurePlacement(board={},rules={}) {
   const issues = [], measurements = {edges:[],closest:null,density:[],crowding:[],
-    thermal:[],critical:[],alignment:[],access:[]}
+    thermal:[],critical:[],alignment:[],access:[],modules:[],whitespace:[]}
   const metrics = {placement:null,space:null,visual:null,thermal:null,maintenance:null}
   const missing = new Set()
   function issue(key,code,severity,p,actual,required,reason,repair,penalty=100) {
@@ -98,6 +140,27 @@ export function measurePlacement(board={},rules={}) {
   }
   const incomplete = missing.has('placement')
   const bodies = [...parts.values()]
+  const modules=new Map()
+  for (const p of bodies) {
+    if (!id(p.module) && !num(p.module)) {
+      if (rules.maxModuleSpan!==undefined) unknown('placement','module',p)
+      continue
+    }
+    if (!modules.has(p.module)) modules.set(p.module,[])
+    modules.get(p.module).push(p)
+  }
+  if (rules.maxModuleSpan!==undefined && !valid(rules.maxModuleSpan)) unknown('placement','maxModuleSpan')
+  for (const [module,group] of modules) {
+    if (group.length<2) continue
+    let span=-1, a, b
+    for (let i=1;i<group.length;i++) for (let j=0;j<i;j++) {
+      const d=distance(group[i],group[j])
+      if (d>span) {span=d; a=group[j]; b=group[i]}
+    }
+    measurements.modules.push({module,count:group.length,a:a.ref,b:b.ref,span})
+    if (valid(rules.maxModuleSpan)) check('placement','module_span',a,span,rules.maxModuleSpan,
+      false,'模块内与 '+b.ref+' 相距过远','收紧同模块布局')
+  }
   for (const field of ['minEdge','minClearance']) if (!valid(rules[field])) unknown('placement',field)
   for (const lock of list('locks','placement')) {
     const p = parts.get(lock?.ref)
@@ -141,14 +204,18 @@ export function measurePlacement(board={},rules={}) {
       if (!positive(rules[field])) unknown('space',field)
       else check('space',field,null,v,rules[field],false,'超出板框限制','调整板框',true)
     }
-    if (rules.maxDensity!==undefined) {
-      if (!positive(rules.maxDensity)||rules.maxDensity>1) unknown('space','maxDensity')
-      else for (const layer of new Set(bodies.map(p=>p.layer))) {
-        const ratio=bodies.filter(p=>sameFace(p,{layer})).reduce((n,p)=>n+p.width*p.height,0)/(w*h)
-        measurements.density.push({layer,ratio})
-        check('space','density',{layer},ratio,rules.maxDensity,false,'本体面积占比过高','重新分区')
-      }
+    const constrained=rules.maxDensity!==undefined
+    if (constrained && (!positive(rules.maxDensity)||rules.maxDensity>1)) unknown('space','maxDensity')
+    for (const layer of new Set(bodies.map(p=>p.layer))) {
+      const face=bodies.filter(p=>sameFace(p,{layer}))
+      const ratio=face.reduce((n,p)=>n+p.width*p.height,0)/(w*h)
+      measurements.density.push({layer,ratio})
+      const distribution=quadrants(face,w,h)
+      measurements.whitespace.push({layer,...distribution})
+      if (!constrained) metrics.space=Math.min(metrics.space??100,distribution.balance)
+      else if (positive(rules.maxDensity)) check('space','density',{layer},ratio,rules.maxDensity,false,'本体面积占比过高','重新分区')
     }
+    if (measurements.closest?.gap < -eps || measurements.edges.some(e=>e.edge < -eps)) metrics.space=0
   }
   for (const pair of list('criticalPairs','placement')) {
     function pad(t) {

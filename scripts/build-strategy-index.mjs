@@ -61,9 +61,11 @@ for(const row of rows){
  if(evidence&&row[6].includes("/blob/"+evidence.commit+"/"))row[5]=evidence.license;
 }
 const licenseOf=repo=>pinnedLicenses.get(repo)?.license||rows.find(r=>r[1]===repo)?.[5]||"许可待查";
+const chains=new Map(["a","b","c"].flatMap(k=>h("2-chain-"+k)).map(c=>[c.repo,c]));
 for(const k of ["a","b","c"])for(const d of h("2-depth-"+k)){
+ const c=chains.get(d.repo);
  const s=database.sources.find(x=>x.repo===d.repo);
- add("H2 源码复读",d.repo,s.grade+" 级",[d.trigger,d.action,d.limit,"建议验证 "+d.verify,pinnedLicenses.get(d.repo).reuse,s.proposal.id].join(" · "),"源码片段已核，效果待测",licenseOf(d.repo),d.url);
+ add("H2 源码复读",d.repo,s.grade+" 级",[d.trigger,d.action,d.limit,c.input,c.chain,c.parameters,c.algorithm,c.limits,c.output,"测试与反例 "+c.tests,"现有差异 "+c.gaps,"待证 "+c.unverified.join("、"),...c.files.map(f=>f.path+"#"+f.lines),"建议验证 "+d.verify,pinnedLicenses.get(d.repo).reuse,s.proposal.id].join(" · "),"实现链静态核查，效果待测",licenseOf(d.repo),d.url);
 }
 for(const d of h("2-gap-review").ledger){
  for(const r of d.reviewed)add("H2 补读",d.repo,r.domain,r.action+" · "+r.limit,"待归并",licenseOf(d.repo),d.doc+"#L"+r.line);

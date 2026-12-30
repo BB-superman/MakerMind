@@ -47,6 +47,18 @@ test('blocked result cannot win, conflict retains failed frame',()=>{
  assert.equal(result.winner,null)
  assert.equal(result.rejected.length,4)
 })
+test('plane-only terminals require real fill, routing weights are excluded',async()=>{
+ const board=input()
+ for(const p of board.pads)p.net='GND'
+ const result=runPcbLoop({board,rules:{...rules,powerEntryRef:'R0'}})
+ assert.ok(result.winner,JSON.stringify(result.diagnostic?.issues))
+ assert.ok(result.winner.rating.notApplicable.includes('routing'))
+ assert.equal(result.winner.board.tracks.length,0)
+ const {evaluateBoard}=await import('./board-evaluation.mjs')
+ const empty=evaluateBoard({board,reference:result.reference,stage:'postPour'})
+ assert.equal(empty.passed,false)
+ assert.ok(empty.issues.some(i=>i.code==='missingFill'))
+})
 const open=(net,at)=>({net,at,code:'open',severity:'hard'})
 const candidate=(...issues)=>({board:input(),issues,id:'compact',rating:{score:20,passed:false,
  checks:{locks:true},stage:'postPour',fingerprint:'a'}})

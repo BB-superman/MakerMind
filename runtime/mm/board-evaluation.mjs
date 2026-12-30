@@ -58,6 +58,8 @@ export function evaluateBoard({id,board,reference,stage,evidence={}}){
  const problem=(code,actual,required,reason,repair,severity="hard")=>
   issues.push({code,severity,source:"H4.4",actual,required,reason,repair});
  const post=["postPour","final"].includes(stage);
+ const planeOnly=board.tracks?.length===0&&board.pads?.length>1&&board.pads.every(p=>
+  p.net&&rules.planes?.[p.net]?.anchor&&rules.planes[p.net].layers?.length)
  if(!fingerprint||fingerprintOf(fixed)!==fingerprint||board.revision!==fixed.revision||!fixed.revision)
   problem("revision",board.revision,fixed.revision,"工程版本或约束摘要不匹配","重新读取同版基线");
  if(fingerprintOf(inventory(board))!==fingerprintOf(fixed.inventory))
@@ -75,6 +77,7 @@ export function evaluateBoard({id,board,reference,stage,evidence={}}){
  }
  if(!post&&board.pours?.length)problem("stalePour",board.pours.length,0,"铺铜前存在残留铜面","使用正确阶段的输入");
  if(stage==="placement")for(const name of ["routing","signal","power"])skip.add(name);
+ if(planeOnly)skip.add("routing");
  if(!rules.supplies?.length&&Array.isArray(rules.supplies))skip.add("power");
  if(rules.highSpeed?.length===0&&rules.differentialPairs?.length===0)skip.add("signal");
  for(const [field,key] of [["thermalPairs","thermal"],["access","maintenance"],["alignmentGroups","visual"]])

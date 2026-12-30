@@ -99,6 +99,8 @@ export function measureProcess(board={}, rules={}, stage) {
 
   const copper = [], bodies = [], refs = new Set();
   const ready = stage !== 'placement';
+  const planeOnly=board.pads?.length>1&&board.pads.every(p=>
+    p.net&&rules.planes?.[p.net]?.anchor&&rules.planes[p.net].layers?.length);
   if (!['placement','prePour','postPour','final'].includes(stage))
     missing(manufacturing,'stage',null,'未指定有效阶段');
   if (!positive(board.width) || !positive(board.height))
@@ -115,7 +117,7 @@ export function measureProcess(board={}, rules={}, stage) {
 
   for (const kind of ['parts','pads','tracks','vias']) {
     const rows = board[kind];
-    if (!Array.isArray(rows) || (!rows.length && (kind==='parts'||kind==='pads'||(kind==='tracks'&&ready)))) {
+    if (!Array.isArray(rows) || (!rows.length && (kind==='parts'||kind==='pads'||(kind==='tracks'&&ready&&!planeOnly)))) {
       missing(manufacturing,'missing.'+kind,null,'缺少 '+kind+' 几何清单');
       continue;
     }

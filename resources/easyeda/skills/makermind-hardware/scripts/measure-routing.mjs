@@ -120,7 +120,9 @@ export function measureRouting(board={},rules={}){
     const row={...v,ref:v.ref??"via:"+i,layer:null,a:viaPoint(v),b:viaPoint(v),width:v.diameter};
     net(v.net).vias.push(row);checkEdge(row);copper.push(row);measurements.viaCount++;
   }
-  if(!lines.length)missing(route,"ROUTED_COPPER");
+  const planeOnly=board.tracks?.length===0&&board.pads?.length>1&&board.pads.every(p=>
+    p.net&&rules.planes?.[p.net]?.anchor&&rules.planes[p.net].layers?.length);
+  if(!lines.length&&!planeOnly)missing(route,"ROUTED_COPPER");
   // Use graph components for actual copper contact, not an endpoint count.
   const parent=new Map(copper.map(x=>[x,x]));
   function root(x){while(x!==parent.get(x)){parent.set(x,parent.get(parent.get(x)));x=parent.get(x)}return x}

@@ -45,7 +45,7 @@ function losses(lines,obstacles,limit){
     const bottom=Math.min(l.a[1],l.b[1])-margin,top=Math.max(l.a[1],l.b[1])+margin;
     for(let i=0;i<obstacles.length;i++){
       const o=obstacles[i];
-      if(o.net===l.net||o.layer!==12&&o.layer!==l.layer)continue;
+      if(o.net===l.net||l.layer!==12&&o.layer!==12&&o.layer!==l.layer)continue;
       if(o.edges?(o.x>right||o.u<left||o.y>top||o.v<bottom):
         (Math.min(o.a[0],o.b[0])-o.width/2>right||Math.max(o.a[0],o.b[0])+o.width/2<left||
          Math.min(o.a[1],o.b[1])-o.width/2>top||Math.max(o.a[1],o.b[1])+o.width/2<bottom))continue;
@@ -57,8 +57,8 @@ function losses(lines,obstacles,limit){
 }
 
 // Allow a sliding T only when both arms remain collinear and attached. All external endpoints, nets, layers and widths stay fixed.
-export function repairBends(text,native,{limit=6,attempts=3,blocked=[],geometry}={}){
-  const rows=text.split(/(?<=\n)/),tracks=[],fixed=native.placement.flatMap(c=>c.pads.map(p=>p.at));
+export function repairBends(text,native,{limit=6,attempts=3,blocked=[],geometry,viaMode=false}={}){
+  const rows=text.split(/(?<=\n)/),tracks=[],vias=[],fixed=native.placement.flatMap(c=>c.pads.map(p=>p.at));
   let pcb=false;
   rows.forEach((row,index)=>{
     if(!/^\{"type":"(DOCHEAD|LINE|VIA|ARC)"/.test(row))return;
@@ -67,7 +67,12 @@ export function repairBends(text,native,{limit=6,attempts=3,blocked=[],geometry}
     const {type,id}=JSON.parse(h),p=JSON.parse(b.replace(/\|$/,""));
     if(type==="DOCHEAD"){pcb=p.docType==="PCB";return}
     if(!pcb||!p.netName)return;
-    if(type==="VIA"){fixed.push([p.centerX,p.centerY]);return}
+    if(type==="VIA"){
+      const a=[p.centerX,p.centerY];
+      vias.push({a,b:a,width:p.viaDiameter,layer:12,net:p.netName,id,index,p,h});
+      fixed.push(a);
+      return;
+    }
     if(type==="ARC")throw Error("Arc endpoint constraints require manual review");
     if([1,2].includes(p.layerId))tracks.push({a:[p.startX,p.startY],b:[p.endX,p.endY],
       width:p.width,layer:p.layerId,net:p.netName,id,index,p,h});
@@ -82,7 +87,23 @@ export function repairBends(text,native,{limit=6,attempts=3,blocked=[],geometry}
       rows[l.index]=l.h+"||"+JSON.stringify({...l.p,startX,startY,endX,endY})+rows[l.index].slice(rows[l.index].lastIndexOf("}")+1);
     });
   }
-  for(let pass=0;pass<Math.min(attempts,3);pass++){
+  if(viaMode&&geometry?.outlinePts?.length===4){
+    const pads=fixedCopper.filter(o=>o.edges);
+    for(const via of vias){
+      const candidate=relocate(via,vias,tracks,pads,geometry.outline,limit,blocked,edits);
+      if(!candidate)continue;
+      const {point,trial,old,removed}=candidate;
+      const from=via.a;
+      apply({old,trial,removed,delta:len(minus(point,from))});
+      const edit=edits.at(-1);
+      edit.via={id:via.id,from,to:point};
+      edit.ids.push(via.id);
+      via.a=via.b=point;
+      const [centerX,centerY]=point;
+      rows[via.index]=via.h+"||"+JSON.stringify({...via.p,centerX,centerY})+rows[via.index].slice(rows[via.index].lastIndexOf("}")+1);
+    }
+  }
+  for(let pass=0;!viaMode&&pass<Math.min(attempts,3);pass++){
     const bad=geometry?tracks.map(l=>[l]):conflicts(tracks,tracks);
     if(!bad.length)break;
     let best;
@@ -138,4 +159,61 @@ export function repairBends(text,native,{limit=6,attempts=3,blocked=[],geometry}
     apply(best);
   }
   return {text:rows.join(""),edits,remaining:conflicts(tracks,tracks).length/2};
+}
+
+// Translate a two-layer via and intersect the shifted escape rays with the next segments.
+function relocate(via,vias,tracks,pads,board,limit,blocked,edits){
+  const start=via.a;
+  const frozen=l=>l.p.locked||l.p.groupId||blocked.includes(l.id)||edits.some(e=>e.ids.includes(l.id));
+  if(frozen(via)||via.p.viaType!=="NORMAL")return;
+  const links=tracks.filter(l=>l.net===via.net&&touches(l,start));
+  if(links.length!==2||links[0].layer===links[1].layer||
+     links.some(l=>frozen(l)||!(same(l.a,start)||same(l.b,start))))return;
+  const arms=[];
+  for(const l of links){
+    const kink=other(l,start);
+    const next=tracks.filter(t=>t!==l&&t.layer===l.layer&&touches(t,kink));
+    const n=next[0];
+    const pinned=next.length!==1||n.net!==via.net||frozen(n)||!(same(n.a,kink)||same(n.b,kink))||
+      vias.some(v=>same(v.a,kink))||pads.some(p=>p.net===via.net&&obstacleGap({a:kink,b:kink,width:0},p)<=0);
+    arms.push({l,n:pinned?null:n,kink});
+  }
+  const old=arms.flatMap(({l,n})=>n?[l,n]:[l]);
+  const rest=tracks.filter(l=>!old.includes(l));
+  if(rest.some(l=>l.net===via.net&&edgeGap(via,l)<=0))return;
+  const others=vias.filter(v=>v!==via);
+  const obstacles=[...pads,...others,...rest];
+  const baseline=losses([via,...old],obstacles,limit);
+  if(!baseline.size)return;
+  let best;
+  for(let i=1;i<=20;i++)for(const dir of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]){
+    const point=move(start,dir,i/2),[x,y]=point;
+    if(Math.min(x-board.x1,board.x2-x,y-board.y1,board.y2-y)<via.width/2+12)continue;
+    const moved={...via,a:point,b:point};
+    if(others.some(o=>edgeGap(moved,o)<limit)||pads.some(p=>obstacleGap(moved,p)<limit))continue;
+    const trial=[];
+    for(const {l,n,kink} of arms){
+      const d=minus(kink,start);
+      if(!n){
+        const u=minus(kink,point);
+        if(Math.abs(cross(d,u))>1e-5||len(u)<1||u[0]*d[0]+u[1]*d[1]<=0)break;
+        trial.push({...l,[same(l.a,start)?"a":"b"]:point});
+        continue;
+      }
+      const q=other(n,kink),v=minus(q,kink);
+      const t=cross(d,minus(point,kink))/cross(d,v);
+      if(!Number.isFinite(t)||t>=1||Math.abs(t)*len(v)>20)break;
+      const bend=move(kink,v,t),u=minus(bend,point);
+      if(len(u)<1||len(minus(q,bend))<1||u[0]*d[0]+u[1]*d[1]<=0)break;
+      trial.push({...l,...(same(l.a,start)?{a:point,b:bend}:{b:point,a:bend})},
+        {...n,[same(n.a,kink)?"a":"b"]:bend});
+    }
+    if(trial.length!==old.length)continue;
+    const gaps=losses([moved,...trial],obstacles,limit);
+    const removed=baseline.size-gaps.size;
+    if(removed<=0||[...gaps].some(([id,g])=>!baseline.has(id)||g<baseline.get(id)-1e-6))continue;
+    const cost=len(minus(point,start))+trial.reduce((s,l,j)=>s+Math.abs(size(l)-size(old[j])),0);
+    if(!best||removed>best.removed||removed===best.removed&&cost<best.cost)best={point,old,trial,removed,cost};
+  }
+  return best;
 }

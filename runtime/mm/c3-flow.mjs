@@ -44,6 +44,9 @@ export async function routeClimate(service,base,bin,geometry=base){
   const spacingFile=join(work,"spacing-candidates.json");
   const spacing=existsSync(spacingFile)?JSON.parse(readFileSync(spacingFile,"utf8")):null;
   const trial=spacing?.runs.at(-1)?.report;
+  const via=spacing?.viaRuns?.at(-1)?.report;
+  const viaNote=via?" 过孔调整 "+via.edits.length+" 处，D001 "+via.before.d001+" → "+via.after.d001+
+    (spacing.viaSelectedForPour?"，用于铺铜复核。":"，未选用。"):"";
   const spacingNote=spacing?.error?" 间距复核中断 "+spacing.error:trial?
     " 间距候选 D001 "+trial.before.d001+" → "+trial.after.d001+
     (spacing.selectedForPour?"，用于独立铺铜复测。":"，未选用。"):"";
@@ -61,7 +64,7 @@ export async function routeClimate(service,base,bin,geometry=base){
   return {candidatePath:join(work,"C3Climate.eprj3"),evidence:join(work,"route-review.json"),
     failures:r.failures,productionEligible:false,
     summary:`路由器报告 ${r.router.successNetsCount}/${r.router.totalNetsCount} 网，原生 DRC ${r.nativeDrc}，独立检查 ${r.drcErrors} 项错误，焊盘与走线检查 ${Object.values(r.padErrors).reduce((a,b)=>a+b,0)} 项错误。`+
-      (r.failures.length?"待复核 "+r.failures.join("、"):"铺铜前检查通过")+"。基线未铺铜，不可生产。"+note+spacingNote+pourNote};
+      (r.failures.length?"待复核 "+r.failures.join("、"):"铺铜前检查通过")+"。基线未铺铜，不可生产。"+note+spacingNote+viaNote+pourNote};
 }
 
 

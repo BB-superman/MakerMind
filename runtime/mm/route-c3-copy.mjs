@@ -62,10 +62,20 @@ if(result.nativeDrc==="passed"&&result.netMatch&&result.regionsVerified&&!result
     const spacing={runs:[],selectedForPour:false,adopted:false};
     try{
       spacing.runs=repairCandidates(pourSource,base,bin,work,true,remainingAttempts);
+      remainingAttempts-=spacing.runs.length;
       const trial=spacing.runs.at(-1);
       if(trial&&improvesSpacing(trial.report)){
         spacing.selectedForPour=true;
         pourSource=trial.work;
+      }
+      if(remainingAttempts>0){
+        const viaRuns=repairCandidates(pourSource,base,bin,work,"via",remainingAttempts);
+        spacing.viaRuns=viaRuns;
+        const via=viaRuns.at(-1);
+        if(via&&improvesSpacing(via.report)){
+          spacing.viaSelectedForPour=true;
+          pourSource=via.work;
+        }
       }
     }catch(error){spacing.error=error.message}
     writeFileSync(join(work,"spacing-candidates.json"),JSON.stringify(spacing,null,2));

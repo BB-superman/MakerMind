@@ -1,0 +1,633 @@
+[
+  {
+    "selectedForPourReplay": true,
+    "repair": {
+      "limit": 10,
+      "blocked": [],
+      "original": "5899d60e3bb81638e789ab0100b71a54769ed5bd2f06ef77a87c423bbaca3ed4",
+      "candidate": "03711821b9a5abbd935402f0ed772e0d3d7b201344c06693940c9d3c4754fdc2",
+      "edits": [
+        {
+          "net": "BOOT",
+          "ids": [
+            "e0ad73739a9a3a7b",
+            "017bc3772946cb6c",
+            "e31a2e00b3698cba",
+            "ec9c69386252e97c",
+            "2c8215ef47ef6488"
+          ],
+          "offsetMil": 4.242640687119286,
+          "removed": 2,
+          "via": {
+            "id": "2c8215ef47ef6488",
+            "from": [
+              541.2186,
+              286.8193
+            ],
+            "to": [
+              538.2186,
+              289.8193
+            ]
+          }
+        },
+        {
+          "net": "SDA",
+          "ids": [
+            "d1e2dc88df1aa111",
+            "9464d8b7219f908f",
+            "2f609461e5e06460",
+            "e7d32269682f892a",
+            "566f35880d7f2971"
+          ],
+          "offsetMil": 4,
+          "removed": 2,
+          "via": {
+            "id": "566f35880d7f2971",
+            "from": [
+              1017.1174,
+              1107.8772
+            ],
+            "to": [
+              1021.1174,
+              1107.8772
+            ]
+          }
+        }
+      ],
+      "productionEligible": false,
+      "unconnected": 0,
+      "before": {
+        "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+        "tracks": 267,
+        "vias": 13,
+        "d001": 88,
+        "length": 593.3003528607729,
+        "netMatch": true,
+        "native": "passed",
+        "drc": 88,
+        "pad": {
+          "INTRA": 20
+        },
+        "padWarnings": 8,
+        "warnings": 6,
+        "failures": [
+          "clearance",
+          "INTRA"
+        ],
+        "groups": {
+          "pad-track": 56,
+          "track-track": 24,
+          "track-via": 7,
+          "pad-via": 1
+        }
+      },
+      "after": {
+        "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+        "tracks": 267,
+        "vias": 13,
+        "d001": 84,
+        "length": 593.3003528607729,
+        "netMatch": true,
+        "native": "passed",
+        "drc": 84,
+        "pad": {
+          "INTRA": 20
+        },
+        "padWarnings": 7,
+        "warnings": 6,
+        "failures": [
+          "clearance",
+          "INTRA"
+        ],
+        "groups": {
+          "pad-track": 56,
+          "track-track": 24,
+          "track-via": 4
+        }
+      },
+      "sourceUnchanged": true,
+      "candidateUnchanged": true,
+      "remaining": 0,
+      "verifiedVias": [
+        {
+          "id": "2c8215ef47ef6488",
+          "net": "BOOT",
+          "anchors": [
+            "1,299.9992,286.1493",
+            "2,737.8081,468.6988"
+          ],
+          "hole": 12.01,
+          "diameter": 24.0199
+        },
+        {
+          "id": "566f35880d7f2971",
+          "net": "SDA",
+          "anchors": [
+            "1,1131.4971,1070.6342",
+            "2,664.0983,1214.0969"
+          ],
+          "hole": 12.01,
+          "diameter": 24.0199
+        }
+      ]
+    },
+    "poured": {
+      "original": "03711821b9a5abbd935402f0ed772e0d3d7b201344c06693940c9d3c4754fdc2",
+      "rect": [
+        "R",
+        20,
+        1455,
+        2160,
+        1435,
+        0,
+        0
+      ],
+      "productionEligible": false,
+      "created": {
+        "borders": [
+          {
+            "id": "44996b683b11030e",
+            "layer": 1
+          },
+          {
+            "id": "c4cf71d9ac9f3d70",
+            "layer": 2
+          }
+        ],
+        "fills": [
+          {
+            "id": "44996b683b11030e",
+            "layer": 1,
+            "parent": "44996b683b11030e",
+            "count": 95
+          },
+          {
+            "id": "c4cf71d9ac9f3d70",
+            "layer": 2,
+            "parent": "c4cf71d9ac9f3d70",
+            "count": 17
+          }
+        ],
+        "regions": [
+          {
+            "id": "756a09b661dc0ffe",
+            "layer": 1,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          },
+          {
+            "id": "54a73d55cc2eb7ef",
+            "layer": 2,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          }
+        ]
+      },
+      "reopened": {
+        "borders": [
+          {
+            "id": "44996b683b11030e",
+            "layer": 1
+          },
+          {
+            "id": "c4cf71d9ac9f3d70",
+            "layer": 2
+          }
+        ],
+        "fills": [
+          {
+            "id": "44996b683b11030e",
+            "layer": 1,
+            "parent": "44996b683b11030e",
+            "count": 95
+          },
+          {
+            "id": "c4cf71d9ac9f3d70",
+            "layer": 2,
+            "parent": "c4cf71d9ac9f3d70",
+            "count": 17
+          }
+        ],
+        "regions": [
+          {
+            "id": "756a09b661dc0ffe",
+            "layer": 1,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          },
+          {
+            "id": "54a73d55cc2eb7ef",
+            "layer": 2,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          }
+        ]
+      },
+      "candidate": "cac104f4a427b3c889e9ee757b8e7b4b9c500fa05214d526a264c27802e8724e",
+      "sourceUnchanged": true,
+      "native": "passed",
+      "netMatch": true,
+      "counts": {
+        "pads": 139,
+        "tracks": 267,
+        "vias": 13,
+        "pours": 2
+      },
+      "drc": 84,
+      "padErrors": {
+        "INTRA": 20
+      },
+      "regionsVerified": true,
+      "failures": [
+        "requiresPostPourReview",
+        "clearance",
+        "INTRA"
+      ],
+      "fillsVerified": true,
+      "spacing": {
+        "pad-track": 56,
+        "track-track": 24,
+        "track-via": 4
+      },
+      "netcheck": {
+        "schematic": {
+          "pins": 105,
+          "nets": 17,
+          "parts": 25
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 139
+          }
+        ],
+        "unconnected": 0
+      },
+      "pins": 131,
+      "antennaHits": 0,
+      "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+      "placementMatches": true
+    }
+  },
+  {
+    "selectedForPourReplay": true,
+    "repair": {
+      "limit": 10,
+      "blocked": [],
+      "original": "0cc34a82082cf74924d11f4d4c6ae7366031198e058f1db4585f6737dce495b2",
+      "candidate": "5afec2ee5fcc31d62dd34801ebc4af7e4fa6a1b61ca9e8d4f73421dadf7b0812",
+      "edits": [
+        {
+          "net": "EN",
+          "ids": [
+            "a34aa53be0b01bd0",
+            "74650ace3afc1b62",
+            "aed3fbb73a6be563",
+            "6e380bbb9f55feea",
+            "c635d6f39e8aa69e"
+          ],
+          "offsetMil": 2.5,
+          "removed": 1,
+          "via": {
+            "id": "c635d6f39e8aa69e",
+            "from": [
+              815.8679,
+              1235.8269
+            ],
+            "to": [
+              813.3679,
+              1235.8269
+            ]
+          }
+        },
+        {
+          "net": "EN",
+          "ids": [
+            "e31d7bd40bcfcda2",
+            "b19ca7db747bdd9b",
+            "ac50f112e2e08bc3",
+            "7a63f475a06cf8f3",
+            "eb2473b375abefa1"
+          ],
+          "offsetMil": 2.5,
+          "removed": 1,
+          "via": {
+            "id": "eb2473b375abefa1",
+            "from": [
+              1939.6551,
+              247.1594
+            ],
+            "to": [
+              1942.1551,
+              247.1594
+            ]
+          }
+        },
+        {
+          "net": "BOOT",
+          "ids": [
+            "d9675c782287679c",
+            "91739decad0a4dcf",
+            "1a1d43258eea9412",
+            "9c1d903a08d3a1a8",
+            "95cfdfa4ecbfb415"
+          ],
+          "offsetMil": 5.656854249492381,
+          "removed": 2,
+          "via": {
+            "id": "95cfdfa4ecbfb415",
+            "from": [
+              541.9786,
+              286.8193
+            ],
+            "to": [
+              537.9786,
+              290.8193
+            ]
+          }
+        },
+        {
+          "net": "SCL",
+          "ids": [
+            "b709e033d1671020",
+            "b9ce640819a82c0e",
+            "6398f40c5668420c",
+            "3f8bb849ec5025f5"
+          ],
+          "offsetMil": 5.5,
+          "removed": 1,
+          "via": {
+            "id": "3f8bb849ec5025f5",
+            "from": [
+              514.6687,
+              1028.6374
+            ],
+            "to": [
+              520.1687,
+              1028.6374
+            ]
+          }
+        }
+      ],
+      "productionEligible": false,
+      "unconnected": 0,
+      "before": {
+        "fingerprint": "c2a463446627328cc0df888ae77637757b46ec0540a91c534ce4601527ab827f",
+        "tracks": 321,
+        "vias": 18,
+        "d001": 102,
+        "length": 698.0026848094072,
+        "netMatch": true,
+        "native": "passed",
+        "drc": 102,
+        "pad": {
+          "INTRA": 20
+        },
+        "padWarnings": 8,
+        "warnings": 6,
+        "failures": [
+          "clearance",
+          "INTRA"
+        ],
+        "groups": {
+          "pad-track": 79,
+          "track-track": 7,
+          "track-via": 11,
+          "pad-via": 5
+        }
+      },
+      "after": {
+        "fingerprint": "c2a463446627328cc0df888ae77637757b46ec0540a91c534ce4601527ab827f",
+        "tracks": 321,
+        "vias": 18,
+        "d001": 97,
+        "length": 697.8836530052815,
+        "netMatch": true,
+        "native": "passed",
+        "drc": 97,
+        "pad": {
+          "INTRA": 20
+        },
+        "padWarnings": 6,
+        "warnings": 6,
+        "failures": [
+          "clearance",
+          "INTRA"
+        ],
+        "groups": {
+          "pad-track": 79,
+          "track-track": 7,
+          "track-via": 8,
+          "pad-via": 3
+        }
+      },
+      "sourceUnchanged": true,
+      "candidateUnchanged": true,
+      "remaining": 0,
+      "verifiedVias": [
+        {
+          "id": "c635d6f39e8aa69e",
+          "net": "EN",
+          "anchors": [
+            "1,679.9983,1210.3369",
+            "2,896.5877,1187.007"
+          ],
+          "hole": 12.01,
+          "diameter": 24.0199
+        },
+        {
+          "id": "eb2473b375abefa1",
+          "net": "EN",
+          "anchors": [
+            "1,2048.8548,249.9994",
+            "2,1666.0558,943.4576"
+          ],
+          "hole": 12.01,
+          "diameter": 24.0199
+        },
+        {
+          "id": "95cfdfa4ecbfb415",
+          "net": "BOOT",
+          "anchors": [
+            "1,299.9992,286.1493",
+            "2,989.6875,728.7381"
+          ],
+          "hole": 12.01,
+          "diameter": 24.0199
+        },
+        {
+          "id": "3f8bb849ec5025f5",
+          "net": "SCL",
+          "anchors": [
+            "1,563.6486,1028.6374",
+            "2,285.0393,1441.9763"
+          ],
+          "hole": 12.01,
+          "diameter": 24.0199
+        }
+      ]
+    },
+    "poured": {
+      "original": "5afec2ee5fcc31d62dd34801ebc4af7e4fa6a1b61ca9e8d4f73421dadf7b0812",
+      "rect": [
+        "R",
+        20,
+        1455,
+        2160,
+        1435,
+        0,
+        0
+      ],
+      "productionEligible": false,
+      "created": {
+        "borders": [
+          {
+            "id": "164f71028a1840e0",
+            "layer": 1
+          },
+          {
+            "id": "551cf4fb944fc373",
+            "layer": 2
+          }
+        ],
+        "fills": [
+          {
+            "id": "164f71028a1840e0",
+            "layer": 1,
+            "parent": "164f71028a1840e0",
+            "count": 99
+          },
+          {
+            "id": "551cf4fb944fc373",
+            "layer": 2,
+            "parent": "551cf4fb944fc373",
+            "count": 17
+          }
+        ],
+        "regions": [
+          {
+            "id": "ec9c3e4cac0696f6",
+            "layer": 1,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          },
+          {
+            "id": "8950642798abb12e",
+            "layer": 2,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          }
+        ]
+      },
+      "reopened": {
+        "borders": [
+          {
+            "id": "164f71028a1840e0",
+            "layer": 1
+          },
+          {
+            "id": "551cf4fb944fc373",
+            "layer": 2
+          }
+        ],
+        "fills": [
+          {
+            "id": "164f71028a1840e0",
+            "layer": 1,
+            "parent": "164f71028a1840e0",
+            "count": 99
+          },
+          {
+            "id": "551cf4fb944fc373",
+            "layer": 2,
+            "parent": "551cf4fb944fc373",
+            "count": 17
+          }
+        ],
+        "regions": [
+          {
+            "id": "ec9c3e4cac0696f6",
+            "layer": 1,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          },
+          {
+            "id": "8950642798abb12e",
+            "layer": 2,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          }
+        ]
+      },
+      "candidate": "e83ec212e4d512273b6614cc59526f4a8fc4ff1baee39e0a18ffcfd4e52cf05b",
+      "sourceUnchanged": true,
+      "native": "passed",
+      "netMatch": true,
+      "counts": {
+        "pads": 145,
+        "tracks": 321,
+        "vias": 18,
+        "pours": 2
+      },
+      "drc": 97,
+      "padErrors": {
+        "INTRA": 20
+      },
+      "regionsVerified": true,
+      "failures": [
+        "requiresPostPourReview",
+        "clearance",
+        "INTRA"
+      ],
+      "fillsVerified": true,
+      "spacing": {
+        "pad-track": 79,
+        "track-track": 7,
+        "track-via": 8,
+        "pad-via": 3
+      },
+      "netcheck": {
+        "schematic": {
+          "pins": 112,
+          "nets": 18,
+          "parts": 27
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 145
+          }
+        ],
+        "unconnected": 0
+      },
+      "pins": 137,
+      "antennaHits": 0,
+      "fingerprint": "c2a463446627328cc0df888ae77637757b46ec0540a91c534ce4601527ab827f",
+      "placementMatches": true
+    }
+  }
+]

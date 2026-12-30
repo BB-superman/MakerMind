@@ -23,9 +23,9 @@ const before=read("route-review"),source=join(src,pcb),original=hash(source);
 if(before.counts.pours)throw Error("仅允许铺铜前改线");
 const geometry=spacing?createRequire(import.meta.url)(join(officialScripts,"lib","drc.js")).pcbGeometry(source):undefined;
 const limit=spacing?before.scope.rules.clearanceMil:before.scope.rules.trackGapMil;
-const patched=repairBends(readFileSync(source,"utf8"),read("native-placement"),{blocked,limit,geometry});
+const patched=repairBends(readFileSync(source,"utf8"),read("native-placement"),{blocked,limit,geometry,viaMode:spacing==="via"});
 if(!patched.edits.length)return;
-const work=mkdtempSync(join(root,spacing?"c3-spacing-":"c3-bend-"));
+const work=mkdtempSync(join(root,spacing==="via"?"c3-via-":spacing?"c3-spacing-":"c3-bend-"));
 copy(join(src,"C3Climate.eprj3"),join(work,"C3Climate.eprj3"));
 for(const f of ["geometry","design","router","route-input"])copyFileSync(join(src,f+".json"),join(work,f+".json"));
 const file=join(work,pcb);
@@ -38,6 +38,7 @@ antennaRegions(work,bin,before.scope.rules.antenna);
 checkPlacement(work,bin);
 const check=JSON.parse(readFileSync(join(work,"native-placement.json"),"utf8")).check;
 const after=reviewRouting(work,resolve(base),work);
+if(spacing==="via")report.verifiedVias=verifyMovedVias(readFileSync(source,"utf8"),readFileSync(file,"utf8"),patched.edits);
 const stats=r=>({fingerprint:r.scope.fingerprint,tracks:r.counts.tracks,vias:r.counts.vias,
   d001:r.findings.D001??0,length:r.copper.mm,netMatch:r.netMatch,native:r.nativeDrc,drc:r.drcErrors,pad:r.padErrors,
   padWarnings:r.padWarnings,warnings:r.drcWarnings,failures:r.failures});
@@ -72,4 +73,44 @@ export function repairCandidates(src,base,bin,root,spacing=false,budget=3){
     if(count===blocked.size)break;
   }
   return runs;
+}
+
+export function verifyMovedVias(before,after,edits){
+  function index(text){
+    const records=new Map();
+    for(const line of text.split(/\r?\n/)){
+      if(!/^\{"type":"(LINE|VIA)"/.test(line))continue;
+      const [head,body]=line.split("||");
+      if(body&&body!=="|")records.set(JSON.parse(head).id,JSON.parse(body.replace(/\|$/,"")));
+    }
+    return records;
+  }
+  const original=index(before),current=index(after);
+  return edits.filter(e=>e.via).map(({via,net,ids})=>{
+    const a=original.get(via.id),b=current.get(via.id);
+    const center=(v,p)=>v.centerX===p[0]&&v.centerY===p[1];
+    if(!center(a,via.from)||!center(b,via.to)||a.netName!==net||b.netName!==net||
+      a.holeDiameter!==b.holeDiameter||a.viaDiameter!==b.viaDiameter)throw Error("过孔属性已变化 "+via.id);
+    const endpoints=(map,xy)=>{
+      const points=[];
+      for(const id of ids.filter(i=>i!==via.id)){
+        const l=map.get(id);
+        if(l.netName!==net||l.width!==original.get(id).width||l.layerId!==original.get(id).layerId)
+          throw Error("走线属性已变化 "+id);
+        for(const side of ["start","end"])points.push([l.layerId,l[side+"X"],l[side+"Y"]].join(","));
+      }
+      const anchors=[];
+      for(const layer of [1,2]){
+        const key=[layer,...xy].join(",");
+        if(points.filter(p=>p===key).length!==1)throw Error("换层端点不匹配 "+via.id);
+        points.splice(points.indexOf(key),1);
+      }
+      for(const p of new Set(points))if(points.filter(q=>p===q).length===1)anchors.push(p);
+      if(anchors.length!==2)throw Error("过孔分支未闭合 "+via.id);
+      return anchors.sort();
+    };
+    const anchors=endpoints(current,via.to);
+    if(JSON.stringify(anchors)!==JSON.stringify(endpoints(original,via.from)))throw Error("过孔外侧端点已移动");
+    return {id:via.id,net,anchors,hole:b.holeDiameter,diameter:b.viaDiameter};
+  });
 }

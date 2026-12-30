@@ -1,0 +1,10 @@
+import {resolve} from "node:path";
+import {BlockService} from "../runtime/mm/blocks.mjs";
+import {buildC3Placement} from "../runtime/mm/c3-build-pcb.mjs";
+import {checkPlacement} from "./check-c3-placement.mjs";
+const service=new BlockService({root:resolve("local-data"),registry:{skillsRoot:resolve("resources/easyeda/skills")}});
+const result=await buildC3Placement(service,resolve(process.argv[2]));
+console.log(result);
+const report=checkPlacement(result.work,process.argv[3]);
+console.log(report);
+if(!report.placementMatches)process.exitCode=1;

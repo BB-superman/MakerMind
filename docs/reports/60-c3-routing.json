@@ -1,0 +1,106 @@
+{
+  "placement": {
+    "components": 27,
+    "pads": 145,
+    "maxOffsetMil": 0.07071067811859044,
+    "issues": [],
+    "placementMatches": true,
+    "nativeState": "passed",
+    "violations": {},
+    "productionEligible": false
+  },
+  "router": {
+    "success": true,
+    "totalNetsCount": 18,
+    "successNetsCount": 18,
+    "failedNets": [],
+    "duration": 68382
+  },
+  "netMatch": true,
+  "nativePins": 137,
+  "pinDifferences": [],
+  "missingParts": [],
+  "nativeDrc": "passed",
+  "counts": {
+    "pads": 145,
+    "tracks": 316,
+    "vias": 17,
+    "pours": 0
+  },
+  "drcErrors": 92,
+  "drcWarnings": 8,
+  "findings": {
+    "D001": 92,
+    "D006": 1,
+    "D007": 1,
+    "D010": 4,
+    "D012": 2
+  },
+  "padErrors": {
+    "INTRA": 20,
+    "TRACK_CLEAR": 3
+  },
+  "padWarnings": 3,
+  "trackClearance": [
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.141mm < 6mil",
+      "a": "TRK#c2f4aa",
+      "an": "STRAP2",
+      "b": "TRK#e458ec",
+      "bn": "3V3",
+      "gap": 0.1409674600000006
+    },
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.141mm < 6mil",
+      "a": "TRK#f192cd",
+      "an": "STRAP2",
+      "b": "TRK#e458ec",
+      "bn": "3V3",
+      "gap": 0.1409674600000006
+    },
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.141mm < 6mil",
+      "a": "TRK#2335f3",
+      "an": "STRAP2",
+      "b": "TRK#e458ec",
+      "bn": "3V3",
+      "gap": 0.1409674600000006
+    }
+  ],
+  "antennaKeepoutMil": [
+    800,
+    1475,
+    1400,
+    1700
+  ],
+  "antennaConflicts": [
+    {
+      "id": "6ba7b4f98b8c21cf",
+      "type": "LINE",
+      "net": "GND",
+      "geometry": [
+        739.9981,
+        1487.5562,
+        823.0679,
+        1487.5562,
+        5
+      ]
+    },
+    {
+      "id": "1c3c9a43ef5e1fc4",
+      "type": "LINE",
+      "net": "GND",
+      "geometry": [
+        823.0679,
+        1487.5562,
+        865.7478,
+        1444.8763,
+        5
+      ]
+    }
+  ],
+  "productionEligible": false
+}

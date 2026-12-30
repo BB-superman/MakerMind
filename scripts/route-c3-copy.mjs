@@ -1,0 +1,31 @@
+import {copyFileSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,writeFileSync} from "node:fs";
+import {join,resolve} from "node:path";
+import {execFileSync} from "node:child_process";
+import {checkPlacement} from "./check-c3-placement.mjs";
+import {reviewRouting} from "./review-c3-routing.mjs";
+const base=resolve(process.argv[2]),bin=process.argv[3];
+const report=JSON.parse(readFileSync(join(base,"build-report.json"),"utf8"));
+if(report.pcb.mode!=="placed-only"||report.pcb.tracks||!report.netcheck.match)throw Error("Expected placed-only PCB");
+const work=mkdtempSync(resolve("local-data/c3-route-"));
+console.log(work);
+const project=join(work,"C3Climate.eprj3");
+function clone(src,dst){
+  mkdirSync(dst);
+  for(const entry of readdirSync(src,{withFileTypes:true})){
+    if(entry.name===".tmp")continue;
+    const a=join(src,entry.name),b=join(dst,entry.name);
+    if(entry.isDirectory())clone(a,b);
+    else if(entry.isFile())copyFileSync(a,b);
+  }
+}
+clone(join(base,"C3Climate.eprj3"),project);
+const args=["resources/easyeda/skills/easyeda-eprj3-skill/scripts/eda.js","route","--dir",project];
+if(bin)args.push("--cli",bin);
+const output=execFileSync(process.execPath,args,{encoding:"utf8",windowsHide:true,timeout:1000000});
+writeFileSync(join(work,"router.json"),output);
+checkPlacement(work,bin,base);
+const result=reviewRouting(work,base);
+console.log(result);
+if(!result.router?.success||result.nativeDrc!=="passed"||!result.netMatch||!result.placement.placementMatches||
+   result.drcErrors||Object.keys(result.padErrors).length||result.antennaConflicts.length||
+   result.pinDifferences.length||result.missingParts.length)process.exitCode=1;

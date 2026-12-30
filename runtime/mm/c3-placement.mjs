@@ -1,0 +1,112 @@
+import {verifyC3Geometry} from "./c3-board.mjs";
+
+const radians=a=>a*Math.PI/180;
+function point([x,y],[u,v,a]){
+  return [u+x*Math.cos(radians(a))-y*Math.sin(radians(a)),
+    v+x*Math.sin(radians(a))+y*Math.cos(radians(a))];
+}
+function envelope(f,pose){
+  const {x1,y1,x2,y2}=f.bbox;
+  const corners=[[x1,y1],[x1,y2],[x2,y1],[x2,y2]].map(p=>point(p,pose));
+  for(const p of f.pads){
+    const [x,y]=point(p.at,pose);
+    const [w,h]=((p.angle||0)+pose[2])%180?[p.height,p.width]:[p.width,p.height];
+    corners.push([x-w/2,y-h/2],[x+w/2,y+h/2]);
+  }
+  const xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]);
+  return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+}
+const overlaps=([x,y,r,t],[u,v,s,h],g)=>x<s+g&&r>u-g&&y<h+g&&t>v-g;
+const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+
+export function placeC3(design,geometry,{locked={},side="right"}={}){
+  verifyC3Geometry(design,geometry);
+  const {width:w,height:h}=design.board;
+  const byRef=new Map(geometry.footprints.map(f=>[f.ref,f]));
+  const place={},areas=[],trace=[];
+  const anchors={U2:[Math.round(w/2),h-450,0],J2:[Math.round(w/2),206,0],
+    U1:[170,h-160,0],J1:[350,Math.round(h/2),0],U3:[610,350,0],
+    SW1:[200,180,0],SW2:[w-210,180,0],SW3:[side==="left"?210:w-210,600,0]};
+  const targets={C1:["U1","5"],C2:["U2","3"],C3:["U2","3"],C4:["U2","8"],
+    C5:["U3","1"],C6:["U3","5"],R11:["U2","26"],R12:["U2","27"]};
+  function legal(ref,box){
+    const margin=ref==="J2"?0:10;
+    return box[0]>=margin&&box[1]>=margin&&box[2]<=w-margin&&box[3]<=h-margin&&
+      !areas.some(other=>overlaps(box,other,25));
+  }
+  function put(ref,pose){
+    const f=byRef.get(ref);
+    if(!f||pose.length!==3||pose.some(v=>!Number.isFinite(v))||pose[2]%90)throw Error("Invalid placement "+ref);
+    const rect=envelope(f,pose);
+    if(!legal(ref,rect))throw Error("Placement conflict "+ref);
+    areas.push(rect);
+    place[ref]=pose;
+  }
+  for(const [ref,pose] of Object.entries({...anchors,...locked}))put(ref,pose);
+  const [mx,my]=place.U2;
+  const antenna=[mx-300,my+225,mx+300,h];
+  if(place.U2[2]!==0||my!==h-450||place.J2[1]!==206||place.J2[2]!==0)
+    throw Error("Edge constraint conflict");
+  for(const ref of [...Object.keys(targets),...byRef.keys()]){
+    if(place[ref]||!byRef.has(ref))continue;
+    const f=byRef.get(ref);
+    const peers=f.pads.map(p=>Object.keys(place).flatMap(id=>byRef.get(id).pads
+      .filter(q=>q.net===p.net&&p.net!=="NC").map(q=>point(q.at,place[id]))));
+    const target=targets[ref];
+    const anchor=target&&point(byRef.get(target[0]).pads.find(p=>p.num===target[1]).at,place[target[0]]);
+    let best=null;
+    for(const rotation of [0,90,180,270]){
+      const bounds=envelope(f,[0,0,rotation]);
+      for(let x=40;x<w;x+=20)for(let y=40;y<h;y+=20){
+        const box=bounds.map((v,i)=>v+(i%2?y:x));
+        if(!legal(ref,box))continue;
+        const pose=[x,y,rotation];
+        let cost=anchor?distance(anchor,pose)*6:0;
+        for(const [i,p] of f.pads.entries()){
+          if(!peers[i].length)continue;
+          const at=point(p.at,pose);
+          cost+=Math.min(...peers[i].map(q=>distance(at,q)))*(["3V3","GND"].includes(p.net)?0.25:1);
+        }
+        if(!best||cost<best.cost)best={ref,pose,cost};
+      }
+    }
+    if(!best)throw Error("No free site for "+ref);
+    put(ref,best.pose);
+    trace.push(best);
+  }
+  return {place,trace,antennaKeepoutMil:antenna,thermalDistancesMm:{
+    regulator:distance(place.U1,place.U3)*0.0254,controller:distance(place.U1,place.U2)*0.0254},
+    productionEligible:false};
+}
+
+export function placementReview(design,geometry,snapshot){
+  const issues=[],seen=new Set();
+  let pads=0,maxOffsetMil=0;
+  for(const f of geometry.footprints){
+    const pose=design.pcb.place[f.ref];
+    const actual=snapshot.placement.find(c=>c.ref===f.ref);
+    if(!actual||!pose){issues.push(f.ref+" missing");continue}
+    seen.add(f.ref);
+    const angle=Math.abs(((actual.at[2]-pose[2])%360+540)%360-180);
+    if(actual.layer!==1||angle>0.01||distance(pose,actual.at)>0.1)issues.push(f.ref+" pose");
+    const remaining=actual.pads.slice();
+    for(const pad of f.pads){
+      const at=point(pad.at,pose);
+      const matches=remaining.filter(p=>p.num===String(pad.num));
+      const match=matches.sort((a,b)=>distance(a.at,at)-distance(b.at,at))[0];
+      if(!match){issues.push(f.ref+"."+pad.num+" missing");continue}
+      remaining.splice(remaining.indexOf(match),1);
+      const offset=distance(at,match.at);
+      maxOffsetMil=Math.max(offset,maxOffsetMil);
+      if(offset>0.1)issues.push(f.ref+"."+pad.num+" position");
+      if((match.net||"")!==(pad.net==="NC"?"":pad.net))issues.push(f.ref+"."+pad.num+" net");
+      pads++;
+    }
+    if(remaining.length)issues.push(f.ref+" extra pads");
+  }
+  if(seen.size!==snapshot.placement.length||seen.size!==design.parts.length)issues.push("component count");
+  const violations={};
+  for(const v of snapshot.check.violations)violations[v.errorType]=(violations[v.errorType]??0)+1;
+  return {components:seen.size,pads,maxOffsetMil,issues,placementMatches:!issues.length,
+    nativeState:snapshot.check.state,violations,productionEligible:false};
+}

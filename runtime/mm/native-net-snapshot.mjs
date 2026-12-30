@@ -1,4 +1,4 @@
-export function snapshot(bin,project,cli){
+export function snapshot(bin,project,cli,includePlacement=false){
 const session=cli.openProject(bin,project);
 try{
  const data=cli.invoke(bin,session,`
@@ -21,7 +21,17 @@ try{
  await open(boards[0].uuid);
  const pcb=await eda.pcb_Net.getNetlist();
  const check=await eda.pcb_Drc.checkDetailed({includeGroups:false});
- return {sch,pcb,check};
+ const placement=[];
+ if(${includePlacement===true}){
+   for(const c of await eda.pcb_PrimitiveComponent.getAll()){
+     const ref=c.getState_Designator();
+     if(!ref)continue;
+     const pins=await c.getAllPins();
+     placement.push({ref,at:[c.getState_X(),c.getState_Y(),c.getState_Rotation()],layer:c.getState_Layer(),
+       pads:pins.map(p=>({num:String(p.getState_PadNumber()),net:p.getState_Net(),at:[p.getState_X(),p.getState_Y()]}))});
+   }
+ }
+ return {sch,pcb,check,placement};
  `,{timeout:90000});
 
  for(const key of ["sch","pcb"])if(typeof data[key]==="string")data[key]=JSON.parse(data[key]);

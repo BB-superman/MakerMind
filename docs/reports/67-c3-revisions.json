@@ -1,0 +1,92 @@
+{
+  "report": [
+    {
+      "text": "桌面温湿度计",
+      "locks": [],
+      "diff": [],
+      "conflicts": [],
+      "summary": "路由器报告 17/17 网，原生 DRC passed，独立检查 103 项错误，焊盘与走线检查 27 项错误。待复核 clearance、INTRA、TRACK_CLEAR。尚未铺铜，不可生产。 外壳 STEP 回读通过，元件装配待核实。 固件已编译，未烧录或实测。",
+      "parts": 25,
+      "pins": 131,
+      "nets": 17,
+      "screen": [
+        350,
+        850,
+        0
+      ],
+      "usb": [
+        1100,
+        206,
+        0
+      ],
+      "firmware": {
+        "file": "firmware.bin",
+        "bytes": 313776,
+        "sha256": "3f16ee95412a97ea675902e90cd297be858b199204eb2af958f29b1e047fe6dd"
+      },
+      "openings": 6,
+      "step": true,
+      "drc": 103,
+      "padErrors": {
+        "INTRA": 20,
+        "TRACK_CLEAR": 7
+      },
+      "productionEligible": false
+    },
+    {
+      "text": "锁定屏幕和 USB，在右侧增加一个温度单位切换键",
+      "locks": [
+        "J1",
+        "J2"
+      ],
+      "diff": [
+        "原理图 U2、+SW3、+R13",
+        "PCB 位置 +R13、+SW3",
+        "网络布线 SDA、GND、SCL、3V3、EN、DN、DP、BOOT、USB_DP、VBUS、USB_DM、+UNIT",
+        "上盖开孔 +SW3",
+        "固件接口",
+        "固件配置文件",
+        "PCB 文件",
+        "装配 STEP 文件"
+      ],
+      "conflicts": [],
+      "summary": "复用报告 63 已布线工程，重新生成结构和固件，独立检查待复核",
+      "parts": 27,
+      "pins": 137,
+      "nets": 18,
+      "key": [
+        1990,
+        600,
+        0
+      ],
+      "screen": [
+        350,
+        850,
+        0
+      ],
+      "usb": [
+        1100,
+        206,
+        0
+      ],
+      "firmware": {
+        "file": "firmware.bin",
+        "bytes": 313920,
+        "sha256": "0a95f67466b8bcb3d8569d19adda91228fe3d82cba7b9e6e327456599345a80f"
+      },
+      "openings": 7,
+      "step": true,
+      "drc": 123,
+      "padErrors": {
+        "INTRA": 20,
+        "TRACK_CLEAR": 3
+      },
+      "productionEligible": false
+    }
+  ],
+  "sequence": [
+    "v1",
+    "v2",
+    "v1"
+  ]
+}

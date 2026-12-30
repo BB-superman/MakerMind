@@ -1,3 +1,4 @@
+import {currentBoard,pendingBoard,boardView,boardLocks,saveBoard,decideBoard} from "./c3-revisions.mjs";
 import {createHash,randomUUID} from "node:crypto";
 import {execFile} from "node:child_process";
 import {promisify} from "node:util";
@@ -10,10 +11,19 @@ import {carrierSpec} from "./carrier-spec.mjs";
 import {buildC3} from "./c3-board.mjs";
 import {buildC3Placement} from "./c3-build-pcb.mjs";
 
-export function c3Option(text){
+export function c3Option(text,previous){
+  if(previous&&!/温湿度计|SHT30/i.test(text)){
+    if(!/按键|按钮|温标|锁定|OLED|0x4[45]/i.test(text))return;
+    text="温湿度计，"+text;
+  }
   const spec=carrierSpec(text);
-  if(spec?.ports.length!==3||/锁定|不要按键|无按键|取消按键|不要按钮|无按钮|不要USB|电池供电|转接板|板载屏|外接传感器/i.test(text))return;
-  return {address:spec.ports[1].address,side:spec.key?.side||"right",displayAddress:spec.ports[2].address};
+  if(spec?.ports.length!==3||(!previous&&/锁定/.test(text))||/不要按键|无按键|取消按键|不要按钮|无按钮|不要USB|电池供电|转接板|板载屏|外接传感器/i.test(text))return;
+  const before=previous?.option;
+  const unitKey=/取消温标键|移除温标键|不要温标键/.test(text)?false:
+    /按键|按钮|切换键|温标键/.test(text)?true:before?.unitKey??false;
+  return {address:before&&!/0x4[45]/i.test(text)?before.address:spec.ports[1].address,
+    side:/左侧/.test(text)?"left":/右侧/.test(text)?"right":before?.side??"right",unitKey,
+    displayAddress:before&&!/0x3[cd]/i.test(text)?before.displayAddress:spec.ports[2].address};
 }
 
 export async function routeClimate(service,base,bin,geometry=base){
@@ -106,16 +116,17 @@ export async function buildClimate(service,options,bin,stage,{saved={},signal,ca
   return record;
 }
 
-export function climateActions({cadWorker,tasks,conversations,audit,service,bin,key,build=buildClimate,show}){
+export function climateActions({saveRevision=saveBoard,cadWorker,tasks,conversations,audit,service,bin,key,build=buildClimate,show}){
   const active=new Set();
   const preview=s=>{
     const run=s.climateRuns?.findLast(r=>r.planId===s.definition?.planId);
-    const option=s.kind==="none"&&s.mode==="auto"?c3Option(s.text):undefined;
-    if(!run)return {option};
+    const history=boardView(s),editable=s.mode==="auto";
+    const option=s.kind==="none"&&editable?c3Option(s.text,currentBoard(s)):undefined;
+    if(!run)return {option,history,editable};
     const task=tasks.tasks.get(run.id);
-    if(!task)return {option,run:run.finished?run:{...run,stage:"已中断，可重新生成",finished:true}};
+    if(!task)return {option,history,editable,run:run.finished?run:{...run,stage:"已中断，可重新生成",finished:true}};
     const t=tasks.publicTask(task);
-    return {option,run:{...run,candidatePath:run.candidatePath??run.checkpoints?.route?.result?.candidatePath,canCancel:t.canCancel,canResume:t.canResume,finished:!t.canCancel,
+    return {option,history,editable,run:{...run,candidatePath:run.candidatePath??run.checkpoints?.route?.result?.candidatePath,canCancel:t.canCancel,canResume:t.canResume,finished:!t.canCancel,
       stage:t.canCancel?t.progress.message:t.canResume?({cancelled:"已取消",interrupted:"已中断",failed:"生成失败"}[t.state]):run.stage,
       summary:t.error?.message??run.summary}};
   };
@@ -130,15 +141,15 @@ export function climateActions({cadWorker,tasks,conversations,audit,service,bin,
     const record=s.climateRuns?.findLast(r=>r.planId===planId);
     function check(){
       if(current(scope,planId)!==s||record?.id!==id||s.mode!=="auto"||s.running||s.onlineWrite||
-        s.climateRuns.at(-1)!==record)throw Error("立项或模式已变化，停止进入下一阶段");
+        s.climateRuns.at(-1)!==record||currentBoard(s)?.id!==record.base||pendingBoard(s))throw Error("立项或模式已变化，停止进入下一阶段");
     }
-    check();
     const log=async(type,details={})=>{
       conversations.save(s);
       await audit.append({type:"climate."+type,transactionId:id,taskId:id,details:{planId,scope,...details}});
     };
     const output=()=>({id,candidatePath:record.candidatePath,reviewMessage:record.summary||record.stage});
-    if(record.candidatePath)return output();
+    if(record?.id===id&&record.candidatePath&&s.climateHistory?.versions.some(v=>v.id===id))return output();
+    check();
     record.finished=false;
     delete record.summary;
     try{
@@ -153,6 +164,8 @@ export function climateActions({cadWorker,tasks,conversations,audit,service,bin,
         await onProgress({stage,completed,total:5,percent:completed*20,message:record.stage});
         await log(stage,{source});
       },{signal,cadWorker,saved:record.checkpoints??={}});
+      check();
+      saveRevision(s,record,result);
       Object.assign(record,result,{finished:true,stage:result.failures.length?"待复核":"已完成铺铜前检查"});
       await log("review",{evidence:result.evidence,failures:result.failures,compile:result.firmware?.compile,artifact:result.firmware?.artifact,stepReadback:result.shell?.stepReadback,assembly:result.shell?.assembly});
       return output();
@@ -162,18 +175,50 @@ export function climateActions({cadWorker,tasks,conversations,audit,service,bin,
       throw error;
     }
   };
-  async function handle(op,{scope,planId}){
+  async function handle(op,{scope,planId,id,action}){
     const s=current(scope,planId);
     const {option,run}=preview(s);
     if(op==="c3-status")return preview(s);
+    const busy=s.climateRuns?.some(r=>tasks.active.has(r.id))||active.has(scope);
+    if(op==="c3-version"){
+      const version=s.climateHistory?.versions.find(v=>v.id===id);
+      if(!version)throw Error("组合板版本不存在");
+      if(action==="show")show(version.candidatePath);
+      else{
+        if(busy||s.running||s.onlineWrite)throw Error("请等待当前任务结束");
+        if(action==="accept"||action==="restore"){
+          const run=s.climateRuns.find(r=>r.id===id);
+          for(const name of ["route","shell"]){
+            const saved=run.checkpoints[name];
+            if(checkpoint(saved.work,name).hash!==saved.hash)throw Error("工程或外壳文件发生变化，需重新复核");
+          }
+          const firmware=readFileSync(join(dirname(version.candidatePath),"firmware","firmware.bin"));
+          if(createHash("sha256").update(firmware).digest("hex")!==run.firmware.artifact.sha256)
+            throw Error("固件发生变化，需重新复核");
+        }
+        decideBoard(s,id,action);
+        conversations.save(s);
+        await audit.append({type:"climate."+action,transactionId:id,details:{scope,planId,version:version.version}});
+      }
+      return preview(s);
+    }
     if(op==="c3-show"){
       if(!run?.candidatePath)throw Error("尚无工程副本");
       show(run.candidatePath);
       return;
     }
-    if(op!=="c3-build"||!option||s.running||s.onlineWrite||active.has(scope)||run?.canCancel)
+    if(op!=="c3-build"||!option||s.running||s.onlineWrite||busy||pendingBoard(s)||run?.canCancel)
       throw Error("当前会话不可生成组合板");
-    const record={id:randomUUID(),planId,option,stage:"准备生成",finished:false};
+    const prev=currentBoard(s);
+    const locks=boardLocks(s.text,prev);
+    if(prev){
+      option.locked=Object.fromEntries(locks.map(ref=>{
+        const pose=prev.snapshot.poses[ref];
+        if(!pose)throw Error("未找到锁定位号 "+ref);
+        return [ref,pose];
+      }));
+    }
+    const record={id:randomUUID(),planId,option,base:prev?.id,locks,stage:"准备生成",finished:false};
     active.add(scope);
     try{
       (s.climateRuns??=[]).push(record);

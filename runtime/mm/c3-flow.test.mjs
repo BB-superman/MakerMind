@@ -11,12 +11,12 @@ function fixture(build,root=mkdtempSync(join(tmpdir(),"mm-c3-task-")),restored){
   const tasks=new TaskManager({root});
   const s=restored??{scope:"a",mode:"auto",kind:"none",text:"桌面温湿度计，左侧按键，0x45",definition:{key:"key",planId:"plan"}};
   const events=[],saved=[];
-  const actions=climateActions({tasks,build,bin:()=>"cli",key:()=>"key",audit:{append:e=>events.push(e.type)},
+  const actions=climateActions({saveRevision:()=>{},tasks,build,bin:()=>"cli",key:()=>"key",audit:{append:e=>events.push(e.type)},
     conversations:{state:()=>s,save:x=>saved.push(structuredClone(x))}});
   return {s,events,saved,tasks,root,...actions};
 }
 test("C3 creation keeps alternatives explicit",()=>{
-  assert.deepEqual(c3Option("桌面温湿度计，左侧按键，0x45"),{side:"left",address:69,displayAddress:60});
+  assert.deepEqual(c3Option("桌面温湿度计，左侧按键，0x45"),{side:"left",address:69,displayAddress:60,unitKey:true});
   for(const text of ["无主控分压器","RC 滤波器","温湿度计无屏","温湿度计不要按键","锁定温湿度计","温湿度计裸片"])
     assert.equal(c3Option(text),undefined);
 });

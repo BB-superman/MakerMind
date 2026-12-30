@@ -17,7 +17,7 @@ export function climateShellJob(text,snapshot,outDir){
   const wallMm=1.8,baseThicknessMm=1.8,standoffHeightMm=2.5;
   const frontPort={xMm:centers.J2.xMm,zMm:baseThicknessMm+standoffHeightMm+board.thicknessMm+1.6,
     widthMm:12,heightMm:5.4};
-  const cutouts=["SW1","SW2","SW3","J1"].map(ref=>({
+  const cutouts=["SW1","SW2",...(centers.SW3?["SW3"]:[]),"J1"].map(ref=>({
     id:ref,targetRef:ref,...centers[ref],diameterMm:ref==="J1"?10.8:6.4
   }));
   for(const offset of [-2,0,2])cutouts.push({id:"vent"+offset,targetRef:"U1",...centers.U1,

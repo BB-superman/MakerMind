@@ -15,7 +15,11 @@ type Step = {
 }
 type Evidence = { planId?: string; checks: [string, string][]; report: boolean }
 type Climate = {
-  option?: { address: number; side: string; displayAddress: number }
+  editable?: boolean
+  history?: { current: string; versions: {
+    id: string; version: number; status: string; locks: string[]; diff: string[]; conflicts: string[]; summary: string
+  }[] }
+  option?: { address: number; side: string; unitKey: boolean; displayAddress: number }
   run?: { id: string; canCancel?: boolean; canResume?: boolean; stage: string; finished: boolean; summary?: string; candidatePath?: string }
 }
 type Plan = {
@@ -115,7 +119,17 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
     return () => { live = false; clearInterval(timer) }
   }, [scope, planId, tracking, !!plan?.climate])
   if (!text || !plan) return null
-  const { option, run } = plan.climate ?? {}
+  const { option, run, history: boards, editable } = plan.climate ?? {}
+  const candidate = boards?.versions.find(v => v.status === 'candidate')
+  const changeBoard = async (id: string, action: string) => {
+    try {
+      setResult('')
+      const climate = await window.makerMind?.('c3-version', { scope, planId, id, action })
+      setPlan(p => p && p.planId === planId ? { ...p, climate } : p)
+    } catch (e) {
+      setResult(String(e))
+    }
+  }
   const controlClimate = async (action: 'task-cancel' | 'task-resume') => {
     if (!run) return
     setResult('')
@@ -157,6 +171,23 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
         <Button size="sm" variant="outline" disabled={!plan.carrier} onClick={() => void decide('discard', pending.id)}>放弃</Button>
       </>}
     </div>}
+    {boards && <section className="space-y-1">
+      <strong>组合板开发版本 · 未获生产资格</strong>
+      {boards.versions.map(v => <details key={v.id} open={v.status === 'candidate'}>
+        <summary>V{v.version} · {v.id === boards.current ? '当前' : v.status === 'candidate' ? '候选' : v.status === 'discarded' ? '已放弃' : '历史'}</summary>
+        {v.locks.length > 0 && <p>锁定 {v.locks.join('、')}</p>}
+        {v.diff.map(line => <p key={line}>{line}</p>)}
+        {v.conflicts.map(line => <p role="alert" key={line}>{line}</p>)}
+        <p>{v.summary}</p>
+        <Button size="sm" variant="outline" onClick={() => void changeBoard(v.id,'show')}>查看副本</Button>
+        {editable && v.status === 'candidate' && <>
+          <Button size="sm" disabled={tracking || !!v.conflicts.length} onClick={() => void changeBoard(v.id,'accept')}>接受为开发版本</Button>
+          <Button size="sm" disabled={tracking} variant="outline" onClick={() => void changeBoard(v.id,'discard')}>放弃</Button>
+        </>}
+        {editable && !candidate && v.status === 'accepted' && v.id !== boards.current &&
+          <Button size="sm" disabled={tracking} onClick={() => void changeBoard(v.id,'restore')}>恢复此版本</Button>}
+      </details>)}
+    </section>}
     {run && <div role="status" className="break-words">
       <p>组合板 · {run.stage}</p><p>{run.summary}</p>
       {run.canCancel && <Button size="sm" variant="outline" onClick={() => void controlClimate('task-cancel')}>取消组合板任务</Button>}
@@ -164,8 +195,8 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
       {run.candidatePath && <Button size="sm" variant="outline" onClick={() =>
         void window.makerMind?.('c3-show', { scope, planId }).catch(e => setResult(String(e)))}>查看工程副本</Button>}
     </div>}
-    {option && !pending && <div className="space-y-1 py-1">
-      <p>本地双层组合板 · ESP32-C3-MINI-1、板载 SHT30（0x{option.address.toString(16)}）、外接 OLED（方案地址 0x{option.displayAddress.toString(16)}）、USB-C 供电、启动和复位键、{option.side === 'left' ? '左' : '右'}侧温标键。独立副本，未铺铜。</p>
+    {option && !pending && !candidate && <div className="space-y-1 py-1">
+      <p>本地双层组合板 · ESP32-C3-MINI-1、板载 SHT30（0x{option.address.toString(16)}）、外接 OLED（方案地址 0x{option.displayAddress.toString(16)}）、USB-C 供电、启动和复位键{option.unitKey ? (option.side === 'left' ? '、左侧温标键' : '、右侧温标键') : '，无温标键'}。独立副本，未铺铜。</p>
       <Button size="sm" disabled={tracking} onClick={async () => {
         setBuilding(true)
         setResult('')
@@ -177,7 +208,7 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
         } finally {
           setBuilding(false)
         }
-      }}>{run ? '重新生成组合板副本' : '确认生成组合板、固件与外壳'}</Button>
+      }}>{boards ? '生成改版候选' : run ? '重新生成组合板副本' : '确认生成组合板、固件与外壳'}</Button>
     </div>}
     {plan.carrier && !pending && <div className="space-y-1 py-1">
       <p>转接板建议 · {plan.carrier.ports.map(p => p.module).join(' + ')}{plan.carrier.key && ' + 消抖按键'}</p>

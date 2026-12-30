@@ -711,7 +711,7 @@ export async function startMakerMind() {
       !/^file:.*\/renderer\/index\.html(?:[?#]|$)/.test(frame.url)
     )
       throw Error("非本地工作台");
-    if (["c3-build","c3-status","c3-show"].includes(op))return climate.handle(op,args);
+    if (["c3-build","c3-status","c3-show","c3-version"].includes(op))return climate.handle(op,args);
     if (op === "carrier-version") {
       const s=conversations.state(args.scope);
       const h=s.carrierHistory;

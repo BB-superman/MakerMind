@@ -27,6 +27,7 @@ export function placeC3(design,geometry,{locked={},side="right"}={}){
   const anchors={U2:[Math.round(w/2),h-450,0],J2:[Math.round(w/2),206,0],
     U1:[170,h-160,0],J1:[350,Math.round(h/2),0],U3:[610,350,0],
     SW1:[200,180,0],SW2:[w-210,180,0],SW3:[side==="left"?210:w-210,600,0]};
+  if(!byRef.has("SW3"))delete anchors.SW3;
   const targets={C1:["U1","5"],C2:["U2","3"],C3:["U2","3"],C4:["U2","8"],
     C5:["U3","1"],C6:["U3","5"],R11:["U2","26"],R12:["U2","27"]};
   function legal(ref,box){

@@ -12,7 +12,7 @@ export function c3Board(read,options={}){
   const c=(id,value,net)=>({id,symbol:"CAP",footprint:"C0603",value,pins:{1:net,2:"GND"}});
   const sw=(id,net)=>({...read("button-debounce").parts.find(p=>p.id==="SW1"),id,pins:{1:"GND",2:"GND",3:net,4:net}});
   const pins=Object.fromEntries(Array.from({length:53},(_,i)=>[i+1,[1,2,11,14].includes(i+1)||i+1>=36?"GND":"NC"]));
-  Object.assign(pins,{3:"3V3",5:"STRAP2",6:"UNIT",8:"EN",19:"SDA",20:"SCL",22:"STRAP8",23:"BOOT",26:"USB_DM",27:"USB_DP"});
+  Object.assign(pins,{3:"3V3",5:"STRAP2",6:options.unitKey===false?"NC":"UNIT",8:"EN",19:"SDA",20:"SCL",22:"STRAP8",23:"BOOT",26:"USB_DM",27:"USB_DP"});
   const groups=[
     ["ESP32-C3",[{id:"U2",ic:"ESP32-C3-MINI-1-N4",lcsc:"C2838502",pins},
       c("C2","10uF","3V3"),c("C3","100nF","3V3"),r("R5","10k","EN","3V3"),c("C4","1uF","EN"),
@@ -23,7 +23,7 @@ export function c3Board(read,options={}){
       r("R9","5.1k","CC1","GND"),r("R10","5.1k","CC2","GND"),r("R11","22","DN","USB_DM"),r("R12","22","DP","USB_DP")]],
     ["POWER",[{id:"U3",ic:"AP2112K-3.3TRG1",lcsc:"C51118",pins:{1:"VBUS",2:"GND",3:"VBUS",4:"NC",5:"3V3"}},
       c("C5","4.7uF","VBUS"),c("C6","10uF","3V3")]],
-    ["KEYS",[sw("SW1","BOOT"),sw("SW2","EN"),sw("SW3","UNIT"),r("R13","10k","UNIT","3V3")]]
+    ["KEYS",[sw("SW1","BOOT"),sw("SW2","EN"),...(options.unitKey===false?[]:[sw("SW3","UNIT"),r("R13","10k","UNIT","3V3")])]]
   ];
   for(const [title,items] of groups){
     d.parts.push(...items);

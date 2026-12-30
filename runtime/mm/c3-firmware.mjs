@@ -15,19 +15,27 @@ export function climateSpec(snapshot,displayAddress=0x3c){
     return pin.net;
   }
   const host={};
+  const hasKey=!!parts.SW3;
   for(const [number,gpio] of [[6,3],[19,5],[20,6]]){
+    if(!hasKey&&number===6){
+      const pin=Object.values(parts.U2.pinInfoMap).find(p=>String(p.number)==="6");
+      const pad=placement.find(c=>c.ref==="U2")?.pads.find(p=>String(p.num)==="6");
+      if(!pin||!pad||pin.net||pad.net)throw Error("未使用的 GPIO3 应悬空");
+      continue;
+    }
     const signal=net("U2",number);
     if(!["SDA","SCL","UNIT"].includes(signal)||Object.hasOwn(host,signal))throw Error("GPIO 映射冲突");
     host[signal]=gpio;
   }
   for(const [ref,nets] of Object.entries({J1:["3V3","SDA","SCL","GND"],U1:["SDA","ADDR",null,"SCL","3V3"],
-    SW3:["GND","GND","UNIT","UNIT"],R3:["ADDR"]}))
+    ...(hasKey?{SW3:["GND","GND","UNIT","UNIT"]}:{}),R3:["ADDR"]}))
     nets.forEach((name,i)=>{if(name)net(ref,i+1,name)});
+  if(host.SDA==null||host.SCL==null||(hasKey&&host.UNIT==null))throw Error("缺少 GPIO 映射");
   const strap=net("R3",2);
   if(!["GND","3V3"].includes(strap))throw Error("SHT30 地址选择无效");
   if(![0x3c,0x3d].includes(displayAddress))throw Error("OLED 地址无效");
   return {ports:[{sda:host.SDA,scl:host.SCL},{address:strap==="GND"?0x44:0x45},
-    {address:displayAddress}],key:{gpio:host.UNIT,net:"UNIT"}};
+    {address:displayAddress}],key:hasKey?{gpio:host.UNIT,net:"UNIT"}:null};
 }
 
 export function emitClimateFirmware(work,snapshot,displayAddress){

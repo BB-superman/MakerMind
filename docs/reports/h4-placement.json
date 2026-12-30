@@ -1,0 +1,194 @@
+[
+  {
+    "rule": "edge",
+    "normal": "placement edge normal",
+    "violation": "placement edge violation",
+    "boundary": "placement edge boundary",
+    "missing": "placement edge missing",
+    "gaming": "placement edge gaming"
+  },
+  {
+    "rule": "clearance",
+    "normal": "placement clearance normal",
+    "violation": "placement clearance violation",
+    "boundary": "placement clearance boundary",
+    "missing": "placement clearance missing",
+    "gaming": "placement clearance gaming"
+  },
+  {
+    "rule": "lock",
+    "normal": "placement lock normal",
+    "violation": "placement lock violation",
+    "boundary": "placement lock boundary",
+    "missing": "placement lock missing",
+    "gaming": "placement lock gaming"
+  },
+  {
+    "rule": "keepout",
+    "normal": "placement keepout normal",
+    "violation": "placement keepout violation",
+    "boundary": "placement keepout boundary",
+    "missing": "placement keepout missing",
+    "gaming": "placement keepout gaming"
+  },
+  {
+    "rule": "module_span",
+    "normal": "placement module_span normal",
+    "violation": "placement module_span violation",
+    "boundary": "placement module_span boundary",
+    "missing": "placement module_span missing",
+    "gaming": "placement module_span gaming"
+  },
+  {
+    "rule": "critical_distance",
+    "normal": "placement critical_distance normal",
+    "violation": "placement critical_distance violation",
+    "boundary": "placement critical_distance boundary",
+    "missing": "placement critical_distance missing",
+    "gaming": "placement critical_distance gaming"
+  },
+  {
+    "rule": "thermal_gap",
+    "normal": "placement thermal_gap normal",
+    "violation": "placement thermal_gap violation",
+    "boundary": "placement thermal_gap boundary",
+    "missing": "placement thermal_gap missing",
+    "gaming": "placement thermal_gap gaming"
+  },
+  {
+    "rule": "thermal_via_count",
+    "normal": "placement thermal_via_count normal",
+    "violation": "placement thermal_via_count violation",
+    "boundary": "placement thermal_via_count boundary",
+    "missing": "placement thermal_via_count missing",
+    "gaming": "placement thermal_via_count gaming"
+  },
+  {
+    "rule": "density",
+    "normal": "placement density normal",
+    "violation": "placement density violation",
+    "boundary": "placement density boundary",
+    "missing": "placement density missing",
+    "gaming": "placement density gaming"
+  },
+  {
+    "rule": "congestion",
+    "normal": "placement congestion normal",
+    "violation": "placement congestion violation",
+    "boundary": "placement congestion boundary",
+    "missing": "placement congestion missing",
+    "gaming": "placement congestion gaming"
+  },
+  {
+    "rule": "maxWidth",
+    "normal": "placement maxWidth normal",
+    "violation": "placement maxWidth violation",
+    "boundary": "placement maxWidth boundary",
+    "missing": "placement maxWidth missing",
+    "gaming": "placement maxWidth gaming"
+  },
+  {
+    "rule": "maxHeight",
+    "normal": "placement maxHeight normal",
+    "violation": "placement maxHeight violation",
+    "boundary": "placement maxHeight boundary",
+    "missing": "placement maxHeight missing",
+    "gaming": "placement maxHeight gaming"
+  },
+  {
+    "rule": "alignment",
+    "normal": "placement alignment normal",
+    "violation": "placement alignment violation",
+    "boundary": "placement alignment boundary",
+    "missing": "placement alignment missing",
+    "gaming": "placement alignment gaming"
+  },
+  {
+    "rule": "pitch",
+    "normal": "placement pitch normal",
+    "violation": "placement pitch violation",
+    "boundary": "placement pitch boundary",
+    "missing": "placement pitch missing",
+    "gaming": "placement pitch gaming"
+  },
+  {
+    "rule": "angle",
+    "normal": "placement angle normal",
+    "violation": "placement angle violation",
+    "boundary": "placement angle boundary",
+    "missing": "placement angle missing",
+    "gaming": "placement angle gaming"
+  },
+  {
+    "rule": "silkscreen_angle",
+    "normal": "placement silkscreen_angle normal",
+    "violation": "placement silkscreen_angle violation",
+    "boundary": "placement silkscreen_angle boundary",
+    "missing": "placement silkscreen_angle missing",
+    "gaming": "placement silkscreen_angle gaming"
+  },
+  {
+    "rule": "silkscreen_courtyard",
+    "normal": "placement silkscreen_courtyard normal",
+    "violation": "placement silkscreen_courtyard violation",
+    "boundary": "placement silkscreen_courtyard boundary",
+    "missing": "placement silkscreen_courtyard missing",
+    "gaming": "placement silkscreen_courtyard gaming"
+  },
+  {
+    "rule": "silkscreen_edge",
+    "normal": "placement silkscreen_edge normal",
+    "violation": "placement silkscreen_edge violation",
+    "boundary": "placement silkscreen_edge boundary",
+    "missing": "placement silkscreen_edge missing",
+    "gaming": "placement silkscreen_edge gaming"
+  },
+  {
+    "rule": "orientation",
+    "normal": "placement orientation normal",
+    "violation": "placement orientation violation",
+    "boundary": "placement orientation boundary",
+    "missing": "placement orientation missing",
+    "gaming": "placement orientation gaming"
+  },
+  {
+    "rule": "setback",
+    "normal": "placement setback normal",
+    "violation": "placement setback violation",
+    "boundary": "placement setback boundary",
+    "missing": "placement setback missing",
+    "gaming": "placement setback gaming"
+  },
+  {
+    "rule": "blocked_access",
+    "normal": "placement blocked_access normal",
+    "violation": "placement blocked_access violation",
+    "boundary": "placement blocked_access boundary",
+    "missing": "placement blocked_access missing",
+    "gaming": "placement blocked_access gaming"
+  },
+  {
+    "rule": "group_layer",
+    "normal": "placement group_layer normal",
+    "violation": "placement group_layer violation",
+    "boundary": "placement group_layer boundary",
+    "missing": "placement group_layer missing",
+    "gaming": "placement group_layer gaming"
+  },
+  {
+    "rule": "expectedRefs",
+    "normal": "placement expectedRefs normal",
+    "violation": "placement expectedRefs violation",
+    "boundary": "placement expectedRefs boundary",
+    "missing": "placement expectedRefs missing",
+    "gaming": "placement expectedRefs gaming"
+  },
+  {
+    "rule": "whitespace",
+    "normal": "placement whitespace normal",
+    "violation": "placement whitespace violation",
+    "boundary": "placement whitespace boundary",
+    "missing": "placement whitespace missing",
+    "gaming": "placement whitespace gaming"
+  }
+]

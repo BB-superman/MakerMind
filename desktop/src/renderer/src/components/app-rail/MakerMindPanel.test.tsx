@@ -81,3 +81,22 @@ it('loads the extension market on demand and shows registered menu locations', a
   expect(screen.getByText('管理 MCP 服务')).toBeTruthy()
   expect(api.mock.calls.some(([op]) => op === 'market-install')).toBe(false)
 })
+
+it('searches beyond the current extension page and resets pagination', async () => {
+  const items = Array.from({ length: 51 }, (_, i) => ({ id: String(i), name: '测试扩展' + i, version: '1.0.0' }))
+  window.makerMind = vi.fn(async (op: string) => {
+    if (op === 'market-list') return { session: '', items, installed: [], notice: '' }
+    if (op === 'skills-list' || op === 'block-list') return []
+    return {}
+  })
+  render(<MakerMindPanel page="mmModules" />)
+  fireEvent.click(screen.getByRole('button', { name: '嘉立创扩展' }))
+  fireEvent.click(await screen.findByRole('button', { name: '下一页' }))
+  expect(screen.getByText('测试扩展20 · 1.0.0')).toBeTruthy()
+  expect(screen.queryByText('测试扩展50 · 1.0.0')).toBeNull()
+  const search = screen.getByLabelText('搜索嘉立创扩展')
+  fireEvent.change(search, { target: { value: '测试扩展50' } })
+  expect(screen.getByText('测试扩展50 · 1.0.0')).toBeTruthy()
+  fireEvent.change(search, { target: { value: '' } })
+  expect(screen.getByText('匹配 51 项 · 第 1/3 页')).toBeTruthy()
+})

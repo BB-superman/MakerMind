@@ -28,9 +28,11 @@ export function ExtensionMarket({ revision }: { revision: number }) {
   const [query, setQuery] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [page, setPage] = useState(0)
   const [local, setLocal] = useState(false)
   useEffect(() => {
     let active = true
+    setPage(0)
     setBusy(true)
     void window.makerMind?.('market-list', { refresh: revision > 0 })
       .then(value => { if (active) setData(value) })
@@ -56,19 +58,29 @@ export function ExtensionMarket({ revision }: { revision: number }) {
   }
   const items = (local ? data?.installed : data?.items) ?? []
   const visible = items.filter(item => [item.name, item.publisher, item.description, item.id].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const pageSize = 20
+  const pages = Math.ceil(visible.length / pageSize)
+  const current = Math.max(0, Math.min(page, pages - 1))
   return <section aria-label="嘉立创扩展广场" className="space-y-2">
     <p>扩展在嘉立创编辑器内运行。安装前请核对发布者与许可，安装不会自动开放外部交互。</p>
     <div className="my-2 flex flex-wrap gap-1">
-      <Button size="sm" variant={local ? 'outline' : 'default'} onClick={() => setLocal(false)}>广场首页 {data?.items.length}</Button>
-      <Button size="sm" variant={local ? 'default' : 'outline'} onClick={() => setLocal(true)}>会话已识别 {data?.installed.length}</Button>
+      <Button size="sm" variant={local ? 'outline' : 'default'} onClick={() => { setLocal(false); setPage(0) }}>扩展目录 {data?.items.length}</Button>
+      <Button size="sm" variant={local ? 'default' : 'outline'} onClick={() => { setLocal(true); setPage(0) }}>会话已识别 {data?.installed.length}</Button>
       {busy && <p role="status">正在读取扩展或等待安装回读…</p>}
     </div>
-    <input aria-label="搜索嘉立创扩展" className="w-full rounded border bg-transparent p-2" placeholder="搜索名称、功能或发布者" value={query} onChange={e => setQuery(e.target.value)} />
+    <input aria-label="搜索嘉立创扩展" className="w-full rounded border bg-transparent p-2" placeholder="搜索名称、功能或发布者" value={query} onChange={e => { setQuery(e.target.value); setPage(0) }} />
     {data && !data.session && <p>请先连接嘉立创 EDA 会话，再刷新安装。</p>}
     {data?.notice && <p role="alert">{data.notice}</p>}
     {message && <p role="status">{message}</p>}
+    {pages > 0 && <nav aria-label="扩展分页" className="flex flex-wrap items-center gap-2">
+      <span>匹配 {visible.length} 项 · 第 {current + 1}/{pages} 页</span>
+      {pages > 1 && <>
+        <Button size="sm" variant="outline" disabled={!current} onClick={() => setPage(current - 1)}>上一页</Button>
+        <Button size="sm" variant="outline" disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}>下一页</Button>
+      </>}
+    </nav>}
     <div className="divide-y">
-      {visible.map(item => {
+      {visible.slice(current * pageSize, (current + 1) * pageSize).map(item => {
         const found = data?.installed.find(x => x.id === item.id)
         return <article key={item.id} className="space-y-1 py-3 break-all">
           <strong>{item.name} · {item.version}</strong>

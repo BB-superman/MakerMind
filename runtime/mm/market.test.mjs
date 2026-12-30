@@ -41,3 +41,29 @@ test("install started alone remains pending and stale selections are rejected",a
   await assert.rejects(f.market.install({session,id,version}));
   assert.equal(f.calls.filter(a=>a[0]==="extension").length,1);
 });
+test("catalogue loads all pages once and keeps the complete cache on a partial refresh",async()=>{
+  const pages=[];
+  let broken=false;
+  const market=marketService({eda:{},request:async url=>{
+    const page=Number(new URL(url).searchParams.get("page"));
+    pages.push(page);
+    const lists=Array.from({length:page===1?50:1},(_,i)=>({
+      ext_uuid:String((page-1)*50+i).padStart(32,"0"),version,name:"item-"+page+"-"+i
+    }));
+    if(broken&&page===2)lists[0].ext_uuid="0".repeat(32);
+    return {ok:true,json:async()=>({code:0,result:{page,total:51,lists}})};
+  }});
+  const [a,b]=await Promise.all([market.list(),market.list()]);
+  assert.deepEqual(pages,[1,2]);
+  assert.equal(a.items.length,51);
+  assert.equal(b.items[50].name,"item-2-0");
+  broken=true;
+  const stale=await market.list(true);
+  assert.match(stale.notice,/上次读取/);
+  assert.deepEqual(stale.items,a.items);
+  assert.equal((await market.list()).notice,stale.notice);
+});
+test("homepage fallback discloses partial coverage",async()=>{
+  const {market}=fixture(false);
+  assert.match((await market.list()).notice,/仅显示广场首页/);
+});

@@ -1,6 +1,39 @@
 import {invoke} from "./eda.mjs";
 import {setTimeout as delay} from "node:timers/promises";
 
+function entry(item){
+  if(/^[a-z0-9]{32}$/i.test(item.ext_uuid)&&/^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(item.version)){
+    const id=item.ext_uuid;
+    return {id,version:item.version,name:item.display_name||item.name,
+      publisher:item.publisher||item.nickname||"未知",license:item.license||"未标注",
+      description:String(item.description||"").slice(0,500),installs:item.install_num};
+  }
+}
+
+async function readCatalog(request){
+  const signal=AbortSignal.timeout(15000);
+  const items=new Map();
+  let total;
+  for(let page=1;;page++){
+    const url="https://jlc-ext.com/api/v1/extensions/search?page="+page+"&pageSize=50";
+    const res=await request(url,{signal});
+    if(!res.ok)throw Error("广场返回 HTTP "+res.status);
+    const {code,result}=await res.json();
+    if(code!==0||result?.page!==page||!Array.isArray(result.lists)||!Number.isSafeInteger(result.total)||
+       result.total<1)throw Error("扩展目录响应异常");
+    total??=result.total;
+    if(result.total!==total)throw Error("扩展目录已更新，请刷新");
+    for(const item of result.lists){
+      const ext=entry(item);
+      if(ext)items.set(ext.id,ext);
+    }
+    if(page>=Math.ceil(total/50)){
+      if(items.size!==total)throw Error("目录不完整，已识别 "+items.size+"/"+total);
+      return [...items.values()];
+    }
+  }
+}
+
 export function parseMarket(html){
   // Read only the JSON payload shipped with the public catalogue. Never evaluate page scripts.
   const stream=Array.from(html.matchAll(/<script[^>]*>self\.__next_f\.push\((\[1,".*?"\])\)<\/script>/gs),
@@ -12,13 +45,8 @@ export function parseMarket(html){
     try{tree=JSON.parse(line.slice(line.indexOf(":")+1))}catch{continue}
     function visit(item){
       if(!item||typeof item!=="object")return;
-      if(/^[a-z0-9]{32}$/i.test(item.ext_uuid)&&/^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(item.version)){
-        const id=item.ext_uuid;
-        entries.set(id,{id,version:item.version,name:item.display_name||item.name,
-          publisher:item.publisher||item.nickname||"未知",license:item.license||"未标注",
-          description:String(item.description||"").slice(0,500),installs:item.install_num});
-        return;
-      }
+      const ext=entry(item);
+      if(ext){entries.set(ext.id,ext);return}
       Object.values(item).forEach(visit);
     }
     visit(tree);
@@ -28,7 +56,24 @@ export function parseMarket(html){
 }
 
 export function marketService({eda,audit,request=fetch,run=invoke,wait=delay}){
-  let catalog=[];
+  let catalog=[],notice="",pending;
+  async function update(){
+    try{
+      catalog=await readCatalog(request);
+      notice="";
+    }catch(e){
+      if(catalog.length){
+        notice="更新失败，显示上次读取的扩展。"+e.message;
+        return;
+      }
+      try{
+        const res=await request("https://jlc-ext.com/",{signal:AbortSignal.timeout(15000)});
+        if(!res.ok)throw Error("广场返回 HTTP "+res.status);
+        catalog=parseMarket(await res.text());
+        notice="仅显示广场首页，完整目录读取失败。"+e.message;
+      }catch(err){notice=err.message}
+    }
+  }
   const inventory=async session=>{
     if(!session)return [];
     const rows=await run(eda.exe,["functions","--session",session]);
@@ -39,19 +84,16 @@ export function marketService({eda,audit,request=fetch,run=invoke,wait=delay}){
   return {
     async list(refresh=false){
       const session=eda.selected?String(eda.selected):"";
-      let notice="";
-      if(!catalog.length||refresh){
-        try{
-          const res=await request("https://jlc-ext.com/",{signal:AbortSignal.timeout(15000)});
-          if(!res.ok)throw Error("广场返回 HTTP "+res.status);
-          catalog=parseMarket(await res.text());
-        }catch(e){notice=e.message}
+      if(!catalog.length||refresh||pending){
+        pending??=update().finally(()=>{pending=undefined});
+        await pending;
       }
+      let message=notice;
       let installed=[];
       if(session){
-        try{installed=await inventory(session)}catch(e){notice+=" 无法读取当前会话扩展列表 "+e.message}
+        try{installed=await inventory(session)}catch(e){message+=" 无法读取当前会话扩展列表 "+e.message}
       }
-      return {session,notice,items:catalog,installed};
+      return {session,notice:message,items:catalog,installed};
     },
     async install({session,id,version}){
       const ext=catalog.find(x=>x.id===id&&x.version===version);

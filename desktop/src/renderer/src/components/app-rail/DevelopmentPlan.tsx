@@ -1,3 +1,4 @@
+import { BoardWorkspace, type BoardAudit, type BoardHistory } from './BoardWorkspace'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,12 +15,9 @@ type Step = {
   verificationEvidence: { path: string; summary: string; version: number }[]
 }
 type Evidence = { planId?: string; checks: [string, string][]; report: boolean }
-type BoardAudit = { checks: { id: string; state: string; message: string; tool: string; evidence: string[] }[] }
 type Climate = {
   editable?: boolean
-  history?: { current: string; versions: {
-    id: string; version: number; status: string; locks: string[]; diff: string[]; conflicts: string[]; summary: string; exported?: boolean; audit?: BoardAudit
-  }[] }
+  history?: BoardHistory
   option?: { address: number; side: string; unitKey: boolean; displayAddress: number }
   run?: { id: string; canCancel?: boolean; canResume?: boolean; stage: string; finished: boolean; summary?: string; candidatePath?: string }
 }
@@ -171,8 +169,19 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
   }
   const evidence = pending?.evidence ?? history?.evidence
   const built = !!run?.candidatePath || (!!evidence && evidence.planId === plan.planId)
-  return <details className="max-h-44 overflow-y-auto text-xs">
-    <summary>开发计划预览 · {plan.tasks.length} 步 · {built ? "已生成本地样件，待验收" : "当前计划尚未生成样件"}</summary>
+  return <section className="min-w-0 space-y-2 text-xs">
+    {run && (!run.finished || run.canResume || !boards) && <div role="status" className="space-y-1 break-words rounded-lg border p-2">
+      <strong>组合板 · {run.stage}</strong>
+      {run.summary && <p>{run.summary}</p>}
+      {run.canCancel && <Button size="sm" variant="outline" onClick={() => void controlClimate('task-cancel')}>取消组合板任务</Button>}
+      {run.canResume && option && <Button size="sm" onClick={() => void controlClimate('task-resume')}>从已保存阶段继续</Button>}
+      {run.candidatePath && <Button size="sm" variant="outline" onClick={() =>
+        void window.makerMind?.('c3-show', { scope, planId }).catch(e => setResult(String(e)))}>查看工程副本</Button>}
+    </div>}
+    {boards && <BoardWorkspace key={scope + planId} boards={boards} reviews={reviews} editable={editable} tracking={tracking} change={changeBoard} result={result} />}
+    {result && <p role="status" className="break-all">{result}</p>}
+    <details className="space-y-2">
+    <summary className="cursor-pointer text-muted-foreground">{boards ? '开发计划与生成选项' : '查看开发计划'} · {plan.tasks.length} 步</summary>
     {history && <div className="space-y-1">
       <Button size="sm" variant="outline" onClick={() => void decide('show', history.currentId)}>查看当前转接板 V{history.current}</Button>
       {history.evidence?.report && <Button size="sm" variant="outline" onClick={() => void decide('report', history.currentId)}>当前成果页</Button>}
@@ -187,47 +196,6 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
         <Button size="sm" disabled={!!pending.conflicts.length || !plan.carrier} onClick={() => void decide('accept', pending.id)}>接受</Button>
         <Button size="sm" variant="outline" disabled={!plan.carrier} onClick={() => void decide('discard', pending.id)}>放弃</Button>
       </>}
-    </div>}
-    {boards && <section className="space-y-1">
-      <strong>组合板开发版本 · 未获生产资格</strong>
-      {boards.versions.map(v => <details key={v.id} open={v.status === 'candidate'}>
-        <summary>V{v.version} · {v.id === boards.current ? '当前' : v.status === 'candidate' ? '候选' : v.status === 'discarded' ? '已放弃' : '历史'}</summary>
-        {v.locks.length > 0 && <p>锁定 {v.locks.join('、')}</p>}
-        {v.diff.map(line => <p key={line}>{line}</p>)}
-        {v.conflicts.map(line => <p role="alert" key={line}>{line}</p>)}
-        <p>{v.summary}</p>
-        <details>
-          <summary>版本审计 · {reviews[v.id] ? '已重新核对' : '上次记录'}</summary>
-          <Button size="sm" variant="outline" onClick={() => void changeBoard(v.id,'audit')}>重新核对证据</Button>
-          {(reviews[v.id] ?? v.audit)?.checks.map(c => <div key={c.id}>
-            <p>{({passed:'通过',failed:'失败',warning:'警告',unverified:'未验证'} as Record<string,string>)[c.state]} · {c.tool} · {c.message}</p>
-            <small>{c.evidence.join(' · ')}</small>
-            {editable && c.id === 'firmware' && c.state === 'failed' &&
-              <Button size="sm" disabled={tracking} onClick={() => void changeBoard(v.id,'repair')}>从缓存恢复缺失固件</Button>}
-          </div>)}
-        </details>
-        <Button size="sm" variant="outline" onClick={() => void changeBoard(v.id,'show')}>查看副本</Button>
-        <Button size="sm" variant="outline" disabled={tracking} onClick={() => void changeBoard(v.id,'inspect-step')}>MCP 检查装配 STEP</Button>
-        {editable && <Button size="sm" variant="outline" disabled={tracking} onClick={() => void changeBoard(v.id,'slice')}>拓竹本地切片 · 不打印</Button>}
-        {editable && <Button size="sm" variant="outline" disabled={tracking} onClick={() => void changeBoard(v.id,'export')}>{v.exported ? '重新导出开发包' : '导出成果页和开发包'}</Button>}
-        {v.exported && <>
-          <Button size="sm" onClick={() => void changeBoard(v.id,'page')}>打开三维成果页</Button>
-          <Button size="sm" variant="outline" onClick={() => void changeBoard(v.id,'archive')}>定位 ZIP</Button>
-        </>}
-        {editable && v.status === 'candidate' && <>
-          <Button size="sm" disabled={tracking || !!v.conflicts.length} onClick={() => void changeBoard(v.id,'accept')}>接受为开发版本</Button>
-          <Button size="sm" disabled={tracking} variant="outline" onClick={() => void changeBoard(v.id,'discard')}>放弃</Button>
-        </>}
-        {editable && !candidate && v.status === 'accepted' && v.id !== boards.current &&
-          <Button size="sm" disabled={tracking} onClick={() => void changeBoard(v.id,'restore')}>恢复此版本</Button>}
-      </details>)}
-    </section>}
-    {run && <div role="status" className="break-words">
-      <p>组合板 · {run.stage}</p><p>{run.summary}</p>
-      {run.canCancel && <Button size="sm" variant="outline" onClick={() => void controlClimate('task-cancel')}>取消组合板任务</Button>}
-      {run.canResume && option && <Button size="sm" onClick={() => void controlClimate('task-resume')}>从已保存阶段继续</Button>}
-      {run.candidatePath && <Button size="sm" variant="outline" onClick={() =>
-        void window.makerMind?.('c3-show', { scope, planId }).catch(e => setResult(String(e)))}>查看工程副本</Button>}
     </div>}
     {option && !pending && !candidate && <div className="space-y-1 py-1">
       <p>本地双层组合板 · ESP32-C3-MINI-1、板载 SHT30（0x{option.address.toString(16)}）、外接 OLED（方案地址 0x{option.displayAddress.toString(16)}）、USB-C 供电、启动和复位键{option.unitKey ? (option.side === 'left' ? '、左侧温标键' : '、右侧温标键') : '，无温标键'}。独立副本，未铺铜。</p>
@@ -259,8 +227,8 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
         }
       }}>{building ? '正在构建…' : '按已保存的 V' + plan.requirementsVersion + ' 生成转接板、外壳和固件'}</Button>
     </div>}
-    {result && <p role="status" className="break-all">{result}</p>}
     {plan.impact.map((line, i) => <p key={i}>{line}</p>)}
     {!built && plan.tasks.map(t => <p key={t.taskId}>{t.title} · {t.reason || '待确认'}</p>)}
-  </details>
+    </details>
+  </section>
 }

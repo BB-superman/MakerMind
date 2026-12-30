@@ -1,0 +1,2285 @@
+{
+  "revision": "H7",
+  "decision": "方法参考与独立实现。未分发上游源码。许可范围以文件和版本为准，未核定时禁止复制。",
+  "sources": {
+    "jackwang988/jlceda-pcb-ai-workflow@4d7068f242749087e3c1ace6b6d3469946756026": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "lalala-code/pcb-eye@c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff": {
+      "license": "MITNC-1.1",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill@4277a53d8a23950ee234a9cbb6519590c690aa00": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Sepehr-dev632/pcb-agent-playbook@29992d71f11a17d67a652dabaf8c4088fb4063fc": {
+      "license": "脚本 MIT，文档及 rules/*.json CC BY 4.0",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "jinge-oss/jlc-tapeout-guard@db34b88f9a1f371af6b235c75b8875f1492302c8": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "C29999/pcb-jlc-design.2.0@a2593558b42ec54337fa9f43dc6c36a527c90f4f": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "anderswb/AB-Consult_PCB_Editor_Tools@d85f39e16654e164ff583ee085c1bf3a3d1631d2": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7": {
+      "license": "未定位适用的许可文件",
+      "files": []
+    },
+    "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599": {
+      "license": "未定位适用的许可文件",
+      "files": []
+    },
+    "shlyne/hardware-design@469c2113e790575d9b6d6c129cc927e9ddc0cb49": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "YS-makera/zhuomo@1e24dc1b504e04e1a73398d000c4aa0bebd8604c": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "6bzd6/esp32-min-system-ai-skill@f675ef9bc620b5a77969802ea7eadf7f152c3741": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "maigdgs/easyeda-pcb-rules@d280bbe8b5fc6742630f6d72e266b538f165eb4c": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "dungnotnull/pcb-design-assistant-agent-skill@c3540d07f889789dc1ad3eb8386c8877694a3d21": {
+      "license": "未核定",
+      "files": []
+    },
+    "hyxyy666/revguard@ac768ab0787f30a9e314b7f2fceb3f5c0e468cdd": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "jarvisluk/pcb-design@273c5bc1c0bec12d4b9ec8c5c1a32ff9abc88eb9": {
+      "license": "未核定",
+      "files": []
+    },
+    "laz119/pcb-design-rules@28b687c3788d2f2c2d67ada39e835481a345ba00": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "liubihaha05/pcb-industrial-design@3d3ebd22e4304acac4ffdffc0a8460d07753597b": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "sunzhejian/hardware-design-to-manufacturing-skill@78a2eb72f349f41315cd40989daa429095522410": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "taozai886/pcb-design-skill@4eae50efc260ffd106b578babe58be263d957fb6": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "youoshin0614/easyeda-pro-hw-review@f7315e03f4aed54c3a2074cb3c390c6c1f62fdd4": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "sang556/dvlceda-pcb-ai-workflow@6cb81a09e8b60b4a478b31c4e6b54e86c36917e3": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "FrostyT0216/pcb-beginner-coach@f3ab90afc7dfb3572566422435202349f4cf491f": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "LJ951/jlc-easyeda-pcb-routing@7ba193bd087f1a789f3f6aa1623b98387c4f3fb5": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "luoleiyong/jlc-pcb-design-skill@5e0429825405fa4a13cf88b81565f00fec7fc239": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "qiao-1f/easyeda-pcb-layout@1c8cb4e9822e84bb309f058ff28136c3c2d7d4ca": {
+      "license": "未核定",
+      "files": []
+    },
+    "Jerry-LI-2026/dcdc-pcb-skill@58def91586bc6e6063315b1414db5bb2a192f8e2": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "easyeda/easyeda-enhanced-pcb-skill@2b890f45198f82c07c5e8ae7408d6e978fb16f31": {
+      "license": "Apache-2.0",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "hohoanganh/hw-agent-skills@115d26b994fbeb9a24c633d1507bec12f265338f": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "kamaljavvadi16-alt/pcb-design-skill@75e96ace227ca32ac953b224a0db0c86e485bdb0": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Lorin1470/jlceda-pcb-agent-skill@663c7d88bc761623eef458908ba1c14ccb483531": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Floatw007/hardware-review-skills@46c413037e531a53f083805440417098f6ffad89": {
+      "license": "未核定",
+      "files": []
+    },
+    "LeonhardtHUST/leonskill-easyeda-project-analysis@f84bb1ca7e30208a7630218b8de53249b2938739": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Talyorpan/jlceda-sch-pcb-automation@208b39dab9fe1d879b1a5d4eb09c2f05d314f42b": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "andre17-hsx/kicad-scripted-pcb@31db824e19e04b8a8327d8f57c2c7f961ee88813": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "syednahm/pcb-layout@dbb4be1328cf8a4445cb0fbd61347fb2ee85229c": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "wenqiiizwq-creator/PCB-Layout@6a33001fc802e32a4ff0c1cfe31bb0864857af26": {
+      "license": "未核定",
+      "files": []
+    },
+    "LuweiLiao/jlceda-skill@7c3bf1b428ad28224d98bc971328ec8eb66d39a4": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "CaryLover/schematic-style@3534624c3983d9708b926af02e6ecbcc612fbe7b": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "TechRandom/autoeda-skills@8c1c8679070a6a347e589a764b9f5788d8a90ff5": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "YNYang2004/tang-laoshi-skill@f8a2924136a938da16d11c6bbf4c4d991ac6badb": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "kianwa/EasyEDA_SuperBuddy@5328c580124e3f22a7394889c315da2bba7aafb5": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "mintandkiwi/precision-afe-review@4816524c30ea3ea0a8e2e5ffe3c174a545f4ef75": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "radiolok/pcb-layout-skill@888af32b043d18fd61047b15ada94ffa74866aa7": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "ChengminLi/AI-PCB-layout@e1b9a64ac9ac306647fa30094932fb792d17e373": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Toaster496/PCB-design@0a57782db10982912b87c9e7631dd033f53bdea4": {
+      "license": "未核定",
+      "files": []
+    },
+    "FelixxGou/WishBoard@2eac263218839247acec65e8f6f2827c1e6e716f": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Aki-Autumn/jlc-easyeda-pro-skill@c1f37cf801cd56a0ae954df4192bce07a4f2abed": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "HoaXQuill/lceda-layout-skill@ac919066462cb6e32692c0d3d21dbbdc22c76353": {
+      "license": "未核定",
+      "files": []
+    },
+    "jiachuhao3-byte/birthday-star-pcb@4424aee89b119adc75fe7af6c1b3b55c362b08dd": {
+      "license": "未核定",
+      "files": [
+        "LICENSE.md"
+      ]
+    },
+    "ndsl95/EasyEDA-Mipi-Signal-differential-Skill@b08858f3cc2abf2bedf5e5fcb543b08faf91ce66": {
+      "license": "未核定",
+      "files": []
+    },
+    "sebasdv/estudio-ergonomico-handheld@33cb7c595ea7895b13a975411adf773d18f09dc9": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "zhangjiangbo3-maker/pcb-project-assistant@651c5176027a3d13e75dd1e2db836dc9d7ebeec5": {
+      "license": "未核定",
+      "files": []
+    },
+    "WuXiaoMuer/pcb-craft@ac5b94190b9559aedaa2b84f5207db276ae46038": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "zhangenzhi233/easyeda-pcb-workflow@3fb668e4717700838b12c05e397803d2045e1fe4": {
+      "license": "未定位适用的许可文件",
+      "files": []
+    },
+    "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "LuweiLiao/pcb-agent-kit@f32c614849ac8173a02b5f73784e9d7b9cc66ef5": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Ibook000/jlc-easyeda-design@0110d68aabc7d4bb60fd62a894b48c765ee2b59d": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "LuweiLiao/pcb-design@ac4bf7dc8641b6aec1816f0c7da99f75ee3b964c": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "studio-edul/pcb-layout-skill@62921624db3dffdb0afa097f6b270f68acde3c4d": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Xulijun180/jlceda-pcb-workflow@1103ece67f49d1befd19247793eb85c0777fcec8": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Kendery/suny-jlceda-pro@33cdcf92f1662e083b9db8a1ae4bb8c988ab234b": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "chaser-star/dsh-eda-review@9e0f0caaa04d51b54c36c18ea832ec173244dca2": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "dbrouste/SKILL-PCB-EASYEDA@b7be3c1d6367e05e9eaafeb18a2b9c1e703ddde1": {
+      "license": "未核定",
+      "files": []
+    },
+    "EdgarJOJOP/easyeda-api-skill@368b89721d60953dcd230301e94b0f256cf03a48": {
+      "license": "未定位适用的许可文件",
+      "files": []
+    },
+    "ZhangStudyLife/easyeda-hardware-skill@679346dac826947a1f2b82bbb86c9830c3050b0b": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "haohao-0725/PCB_Layout_with_AGENT_in_KiCAD@5096ac03dda7cc4438d9ad5e9a3d2481e923d11f": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "hminhphi/kicad-pcb-workflow@7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "sanityARO/pcb-pr-skill@eec2a3e189b7874a6d4a40f134074edd84f7531d": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Arctic2520/lceda-antenna-design@b28607a21442f02f11d868dfd56e65c5367527ca": {
+      "license": "GPL-3.0",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Lihuaderek/nfc-campus-card-pcb-skill@19a0dea70454f8891aa6eebabb462d5c7dbc6abc": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Mouren-Lee/jlceda-board-design@a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9": {
+      "license": "未定位适用的许可文件",
+      "files": []
+    },
+    "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "89745123/AIPCB@52ef393ad6f8decbb56c9bbc615b50ce1f226627": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "CreasarVictory0626/lceda-native-flow@8be2409d61354e8b62c10edfcc8960e3cd0925d7": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "REX97496/lingshu-pcb-agent-toolkit@276cbd439c17c747ee7026b8150ec687d2caf574": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "guo87g9/jlceda-project-design@5e0c731ebdb3eff0110886c301d3fa64db34f89d": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Chenzhouhui/lceda-pro-design@44bbe8e5125d84c1eabf281b2ca4e92cb8c6e620": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "NingZiXi/jlceda-board-flow@1dfbfb431693a6e14fec8cef0e67e8f5dd8d552f": {
+      "license": "未核定",
+      "files": []
+    },
+    "yuan666-yuan/lceda-pro-skill@a82bfc188c8ebc3f35132e95b68b7a09bd329ae1": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "orangeburger-wang/new-layout-skill@fa444a7439b95c1ab1fe010702320c4b5741f17f": {
+      "license": "未定位适用的许可文件",
+      "files": []
+    },
+    "tangspoon66/lceda-pro-pcb-design@9f22ede0bf7b7893494434ebca322d70af2e9c39": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Tsaiguohua/mcu-hw-workflow-skills@8d67c9bf9aeb859a9e24aa9675a04cb3bf1f963e": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "c123178/easyeda-pro-production-skills@fe7581d68f579c6315aeb578912035f920501c1a": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "quhuii-lgtm/easyeda-aicommand-skill@f86813e06f27686fd924ab47f88469ec222c3f51": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "sjxbbdb/easyeda-pcb-design@1f47118541d3808e44e05e1397f766bc5932139a": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "lylyyy-111/easyeda-pcb-review@e795eb288d35ab342d655f678523100d1dbaa368": {
+      "license": "Apache-2.0",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "xiaolimao0610/pcb-layout-routing-skill@216bbb8b58d6ead2b1c0e0f951c994c234f495d9": {
+      "license": "非商业协作许可 1.0",
+      "files": [
+        "LICENSE.md"
+      ]
+    },
+    "aklofas/kicad-happy@84dd153ff6bb4f9489d8d2d1876bdc94b338bda1": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "SamHengg/THUPCBskill@41fcf41cb03c00e24420b046205c99c0a9b8da16": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "MaNiaFans/jlceda-preflight@f694e41d1fe29afb8ab52d609e10639f8b1c7bee": {
+      "license": "未核定",
+      "files": []
+    },
+    "FaijulMesbha/easyeda-control@48892b4f12751cfb4aa46f238d6474d579be3f59": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "c123178/jlc-forge-agent@984b6fc69be2a8a4afc6126654f49aaadd1c4e51": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "orange227hub/eprj-guard@36255361ec2c4646941e585c31b4d2de9fbb9e20": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "qiao37f-design/PCB-Mentor@5bfc9f0e12bece3e926b05ecb3ab8a607f80bc2c": {
+      "license": "未核定",
+      "files": []
+    },
+    "xiaogusi2/jlc-eda-guard@06ca7f0eeb0b79772458db325811ec81610c7750": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "tsukimori-dev/kicad-pcba-engineering-skills@53d4c42365646e48b96a729562f9aaf83b39c94d": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "fl4p/kicad-design@aaab6d0e4008450f4cfdd27e3d8293463d97fdc4": {
+      "license": "未核定",
+      "files": []
+    },
+    "Fukochann/EasyEDA-Guard@625ee766aa0cb820ded61ab6aafcb670c9842027": {
+      "license": "未核定",
+      "files": []
+    },
+    "daibs/easyeda-agent-skills@d099228188cfd7ec4f49475234a62ecdfa5f0f85": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "guzi171/my-agent-skills@25ad4170f63dc1bfa10623a57edbcb9808e723a6": {
+      "license": "未核定",
+      "files": []
+    },
+    "hyuhang822-blip/kicad-sch-to-pcb@3e99216f7682820ea4192ee9db5d8f27b557753b": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "vv96ll/hardware-pcb-engineering@c59ab819940b911a7e4a3e3eb90bb3be3727b9d9": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "davlug3/pcb-design-skill@6bf06bed9b9b7ac08f757f4c929a06708fce0596": {
+      "license": "MIT",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "682012/jlc-eprj3-doctor@7938b94ebbfcb32e4cc4777b2207eef10444013b": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "RicardoZXXX/easyeda-designer-skill@84ca849a7a2e32e13da5418a55c0fe49b4c5097d": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "does-iot/smart-hardware-engineer@1db6c91927173aa04849e46d8e9766afd2d1f05b": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "ruochuawa/lceda-skill@63b56729e782f9b8591e78bbd2b8b20159b2a926": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "zhoushoujianwork/easyeda-agent@568b54373ee99efe3813911213ef2f5a879b81ef": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "raman-kumar-kheti/KiCad_Pcb_Skill@5abab30620781c4640ab24b7a21e68422d5a6b50": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "JMVoid/easyeda-api-skill@7fc56163b6765af92e9b50712e965d3285c4f173": {
+      "license": "未核定",
+      "files": []
+    },
+    "JustBricker/easyeda-pro@88f86a0f6fc2e1281831782fc253d648e6263ccf": {
+      "license": "未核定",
+      "files": []
+    },
+    "loker11q/codex-jlc-eda-mcp@9d583682a73809da374c11f810f1fc95b67622d1": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "shan-eda/eda-flow-agent@b7935e193b7b397a74259e6a7eed01b05d351d9b": {
+      "license": "未核定",
+      "files": []
+    },
+    "tangtzh/easyeda-api-skill@36158848849402b99e5dca41e9e951bb163654f2": {
+      "license": "未核定",
+      "files": []
+    },
+    "x404962/Iceda-audit-modify-skill@5ac8431a8feb23b5b1553bfdb28b0c30e2423498": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "xoxyuxu/easyeda-api-skill@72d3ce97b6bf3ece54b75806933df12980e83b7d": {
+      "license": "未核定",
+      "files": []
+    },
+    "xunhuwei-beep/all@3d23e8a3c0118b7fc62fc8fd7c0704c47a00f514": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "yufeiyufei888/electronic-design-skills-toolkit@34718a9ef6c15079fe15d34166a4dd47717696b9": {
+      "license": "未核定",
+      "files": []
+    },
+    "ziqidennisliu/lceda-hardware-skill@1dc7cbadb7fb67e7d7357f3a82a49200c3b9fc17": {
+      "license": "未核定",
+      "files": []
+    },
+    "Just4Chen/lceda-design-review-agent@214962a592e26c06cf582c90cdd44c89c4cbbb86": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "Zero1683/PCB-Design-Skill@b8e5dd76ae1666e0e459246bba98dc2617d6839b": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "chaccine/hardware-design-skill@0ae7c27f4f98a76944dbc5f932c241cd7b0678cd": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "dh118713-oss/pcb-routing-knowledge@13a9cee427fd5f247e0ebfde1cbc3524ac9e634c": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "flitfancy/flitrealize@ca86a92f5ea74d35394593888a78b881d9d629d4": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "recepuysal/claude-pcb-design-skill@dfcd4c58172d8b01c587653e30c7481ac2b1e792": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "skytide-chen/dsh-easyEDA-design-helper@7c3ce3d1e2052b279002bbeda40cff505a427f62": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "xiaoyangjun24450/xyj-hardware-product-workflow@d3bf3c06b8f0f36bfb06ca12bdb27e869bf35569": {
+      "license": "未核定",
+      "files": []
+    },
+    "yhl886468-lgtm/AI-easyeda@6ebc5cdb6735d33d938d84695b54cc560581a1a2": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "yuan666-yuan/jlcda-craftsman@bac325cc67d3329b4ea8fa45d1ca5da7e0ef4a3a": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    "zhbi98/pcb-layout-design@f316a68016443b4a43d8813d4ab1062eeff29243": {
+      "license": "未核定",
+      "files": []
+    },
+    "zhr1008/hardware-design-skills@19a0e96885e11376e235b7c9009e2ebbb03c8697": {
+      "license": "未核定",
+      "files": [
+        "LICENSE"
+      ]
+    }
+  },
+  "records": {
+    "MM-D-07ee4f0ff403": {
+      "source": "jackwang988/jlceda-pcb-ai-workflow@4d7068f242749087e3c1ace6b6d3469946756026",
+      "path": "scripts/geometry_audit.py",
+      "lines": "L185-L218"
+    },
+    "MM-D-b242b1f0d736": {
+      "source": "lalala-code/pcb-eye@c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff",
+      "path": "src/pcb_eye/geometry/spatial_ir.py",
+      "lines": "L224-L232"
+    },
+    "MM-D-567d3a495863": {
+      "source": "JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill@4277a53d8a23950ee234a9cbb6519590c690aa00",
+      "path": "scripts/audit_layout.js",
+      "lines": "L29-L49"
+    },
+    "MM-D-0b17267e3c35": {
+      "source": "Sepehr-dev632/pcb-agent-playbook@29992d71f11a17d67a652dabaf8c4088fb4063fc",
+      "path": "scripts/placement_check.py",
+      "lines": "L38-L47"
+    },
+    "MM-R-5d03340b1265b700": {
+      "source": "jinge-oss/jlc-tapeout-guard@db34b88f9a1f371af6b235c75b8875f1492302c8",
+      "path": "README.md",
+      "lines": "L18-L22"
+    },
+    "MM-R-86dc6a5cbf006ed7": {
+      "source": "C29999/pcb-jlc-design.2.0@a2593558b42ec54337fa9f43dc6c36a527c90f4f",
+      "path": "references/cases/2026-12-10-foc-layout-selection.md",
+      "lines": "L8-L11"
+    },
+    "MM-R-abb3c47110b5de11": {
+      "source": "anderswb/AB-Consult_PCB_Editor_Tools@d85f39e16654e164ff583ee085c1bf3a3d1631d2",
+      "path": "README.md",
+      "lines": "L40-L42"
+    },
+    "MM-E-b0d377c5089d": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L37-L49"
+    },
+    "MM-E-314065d87ba6": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/component_collision.py",
+      "lines": "L6-L44"
+    },
+    "MM-E-0be613737197": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/component_collision.py",
+      "lines": "L48-L94"
+    },
+    "MM-I-99b309a981ec": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L287-L321"
+    },
+    "MM-D-c150b4c63e74": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L287-L321"
+    },
+    "MM-R-135b3218f31cbfe7": {
+      "source": "shlyne/hardware-design@469c2113e790575d9b6d6c129cc927e9ddc0cb49",
+      "path": "README.md",
+      "lines": "L7-L17"
+    },
+    "MM-I-a34ffcfa9d24": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L204-L224"
+    },
+    "MM-I-3f051b1e3220": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L246-L285"
+    },
+    "MM-I-62737fe5bbd6": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/trace_corners.py",
+      "lines": "L13-L25"
+    },
+    "MM-I-f4e677205a4a": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/trace_corners.py",
+      "lines": "L48-L98"
+    },
+    "MM-R-e2a6d9840e447f4b": {
+      "source": "YS-makera/zhuomo@1e24dc1b504e04e1a73398d000c4aa0bebd8604c",
+      "path": "README.md",
+      "lines": "L30-L30"
+    },
+    "MM-G-d60d496275df66ee": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L160"
+    },
+    "MM-I-3a89ef78ef65": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L127-L153"
+    },
+    "MM-I-b942df748643": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L159-L188"
+    },
+    "MM-I-521f5e2348d3": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L190-L202"
+    },
+    "MM-I-90b7f4e8b8d4": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L323-L357"
+    },
+    "MM-I-5ade71d01f8c": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/scripts/check.py",
+      "lines": "L856-L878"
+    },
+    "MM-R-a4252186cab846df": {
+      "source": "6bzd6/esp32-min-system-ai-skill@f675ef9bc620b5a77969802ea7eadf7f152c3741",
+      "path": "README.md",
+      "lines": "L13-L21"
+    },
+    "MM-R-7bd16ae65f9442cf": {
+      "source": "maigdgs/easyeda-pcb-rules@d280bbe8b5fc6742630f6d72e266b538f165eb4c",
+      "path": "references/constraint-checklist.md",
+      "lines": "L10-L27"
+    },
+    "MM-R-04968c3edcd1cf53": {
+      "source": "dungnotnull/pcb-design-assistant-agent-skill@c3540d07f889789dc1ad3eb8386c8877694a3d21",
+      "path": "README.md",
+      "lines": "L13-L15"
+    },
+    "MM-R-b82555465bdb68b8": {
+      "source": "hyxyy666/revguard@ac768ab0787f30a9e314b7f2fceb3f5c0e468cdd",
+      "path": "README.md",
+      "lines": "L17-L19"
+    },
+    "MM-R-4601ea19e81dc3a3": {
+      "source": "jarvisluk/pcb-design@273c5bc1c0bec12d4b9ec8c5c1a32ff9abc88eb9",
+      "path": "README.md",
+      "lines": "L13-L14"
+    },
+    "MM-R-517e09c570984b24": {
+      "source": "laz119/pcb-design-rules@28b687c3788d2f2c2d67ada39e835481a345ba00",
+      "path": "README.md",
+      "lines": "L5-L15"
+    },
+    "MM-R-5f2edd60542c7929": {
+      "source": "liubihaha05/pcb-industrial-design@3d3ebd22e4304acac4ffdffc0a8460d07753597b",
+      "path": "SKILL.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-11cbb39c5c01f512": {
+      "source": "sunzhejian/hardware-design-to-manufacturing-skill@78a2eb72f349f41315cd40989daa429095522410",
+      "path": "README.md",
+      "lines": "L13-L23"
+    },
+    "MM-R-145e75d4d2725ba8": {
+      "source": "taozai886/pcb-design-skill@4eae50efc260ffd106b578babe58be263d957fb6",
+      "path": "README.md",
+      "lines": "L6-L16"
+    },
+    "MM-R-c15baec505cc1a0e": {
+      "source": "youoshin0614/easyeda-pro-hw-review@f7315e03f4aed54c3a2074cb3c390c6c1f62fdd4",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "H2-L-87308c023527ac29": {
+      "source": "sang556/dvlceda-pcb-ai-workflow@6cb81a09e8b60b4a478b31c4e6b54e86c36917e3",
+      "path": "SKILL.md",
+      "lines": "L88,L90"
+    },
+    "H2-L-de87b9e0c04a22e6": {
+      "source": "FrostyT0216/pcb-beginner-coach@f3ab90afc7dfb3572566422435202349f4cf491f",
+      "path": "SKILL.md",
+      "lines": "L13,L14"
+    },
+    "H2-L-f514e44f861d42e7": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L215"
+    },
+    "H2-L-93f58db4cf3e981b": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L341"
+    },
+    "H2-L-45f4969ab109ac8b": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L401"
+    },
+    "H2-L-9b9827a7091a78d9": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L444"
+    },
+    "H2-L-ced7ba121ab8ba9a": {
+      "source": "LJ951/jlc-easyeda-pcb-routing@7ba193bd087f1a789f3f6aa1623b98387c4f3fb5",
+      "path": "SKILL.md",
+      "lines": "L22"
+    },
+    "H2-L-63361819d782e7ef": {
+      "source": "luoleiyong/jlc-pcb-design-skill@5e0429825405fa4a13cf88b81565f00fec7fc239",
+      "path": "SKILL.md",
+      "lines": "L4,L5,L6,L7"
+    },
+    "H2-L-7069d6e20dc6819b": {
+      "source": "qiao-1f/easyeda-pcb-layout@1c8cb4e9822e84bb309f058ff28136c3c2d7d4ca",
+      "path": "SKILL.md",
+      "lines": "L71"
+    },
+    "H2-L-53ed3974916fa0e6": {
+      "source": "qiao-1f/easyeda-pcb-layout@1c8cb4e9822e84bb309f058ff28136c3c2d7d4ca",
+      "path": "SKILL.md",
+      "lines": "L156,L160"
+    },
+    "H2-L-8a059bcd9c780810": {
+      "source": "maigdgs/easyeda-pcb-rules@d280bbe8b5fc6742630f6d72e266b538f165eb4c",
+      "path": "SKILL.md",
+      "lines": "L8"
+    },
+    "MM-V-2976084ab414": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/drc_triage.py",
+      "lines": "L28-L39"
+    },
+    "MM-V-02e68d4d38dc": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/drc_triage.py",
+      "lines": "L18-L45"
+    },
+    "MM-Y-f9e9cd900277": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L98-L124"
+    },
+    "MM-Y-4108382dd597": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L230-L237"
+    },
+    "MM-V-5ed26236bd4c": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L560-L577"
+    },
+    "MM-V-5b03da76d831": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L579-L584"
+    },
+    "H2-L-d2062a068a549b79": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L317"
+    },
+    "MM-L-0f6d5046b80d": {
+      "source": "Jerry-LI-2026/dcdc-pcb-skill@58def91586bc6e6063315b1414db5bb2a192f8e2",
+      "path": "review.py",
+      "lines": "L155-L179"
+    },
+    "MM-D-c7c84fd6aa96": {
+      "source": "Jerry-LI-2026/dcdc-pcb-skill@58def91586bc6e6063315b1414db5bb2a192f8e2",
+      "path": "review.py",
+      "lines": "L155-L179"
+    },
+    "MM-D-cf1b1c303353": {
+      "source": "easyeda/easyeda-enhanced-pcb-skill@2b890f45198f82c07c5e8ae7408d6e978fb16f31",
+      "path": "scripts/audit_routes.py",
+      "lines": "L98-L120"
+    },
+    "MM-R-0f2063e6235a42e1": {
+      "source": "hohoanganh/hw-agent-skills@115d26b994fbeb9a24c633d1507bec12f265338f",
+      "path": "README.md",
+      "lines": "L10-L12"
+    },
+    "MM-R-0befd5a60f474cbd": {
+      "source": "kamaljavvadi16-alt/pcb-design-skill@75e96ace227ca32ac953b224a0db0c86e485bdb0",
+      "path": "README.md",
+      "lines": "L3-L5"
+    },
+    "MM-R-1f8138ae23be9d31": {
+      "source": "laz119/pcb-design-rules@28b687c3788d2f2c2d67ada39e835481a345ba00",
+      "path": "references/rules.json",
+      "lines": "L63-L83"
+    },
+    "MM-R-e36806af97c10ada": {
+      "source": "taozai886/pcb-design-skill@4eae50efc260ffd106b578babe58be263d957fb6",
+      "path": "pcb-design/references/rules/highspeed-differential.md",
+      "lines": "L39-L45"
+    },
+    "MM-K-4a953cf8386f": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "references/layout-patterns.md",
+      "lines": "L29-L34"
+    },
+    "MM-L-857d54f7390e": {
+      "source": "Jerry-LI-2026/dcdc-pcb-skill@58def91586bc6e6063315b1414db5bb2a192f8e2",
+      "path": "parallel.py",
+      "lines": "L85-L101"
+    },
+    "MM-R-1013f43fd36287c6": {
+      "source": "Lorin1470/jlceda-pcb-agent-skill@663c7d88bc761623eef458908ba1c14ccb483531",
+      "path": "SKILL.md",
+      "lines": "L24-L29"
+    },
+    "MM-R-9c0d5041ada0f5ba": {
+      "source": "Floatw007/hardware-review-skills@46c413037e531a53f083805440417098f6ffad89",
+      "path": "README.md",
+      "lines": "L7-L16"
+    },
+    "MM-R-a3628c83beeb19eb": {
+      "source": "LeonhardtHUST/leonskill-easyeda-project-analysis@f84bb1ca7e30208a7630218b8de53249b2938739",
+      "path": "README.md",
+      "lines": "L13-L17"
+    },
+    "MM-R-bd3919b71076db95": {
+      "source": "Talyorpan/jlceda-sch-pcb-automation@208b39dab9fe1d879b1a5d4eb09c2f05d314f42b",
+      "path": "README.md",
+      "lines": "L59-L61"
+    },
+    "MM-R-dab8d018e57d4076": {
+      "source": "andre17-hsx/kicad-scripted-pcb@31db824e19e04b8a8327d8f57c2c7f961ee88813",
+      "path": "README.md",
+      "lines": "L5-L7"
+    },
+    "MM-R-74d495621ffee776": {
+      "source": "syednahm/pcb-layout@dbb4be1328cf8a4445cb0fbd61347fb2ee85229c",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-afc2cac3f102ee78": {
+      "source": "wenqiiizwq-creator/PCB-Layout@6a33001fc802e32a4ff0c1cfe31bb0864857af26",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-05a0651d52bd7d3b": {
+      "source": "laz119/pcb-design-rules@28b687c3788d2f2c2d67ada39e835481a345ba00",
+      "path": "references/rules.json",
+      "lines": "L2485-L2502"
+    },
+    "MM-R-77c307c214c7ec30": {
+      "source": "laz119/pcb-design-rules@28b687c3788d2f2c2d67ada39e835481a345ba00",
+      "path": "references/rules.json",
+      "lines": "L2503-L2520"
+    },
+    "MM-R-6408d9f41363e6f2": {
+      "source": "laz119/pcb-design-rules@28b687c3788d2f2c2d67ada39e835481a345ba00",
+      "path": "references/rules.json",
+      "lines": "L2596-L2618"
+    },
+    "MM-V-1de752c41390": {
+      "source": "LuweiLiao/jlceda-skill@7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "path": "skills/jlceda-pcb/scripts/check_review.py",
+      "lines": "L14-L35"
+    },
+    "MM-V-c9b1b732017f": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/compare_routes.py",
+      "lines": "L24-L89"
+    },
+    "MM-V-1c87fd01eb95": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/check_copper_connectivity.py",
+      "lines": "L222-L305"
+    },
+    "MM-V-7d4df80528b9": {
+      "source": "Jerry-LI-2026/dcdc-pcb-skill@58def91586bc6e6063315b1414db5bb2a192f8e2",
+      "path": "review.py",
+      "lines": "L101-L130"
+    },
+    "MM-R-cd2cef7122d1b623": {
+      "source": "CaryLover/schematic-style@3534624c3983d9708b926af02e6ecbcc612fbe7b",
+      "path": "README.md",
+      "lines": "L3-L11"
+    },
+    "MM-R-0d68e99ebd82bda5": {
+      "source": "TechRandom/autoeda-skills@8c1c8679070a6a347e589a764b9f5788d8a90ff5",
+      "path": "README.md",
+      "lines": "L32-L33"
+    },
+    "MM-R-9ffaa7b2e98464ab": {
+      "source": "YNYang2004/tang-laoshi-skill@f8a2924136a938da16d11c6bbf4c4d991ac6badb",
+      "path": "README.md",
+      "lines": "L82-L83"
+    },
+    "MM-R-7fcf364c6cbba9a7": {
+      "source": "kianwa/EasyEDA_SuperBuddy@5328c580124e3f22a7394889c315da2bba7aafb5",
+      "path": "README.md",
+      "lines": "L31-L31"
+    },
+    "MM-R-5e334a6767ad8b40": {
+      "source": "mintandkiwi/precision-afe-review@4816524c30ea3ea0a8e2e5ffe3c174a545f4ef75",
+      "path": "SKILL.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-879f3f7155c153da": {
+      "source": "radiolok/pcb-layout-skill@888af32b043d18fd61047b15ada94ffa74866aa7",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-5106d9d4bf2aa017": {
+      "source": "ChengminLi/AI-PCB-layout@e1b9a64ac9ac306647fa30094932fb792d17e373",
+      "path": "power-pcb-design/SKILL.md",
+      "lines": "L104-L129"
+    },
+    "MM-R-db21c735d22a1842": {
+      "source": "Toaster496/PCB-design@0a57782db10982912b87c9e7631dd033f53bdea4",
+      "path": "pcb-layout/SKILL.md",
+      "lines": "L67-L90"
+    },
+    "MM-R-c51507c66a0b14d2": {
+      "source": "laz119/pcb-design-rules@28b687c3788d2f2c2d67ada39e835481a345ba00",
+      "path": "references/rules.json",
+      "lines": "L788-L811"
+    },
+    "MM-R-36f7584fda68a334": {
+      "source": "taozai886/pcb-design-skill@4eae50efc260ffd106b578babe58be263d957fb6",
+      "path": "pcb-design/references/rules/current-vias.md",
+      "lines": "L39-L45"
+    },
+    "MM-R-c71dfc417b47c028": {
+      "source": "taozai886/pcb-design-skill@4eae50efc260ffd106b578babe58be263d957fb6",
+      "path": "pcb-design/references/rules/current-vias.md",
+      "lines": "L48-L54"
+    },
+    "MM-R-a199db49b81cb160": {
+      "source": "taozai886/pcb-design-skill@4eae50efc260ffd106b578babe58be263d957fb6",
+      "path": "pcb-design/references/rules/decoupling-pdn.md",
+      "lines": "L23-L29"
+    },
+    "MM-J-6a3b78d11b6b": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L475-L499"
+    },
+    "MM-J-a60187a4914b": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/audit_power_path.py",
+      "lines": "L74-L89"
+    },
+    "MM-D-0f384dbe5f94": {
+      "source": "FelixxGou/WishBoard@2eac263218839247acec65e8f6f2827c1e6e716f",
+      "path": "skills/eda-hardware-design/scripts/pcb_layout.py",
+      "lines": "L448-L452"
+    },
+    "MM-R-d3199cce4dcca8f6": {
+      "source": "FrostyT0216/pcb-beginner-coach@f3ab90afc7dfb3572566422435202349f4cf491f",
+      "path": "references/placement-methodology.md",
+      "lines": "L11-L16"
+    },
+    "MM-R-28354594098cc237": {
+      "source": "Aki-Autumn/jlc-easyeda-pro-skill@c1f37cf801cd56a0ae954df4192bce07a4f2abed",
+      "path": "references/pcb-layout-routing-specs.md",
+      "lines": "L24-L31"
+    },
+    "MM-R-db656c1b006cf0cf": {
+      "source": "HoaXQuill/lceda-layout-skill@ac919066462cb6e32692c0d3d21dbbdc22c76353",
+      "path": "tools/route_score.py",
+      "lines": "L36-L53"
+    },
+    "MM-R-01b263d85426e7c3": {
+      "source": "luoleiyong/jlc-pcb-design-skill@5e0429825405fa4a13cf88b81565f00fec7fc239",
+      "path": "templates/review-checklist.md",
+      "lines": "L26-L40"
+    },
+    "MM-R-aeba31db97e3d0f8": {
+      "source": "jiachuhao3-byte/birthday-star-pcb@4424aee89b119adc75fe7af6c1b3b55c362b08dd",
+      "path": "README.md",
+      "lines": "L53-L55"
+    },
+    "MM-R-0dffa8a6a03283d1": {
+      "source": "ndsl95/EasyEDA-Mipi-Signal-differential-Skill@b08858f3cc2abf2bedf5e5fcb543b08faf91ce66",
+      "path": "README.md",
+      "lines": "L7-L17"
+    },
+    "MM-R-8adb3736d87c1897": {
+      "source": "sebasdv/estudio-ergonomico-handheld@33cb7c595ea7895b13a975411adf773d18f09dc9",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-aa811fbf76a44834": {
+      "source": "zhangjiangbo3-maker/pcb-project-assistant@651c5176027a3d13e75dd1e2db836dc9d7ebeec5",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "H2-L-6859841d02313826": {
+      "source": "WuXiaoMuer/pcb-craft@ac5b94190b9559aedaa2b84f5207db276ae46038",
+      "path": "skills/pcb-craft/SKILL.md",
+      "lines": "L77,L79,L88"
+    },
+    "MM-G-55197910a9180ed7": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L136"
+    },
+    "H2-L-c33a76c5a0dab61a": {
+      "source": "zhangenzhi233/easyeda-pcb-workflow@3fb668e4717700838b12c05e397803d2045e1fe4",
+      "path": "skills/easyeda-pcb-workflow/SKILL.md",
+      "lines": "L3"
+    },
+    "MM-F-cc4370a6c072": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "references/rf-antennas.md",
+      "lines": "L14-L19"
+    },
+    "MM-F-a54787b20609": {
+      "source": "WuXiaoMuer/pcb-craft@ac5b94190b9559aedaa2b84f5207db276ae46038",
+      "path": "skills/pcb-craft/examples/sensor-board.md",
+      "lines": "L5-L11"
+    },
+    "H2-L-f69aa4bfe814ef03": {
+      "source": "jackwang988/jlceda-pcb-ai-workflow@4d7068f242749087e3c1ace6b6d3469946756026",
+      "path": "SKILL.md",
+      "lines": "L19"
+    },
+    "H2-L-100ce333c5597519": {
+      "source": "sang556/dvlceda-pcb-ai-workflow@6cb81a09e8b60b4a478b31c4e6b54e86c36917e3",
+      "path": "SKILL.md",
+      "lines": "L23"
+    },
+    "MM-D-b0f64db6eca9": {
+      "source": "LuweiLiao/pcb-agent-kit@f32c614849ac8173a02b5f73784e9d7b9cc66ef5",
+      "path": "mcps/altium/src/eda_agent/core/placement_order.py",
+      "lines": "L36-L49"
+    },
+    "MM-R-d309810600acbf36": {
+      "source": "Ibook000/jlc-easyeda-design@0110d68aabc7d4bb60fd62a894b48c765ee2b59d",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-ea18fd9568b8b9d6": {
+      "source": "LuweiLiao/pcb-design@ac4bf7dc8641b6aec1816f0c7da99f75ee3b964c",
+      "path": "references/placement.md",
+      "lines": "L15-L23"
+    },
+    "MM-R-9ffb241945693b52": {
+      "source": "studio-edul/pcb-layout-skill@62921624db3dffdb0afa097f6b270f68acde3c4d",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-G-77e89f1fd92ee739": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L143"
+    },
+    "MM-G-1ee1240a729ec3ef": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L145"
+    },
+    "MM-H-562e7e9d0045": {
+      "source": "LuweiLiao/jlceda-skill@7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "path": "skills/jlceda-pcb/references/module-workflow.md",
+      "lines": "L5-L17"
+    },
+    "MM-G-51c43229fe15": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L136-L145"
+    },
+    "MM-D-bc0295f05596": {
+      "source": "Xulijun180/jlceda-pcb-workflow@1103ece67f49d1befd19247793eb85c0777fcec8",
+      "path": "scripts/placement.py",
+      "lines": "L24-L41"
+    },
+    "MM-D-eb0f9f0a1214": {
+      "source": "Kendery/suny-jlceda-pro@33cdcf92f1662e083b9db8a1ae4bb8c988ab234b",
+      "path": "scripts/pcb_apply_prelayout.js",
+      "lines": "L195-L219"
+    },
+    "MM-R-ce2cba7113a77dcc": {
+      "source": "sang556/dvlceda-pcb-ai-workflow@6cb81a09e8b60b4a478b31c4e6b54e86c36917e3",
+      "path": "references/rf-evb-review.md",
+      "lines": "L5-L11"
+    },
+    "MM-R-f0549aff0be849a7": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "references/route-feedback.md",
+      "lines": "L7-L16"
+    },
+    "MM-R-c5b87e37fec45c43": {
+      "source": "chaser-star/dsh-eda-review@9e0f0caaa04d51b54c36c18ea832ec173244dca2",
+      "path": "README.md",
+      "lines": "L13-L15"
+    },
+    "MM-R-7c357d57842a7bba": {
+      "source": "dbrouste/SKILL-PCB-EASYEDA@b7be3c1d6367e05e9eaafeb18a2b9c1e703ddde1",
+      "path": "README.md",
+      "lines": "L14-L16"
+    },
+    "MM-E-4ef4c52f6d1e": {
+      "source": "LuweiLiao/jlceda-skill@7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "path": "skills/jlceda-pcb/references/tool-verification.md",
+      "lines": "L5-L9"
+    },
+    "MM-H-d2bd9ec27fad": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "scripts/place_by_pin.py",
+      "lines": "L79-L110"
+    },
+    "MM-H-b0c1c4cd5e6f": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "scripts/place_by_pin.py",
+      "lines": "L113-L131"
+    },
+    "MM-H-ac4b2e227282": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "scripts/place_by_pin.py",
+      "lines": "L134-L174"
+    },
+    "MM-H-585aadda34d9": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "scripts/place_by_pin.py",
+      "lines": "L175-L207"
+    },
+    "H2-L-5b170077b1e67bd8": {
+      "source": "LuweiLiao/jlceda-skill@7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "path": "skills/jlceda-pcb/SKILL.md",
+      "lines": "L3"
+    },
+    "MM-D-6d85c726fd30": {
+      "source": "EdgarJOJOP/easyeda-api-skill@368b89721d60953dcd230301e94b0f256cf03a48",
+      "path": "easyeda_mcp/layout_advisor.py",
+      "lines": "L355-L367"
+    },
+    "MM-R-8ba388f2408f855a": {
+      "source": "WuXiaoMuer/pcb-craft@ac5b94190b9559aedaa2b84f5207db276ae46038",
+      "path": "skills/pcb-craft/references/multi-candidate-layout.md",
+      "lines": "L20-L31"
+    },
+    "MM-R-7d7e3e5e39ec9fe9": {
+      "source": "qiao-1f/easyeda-pcb-layout@1c8cb4e9822e84bb309f058ff28136c3c2d7d4ca",
+      "path": "references/routing-failure-and-freerouting.md",
+      "lines": "L16-L18"
+    },
+    "MM-R-8c1ae128bcacbc5b": {
+      "source": "ZhangStudyLife/easyeda-hardware-skill@679346dac826947a1f2b82bbb86c9830c3050b0b",
+      "path": "README.md",
+      "lines": "L28-L30"
+    },
+    "MM-R-029d11b76a99c8ed": {
+      "source": "haohao-0725/PCB_Layout_with_AGENT_in_KiCAD@5096ac03dda7cc4438d9ad5e9a3d2481e923d11f",
+      "path": "README.md",
+      "lines": "L9-L11"
+    },
+    "MM-R-8c5a382d39402629": {
+      "source": "hminhphi/kicad-pcb-workflow@7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "path": "README.md",
+      "lines": "L9-L11"
+    },
+    "MM-R-ecebec17ed645d87": {
+      "source": "sanityARO/pcb-pr-skill@eec2a3e189b7874a6d4a40f134074edd84f7531d",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "H2-L-71cfbde54c55acbc": {
+      "source": "WuXiaoMuer/pcb-craft@ac5b94190b9559aedaa2b84f5207db276ae46038",
+      "path": "skills/pcb-craft/SKILL.md",
+      "lines": "L64"
+    },
+    "MM-V-8fc89f03a005": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/layout_score.py",
+      "lines": "L61-L90"
+    },
+    "MM-H-786f7f14aaac": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "references/route-feedback.md",
+      "lines": "L14-L16"
+    },
+    "MM-V-24ee49b6c991": {
+      "source": "WuXiaoMuer/pcb-craft@ac5b94190b9559aedaa2b84f5207db276ae46038",
+      "path": "skills/pcb-craft/references/multi-candidate-layout.md",
+      "lines": "L14-L18"
+    },
+    "MM-H-071d0cbcdd8a": {
+      "source": "WuXiaoMuer/pcb-craft@ac5b94190b9559aedaa2b84f5207db276ae46038",
+      "path": "skills/pcb-craft/references/multi-candidate-layout.md",
+      "lines": "L22-L31"
+    },
+    "MM-H-65d2ad6a2eb7": {
+      "source": "WuXiaoMuer/pcb-craft@ac5b94190b9559aedaa2b84f5207db276ae46038",
+      "path": "skills/pcb-craft/references/multi-candidate-layout.md",
+      "lines": "L35-L38"
+    },
+    "MM-V-8f2220838d50": {
+      "source": "WuXiaoMuer/pcb-craft@ac5b94190b9559aedaa2b84f5207db276ae46038",
+      "path": "skills/pcb-craft/references/multi-candidate-layout.md",
+      "lines": "L42-L46"
+    },
+    "MM-H-bbc0a4a2a02b": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/bypass_access.py",
+      "lines": "L24-L39"
+    },
+    "MM-H-c79129c442a8": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/layout_score.py",
+      "lines": "L10-L58"
+    },
+    "MM-J-43bd42941b03": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/references/routing-rules.md",
+      "lines": "L168-L173"
+    },
+    "MM-J-18d6f298e570": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/references/layout-rules.md",
+      "lines": "L96-L103"
+    },
+    "MM-J-e5e780859741": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/scripts/check.py",
+      "lines": "L228-L248"
+    },
+    "MM-J-44042c2ca036": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/refine_bypass.py",
+      "lines": "L74-L81"
+    },
+    "MM-H-e71cd53bd3bf": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/refine_bypass.py",
+      "lines": "L126-L174"
+    },
+    "MM-J-d741f6be0980": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/refine_bypass.py",
+      "lines": "L178-L195"
+    },
+    "MM-T-395c208c00c8": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "references/motion-environment.md",
+      "lines": "L31-L33"
+    },
+    "MM-R-044d65e8e562cda4": {
+      "source": "taozai886/pcb-design-skill@4eae50efc260ffd106b578babe58be263d957fb6",
+      "path": "pcb-design/references/rules/thermal-layout.md",
+      "lines": "L65-L71"
+    },
+    "MM-D-b04142ea80fe": {
+      "source": "Arctic2520/lceda-antenna-design@b28607a21442f02f11d868dfd56e65c5367527ca",
+      "path": "scripts/board_geometry.py",
+      "lines": "L571-L602"
+    },
+    "MM-R-fc097c08852b6364": {
+      "source": "Lihuaderek/nfc-campus-card-pcb-skill@19a0dea70454f8891aa6eebabb462d5c7dbc6abc",
+      "path": "README.md",
+      "lines": "L12-L16"
+    },
+    "MM-R-6cf164e77802b870": {
+      "source": "taozai886/pcb-design-skill@4eae50efc260ffd106b578babe58be263d957fb6",
+      "path": "pcb-design/references/rules/clocks-crystals.md",
+      "lines": "L15-L21"
+    },
+    "MM-R-f2bb898801fff4c2": {
+      "source": "taozai886/pcb-design-skill@4eae50efc260ffd106b578babe58be263d957fb6",
+      "path": "pcb-design/references/rules/safety-isolation.md",
+      "lines": "L15-L21"
+    },
+    "MM-D-bf6bd8be97f4": {
+      "source": "Mouren-Lee/jlceda-board-design@a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9",
+      "path": "scripts/pcb_multilayer_router.py",
+      "lines": "L182-L193"
+    },
+    "MM-D-e70416d6e716": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "lib/router.py",
+      "lines": "L83-L90"
+    },
+    "MM-D-d42c52743ba1": {
+      "source": "89745123/AIPCB@52ef393ad6f8decbb56c9bbc615b50ce1f226627",
+      "path": "skills/jlc-pcb-route/examples/esp32s3-led-board/plan/integrate-routing.js",
+      "lines": "L38-L54"
+    },
+    "MM-D-0e1f6b4086d1": {
+      "source": "CreasarVictory0626/lceda-native-flow@8be2409d61354e8b62c10edfcc8960e3cd0925d7",
+      "path": "lceda_flow/router.py",
+      "lines": "L531-L540"
+    },
+    "MM-D-ce67255396d0": {
+      "source": "REX97496/lingshu-pcb-agent-toolkit@276cbd439c17c747ee7026b8150ec687d2caf574",
+      "path": "lib/route-path.js",
+      "lines": "L335-L387"
+    },
+    "MM-R-1dd61bb0418fce48": {
+      "source": "guo87g9/jlceda-project-design@5e0c731ebdb3eff0110886c301d3fa64db34f89d",
+      "path": "en/jlceda-project-design/scripts/board_review.py",
+      "lines": "L71-L105"
+    },
+    "MM-R-506948d47cd38e8e": {
+      "source": "Chenzhouhui/lceda-pro-design@44bbe8e5125d84c1eabf281b2ca4e92cb8c6e620",
+      "path": "references/layout-and-mechanics.md",
+      "lines": "L42-L48"
+    },
+    "MM-R-6ae35e3c39a3540a": {
+      "source": "NingZiXi/jlceda-board-flow@1dfbfb431693a6e14fec8cef0e67e8f5dd8d552f",
+      "path": "scripts/route.py",
+      "lines": "L18-L30"
+    },
+    "MM-R-098c8f9fc63f193b": {
+      "source": "yuan666-yuan/lceda-pro-skill@a82bfc188c8ebc3f35132e95b68b7a09bd329ae1",
+      "path": "README.md",
+      "lines": "L10-L24"
+    },
+    "H2-L-c4ef67ebfa349e34": {
+      "source": "Xulijun180/jlceda-pcb-workflow@1103ece67f49d1befd19247793eb85c0777fcec8",
+      "path": "SKILL.md",
+      "lines": "L12"
+    },
+    "MM-G-bdaa6da244cb2943": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L149"
+    },
+    "H2-L-9ec09627f8ccc0e4": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "SKILL.md",
+      "lines": "L63"
+    },
+    "MM-I-272aff07c9f6": {
+      "source": "LuweiLiao/jlceda-skill@7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "path": "skills/jlceda-pcb/references/module-workflow.md",
+      "lines": "L21-L26"
+    },
+    "MM-I-c30b6f551f77": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "scripts/channel_plan.py",
+      "lines": "L56-L101"
+    },
+    "MM-I-ade4531c1f18": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "scripts/channel_plan.py",
+      "lines": "L103-L143"
+    },
+    "MM-I-929220208f43": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "scripts/project_traces.py",
+      "lines": "L33-L82"
+    },
+    "MM-I-f2dc9bf6c2a7": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "lib/router.py",
+      "lines": "L64-L95"
+    },
+    "MM-I-74283394149f": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "tools/route_order.py",
+      "lines": "L47-L66"
+    },
+    "MM-I-9d50a3942c2f": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/plan_board_routes.py",
+      "lines": "L244-L267"
+    },
+    "MM-K-b1d271be6337": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/build_ground_plane.py",
+      "lines": "L153-L197"
+    },
+    "MM-D-3fd5c9d0885d": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/build_ground_plane.py",
+      "lines": "L153-L196"
+    },
+    "MM-D-724246a8f605": {
+      "source": "orangeburger-wang/new-layout-skill@fa444a7439b95c1ab1fe010702320c4b5741f17f",
+      "path": "scripts/plane-reserve.cjs",
+      "lines": "L5-L41"
+    },
+    "MM-D-b819859105ad": {
+      "source": "zhangenzhi233/easyeda-pcb-workflow@3fb668e4717700838b12c05e397803d2045e1fe4",
+      "path": "skills/easyeda-pcb-workflow/scripts/check_reference_copper.py",
+      "lines": "L152-L189"
+    },
+    "MM-R-38e5658b56498f8a": {
+      "source": "LJ951/jlc-easyeda-pcb-routing@7ba193bd087f1a789f3f6aa1623b98387c4f3fb5",
+      "path": "references/layout-ground-pour-rules.md",
+      "lines": "L40-L44"
+    },
+    "MM-R-c888c31e3a8d30e1": {
+      "source": "tangspoon66/lceda-pro-pcb-design@9f22ede0bf7b7893494434ebca322d70af2e9c39",
+      "path": "SKILL.md",
+      "lines": "L132-L136"
+    },
+    "MM-R-2a9527e777e027d5": {
+      "source": "Tsaiguohua/mcu-hw-workflow-skills@8d67c9bf9aeb859a9e24aa9675a04cb3bf1f963e",
+      "path": "README.md",
+      "lines": "L22-L24"
+    },
+    "MM-R-f327ee2ffdf5e80d": {
+      "source": "c123178/easyeda-pro-production-skills@fe7581d68f579c6315aeb578912035f920501c1a",
+      "path": "README.md",
+      "lines": "L55-L57"
+    },
+    "MM-R-eb09938098d86a8b": {
+      "source": "quhuii-lgtm/easyeda-aicommand-skill@f86813e06f27686fd924ab47f88469ec222c3f51",
+      "path": "README.md",
+      "lines": "L7-L17"
+    },
+    "MM-K-d00e806014a4": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "js/add_pour.js",
+      "lines": "L5-L13"
+    },
+    "MM-K-494dcd26362f": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "js/export_poured.js",
+      "lines": "L4-L10"
+    },
+    "MM-K-76b05ccda027": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "tools/islands.py",
+      "lines": "L7-L14"
+    },
+    "MM-K-7f06ac0331d1": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "tools/gnd_fix.py",
+      "lines": "L19-L22"
+    },
+    "MM-K-d94a9161affa": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "tools/gnd_fix.py",
+      "lines": "L28-L40"
+    },
+    "MM-K-c9f75b10abe5": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "tools/gnd_fix.py",
+      "lines": "L41-L56"
+    },
+    "MM-I-00f20d8224d6": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "tools/stitch.py",
+      "lines": "L26-L44"
+    },
+    "MM-W-bb1cff995957": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "tools/stitch.py",
+      "lines": "L62-L70"
+    },
+    "MM-K-c34f8ccfc129": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/build_ground_plane.py",
+      "lines": "L101-L104"
+    },
+    "MM-K-89b6fe7be645": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/build_ground_plane.py",
+      "lines": "L117-L134"
+    },
+    "MM-K-34dc9cc47571": {
+      "source": "Jerry-LI-2026/dcdc-pcb-skill@58def91586bc6e6063315b1414db5bb2a192f8e2",
+      "path": "SKILL.md",
+      "lines": "L34-L37"
+    },
+    "MM-K-05c37f8ed599": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/return_path.py",
+      "lines": "L94-L131"
+    },
+    "MM-D-0b78ed38d4e2": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/return_path.py",
+      "lines": "L93-L117"
+    },
+    "MM-D-e4cdcf56a34e": {
+      "source": "sjxbbdb/easyeda-pcb-design@1f47118541d3808e44e05e1397f766bc5932139a",
+      "path": "scripts/return_corridor.py",
+      "lines": "L65-L74"
+    },
+    "MM-D-1428107cac00": {
+      "source": "lylyyy-111/easyeda-pcb-review@e795eb288d35ab342d655f678523100d1dbaa368",
+      "path": "scripts/return_paths.py",
+      "lines": "L172-L193"
+    },
+    "MM-D-abeec6c4e8c1": {
+      "source": "xiaolimao0610/pcb-layout-routing-skill@216bbb8b58d6ead2b1c0e0f951c994c234f495d9",
+      "path": "pcb_return_path.py",
+      "lines": "L216-L228"
+    },
+    "MM-D-fbd5a3320677": {
+      "source": "aklofas/kicad-happy@84dd153ff6bb4f9489d8d2d1876bdc94b338bda1",
+      "path": "skills/kicad/scripts/pcb/routing.py",
+      "lines": "L493-L514"
+    },
+    "MM-R-05ef82e6b316d2a0": {
+      "source": "SamHengg/THUPCBskill@41fcf41cb03c00e24420b046205c99c0a9b8da16",
+      "path": "thupcbskill/layout.md",
+      "lines": "L14-L19"
+    },
+    "MM-G-f91d4666085bd229": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "SKILL.md",
+      "lines": "L55"
+    },
+    "MM-K-85753a6dffd2": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L358-L377"
+    },
+    "MM-K-c2b50fbaf532": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/return_path.py",
+      "lines": "L165-L211"
+    },
+    "MM-K-cc14b2a0c7ab": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "tools/necks.py",
+      "lines": "L12-L20"
+    },
+    "MM-K-dfa4e2f635e9": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/reference_transitions.py",
+      "lines": "L37-L45"
+    },
+    "MM-K-ce6792128050": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/reference_transitions.py",
+      "lines": "L142-L177"
+    },
+    "MM-K-0ed7fd8e43e7": {
+      "source": "Jerry-LI-2026/dcdc-pcb-skill@58def91586bc6e6063315b1414db5bb2a192f8e2",
+      "path": "review.py",
+      "lines": "L137-L146"
+    },
+    "MM-G-6e87e94aee57e879": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L187"
+    },
+    "MM-G-bada478875a382f1": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L198"
+    },
+    "MM-G-f30c090a9259d100": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L200"
+    },
+    "MM-W-0fff2ccda68a": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L37-L58"
+    },
+    "MM-K-7530965a92b8": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L61-L81"
+    },
+    "MM-W-afb51d2b0e74": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L84-L110"
+    },
+    "MM-W-0268bdad347d": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L116-L137"
+    },
+    "MM-W-d4aafb6624e9": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L138-L154"
+    },
+    "MM-W-331feb195498": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L155-L166"
+    },
+    "MM-W-cbc86be724be": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L168-L193"
+    },
+    "MM-W-d2fc7789da58": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L194-L208"
+    },
+    "MM-W-ebde03a04645": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L211-L256"
+    },
+    "MM-W-b34778473738": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L257-L275"
+    },
+    "MM-I-60360f01da14": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L417-L474"
+    },
+    "MM-I-5b0291a67557": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L501-L550"
+    },
+    "MM-I-d522ef80d28c": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/scripts/check.py",
+      "lines": "L754-L770"
+    },
+    "MM-W-a2639786a854": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/scripts/check.py",
+      "lines": "L803-L818"
+    },
+    "MM-I-0151e07093ee": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/scripts/check.py",
+      "lines": "L820-L855"
+    },
+    "MM-I-f9ad148af24c": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L198-L198"
+    },
+    "H2-L-388fe3baf4882c10": {
+      "source": "MaNiaFans/jlceda-preflight@f694e41d1fe29afb8ab52d609e10639f8b1c7bee",
+      "path": "SKILL.md",
+      "lines": "L15"
+    },
+    "MM-R-74281beff7168c50": {
+      "source": "MaNiaFans/jlceda-preflight@f694e41d1fe29afb8ab52d609e10639f8b1c7bee",
+      "path": "SKILL.md",
+      "lines": "L15-L21"
+    },
+    "MM-D-304dec1e617a": {
+      "source": "LuweiLiao/jlceda-skill@7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "path": "skills/jlceda-pcb/scripts/check_edit_scope.py",
+      "lines": "L19-L41"
+    },
+    "MM-R-c9a0982f6b3f1228": {
+      "source": "FaijulMesbha/easyeda-control@48892b4f12751cfb4aa46f238d6474d579be3f59",
+      "path": "README.md",
+      "lines": "L10-L13"
+    },
+    "MM-R-498469f4ed1eeaeb": {
+      "source": "c123178/jlc-forge-agent@984b6fc69be2a8a4afc6126654f49aaadd1c4e51",
+      "path": "SKILL.md",
+      "lines": "L19-L21"
+    },
+    "MM-R-75e38c44462d5d29": {
+      "source": "orange227hub/eprj-guard@36255361ec2c4646941e585c31b4d2de9fbb9e20",
+      "path": "README.md",
+      "lines": "L7-L17"
+    },
+    "MM-R-4729123596431e1b": {
+      "source": "qiao37f-design/PCB-Mentor@5bfc9f0e12bece3e926b05ecb3ab8a607f80bc2c",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-54674b0bcf024d94": {
+      "source": "xiaogusi2/jlc-eda-guard@06ca7f0eeb0b79772458db325811ec81610c7750",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-b4ab52a671060e8b": {
+      "source": "tsukimori-dev/kicad-pcba-engineering-skills@53d4c42365646e48b96a729562f9aaf83b39c94d",
+      "path": "kicad-debug-repair/SKILL.md",
+      "lines": "L27-L34"
+    },
+    "MM-R-0a7c86f2a58174b5": {
+      "source": "fl4p/kicad-design@aaab6d0e4008450f4cfdd27e3d8293463d97fdc4",
+      "path": "SKILL.md",
+      "lines": "L105-L135"
+    },
+    "H2-L-e9bcd94581602021": {
+      "source": "MaNiaFans/jlceda-preflight@f694e41d1fe29afb8ab52d609e10639f8b1c7bee",
+      "path": "SKILL.md",
+      "lines": "L20"
+    },
+    "H2-L-088f69557bdc2050": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "SKILL.md",
+      "lines": "L164,L165,L166"
+    },
+    "MM-W-97d05185b0ad": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L312-L338"
+    },
+    "MM-W-92ee1bad73ec": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L340-L365"
+    },
+    "MM-W-7d506020b228": {
+      "source": "LuweiLiao/jlceda-skill@7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "path": "skills/jlceda-pcb/references/module-workflow.md",
+      "lines": "L30-L34"
+    },
+    "MM-W-37411a5a70ae": {
+      "source": "LuweiLiao/jlceda-skill@7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "path": "skills/jlceda-pcb/scripts/check_edit_scope.py",
+      "lines": "L11-L59"
+    },
+    "MM-R-00a16a31f65d9432": {
+      "source": "Fukochann/EasyEDA-Guard@625ee766aa0cb820ded61ab6aafcb670c9842027",
+      "path": "README.md",
+      "lines": "L14-L20"
+    },
+    "MM-R-0806f8b7060a276a": {
+      "source": "daibs/easyeda-agent-skills@d099228188cfd7ec4f49475234a62ecdfa5f0f85",
+      "path": "README.md",
+      "lines": "L95-L97"
+    },
+    "MM-R-3b0cb933ee50af33": {
+      "source": "guzi171/my-agent-skills@25ad4170f63dc1bfa10623a57edbcb9808e723a6",
+      "path": "README.md",
+      "lines": "L16-L18"
+    },
+    "MM-R-236403420534077c": {
+      "source": "hyuhang822-blip/kicad-sch-to-pcb@3e99216f7682820ea4192ee9db5d8f27b557753b",
+      "path": "README.md",
+      "lines": "L42-L44"
+    },
+    "MM-R-c476efc7f47952cf": {
+      "source": "vv96ll/hardware-pcb-engineering@c59ab819940b911a7e4a3e3eb90bb3be3727b9d9",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "H2-L-db014d37f0ec4cf2": {
+      "source": "LuweiLiao/jlceda-skill@7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "path": "skills/jlceda-pcb/SKILL.md",
+      "lines": "L74"
+    },
+    "MM-Z-69cc5571e2fd": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/drc_triage.py",
+      "lines": "L66-L69"
+    },
+    "MM-Z-ade92a378414": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/drc_triage.py",
+      "lines": "L70-L73"
+    },
+    "MM-W-01c7540c38aa": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/drc_triage.py",
+      "lines": "L82-L87"
+    },
+    "MM-W-13ccd80bb86b": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/drc_triage.py",
+      "lines": "L92-L103"
+    },
+    "MM-Z-02e0f84478ed": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/drc_triage.py",
+      "lines": "L105-L114"
+    },
+    "MM-Z-3186df9acb82": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "lines": "L637-L650"
+    },
+    "MM-W-666a2ee34dd4": {
+      "source": "LuweiLiao/jlceda-skill@7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "path": "skills/jlceda-pcb/references/tool-verification.md",
+      "lines": "L13-L17"
+    },
+    "MM-W-92d92be54ffa": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "tools/resize_vias.py",
+      "lines": "L30-L62"
+    },
+    "MM-D-6b1514a3dcb2": {
+      "source": "davlug3/pcb-design-skill@6bf06bed9b9b7ac08f757f4c929a06708fce0596",
+      "path": "scripts/routing_feedback.py",
+      "lines": "L65-L73"
+    },
+    "MM-Z-e7276a813431": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L370-L385"
+    },
+    "MM-V-419f8c6fdcbe": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L387-L395"
+    },
+    "MM-V-02567fbbcaf7": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/compare_routes.py",
+      "lines": "L139-L179"
+    },
+    "MM-V-87efa18e032d": {
+      "source": "wujian47/easyeda-pcb-layout-skill@fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/compare_routes.py",
+      "lines": "L212-L242"
+    },
+    "MM-V-7a3340f6ad64": {
+      "source": "WuXiaoMuer/pcb-craft@ac5b94190b9559aedaa2b84f5207db276ae46038",
+      "path": "skills/pcb-craft/references/multi-candidate-layout.md",
+      "lines": "L92-L98"
+    },
+    "MM-V-7edb8fa1c2e5": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/scripts/check.py",
+      "lines": "L902-L942"
+    },
+    "MM-G-c8fd6be9677da592": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L202"
+    },
+    "H2-L-768dca607d90d08d": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L440"
+    },
+    "MM-R-a506d647ca3e2fcc": {
+      "source": "682012/jlc-eprj3-doctor@7938b94ebbfcb32e4cc4777b2207eef10444013b",
+      "path": "README.md",
+      "lines": "L16-L19"
+    },
+    "MM-R-5ec21e204c0b4487": {
+      "source": "RicardoZXXX/easyeda-designer-skill@84ca849a7a2e32e13da5418a55c0fe49b4c5097d",
+      "path": "README.md",
+      "lines": "L14-L21"
+    },
+    "MM-R-041b067b33d28196": {
+      "source": "does-iot/smart-hardware-engineer@1db6c91927173aa04849e46d8e9766afd2d1f05b",
+      "path": "SKILL.md",
+      "lines": "L12-L14"
+    },
+    "MM-R-747b3ba54207d63f": {
+      "source": "ruochuawa/lceda-skill@63b56729e782f9b8591e78bbd2b8b20159b2a926",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-99ebf82913f3c154": {
+      "source": "zhoushoujianwork/easyeda-agent@568b54373ee99efe3813911213ef2f5a879b81ef",
+      "path": "README.md",
+      "lines": "L9-L19"
+    },
+    "H2-L-6c5cf3a69f8ad950": {
+      "source": "v0id-byte/lceda-pcb-automation@8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "SKILL.md",
+      "lines": "L8,L9,L10"
+    },
+    "MM-G-489c603cdad98199": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L252"
+    },
+    "MM-X-4fef7a7ab98b": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L405-L413"
+    },
+    "MM-V-263701a4f639": {
+      "source": "LuweiLiao/jlceda-skill@7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "path": "skills/jlceda-pcb/scripts/record_utils.py",
+      "lines": "L39-L43"
+    },
+    "MM-V-35091732c7d0": {
+      "source": "spiderman991/easyeda-pcb-craft@1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "scripts/check_channel.py",
+      "lines": "L66-L117"
+    },
+    "H2-L-e5ff0cc72cef8277": {
+      "source": "Mouren-Lee/jlceda-board-design@a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9",
+      "path": "SKILL.md",
+      "lines": "L63,L65,L66"
+    },
+    "MM-R-7e50ac61bb28dabd": {
+      "source": "raman-kumar-kheti/KiCad_Pcb_Skill@5abab30620781c4640ab24b7a21e68422d5a6b50",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-9646463890d68cbe": {
+      "source": "JMVoid/easyeda-api-skill@7fc56163b6765af92e9b50712e965d3285c4f173",
+      "path": "README.md",
+      "lines": "L11-L14"
+    },
+    "MM-R-56542e01cde142a6": {
+      "source": "JustBricker/easyeda-pro@88f86a0f6fc2e1281831782fc253d648e6263ccf",
+      "path": "README.md",
+      "lines": "L3-L7"
+    },
+    "MM-R-88736b461c9caf96": {
+      "source": "loker11q/codex-jlc-eda-mcp@9d583682a73809da374c11f810f1fc95b67622d1",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-2ad09600b2b5e2c4": {
+      "source": "shan-eda/eda-flow-agent@b7935e193b7b397a74259e6a7eed01b05d351d9b",
+      "path": "README.md",
+      "lines": "L5-L15"
+    },
+    "MM-R-1727aa066f4f8f4f": {
+      "source": "tangtzh/easyeda-api-skill@36158848849402b99e5dca41e9e951bb163654f2",
+      "path": "README.md",
+      "lines": "L5-L15"
+    },
+    "MM-R-2c34a708fe1e683b": {
+      "source": "x404962/Iceda-audit-modify-skill@5ac8431a8feb23b5b1553bfdb28b0c30e2423498",
+      "path": "README.md",
+      "lines": "L5-L15"
+    },
+    "MM-R-90d986655611e52a": {
+      "source": "xoxyuxu/easyeda-api-skill@72d3ce97b6bf3ece54b75806933df12980e83b7d",
+      "path": "README.md",
+      "lines": "L5-L15"
+    },
+    "MM-R-cc28c57928e9abd2": {
+      "source": "xunhuwei-beep/all@3d23e8a3c0118b7fc62fc8fd7c0704c47a00f514",
+      "path": "jlceda-eda.zip",
+      "lines": "L1-L4"
+    },
+    "MM-R-4ccda431a987410c": {
+      "source": "yufeiyufei888/electronic-design-skills-toolkit@34718a9ef6c15079fe15d34166a4dd47717696b9",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-087950674edb3704": {
+      "source": "ziqidennisliu/lceda-hardware-skill@1dc7cbadb7fb67e7d7357f3a82a49200c3b9fc17",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "H2-L-720620ade89f2996": {
+      "source": "luoleiyong/jlc-pcb-design-skill@5e0429825405fa4a13cf88b81565f00fec7fc239",
+      "path": "SKILL.md",
+      "lines": "L207"
+    },
+    "MM-Y-7d6759f86ecb": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/auto_cleaner.py",
+      "lines": "L288-L303"
+    },
+    "MM-Y-a90041dcab9d": {
+      "source": "staystrongluo-eng/lceda-layout-skill@624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/drc_triage.py",
+      "lines": "L118-L132"
+    },
+    "MM-R-b637b5a73f088f1f": {
+      "source": "Just4Chen/lceda-design-review-agent@214962a592e26c06cf582c90cdd44c89c4cbbb86",
+      "path": "README.md",
+      "lines": "L11-L15"
+    },
+    "MM-R-b143e032977b9a9b": {
+      "source": "Zero1683/PCB-Design-Skill@b8e5dd76ae1666e0e459246bba98dc2617d6839b",
+      "path": "README.md",
+      "lines": "L33-L33"
+    },
+    "MM-R-b69c472d777ede38": {
+      "source": "chaccine/hardware-design-skill@0ae7c27f4f98a76944dbc5f932c241cd7b0678cd",
+      "path": "README.md",
+      "lines": "L39-L39"
+    },
+    "MM-R-14bfbc282467631a": {
+      "source": "dh118713-oss/pcb-routing-knowledge@13a9cee427fd5f247e0ebfde1cbc3524ac9e634c",
+      "path": "README.md",
+      "lines": "L9-L9"
+    },
+    "MM-R-919c12d3e810324e": {
+      "source": "flitfancy/flitrealize@ca86a92f5ea74d35394593888a78b881d9d629d4",
+      "path": "README.md",
+      "lines": "L26-L26"
+    },
+    "MM-R-87c924798a9c47d0": {
+      "source": "recepuysal/claude-pcb-design-skill@dfcd4c58172d8b01c587653e30c7481ac2b1e792",
+      "path": "README.md",
+      "lines": "L5-L15"
+    },
+    "MM-R-c507d3d0698fd1f4": {
+      "source": "skytide-chen/dsh-easyEDA-design-helper@7c3ce3d1e2052b279002bbeda40cff505a427f62",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-34e05cb1d08a9d17": {
+      "source": "xiaoyangjun24450/xyj-hardware-product-workflow@d3bf3c06b8f0f36bfb06ca12bdb27e869bf35569",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-3f233048a7463ee1": {
+      "source": "yhl886468-lgtm/AI-easyeda@6ebc5cdb6735d33d938d84695b54cc560581a1a2",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-45b4d80b447a30e1": {
+      "source": "yuan666-yuan/jlcda-craftsman@bac325cc67d3329b4ea8fa45d1ca5da7e0ef4a3a",
+      "path": "README.md",
+      "lines": "L2-L3"
+    },
+    "MM-R-ae450fc893d4b7d9": {
+      "source": "zhbi98/pcb-layout-design@f316a68016443b4a43d8813d4ab1062eeff29243",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "MM-R-f8c1689581e2c2c8": {
+      "source": "zhr1008/hardware-design-skills@19a0e96885e11376e235b7c9009e2ebbb03c8697",
+      "path": "README.md",
+      "lines": "L3-L13"
+    },
+    "H2-L-a1268390dd0b7771": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L41,L43"
+    },
+    "H2-L-cbc4bc6cae00629d": {
+      "source": "nengjiazhi-stack/jlc-pcb-layout-skill@b633962856c870414288d87383fccd080e18ee28",
+      "path": "jlc-pcb-layout/SKILL.md",
+      "lines": "L307,L309"
+    },
+    "H2-L-d0dab7ba7f1ec05c": {
+      "source": "LJ951/jlc-easyeda-pcb-routing@7ba193bd087f1a789f3f6aa1623b98387c4f3fb5",
+      "path": "SKILL.md",
+      "lines": "L8,L49"
+    },
+    "H2-L-9588473178ead9f3": {
+      "source": "qiao-1f/easyeda-pcb-layout@1c8cb4e9822e84bb309f058ff28136c3c2d7d4ca",
+      "path": "SKILL.md",
+      "lines": "L131"
+    },
+    "H2-L-e0642cdcb5882bf3": {
+      "source": "sjxbbdb/easyeda-pcb-design@1f47118541d3808e44e05e1397f766bc5932139a",
+      "path": "SKILL.md",
+      "lines": "L27"
+    },
+    "H2-L-0e83e3cac3b41d00": {
+      "source": "zsy-smu/easyeda-pcb-design@1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "SKILL.md",
+      "lines": "L25"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {hardwareSkillPrompt} from './skills.mjs'
 // Source revisions and reuse limits: docs/reports/46-circuit-reuse.md
 export function circuitReferences(text) {
   const refs=[];
@@ -18,7 +19,8 @@ export function circuitReferences(text) {
 
 export function referencePrompt(text) {
   const refs=circuitReferences(text);
-  return refs.length ? "优先复用已核对的参考电路。以下是备选依据，不能替换用户指定器件或视为用户已确认。只引用匹配型号的电路，说明来源与待核实差异。\n"+refs.join("\n") : "";
+  const circuit=refs.length ? "优先复用已核对的参考电路。以下是备选依据，不能替换用户指定器件或视为用户已确认。只引用匹配型号的电路，说明来源与待核实差异。\n"+refs.join("\n") : "";
+  return [circuit,hardwareSkillPrompt(text,{wish:refs.length>0})].filter(Boolean).join("\n")
 }
 
 // Compare the official recipe after applying network aliases.

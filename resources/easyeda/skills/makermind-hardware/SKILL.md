@@ -2,7 +2,7 @@
 name: makermind-hardware
 description: 在 MakerMind 立项、组合开放参考电路、比较布线候选、检查或改版嘉立创工程时使用。纯知识问答无需启动工程操作。
 metadata:
-  version: '0.11.0'
+  version: '0.12.0'
 ---
 
 # MakerMind 硬件开发
@@ -22,4 +22,4 @@ metadata:
 
 
 ## USB 换层协同优化
-温湿度计在电阻至主控段出现 2 对 0 过孔时，用 scripts/usb-escape.mjs 的 usbEscape 搜索三网联合候选。按 references/routing.md 的 0.11.0 步骤核对锁定、过孔、分段线长与整板结果，禁止直接替换工程。
+温湿度计在电阻至主控段出现 2 对 0 过孔时，用 scripts/usb-escape.mjs 的 usbEscape 搜索三网联合候选。按 references/routing.md 的 0.12.0 步骤核对锁定、过孔、分段线长与整板结果，禁止直接替换工程。

@@ -43,21 +43,44 @@ const output=execFileSync(process.execPath,args,{encoding:"utf8",windowsHide:tru
 writeFileSync(join(work,"router.json"),output);
 verify(false);
 checkPlacement(work,bin);
-const result=reviewRouting(work,base,work);
+let result=reviewRouting(work,base,work);
 let pourSource=work,remainingAttempts=3;
+if(result.nativeDrc==="failed"&&result.netMatch&&result.regionsVerified&&result.placement.placementMatches){
+  const log={runs:[],adopted:false};
+  try{
+    log.runs=repairCandidates(work,base,bin,work,"ground",1);
+    remainingAttempts-=log.runs.length;
+    const candidate=log.runs[0];
+    if(candidate){
+      const after=JSON.parse(readFileSync(join(candidate.work,"route-review.json"),"utf8"));
+      const report=candidate.report;
+      if(report.unconnected===0&&after.nativeDrc==="passed"&&after.netMatch&&after.placement.placementMatches&&
+         after.regionsVerified&&!after.antennaConflicts.length&&after.nativePins===result.scope.pins&&
+         !after.pinDifferences.length&&!after.missingParts.length&&after.drcErrors<=result.drcErrors&&
+         after.copperReview.conflicts.length<=result.copperReview.conflicts.length&&
+         Object.entries(after.padErrors).every(([key,n])=>n<=(result.padErrors[key]??0))){
+        result=after;
+        pourSource=candidate.work;
+        log.adopted=true;
+      }
+    }
+  }catch(error){log.error=error.message}
+  writeFileSync(join(work,"ground-candidates.json"),JSON.stringify(log,null,2));
+}
+const routed=pourSource;
 if(result.copperReview.conflicts.length&&result.nativeDrc==="passed"){
   const log={runs:[],adopted:false};
   try{
-    log.runs=repairCandidates(work,base,bin,work);
+    log.runs=repairCandidates(routed,base,bin,routed,false,remainingAttempts);
     remainingAttempts-=log.runs.length;
     const last=log.runs.at(-1);
     if(last?.report.after.native==="passed"&&last.report.after.netMatch&&last.report.remaining===0&&
       last.report.after.drc<=result.drcErrors)pourSource=last.work;
   }catch(error){log.error=error.message}
-  writeFileSync(join(work,"bend-candidates.json"),JSON.stringify(log,null,2));
+  writeFileSync(join(routed,"bend-candidates.json"),JSON.stringify(log,null,2));
 }
 if(result.nativeDrc==="passed"&&result.netMatch&&result.regionsVerified&&!result.counts.pours&&
-   (!result.copperReview.conflicts.length||pourSource!==work)){
+   (!result.copperReview.conflicts.length||pourSource!==routed)){
   if(result.findings.D001&&remainingAttempts>0){
     const spacing={runs:[],selectedForPour:false,adopted:false};
     try{
@@ -78,14 +101,14 @@ if(result.nativeDrc==="passed"&&result.netMatch&&result.regionsVerified&&!result
         }
       }
     }catch(error){spacing.error=error.message}
-    writeFileSync(join(work,"spacing-candidates.json"),JSON.stringify(spacing,null,2));
+    writeFileSync(join(routed,"spacing-candidates.json"),JSON.stringify(spacing,null,2));
   }
   let log;
   try{
     const candidate=pourCopy(pourSource,base,bin,work);
     log={...candidate,adopted:false};
   }catch(error){log={error:error.message,adopted:false}}
-  writeFileSync(join(work,"pour-candidate.json"),JSON.stringify(log,null,2));
+  writeFileSync(join(routed,"pour-candidate.json"),JSON.stringify(log,null,2));
 }
 console.log(result);
 if(result.failures.length)process.exitCode=2;

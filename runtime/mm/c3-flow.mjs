@@ -32,7 +32,7 @@ export function c3Option(text,previous){
 }
 
 export async function routeClimate(service,base,bin,geometry=base){
-  const work=mkdtempSync(join(service.root,"c3-route-"));
+  let work=mkdtempSync(join(service.root,"c3-route-"));
   const worker=fileURLToPath(new URL("./route-c3-copy.mjs",import.meta.url));
   try{
     await promisify(execFile)(service.nodeExecutable,[worker,base,bin||"",geometry,work],{
@@ -41,6 +41,11 @@ export async function routeClimate(service,base,bin,geometry=base){
   }catch(e){
     if(e.code!==2)throw Error("布线或回读中断，副本保留于 "+work+" · "+String(e.stderr||e.message).slice(-600));
   }
+  const groundFile=join(work,"ground-candidates.json");
+  const ground=existsSync(groundFile)?JSON.parse(readFileSync(groundFile,"utf8")):null;
+  if(ground?.adopted)work=ground.runs[0].work;
+  const groundNote=ground?.adopted?"地线断连已在独立副本修复，基线记录 "+groundFile+"。":
+    ground?.error?"地线修复中断 "+ground.error+"。":"";
   const r=JSON.parse(readFileSync(join(work,"route-review.json"),"utf8"));
   const spacingFile=join(work,"spacing-candidates.json");
   const spacing=existsSync(spacingFile)?JSON.parse(readFileSync(spacingFile,"utf8")):null;
@@ -64,7 +69,7 @@ export async function routeClimate(service,base,bin,geometry=base){
     " 对，原生 DRC "+last.report.after.native+"。未替换基线，详见 "+candidateFile:"";
   return {candidatePath:join(work,"C3Climate.eprj3"),evidence:join(work,"route-review.json"),
     failures:r.failures,productionEligible:false,
-    summary:`路由器报告 ${r.router.successNetsCount}/${r.router.totalNetsCount} 网，原生 DRC ${r.nativeDrc}，独立检查 ${r.drcErrors} 项错误，焊盘与走线检查 ${Object.values(r.padErrors).reduce((a,b)=>a+b,0)} 项错误。`+
+    summary:groundNote+`路由器报告 ${r.router.successNetsCount}/${r.router.totalNetsCount} 网，原生 DRC ${r.nativeDrc}，独立检查 ${r.drcErrors} 项错误，焊盘与走线检查 ${Object.values(r.padErrors).reduce((a,b)=>a+b,0)} 项错误。`+
       (r.failures.length?"待复核 "+r.failures.join("、"):"铺铜前检查通过")+"。基线未铺铜，不可生产。"+note+spacingNote+viaNote+pourNote};
 }
 

@@ -381,7 +381,7 @@ export class BlockService {
     }
   }
 
-  async buildSchematic(resolved,name,workRoot,candidateRoot,signal,preparePcb) {
+  async buildSchematic(resolved,name,workRoot,candidateRoot,signal,preparePcb,inspectGeometry) {
     const blocks = (resolved.blocks || []).filter(
       (block) => Array.isArray(block.parts) && block.parts.length,
     );
@@ -426,6 +426,7 @@ export class BlockService {
     } catch {
       throw Error("官方模块几何读取失败");
     }
+    inspectGeometry?.(geometry);
     const design = {
       ...resolved,
       name,

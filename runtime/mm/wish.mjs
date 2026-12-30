@@ -468,7 +468,8 @@ export function canonicalSchematic(design, geometry) {
       if (!pin.net || /^(?:NC|DNC\d*)$/i.test(pin.net)) continue;
       if (!Array.isArray(pin.sheetAt) || pin.sheetAt.length !== 2) throw Error(`无法读取 ${part.id}.${pin.num} 的真实引脚坐标`);
       const rotation = ((Math.round(Number(pin.rotation || 0)) % 360) + 360) % 360;
-      const dir = direction[rotation];
+      // Native library pin rotation points outwards, opposite to inline recipe pins.
+      const dir = direction[part.ic ? (rotation + 180) % 360 : rotation];
       if (!dir) throw Error(`${part.id}.${pin.num} 引脚方向不支持`);
       const [x, y] = pin.sheetAt.map(Number);
       const tip = [x, y];

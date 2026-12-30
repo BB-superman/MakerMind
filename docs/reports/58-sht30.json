@@ -1,0 +1,218 @@
+[
+  {
+    "parts": [
+      {
+        "ref": "C1",
+        "name": "CAP",
+        "device": "CAP",
+        "footprint": "C0402",
+        "pins": {
+          "1": "3V3",
+          "2": "GND"
+        }
+      },
+      {
+        "ref": "J1",
+        "name": "I2C_PORT",
+        "device": "I2C_PORT",
+        "footprint": "HDR_4P_I2C",
+        "pins": {
+          "1": "3V3",
+          "2": "SDA",
+          "3": "SCL",
+          "4": "GND"
+        }
+      },
+      {
+        "ref": "R1",
+        "name": "RES",
+        "device": "RES",
+        "footprint": "R0603",
+        "pins": {
+          "1": "SDA",
+          "2": "3V3"
+        }
+      },
+      {
+        "ref": "R2",
+        "name": "RES",
+        "device": "RES",
+        "footprint": "R0603",
+        "pins": {
+          "1": "SCL",
+          "2": "3V3"
+        }
+      },
+      {
+        "ref": "R3",
+        "name": "RES",
+        "device": "RES",
+        "footprint": "R0603",
+        "pins": {
+          "1": "ADDR",
+          "2": "GND"
+        }
+      },
+      {
+        "ref": "R4",
+        "name": "RES",
+        "device": "RES",
+        "footprint": "R0603",
+        "pins": {
+          "1": "NRST",
+          "2": "3V3"
+        }
+      },
+      {
+        "ref": "U1",
+        "name": "={Manufacturer Part}",
+        "device": "SHT30-DIS-B2.5KS",
+        "footprint": "DFN-8_L2.5-W2.5-P0.50-BL-EP",
+        "pins": {
+          "1": "SDA",
+          "2": "ADDR",
+          "3": "",
+          "4": "SCL",
+          "5": "3V3",
+          "6": "NRST",
+          "7": "GND",
+          "8": "GND",
+          "9": "GND"
+        }
+      }
+    ],
+    "comparison": {
+      "pins": 23,
+      "differences": [],
+      "match": true
+    },
+    "schDrc": {
+      "passed": true,
+      "counts": {
+        "fatalError": 0,
+        "error": 0,
+        "warn": 0
+      },
+      "total": 0,
+      "violations": []
+    },
+    "erc": {
+      "errors": [],
+      "warnings": [],
+      "stats": {
+        "sheets": [
+          {
+            "sheet": "Schematic1/P1",
+            "components": 30,
+            "pins": 45,
+            "nets": 6,
+            "unconnected": 1
+          }
+        ],
+        "pcbs": []
+      }
+    },
+    "lint": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  {
+    "parts": [
+      {
+        "ref": "C1",
+        "name": "CAP",
+        "device": "CAP",
+        "footprint": "C0402",
+        "pins": {
+          "1": "3V3",
+          "2": "GND"
+        }
+      },
+      {
+        "ref": "J1",
+        "name": "I2C_PORT",
+        "device": "I2C_PORT",
+        "footprint": "HDR_4P_I2C",
+        "pins": {
+          "1": "3V3",
+          "2": "SDA",
+          "3": "SCL",
+          "4": "GND"
+        }
+      },
+      {
+        "ref": "R3",
+        "name": "RES",
+        "device": "RES",
+        "footprint": "R0603",
+        "pins": {
+          "1": "ADDR",
+          "2": "3V3"
+        }
+      },
+      {
+        "ref": "R4",
+        "name": "RES",
+        "device": "RES",
+        "footprint": "R0603",
+        "pins": {
+          "1": "NRST",
+          "2": "3V3"
+        }
+      },
+      {
+        "ref": "U1",
+        "name": "={Manufacturer Part}",
+        "device": "SHT30-DIS-B2.5KS",
+        "footprint": "DFN-8_L2.5-W2.5-P0.50-BL-EP",
+        "pins": {
+          "1": "SDA",
+          "2": "ADDR",
+          "3": "",
+          "4": "SCL",
+          "5": "3V3",
+          "6": "NRST",
+          "7": "GND",
+          "8": "GND",
+          "9": "GND"
+        }
+      }
+    ],
+    "comparison": {
+      "pins": 19,
+      "differences": [],
+      "match": true
+    },
+    "schDrc": {
+      "passed": true,
+      "counts": {
+        "fatalError": 0,
+        "error": 0,
+        "warn": 0
+      },
+      "total": 0,
+      "violations": []
+    },
+    "erc": {
+      "errors": [],
+      "warnings": [],
+      "stats": {
+        "sheets": [
+          {
+            "sheet": "Schematic1/P1",
+            "components": 24,
+            "pins": 37,
+            "nets": 6,
+            "unconnected": 1
+          }
+        ],
+        "pcbs": []
+      }
+    },
+    "lint": {
+      "errors": 0,
+      "warnings": 0
+    }
+  }
+]

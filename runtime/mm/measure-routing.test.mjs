@@ -212,3 +212,462 @@ test("parallel runs join split reversed neighbours without counting intended pai
   q.parallelGapMm=.29;
   assert.equal(measureRouting(b,q).measurements.parallelRuns.length,0);
 });
+
+// Five-case matrix. Each case checks the named rule family, not release status.
+function through(b){
+  b.tracks=[track("P",1,1,5,1),track("P",5,1,9,1,2),...b.tracks.slice(1)];
+  b.vias=[via("P",5,1)];
+  b.pads[1].layer=2;
+}
+function reference(b,q,distance){
+  through(b);
+  b.tracks.pop(); b.pads.length=2;
+  q.differentialPairs=[];q.channels=[];
+  q.highSpeed=[{net:"P",referenceNet:"GND",maxReturnViaMm:1}];
+  q.planes={GND:{anchor:"J.1",layers:[1,2],minNeck:.3}};
+  b.vias.push(via("GND",5,1+distance));
+}
+function impedance(b,q,ohm){
+  b.revision="current";
+  b.impedance=[{net:"P",revision:b.revision,ohm,source:"fixture",stackup:"test"}];
+  q.highSpeed=[{net:"P",targetOhm:50,toleranceOhm:5}];
+}
+function body(b,y){
+  b.parts=[{ref:"U",x:5,y,width:1,height:2,angle:90,layer:1}];
+}
+function dense(b,q,x){
+  q.densePitchMm=.5;q.minEscapeMm=.3;
+  for(const p of [b.pads[0],b.pads[2]])Object.assign(p,{ref:"J",width:.3,height:.8,angle:90});
+  b.tracks.splice(0,1,track("P",1,1,x,1),track("P",x,1,2,.5));
+}
+function parallel(q,max){
+  q.differentialPairs=[];q.maxParallelMm=max;q.parallelGapMm=.3;
+}
+function expectCodes(b,q,expected){
+  const result=measureRouting(b,q);
+  const absent=expected.startsWith("!");
+  for(const id of expected.replace(/^!/,"").split(" "))
+    assert.equal(codes(result).includes(id),!absent,JSON.stringify({id,issues:result.issues}));
+  if(absent)assert.ok(!result.issues.some(x=>x.severity==="unknown"&&x.source==="routing"),JSON.stringify(result.issues));
+}
+test("宽线满足退边",()=>{
+  const [b,q]=fixture();
+  q.minEdgeMm=.7;
+  q.minWidth=.18;
+  expectCodes(b,q,"!TRACK_WIDTH COPPER_EDGE");
+});
+test("线宽和退边同时不足",()=>{
+  const [b,q]=fixture();
+  q.minEdgeMm=.91;
+  q.minWidth=.21;
+  expectCodes(b,q,"TRACK_WIDTH COPPER_EDGE");
+});
+test("外缘恰在边界",()=>{
+  const [b,q]=fixture();
+  q.minEdgeMm=.9;
+  expectCodes(b,q,"!TRACK_WIDTH COPPER_EDGE");
+});
+test("板宽与最小线宽均缺失",()=>{
+  const [b,q]=fixture();
+  delete b.width;
+  delete q.minWidth;
+  expectCodes(b,q,"MISSING_BOUNDS MISSING_minWidth");
+});
+test("缩窄局部短段仍按网络限宽",()=>{
+  const [b,q]=fixture();
+  q.minWidthByNet={P:.2};
+  q.minWidth=.1;
+  b.tracks.splice(0,1,track("P",1,1,1.1,1,1,.15),track("P",1.1,1,9,1));
+  expectCodes(b,q,"TRACK_WIDTH");
+});
+test("留有正间距裕量",()=>{
+  const [b,q]=fixture();
+  q.minClearance=.2;
+  expectCodes(b,q,"!CLEARANCE COPPER_SHORT");
+});
+test("异网交叉短接",()=>{
+  const [b,q]=fixture();
+  b.tracks.push(track("A",4,.5,4,2));
+  expectCodes(b,q,"COPPER_SHORT");
+});
+test("铜边恰达净距",()=>{
+  const [b,q]=fixture();
+  q.minClearance=.3;
+  expectCodes(b,q,"!CLEARANCE COPPER_SHORT");
+});
+test("缺净距不推定通过",()=>{
+  const [b,q]=fixture();
+  delete q.minClearance;
+  expectCodes(b,q,"MISSING_minClearance");
+});
+test("器件背层走线仍须避开通孔",()=>{
+  const [b,q]=fixture();
+  b.tracks.push(track("A",1,5,9,5,2));
+  b.vias.push(via("B",4,5.5));
+  expectCodes(b,q,"CLEARANCE");
+});
+test("正交长线符合角度和长度",()=>{
+  const [b,q]=fixture();
+  q.minSegmentMm=.4;
+  expectCodes(b,q,"!OFF_ANGLE FRAGMENT ZERO_LENGTH");
+});
+test("短斜线偏角及零长",()=>{
+  const [b,q]=fixture();
+  q.minSegmentMm=.5;
+  b.tracks.push(track("A",2,3,2.2,3.1),track("A",3,3,3,3));
+  expectCodes(b,q,"OFF_ANGLE FRAGMENT ZERO_LENGTH");
+});
+test("碎段等于最小长度",()=>{
+  const [b,q]=fixture();
+  q.minSegmentMm=.5;
+  b.tracks.push(track("A",2,3,2.5,3));
+  const t=b.tracks.at(-1);
+  b.pads.push(pad("A",t.x1,t.y1),pad("A",t.x2,t.y2));
+  expectCodes(b,q,"!FRAGMENT");
+});
+test("缺端点不参与方向判定",()=>{
+  const [b,q]=fixture();
+  delete b.tracks[0].x1;
+  expectCodes(b,q,"MISSING_TRACK");
+});
+test("反向复制短段仍视为碎段与重复铜",()=>{
+  const [b,q]=fixture();
+  q.minSegmentMm=.5;
+  b.tracks.push(track("A",2,3,2.3,3),track("A",2.3,3,2,3));
+  expectCodes(b,q,"FRAGMENT DUPLICATE_COPPER");
+});
+test("短倒角保留",()=>{
+  const [b,q]=fixture();
+  b.tracks.push(track("A",1,3,2,4));
+  const t=b.tracks.at(-1);
+  b.pads.push(pad("A",t.x1,t.y1),pad("A",t.x2,t.y2));
+  expectCodes(b,q,"!LONG_DIAGONAL");
+});
+test("直接超出斜长",()=>{
+  const [b,q]=fixture();
+  b.tracks.push(track("A",1,3,4,6));
+  expectCodes(b,q,"LONG_DIAGONAL");
+});
+test("斜长精确等限",()=>{
+  const [b,q]=fixture();
+  q.maxDiagonalMm=Math.sqrt(8);
+  b.tracks.push(track("A",1,3,3,5));
+  const t=b.tracks.at(-1);
+  b.pads.push(pad("A",t.x1,t.y1),pad("A",t.x2,t.y2));
+  expectCodes(b,q,"!LONG_DIAGONAL");
+});
+test("缺少斜线规则",()=>{
+  const [b,q]=fixture();
+  delete q.maxDiagonalMm;
+  expectCodes(b,q,"MISSING_maxDiagonalMm");
+});
+test("逆序拆斜段不减长度",()=>{
+  const [b,q]=fixture();
+  b.tracks.push(track("A",4,6,3,5),track("A",1,3,3,5));
+  expectCodes(b,q,"LONG_DIAGONAL");
+});
+test("直线无额外折点",()=>{
+  const [b,q]=fixture();
+  q.maxDetourRatio=1.1;
+  q.maxBends=1;
+  expectCodes(b,q,"!BENDS DETOUR");
+});
+test("直角绕行超过双限",()=>{
+  const [b,q]=fixture();
+  q.maxBends=1;
+  q.maxDetourRatio=1.1;
+  b.tracks.splice(0,1,track("P",1,1,1,.5),track("P",1,.5,9,.5),track("P",9,.5,9,1));
+  expectCodes(b,q,"RIGHT_ANGLE DETOUR BENDS");
+});
+test("折点及绕行比恰好达限",()=>{
+  const [b,q]=fixture();
+  q.maxBends=2;
+  q.maxDetourRatio=9/8;
+  b.tracks.splice(0,1,track("P",1,1,1,.5),track("P",1,.5,9,.5),track("P",9,.5,9,1));
+  expectCodes(b,q,"!DETOUR BENDS");
+});
+test("无端点不可核绕行",()=>{
+  const [b,q]=fixture();
+  b.pads=[];
+  q.maxDetourRatio=1;
+  expectCodes(b,q,"MISSING_NET_TERMINALS");
+});
+test("反向短边仍识别锐折",()=>{
+  const [b,q]=fixture();
+  b.tracks.push(track("P",8,.7,9,1));
+  expectCodes(b,q,"ACUTE");
+});
+test("可容纳两轨与净距",()=>{
+  const [b,q]=fixture();
+  q.channels[0].width=.8;
+  expectCodes(b,q,"!CHANNEL_WIDTH");
+});
+test("通道狭窄",()=>{
+  const [b,q]=fixture();
+  q.channels[0].width=.69;
+  expectCodes(b,q,"CHANNEL_WIDTH");
+});
+test("净宽恰好够用",()=>{
+  const [b,q]=fixture();
+  q.channels[0].width=.7;
+  expectCodes(b,q,"!CHANNEL_WIDTH");
+});
+test("通道漏网几何",()=>{
+  const [b,q]=fixture();
+  q.channels[0].nets.push("X");
+  expectCodes(b,q,"MISSING_CHANNEL_TRACKS");
+});
+test("重复网名不能挤占有效记录",()=>{
+  const [b,q]=fixture();
+  q.channels[0].nets=["P","P"];
+  expectCodes(b,q,"MISSING_CHANNEL");
+});
+test("有地面声明可延后地网",()=>{
+  const [b,q]=fixture();
+  b.pads.push(pad("GND",2,5),pad("GND",4,5));
+  q.planes={GND:{anchor:"J.1",layers:[1,2],minNeck:.3}};
+  expectCodes(b,q,"!MISSING_NET_ROUTE");
+});
+test("缺线与脱离焊盘分别记录",()=>{
+  const [b,q]=fixture();
+  b.tracks.pop();
+  b.pads[0].x=.2;
+  expectCodes(b,q,"MISSING_NET_ROUTE PAD_ANCHOR");
+});
+test("端点中心恰落圆形线帽边界",()=>{
+  const [b,q]=fixture();
+  b.pads[0].x=.9;
+  expectCodes(b,q,"!PAD_ANCHOR");
+});
+test("缺少实体端点列表",()=>{
+  const [b,q]=fixture();
+  delete b.pads;
+  expectCodes(b,q,"MISSING_TERMINALS");
+});
+test("同名断段不能拼成完整网络",()=>{
+  const [b,q]=fixture();
+  b.tracks.splice(0,1,track("P",1,1,3,1),track("P",5,1,9,1));
+  expectCodes(b,q,"DISJOINT_COPPER MISSING_SIGNAL_PATH");
+});
+test("高速网有余量",()=>{
+  const [b,q]=fixture();
+  q.highSpeed[0].maxLengthMm=9;
+  expectCodes(b,q,"!SIGNAL_LENGTH SIGNAL_VIAS SIGNAL_LAYER");
+});
+test("高速主干三项超限",()=>{
+  const [b,q]=fixture();
+  through(b);
+  q.highSpeed[0].maxLengthMm=7;
+  expectCodes(b,q,"SIGNAL_LENGTH SIGNAL_LAYER SIGNAL_VIAS");
+});
+test("高速双层主干等于限制",()=>{
+  const [b,q]=fixture();
+  through(b);
+  Object.assign(q.highSpeed[0],{maxVias:1,allowedLayers:[1,2]});
+  expectCodes(b,q,"!SIGNAL_LENGTH SIGNAL_LAYER SIGNAL_VIAS");
+});
+test("高速网无预算",()=>{
+  const [b,q]=fixture();
+  q.highSpeed=[{net:"P"}];
+  expectCodes(b,q,"MISSING_HIGH_SPEED_LIMITS");
+});
+test("在未拆分主干加支路不许补长度",()=>{
+  const [b,q]=fixture();
+  b.tracks.push(track("P",5,1,5,.5));
+  expectCodes(b,q,"MISSING_SIGNAL_PATH");
+});
+test("指定地孔在半径内",()=>{
+  const [b,q]=fixture();
+  reference(b,q,.8);
+  expectCodes(b,q,"!RETURN_DISTANCE MISSING_RETURN_VIA");
+});
+test("地孔超过半径",()=>{
+  const [b,q]=fixture();
+  reference(b,q,1.1);
+  expectCodes(b,q,"RETURN_DISTANCE");
+});
+test("地孔恰在半径",()=>{
+  const [b,q]=fixture();
+  reference(b,q,1);
+  expectCodes(b,q,"!RETURN_DISTANCE MISSING_RETURN_VIA");
+});
+test("回流孔不存在",()=>{
+  const [b,q]=fixture();
+  reference(b,q,1);
+  b.vias.pop();
+  expectCodes(b,q,"MISSING_RETURN_VIA");
+});
+test("更近的异参考孔不能消警",()=>{
+  const [b,q]=fixture();
+  reference(b,q,2);
+  b.vias.push(via("AGND",5,1.7));
+  expectCodes(b,q,"RETURN_DISTANCE");
+});
+test("阻抗位于目标值",()=>{
+  const [b,q]=fixture();
+  impedance(b,q,50);
+  expectCodes(b,q,"!IMPEDANCE MISSING_IMPEDANCE_EVIDENCE");
+});
+test("阻抗偏低超过容差",()=>{
+  const [b,q]=fixture();
+  impedance(b,q,44);
+  expectCodes(b,q,"IMPEDANCE");
+});
+test("阻抗上限包含端点",()=>{
+  const [b,q]=fixture();
+  impedance(b,q,55);
+  expectCodes(b,q,"!IMPEDANCE MISSING_IMPEDANCE_EVIDENCE");
+});
+test("未提供叠层依据",()=>{
+  const [b,q]=fixture();
+  impedance(b,q,50);
+  delete b.impedance[0].stackup;
+  expectCodes(b,q,"MISSING_IMPEDANCE_EVIDENCE");
+});
+test("旧版理想读数不能抵消新版越限",()=>{
+  const [b,q]=fixture();
+  impedance(b,q,56);
+  b.impedance.unshift({...b.impedance[0],revision:"old",ohm:50});
+  expectCodes(b,q,"IMPEDANCE");
+});
+test("差分各项有裕量",()=>{
+  const [b,q]=fixture();
+  Object.assign(q.differentialPairs[0],{maxSkewMm:.1,minGapMm:.2,maxGapMm:.4,minCoverage:.9});
+  expectCodes(b,q,"!PAIR_GAP PAIR_SKEW PAIR_COVERAGE");
+});
+test("线对间隙过小且长度不等",()=>{
+  const [b,q]=fixture();
+  q.differentialPairs[0].minGapMm=.31;
+  q.differentialPairs[0].maxGapMm=.4;
+  b.tracks[1].x1=b.pads[3].x=8;
+  expectCodes(b,q,"PAIR_GAP PAIR_SKEW PAIR_COVERAGE");
+});
+test("等长线对满覆盖且间隙等于上下限",()=>{
+  const [b,q]=fixture();
+  q.differentialPairs[0].minCoverage=1;
+  expectCodes(b,q,"!PAIR_GAP PAIR_SKEW PAIR_COVERAGE");
+});
+test("缺少偏差预算",()=>{
+  const [b,q]=fixture();
+  delete q.differentialPairs[0].maxSkewMm;
+  expectCodes(b,q,"MISSING_PAIR_RULE");
+});
+test("异层投影重合不能冒充耦合",()=>{
+  const [b,q]=fixture();
+  b.tracks[1].layer=b.pads[2].layer=b.pads[3].layer=2;
+  q.channels=[];
+  expectCodes(b,q,"PAIR_COVERAGE");
+});
+test("背面本体留在对侧",()=>{
+  const [b,q]=fixture();
+  body(b,1.2);
+  b.parts[0].layer=2;
+  expectCodes(b,q,"!BODY_CROSSING");
+});
+test("同面无关线路穿过",()=>{
+  const [b,q]=fixture();
+  body(b,1.2);
+  expectCodes(b,q,"BODY_CROSSING");
+});
+test("轨迹与本体边界相切",()=>{
+  const [b,q]=fixture();
+  body(b,2);
+  expectCodes(b,q,"!BODY_CROSSING");
+});
+test("本体宽度缺失",()=>{
+  const [b,q]=fixture();
+  body(b,1);
+  delete b.parts[0].width;
+  expectCodes(b,q,"MISSING_BODY");
+});
+test("拆开并倒置线段仍识别穿件",()=>{
+  const [b,q]=fixture();
+  body(b,1);
+  b.tracks.splice(0,1,track("P",5,1,1,1),track("P",9,1,5,1));
+  expectCodes(b,q,"BODY_CROSSING");
+});
+test("双层过孔正常换层",()=>{
+  const [b,q]=fixture();
+  through(b);
+  expectCodes(b,q,"!NO_LAYER_CHANGE");
+});
+test("单层孤孔提示复核",()=>{
+  const [b,q]=fixture();
+  b.vias.push(via("P",4,1));
+  expectCodes(b,q,"NO_LAYER_CHANGE");
+});
+test("测试孔仅接一层也受保护",()=>{
+  const [b,q]=fixture();
+  b.vias.push({...via("P",4,1),test:true});
+  expectCodes(b,q,"!NO_LAYER_CHANGE");
+});
+test("孔径字段缺失",()=>{
+  const [b,q]=fixture();
+  b.vias.push({x:4,y:1,net:"P",diameter:.3});
+  expectCodes(b,q,"MISSING_VIA");
+});
+test("同层两根线不能充当两层",()=>{
+  const [b,q]=fixture();
+  through(b);
+  b.tracks[1].layer=1;
+  expectCodes(b,q,"NO_LAYER_CHANGE");
+});
+test("密脚留足盘外直段",()=>{
+  const [b,q]=fixture();
+  dense(b,q,2);
+  b.pads[1].x=2;
+  b.pads[1].y=.5;
+  expectCodes(b,q,"!DENSE_ESCAPE PAD_SHADOW");
+});
+test("弯点在盘内",()=>{
+  const [b,q]=fixture();
+  dense(b,q,1.2);
+  expectCodes(b,q,"PAD_SHADOW");
+});
+test("出盘直段恰达预算",()=>{
+  const [b,q]=fixture();
+  dense(b,q,1.7);
+  b.pads[1].x=2;
+  b.pads[1].y=.5;
+  expectCodes(b,q,"!DENSE_ESCAPE PAD_SHADOW");
+});
+test("密脚缺盘形",()=>{
+  const [b,q]=fixture();
+  dense(b,q,1.7);
+  delete b.pads[0].height;
+  expectCodes(b,q,"MISSING_ESCAPE_PAD");
+});
+test("拆分短出线不能虚增盘外长度",()=>{
+  const [b,q]=fixture();
+  dense(b,q,1.6);
+  b.tracks.splice(0,1,track("P",1,1,1.3,1),track("P",1.6,1,1.3,1));
+  expectCodes(b,q,"DENSE_ESCAPE");
+});
+test("间距超过耦合筛选窗",()=>{
+  const [b,q]=fixture();
+  parallel(q,7);
+  q.parallelGapMm=.29;
+  expectCodes(b,q,"!ADJACENT_PARALLEL");
+});
+test("长距离近邻平行",()=>{
+  const [b,q]=fixture();
+  parallel(q,7);
+  expectCodes(b,q,"ADJACENT_PARALLEL");
+});
+test("平行长度恰好达限",()=>{
+  const [b,q]=fixture();
+  parallel(q,8);
+  expectCodes(b,q,"!ADJACENT_PARALLEL");
+});
+test("缺少并行间距",()=>{
+  const [b,q]=fixture();
+  parallel(q,7);
+  delete q.parallelGapMm;
+  expectCodes(b,q,"MISSING_PARALLEL_RULE");
+});
+test("两根平行线错位拆分后仍累计",()=>{
+  const [b,q]=fixture();
+  parallel(q,7);
+  b.tracks=[track("P",1,1,4,1),track("P",9,1,4,1),track("N",5,1.5,1,1.5),track("N",5,1.5,9,1.5)];
+  expectCodes(b,q,"ADJACENT_PARALLEL");
+});

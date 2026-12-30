@@ -1,6 +1,7 @@
 import {createRequire} from "node:module";
 import {join} from "node:path";
-import {writeFileSync} from "node:fs";
+import {existsSync,readFileSync,writeFileSync} from "node:fs";
+import {escapeReview} from "./c3-escape-review.mjs";
 import {officialScripts} from "./c3-tools.mjs";
 import {routeInput} from "./layout-score.mjs";
 const require=createRequire(import.meta.url);
@@ -42,7 +43,9 @@ export async function routeIndependent(work,zone){
   const totalNetsCount=new Set(input.pads.map(p=>p.net).filter(Boolean)).size;
   const failedNets=result.report?.opens?Object.keys(result.report.opens):null;
   const success=result.complete===true&&failedNets?.length===0&&result.report.shorts.length===0&&result.tracks.length>0;
-  writeFileSync(join(work,"router.json"),JSON.stringify({engine:"makermind-shapely",value:{result:{
+  const geometry=join(work,"geometry.json");
+  const review=existsSync(geometry)?escapeReview(JSON.parse(readFileSync(geometry,"utf8"))):undefined;
+  writeFileSync(join(work,"router.json"),JSON.stringify({engine:"makermind-shapely",escapeReview:review,value:{result:{
     success,totalNetsCount,successNetsCount:success?totalNetsCount:null,failedNets,reason:result.reason
   }}},null,2));
   appendRoute(file,result);

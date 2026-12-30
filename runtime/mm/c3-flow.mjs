@@ -41,7 +41,10 @@ export function routingFailure(work){
   const reason=r.failedNets?.length?
     r.totalNetsCount+" 个网络中有 "+r.failedNets.length+" 个未布通（"+r.failedNets.join("、")+"）":
     r.reason||"未生成完整走线";
-  return Object.assign(Error("独立布线中断，"+reason+"。布局已保留，可重试。报告 "+evidence),
+  const refs=[...new Set((report.escapeReview?.conflicts??[])
+    .filter(c=>c.status==="no-round-contact"&&r.failedNets?.includes(c.net)).map(c=>c.ref))];
+  const hint=refs.length?" 请复核 "+refs.join("、")+" 封装，当前线宽和间距下圆头走线无法接入部分焊盘。":"";
+  return Object.assign(Error("独立布线中断，"+reason+"。"+hint+"布局已保留，可重试。报告 "+evidence),
     {evidence,failedNets:r.failedNets,auditEvent:{
       message:r.failedNets?.length?"独立布线未通网络 "+r.failedNets.join("、"):"独立布线未完成",
       details:{checkpointId:createHash("sha256").update(bytes).digest("hex"),total:r.totalNetsCount,

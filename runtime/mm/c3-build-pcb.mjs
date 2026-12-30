@@ -1,6 +1,7 @@
 import {mkdirSync,mkdtempSync,readFileSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {placeC3} from "./c3-placement.mjs";
+import {escapeReview} from "./c3-escape-review.mjs";
 
 export async function buildC3Placement(service,src,options={}){
   const read=name=>JSON.parse(readFileSync(join(src,name+".json"),"utf8"));
@@ -8,6 +9,7 @@ export async function buildC3Placement(service,src,options={}){
   if(!read("verification").verified||design.name!=="C3Climate")
     throw Error("Expected verified C3 schematic");
   const result=placeC3(design,geometry,options);
+  result.escapeReview=escapeReview(geometry);
   mkdirSync(service.root,{recursive:true});
   const work=mkdtempSync(join(service.root,"c3-placed-"));
   design.pcb={mode:"placed-only",place:result.place};

@@ -1,3 +1,4 @@
+import {emitCarrierShell} from "./carrier-shell.mjs";
 import {emitCarrierFirmware} from "./carrier-firmware.mjs";
 import {scoreLayout} from "./layout-score.mjs";
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
@@ -42,7 +43,7 @@ export function composeCarrier(spec,recipe){
   return {name:"ThermoCarrier",board:{width:1600,height:1100,layers:2},sheet:bus.sheet,powers:bus.powers,parts,blocks};
 }
 
-export async function buildCarrier(service,spec){
+export async function buildCarrier(service,spec,cadWorker){
   const read=name=>JSON.parse(readFileSync(join(service.skillRoot(),"recipe",name+".json"),"utf8"));
   const design=composeCarrier(spec,read);
   const work=join(service.root,service.createId());
@@ -66,7 +67,10 @@ export async function buildCarrier(service,spec){
     score=await scoreLayout(resolved,geometry,work,signal);
   });
   const firmware=emitCarrierFirmware(work,spec);
+  const shell=await emitCarrierShell(work,design,cadWorker,service.nodeExecutable);
   const notes=[
+    shell.generated?"enclosure 目录已生成底壳、上盖 STL 与 STEP，装配待核实。":"未生成外壳，请检查 CAD 运行环境。",
+    ...shell.assumptions,
     "firmware 目录已生成 PlatformIO 源码，未编译、烧录或实测。",
     "模块转接板候选，外部模块通过跳线连接，不按模块原生排针顺序直插。",
     "J1 由 QT Py USB 供电后的 3V3 输出供电。各四针接口依次为 3V3、SDA、SCL、GND。",
@@ -77,7 +81,7 @@ export async function buildCarrier(service,spec){
   ];
   writeFileSync(join(work,"interfaces.json"),JSON.stringify({spec,notes,parts:design.parts.map(({id,pins})=>({id,pins}))},null,2));
   writeFileSync(join(work,"接线说明.txt"),notes.join("\r\n"));
-  return {candidatePath,notes,firmware};
+  return {candidatePath,notes,firmware,shell};
 }
 
 // Route from the official pad centers. Reflect the module group for a left-side key.

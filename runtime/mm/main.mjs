@@ -712,7 +712,7 @@ export async function startMakerMind() {
       if(!spec || s.kind!=="none" || s.mode!=="auto" || s.running || s.onlineWrite ||
           s.definition?.key!==definitionKey(s) || s.definition.planId!==args.planId)
         throw Error("请先在自动模式确认最新立项");
-      const result=await buildCarrier(blockService,spec);
+      const result=await buildCarrier(blockService,spec,cadWorker);
       await shell.showItemInFolder(result.candidatePath);
       return result;
     }

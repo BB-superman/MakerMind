@@ -927,7 +927,7 @@ function normalizeConfig(input, geometry, parentVersion, findings) {
   };
 }
 
-async function runCadWorker({
+export async function runCadWorker({
   workerScript,
   nodeExecutable,
   jobPath,

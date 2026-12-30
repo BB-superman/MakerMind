@@ -53,7 +53,7 @@ function normalizeJob(job) {
       1.5,
       30,
     ),
-    holeDiameterMm: finiteNumber(
+    holeDiameterMm: item?.holeDiameterMm===0 ? 0 : finiteNumber(
       item?.holeDiameterMm,
       `standoffs[${index}].holeDiameterMm`,
       0.5,
@@ -113,6 +113,7 @@ async function run(job) {
       );
       lower = lower.fuse(boss);
     }
+    if (standoff.holeDiameterMm===0) continue;
     const drill = makeCylinder(
       standoff.holeDiameterMm / 2,
       lowerHeightMm + 2,

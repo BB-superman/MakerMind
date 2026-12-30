@@ -1,0 +1,113 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {mkdtempSync,readFileSync,mkdirSync,writeFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {verifyNativeBoard} from './design-loop.mjs'
+import {runPcbLoop,pcbReference} from './pcb-loop.mjs'
+import {repairOffline,resumeCheckpoint,problemId,actionsFor} from './pcb-repair.mjs'
+const rules={layers:2,minWidth:.2,minEdge:.2,minClearance:.2,minAssembly:.2,minDrill:.2,minAnnular:.1,
+ planes:{},highSpeed:[],differentialPairs:[],supplies:[],thermalPairs:[],alignmentGroups:[],access:[],locks:[],keepouts:[],
+ fixedSize:{width:12,height:8}}
+function input(){
+ const parts=[2,10].map((x,i)=>({x,y:4,ref:'R'+i,angle:0,width:1,height:1,footprint:'r',layer:1,locked:true}))
+ return {revision:'synth',width:12,height:8,parts,tracks:[],vias:[],pours:[],
+  pads:parts.map(({ref,x,y})=>({ref,x,y,layer:1,pin:1,width:.6,height:.6,net:'S'}))}
+}
+test('same inventory, immutable budget, locked and optimizable poses',()=>{
+ const board=input(),fp=()=>pcbReference(board,rules,{}).fingerprint
+ const orig=fp()
+ board.parts[0].x++;board.pads[0].x++
+ assert.notEqual(fp(),orig)
+ board.parts[0].locked=false
+ const unlocked=fp()
+ board.parts[0].x++;board.pads[0].x++
+ assert.equal(fp(),unlocked)
+ assert.notEqual(pcbReference(board,rules,{limit:1}).fingerprint,unlocked)
+ board.pads[0].net='OTHER'
+ assert.notEqual(fp(),unlocked)
+})
+test('four strategies, one reference, remeasured copper, no production flag',()=>{
+ const board=input()
+ const result=runPcbLoop({board,rules})
+ assert.equal(result.candidates.length,4)
+ assert.ok(result.winner,JSON.stringify(result.diagnostic?.issues??result.rejected))
+ assert.ok(result.winner.board.tracks.length)
+ assert.equal(result.winner.productionEligible,false)
+ assert.equal(result.comparisons.length,3)
+ assert.equal(board.tracks.length,0)
+ assert.ok(result.candidates.every(c=>c.rating.fingerprint===result.reference.fingerprint))
+ const report=JSON.parse(readFileSync(join(result.dir,'summary.json')))
+ assert.equal(report.selected,result.winner.id)
+})
+test('blocked result cannot win, conflict retains failed frame',()=>{
+ const board=input()
+ const result=runPcbLoop({board,rules:{...rules,maxWidth:5}})
+ assert.equal(result.winner,null)
+ assert.equal(result.rejected.length,4)
+})
+const open=(net,at)=>({net,at,code:'open',severity:'hard'})
+const candidate=(...issues)=>({board:input(),issues,id:'compact',rating:{score:20,passed:false,
+ checks:{locks:true},stage:'postPour',fingerprint:'a'}})
+const temp=()=>mkdtempSync(join(tmpdir(),'pcb-test-'))
+test('readback contract requires prior save, closed session and identical placements',()=>{
+ const project=temp()
+ mkdirSync(join(project,'pcb'))
+ writeFileSync(join(project,'pcb','PCB1.epcb2'),'synthetic')
+ const digest=x=>createHash('sha256').update(x).digest('hex')
+ const sch={components:{a:{props:{Designator:'R1'},pinInfoMap:{p:{number:1,net:'S'}}}}}
+ const placement=[{ref:'R1',at:[1,2,0]}],check={state:'passed',totalCount:0,violations:[]}
+ let closed=0
+ const cli={openProject:()=>1,invoke:()=>({sch,pcb:sch,placement,check}),closeSession:()=>closed++}
+ const read=prior=>verifyNativeBoard(null,project,cli,prior).checks
+ const proof={saved:true,closed:true,sha256:digest('synthetic'),placementDigest:digest(JSON.stringify(placement))}
+ assert.equal(read().reopened,false)
+ assert.equal(read(proof).reopened,true)
+ placement[0].at[0]++
+ check.totalCount=1
+ const changed=read(proof)
+ assert.equal(changed.reopened,false)
+ assert.equal(changed.drc,false)
+ assert.equal(closed,3)
+})
+test('right angles route to path repair and duplicate open diagnoses share one budget',()=>{
+ assert.equal(actionsFor({code:'RIGHT_ANGLE'})[0],'adjustExit')
+ assert.equal(problemId(open('X',[1,1])),problemId({code:'routeFailed',net:'X',ref:'U2'}))
+})
+test('real search failure produces diagnostic and reusable bounded checkpoints',()=>{
+ const args={board:input(),rules:{...rules,maxExpanded:80,routeKeepouts:[{x:6,y:4,width:2,height:8}]},
+  budget:{repairLimit:4}}
+ const result=runPcbLoop(args)
+ assert.equal(result.winner,null)
+ const {history,feedback}=result.diagnostic
+ assert.equal(feedback[0].net,'S')
+ assert.equal(history.length,3)
+ assert.ok(history.every(row=>!row.accepted))
+ const resumed=runPcbLoop({...args,resumePath:join(result.dir,result.diagnostic.id,'latest.json')})
+ assert.equal(resumed.winner,null)
+ assert.deepEqual(resumed.diagnostic.history.map(h=>h.token),history.map(h=>h.token))
+})
+test('new critical open vetoes apparent gain, coordinates cannot reset the budget',()=>{
+ const initial=candidate(open('A',[1,2]),open('B',[2,3]))
+ const r=repairOffline({initial,dir:temp(),limit:12,trial:(best,action,i)=>{
+  if(i.net==='A'&&action==='changeOrder')return candidate(open('USB_DP',[3,4]))
+  return candidate(open('A',[9,9]))
+ }})
+ assert.deepEqual(r.history[0].delta.added.map(i=>i.net),['USB_DP'])
+ assert.equal(r.history[0].accepted,false)
+ assert.equal(r.history.length,3)
+ assert.deepEqual(r.issues.map(i=>i.net),['A'])
+ assert.equal(new Set(r.history.map(h=>h.action)).size,3)
+ assert.equal(problemId(open('A',[1,2])),problemId(open('A',[7,7])))
+})
+test('cancelled trial leaves checkpoint, resume rejects unrelated design',()=>{
+ const dir=temp(),controller=new AbortController(),initial=candidate(open('B',[1,1]))
+ assert.throws(()=>repairOffline({dir,initial,signal:controller.signal,trial:()=>{controller.abort()}}),{name:'AbortError'})
+ const file=join(dir,'before-0.json')
+ assert.throws(()=>resumeCheckpoint(file,'b'))
+ const resume=resumeCheckpoint(file,'a')
+ const r=repairOffline({initial,dir:temp(),resume,trial:()=>candidate()})
+ assert.equal(r.history.length,1)
+ assert.ok(r.history[0].accepted)
+})

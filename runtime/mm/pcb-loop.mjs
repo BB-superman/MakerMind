@@ -1,0 +1,111 @@
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {mkdirSync,mkdtempSync} from 'node:fs'
+import {scoringReference,evaluateBoard,geometryDigest} from './board-evaluation.mjs'
+import {placementIntent} from './placement-intent.mjs'
+import {routePolicy} from './route-policy.mjs'
+import {routeOffline} from './route-offline.mjs'
+import {repairOffline,issueDelta,resumeCheckpoint} from './pcb-repair.mjs'
+import {generateCandidates,resolveStrategies,buildDesignConstraints,compareCandidates,
+ exportStrategyEvidence,diagnoseFailures} from './design-loop.mjs'
+
+const compact=({measurements,...rating})=>rating
+const area=x=>x.board.width*x.board.height
+const blocking=i=>['hard','unknown'].includes(i.severity)
+export function comparePcb(a,b){
+ return compareCandidates(a.rating,b.rating)||
+  a.issues.filter(blocking).length-b.issues.filter(blocking).length||
+  area(a)-area(b)||a.expanded-b.expanded
+}
+export function pcbReference(board,input,budget){
+ const rules=placementIntent(board,input)
+ rules.locks=[...(rules.locks??[])]
+ for(const {ref,x,y,angle=0,layer,locked} of board.parts)
+  if(locked&&!rules.locks.some(l=>l.ref===ref))rules.locks.push({ref,x,y,angle,layer})
+ const strategy=resolveStrategies(rules)
+ const normalized=routePolicy(board,rules).rules
+ const fixed=buildDesignConstraints({...normalized,budget,strategyVersion:'H7',strategy,
+  maxWidth:Math.min(board.width??Infinity,rules.maxWidth??Infinity),
+  maxHeight:Math.min(board.height??Infinity,rules.maxHeight??Infinity),
+  roles:board.parts.map(({ref,role,allowedAngles,throughHole})=>({ref,role,allowedAngles,throughHole})).sort((a,b)=>a.ref.localeCompare(b.ref))})
+ delete fixed.fingerprint
+ return scoringReference(board,fixed)
+}
+export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePath}){
+ signal?.throwIfAborted()
+ const limits={frameLimit:8,grid:7,limit:16,ripLimit:3,repairLimit:3,...budget}
+ const reference=pcbReference(board,rules,limits)
+ const parent=checkpointDir??tmpdir()
+ mkdirSync(parent,{recursive:true})
+ const dir=mkdtempSync(join(parent,'pcb-'))
+ const resume=resumePath?resumeCheckpoint(resumePath,reference.fingerprint):null
+ const layouts=generateCandidates(board,reference.rules,{...limits,signal})
+ const placements=layouts.filter(p=>p.feasible)
+ const rejected=layouts.filter(p=>!p.feasible)
+ const cache=new Map()
+ function run(layout,id,action,issue){
+  const base=layout.board
+  const r={...reference.rules}
+  const route={ripLimit:limits.ripLimit,signal}
+  if(action==='changeOrder')route.order=[issue.net]
+  if(action==='reroute')route.reverse=true
+  if(action==='changeChannel')r.gridMm=(r.gridMm??.25)*.75
+  if(action==='adjustExit')r.minEscapeMm=(r.minEscapeMm??0)+r.minWidth
+  if(action==='changeLayer')r.viaCost=(r.viaCost??4)*2
+  if(action==='stitch')r.stitchMode='interior'
+  if(action==='adjustPour')r.pourMarginMm=r.minClearance*.15
+  const key=geometryDigest({base,action,net:issue?.net})
+  if(cache.has(key))return {...structuredClone(cache.get(key)),id,layout:layout.id,
+   rating:{...cache.get(key).rating,id}}
+  const evaluate=(stage,b)=>compact(evaluateBoard({id,board:b,stage,reference}))
+  signal?.throwIfAborted()
+  const placement=evaluate('placement',base)
+  const result=placement.passed?routeOffline(base,r,route):{board:base,issues:[],expanded:0}
+  signal?.throwIfAborted()
+  const prePour=result.prePour?evaluate('prePour',result.prePour):null
+  const rating=evaluate('postPour',result.board)
+  const issues=[...rating.issues,...result.issues,...placement.issues.filter(blocking),
+   ...(prePour?.issues??[]).filter(blocking)]
+  if(!placement.passed||!prePour?.passed||result.blocked||issues.some(blocking)){
+   rating.passed=false
+   rating.gatesPassed=false
+   rating.blockers=[...new Set([...rating.blockers,...issues.filter(blocking).map(i=>i.code)])]
+  }
+  const record={id,layout:layout.id,base,board:result.board,rating,issues,placement,prePour,
+   expanded:result.expanded??0,feedback:result.feedback,changes:result.changes,events:result.events,
+   diagnosis:diagnoseFailures({issues}),productionEligible:false}
+  cache.set(key,structuredClone(record))
+  return record
+ }
+ const initial=placements.map(p=>run(p,p.id))
+ if(resume){
+  const saved=resume.best
+  if(!initial.some(c=>c.id===saved.id)||!placements.some(p=>p.id===saved.layout)||
+   geometryDigest(saved.board)!==saved.rating.digest)throw Error('检查点与当前候选不一致')
+  const checked=evaluateBoard({id:saved.id,board:saved.board,stage:'postPour',reference})
+  if(saved.rating.passed&&!checked.passed)throw Error('恢复时复核未通过')
+ }
+ const candidates=initial.map(initial=>repairOffline({initial,signal,dir:join(dir,initial.id),
+  limit:limits.repairLimit,resume:resume?.best.id===initial.id?resume:null,
+  trial:(best,action,issue)=>{
+   const current={id:best.layout,board:best.base}
+   const target={align:'balanced',rotate:'channel',movePassive:'electrical',shrink:'compact',
+    replaceLayout:'channel'}[action]
+   const pool=action==='replaceLayout'&&best.feedback?.length?
+    generateCandidates(board,reference.rules,{...limits,signal,feedback:best.feedback}).filter(p=>p.feasible):placements
+   const alternatives=pool.filter(p=>geometryDigest(p.board)!==geometryDigest(current.board))
+   const selected=target?alternatives.find(p=>p.id===target)??alternatives[0]:current
+   if(!selected)throw Error('无其他可行布局')
+   return run(selected,best.id,action,issue)
+  }}))
+ candidates.sort(comparePcb)
+ const winner=candidates.find(c=>c.rating.passed)??null
+ const diagnostic=winner?null:candidates[0]??null
+ const comparisons=candidates.slice(1).map(c=>({from:c.id,to:candidates[0].id,
+  ...issueDelta(c.issues,candidates[0].issues)}))
+ const result={reference,candidates,winner,diagnostic,rejected,comparisons,dir,productionEligible:false}
+ exportStrategyEvidence(join(dir,'summary.json'),{reference,comparisons,
+  selected:winner?.id??null,diagnostic:diagnostic?.id??null,rejected,
+  candidates:candidates.map(({id,layout,rating,history,issues})=>({id,layout,rating,history,issues}))})
+ return result
+}

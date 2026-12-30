@@ -37,7 +37,7 @@ function sample(frames,n){
 }
 
 export function generatePlacements(board,input={},options={}){
- const {signal,frameLimit=8,limit=16,grid=7}=options
+ const {signal,frameLimit=8,limit=16,grid=7,feedback=[]}=options
  signal?.throwIfAborted()
  const graph=placementGraph(board,input)
  const rules=placementIntent(board,input,graph)
@@ -76,6 +76,13 @@ export function generatePlacements(board,input={},options={}){
  const frames=[...priority,...sample(available.filter(f=>!priority.has(f)),Math.max(0,frameLimit-priority.size))].slice(0,frameLimit)
  if(!frames.length)return fail('frame_constraints')
  const links=new Map(graph.edges.map(e=>[key(e.a,e.b),e.weight]))
+ for(const {net,refs} of feedback){
+  if(!refs?.length)continue
+  for(const e of graph.edges)if(e.net===net&&refs.some(r=>r===e.a||r===e.b)){
+   const k=key(e.a,e.b)
+   links.set(k,Math.max(links.get(k)??0,4*e.weight))
+  }
+ }
  const order=[]
  const pending=new Set(board.parts)
  while(pending.size){
@@ -210,7 +217,9 @@ export function generatePlacements(board,input={},options={}){
   function score(b,pressure){
    const items=entries(b)
    const imbalance=measurePlacement(b,rules).measurements.whitespace.reduce((s,m)=>s+100-m.balance,0)
-   return w.area*(Math.sqrt(b.width*b.height)+imbalance*.03)+pressure.cost*w.channel+
+   const failedNets=new Set(feedback.map(f=>f.net))
+   const risk=pressure.conflicts.filter(c=>failedNets.has(c.net)).length
+   return risk*50+w.area*(Math.sqrt(b.width*b.height)+imbalance*.03)+pressure.cost*w.channel+
     items.reduce((s,item,k)=>s+local(item,items.slice(0,k),w),0)
   }
   let best

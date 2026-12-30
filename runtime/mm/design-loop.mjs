@@ -5,6 +5,7 @@ import {pathToFileURL} from "node:url";
 import {skillsDirectory} from "./skills.mjs";
 import {snapshot} from "./native-net-snapshot.mjs";
 import {compareNative} from "./native-netdiff.mjs";
+import {actionsFor,problemId,issueDelta} from "./pcb-repair.mjs";
 export {generateCandidates} from "./placement-v2.mjs";
 export const {evaluateCandidate,compareCandidates}=await import(pathToFileURL(join(skillsDirectory(),"makermind-hardware","scripts","evaluator-v2.mjs")));
 const digest=data=>createHash("sha256").update(data).digest("hex");
@@ -26,19 +27,22 @@ const remedies={
 };
 export function diagnoseFailures({checks={},issues=[]}){
  const failed=Object.keys(checks).filter(k=>checks[k]===false).map(code=>({code}));
- return [...issues,...failed].map(i=>({...i,actions:remedies[i.code]??[]}));
+ return [...issues,...failed].map(i=>({...i,actions:remedies[i.code]??actionsFor(i)}));
 }
 export function exportStrategyEvidence(path,data){
  writeFileSync(path,JSON.stringify({...data,productionEligible:false},null,2));
 }
-export function verifyNativeBoard(bin,project,cli){
+export function verifyNativeBoard(bin,project,cli,prior={}){
  const file=join(project,"pcb","PCB1.epcb2"),before=digest(readFileSync(file));
  const {sch,pcb,check,placement}=snapshot(bin,project,cli,true);
  const diff=compareNative(sch,pcb,check);
- return {before,after:digest(readFileSync(file)),diff,placement,checks:{
-  reopened:before===digest(readFileSync(file))&&placement.length>0,
+ const after=digest(readFileSync(file));
+ const reopened=prior.saved===true&&prior.closed===true&&prior.sha256===before&&before===after&&
+  placement.length>0&&placement.length===diff.components&&prior.placementDigest===digest(JSON.stringify(placement));
+ return {before,after,diff,placement,productionEligible:false,checks:{
+  reopened,
   metadataMatch:!diff.metadata.length,netMatch:diff.matchedPins>0&&!diff.parts.length&&!diff.pins.length,
-  drc:check.state==="passed"&&Array.isArray(check.violations)&&check.violations.length===0}};
+  drc:check.state==="passed"&&check.totalCount===0&&Array.isArray(check.violations)&&check.violations.length===0}};
 }
 // Every transform operates on a disposable copy. No mutation of the selected version.
 export async function repairCandidate({candidate,inspect,actions,dir,signal}){
@@ -49,7 +53,7 @@ export async function repairCandidate({candidate,inspect,actions,dir,signal}){
  for(let n=0;n<36&&!rating.passed;n++){
   signal?.throwIfAborted();
   const jobs=diagnoseFailures(input).flatMap(issue=>issue.actions.map(action=>{
-   const key=JSON.stringify([issue.code,issue.net,issue.ref,issue.at]);
+   const key=problemId(issue);
    return {issue,action,key,token:key+action};
   }));
   const job=jobs.find(j=>Object.hasOwn(actions,j.action)&&!seen.has(j.token)&&(counts.get(j.key)??0)<3);
@@ -65,7 +69,8 @@ export async function repairCandidate({candidate,inspect,actions,dir,signal}){
    row.rating=score;
    if(next.fingerprint!==fingerprint||next.stage!==input.stage||!fingerprint)throw Error("工程约束发生变化");
    const keys=Object.keys(input.checks);
-   const regression=next.notApplicable?.join()!==input.notApplicable?.join()||keys.some(k=>input.checks[k]===true&&next.checks[k]!==true)||
+   row.delta=issueDelta(input.issues??[],next.issues??[]);
+   const regression=row.delta.added.some(i=>i.severity!=="quality")||next.notApplicable?.join()!==input.notApplicable?.join()||keys.some(k=>input.checks[k]===true&&next.checks[k]!==true)||
     Object.keys(next.checks).some(k=>next.checks[k]===false&&input.checks[k]!==false);
    const improved=keys.some(k=>input.checks[k]===false&&next.checks[k]===true);
    if(!regression&&next.checks.locks===true&&(improved||compareCandidates(score,rating)<0)){

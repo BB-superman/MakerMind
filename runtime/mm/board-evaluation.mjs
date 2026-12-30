@@ -133,5 +133,5 @@ export function evaluateBoard({id,board,reference,stage,evidence={}}){
  }
  const rating=evaluateCandidate({id,stage,fingerprint,checks,metrics,notApplicable:[...skip]});
  return {...rating,digest,revision:fixed.revision,checks,measurements,
-  issues:issues.map(i=>({ref:null,net:null,layer:null,at:null,...i,ruleId:i.source+"."+i.code,strategy:origins[i.source]??i.source}))};
+  issues:issues.map(i=>({ref:null,net:null,layer:null,at:null,...i,ruleId:i.source+"."+i.code,strategy:origins[i.source.split("/").at(-1)]??i.source}))};
 }

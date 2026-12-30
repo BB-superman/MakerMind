@@ -122,7 +122,7 @@ def plan(board, rules):
         exclusions = [expand(z, clearance) for span, z in keepouts if layer in span]
         for obj in raw:
             if layer in obj["layers"] and obj["net"] != net:
-                exclusions.append(expand(obj["shape"], clearance))
+                exclusions.append(expand(obj["shape"], clearance + max(0,rules.get("pourMarginMm",0))))
         for h in board.get("holes", []):
             exclusions.append(expand(Point(h["x"], h["y"]), h["drill"]/2+hole_gap))
         for h in board["vias"]+board["pads"]:
@@ -183,6 +183,10 @@ def plan(board, rules):
             # Prefer a location near a signal transition when it can also
             # connect a new island. Otherwise use an interior point.
             site = target.representative_point()
+            if rules.get("stitchMode") == "interior":
+                interior = target.buffer(-via_dia/4)
+                if not interior.is_empty:
+                    site = interior.representative_point()
             if spacing:
                 for via in transitions:
                     near = target.intersection(Point(via["x"], via["y"]).buffer(spacing))

@@ -1,0 +1,432 @@
+[
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 37,
+    "end": 58,
+    "category": "W",
+    "action": "检查端点是否依附焊盘或过孔",
+    "condition": "过孔半径按外径一半和0.25毫米取大再加0.15毫米，贴片盘须同层且边距不超0.15毫米",
+    "limit": "未标网时可能宽松匹配，旋转矩形距离不能证明异形盘接触"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 61,
+    "end": 81,
+    "category": "K",
+    "action": "将铜区内的端点保留为锚点",
+    "condition": "焊盘和孔都未命中时查同层铜区包围框及多边形",
+    "limit": "未证实重铺空洞和真实铜连通，缺少网名时不能据此接受"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 84,
+    "end": 110,
+    "category": "W",
+    "action": "从直线记录提取端点、网、层、线宽和锁定状态",
+    "condition": "进入局部清理前按图元标识建表",
+    "limit": "缺失数值会落为零，缺锁定标记按未锁处理"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 116,
+    "end": 137,
+    "category": "W",
+    "action": "逐轮重建端点邻接并标记未锁的零长线",
+    "condition": "两端离散坐标相同",
+    "limit": "锁定图元保留，离散相同未必几何零长"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 138,
+    "end": 154,
+    "category": "W",
+    "action": "清理单侧游离的短支线",
+    "condition": "未锁、长度不超默认0.5毫米，一端度为1且无锚点，另一端至少连接两段",
+    "limit": "单段阈值不是整条支线阈值，迭代可能连续清除多段"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 155,
+    "end": 166,
+    "category": "W",
+    "action": "将孤立微段纳入删除候选",
+    "condition": "两端度均为1且至少一端未锚定",
+    "limit": "不能据此推断单端已接触焊盘的短线没有设计用途"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 168,
+    "end": 193,
+    "category": "W",
+    "action": "筛选可合并的二度接点",
+    "condition": "同层同网恰两段、均未锁、线宽差不超0.05mil且交点不在焊盘或孔附近",
+    "limit": "端点图不能识别所有未拆段的三通"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 194,
+    "end": 208,
+    "category": "W",
+    "action": "保留第一段标识并连接两侧外端点，移除第二段",
+    "condition": "转向变化不超过0.8度",
+    "limit": "非精确共线时铜边可能移动，原生间距还需复查"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 211,
+    "end": 256,
+    "category": "W",
+    "action": "对近似平行且投影被覆盖的短段提出删除候选",
+    "condition": "同网同层且短段未锁，方向差不超1.5度，垂距小于参考宽的0.75倍，投影端部允许半宽偏差",
+    "limit": "参考宽至少6mil，单端垂距和投影覆盖都不能证明完整铜形包含"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 257,
+    "end": 275,
+    "category": "W",
+    "action": "拒绝产生游离单端的删除操作",
+    "condition": "删除后任一端点残余度为1且没有有效锚点",
+    "limit": "只看短段两端，不能证明全网保连通或供电截面积不降"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 288,
+    "end": 303,
+    "category": "Y",
+    "action": "要求工程和候选路径不同并拒绝解析有误的输入",
+    "condition": "写实验副本还要求输出原先不存在",
+    "limit": "入口针对压缩工程，不能直接套用目录工程"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 312,
+    "end": 338,
+    "category": "W",
+    "action": "只收集首个PCB中的直线并检查ID非空且唯一",
+    "condition": "多文档压缩工程按文档头划分处理范围",
+    "limit": "不能默认首板就是目标，弧线和其他板不在操作集"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 340,
+    "end": 365,
+    "category": "W",
+    "action": "默认返回审查结果，明确启用实验写入时才改候选记录",
+    "condition": "删除或合并已选定的直线，合并端点取四位小数",
+    "limit": "不能直接更改用户原件，量化后需要验证几何"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 370,
+    "end": 385,
+    "category": "Z",
+    "action": "将压缩候选重新解析和评分，拒绝解析错误、代价上升或游离端增加",
+    "condition": "全部条件通过才以硬链接写新路径",
+    "limit": "总代价不升仍可能掩盖单项恶化，不能替代整板连通与制造检查"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 387,
+    "end": 395,
+    "category": "V",
+    "action": "输出候选文件、前后指标与仍需官方检查的标记",
+    "condition": "实验副本已成功生成",
+    "limit": "成功仅说明写出，不代表已重铺或通过DRC"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/auto_cleaner.py",
+    "start": 405,
+    "end": 413,
+    "category": "X",
+    "action": "将可选前后差异报告保存为独立文件",
+    "condition": "显式指定报告路径且未占用、不指向原件和候选",
+    "limit": "工程文件和报告应分别追踪"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/drc_triage.py",
+    "start": 28,
+    "end": 39,
+    "category": "V",
+    "action": "按类别、坐标和网络合并重复违规并保留首条说明",
+    "condition": "坐标以毫米取两位小数，类别缺失回落到类型",
+    "limit": "同点不同层或不同图元可能被合并，缺坐标默认原点会制造假聚集"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/drc_triage.py",
+    "start": 18,
+    "end": 45,
+    "category": "V",
+    "action": "将去重结果按空间网格聚类并标出拥挤区域",
+    "condition": "默认5毫米方格内至少3条",
+    "limit": "不代表共同根因，边界附近关联项可能落在不同格"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/drc_triage.py",
+    "start": 66,
+    "end": 69,
+    "category": "Z",
+    "action": "立即停止本轮修复",
+    "condition": "最新违规总数严格大于前一次",
+    "limit": "计数不含严重度，不能用换规则或换板后的计数比较"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/drc_triage.py",
+    "start": 70,
+    "end": 73,
+    "category": "Z",
+    "action": "连续两轮不改善时触发停止",
+    "condition": "至少三个历史点，末值大于零且最后三次非递减",
+    "limit": "不是总尝试次数上限，持续下降时可继续多轮"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/drc_triage.py",
+    "start": 82,
+    "end": 87,
+    "category": "W",
+    "action": "在首次迭代之前复制工程文件",
+    "condition": "目标路径已存在时使用固定后缀备份",
+    "limit": "只支持单文件，可能覆盖既有同名备份，不可直接接目录工程"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/drc_triage.py",
+    "start": 92,
+    "end": 103,
+    "category": "W",
+    "action": "检查每个历史点，熔断时从初始快照恢复，零违规则结束",
+    "condition": "仅未触发退出且提供回调时才调用修复",
+    "limit": "回调不产生实时违规数，历史序列由外部给定"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/drc_triage.py",
+    "start": 105,
+    "end": 114,
+    "category": "Z",
+    "action": "结束后移除备份并区分熔断、清零和仍有错误",
+    "condition": "结束路径中备份存在时删除",
+    "limit": "状态不等同于成功恢复，需核对实际回滚字段，不能复用用户既有备份路径"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/drc_triage.py",
+    "start": 118,
+    "end": 132,
+    "category": "Y",
+    "action": "命令行读取违规列表和逗号分隔的历史值，输出聚类与事务报告",
+    "condition": "传入列表或含违规数组的对象",
+    "limit": "命令行没有提供修复回调，也未发起原生DRC，不可作为真实自动修复证据"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 37,
+    "end": 49,
+    "category": "E",
+    "action": "将测试点反向旋转到焊盘局部坐标计算最近距离",
+    "condition": "夹紧到矩形边界，内部为零",
+    "limit": "不是圆形、长圆和任意多边形焊盘的精确边界"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 98,
+    "end": 124,
+    "category": "Y",
+    "action": "按规则编号读取标量配置并尝试数值转换",
+    "condition": "每个编号开始一组，忽略空行和整行注释",
+    "limit": "不是通用YAML解析器，重复编号可覆盖前值"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 127,
+    "end": 153,
+    "category": "I",
+    "action": "用端点空间分桶筛查可能的出线",
+    "condition": "有网名、正尺寸的矩形或长圆贴片焊盘",
+    "limit": "未支持形状不计入，不得解释为通过"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 159,
+    "end": 188,
+    "category": "I",
+    "action": "在旋转焊盘局部坐标检查斜出、长边侧出与偏心",
+    "condition": "起点在盘内且末点出盘，偏心容差为横向尺寸10%再加0.002毫米",
+    "limit": "仅给人工复核候选，近方盘应结合实际引线方向"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 190,
+    "end": 202,
+    "category": "I",
+    "action": "识别出盘后直段不足即改变方向",
+    "condition": "比较盘外长度与配置要求及线宽中较小者，下一段必须真正转向",
+    "limit": "未看到接续段时不能推断满足直出要求"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 204,
+    "end": 224,
+    "category": "I",
+    "action": "补查端点落在未拆分直线内部的三通",
+    "condition": "同网同层、投影严格位于段内、距离不超容差且支线不共线",
+    "limit": "仅标候选，不能当作短路或自动删线依据"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 230,
+    "end": 237,
+    "category": "Y",
+    "action": "读取角度、长斜线、碎段、噪点、穿件、回流孔、开关铜面积和并行阈值",
+    "condition": "配置缺项时使用脚本内默认值",
+    "limit": "不同阈值下的代价不能直接横向排名"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 246,
+    "end": 285,
+    "category": "I",
+    "action": "按线段统计方向、长斜线、短碎段并建立分层端点图",
+    "condition": "默认方向容差1度，45度斜段超过3毫米、单段不足0.5毫米分别计数",
+    "limit": "未合并共线段前可能漏掉被切开的长斜线"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 287,
+    "end": 321,
+    "category": "I",
+    "action": "区分分支、连续折点和噪声短边",
+    "condition": "度至少3归分支，度2时忽略不超1.5度的微转向，45度和90度允许2度误差，大于92度归锐折",
+    "limit": "单节点统计不能判整条信号路径是否超过四个折点"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 323,
+    "end": 357,
+    "category": "I",
+    "action": "将疑似穿件的同层走线按器件和线段去重",
+    "condition": "线段至少0.8毫米，器件中心投影参数在0.15到0.85之间且默认距离不超过0.35毫米",
+    "limit": "中心距离不是封装本体、焊盘或丝印真实轮廓"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 358,
+    "end": 377,
+    "category": "K",
+    "action": "对每个非地孔查最近地孔并统计距离",
+    "condition": "GND、AGND、PGND、DGND统一参与，默认1毫米内计为近邻",
+    "limit": "缺地孔直接退出，地网跨域和实际连通未核实"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 383,
+    "end": 416,
+    "category": "P",
+    "action": "对钻孔接近贴片盘的情况按声明分级",
+    "condition": "旋转盘距离不超孔半径加0.01毫米，明确列入塞孔ID且同网才转人工复核",
+    "limit": "工艺声明不代替板厂能力，矩形近似可能误报异形盘"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 417,
+    "end": 474,
+    "category": "I",
+    "action": "检查度为1的线端是否依附过孔、焊盘或铜区",
+    "condition": "有焊盘几何时按同层贴片盘和通孔盘、网络与铜面位置筛查",
+    "limit": "缺少焊盘时整项跳过，不能判定没有死端"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 475,
+    "end": 499,
+    "category": "J",
+    "action": "用铜区名或网名识别开关节点，将面积超限单列",
+    "condition": "默认单片超过100平方毫米告警，显式标为几何不精确时转待核查",
+    "limit": "缺少面积会取零，单片面积也不等于整网高频环路面积"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 501,
+    "end": 550,
+    "category": "I",
+    "action": "筛查同网同层非共端的平行冗余段",
+    "condition": "两段各至少0.5毫米，方向差不超2度，间距大于0.005毫米且小于默认两倍较宽线宽，投影重合至少0.5毫米",
+    "limit": "重合线与有意并联载流需单独判断"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 560,
+    "end": 577,
+    "category": "V",
+    "action": "汇总线长和十类加权代价，另行生成出线复核候选",
+    "condition": "非标准角、直角和锐折每次加500，折点还另计50",
+    "limit": "叠加罚项会重复影响同一几何，未计整板开短路和回流真实性"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 579,
+    "end": 584,
+    "category": "V",
+    "action": "记录评分模型和焊盘、铜区数据是否存在",
+    "condition": "返回结构同时声明未检查官方DRC",
+    "limit": "有数据不代表几何完整或来源版本一致"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 620,
+    "end": 633,
+    "category": "X",
+    "action": "对各类违规只输出有限明细",
+    "condition": "常见类型最多20条、并行最多30条、盘中孔和死端最多50条",
+    "limit": "样本数不能替代总数，完整修复必须回到实际图元"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "path": "tools/route_score.py",
+    "start": 637,
+    "end": 650,
+    "category": "Z",
+    "action": "比较同一评分模型前后代价并判定回滚",
+    "condition": "差值按两位小数，正值要求回滚，负值标为改善",
+    "limit": "只比较模型标识，比较前还需核对规则、输入和覆盖范围"
+  }
+]

@@ -1,0 +1,365 @@
+[
+  {
+    "repo": "jackwang988/jlceda-pcb-ai-workflow",
+    "commit": "4d7068f242749087e3c1ace6b6d3469946756026",
+    "path": "scripts/geometry_audit.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "56c6226aec94265911df84b053179095dc14a2e5",
+    "url": "https://github.com/jackwang988/jlceda-pcb-ai-workflow/blob/4d7068f242749087e3c1ace6b6d3469946756026/LICENSE"
+  },
+  {
+    "repo": "Mouren-Lee/jlceda-board-design",
+    "commit": "a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9",
+    "path": "scripts/pcb_multilayer_router.py",
+    "license": "未定位适用的许可文件",
+    "reuse": "仅研究方法，暂缓复制分发，需补授权依据"
+  },
+  {
+    "repo": "LuweiLiao/jlceda-skill",
+    "commit": "7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+    "path": "skills/jlceda-pcb/scripts/check_edit_scope.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "a3888314d87b5d709c918a47e87fe63d27139d9e",
+    "url": "https://github.com/LuweiLiao/jlceda-skill/blob/7c3bf1b428ad28224d98bc971328ec8eb66d39a4/LICENSE"
+  },
+  {
+    "repo": "Xulijun180/jlceda-pcb-workflow",
+    "commit": "1103ece67f49d1befd19247793eb85c0777fcec8",
+    "path": "scripts/placement.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "7d109d69f5e8dd5d0712dd8d0b1dd20d3fd9eac7",
+    "url": "https://github.com/Xulijun180/jlceda-pcb-workflow/blob/1103ece67f49d1befd19247793eb85c0777fcec8/LICENSE"
+  },
+  {
+    "repo": "lalala-code/pcb-eye",
+    "commit": "c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff",
+    "path": "src/pcb_eye/geometry/spatial_ir.py",
+    "license": "MITNC-1.1",
+    "reuse": "附加限制，暂缓代码复用",
+    "licenseFile": "LICENSE",
+    "blob": "19eb351df28b4e86c479ffba3db270d0a5cef05e",
+    "url": "https://github.com/lalala-code/pcb-eye/blob/c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff/LICENSE"
+  },
+  {
+    "repo": "v0id-byte/lceda-pcb-automation",
+    "commit": "8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+    "path": "lib/router.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "ebc1ea681375e91b9f55c9db81d393e3fc74bc65",
+    "url": "https://github.com/v0id-byte/lceda-pcb-automation/blob/8edf100a2abbc4928f33e6a9d5257c7d7bd1c307/LICENSE"
+  },
+  {
+    "repo": "easyeda/easyeda-enhanced-pcb-skill",
+    "commit": "2b890f45198f82c07c5e8ae7408d6e978fb16f31",
+    "path": "scripts/audit_routes.py",
+    "license": "Apache-2.0",
+    "reuse": "核实文件范围、NOTICE、许可和修改说明",
+    "licenseFile": "LICENSE",
+    "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "url": "https://github.com/easyeda/easyeda-enhanced-pcb-skill/blob/2b890f45198f82c07c5e8ae7408d6e978fb16f31/LICENSE"
+  },
+  {
+    "repo": "89745123/AIPCB",
+    "commit": "52ef393ad6f8decbb56c9bbc615b50ce1f226627",
+    "path": "skills/jlc-pcb-route/examples/esp32s3-led-board/plan/integrate-routing.js",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "9c5d3b769f192191091bcfeb2f7a1e48bfebacc9",
+    "url": "https://github.com/89745123/AIPCB/blob/52ef393ad6f8decbb56c9bbc615b50ce1f226627/LICENSE"
+  },
+  {
+    "repo": "Arctic2520/lceda-antenna-design",
+    "commit": "b28607a21442f02f11d868dfd56e65c5367527ca",
+    "path": "scripts/board_geometry.py",
+    "license": "GPL-3.0",
+    "reuse": "隔离研究方法，分发兼容性待核",
+    "licenseFile": "LICENSE",
+    "blob": "f6cdd22a6c1fbc887e08a215cb4beb3c47048041",
+    "url": "https://github.com/Arctic2520/lceda-antenna-design/blob/b28607a21442f02f11d868dfd56e65c5367527ca/LICENSE"
+  },
+  {
+    "repo": "CreasarVictory0626/lceda-native-flow",
+    "commit": "8be2409d61354e8b62c10edfcc8960e3cd0925d7",
+    "path": "lceda_flow/router.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "4b3a4798a59cfeeaf9d1e0d70d60c67401a90103",
+    "url": "https://github.com/CreasarVictory0626/lceda-native-flow/blob/8be2409d61354e8b62c10edfcc8960e3cd0925d7/LICENSE"
+  },
+  {
+    "repo": "EdgarJOJOP/easyeda-api-skill",
+    "commit": "368b89721d60953dcd230301e94b0f256cf03a48",
+    "path": "easyeda_mcp/layout_advisor.py",
+    "license": "未定位适用的许可文件",
+    "reuse": "仅研究方法，暂缓复制分发，需补授权依据"
+  },
+  {
+    "repo": "FelixxGou/WishBoard",
+    "commit": "2eac263218839247acec65e8f6f2827c1e6e716f",
+    "path": "skills/eda-hardware-design/scripts/pcb_layout.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "76574b27a84d3e9e1971681df972449bbff3ff41",
+    "url": "https://github.com/FelixxGou/WishBoard/blob/2eac263218839247acec65e8f6f2827c1e6e716f/LICENSE"
+  },
+  {
+    "repo": "JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill",
+    "commit": "4277a53d8a23950ee234a9cbb6519590c690aa00",
+    "path": "scripts/audit_layout.js",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "fd8316709b0e093df5a0d59e2940b0cc697b288f",
+    "url": "https://github.com/JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill/blob/4277a53d8a23950ee234a9cbb6519590c690aa00/LICENSE"
+  },
+  {
+    "repo": "Kendery/suny-jlceda-pro",
+    "commit": "33cdcf92f1662e083b9db8a1ae4bb8c988ab234b",
+    "path": "scripts/pcb_apply_prelayout.js",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "6a7f48ca09931bbb348c3a5e65d9a84d8e099118",
+    "url": "https://github.com/Kendery/suny-jlceda-pro/blob/33cdcf92f1662e083b9db8a1ae4bb8c988ab234b/LICENSE"
+  },
+  {
+    "repo": "LuweiLiao/pcb-agent-kit",
+    "commit": "f32c614849ac8173a02b5f73784e9d7b9cc66ef5",
+    "path": "mcps/altium/src/eda_agent/core/placement_order.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "a1a5443e45a922144d37ea481e082282ba51f8a9",
+    "url": "https://github.com/LuweiLiao/pcb-agent-kit/blob/f32c614849ac8173a02b5f73784e9d7b9cc66ef5/LICENSE"
+  },
+  {
+    "repo": "REX97496/lingshu-pcb-agent-toolkit",
+    "commit": "276cbd439c17c747ee7026b8150ec687d2caf574",
+    "path": "lib/route-path.js",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "1494d33181a2d7ae3268ac932a36674fe5be8e22",
+    "url": "https://github.com/REX97496/lingshu-pcb-agent-toolkit/blob/276cbd439c17c747ee7026b8150ec687d2caf574/LICENSE"
+  },
+  {
+    "repo": "SUNWEBOKO/lceda-pcb-skill",
+    "commit": "14e209bcbd354a268c424a22a37c86c1965fb73b",
+    "path": "lceda-pcb/scripts/release_audit.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "lceda-pcb/LICENSE",
+    "blob": "14df12e844d34f68b9739043e1a55cc99ad71159",
+    "url": "https://github.com/SUNWEBOKO/lceda-pcb-skill/blob/14e209bcbd354a268c424a22a37c86c1965fb73b/lceda-pcb/LICENSE"
+  },
+  {
+    "repo": "Sepehr-dev632/pcb-agent-playbook",
+    "commit": "29992d71f11a17d67a652dabaf8c4088fb4063fc",
+    "path": "scripts/placement_check.py",
+    "license": "脚本 MIT，文档及 rules/*.json CC BY 4.0",
+    "reuse": "分开核对脚本许可与资料署名要求",
+    "licenseFile": "LICENSE",
+    "blob": "bb85fa007df1bba0ddd9863c179d24eac1afa81d",
+    "url": "https://github.com/Sepehr-dev632/pcb-agent-playbook/blob/29992d71f11a17d67a652dabaf8c4088fb4063fc/LICENSE"
+  },
+  {
+    "repo": "Jerry-LI-2026/dcdc-pcb-skill",
+    "commit": "58def91586bc6e6063315b1414db5bb2a192f8e2",
+    "path": "review.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "cad38be089be24535c3d7450bda5c7a68b38c1c1",
+    "url": "https://github.com/Jerry-LI-2026/dcdc-pcb-skill/blob/58def91586bc6e6063315b1414db5bb2a192f8e2/LICENSE"
+  },
+  {
+    "repo": "wujian47/easyeda-pcb-layout-skill",
+    "commit": "fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+    "path": "scripts/return_path.py",
+    "license": "未定位适用的许可文件",
+    "reuse": "仅研究方法，暂缓复制分发，需补授权依据"
+  },
+  {
+    "repo": "orangeburger-wang/new-layout-skill",
+    "commit": "fa444a7439b95c1ab1fe010702320c4b5741f17f",
+    "path": "scripts/plane-reserve.cjs",
+    "license": "未定位适用的许可文件",
+    "reuse": "仅研究方法，暂缓复制分发，需补授权依据"
+  },
+  {
+    "repo": "sjxbbdb/easyeda-pcb-design",
+    "commit": "1f47118541d3808e44e05e1397f766bc5932139a",
+    "path": "scripts/return_corridor.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "6272f15459993980e9bcff4fd4a636d8230da346",
+    "url": "https://github.com/sjxbbdb/easyeda-pcb-design/blob/1f47118541d3808e44e05e1397f766bc5932139a/LICENSE"
+  },
+  {
+    "repo": "lylyyy-111/easyeda-pcb-review",
+    "commit": "e795eb288d35ab342d655f678523100d1dbaa368",
+    "path": "scripts/return_paths.py",
+    "license": "Apache-2.0",
+    "reuse": "核实文件范围、NOTICE、许可和修改说明",
+    "licenseFile": "LICENSE",
+    "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "url": "https://github.com/lylyyy-111/easyeda-pcb-review/blob/e795eb288d35ab342d655f678523100d1dbaa368/LICENSE"
+  },
+  {
+    "repo": "xiaolimao0610/pcb-layout-routing-skill",
+    "commit": "216bbb8b58d6ead2b1c0e0f951c994c234f495d9",
+    "path": "pcb_return_path.py",
+    "license": "非商业协作许可 1.0",
+    "reuse": "仅研究方法，不纳入默认分发",
+    "licenseFile": "LICENSE.md",
+    "blob": "9a49ddc991e67703dfc934a90bd108a7203ef778",
+    "url": "https://github.com/xiaolimao0610/pcb-layout-routing-skill/blob/216bbb8b58d6ead2b1c0e0f951c994c234f495d9/LICENSE.md"
+  },
+  {
+    "repo": "zsy-smu/easyeda-pcb-design",
+    "commit": "1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+    "path": "scripts/build_ground_plane.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "08ac34f6f5af002528d095eb7b93995df66af6f7",
+    "url": "https://github.com/zsy-smu/easyeda-pcb-design/blob/1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c/LICENSE"
+  },
+  {
+    "repo": "zhangenzhi233/easyeda-pcb-workflow",
+    "commit": "3fb668e4717700838b12c05e397803d2045e1fe4",
+    "path": "skills/easyeda-pcb-workflow/scripts/check_reference_copper.py",
+    "license": "未定位适用的许可文件",
+    "reuse": "仅研究方法，暂缓复制分发，需补授权依据"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "commit": "624599a7b3f3783799d01cf60315669afdef4db7",
+    "path": "tools/route_score.py",
+    "license": "未定位适用的许可文件",
+    "reuse": "仅研究方法，暂缓复制分发，需补授权依据"
+  },
+  {
+    "repo": "easyeda/easyeda-eprj3-skill",
+    "commit": "594be6ebd1febc3001fd3aa3787eba7ffbd37b47",
+    "path": "scripts/lib/drc.js",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "e563db33fc46eb0062466852682d7fb1e8a94394",
+    "url": "https://github.com/easyeda/easyeda-eprj3-skill/blob/594be6ebd1febc3001fd3aa3787eba7ffbd37b47/LICENSE"
+  },
+  {
+    "repo": "lsjosdv/esp32-sch-guard",
+    "commit": "983160ed6faed8a9a3048f85f4174c9beae2f387",
+    "path": "scripts/check_esp32.mjs",
+    "license": "未定位适用的许可文件",
+    "reuse": "仅研究方法，暂缓复制分发，需补授权依据"
+  },
+  {
+    "repo": "shoufa56/PowerEDA-Skill",
+    "commit": "afe2f1885ea83a2ff0979ca0b5ed95c11a33f34b",
+    "path": "lib/calc/buck.js",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "d5b4750c65b4a2ba45e9003f6947b37fcd3d94f7",
+    "url": "https://github.com/shoufa56/PowerEDA-Skill/blob/afe2f1885ea83a2ff0979ca0b5ed95c11a33f34b/LICENSE"
+  },
+  {
+    "repo": "waahai/thermolens",
+    "commit": "d0576240331a5c985ea61a54625f98d191ca6eb5",
+    "path": "src/model/solve.ts",
+    "license": "未定位适用的许可文件",
+    "reuse": "仅研究方法，暂缓复制分发，需补授权依据"
+  },
+  {
+    "repo": "yangweishi223/pinbridge",
+    "commit": "affceac7ee75f2c49677bace1989428a9d1c83f7",
+    "path": "pinbridge/audit_engine.py",
+    "license": "未定位适用的许可文件",
+    "reuse": "仅研究方法，暂缓复制分发，需补授权依据"
+  },
+  {
+    "repo": "zhou294/boardpact",
+    "commit": "238fec416687d9fd144e47956c90632dd7056c1c",
+    "path": "boardpact/diff.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "b5b2e0a34216629af6d146af469af659f37faf9d",
+    "url": "https://github.com/zhou294/boardpact/blob/238fec416687d9fd144e47956c90632dd7056c1c/LICENSE"
+  },
+  {
+    "repo": "zqlzuishuai/jlc-dfm-doctor",
+    "commit": "2a7d2b9b49917cc112fb160d219f120df5fe1fca",
+    "path": "src/jlc_dfm_doctor/rules/bom_rules.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "4490e6dc07bafdb411e742d408ee1fda65e6f111",
+    "url": "https://github.com/zqlzuishuai/jlc-dfm-doctor/blob/2a7d2b9b49917cc112fb160d219f120df5fe1fca/LICENSE"
+  },
+  {
+    "repo": "davlug3/pcb-design-skill",
+    "commit": "6bf06bed9b9b7ac08f757f4c929a06708fce0596",
+    "path": "scripts/routing_feedback.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "43c50fc0516a08308a946989c17f396df38e13fd",
+    "url": "https://github.com/davlug3/pcb-design-skill/blob/6bf06bed9b9b7ac08f757f4c929a06708fce0596/LICENSE"
+  },
+  {
+    "repo": "SPREsxm/claude-pcb-designer",
+    "commit": "d808009800f78fa37bc13c009cf6070301d34c23",
+    "path": "scripts/audit_release.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "f33f0961123013d2404821797387f1525a53ea02",
+    "url": "https://github.com/SPREsxm/claude-pcb-designer/blob/d808009800f78fa37bc13c009cf6070301d34c23/LICENSE"
+  },
+  {
+    "repo": "cforcomputer/build-hardware-with-ai",
+    "commit": "0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55",
+    "path": "src/hwkit/bomcheck.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "bdee58d3a4fbf8e70869bb0038d92adc36812d59",
+    "url": "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/LICENSE"
+  },
+  {
+    "repo": "aklofas/kicad-happy",
+    "commit": "84dd153ff6bb4f9489d8d2d1876bdc94b338bda1",
+    "path": "skills/kicad/scripts/pcb/routing.py",
+    "license": "MIT",
+    "reuse": "复用前核对文件头和外部依赖，保留版权与许可全文",
+    "licenseFile": "LICENSE",
+    "blob": "97d226e65276914f2e7e83a06a34c2c478336040",
+    "url": "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/LICENSE"
+  },
+  {
+    "repo": "easyeda/easyeda-schematic-review-skill",
+    "commit": "e025efc9dae1bd7018b4184426a0ee234ba2f811",
+    "path": "scripts/merge-findings.mjs",
+    "license": "Apache-2.0",
+    "reuse": "核实文件范围、NOTICE、许可和修改说明",
+    "licenseFile": "LICENSE",
+    "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "url": "https://github.com/easyeda/easyeda-schematic-review-skill/blob/e025efc9dae1bd7018b4184426a0ee234ba2f811/LICENSE"
+  }
+]

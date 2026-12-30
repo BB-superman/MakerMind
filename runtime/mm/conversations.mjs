@@ -13,8 +13,8 @@ export function intent(text) {
 }
 
 export class Conversations {
-  constructor({ file, current, wish, models, audit, notify, ready, onlineLookup, onlineGenerate, onGenerated }) {
-    Object.assign(this, { file, current, wish, models, audit, notify, ready, onlineLookup, onlineGenerate, onGenerated });
+  constructor({ file, current, wish, models, audit, notify, ready, onlineLookup, onlineGenerate, onlineRecover, onGenerated }) {
+    Object.assign(this, { file, current, wish, models, audit, notify, ready, onlineLookup, onlineGenerate, onlineRecover, onGenerated });
     this.sessions = new Map();
     if (existsSync(file)) {
       try {
@@ -213,9 +213,14 @@ export class Conversations {
       this.save(s);
       return s;
     }
-    const online = action === "generate-online";
+    const recovering = action === "recover-online";
+    if (recovering && (!this.onlineRecover || !s.onlineWrite?.uuid || !s.onlineWrite.list?.approved ||
+        s.kind !== "none" || s.mode !== "auto" || taskId !== s.taskId ||
+        s.onlineWrite.list.text !== s.text || text !== s.text))
+      throw Error("无法恢复，请核对原需求与生成记录");
+    const online = recovering || action === "generate-online";
     const list = s.onlineParts;
-    if (online && (!this.onlineGenerate || !list?.approved || list.stale || s.onlineWrite || s.kind !== "none" ||
+    if (online && !recovering && (!this.onlineGenerate || !list?.approved || list.stale || s.onlineWrite || s.kind !== "none" ||
         s.stage !== "proposal" || taskId !== list.taskId || taskId !== s.taskId ||
         modelId !== list.modelId || s.text !== text || text !== list.text || !list.name ||
         name?.trim() !== list.name || list.name.length > 100))
@@ -240,7 +245,7 @@ export class Conversations {
     Object.assign(s, {
       previewOnly,
       text: text.trim(),
-      modelId,
+      modelId: recovering ? s.onlineWrite.list.modelId : modelId,
       taskId: randomUUID(),
       stage: "starting",
       running: true,
@@ -254,14 +259,14 @@ export class Conversations {
         type: "wish." + type,
         taskId: s.taskId,
         transactionId: scope,
-        details: { projectId: s.uuid, versionId: s.versionId },
+        details: { projectId: s.uuid || s.onlineWrite?.uuid, versionId: s.versionId },
         state: s.stage,
         projectName: s.project,
       });
     try {
       this.save(s);
-      await log(previewOnly ? "preview.started" : "started");
-      if (!cfg) throw Error("请在模型设置中启用模型并重新选择");
+      await log(recovering ? "recovery.started" : previewOnly ? "preview.started" : "started");
+      if (!recovering && !cfg) throw Error("请在模型设置中启用模型并重新选择");
       await this.ready();
       this.check(s);
       controller.signal.throwIfAborted();
@@ -318,10 +323,11 @@ export class Conversations {
       }
       controller.signal.throwIfAborted();
       this.check(s);
-      const result = online ? await this.onlineGenerate(list, {
+      const result = recovering ? await this.onlineRecover(s.onlineWrite,controller.signal) :
+        online ? await this.onlineGenerate(list, {
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(600000)]),
         progress: (stage,message) => { Object.assign(s,{stage,message}); this.save(s); },
-        checkpoint: write => { s.onlineWrite = write; this.save(s); },
+        checkpoint: write => { s.onlineWrite = {...write,list:structuredClone(list)}; this.save(s); },
       }) : await this.wish.generate(cfg, s.text, {
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(420000)]),
         onProgress: ({ stage, message }) => {
@@ -331,6 +337,8 @@ export class Conversations {
           this.save(s);
         },
       });
+      if (recovering && (result.uuid !== s.onlineWrite.uuid || !result.report?.matched))
+        throw Error("工程回读结果未通过，保留中断记录");
       Object.assign(s, {
         kind: "existing",
         project: result.projectName,
@@ -348,7 +356,7 @@ export class Conversations {
         s.message += " 需求记录保存失败，已保留原对话：" + error.message;
       }
       await log("bound");
-      await log("generated");
+      await log(recovering ? "recovery.verified" : "generated");
     } catch (error) {
       if (s.stage === "generated") throw error;
       s.stage = controller.signal.aborted ? "cancelled" : "failed";

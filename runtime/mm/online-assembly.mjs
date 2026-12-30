@@ -25,6 +25,12 @@ export function compareAssembly({components,pcbBoards},parts,selected){
       issues.push(ref+' 实例标识或板卡不一致')
     if(!device?.code||!device.packageName||[symbol,layout].some(c=>c.supplierId!==device.code||c.footprint!==device.packageName))
       issues.push(ref+' 商城料号或封装不符')
+    if(device?.pcb){
+      const [x,y,angle]=device.pcb
+      if(!Number.isFinite(layout.x)||!Number.isFinite(layout.y)||!Number.isFinite(layout.rotation)||
+        Math.abs(layout.x-x)>0.001||Math.abs(layout.y-y)>0.001||(layout.rotation-angle)%360!==0)
+        issues.push(ref+' PCB 坐标或朝向不符')
+    }
     if(['RES','CAP'].includes(part.symbol)){
       const value=String(symbol.otherProperty?.Value||'')
       const canonical=v=>part.symbol==='RES'?String(v).replace(/Ω$/,''):v

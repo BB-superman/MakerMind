@@ -31,7 +31,7 @@ import { Conversations } from "./conversations.mjs";
 import { RequirementsStore, requirementProjectId, parseRequirements } from "./requirements.mjs";
 import { develop } from "./development.mjs";
 import { RequirementWorkflow, requirementOperations } from "./requirement-workflow.mjs";
-import { generateOnline } from "./online-generation.mjs";
+import { generateOnline, recoverOnline } from "./online-generation.mjs";
 import { lookupOnlineParts } from "./online-parts.mjs";
 import { WishService } from "./wish.mjs";
 import { batchUpdateProjects, importLocalProjects, importWorkspaceProjects, normalizeProjectPath, refreshWorkspaceProjects, rememberCurrentProject } from "./project-library.mjs";
@@ -445,6 +445,7 @@ export async function startMakerMind() {
   const conversations = new Conversations({
     file: join(folder, "mm-conversations.json"),
     wish, audit,
+    onlineRecover: (write,signal) => recoverOnline(eda,write,signal),
     onlineGenerate: (list,options) => generateOnline(eda.exe,list,options),
     onlineLookup: (code,args) => lookupOnlineParts(eda,code,args),
     onGenerated: s => {
@@ -749,6 +750,7 @@ export async function startMakerMind() {
         try { conversations.check(s) } catch { bound=false }
         s.requirementVersion=requirements.get(metadataKey(s)).version;
         s.projectActive=bound;
+        if (!s.path && s.uuid && s.stage==="generated") s.workspacePath=join(folder,"eda-workspaces",s.uuid);
       }
       if (s?.requirementDraft && !requirementFlow.pending.has(s.requirementDraft.id))
         delete s.requirementDraft;

@@ -32,3 +32,23 @@ test('reject ambiguous or missing pads, wrong identity, footprint, value and ext
  }
  assert.throws(()=>verifyOnlineAssembly({project:{uuid:'other'}},{uuid:'mine'}),/工程标识/)
 })
+
+import {recoverOnline} from './online-generation.mjs'
+test('read-only recovery rejects an active writer, disconnected reader and switched session',async()=>{
+ const list={approved:true,parts:[{id:'R1',pins:{1:'A',2:'B'}}],
+  items:[{id:'R1',choice:'C1',candidates:[{code:'C1',symbol:'s',footprint:'f',uuid:'d',packageName:'R0603'}]}],
+  schematic:{place:{R1:[100,100,0]}},plan:{pcb:{place:{R1:[200,300,0]}}}}
+ const write={uuid:'p',sessionId:'writer',list}
+ const rows=[{sessionId:'writer',status:'alive'}]
+ let calls=0
+ const reader={selected:'read',status:()=>({selected:reader.selected,uuid:'p',path:''}),
+  listSessions:async()=>rows,projectGraph:async()=>{calls++;reader.selected='switched';return {}}}
+ const recover=()=>recoverOnline(reader,write,AbortSignal.timeout(1000))
+ await assert.rejects(recover(),/写入会话/)
+ rows.length=0
+ await assert.rejects(recover(),/未连接/)
+ assert.equal(calls,0)
+ rows.push({sessionId:'read',mode:'ONLINE',status:'alive'})
+ await assert.rejects(recover(),/请打开/)
+ assert.equal(calls,1)
+})

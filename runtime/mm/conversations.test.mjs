@@ -284,3 +284,44 @@ test("rechecking after model loss keeps choices read-only and refuses changed de
  assert.equal(retained.onlineParts.items[0].priorCode,"C2")
  await assert.rejects(restored.action({...confirm,taskId:retained.taskId,action:"approve-parts"}))
 })
+
+test("an interrupted online write can recover without model access or replaying create",async t=>{
+ const {open,wish}=await setup(t)
+ const chat=open()
+ await chat.action({scope,action:"home"})
+ chat.prepare(scope,confirm.text)
+ chat.onlineLookup=async()=>[]
+ wish.prepareOnlineWish=async()=>({plan:{recipe:"divider"},preview:{items:[
+  {id:"R1",candidates:[{code:"C1"}]}
+ ],unresolved:[]}})
+ let writes=0
+ chat.onlineGenerate=async(list,{checkpoint})=>{
+  writes++
+  checkpoint({name:list.name,stage:"pcb",uuid:"new",sessionId:"writer"})
+  throw Error("EDA 连接中断")
+ }
+ const s=await chat.action({...confirm,action:"preview-online"})
+ const args={...confirm,taskId:s.taskId}
+ await chat.action({...args,action:"approve-parts"})
+ await chat.action({...args,action:"generate-online"})
+ assert.equal(s.stage,"failed")
+ const reader=open()
+ reader.models=()=>[]
+ let reads=0
+ reader.onlineRecover=async(write,signal)=>{
+  assert.equal(signal.aborted,false)
+  assert.equal(write.list.items[0].choice,"C1")
+  reads++
+  return {uuid:reads===1?"wrong":"new",report:{matched:true},projectName:"恢复",path:""}
+ }
+ const retry={...confirm,action:"recover-online",taskId:s.taskId}
+ await assert.rejects(reader.action({...retry,text:"改动需求"}),/核对原需求/)
+ const failed=await reader.action(retry)
+ assert.equal(failed.stage,"failed")
+ assert.equal(failed.kind,"none")
+ const restored=await reader.action({...retry,taskId:failed.taskId})
+ assert.equal(restored.stage,"generated")
+ assert.equal(open().state(scope).versionId,"new")
+ assert.equal(writes,1)
+ assert.equal(reads,2)
+})

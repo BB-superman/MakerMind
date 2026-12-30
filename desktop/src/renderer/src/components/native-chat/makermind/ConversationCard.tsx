@@ -40,6 +40,7 @@ type Conversation = {
   modelId?: string
   uuid?: string
   onlineWrite?: { uuid?: string }
+  workspacePath?: string
   path?: string
   control?: string
   change?: { id: string; changeCount: number; state: string }
@@ -111,8 +112,9 @@ export function ConversationCard({
     }
   }, [scope, home])
   useEffect(() => {
-    if (state?.path && tabId) rememberProjectChat(state.path, tabId, worktreeId, scope)
-  }, [state?.path, tabId, worktreeId, scope])
+    const path = state?.path || state?.workspacePath
+    if (path && tabId) rememberProjectChat(path, tabId, worktreeId, scope)
+  }, [state?.path, state?.workspacePath, tabId, worktreeId, scope])
   if (!state) return error ? <p role="alert">{error}</p> : null
   const selected = models.find((m) => m.id === (model || state.modelId))?.id || models[0]?.id
   const proposal =
@@ -120,7 +122,7 @@ export function ConversationCard({
   const parts = state.onlineParts
   const action = async (action: string, ref?: string, code?: string) => {
     setError('')
-    const submitting = action === 'confirm' || action === 'preview-online' || action === 'generate-online'
+    const submitting = action === 'confirm' || action === 'preview-online' || action === 'generate-online' || action === 'recover-online'
     if (submitting) setPending(true)
     try {
       const next = await window.makerMind?.('chat-session', {
@@ -170,6 +172,16 @@ export function ConversationCard({
         {state.kind === 'existing' && (
           <Button size="sm" variant="outline" disabled={state.projectActive === false} onClick={() => navigate('mmRequirements')}>
             需求{state.requirementVersion ? ' V' + state.requirementVersion : ''}
+          </Button>
+        )}
+        {state.kind === 'none' && state.onlineWrite?.uuid && proposal && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pending || state.mode === 'discussion'}
+            onClick={() => void action('recover-online')}
+          >
+            只读核验并恢复
           </Button>
         )}
         {(state.path || state.uuid || state.onlineWrite?.uuid) && !state.running && (

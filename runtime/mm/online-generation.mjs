@@ -72,3 +72,30 @@ export async function generateOnline(exe,list,{signal,progress,checkpoint}){
     if(id&&!writing)await close().catch(()=>{})
   }
 }
+
+export async function recoverOnline(reader,write,signal){
+  const {uuid,sessionId,list}=write
+  if(!uuid||!sessionId||!list?.approved||list.stale)throw Error('缺少原始工程或已确认清单')
+  const items=onlineManifest(list)
+  const selected=Object.fromEntries(items.map(item=>[item.ref,item]))
+  const id=reader.selected
+  const check=()=>{
+    signal.throwIfAborted()
+    const current=reader.status()
+    if(!id||current.selected!==id||current.path||current.uuid!==uuid)
+      throw Error('请打开本次生成的云端工程，再重新核验')
+  }
+  check()
+  const rows=await reader.listSessions()
+  if(id===sessionId||rows.some(row=>row.sessionId===sessionId&&row.status!=='dead'))
+    throw Error('原写入会话仍存在，请先确认保存并关闭原会话，再独立打开工程')
+  if(!rows.some(row=>row.sessionId===id&&row.status==='alive'&&row.mode==='ONLINE'))
+    throw Error('全在线会话未连接')
+  check()
+  const graph=await reader.projectGraph()
+  check()
+  const report=verifyOnlineAssembly(graph,{uuid,parts:list.parts,selected})
+  if(!report.matched)throw Error(report.issues.join('，'))
+  return {uuid,path:'',projectName:list.name,report,
+    message:'已从云端工程恢复，核对 '+report.evidence.length+' 个端点。未重复写入，制造检查仍待完成。'}
+}

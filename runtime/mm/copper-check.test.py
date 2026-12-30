@@ -45,6 +45,21 @@ class CopperRepair(unittest.TestCase):
         self.assertFalse(result["tracks"])
         self.assertLessEqual(len(result["attempts"]), 3)
 
+    def test_blank_board_all_or_nothing(self):
+        board = dict(bounds_mm=[0, 0, 10, 6], lines=[], vias=[],
+                     pads=[pad("A", "SDA", 1, 3), pad("B", "SDA", 3, 3),
+                           pad("C", "SDA", 9, 3), pad("D", "GND", 5, 3)])
+        route = module["route_all"](board)
+        self.assertTrue(route["complete"])
+        self.assertEqual(len(route["tracks"]), 2)
+        board["pads"][-1]["height_mm"] = 6
+        failed = module["route_all"](board)
+        self.assertFalse(failed["complete"])
+        self.assertTrue(failed["report"]["opens"])
+        self.assertGreater(failed["report"]["tracks"], 0)
+        self.assertEqual(failed["tracks"], [])
+        self.assertEqual(board["lines"], [])
+
     def test_short(self):
         board = dict(pads=[pad("A", "3V3", 1, 1), pad("B", "GND", 1, 1)], lines=[], vias=[])
         self.assertTrue(check(board)["shorts"])

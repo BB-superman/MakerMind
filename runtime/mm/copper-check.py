@@ -118,7 +118,7 @@ def detour(start, goal, obstacles, boundary, radius, evidence):
     def free(path):
         line = LineString(path)
         return boundary.covers(line) and not len(tree.query(
-            line, predicate="dwithin", distance=radius + 0.152401))
+            line, predicate="dwithin", distance=radius + 0.254001))
 
     queue = [(math.dist(start, goal), 0, tuple(start), (), [start])]
     costs = {}
@@ -150,17 +150,17 @@ def detour(start, goal, obstacles, boundary, radius, evidence):
                 continue
             costs[key] = score
             route = (path if turn else path[:-1]) + [target]
-            heapq.heappush(queue, (score+math.dist(target, goal), score, target, heading, route))
+            heapq.heappush(queue, (score+1.35*math.dist(target, goal), score, target, heading, route))
     return None
 
 
-def repair(board):
+def repair(board, pair=None):
     # Only join two isolated groups on the top layer of a generated carrier.
     report = check(board)
     attempts, tracks = [], []
     if report["shorts"]:
         return dict(attempts=[], tracks=[], stopped="short")
-    for net, groups in report["opens"].items():
+    for net, groups in ([pair] if pair else report["opens"].items()):
         if len(groups) != 2:
             continue
         pads = {p["id"]: [p["x_mm"], p["y_mm"]] for p in board["pads"]
@@ -172,11 +172,24 @@ def repair(board):
         radius = width * 0.0254 / 2
         bounds = board.get("bounds_mm")
         boundary = box(*bounds).buffer(-radius-0.254) if bounds else None
-        ordered = sorted(paths, key=lambda p: LineString(p).length)
+        # Penalize acute junctions with copper already leaving either pad.
+        def rank(path):
+            acute = 0
+            for origin, tip in [(path[0],path[1]), (path[-1],path[-2])]:
+                for line in board["lines"]:
+                    if line["net"] != net or line["layer_id"] != 1:
+                        continue
+                    x, y = line["start_mm"], line["end_mm"]
+                    if origin == y:
+                        x, y = y, x
+                    if origin == x and sum((a-b)*(c-b) for a,b,c in zip(tip,origin,y)) > 1e-8:
+                        acute += 1
+            return acute, LineString(path).length
+        ordered = sorted(paths, key=rank)
         direct = ordered[:2 if bounds else 3]
         for index in range(len(direct) + int(bool(bounds and ordered))):
             search = index == len(direct)
-            attempt = dict(net=net, clearance_mil=6, strategy="astar" if search else "direct")
+            attempt = dict(net=net, clearance_mil=10, strategy="astar" if search else "direct")
             attempts.append(attempt)
             if search:
                 path = detour(ordered[0][0], ordered[0][-1], obstacles, boundary, radius, attempt)
@@ -186,7 +199,7 @@ def repair(board):
             else:
                 path = direct[index]
             trace = LineString(path).buffer(radius)
-            blocked = [o["id"] for o in obstacles if trace.distance(o["shape"]) < 0.1524]
+            blocked = [o["id"] for o in obstacles if trace.distance(o["shape"]) < 0.254]
             if bounds and not boundary.covers(LineString(path)):
                 blocked.append("board edge")
             attempt.update(path_mm=path, blocked=blocked)
@@ -198,7 +211,7 @@ def repair(board):
             trial = dict(board, lines=board["lines"] + lines)
             after = check(trial)
             attempt["after"] = after
-            if not after["shorts"] and net not in after["opens"]:
+            if not after["shorts"] and len(after["opens"].get(net, [])) < len(report["opens"][net]):
                 tracks.append(dict(net=net, layer=1, width=width,
                                    points=[[round(c/0.0254, 6) for c in pt] for pt in path]))
                 board = trial
@@ -206,7 +219,40 @@ def repair(board):
     return dict(attempts=attempts, tracks=tracks)
 
 
+def route_all(board):
+    """Connect nearest disconnected terminals, recomputing copper islands after each edge."""
+    if board["lines"] or board["vias"] or not board.get("bounds_mm"):
+        raise ValueError("Expected a blank rectangular board")
+    points = {p["id"]: (p["x_mm"], p["y_mm"]) for p in board["pads"]}
+    tracks, history, rejected = [], [], set()
+    while True:
+        report = check(board)
+        if report["shorts"] or not report["opens"]:
+            break
+        pairs = sorted((math.dist(points[a], points[b]), net, a, b)
+                       for net, groups in report["opens"].items()
+                       for i, group in enumerate(groups) for other in groups[i+1:]
+                       for a in group for b in other if tuple(sorted((a,b))) not in rejected)
+        if not pairs or len(rejected) >= 12:
+            break
+        _, net, a, b = pairs[0]
+        result = repair(board, (net, [[a], [b]]))
+        history.append(dict(net=net, pads=[a,b], attempts=result["attempts"]))
+        if not result["tracks"]:
+            rejected.add(tuple(sorted((a,b))))
+            continue
+        track = result["tracks"][0]
+        tracks.append(track)
+        path = [[round(v*0.0254, 6) for v in pt] for pt in track["points"]]
+        lines = [dict(id=f"route-{len(tracks)}-{i}", net=net, layer_id=1,
+                      start_mm=x, end_mm=y, width_mm=track["width"]*0.0254)
+                 for i,(x,y) in enumerate(zip(path,path[1:]))]
+        board = dict(board, lines=board["lines"] + lines)
+    complete = not report["shorts"] and not report["opens"]
+    return dict(complete=complete, tracks=tracks if complete else [], history=history, report=report)
+
+
 if __name__ == "__main__":
     with open(sys.argv[1], encoding="utf8") as source:
         board = json.load(source)
-    print(json.dumps(repair(board) if "--repair" in sys.argv else check(board)))
+    print(json.dumps(route_all(board) if "--route" in sys.argv else repair(board) if "--repair" in sys.argv else check(board)))

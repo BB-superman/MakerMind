@@ -80,11 +80,35 @@ export async function repairCarrier(design,geometry,dir,python,before,signal){
   return record.applied?record.after:before;
 }
 
+function pythonPath(){
+  const installed=join(process.env.LOCALAPPDATA||homedir(),"Programs","Python","Python313","python.exe");
+  const python=process.env.MAKERMIND_PYTHON || (existsSync(installed)?installed:"python");
+  return python;
+}
+
+export async function routeBlank(design,geometry,dir,signal){
+  const input=scoreInput(design,geometry);
+  if(input.lines.length||input.vias.length)throw new Error("Expected blank copper");
+  const source=join(dir,"routing-input.json");
+  writeFileSync(source,JSON.stringify(input));
+  const script=fileURLToPath(new URL("./copper-check.py",import.meta.url));
+  let result;
+  try{
+    const {stdout}=await promisify(execFile)(pythonPath(),["-I","-X","utf8",script,source,"--route"],
+      {windowsHide:true,timeout:20000,signal,maxBuffer:8*1024*1024});
+    result=JSON.parse(stdout);
+  }catch(error){
+    if(signal?.aborted)throw error;
+    result={complete:false,reason:error.message};
+  }
+  writeFileSync(join(dir,"routing-result.json"),JSON.stringify(result,null,2));
+  return result;
+}
+
 export async function scoreLayout(design,geometry,dir,signal){
   const root=process.env.MAKERMIND_LAYOUT_SKILL || join(process.env.LOCALAPPDATA||homedir(),"MakerMind","tools","lceda-layout-skill-624599a7");
   const script=join(root,"tools","route_score.py");
-  const installed=join(process.env.LOCALAPPDATA||homedir(),"Programs","Python","Python313","python.exe");
-  const python=process.env.MAKERMIND_PYTHON || (existsSync(installed)?installed:"python");
+  const python=pythonPath();
   const board=join(dir,"layout-board.json"),out=join(dir,"layout-score.json");
   let copper;
   try{

@@ -1,6 +1,6 @@
 import {emitCarrierShell} from "./carrier-shell.mjs";
 import {emitCarrierFirmware} from "./carrier-firmware.mjs";
-import {scoreLayout} from "./layout-score.mjs";
+import {routeBlank,scoreLayout} from "./layout-score.mjs";
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {join} from "node:path";
 
@@ -54,21 +54,28 @@ export async function buildCarrier(service,spec,cadWorker){
   if(spec.key)Object.assign(place,{SW1:at(1350,550,180),R1:at(850,160),
     C1:at(1050,320,180),R2:at(1050,160),J4:at(1350,160)});
   design.pcb={place};
-  let score;
+  let score,route;
   const signal=AbortSignal.timeout(90000);
   const candidatePath=await service.buildSchematic(design,design.name,work,work,signal,async (resolved,geometry)=>{
-    const headers=spec.ports.map(p=>geometry.footprints.find(f=>f.ref===p.id));
-    resolved.pcb.tracks=headers[0].pads.map(({net})=>({
-      net,layer:1,width:["3V3","GND"].includes(net)?20:10,
-      points:headers.map(h=>h.pads.find(p=>p.net===net).boardAt)
-    }));
-    if(spec.key)routeButton(resolved.pcb.tracks,geometry,left,design.board.width);
+    route=await routeBlank(resolved,geometry,work,signal);
+    if(route.complete){
+      resolved.pcb.tracks=route.tracks;
+    }else{
+      const headers=spec.ports.map(p=>geometry.footprints.find(f=>f.ref===p.id));
+      resolved.pcb.tracks=headers[0].pads.map(({net})=>({
+        net,layer:1,width:["3V3","GND"].includes(net)?20:10,
+        points:headers.map(h=>h.pads.find(p=>p.net===net).boardAt)
+      }));
+      if(spec.key)routeButton(resolved.pcb.tracks,geometry,left,design.board.width);
+    }
     score=await scoreLayout(resolved,geometry,work,signal);
   });
   const pads=await checkBuiltPads(service,candidatePath,work,signal);
   const firmware=emitCarrierFirmware(work,spec);
   const shell=await emitCarrierShell(work,design,cadWorker,service.nodeExecutable);
   const notes=[
+    route.complete?"按焊盘网络自动布线 · "+route.tracks.length+" 条连接，详见 routing-result.json":
+      "自动布线未完成，使用转接板原有布线方案 · "+(route.reason||"详见 routing-result.json"),
     shell.generated?"enclosure 目录已生成底壳、上盖 STL 与 STEP，装配待核实。":"未生成外壳，请检查 CAD 运行环境。",
     ...shell.assumptions,
     "firmware 目录已生成 PlatformIO 源码，未编译、烧录或实测。",

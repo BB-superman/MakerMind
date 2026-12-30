@@ -3,7 +3,7 @@
 body{font:15px/1.6 system-ui,"Microsoft YaHei";background:#f5f7fa;color:#192e42;margin:0 auto;padding:3vw;max-width:1340px}small,a{color:#006557}h1{font-size:30px;margin:.2em 0}header{position:sticky;top:0;background:#f5f7fa;padding:12px 0}input,select,button{font:inherit;background:white;border:1px solid #bdced8;border-radius:7px;padding:8px;margin:3px}input{width:min(90%,340px)}button{cursor:pointer}table{border-collapse:collapse;width:100%;background:white}td,th{padding:10px 14px;text-align:left;border-bottom:1px solid #dfe6eb;overflow-wrap:anywhere}th{background:#163f4a;color:white}td:first-child{width:18%}td:nth-child(2){width:36%}small{display:block}tr:hover{background:#ebf5f1}div{overflow:auto}button:disabled{opacity:.45}
 </style>
 <small>MAKERMIND  /  HARDWARE SKILL · H2 研究</small><h1>硬件策略索引</h1>
-<p>同一策略可能有多个来源或表项。条数包含示例、交叉引用和限制条件。内置表示已实现相应范围的检查，其余需回到原文复核。已核读条目链接到固定版本。H1 初筛只说明相关性。H2 动作与上方索引可能重叠，待证表示尚未关联该项证据。</p>
+<p>同一策略可能有多个来源或表项。条数包含示例、交叉引用和限制条件。内置为历史标注，正式调用和实测效果待独立核对。来源记录保留重复、暂缓和排除项，研究建议不计作已实施。已核读条目链接到固定版本。H1 初筛只说明相关性。H2 动作与上方索引可能重叠，待证表示尚未关联该项证据。</p>
 <header><input id="q" placeholder="输入铺铜、差分、RT-31 或仓库名"><select id="scope"></select><select id="status"></select><button id="save">导出筛选结果</button><span id="count"></span></header>
 <div><table><thead><tr><th>来源与分类</th><th>核查动作或索引</th><th>覆盖情况</th><th>出处与许可</th></tr></thead><tbody id="items"></tbody></table></div>
 <script>
@@ -27,8 +27,9 @@ function draw(){
  const review=list.filter(r=>["H2 源码复读","H2 补读","H2 待核原文","H2 原文处置"].includes(r[0])).length;
  const graded=list.filter(r=>r[0]==="H3 来源分级").length;
  const actions=list.filter(r=>r[0]==="H2 工程动作").length;
+ const register=list.filter(r=>r[0]==="H2 来源记录").length;
  const pending=list.filter(r=>r[0]==="H1 来源初筛").length;
- el("count").textContent=list.length?" "+new Set(list.map(r=>r[1])).size+" 个仓库 · "+(list.length-pending-actions-graded-review)+" 条索引 · "+actions+" 条动作 · "+pending+" 个初筛 · "+graded+" 个分级 · "+review+" 条复核记录":"无匹配条目";
+ el("count").textContent=list.length?" "+new Set(list.map(r=>r[1])).size+" 个仓库 · "+(list.length-pending-actions-graded-review-register)+" 条索引 · "+actions+" 条动作 · "+pending+" 个初筛 · "+graded+" 个分级 · "+review+" 条复核记录 · "+register+" 条来源记录":"无匹配条目";
  el("items").replaceChildren();
  for(const [group,repo,cat,summary,state,license,url] of list){
  const tr=el("items").insertRow();

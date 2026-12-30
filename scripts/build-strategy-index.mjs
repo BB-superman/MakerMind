@@ -75,6 +75,12 @@ for(const d of h("2-gap-review").ledger){
  }
  if(d.pending.length)add("H2 待核原文",d.repo,d.pending.length+" 行","原文行号 "+d.pending.join("、"),"尚未判定",licenseOf(d.repo),d.doc+"#L"+d.pending[0]);
 }
+const register=h("2-register");
+for(const r of register.records){
+ const {repo,url,path,lines}=r.source;
+ const desc=[r.id,r.name,r.trigger,r.action,r.parameters,r.limit,"建议验证 "+r.verify,path+" "+lines].join(" · ");
+ add("H2 来源记录",repo,r.kind+" / "+[...r.domains].map(k=>register.labels[k]).join("、"),desc,"研究建议 · "+r.decision,pinnedLicenses.get(repo)?.license??"分发许可待核",url);
+}
 for(const r of screen){
  const d=discovery.repos[r.repo],t=trees.find(x=>x.repo===r.repo);
  add("H1 来源初筛",r.repo,t.commit?t.files+" 个文件":"空仓库",r.reason,r.decision==="relevant"?"保留研究":"排除",d.license||"许可待查",r.url);

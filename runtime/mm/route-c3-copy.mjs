@@ -1,6 +1,7 @@
 import {copyFileSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,writeFileSync} from "node:fs";
 import {join,resolve} from "node:path";
 import {execFileSync} from "node:child_process";
+import {repairCandidates} from "./c3-bend-repair.mjs";
 import {checkPlacement} from "./check-c3-placement.mjs";
 import {reviewRouting} from "./review-c3-routing.mjs";
 import {antennaRegions,verifyRegions} from "./c3-regions.mjs";
@@ -42,5 +43,12 @@ writeFileSync(join(work,"router.json"),output);
 verify(false);
 checkPlacement(work,bin);
 const result=reviewRouting(work,base,work);
+if(result.copperReview.conflicts.length&&result.nativeDrc==="passed"){
+  const log={runs:[],adopted:false};
+  try{
+    log.runs=repairCandidates(work,base,bin,work);
+  }catch(error){log.error=error.message}
+  writeFileSync(join(work,"bend-candidates.json"),JSON.stringify(log,null,2));
+}
 console.log(result);
 if(result.failures.length)process.exitCode=2;

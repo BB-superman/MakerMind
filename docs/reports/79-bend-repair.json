@@ -1,0 +1,643 @@
+[
+  {
+    "d": "c3-bend-pwbmTz",
+    "original": "41058418abc19dfd24a0c8e5f68c3af37438051053248257e2900d2869ed8adc",
+    "candidate": "29d9d5fcc33d1cf0c95c9902a23a3711d13b7c7248ab96c7caf450a8fa31e6d9",
+    "edits": [
+      {
+        "net": "GND",
+        "ids": [
+          "3a2a98e4e4deba43",
+          "4980436ba76bd633",
+          "48a3e80147286444"
+        ],
+        "offsetMil": -2,
+        "removed": 4
+      },
+      {
+        "net": "DP",
+        "ids": [
+          "c317c2d7e4673a78",
+          "4536e747547ecaf9",
+          "611af3bdb49bc5ee"
+        ],
+        "offsetMil": 1,
+        "removed": 3
+      }
+    ],
+    "productionEligible": false,
+    "before": {
+      "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+      "tracks": 267,
+      "vias": 13,
+      "length": 592.6059638457039,
+      "netMatch": true,
+      "native": "passed",
+      "drc": 103,
+      "pad": {
+        "INTRA": 20,
+        "TRACK_CLEAR": 7
+      },
+      "padWarnings": 1,
+      "warnings": 6,
+      "failures": [
+        "clearance",
+        "INTRA",
+        "TRACK_CLEAR"
+      ]
+    },
+    "after": {
+      "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+      "tracks": 267,
+      "vias": 13,
+      "length": 592.5849217967352,
+      "netMatch": true,
+      "native": "failed",
+      "drc": 103,
+      "pad": {
+        "INTRA": 20
+      },
+      "padWarnings": 8,
+      "warnings": 6,
+      "failures": [
+        "nativeDRC",
+        "clearance",
+        "INTRA"
+      ]
+    },
+    "sourceUnchanged": true,
+    "candidateUnchanged": true,
+    "remaining": 0,
+    "check": {
+      "state": "failed",
+      "totalCount": 1,
+      "failedItems": 0,
+      "violations": [
+        {
+          "ruleName": "copperThickness1oz",
+          "errorType": "Safe Spacing",
+          "layerIds": [
+            1
+          ],
+          "position": {
+            "x": 1103.9345,
+            "y": 272.7369
+          },
+          "obj1": "c317c2d7e4673a78",
+          "obj1Type": "Track",
+          "obj2": "bf8fd3aea6016ecfe31",
+          "obj2Type": "SMD Pad",
+          "explanation": "copperThickness1oz",
+          "minDistance": 0.5155200000000058,
+          "clearance": 0.59843,
+          "globalIndex": "err0"
+        }
+      ],
+      "checkedAt": 1798613444864
+    },
+    "pins": 131,
+    "placement": true,
+    "antenna": true,
+    "netcheck": {
+      "schematic": {
+        "pins": 105,
+        "nets": 17,
+        "parts": 25
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 139
+        }
+      ],
+      "unconnected": 0
+    },
+    "warnings": [
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.158mm",
+        "a": "TRK#4536e7",
+        "an": "DP",
+        "b": "TRK#834be9",
+        "bn": "VBUS",
+        "gap": 0.15823945999999944
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.158mm",
+        "a": "TRK#c317c2",
+        "an": "DP",
+        "b": "TRK#834be9",
+        "bn": "VBUS",
+        "gap": 0.15823945999999944
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.158mm",
+        "a": "TRK#611af3",
+        "an": "DP",
+        "b": "TRK#834be9",
+        "bn": "VBUS",
+        "gap": 0.15823945999999944
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.159mm",
+        "a": "TRK#8f2d32",
+        "an": "USB_DM",
+        "b": "TRK#3a2a98",
+        "bn": "GND",
+        "gap": 0.15870295695680603
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.159mm",
+        "a": "TRK#8f2d32",
+        "an": "USB_DM",
+        "b": "TRK#48a3e8",
+        "bn": "GND",
+        "gap": 0.15870295695680603
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.159mm",
+        "a": "TRK#fd2a19",
+        "an": "USB_DM",
+        "b": "TRK#3a2a98",
+        "bn": "GND",
+        "gap": 0.15870295695680603
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.159mm",
+        "a": "TRK#fd2a19",
+        "an": "USB_DM",
+        "b": "TRK#48a3e8",
+        "bn": "GND",
+        "gap": 0.15870295695680603
+      }
+    ]
+  },
+  {
+    "d": "c3-bend-m4UWf9",
+    "blocked": [
+      "c317c2d7e4673a78",
+      "bf8fd3aea6016ecfe31"
+    ],
+    "original": "41058418abc19dfd24a0c8e5f68c3af37438051053248257e2900d2869ed8adc",
+    "candidate": "4912002ed9979c6c0d91e08fc85134d533604f9b030b8f87ebb9979421245752",
+    "edits": [
+      {
+        "net": "GND",
+        "ids": [
+          "3a2a98e4e4deba43",
+          "4980436ba76bd633",
+          "48a3e80147286444"
+        ],
+        "offsetMil": -2,
+        "removed": 4
+      },
+      {
+        "net": "VBUS",
+        "ids": [
+          "834be9c2ed051e30",
+          "1ae8ac71ccc85c16",
+          "6297a9a3226e1909",
+          "bbbf6c628132eb35"
+        ],
+        "offsetMil": 1,
+        "removed": 3
+      }
+    ],
+    "productionEligible": false,
+    "before": {
+      "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+      "tracks": 267,
+      "vias": 13,
+      "length": 592.6059638457039,
+      "netMatch": true,
+      "native": "passed",
+      "drc": 103,
+      "pad": {
+        "INTRA": 20,
+        "TRACK_CLEAR": 7
+      },
+      "padWarnings": 1,
+      "warnings": 6,
+      "failures": [
+        "clearance",
+        "INTRA",
+        "TRACK_CLEAR"
+      ]
+    },
+    "after": {
+      "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+      "tracks": 267,
+      "vias": 13,
+      "length": 592.6164848701881,
+      "netMatch": true,
+      "native": "passed",
+      "drc": 103,
+      "pad": {
+        "INTRA": 20
+      },
+      "padWarnings": 8,
+      "warnings": 6,
+      "failures": [
+        "clearance",
+        "INTRA"
+      ]
+    },
+    "sourceUnchanged": true,
+    "candidateUnchanged": true,
+    "remaining": 0,
+    "check": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1798613644124
+    },
+    "pins": 131,
+    "placement": true,
+    "antenna": true,
+    "netcheck": {
+      "schematic": {
+        "pins": 105,
+        "nets": 17,
+        "parts": 25
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 139
+        }
+      ],
+      "unconnected": 0
+    },
+    "warnings": [
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.158mm",
+        "a": "TRK#4536e7",
+        "an": "DP",
+        "b": "TRK#834be9",
+        "bn": "VBUS",
+        "gap": 0.15823945999999944
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.158mm",
+        "a": "TRK#c317c2",
+        "an": "DP",
+        "b": "TRK#834be9",
+        "bn": "VBUS",
+        "gap": 0.15823945999999944
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.158mm",
+        "a": "TRK#611af3",
+        "an": "DP",
+        "b": "TRK#834be9",
+        "bn": "VBUS",
+        "gap": 0.15823945999999944
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.159mm",
+        "a": "TRK#8f2d32",
+        "an": "USB_DM",
+        "b": "TRK#3a2a98",
+        "bn": "GND",
+        "gap": 0.15870295695680603
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.159mm",
+        "a": "TRK#8f2d32",
+        "an": "USB_DM",
+        "b": "TRK#48a3e8",
+        "bn": "GND",
+        "gap": 0.15870295695680603
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.159mm",
+        "a": "TRK#fd2a19",
+        "an": "USB_DM",
+        "b": "TRK#3a2a98",
+        "bn": "GND",
+        "gap": 0.15870295695680603
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.159mm",
+        "a": "TRK#fd2a19",
+        "an": "USB_DM",
+        "b": "TRK#48a3e8",
+        "bn": "GND",
+        "gap": 0.15870295695680603
+      }
+    ]
+  },
+  {
+    "d": "c3-bend-je5PEd",
+    "original": "664d26da1b53ba819d79174be07369e5d8559539c29ac021e2cf27009f5b9cd6",
+    "candidate": "f4ee7b2c623dce4be620e2a5f177beabb8c3f8428d8fd098a9dc03193f9e7f63",
+    "edits": [
+      {
+        "net": "SDA",
+        "ids": [
+          "c1af9c8dbfae9d9a",
+          "b7d7f21eaf3accad",
+          "167f3150129f49f0"
+        ],
+        "offsetMil": -2,
+        "removed": 3
+      }
+    ],
+    "productionEligible": false,
+    "before": {
+      "fingerprint": "c2a463446627328cc0df888ae77637757b46ec0540a91c534ce4601527ab827f",
+      "tracks": 321,
+      "vias": 18,
+      "length": 696.96110545452,
+      "netMatch": true,
+      "native": "passed",
+      "drc": 123,
+      "pad": {
+        "INTRA": 20,
+        "TRACK_CLEAR": 3
+      },
+      "padWarnings": 8,
+      "warnings": 6,
+      "failures": [
+        "clearance",
+        "INTRA",
+        "TRACK_CLEAR"
+      ]
+    },
+    "after": {
+      "fingerprint": "c2a463446627328cc0df888ae77637757b46ec0540a91c534ce4601527ab827f",
+      "tracks": 321,
+      "vias": 18,
+      "length": 697.0031891488686,
+      "netMatch": true,
+      "native": "passed",
+      "drc": 123,
+      "pad": {
+        "INTRA": 20
+      },
+      "padWarnings": 11,
+      "warnings": 6,
+      "failures": [
+        "clearance",
+        "INTRA"
+      ]
+    },
+    "sourceUnchanged": true,
+    "candidateUnchanged": true,
+    "remaining": 0,
+    "check": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1798613492198
+    },
+    "pins": 137,
+    "placement": true,
+    "antenna": true,
+    "netcheck": {
+      "schematic": {
+        "pins": 112,
+        "nets": 18,
+        "parts": 27
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 145
+        }
+      ],
+      "unconnected": 0
+    },
+    "warnings": [
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.185mm",
+        "a": "TRK#03146f",
+        "an": "USB_DM",
+        "b": "TRK#2f8348",
+        "bn": "GND",
+        "gap": 0.18465799999999666
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.185mm",
+        "a": "TRK#66f859",
+        "an": "USB_DM",
+        "b": "TRK#2f8348",
+        "bn": "GND",
+        "gap": 0.18465799999999666
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.185mm",
+        "a": "TRK#6a74cd",
+        "an": "USB_DM",
+        "b": "TRK#2f8348",
+        "bn": "GND",
+        "gap": 0.18465799999999666
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.157mm",
+        "a": "TRK#0d57de",
+        "an": "GND",
+        "b": "TRK#c1af9c",
+        "bn": "SDA",
+        "gap": 0.1573441393394936
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.157mm",
+        "a": "TRK#e524ed",
+        "an": "GND",
+        "b": "TRK#c1af9c",
+        "bn": "SDA",
+        "gap": 0.1573441393394936
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.157mm",
+        "a": "TRK#930805",
+        "an": "GND",
+        "b": "TRK#c1af9c",
+        "bn": "SDA",
+        "gap": 0.15734536636033908
+      }
+    ]
+  },
+  {
+    "d": "c3-bend-L4E7yo",
+    "blocked": [],
+    "original": "41058418abc19dfd24a0c8e5f68c3af37438051053248257e2900d2869ed8adc",
+    "candidate": "4912002ed9979c6c0d91e08fc85134d533604f9b030b8f87ebb9979421245752",
+    "edits": [
+      {
+        "net": "GND",
+        "ids": [
+          "3a2a98e4e4deba43",
+          "4980436ba76bd633",
+          "48a3e80147286444"
+        ],
+        "offsetMil": -2,
+        "removed": 4
+      },
+      {
+        "net": "VBUS",
+        "ids": [
+          "834be9c2ed051e30",
+          "1ae8ac71ccc85c16",
+          "6297a9a3226e1909",
+          "bbbf6c628132eb35"
+        ],
+        "offsetMil": 1,
+        "removed": 3
+      }
+    ],
+    "productionEligible": false,
+    "before": {
+      "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+      "tracks": 267,
+      "vias": 13,
+      "length": 592.6059638457039,
+      "netMatch": true,
+      "native": "passed",
+      "drc": 103,
+      "pad": {
+        "INTRA": 20,
+        "TRACK_CLEAR": 7
+      },
+      "padWarnings": 1,
+      "warnings": 6,
+      "failures": [
+        "clearance",
+        "INTRA",
+        "TRACK_CLEAR"
+      ]
+    },
+    "after": {
+      "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+      "tracks": 267,
+      "vias": 13,
+      "length": 592.6164848701881,
+      "netMatch": true,
+      "native": "passed",
+      "drc": 103,
+      "pad": {
+        "INTRA": 20
+      },
+      "padWarnings": 8,
+      "warnings": 6,
+      "failures": [
+        "clearance",
+        "INTRA"
+      ]
+    },
+    "sourceUnchanged": true,
+    "candidateUnchanged": true,
+    "remaining": 0,
+    "check": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1798613751350
+    },
+    "pins": 131,
+    "placement": true,
+    "antenna": true,
+    "netcheck": {
+      "schematic": {
+        "pins": 105,
+        "nets": 17,
+        "parts": 25
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 139
+        }
+      ],
+      "unconnected": 0
+    },
+    "warnings": [
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.158mm",
+        "a": "TRK#4536e7",
+        "an": "DP",
+        "b": "TRK#834be9",
+        "bn": "VBUS",
+        "gap": 0.15823945999999944
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.158mm",
+        "a": "TRK#c317c2",
+        "an": "DP",
+        "b": "TRK#834be9",
+        "bn": "VBUS",
+        "gap": 0.15823945999999944
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.158mm",
+        "a": "TRK#611af3",
+        "an": "DP",
+        "b": "TRK#834be9",
+        "bn": "VBUS",
+        "gap": 0.15823945999999944
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.159mm",
+        "a": "TRK#8f2d32",
+        "an": "USB_DM",
+        "b": "TRK#3a2a98",
+        "bn": "GND",
+        "gap": 0.15870295695680603
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.159mm",
+        "a": "TRK#8f2d32",
+        "an": "USB_DM",
+        "b": "TRK#48a3e8",
+        "bn": "GND",
+        "gap": 0.15870295695680603
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.159mm",
+        "a": "TRK#fd2a19",
+        "an": "USB_DM",
+        "b": "TRK#3a2a98",
+        "bn": "GND",
+        "gap": 0.15870295695680603
+      },
+      {
+        "kind": "TRACK_CLEAR",
+        "msg": "different-net track gap 0.159mm",
+        "a": "TRK#fd2a19",
+        "an": "USB_DM",
+        "b": "TRK#48a3e8",
+        "bn": "GND",
+        "gap": 0.15870295695680603
+      }
+    ]
+  }
+]

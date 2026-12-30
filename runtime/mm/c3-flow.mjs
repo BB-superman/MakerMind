@@ -8,7 +8,7 @@ import {execFile} from "node:child_process";
 import {promisify} from "node:util";
 import {fileURLToPath} from "node:url";
 import {join,dirname} from "node:path";
-import {readdirSync,readFileSync,mkdtempSync,writeFileSync} from "node:fs";
+import {existsSync,readdirSync,readFileSync,mkdtempSync,writeFileSync} from "node:fs";
 import {emitClimateShell} from "./c3-shell.mjs";
 import {compileClimate} from "./c3-firmware.mjs";
 import {carrierSpec} from "./carrier-spec.mjs";
@@ -41,10 +41,16 @@ export async function routeClimate(service,base,bin,geometry=base){
     if(e.code!==2)throw Error("布线或回读中断，副本保留于 "+work+" · "+String(e.stderr||e.message).slice(-600));
   }
   const r=JSON.parse(readFileSync(join(work,"route-review.json"),"utf8"));
+  const candidateFile=join(work,"bend-candidates.json");
+  const repairs=existsSync(candidateFile)?JSON.parse(readFileSync(candidateFile,"utf8")):null;
+  const last=repairs?.runs.at(-1);
+  const note=repairs?.error?" 改线复核中断 "+repairs.error:last?
+    " 独立改线候选 "+repairs.runs.length+" 次，剩余线距冲突 "+last.report.remaining+
+    " 对，原生 DRC "+last.report.after.native+"。未替换基线，详见 "+candidateFile:"";
   return {candidatePath:join(work,"C3Climate.eprj3"),evidence:join(work,"route-review.json"),
     failures:r.failures,productionEligible:false,
     summary:`路由器报告 ${r.router.successNetsCount}/${r.router.totalNetsCount} 网，原生 DRC ${r.nativeDrc}，独立检查 ${r.drcErrors} 项错误，焊盘与走线检查 ${Object.values(r.padErrors).reduce((a,b)=>a+b,0)} 项错误。`+
-      (r.failures.length?"待复核 "+r.failures.join("、"):"铺铜前检查通过")+"。尚未铺铜，不可生产。"};
+      (r.failures.length?"待复核 "+r.failures.join("、"):"铺铜前检查通过")+"。尚未铺铜，不可生产。"+note};
 }
 
 

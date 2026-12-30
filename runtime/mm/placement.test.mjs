@@ -22,6 +22,7 @@ test("lower score alone cannot authorize more vias, unverified or longer routes"
     metrics:{total_length_mm:10,bends_acute_foldback_count:0,component_passthrough_count:0,via_in_pad_count:0}};
   const better={...original,cost:90};
   assert.ok(improves(original,better));
+  assert.ok(!improves(original,{...better,quality:{blockers:["longDiagonal"]}}));
   assert.ok(!improves(original,{...better,vias:2}));
   assert.ok(!improves(original,{...better,copper:{status:"failed"}}));
   assert.ok(!improves(original,{...better,metrics:{...better.metrics,total_length_mm:11}}));

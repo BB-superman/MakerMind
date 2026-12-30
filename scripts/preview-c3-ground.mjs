@@ -19,7 +19,7 @@ input.ground_plane="GND";
 const result=await routeInput(input,dir,undefined,180000);
 appendPlanePreview(file,result);
 const native=createRequire(import.meta.url)(join(officialScripts,"lib","drc.js")).pcbGeometry(file);
-const score=await scoreNativeC3(native,dir);
+const score=await scoreNativeC3(native,dir,read("placement").place,true);
 console.log(Object.keys(result.report.signalOpens),score.metrics);
 antennaRegions(dir,bin,zone,true);
 const pour=await previewGround(project,bin,board,zone);

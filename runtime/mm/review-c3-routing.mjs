@@ -1,5 +1,6 @@
 import {verifyRegions} from "./c3-regions.mjs";
 import {nativePadReview} from "./c3-escape-review.mjs";
+import {qualityC3} from "./c3-community-score.mjs";
 import {createRequire} from "node:module";
 import {endpointConflicts,officialScripts,routeScope,climateUsb,measureRoutes,assessRoute,reviewCopper} from "./c3-tools.mjs";
 import {existsSync,readFileSync,writeFileSync} from "node:fs";
@@ -67,6 +68,7 @@ export function reviewRouting(work,base,geometryRoot=base){
     nativeDrc:snapshot.check.state,counts:drc.counts,drcErrors:drc.errors,drcWarnings:drc.warnings,
     findings:count(drc.findings,"code"),padErrors:count(pads.errors,"kind"),padWarnings:pads.warnings.length,
     padReview:nativePadReview(read(base,"design"),board.pads,scope.rules.clearanceMil),
+    quality:qualityC3(board,read(base,"placement").place),
     endpointClearance:endpointConflicts(board,snapshot,scope.rules.clearanceMil),
     copperReview:reviewCopper(text,snapshot,pads.errors,scope.rules.trackGapMil),
     trackClearance:pads.errors.filter(x=>x.kind==="TRACK_CLEAR"),

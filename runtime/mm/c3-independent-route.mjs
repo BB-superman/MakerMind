@@ -68,5 +68,6 @@ export async function routeIndependent(work,zone){
   writeFileSync(join(work,"community-score.json"),JSON.stringify(score,null,2));
   if(score.metrics?.long_diagonal_gt_3mm_count>0)
     throw Error("RT-11B 复核未通过，存在超过 3 mm 的长斜线。详见 layout-score.json");
+  if(score.quality.blockers.length)
+    throw Error("布线质量未通过 "+score.quality.blockers.join("、")+"，详见 community-score.json");
 }
-

@@ -40,6 +40,8 @@ export function measureRoutes(text){
 export function assessRoute(r){
   const {scope:s,router:t,placement:p,copper:c}=r;
   const failures=[];
+  if(!r.quality)failures.push("quality.missing");
+  else failures.push(...r.quality.blockers.map(id=>"quality."+id));
   if(!r.inputRecorded)failures.push("unrecordedInput");
   if(r.counts.pours!==0)failures.push("requiresPostPourReview");
   if(!t?.success||t.failedNets?.length!==0||!s.nets.length||t.totalNetsCount!==s.nets.length||
@@ -60,10 +62,12 @@ export function assessRoute(r){
 export function compareRoutes(entries){
   const key=entries[0]?.report.scope.fingerprint;
   if(!key||entries.some(e=>e.report.scope.fingerprint!==key))throw Error("Different layout or rules");
-  const runs=entries.map(({name,report:r})=>({name,failures:assessRoute(r),mm:r.copper.mm,
+  const runs=entries.map(({name,report:r})=>({name,failures:assessRoute(r),quality:r.quality,mm:r.copper.mm,
     vias:r.copper.vias,usbPair:r.usbPair??(r.scope.nets.includes("USB_DP")?climateUsb(r.copper):undefined),durationMs:r.router.duration,warnings:r.drcWarnings+r.padWarnings,
     errors:r.drcErrors,padErrors:r.padErrors,antennaHits:r.antennaConflicts.length}));
-  const valid=runs.filter(x=>!x.failures.length).sort((a,b)=>a.warnings-b.warnings||a.mm-b.mm||a.vias-b.vias);
+
+  const valid=runs.filter(x=>!x.failures.length).sort((a,b)=>a.warnings-b.warnings||
+    (a.quality?.reviewCount??0)-(b.quality?.reviewCount??0)||a.mm-b.mm||a.vias-b.vias);
   return {fingerprint:key,runs,prePourCandidate:valid[0]?.name??null,productionEligible:false};
 }
 

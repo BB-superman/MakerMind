@@ -178,7 +178,7 @@ async function comparePlacement(service,baseline,work,signal,candidate,original)
     save();
     return;
   }
-  for(const name of ["skeleton.json","routing-input.json","routing-result.json","layout-board.json","layout-score.json","copper-check.json"]){
+  for(const name of ["skeleton.json","routing-input.json","routing-result.json","layout-board.json","layout-score.json","board-quality.json","copper-check.json"]){
     copyFileSync(join(dir,name),join(work,name));
   }
   record.selected=true;

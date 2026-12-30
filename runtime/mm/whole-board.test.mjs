@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {compareRoutes,measureRoutes} from "../../resources/easyeda/skills/makermind-hardware/scripts/whole-board.mjs";
 const copper=measureRoutes('{"type":"LINE"}||{"netName":"A","layerId":2,"startX":0,"startY":0,"endX":300,"endY":400,"width":10}|');
-const report={scope:{fingerprint:"x",nets:["A"],parts:2,pins:2,pads:2},inputRecorded:true,
+const report={quality:{blockers:[],reviewCount:0},scope:{fingerprint:"x",nets:["A"],parts:2,pins:2,pads:2},inputRecorded:true,
   copper,counts:{pads:2,tracks:1,vias:0,pours:0},placement:{components:2,pads:2,placementMatches:true},
   router:{success:true,totalNetsCount:1,successNetsCount:1,failedNets:[]},netMatch:true,
   nativePins:2,pinDifferences:[],missingParts:[],nativeDrc:"passed",regionsVerified:true,
@@ -57,4 +57,13 @@ test("opposite USB imbalances across series resistors cannot cancel the warning"
   delete byNet.USB_DM;
   assert.equal(climateUsb({byNet}).state,"unverified");
   assert.equal(climateUsb({byNet}).deltaMm,undefined);
+});
+test("a geometry failure cannot win by shortening copper or dropping evidence",()=>{
+  const quality={blockers:["longDiagonal"],reviewCount:0};
+  const bad={name:"short",report:{...report,quality}};
+  const missing={name:"missing",report:{...report,quality:undefined}};
+  assert.equal(compareRoutes([missing]).prePourCandidate,null);
+  assert.equal(compareRoutes([bad,missing]).prePourCandidate,null);
+  const ok={name:"clean",report:{...report,quality:{blockers:[],reviewCount:1}}};
+  assert.equal(compareRoutes([bad,ok]).prePourCandidate,"clean");
 });

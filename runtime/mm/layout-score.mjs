@@ -108,28 +108,38 @@ export async function routeInput(input,dir,signal,timeout=20000){
   return result;
 }
 
-export async function scoreLayout(design,geometry,dir,signal){
+export async function scoreLayout(design,geometry,dir,signal,nativeQuality){
   const root=process.env.MAKERMIND_LAYOUT_SKILL || join(process.env.LOCALAPPDATA||homedir(),"MakerMind","tools","lceda-layout-skill-624599a7");
   const script=join(root,"tools","route_score.py");
   const python=pythonPath();
   const board=join(dir,"layout-board.json"),out=join(dir,"layout-score.json");
-  let copper;
+  let copper,quality=nativeQuality;
   try{
     const input=scoreInput(design,geometry);
-    if(!input.lines.length)return {status:"unrouted"};
+    if(!input.lines.length)return {status:"unrouted",quality};
     writeFileSync(board,JSON.stringify(input));
     if(design.name==="ThermoCarrier"){
       copper=await checkCopper(board,python,signal);
       if(copper.status==="failed")copper=await repairCarrier(design,geometry,dir,python,copper,signal);
       writeFileSync(join(dir,"copper-check.json"),JSON.stringify(copper,null,2));
     }
-    if(!existsSync(script))return {copper,status:"unavailable",reason:"未安装 lceda-layout-skill"};
+    if(!quality){
+      const {boardQuality}=await import("./c3-tools.mjs");
+      const tracks=design.pcb.tracks.flatMap(({net,layer,width,points})=>points.slice(1).map(([x2,y2],i)=>({
+        net,layer,width,x1:points[i][0],y1:points[i][1],x2,y2
+      })));
+      const vias=(design.pcb.vias??[]).map(({net,at:[x,y]})=>({net,x,y}));
+      const pads=geometry.footprints.flatMap(f=>f.pads.map(p=>({...p,ref:f.ref,x:p.boardAt[0],y:p.boardAt[1],w:p.width,h:p.height})));
+      quality=boardQuality({tracks,vias,pads});
+      writeFileSync(join(dir,"board-quality.json"),JSON.stringify(quality,null,2));
+    }
+    if(!existsSync(script))return {copper,quality,status:"unavailable",reason:"未安装 lceda-layout-skill"};
     await promisify(execFile)(python,["-I","-X","utf8",script,"--board",board,"--rules",join(root,"rules","lceda-rules.yaml"),"--output",out],
       {windowsHide:true,timeout:30000,signal});
     const audit=JSON.parse(readFileSync(out,"utf8"));
-    return {copper,status:"scored",tool:"lceda-layout-skill",metrics:audit.metrics,cost:audit.cost_score.total,coverage:audit.coverage,report:out};
+    return {copper,quality,status:"scored",tool:"lceda-layout-skill",metrics:audit.metrics,cost:audit.cost_score.total,coverage:audit.coverage,report:out};
   }catch(e){
     if(signal?.aborted)throw e;
-    return {copper,status:"unavailable",reason:e.message};
+    return {copper,quality,status:"unavailable",reason:e.message};
   }
 }

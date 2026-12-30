@@ -115,6 +115,7 @@ export function localCandidate(design,geometry,locked=[]){
 export function improves(a,b){
   if(!a||!b||b.status!=="scored"||a.status!=="scored"||
      b.copper?.status!=="checked"||a.copper?.status!=="checked")return false;
+  if(b.quality?.blockers.length||a.quality&&!b.quality)return false;
   return b.cost<a.cost && b.vias<=a.vias &&
     ["total_length_mm","bends_acute_foldback_count","component_passthrough_count","via_in_pad_count"]
       .every(key=>b.metrics[key]<=a.metrics[key]);

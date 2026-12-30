@@ -1,0 +1,532 @@
+[
+  {
+    "folder": "local-data/Preview-4-open-de4JP1",
+    "sha256": "5d9ca3168914ea12c49b985ceb95c55714d252e9358517bc076eebd016166527",
+    "components": 27,
+    "tracks": 248,
+    "vias": 24,
+    "pours": 0,
+    "quality": {
+      "version": "0.14.0",
+      "metrics": {
+        "narrow": 0,
+        "zero": 1,
+        "offAngle": 0,
+        "longDiagonal": 19,
+        "right": 15,
+        "acute": 8,
+        "fragment": 51,
+        "groundTrace": 97,
+        "misaligned": 2,
+        "returnVia": 12,
+        "pathBends": 8,
+        "viaInPadEnvelope": 0,
+        "pitch": 0
+      },
+      "blockers": [
+        "zero",
+        "longDiagonal",
+        "right",
+        "acute",
+        "groundTrace"
+      ],
+      "unverified": [],
+      "narrowest": {
+        "3V3": {
+          "net": "3V3",
+          "layer": 1,
+          "index": 0,
+          "width": 20
+        },
+        "ADDR": {
+          "net": "ADDR",
+          "layer": 1,
+          "index": 5,
+          "width": 10
+        },
+        "NRST": {
+          "net": "NRST",
+          "layer": 1,
+          "index": 7,
+          "width": 10
+        },
+        "SCL": {
+          "net": "SCL",
+          "layer": 1,
+          "index": 11,
+          "width": 10
+        },
+        "SDA": {
+          "net": "SDA",
+          "layer": 1,
+          "index": 13,
+          "width": 10
+        },
+        "GND": {
+          "net": "GND",
+          "layer": 1,
+          "index": 22,
+          "width": 20
+        },
+        "VBUS": {
+          "net": "VBUS",
+          "layer": 1,
+          "index": 34,
+          "width": 10
+        },
+        "UNIT": {
+          "net": "UNIT",
+          "layer": 1,
+          "index": 40,
+          "width": 10
+        },
+        "USB_DM": {
+          "net": "USB_DM",
+          "layer": 1,
+          "index": 42,
+          "width": 10
+        },
+        "BOOT": {
+          "net": "BOOT",
+          "layer": 1,
+          "index": 44,
+          "width": 10
+        },
+        "STRAP8": {
+          "net": "STRAP8",
+          "layer": 1,
+          "index": 46,
+          "width": 10
+        },
+        "EN": {
+          "net": "EN",
+          "layer": 1,
+          "index": 48,
+          "width": 10
+        },
+        "USB_DP": {
+          "net": "USB_DP",
+          "layer": 1,
+          "index": 58,
+          "width": 10
+        },
+        "STRAP2": {
+          "net": "STRAP2",
+          "layer": 1,
+          "index": 70,
+          "width": 10
+        }
+      },
+      "evaluatedGroups": 6,
+      "areaMm2": 2412.8984,
+      "reviewCount": 73,
+      "productionEligible": false
+    },
+    "upstream": {
+      "status": "scored",
+      "metrics": {
+        "pad_exit_review_count": 87,
+        "unsplit_t_review_count": 4,
+        "total_lines": 247,
+        "total_length_mm": 636.77,
+        "avg_segment_mm": 2.58,
+        "layer_distribution": {
+          "Layer_1": {
+            "count": 217,
+            "length_mm": 469.89
+          },
+          "Layer_2": {
+            "count": 30,
+            "length_mm": 166.88
+          }
+        },
+        "non_45_segment_count": 0,
+        "non_45_ratio_pct": 0,
+        "long_diagonal_gt_3mm_count": 19,
+        "component_passthrough_count": 4,
+        "fragment_lt_0_5mm_count": 51,
+        "fragment_ratio_pct": 20.65,
+        "fragment_length_mm": 12.1,
+        "fragment_length_ratio_pct": 1.9,
+        "bends_45_count": 124,
+        "bends_90_count": 15,
+        "bends_acute_foldback_count": 8,
+        "t_junction_node_count": 14,
+        "noise_vertex_count": 126,
+        "non_gnd_via_count": 12,
+        "return_via_le_1mm_count": 0,
+        "return_via_le_1mm_pct": 0,
+        "agnd_segment_count": 0,
+        "pgnd_segment_count": 0,
+        "via_in_pad_count": 0,
+        "via_in_pad_declared_count": 0,
+        "sw_pour_unverified_count": 0,
+        "dangling_stub_count": 4,
+        "sw_pour_oversize_count": 0,
+        "parallel_redundant_count": 4
+      },
+      "coverage": {
+        "pad_geometry_available": true,
+        "pour_geometry_available": false,
+        "official_drc_checked": false
+      }
+    },
+    "productionEligible": false
+  },
+  {
+    "folder": "local-data/Preview-GND-JUvi0m",
+    "sha256": "12f1d4eeaf7ae1bec9793d20f8c3539e2e301eed27c10bceb89da2daac121690",
+    "components": 27,
+    "tracks": 136,
+    "vias": 12,
+    "pours": 2,
+    "quality": {
+      "version": "0.14.0",
+      "metrics": {
+        "narrow": 0,
+        "zero": 0,
+        "offAngle": 0,
+        "longDiagonal": 0,
+        "right": 10,
+        "acute": 4,
+        "fragment": 31,
+        "groundTrace": 0,
+        "misaligned": 0,
+        "returnVia": 12,
+        "pathBends": 5,
+        "viaInPadEnvelope": 0,
+        "pitch": 0
+      },
+      "blockers": [
+        "right",
+        "acute"
+      ],
+      "unverified": [],
+      "narrowest": {
+        "NRST": {
+          "net": "NRST",
+          "layer": 1,
+          "index": 0,
+          "width": 10
+        },
+        "ADDR": {
+          "net": "ADDR",
+          "layer": 1,
+          "index": 4,
+          "width": 10
+        },
+        "SCL": {
+          "net": "SCL",
+          "layer": 1,
+          "index": 8,
+          "width": 10
+        },
+        "3V3": {
+          "net": "3V3",
+          "layer": 1,
+          "index": 14,
+          "width": 20
+        },
+        "VBUS": {
+          "net": "VBUS",
+          "layer": 1,
+          "index": 23,
+          "width": 10
+        },
+        "UNIT": {
+          "net": "UNIT",
+          "layer": 1,
+          "index": 29,
+          "width": 10
+        },
+        "USB_DM": {
+          "net": "USB_DM",
+          "layer": 1,
+          "index": 32,
+          "width": 10
+        },
+        "EN": {
+          "net": "EN",
+          "layer": 1,
+          "index": 34,
+          "width": 10
+        },
+        "USB_DP": {
+          "net": "USB_DP",
+          "layer": 1,
+          "index": 42,
+          "width": 10
+        },
+        "BOOT": {
+          "net": "BOOT",
+          "layer": 1,
+          "index": 47,
+          "width": 10
+        },
+        "STRAP2": {
+          "net": "STRAP2",
+          "layer": 1,
+          "index": 68,
+          "width": 10
+        },
+        "SDA": {
+          "net": "SDA",
+          "layer": 1,
+          "index": 106,
+          "width": 10
+        }
+      },
+      "evaluatedGroups": 6,
+      "areaMm2": 1393.5456,
+      "reviewCount": 48,
+      "productionEligible": false
+    },
+    "upstream": {
+      "status": "scored",
+      "metrics": {
+        "pad_exit_review_count": 32,
+        "unsplit_t_review_count": 2,
+        "total_lines": 136,
+        "total_length_mm": 317.88,
+        "avg_segment_mm": 2.34,
+        "layer_distribution": {
+          "Layer_1": {
+            "count": 118,
+            "length_mm": 201.4
+          },
+          "Layer_2": {
+            "count": 18,
+            "length_mm": 116.5
+          }
+        },
+        "non_45_segment_count": 0,
+        "non_45_ratio_pct": 0,
+        "long_diagonal_gt_3mm_count": 0,
+        "component_passthrough_count": 1,
+        "fragment_lt_0_5mm_count": 31,
+        "fragment_ratio_pct": 22.79,
+        "fragment_length_mm": 8.46,
+        "fragment_length_ratio_pct": 2.66,
+        "bends_45_count": 89,
+        "bends_90_count": 10,
+        "bends_acute_foldback_count": 4,
+        "t_junction_node_count": 1,
+        "noise_vertex_count": 95,
+        "non_gnd_via_count": 12,
+        "return_via_le_1mm_count": 0,
+        "return_via_le_1mm_pct": 0,
+        "agnd_segment_count": 0,
+        "pgnd_segment_count": 0,
+        "via_in_pad_count": 0,
+        "via_in_pad_declared_count": 0,
+        "sw_pour_unverified_count": 0,
+        "dangling_stub_count": 2,
+        "sw_pour_oversize_count": 0,
+        "parallel_redundant_count": 1
+      },
+      "coverage": {
+        "pad_geometry_available": true,
+        "pour_geometry_available": false,
+        "official_drc_checked": false
+      }
+    },
+    "productionEligible": false
+  },
+  {
+    "folder": "local-data/c3-route-WibCRZ/c3-ground-5bqY84",
+    "sha256": "b79d4b6779878fad03f7bea1863ab2cecd3dd4d7514de33ecf83b20060805224",
+    "components": 27,
+    "tracks": 278,
+    "vias": 17,
+    "pours": 0,
+    "quality": {
+      "version": "0.14.0",
+      "metrics": {
+        "narrow": 0,
+        "zero": 0,
+        "offAngle": 0,
+        "longDiagonal": 19,
+        "right": 15,
+        "acute": 3,
+        "fragment": 53,
+        "groundTrace": 116,
+        "misaligned": 2,
+        "returnVia": 17,
+        "pathBends": 7,
+        "viaInPadEnvelope": 0,
+        "pitch": 0
+      },
+      "blockers": [
+        "longDiagonal",
+        "right",
+        "acute",
+        "groundTrace"
+      ],
+      "unverified": [],
+      "narrowest": {
+        "GND": {
+          "net": "GND",
+          "layer": 1,
+          "index": 0,
+          "width": 10
+        },
+        "NRST": {
+          "net": "NRST",
+          "layer": 1,
+          "index": 6,
+          "width": 7
+        },
+        "3V3": {
+          "net": "3V3",
+          "layer": 1,
+          "index": 10,
+          "width": 10
+        },
+        "DP": {
+          "net": "DP",
+          "layer": 1,
+          "index": 12,
+          "width": 10
+        },
+        "BOOT": {
+          "net": "BOOT",
+          "layer": 1,
+          "index": 16,
+          "width": 10
+        },
+        "SCL": {
+          "net": "SCL",
+          "layer": 1,
+          "index": 19,
+          "width": 7
+        },
+        "CC2": {
+          "net": "CC2",
+          "layer": 1,
+          "index": 28,
+          "width": 10
+        },
+        "EN": {
+          "net": "EN",
+          "layer": 1,
+          "index": 30,
+          "width": 10
+        },
+        "STRAP8": {
+          "net": "STRAP8",
+          "layer": 1,
+          "index": 36,
+          "width": 10
+        },
+        "CC1": {
+          "net": "CC1",
+          "layer": 1,
+          "index": 38,
+          "width": 10
+        },
+        "SDA": {
+          "net": "SDA",
+          "layer": 1,
+          "index": 40,
+          "width": 10
+        },
+        "UNIT": {
+          "net": "UNIT",
+          "layer": 1,
+          "index": 48,
+          "width": 10
+        },
+        "DN": {
+          "net": "DN",
+          "layer": 1,
+          "index": 51,
+          "width": 10
+        },
+        "USB_DM": {
+          "net": "USB_DM",
+          "layer": 1,
+          "index": 55,
+          "width": 10
+        },
+        "VBUS": {
+          "net": "VBUS",
+          "layer": 1,
+          "index": 92,
+          "width": 19.9999
+        },
+        "STRAP2": {
+          "net": "STRAP2",
+          "layer": 1,
+          "index": 147,
+          "width": 10
+        },
+        "USB_DP": {
+          "net": "USB_DP",
+          "layer": 1,
+          "index": 207,
+          "width": 10
+        },
+        "ADDR": {
+          "net": "ADDR",
+          "layer": 1,
+          "index": 257,
+          "width": 7
+        }
+      },
+      "evaluatedGroups": 6,
+      "areaMm2": 2412.8984,
+      "reviewCount": 79,
+      "productionEligible": false
+    },
+    "upstream": {
+      "status": "scored",
+      "metrics": {
+        "pad_exit_review_count": 90,
+        "unsplit_t_review_count": 0,
+        "total_lines": 278,
+        "total_length_mm": 714.94,
+        "avg_segment_mm": 2.57,
+        "layer_distribution": {
+          "Layer_1": {
+            "count": 247,
+            "length_mm": 503.76
+          },
+          "Layer_2": {
+            "count": 31,
+            "length_mm": 211.18
+          }
+        },
+        "non_45_segment_count": 0,
+        "non_45_ratio_pct": 0,
+        "long_diagonal_gt_3mm_count": 18,
+        "component_passthrough_count": 3,
+        "fragment_lt_0_5mm_count": 53,
+        "fragment_ratio_pct": 19.06,
+        "fragment_length_mm": 11.17,
+        "fragment_length_ratio_pct": 1.56,
+        "bends_45_count": 151,
+        "bends_90_count": 14,
+        "bends_acute_foldback_count": 3,
+        "t_junction_node_count": 17,
+        "noise_vertex_count": 144,
+        "non_gnd_via_count": 17,
+        "return_via_le_1mm_count": 0,
+        "return_via_le_1mm_pct": 0,
+        "agnd_segment_count": 0,
+        "pgnd_segment_count": 0,
+        "via_in_pad_count": 0,
+        "via_in_pad_declared_count": 0,
+        "sw_pour_unverified_count": 0,
+        "dangling_stub_count": 10,
+        "sw_pour_oversize_count": 0,
+        "parallel_redundant_count": 2
+      },
+      "coverage": {
+        "pad_geometry_available": true,
+        "pour_geometry_available": false,
+        "official_drc_checked": false
+      }
+    },
+    "productionEligible": false
+  }
+]

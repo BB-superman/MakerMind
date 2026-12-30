@@ -1,0 +1,27 @@
+import {BlockService} from "../runtime/mm/blocks.mjs";
+import {buildCarrier,carrierSpec} from "../runtime/mm/carrier.mjs";
+import {createRevision,revisionEvidence} from "../runtime/mm/carrier-revisions.mjs";
+import {resolve,dirname,join,basename} from "node:path";
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+
+const service=new BlockService({root:resolve("local-data/carriers"),registry:{skillsRoot:resolve("resources/easyeda/skills")}});
+const text="桌面温湿度计，左侧温标按键";
+const spec=carrierSpec(text);
+const result=await buildCarrier(service,spec);
+console.log(result.candidatePath,result.native);
+assert.equal(result.native.status,"verified");
+assert.equal(basename(result.candidatePath),"candidate.eprj3");
+const revision=createRevision(result,spec,{version:1,planId:"native-pour-test"},text);
+assert.equal(revision.status,"accepted");
+assert.equal(revision.snapshot.groundPour,true);
+const dir=dirname(result.candidatePath);
+const html=readFileSync(join(dir,"index.html"),"utf8");
+assert.ok(html.includes('href="candidate.eprj3/"'));
+assert.ok(html.includes("1 处铺铜"));
+assert.ok(!html.includes("未铺铜"));
+assert.ok(html.includes("0 错误 / 0 警告"));
+const verification=JSON.parse(readFileSync(join(dir,"verification.json"),"utf8"));
+assert.equal(verification.productionEligible,false);
+assert.ok(revisionEvidence(revision).checks.some(([title,value])=>title.includes("原生铺铜")&&value.includes("重开通过")));
+console.log("Verified revision and report",revision.id);

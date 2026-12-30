@@ -741,6 +741,10 @@ export async function startMakerMind() {
         s.mode!=="auto" || s.carrierHistory?.versions.at(-1)?.status==="candidate" ||
         s.carrierHistory?.current!==previous?.id)throw Error("立项或版本已变化，请刷新");
       const revision=createRevision(result,spec,s.definition,s.text,previous);
+      if(result.native)await audit.append({type:"carrier.native",transactionId:revision.id,details:{
+        planId:revision.planId,version:revision.version,...result.native,
+        evidence:join(dirname(result.candidatePath),result.native.evidence)
+      }});
       const repairPath=join(dirname(result.candidatePath),"repair.json");
       if(existsSync(repairPath)){
         const repair=JSON.parse(readFileSync(repairPath,"utf8"));

@@ -1,3 +1,4 @@
+import {finishCarrier} from "./carrier-native.mjs";
 import {emitCarrierShell} from "./carrier-shell.mjs";
 import {emitCarrierFirmware} from "./carrier-firmware.mjs";
 import {routeBlank,scoreLayout} from "./layout-score.mjs";
@@ -57,7 +58,7 @@ export async function buildCarrier(service,spec,cadWorker){
   design.pcb={place};
   let score,route,placementNote;
   const signal=AbortSignal.timeout(90000);
-  const candidatePath=await service.buildSchematic(design,design.name,work,work,signal,async (resolved,geometry)=>{
+  let candidatePath=await service.buildSchematic(design,design.name,work,work,signal,async (resolved,geometry)=>{
     route=await routeBlank(resolved,geometry,work,signal);
     if(route.complete){
       resolved.pcb.tracks=route.tracks;
@@ -87,7 +88,9 @@ export async function buildCarrier(service,spec,cadWorker){
       }
     }
   });
-  const pads=await checkBuiltPads(service,candidatePath,work,signal);
+  const native=await finishCarrier(service,work);
+  if(native.status==="verified")candidatePath=join(work,"candidate.eprj3");
+  const pads=await checkBuiltPads(service,candidatePath,work,AbortSignal.timeout(30000));
   const firmware=emitCarrierFirmware(work,spec);
   const shell=await emitCarrierShell(work,design,cadWorker,service.nodeExecutable);
   const notes=[
@@ -101,14 +104,15 @@ export async function buildCarrier(service,spec,cadWorker){
     "J1 由 QT Py USB 供电后的 3V3 输出供电。各四针接口依次为 3V3、SDA、SCL、GND。",
     ...spec.ports.map(p=>p.id+" "+p.module+" "+(p.role==="host"?"SDA GPIO"+p.sda+" / SCL GPIO"+p.scl:"目标地址 0x"+p.address.toString(16))),
     ...(spec.key?["J4.1 接 A1/GPIO3，J4.2 接地，低电平有效。"]:[]),
-    "已生成 PCB 走线，未铺铜。需核实跳线、上拉、供电余量、封装和方向，未通过制造检查。",
+    native.summary,
+    "需核实跳线、上拉、供电余量、封装和方向，未通过制造检查。",
     "焊盘回读 · "+pads.summary,
     score.copper?.summary??"铜箔几何预检未执行",
     score.status==="scored"?"lceda-layout-skill 走线候选评分 · "+score.metrics.total_lines+" 段，穿器件 "+score.metrics.component_passthrough_count+"，锐角折返 "+score.metrics.bends_acute_foldback_count:"未评分："+score.reason
   ];
   writeFileSync(join(work,"interfaces.json"),JSON.stringify({spec,notes,parts:design.parts.map(({id,pins})=>({id,pins}))},null,2));
   writeFileSync(join(work,"接线说明.txt"),notes.join("\r\n"));
-  return {candidatePath,notes,firmware,shell};
+  return {candidatePath,notes,firmware,shell,native};
 }
 
 // Route from the official pad centers. Reflect the module group for a left-side key.

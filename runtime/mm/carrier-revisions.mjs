@@ -7,7 +7,7 @@ function snapshot(result,spec){
   const dir=dirname(result.candidatePath);
   const design=JSON.parse(readFileSync(join(dir,"design.json"),"utf8"));
   return {ports:spec.ports,parts:design.parts.map(({id,value,pins})=>({id,value,pins})),
-    board:design.board,place:design.pcb.place,tracks:design.pcb.tracks,
+    board:design.board,place:design.pcb.place,tracks:design.pcb.tracks,vias:design.pcb.vias??[],groundPour:result.native?.status==="verified",
     openings:result.shell.openings,pins:result.firmware.pins};
 }
 export function createRevision(result,spec,definition,text,previous){
@@ -22,6 +22,7 @@ export function createRevision(result,spec,definition,text,previous){
   const report=JSON.parse(readFileSync(join(dir,"build-report.json"),"utf8"));
   if(report.drc?.errors>0||report.pcb?.rats>0)conflicts.push("本地 PCB 存在错误或飞线");
   if(report.netcheck?.match===false||report.erc?.errors?.length)conflicts.push("原理图或网表检查异常");
+  if(result.native?.status==="failed")conflicts.push(result.native.summary);
   const padPath=join(dir,"pad-check.json");
   if(existsSync(padPath)){
     const pads=JSON.parse(readFileSync(padPath,"utf8"));
@@ -34,7 +35,7 @@ export function createRevision(result,spec,definition,text,previous){
   }
   if(previous){
     const old=previous.snapshot;
-    for(const [key,label] of Object.entries({ports:"模块及地址",parts:"原理图器件和连接",board:"板框",place:"PCB 布局",tracks:"PCB 走线",openings:"上盖开孔",pins:"固件引脚"})){
+    for(const [key,label] of Object.entries({ports:"模块及地址",parts:"原理图器件和连接",board:"板框",place:"PCB 布局",tracks:"PCB 走线",vias:"PCB 过孔",groundPour:"顶层 GND 铺铜",openings:"上盖开孔",pins:"固件引脚"})){
       if(changed(old[key],current[key]))diff.push(label);
     }
     for(const ref of locks){

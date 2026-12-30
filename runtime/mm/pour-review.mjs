@@ -20,13 +20,13 @@ export function savedGround(text,id){
   return {border,faces,persisted:border&&faces>0};
 }
 
-export function reviewPour(work){
+export function reviewPour(work,scripts){
   const read=name=>JSON.parse(readFileSync(join(work,name),"utf8"));
   const project=join(work,"candidate.eprj3");
   const native=read("native.json"),drc=read("native-drc.json");
   const fill=savedGround(readFileSync(join(project,"pcb","PCB1.epcb2"),"utf8"),native.id);
   function check(tool){
-    const path=fileURLToPath(new URL("../../resources/easyeda/skills/easyeda-eprj3-skill/scripts/"+tool+".js",import.meta.url));
+    const path=scripts?join(scripts,tool+'.js'):fileURLToPath(new URL("../../resources/easyeda/skills/easyeda-eprj3-skill/scripts/"+tool+".js",import.meta.url));
     const proc=spawnSync(process.execPath,[path,"--dir",project,"--json"],{encoding:"utf8",windowsHide:true});
     if(!proc.stdout)throw Error(proc.stderr||tool);
     return JSON.parse(proc.stdout);

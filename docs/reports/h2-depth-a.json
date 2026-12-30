@@ -1,0 +1,146 @@
+[
+  {
+    "repo": "jackwang988/jlceda-pcb-ai-workflow",
+    "url": "https://github.com/jackwang988/jlceda-pcb-ai-workflow/blob/4d7068f242749087e3c1ace6b6d3469946756026/scripts/geometry_audit.py#L185-L218",
+    "action": "按禁止对象及作用层筛出侵入禁区的图元，方向未知与接口朝内分别标缺证和冲突",
+    "trigger": "修改天线、连接器或禁区后",
+    "limit": "机械包络可能覆盖实际空腔，缺层号或禁用范围不能放行",
+    "verify": "同位置构造同层、异层、缺层三组，核对真实外形和开口法向"
+  },
+  {
+    "repo": "Mouren-Lee/jlceda-board-design",
+    "url": "https://github.com/Mouren-Lee/jlceda-board-design/blob/a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9/scripts/pcb_multilayer_router.py#L182-L193",
+    "action": "按层号和层名设置外层38、普通内层55、参考面75的代价顺序",
+    "trigger": "同一网络存在多层备选路径",
+    "limit": "层名匹配可能漏掉自定义平面，软代价无法禁止切割参考面",
+    "verify": "固定障碍和线宽交换层名，比较走线层、参考面连续性和重开后连通"
+  },
+  {
+    "repo": "LuweiLiao/jlceda-skill",
+    "url": "https://github.com/LuweiLiao/jlceda-skill/blob/7c3bf1b428ad28224d98bc971328ec8eb66d39a4/skills/jlceda-pcb/scripts/check_edit_scope.py#L19-L41",
+    "action": "将允许网络的对象分成可编辑及保护集合，删除前比对网络和几何摘要",
+    "trigger": "局部拆线或跨区域重接前",
+    "limit": "仅审查声明的删除计划，未覆盖执行后新增对象和电气连通",
+    "verify": "加入未分类对象、受保护跨界线和过期摘要，检查均被拒绝，再对照恢复后对象清单"
+  },
+  {
+    "repo": "Xulijun180/jlceda-pcb-workflow",
+    "url": "https://github.com/Xulijun180/jlceda-pcb-workflow/blob/1103ece67f49d1befd19247793eb85c0777fcec8/scripts/placement.py#L24-L41",
+    "action": "相对原封装原点旋转四角并重算包络，拒绝锁定件变化和换面",
+    "trigger": "对已有摆位试移或旋转时",
+    "limit": "仅支持相对直角旋转，旋转后的矩形不能代替精确本体",
+    "verify": "用原点偏心封装逐次转90度，对照独立角点坐标并试换面及45度"
+  },
+  {
+    "repo": "lalala-code/pcb-eye",
+    "url": "https://github.com/lalala-code/pcb-eye/blob/c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff/src/pcb_eye/geometry/spatial_ir.py#L224-L232",
+    "action": "为过孔、丝印文字和具备非空边界的器件分别建立空间索引",
+    "trigger": "批量几何核对或改版重建索引时",
+    "limit": "缺失包络的器件不在索引中，空查询不能证明无冲突",
+    "verify": "抽样对比全量几何遍历，加入空包络并核对缺失清单"
+  },
+  {
+    "repo": "v0id-byte/lceda-pcb-automation",
+    "url": "https://github.com/v0id-byte/lceda-pcb-automation/blob/8edf100a2abbc4928f33e6a9d5257c7d7bd1c307/lib/router.py#L83-L90",
+    "action": "以线半宽和分类净距膨胀异网障碍，另建过孔阻挡栅格",
+    "trigger": "试布前生成分层可走区域和换层候选",
+    "limit": "允许穿越铺铜依赖重铺避让，栅格可能漏掉细小间隔",
+    "verify": "保持线宽不变移动半格障碍，逐段复核铜距，重铺后核过孔隔离"
+  },
+  {
+    "repo": "easyeda/easyeda-enhanced-pcb-skill",
+    "url": "https://github.com/easyeda/easyeda-enhanced-pcb-skill/blob/2b890f45198f82c07c5e8ae7408d6e978fb16f31/scripts/audit_routes.py#L98-L120",
+    "action": "在两条差分线之间双向同层采样，扣除双方半线宽后按长度统计中位和九十分位间距",
+    "trigger": "差分走线完成或换层后",
+    "limit": "同层缺失会出现无伙伴，几何间距无法证明阻抗达标",
+    "verify": "比较全程并行、仅短段相邻和单侧换层三案，核对分位值和无伙伴提示"
+  },
+  {
+    "repo": "89745123/AIPCB",
+    "url": "https://github.com/89745123/AIPCB/blob/52ef393ad6f8decbb56c9bbc615b50ce1f226627/skills/jlc-pcb-route/examples/esp32s3-led-board/plan/integrate-routing.js#L38-L54",
+    "action": "从旧板分离5V和3V3线孔及地线，保留既有电源骨架供后续信号重布",
+    "trigger": "旧供电布局已确认且修改范围仅为信号线",
+    "limit": "网名和地支线补点坐标写死，不能原样移植到另一块板",
+    "verify": "更换网名和开关坐标，核对保留铜摘要、地网实接及信号完整连通"
+  },
+  {
+    "repo": "Arctic2520/lceda-antenna-design",
+    "url": "https://github.com/Arctic2520/lceda-antenna-design/blob/b28607a21442f02f11d868dfd56e65c5367527ca/scripts/board_geometry.py#L571-L602",
+    "action": "按板框绕向建立每条直边的局部切向和内法向，投影指定深度条带内的障碍",
+    "trigger": "寻找天线或板边器件可用直边时",
+    "limit": "短于所需跨度的边被跳过，曲边与射频性能需要另核",
+    "verify": "反转轮廓点序、旋转板框并插入局部障碍，比较可用区间在世界坐标中的位置"
+  },
+  {
+    "repo": "CreasarVictory0626/lceda-native-flow",
+    "url": "https://github.com/CreasarVictory0626/lceda-native-flow/blob/8be2409d61354e8b62c10edfcc8960e3cd0925d7/lceda_flow/router.py#L531-L540",
+    "action": "对现有过孔分别按线宽和孔径膨胀障碍，再用同网焊盘最小生成树确定试布点对",
+    "trigger": "多端网络分解及栅格试布前",
+    "limit": "生成树不保证避障后最短或可布，栅格通过也可能与原铜相交",
+    "verify": "用窄通道和密集过孔比较点对顺序、精确净距及完整网络分量"
+  },
+  {
+    "repo": "EdgarJOJOP/easyeda-api-skill",
+    "url": "https://github.com/EdgarJOJOP/easyeda-api-skill/blob/368b89721d60953dcd230301e94b0f256cf03a48/easyeda_mcp/layout_advisor.py#L355-L367",
+    "action": "先测原通道，再逐个临时忽略候选器件并复测，仅列出能独自打开通道的位号",
+    "trigger": "目标网络有焊盘且栅格判不可达",
+    "limit": "无焊盘、已有通道和必须联合挪件均可返回空列表",
+    "verify": "分别设置单阻挡、双阻挡和原通道畅通，另以真实铜接触核电连通"
+  },
+  {
+    "repo": "FelixxGou/WishBoard",
+    "url": "https://github.com/FelixxGou/WishBoard/blob/2eac263218839247acec65e8f6f2827c1e6e716f/skills/eda-hardware-design/scripts/pcb_layout.py#L448-L452",
+    "action": "由封装局部轮廓计算嵌入锚点，计划摆位后重新提取轮廓并拼接板框",
+    "trigger": "带凹口的板边连接器需要与板框配合",
+    "limit": "拼接依赖轮廓与预期数据匹配，不能外推到任意异形槽",
+    "verify": "改变嵌入深度或镜像封装，复核重开后的闭合轮廓、器件锚点与焊盘退边"
+  },
+  {
+    "repo": "JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill",
+    "url": "https://github.com/JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill/blob/4277a53d8a23950ee234a9cbb6519590c690aa00/scripts/audit_layout.js#L29-L49",
+    "action": "逐对计算矩形重叠面积，以两轴间隙较大值标出零至12以下的紧邻件，单列越界",
+    "trigger": "弱信号板初排或移动后快速筛查",
+    "limit": "对角间距为轴向近似，缺板框时越界列表也为空，阈值须核原单位",
+    "verify": "对比贴边、对角、越界与缺板框样本，以旋转后真实轮廓复核"
+  },
+  {
+    "repo": "Kendery/suny-jlceda-pro",
+    "url": "https://github.com/Kendery/suny-jlceda-pro/blob/33cdcf92f1662e083b9db8a1ae4bb8c988ab234b/scripts/pcb_apply_prelayout.js#L195-L219",
+    "action": "将毫米坐标转换到原生坐标后按器件标识写入层、位置和角度，随即回读四项",
+    "trigger": "已确认预布局落到工程副本时",
+    "limit": "原脚本将DRC异常转换为空数组，可能误报通过，即时回读也不能代替重开",
+    "verify": "注入DRC异常应记未知，再重开副本逐位号核层、坐标、角度与锁定项"
+  },
+  {
+    "repo": "LuweiLiao/pcb-agent-kit",
+    "url": "https://github.com/LuweiLiao/pcb-agent-kit/blob/f32c614849ac8173a02b5f73784e9d7b9cc66ef5/mcps/altium/src/eda_agent/core/placement_order.py#L36-L49",
+    "action": "按连接度降序和位号选起点，再按相同规则广度优先遍历各连通分量",
+    "trigger": "从网表产生初次网格摆位顺序",
+    "limit": "源码来自Altium目录，仅参考排序方法，公共网会掩盖功能邻接",
+    "verify": "保留同一板框和锁定件，对比含地网及去公共网的排序、飞线总长和拥堵"
+  },
+  {
+    "repo": "REX97496/lingshu-pcb-agent-toolkit",
+    "url": "https://github.com/REX97496/lingshu-pcb-agent-toolkit/blob/276cbd439c17c747ee7026b8150ec687d2caf574/lib/route-path.js#L335-L387",
+    "action": "采用八方向代价和目标异层惩罚搜索，在实际换层时累计过孔成本",
+    "trigger": "同层绕行和换层捷径竞争时",
+    "limit": "离散路径代价不能证明实际净距、回流连续或整板可布",
+    "verify": "固定障碍扫描过孔代价，比较绕行长度和孔数，再按实铜逐网复核"
+  },
+  {
+    "repo": "SUNWEBOKO/lceda-pcb-skill",
+    "url": "https://github.com/SUNWEBOKO/lceda-pcb-skill/blob/14e209bcbd354a268c424a22a37c86c1965fb73b/lceda-pcb/scripts/release_audit.py#L384-L431",
+    "action": "核对板框闭合及尺寸，将钻孔数量和每个过孔的最近钻点距离与设计对照",
+    "trigger": "收到已导出板框和钻孔文件后",
+    "limit": "仅文件存在时进入钻孔核对，最近邻小于0.005不保证钻点一一对应",
+    "verify": "分别移除钻孔文件、重复钻点和偏移单孔，要求缺证或失败并核对唯一匹配"
+  },
+  {
+    "repo": "Sepehr-dev632/pcb-agent-playbook",
+    "url": "https://github.com/Sepehr-dev632/pcb-agent-playbook/blob/29992d71f11a17d67a652dabaf8c4088fb4063fc/scripts/placement_check.py#L38-L47",
+    "action": "按同面芯片配对，分别计算焊盘包络和本体间距，对明确列出的旁路件使用专门阈值",
+    "trigger": "芯片周围去耦及相邻器件摆位完成后",
+    "limit": "依赖芯片标志与旁路清单，原脚本扣减0.005毫米容差不可直接降低工程规则",
+    "verify": "构造同面和异面、旁路和普通件、焊盘合格本体违规样本，按工程原阈值核判"
+  }
+]

@@ -1,10 +1,10 @@
 [
   {
     "repo": "laz119/pcb-design-rules",
-    "grade": "A",
+    "grade": "B",
     "reason": "量化SI和PI约束附适用条件",
     "unique": "按适用条件筛高速规则，数值需复核",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。当前仅核到说明材料，尚无对应实现或可复核执行结果。",
     "url": "https://github.com/laz119/pcb-design-rules/blob/28b687c3788d2f2c2d67ada39e835481a345ba00/README.md#L5-L10"
   },
   {
@@ -25,18 +25,18 @@
   },
   {
     "repo": "lengoctuong2005/pcb-design-to-product",
-    "grade": "A",
+    "grade": "B",
     "reason": "以证据组织需求至制造交接",
     "unique": "把交接结论与阶段证据关联",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/lengoctuong2005/pcb-design-to-product/blob/0145628d2bc6bbe558d173cbbd5e3c33bff95e36/README.md#L3-L8"
   },
   {
     "repo": "lilinhan24-lab/han-easyeda-design",
-    "grade": "A",
+    "grade": "B",
     "reason": "双层与四层板生成及逐项复核",
     "unique": "按板层与结构限制逐项回查",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/lilinhan24-lab/han-easyeda-design/blob/d30236531c0712050431a465c0f84ad22cda6cef/README.md#L3-L8"
   },
   {
@@ -57,18 +57,18 @@
   },
   {
     "repo": "liubihaha05/pcb-industrial-design",
-    "grade": "A",
+    "grade": "B",
     "reason": "差分回流和DFM检查",
     "unique": "线宽分级与回流检查并列",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/liubihaha05/pcb-industrial-design/blob/3d3ebd22e4304acac4ffdffc0a8460d07753597b/SKILL.md#L3-L8"
   },
   {
     "repo": "liunian171/lceda-cli_skills",
-    "grade": "A",
+    "grade": "B",
     "reason": "选型到原理图的验收链",
     "unique": "按选型链回查生成结果",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/liunian171/lceda-cli_skills/blob/a65f0a4dc8246ad50d97b9f2e0ac5af55935f14a/README.md#L3-L8"
   },
   {
@@ -81,10 +81,10 @@
   },
   {
     "repo": "lovely-him/easyeda-schematic-layout",
-    "grade": "A",
+    "grade": "B",
     "reason": "多部件符号重构和逐脚网表复核",
     "unique": "多部件重绘前后按引脚比网表",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/lovely-him/easyeda-schematic-layout/blob/de9ee58000bb56aa02ff6950843c1f350477a498/SKILL.md#L3-L8"
   },
   {
@@ -92,7 +92,7 @@
     "grade": "S",
     "reason": "ESP32启动及外围电路审查",
     "unique": "沿两端器件追查另一端网络，不能据此认定器件参数正确",
-    "decision": "优先采用策略作对照实验，未验证效果或授权",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
     "url": "https://github.com/lsjosdv/esp32-sch-guard/blob/983160ed6faed8a9a3048f85f4174c9beae2f387/scripts/check_esp32.mjs#L79-L89"
   },
   {
@@ -105,10 +105,10 @@
   },
   {
     "repo": "machomochi/embedded-claude-skills",
-    "grade": "A",
+    "grade": "B",
     "reason": "Arduino与ESP32固件开发",
     "unique": "保留ESP32与Arduino固件分支，不推及无主控板",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。当前仅核到说明材料，尚无对应实现或可复核执行结果。",
     "url": "https://github.com/machomochi/embedded-claude-skills/blob/6959725fde10001e3007ea3779d4be1204ba6289/README.md#L3-L8"
   },
   {
@@ -121,10 +121,10 @@
   },
   {
     "repo": "mickzhuz/orcad-schematic-review-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "按端点复核电源和启动并区分事实与推断",
     "unique": "端点事实与工程判断分栏",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/mickzhuz/orcad-schematic-review-skill/blob/0582c44ee19ac0be2e70d8e9d7579c84a19ff64f/README.md#L3-L8"
   },
   {
@@ -137,18 +137,18 @@
   },
   {
     "repo": "mintandkiwi/precision-afe-review",
-    "grade": "A",
+    "grade": "B",
     "reason": "网表与四层阻抗及载流审查",
     "unique": "阻抗叠层与载流检查需真实厂规输入",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/mintandkiwi/precision-afe-review/blob/4816524c30ea3ea0a8e2e5ffe3c174a545f4ef75/SKILL.md#L3-L8"
   },
   {
     "repo": "mkz0930/lceda-pitfall-guard",
-    "grade": "A",
+    "grade": "B",
     "reason": "将嘉立创常见问题转为断言",
     "unique": "将历史画板失误整理成回归断言",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/mkz0930/lceda-pitfall-guard/blob/cbe6a4bbb7dbf634ecde8e8c7d11168d7b4f1d66/README.md#L3-L8"
   },
   {
@@ -161,10 +161,10 @@
   },
   {
     "repo": "mrgolftech/schematic-review",
-    "grade": "A",
+    "grade": "B",
     "reason": "网表和物料确定性预扫",
     "unique": "先预扫网表和物料再做语义评审",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/mrgolftech/schematic-review/blob/b2e61894d20b9379f6e38551de3724e4329ff6c5/README.md#L3-L8"
   },
   {
@@ -185,18 +185,18 @@
   },
   {
     "repo": "ndsl95/EasyEDA-Mipi-Signal-differential-Skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "MIPI显示转接板设计约束",
     "unique": "高速显示排线的局部约束，限定转接板",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/ndsl95/EasyEDA-Mipi-Signal-differential-Skill/blob/b08858f3cc2abf2bedf5e5fcb543b08faf91ce66/README.md#L7-L12"
   },
   {
     "repo": "nicolas-rabault/pcb-routing-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "布局布线后追加DRC以外检查",
     "unique": "区分原生检查与附加布线质量",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/nicolas-rabault/pcb-routing-skill/blob/bc1d7f041f0d57da0b8065b4b53dc89fcbc539da/README.md#L3-L8"
   },
   {
@@ -225,10 +225,10 @@
   },
   {
     "repo": "orange227hub/eprj-guard",
-    "grade": "A",
+    "grade": "B",
     "reason": "沙盒修复及版图反查",
     "unique": "沙盒修改和反向版图核验分离",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/orange227hub/eprj-guard/blob/36255361ec2c4646941e585c31b4d2de9fbb9e20/README.md#L7-L12"
   },
   {
@@ -241,10 +241,10 @@
   },
   {
     "repo": "patizidexiaopingtou/ai-jlceda",
-    "grade": "A",
+    "grade": "B",
     "reason": "方案计算及原理图评审",
     "unique": "电路计算先于生成与复审",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/patizidexiaopingtou/ai-jlceda/blob/8e35617a635b0aac56a7f7da10fade6025cd3876/README.md#L3-L8"
   },
   {
@@ -257,10 +257,10 @@
   },
   {
     "repo": "pawan3890/Mastery-PCB-DESIGNING",
-    "grade": "A",
+    "grade": "B",
     "reason": "LM358 红外接近传感器双层板，含原理图、BOM 和制造文件，可作案例",
     "unique": "红外比较器案例可交叉检查BOM与制造物",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。当前仅核到说明材料，尚无对应实现或可复核执行结果。",
     "url": "https://github.com/pawan3890/Mastery-PCB-DESIGNING/blob/a8cd4a8b28ab2e3889e6d17eb77ef2156d21c41c/IR_Module/README.md"
   },
   {
@@ -273,10 +273,10 @@
   },
   {
     "repo": "pjx202/eda-preflight",
-    "grade": "A",
+    "grade": "B",
     "reason": "专业版工程物理量预检",
     "unique": "把物理量合理性从图形检查中拆出",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/pjx202/eda-preflight/blob/c1d5d046b91a7a7ac8b38bcda88ba05e6efd2d87/SKILL.md#L3-L8"
   },
   {
@@ -297,26 +297,26 @@
   },
   {
     "repo": "qbwww/pdf-sch-converter",
-    "grade": "A",
+    "grade": "B",
     "reason": "矢量PDF转可编辑原理图",
     "unique": "矢量源恢复为可编辑候选后需重核连线",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/qbwww/pdf-sch-converter/blob/fab4dcfeb7ebebb73addbc39f3c86279ce04961c/README.md#L5-L10"
   },
   {
     "repo": "qiao37f-design/PCB-Mentor",
-    "grade": "A",
+    "grade": "B",
     "reason": "双层补线和副本重开验证",
     "unique": "副本重开检验补线持久性，仅双层范围",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/qiao37f-design/PCB-Mentor/blob/5bfc9f0e12bece3e926b05ecb3ab8a607f80bc2c/README.md#L3-L8"
   },
   {
     "repo": "qtfyzzl/jlceda-pro-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "电源架构与只读回归",
     "unique": "电源架构审查配套只读回归",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/qtfyzzl/jlceda-pro-skill/blob/473eeb858f8f435b0606aa7222f8d8d670956d39/README.md#L3-L8"
   },
   {
@@ -329,10 +329,10 @@
   },
   {
     "repo": "quhuii-lgtm/easyeda-aicommand-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "区域覆铜规则绑定",
     "unique": "复用现有区域铜规则绑定概念",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/quhuii-lgtm/easyeda-aicommand-skill/blob/f86813e06f27686fd924ab47f88469ec222c3f51/README.md#L7-L12"
   },
   {
@@ -345,10 +345,10 @@
   },
   {
     "repo": "rainnnnning/eda-hardware-skills",
-    "grade": "A",
+    "grade": "B",
     "reason": "四层嵌入式板经验及专业版CLI",
     "unique": "将四层嵌入式经验限定于对应板型",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/rainnnnning/eda-hardware-skills/blob/c294cc72045b466fac78c083d86e7ec0277952e2/README.md#L5-L10"
   },
   {
@@ -377,10 +377,10 @@
   },
   {
     "repo": "rivercraftReflectEdition/board-review",
-    "grade": "A",
+    "grade": "B",
     "reason": "引脚与网络之外的板级检查",
     "unique": "补充单纯引脚网络检查遗漏项",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/rivercraftReflectEdition/board-review/blob/493a6e31c3f997037df08189acac3da5bd4a82ce/README.md#L3-L8"
   },
   {
@@ -393,18 +393,18 @@
   },
   {
     "repo": "roshaninoida2233-cloud/JLCEDA-AI-Designer",
-    "grade": "A",
+    "grade": "B",
     "reason": "多层板规划与飞线排查",
     "unique": "按层数区分铺铜和飞线诊断",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/roshaninoida2233-cloud/JLCEDA-AI-Designer/blob/ecf85654e00e80580eca91b960ce75a4514bf73a/SKILL.md#L3-L8"
   },
   {
     "repo": "roshaninoida2233-cloud/jlc-pilot",
-    "grade": "A",
+    "grade": "B",
     "reason": "制造前识别表面零错误的错接",
     "unique": "把错接检查与零报错状态分开",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/roshaninoida2233-cloud/jlc-pilot/blob/c109d7567476271e267e34618b61617c4e7b22c6/README.md#L13-L18"
   },
   {
@@ -425,10 +425,10 @@
   },
   {
     "repo": "sanityARO/pcb-pr-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "按布通情况回调布局并复核实铜",
     "unique": "布线失败反馈布局，成功后仍复查铜形",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/sanityARO/pcb-pr-skill/blob/eec2a3e189b7874a6d4a40f134074edd84f7531d/README.md#L3-L8"
   },
   {
@@ -449,10 +449,10 @@
   },
   {
     "repo": "settchan2003-design/kicad-schematic-review-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "结构化原理图与手册关联",
     "unique": "器件数据页关联结构化符号证据",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/settchan2003-design/kicad-schematic-review-skill/blob/a25c34fe55bd9ce5f2218f833430b58f32b0d082/SKILL.md#L3-L8"
   },
   {
@@ -481,10 +481,10 @@
   },
   {
     "repo": "shlyne/hardware-design",
-    "grade": "A",
+    "grade": "B",
     "reason": "实铜与仿真联合复核",
     "unique": "同时核对物理铜形与仿真假设",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/shlyne/hardware-design/blob/469c2113e790575d9b6d6c129cc927e9ddc0cb49/README.md#L7-L12"
   },
   {
@@ -492,7 +492,7 @@
     "grade": "S",
     "reason": "电源选型仿真和增量改版",
     "unique": "按最高输入选电感，取标准值后回算纹波、峰值和有效值，估计直流电阻须替换",
-    "decision": "优先采用策略作对照实验，未验证效果或授权",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
     "url": "https://github.com/shoufa56/PowerEDA-Skill/blob/afe2f1885ea83a2ff0979ca0b5ed95c11a33f34b/lib/calc/buck.js#L91-L105"
   },
   {
@@ -505,10 +505,10 @@
   },
   {
     "repo": "skylucao/codex-pcb-toolkit",
-    "grade": "A",
+    "grade": "B",
     "reason": "逐针核对与电源预算",
     "unique": "按针脚复核电源预算与替料影响",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/skylucao/codex-pcb-toolkit/blob/001737fd5f72d1906a4ad54e0b35e0973db5fcf2/README.md#L3-L8"
   },
   {
@@ -521,18 +521,18 @@
   },
   {
     "repo": "spnirmal/guitar-pedal",
-    "grade": "A",
+    "grade": "B",
     "reason": "模拟失真电路的双工具仿真案例",
     "unique": "失真踏板适合比较两种仿真器响应",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。当前仅核到说明材料，尚无对应实现或可复核执行结果。",
     "url": "https://github.com/spnirmal/guitar-pedal/blob/c5cc9abcf0271d83d664e7dba222d048dcbcaa3c/README.md#L3-L8"
   },
   {
     "repo": "stefanskotte/pcb-routing",
-    "grade": "A",
+    "grade": "B",
     "reason": "布线检查和转角修整",
     "unique": "转角修正需重验间距和拓扑",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/stefanskotte/pcb-routing/blob/1728abfb727720e3d44bd562d0ab6f116aca81e9/README.md#L3-L8"
   },
   {
@@ -545,10 +545,10 @@
   },
   {
     "repo": "sunzhejian/hardware-design-to-manufacturing-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "固件结构及交付证据校验",
     "unique": "跨固件结构及制造物验证证据缺口",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/sunzhejian/hardware-design-to-manufacturing-skill/blob/78a2eb72f349f41315cd40989daa429095522410/README.md#L13-L18"
   },
   {
@@ -577,10 +577,10 @@
   },
   {
     "repo": "taozai886/pcb-design-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "规则附例外与反例",
     "unique": "规则同时标注条件、反例与豁免",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/taozai886/pcb-design-skill/blob/4eae50efc260ffd106b578babe58be263d957fb6/README.md#L6-L11"
   },
   {
@@ -601,10 +601,10 @@
   },
   {
     "repo": "ugeugeHigh/codex-skills-for-kicad",
-    "grade": "A",
+    "grade": "B",
     "reason": "子目录收录原理图评审与 JLCPCB 两层板布局两个 Skill",
     "unique": "两层噪声布置原则与原理图审查并用",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。当前仅核到说明材料，尚无对应实现或可复核执行结果。",
     "url": "https://github.com/ugeugeHigh/codex-skills-for-kicad/blob/c23e336f01d05261ccf2f542e3492727c9d8c27b/kicad-codex-skills-public/README.md"
   },
   {
@@ -625,10 +625,10 @@
   },
   {
     "repo": "vv96ll/hardware-pcb-engineering",
-    "grade": "A",
+    "grade": "B",
     "reason": "分阶段硬件质量控制",
     "unique": "分阶段验收和变更事务结合",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/vv96ll/hardware-pcb-engineering/blob/c59ab819940b911a7e4a3e3eb90bb3be3727b9d9/README.md#L3-L8"
   },
   {
@@ -636,7 +636,7 @@
     "grade": "S",
     "reason": "有限体积热仿真和场数据追溯",
     "unique": "将铜形栅格化后做二维稳态求解，热点与固定温度统计不能替代实测",
-    "decision": "优先采用策略作对照实验，未验证效果或授权",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
     "url": "https://github.com/waahai/thermolens/blob/d0576240331a5c985ea61a54625f98d191ca6eb5/src/model/solve.ts#L44-L68"
   },
   {
@@ -649,18 +649,18 @@
   },
   {
     "repo": "wangkj123/usb-ir-core-agent",
-    "grade": "A",
+    "grade": "B",
     "reason": "跨工程错接与缺失配置核验",
     "unique": "用正常、错接和装配配置缺失做跨工程对照",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/wangkj123/usb-ir-core-agent/blob/15db64f9107d3ee6031cc401a13fb2ebf6d33b2a/README.md#L5-L10"
   },
   {
     "repo": "weijia6767-lang/easyeda-sch-doctor",
-    "grade": "A",
+    "grade": "B",
     "reason": "解析原理图后审计和修复",
     "unique": "解析原理图后以原生工具复查修复",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/weijia6767-lang/easyeda-sch-doctor/blob/dbf7aca95b7c5eadb25c4ad9c655b95e1298e6c7/SKILL.md#L4-L9"
   },
   {
@@ -673,10 +673,10 @@
   },
   {
     "repo": "wenqiiizwq-creator/schematic-review",
-    "grade": "A",
+    "grade": "B",
     "reason": "历史评审意见闭环",
     "unique": "按更新版本回查未关闭评审意见",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/wenqiiizwq-creator/schematic-review/blob/a484106f82106869d008e8ee75b351b3aeca49f2/README.md#L3-L8"
   },
   {
@@ -713,42 +713,42 @@
   },
   {
     "repo": "x404962/Iceda-audit-modify-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "无头审计和受控变更报告",
     "unique": "无头变更与审计记录联动",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/x404962/Iceda-audit-modify-skill/blob/5ac8431a8feb23b5b1553bfdb28b0c30e2423498/README.md#L5-L10"
   },
   {
     "repo": "xiaogusi2/jlc-eda-guard",
-    "grade": "A",
+    "grade": "B",
     "reason": "确认后局部修复及复查",
     "unique": "按风险筛选可修项，确认后复查",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/xiaogusi2/jlc-eda-guard/blob/06ca7f0eeb0b79772458db325811ec81610c7750/README.md#L3-L8"
   },
   {
     "repo": "xiaoyangjun24450/xyj-hardware-product-workflow",
-    "grade": "A",
+    "grade": "B",
     "reason": "选型与结构装配联审",
     "unique": "接口规格贯穿选型和装配",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/xiaoyangjun24450/xyj-hardware-product-workflow/blob/d3bf3c06b8f0f36bfb06ca12bdb27e869bf35569/README.md#L3-L8"
   },
   {
     "repo": "xilingx/schematic-design-spec",
-    "grade": "A",
+    "grade": "B",
     "reason": "分阶段原理图约束与审计",
     "unique": "按阶段设置原理图审查严重度",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/xilingx/schematic-design-spec/blob/8e6b9285d1966052784e6922728816e9c4c82984/README.md#L3-L8"
   },
   {
     "repo": "xingkongtianxia/gewu-pcb-skills",
-    "grade": "A",
+    "grade": "B",
     "reason": "差分对和丝印疑点定位至图元",
     "unique": "从原生违规回溯到焊盘和图元",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/xingkongtianxia/gewu-pcb-skills/blob/32b7fc0e41114052716a6065efb8ff9fca301a27/README.md#L3-L8"
   },
   {
@@ -793,10 +793,10 @@
   },
   {
     "repo": "xysx90301-code/lceda-ai-pcb-studio",
-    "grade": "A",
+    "grade": "B",
     "reason": "多层板爆炸视图与交互物料表",
     "unique": "爆炸视图和交互物料表联合定位",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/xysx90301-code/lceda-ai-pcb-studio/blob/21bf8ad8851a7cf7fa53c598d934acfb57f23bce/README.md#L5-L10"
   },
   {
@@ -812,15 +812,15 @@
     "grade": "S",
     "reason": "MCU软硬件引脚协同及工艺关联",
     "unique": "固件引脚在符号中缺失时回指封装、页路径和坐标，不自动重映射",
-    "decision": "优先采用策略作对照实验，未验证效果或授权",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
     "url": "https://github.com/yangweishi223/pinbridge/blob/affceac7ee75f2c49677bace1989428a9d1c83f7/pinbridge/audit_engine.py#L237-L256"
   },
   {
     "repo": "yangzhaoxu411/chip-netlist-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "芯片结论依赖解析证据",
     "unique": "芯片结论绑定已解析的证据",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/yangzhaoxu411/chip-netlist-skill/blob/e0b658849f39824c1e9c47956c70e67d1262b4a1/README.md#L5-L10"
   },
   {
@@ -841,10 +841,10 @@
   },
   {
     "repo": "youoshin0614/easyeda-pro-hw-review",
-    "grade": "A",
+    "grade": "B",
     "reason": "模块化原理图及硬件报告",
     "unique": "模块原理图与详细设计报告关联",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/youoshin0614/easyeda-pro-hw-review/blob/f7315e03f4aed54c3a2074cb3c390c6c1f62fdd4/README.md#L3-L8"
   },
   {
@@ -857,10 +857,10 @@
   },
   {
     "repo": "yuan666-yuan/lceda-pro-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "官方CLI驱动板框及叠层处理",
     "unique": "板框和层叠工具纳入专项比对",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/yuan666-yuan/lceda-pro-skill/blob/a82bfc188c8ebc3f35132e95b68b7a09bd329ae1/README.md#L10-L15"
   },
   {
@@ -873,10 +873,10 @@
   },
   {
     "repo": "zhangjiangbo3-maker/pcb-project-assistant",
-    "grade": "A",
+    "grade": "B",
     "reason": "模块排针底板装配复核",
     "unique": "底板排针排母装配约束用于接口审查",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/zhangjiangbo3-maker/pcb-project-assistant/blob/651c5176027a3d13e75dd1e2db836dc9d7ebeec5/README.md#L3-L8"
   },
   {
@@ -900,23 +900,23 @@
     "grade": "S",
     "reason": "固件和电路一致性校验",
     "unique": "按新旧引脚并集核对网络变化，空网与缺脚需另行区分",
-    "decision": "优先采用策略作对照实验，未验证效果或授权",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
     "url": "https://github.com/zhou294/boardpact/blob/238fec416687d9fd144e47956c90632dd7056c1c/boardpact/diff.py#L65-L84"
   },
   {
     "repo": "zhoushoujianwork/easyeda-agent",
-    "grade": "A",
+    "grade": "B",
     "reason": "专业版逐步回读核对",
     "unique": "逐步回读防止前序操作丢失",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/zhoushoujianwork/easyeda-agent/blob/568b54373ee99efe3813911213ef2f5a879b81ef/README.md#L9-L14"
   },
   {
     "repo": "zhr1008/hardware-design-skills",
-    "grade": "A",
+    "grade": "B",
     "reason": "按实测结果检查设计",
     "unique": "把量测依据和工程文件并列记录",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。树中有源码，但尚未核实与上述策略对应的实现及执行结果。",
     "url": "https://github.com/zhr1008/hardware-design-skills/blob/19a0e96885e11376e235b7c9009e2ebbb03c8697/README.md#L3-L8"
   },
   {
@@ -940,7 +940,7 @@
     "grade": "S",
     "reason": "贴片前返工风险预检",
     "unique": "仅在共享同一非空唯一标识时豁免多单元重号，保留跨页定位",
-    "decision": "优先采用策略作对照实验，未验证效果或授权",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
     "url": "https://github.com/zqlzuishuai/jlc-dfm-doctor/blob/2a7d2b9b49917cc112fb160d219f120df5fe1fca/src/jlc_dfm_doctor/rules/bom_rules.py#L39-L51"
   },
   {
@@ -961,10 +961,10 @@
   },
   {
     "repo": "ChengminLi/AI-PCB-layout",
-    "grade": "A",
+    "grade": "B",
     "reason": "电源回路优先级",
     "unique": "按栅极回路和开尔文点记录跨区放置例外",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。当前仅核到说明材料，尚无对应实现或可复核执行结果。",
     "url": "https://github.com/ChengminLi/AI-PCB-layout/blob/e1b9a64ac9ac306647fa30094932fb792d17e373/power-pcb-design/SKILL.md#L104-L129"
   },
   {
@@ -986,26 +986,26 @@
   {
     "repo": "davlug3/pcb-design-skill",
     "grade": "A",
-    "reason": "封装复核与检索",
-    "unique": "先检索可复用设计，再核对封装外观",
-    "decision": "采用为专项评审候选，待同条件验证",
-    "url": "https://github.com/davlug3/pcb-design-skill/blob/6bf06bed9b9b7ac08f757f4c929a06708fce0596/SKILL.md#L104-L156"
+    "reason": "布线结果按未连接数、关键线长和过孔排序",
+    "unique": "未知连通性置后，但缺失线长被计零，须先判数据完整性",
+    "decision": "专项候选。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/davlug3/pcb-design-skill/blob/6bf06bed9b9b7ac08f757f4c929a06708fce0596/scripts/routing_feedback.py#L65-L73"
   },
   {
     "repo": "SPREsxm/claude-pcb-designer",
     "grade": "A",
-    "reason": "层叠与电磁兼容",
-    "unique": "在审查阶段联系密度和层叠",
-    "decision": "采用为专项评审候选，待同条件验证",
-    "url": "https://github.com/SPREsxm/claude-pcb-designer/blob/d808009800f78fa37bc13c009cf6070301d34c23/SKILL.md#L100-L115"
+    "reason": "发布检查中的位号范围归一化",
+    "unique": "同前缀正向序列有限展开，异前缀范围保留复核",
+    "decision": "专项候选。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/SPREsxm/claude-pcb-designer/blob/d808009800f78fa37bc13c009cf6070301d34c23/scripts/audit_release.py#L276-L294"
   },
   {
     "repo": "cforcomputer/build-hardware-with-ai",
     "grade": "A",
-    "reason": "仿真校准",
-    "unique": "同设置先跑解析对照并记录最后两轮收敛值",
-    "decision": "采用为专项评审候选，待同条件验证",
-    "url": "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/skills/hardware-simulation/SKILL.md#L27-L34"
+    "reason": "按装配属性筛选应装器件并标记重复物料",
+    "unique": "区分DNP和位置表排除项，重复位号需回看原表",
+    "decision": "专项候选。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/src/hwkit/bomcheck.py#L79-L101"
   },
   {
     "repo": "fl4p/kicad-design",
@@ -1018,10 +1018,10 @@
   {
     "repo": "aklofas/kicad-happy",
     "grade": "S",
-    "reason": "回流路径分析",
-    "unique": "沿走线采样下方铜形，窄槽仍需精确几何检查",
-    "decision": "优先采用策略作对照实验，未验证效果或授权",
-    "url": "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/kicad/scripts/pcb/routing.py#L357-L377"
+    "reason": "按线段长度计算参考层覆盖采样点",
+    "unique": "仅检查覆铜并豁免过孔反焊盘，短段和窄槽需独立复核",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/kicad/scripts/pcb/routing.py#L493-L514"
   },
   {
     "repo": "Dropio12/Cherry-Hardware-Agent",
@@ -1042,17 +1042,17 @@
   {
     "repo": "easyeda/easyeda-schematic-review-skill",
     "grade": "A",
-    "reason": "官方网表审查",
-    "unique": "区分在线、CLI和离线输入，限制网表类型",
-    "decision": "采用为专项评审候选，待同条件验证",
-    "url": "https://github.com/easyeda/easyeda-schematic-review-skill/blob/e025efc9dae1bd7018b4184426a0ee234ba2f811/SKILL.md#L4-L10"
+    "reason": "检查模型意见中的对象引用是否存在",
+    "unique": "回查器件、引脚、网络和DRC图元，单项存在不证明连接正确",
+    "decision": "专项候选。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/easyeda/easyeda-schematic-review-skill/blob/e025efc9dae1bd7018b4184426a0ee234ba2f811/scripts/merge-findings.mjs#L62-L83"
   },
   {
     "repo": "easyeda/easyeda-enhanced-schematic-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "官方原理图扇出",
     "unique": "区分电源地标识与信号端口，短线扇出依赖桥接",
-    "decision": "采用为专项评审候选，待同条件验证",
+    "decision": "暂缓。当前仅核到说明材料，尚无对应实现或可复核执行结果。",
     "url": "https://github.com/easyeda/easyeda-enhanced-schematic-skill/blob/0c4b9a0ad94d532923dee5c828a6efa7444f4506/SKILL.md#L4-L9"
   }
 ]

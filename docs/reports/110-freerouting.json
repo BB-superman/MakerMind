@@ -1,0 +1,322 @@
+{
+  "engine": "Freerouting",
+  "format": "Specctra DSN",
+  "unitsPerMm": 1000,
+  "sesUnitsPerMm": 1000000,
+  "components": 27,
+  "nets": 18,
+  "bounds": [
+    0,
+    0,
+    55.879999999999995,
+    43.18
+  ],
+  "keepouts": [
+    [
+      20.32,
+      37.464999999999996,
+      35.559999999999995,
+      43.18
+    ]
+  ],
+  "rules": {
+    "trackGapMil": 6,
+    "clearanceMil": 10,
+    "minTrackMil": 8,
+    "edgeMil": 12,
+    "appliedClearanceMil": 10,
+    "via": {
+      "name": "Via_609.6_304.8_um",
+      "diameterMil": 24,
+      "drillMil": 12
+    }
+  },
+  "productionEligible": false,
+  "inputSha256": "aee4cd59d6418cbad5fcc67ca6f23b26056e63f98ae1c221a5132208c529968c",
+  "dsnSha256": "53a979100bcf6aa96ad7a04cc0d1f767b09b246a0dd54146d10c0000959e63ed",
+  "physicalPads": 145,
+  "netless": 25,
+  "through": 8,
+  "run": {
+    "args": [
+      "--usage_and_diagnostic_data.disable_analytics=true",
+      "--router.copper_to_edge_clearance_um=305",
+      "--router.neck_width_um=0",
+      "--router.automatic_neckdown=false",
+      "--router.max_threads=2",
+      "--router.autorouter.max_passes=5",
+      "--router.optimizer.enabled=false",
+      "-l",
+      "en",
+      "-de",
+      "C3Climate.dsn",
+      "-do",
+      "C3Climate.ses"
+    ],
+    "exit": 0,
+    "seconds": 5.369427699995867,
+    "timeout": 180
+  },
+  "review": {
+    "tool": "pcbgeo + Shapely",
+    "pads": 145,
+    "tracks": 260,
+    "opens": {
+      "3V3": [
+        [
+          "C1.1#1",
+          "C2.1#3",
+          "C3.1#5",
+          "C6.1#11",
+          "J1.1#12",
+          "R1.2#32",
+          "R2.2#34",
+          "R4.2#38",
+          "R5.2#40",
+          "R6.2#42",
+          "R7.2#44",
+          "R8.2#46",
+          "R13.2#56",
+          "U2.3#81",
+          "U3.5#141"
+        ],
+        [
+          "U1.5#71"
+        ]
+      ],
+      "ADDR": [
+        [
+          "R3.1#37"
+        ],
+        [
+          "U1.2#77"
+        ]
+      ],
+      "CC1": [
+        [
+          "J2.A5#17"
+        ],
+        [
+          "R9.1#49"
+        ]
+      ],
+      "CC2": [
+        [
+          "J2.B5#23"
+        ],
+        [
+          "R10.1#51"
+        ]
+      ],
+      "DN": [
+        [
+          "J2.B7#18"
+        ],
+        [
+          "J2.A7#20"
+        ],
+        [
+          "R11.1#53"
+        ]
+      ],
+      "DP": [
+        [
+          "J2.A6#19"
+        ],
+        [
+          "J2.B6#21"
+        ],
+        [
+          "R12.1#55"
+        ]
+      ],
+      "GND": [
+        [
+          "C1.2#0",
+          "C2.2#2",
+          "C3.2#4",
+          "C4.2#6",
+          "C5.2#8",
+          "C6.2#10",
+          "J1.4#15",
+          "J2.A1B12#24",
+          "J2.B1A12#25",
+          "J2.2#28",
+          "J2.1#29",
+          "J2.4#30",
+          "J2.3#31",
+          "R3.2#36",
+          "R9.2#48",
+          "R10.2#50",
+          "SW1.1#58",
+          "SW1.2#59",
+          "SW2.1#62",
+          "SW2.2#63",
+          "SW3.1#66",
+          "SW3.2#67",
+          "U1.9#70",
+          "U1.8#74",
+          "U2.1#79",
+          "U2.2#80",
+          "U2.11#89",
+          "U2.14#92",
+          "U2.36#114",
+          "U2.37#115",
+          "U2.38#116",
+          "U2.39#117",
+          "U2.40#118",
+          "U2.41#119",
+          "U2.42#120",
+          "U2.43#121",
+          "U2.44#122",
+          "U2.45#123",
+          "U2.46#124",
+          "U2.47#125",
+          "U2.48#126",
+          "U2.50#127",
+          "U2.51#128",
+          "U2.52#129",
+          "U2.53#130",
+          "U2.49#131",
+          "U2.49#132",
+          "U2.49#133",
+          "U2.49#134",
+          "U2.49#135",
+          "U2.49#136",
+          "U2.49#137",
+          "U2.49#138",
+          "U2.49#139",
+          "U3.2#143"
+        ],
+        [
+          "U1.7#73"
+        ]
+      ],
+      "NRST": [
+        [
+          "R4.1#39"
+        ],
+        [
+          "U1.6#72"
+        ]
+      ],
+      "SCL": [
+        [
+          "J1.3#14",
+          "R2.1#35"
+        ],
+        [
+          "U1.4#75"
+        ],
+        [
+          "U2.20#98"
+        ]
+      ],
+      "SDA": [
+        [
+          "J1.2#13",
+          "R1.1#33",
+          "U2.19#97"
+        ],
+        [
+          "U1.1#78"
+        ]
+      ]
+    },
+    "shorts": [],
+    "scope": "unfilled copper geometry only",
+    "sesSha256": "656ffedd0150b797ffb5bd614f71460e7315587008abdc2146a49f14df5104d6",
+    "nets": 18,
+    "wires": 186,
+    "vias": 19,
+    "clearanceMm": 0.254,
+    "clearanceConflicts": [
+      [
+        "J2.A5#17",
+        "J2.B8#16",
+        0.200127
+      ],
+      [
+        "J2.B7#18",
+        "J2.A5#17",
+        0.199873
+      ],
+      [
+        "J2.A6#19",
+        "J2.B7#18",
+        0.200127
+      ],
+      [
+        "J2.A7#20",
+        "J2.A6#19",
+        0.199873
+      ],
+      [
+        "J2.B6#21",
+        "J2.A7#20",
+        0.200127
+      ],
+      [
+        "J2.A8#22",
+        "J2.B6#21",
+        0.199619
+      ],
+      [
+        "J2.B5#23",
+        "J2.A8#22",
+        0.200381
+      ],
+      [
+        "J2.B4A9#26",
+        "J2.B5#23",
+        0.24624
+      ],
+      [
+        "J2.A4B9#27",
+        "J2.B8#16",
+        0.245986
+      ],
+      [
+        "U1.6#72",
+        "U1.5#71",
+        0.250114
+      ],
+      [
+        "U1.7#73",
+        "U1.6#72",
+        0.250114
+      ],
+      [
+        "U1.3#76",
+        "U1.4#75",
+        0.250114
+      ],
+      [
+        "U1.2#77",
+        "U1.3#76",
+        0.250114
+      ],
+      [
+        "U1.1#78",
+        "U1.2#77",
+        0.24986
+      ]
+    ],
+    "unconnected": 13,
+    "edge": [],
+    "antenna": [],
+    "productionEligible": false
+  },
+  "log": [
+    "2026-12-30 19:43:40.949 WARN   Design Warning: Board has 7 pre-existing clearance violation(s) in the loaded design (before routing):",
+    "2026-12-30 19:43:41.235 INFO   [6D33B8\\964EC2] Fanout stage completed: started with 112 total SMD pins, completed in 0.28 seconds, escaped pins: 100/112 (89.3%), using 0.27 total CPU seconds, 0.24 GB total allocated, and 49.6 MB peak heap usage.",
+    "2026-12-30 19:43:42.234 INFO   [6D33B8\\964EC2] Auto-routing pass #1 on board '39da25ec54cc9ec73e5bd3af403793ad' was completed in 0.97 seconds with score 830.07 (13 unrouted and 7 violations).",
+    "2026-12-30 19:43:43.442 INFO   [6D33B8\\964EC2] Auto-routing pass #2 on board 'f61f4de605a057b9efdefc1b43bbf4a0' was completed in 1.19 seconds with score 803.92 (15 unrouted and 7 violations).",
+    "2026-12-30 19:43:44.320 INFO   [6D33B8\\964EC2] Auto-routing pass #3 on board 'fc454678286bcf8264dcb29434752c67' was completed in 0.86 seconds with score 764.71 (18 unrouted and 7 violations).",
+    "2026-12-30 19:43:44.967 INFO   [6D33B8\\964EC2] Auto-routing pass #4 on board 'a9e4733bbb45c587eeb66a06964a2c3b' was completed in 0.63 seconds with score 751.63 (19 unrouted and 7 violations).",
+    "2026-12-30 19:43:45.804 INFO   [6D33B8\\964EC2] Auto-routing pass #5 on board 'c970066a1eeac5726319b1d49709e165' was completed in 0.82 seconds with score 764.71 (18 unrouted and 7 violations).",
+    "2026-12-30 19:43:45.862 INFO   [6D33B8\\964EC2] Auto-routing stage completed: started with 102 unrouted nets, completed in 4.90 seconds, final score: 830.07 (13 unrouted and 7 violations), using 0.00 total CPU seconds, 0.00 GB total allocated, and 38.6 MB peak heap usage.",
+    "2026-12-30 19:43:45.870 INFO   [6D33B8\\964EC2] Dangling copper after the last stage: removed 10 via(s) and 9 trace piece(s) behind 10 tail(s) in 1 pass(es); 11 connection(s) of their nets open, as before.",
+    "2026-12-30 19:43:45.877 INFO   Successfully saved output file 'D:\\360MoveData\\Users\\13279\\Documents\\ChatGPT\\嘉立创比赛\\MakerMind\\local-data\\c3-independent-m21md4\\freerouting-5qYG0F\\C3Climate.ses' (30093 bytes)."
+  ]
+}

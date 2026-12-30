@@ -1,0 +1,11 @@
+import {freeroutingDsn} from "../runtime/mm/freerouting-dsn.mjs";
+import {readFileSync,writeFileSync,mkdtempSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {dirname,join,resolve} from "node:path";
+const file=resolve(process.argv[2]),data=readFileSync(file);
+const {dsn,manifest}=freeroutingDsn(JSON.parse(data));
+const dir=mkdtempSync(join(dirname(file),"freerouting-"));
+const sha=s=>createHash("sha256").update(s).digest("hex");
+writeFileSync(join(dir,"C3Climate.dsn"),dsn);
+writeFileSync(join(dir,"mapping.json"),JSON.stringify({...manifest,inputSha256:sha(data),dsnSha256:sha(dsn)},null,2));
+console.log(JSON.stringify({dir,pads:manifest.pads.length,nets:manifest.nets,components:manifest.components}));

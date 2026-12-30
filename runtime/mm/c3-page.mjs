@@ -113,6 +113,18 @@ function viewer(data,dimensions,scene){
 }
 
 const escape=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+export function groupedBom(cost){
+  if(!cost.quotes?.length)return "";
+  const groups=cost.quotes.map(q=>{
+    const detail=q.conflict?["见位号明细","待复核","待复核"]:[q.mpn,q.value,q.footprint];
+    return "<tr>"+[q.sku,...detail,q.refs.join("、"),q.quantity,q.unit??"未知",q.subtotal??"未知",q.reason??"已报价"]
+      .map(x=>"<td>"+escape(x)+"</td>").join("")+"</tr>";
+  });
+  return `<details><summary>已绑定 ${groups.length} 种商城料号 · 按单板用量合并</summary>
+<small>以下小计已计入上方已报价金额。无料号的器件见位号明细。</small>
+<table><tr><th>商城料号</th><th>型号</th><th>参数</th><th>封装</th><th>位号</th><th>数量</th><th>单价 USD</th><th>小计 USD</th><th>状态</th></tr>
+${groups.join("")}</table></details>`;
+}
 export function productPage(root,v,report,rows,cost){
   const cad=JSON.parse(readFileSync(join(root,"cad-job.json"))),job=cad.parameters;
   const scene=boardScene(readFileSync(join(root,"C3Climate.eprj3/pcb/PCB1.epcb2"),"utf8"),
@@ -123,7 +135,7 @@ export function productPage(root,v,report,rows,cost){
     return bytes.toString("base64");
   });
   const dims=[job.board.widthMm,job.board.depthMm,job.board.thicknessMm,job.baseThicknessMm+job.standoffHeightMm,job.innerHeightMm+job.baseThicknessMm];
-  const passives=cost.passives;
+  const passives=cost.passives?.suggestions.length||cost.passives?.missing.length?cost.passives:null;
   const labels={passed:"通过",failed:"失败",unverified:"未验证",warning:"警告"};
   const list=items=>items.map(s=>"<li>"+escape(s)+"</li>").join("");
   return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -151,6 +163,7 @@ a{color:#006d66;text-decoration:underline;text-underline-offset:4px}em,.failed{c
 <section><h2>物料 · ${cost.total===null?"总价未知":"合计 USD "+cost.total}</h2>
 <p>${cost.subtotal===null?"暂无可核实报价":"已报价小计 USD "+cost.subtotal} · 已报价 ${cost.priced} 行 · 待核价 ${cost.unpriced.length} 行</p>
 <small>${escape(cost.basis)} · <a href="cost.json">查看报价依据和缺失原因</a></small>
+${groupedBom(cost)}
 <table>${rows.map((row,i)=>"<tr>"+row.map(value=>i?"<td>"+escape(value)+"</td>":"<th>"+escape(value)+"</th>").join("")+"</tr>").join("")}</table></section>
 ${passives?`<section><h2>阻容选型建议 · 未绑定工程</h2>
 <p>${escape(passives.error??"仅核对标称值、封装和基本额定参数。电容直流偏压、温度特性与实际功耗仍待复核。")}</p>

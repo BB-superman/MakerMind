@@ -1,10 +1,25 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {bomRows,verifyBundle} from "./c3-delivery.mjs";
+import {quoteBom} from "./c3-cost.mjs";
+import {groupedBom} from "./c3-page.mjs";
 import {mkdtempSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
 import {createHash} from "node:crypto";
+
+test("bound passives retain their model, native package and per-board quantity without quotes",async()=>{
+  const ids=["R5","R6","R7","R8","R13"];
+  const design={parts:ids.map(id=>({id,ic:"0603WAF1002T5E",lcsc:"C25804",value:"10k"}))};
+  const rows=bomRows(design,{pcb:{components:ids.map(Designator=>({props:{Designator,FootprintName:"R0603"}}))}});
+  assert.deepEqual(rows[1],["R5","0603WAF1002T5E","10k","R0603","C25804",1,"未知"]);
+  const {cost}=await quoteBom(rows,null);
+  assert.equal(cost.quotes.length,1);
+  assert.equal(cost.quotes[0].quantity,5);
+  assert.equal(cost.total,null);
+  assert.equal(cost.subtotal,null);
+  assert.match(groupedBom(cost),/R5、R6、R7、R8、R13<\/td><td>5<\/td><td>未知<\/td><td>未知/);
+});
 
 test("custom symbols keep their names and unknown prices",()=>{
   const rows=bomRows({parts:[{id:"J1",symbol:{name:"HDR_4P_I2C"}},{id:"SW3",symbol:{name:"SW_PUSH_4P"}}]},

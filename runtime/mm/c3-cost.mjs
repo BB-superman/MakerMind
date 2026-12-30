@@ -33,21 +33,21 @@ function publicPage(url,signal){
 }
 export async function quoteBom(rows,request=fetch){
   const groups=new Map(),unpriced=[];
-  for(const [ref,mpn,,,sku,qty] of rows.slice(1)){
+  for(const [ref,mpn,value,footprint,sku,qty] of rows.slice(1)){
     if(!/^C\d+$/.test(sku)){unpriced.push({ref,reason:"缺少商城料号"});continue}
-    const group=groups.get(sku)??{sku,mpn,quantity:0,refs:[]};
+    const group=groups.get(sku)??{sku,mpn,value,footprint,quantity:0,refs:[]};
     group.refs.push(ref);
     group.quantity+=qty;
-    if(group.mpn!==mpn)group.conflict=true;
+    if(group.mpn!==mpn||group.value!==value||group.footprint!==footprint)group.conflict=true;
     groups.set(sku,group);
   }
   const signal=AbortSignal.timeout(30000);
   const quotes=await Promise.all([...groups.values()].map(async group=>{
     const {sku,mpn,quantity}=group;
+    if(group.conflict)return {...group,reason:"同一料号的型号、参数或封装不一致"};
     if(!request)return {...group,reason:"未启用在线询价"};
     const url="https://jlcpcb.com/partdetail/"+sku;
     try{
-      if(group.conflict)throw Error("相同料号对应多个型号");
       const key=JSON.stringify([sku,mpn,quantity]);
       const cached=request===fetch&&recent.get(key);
       if(cached&&Date.now()-Date.parse(cached.at)<300000)return {...group,...cached};
@@ -72,7 +72,9 @@ export async function quoteBom(rows,request=fetch){
   for(const q of quotes){
     if(q.reason){for(const ref of q.refs)unpriced.push({ref,reason:q.reason});continue}
     units.set(q.sku,q.unit);
-    micros+=Math.round(q.unit*1e6)*q.quantity;
+    const amount=Math.round(q.unit*1e6)*q.quantity;
+    q.subtotal=amount/1e6;
+    micros+=amount;
   }
   const subtotal=units.size?micros/1e6:null;
   const cost={currency:"USD",basis:"单板用量，按商城料号合并，不含运费、加工、结构和辅料",

@@ -1,4 +1,4 @@
-import { ExtensionMarket } from './ExtensionMarket'
+import { ExtensionMarket, SliceSettings } from './ExtensionMarket'
 import { openMcpServersSettings } from '../settings/navigation/open-mcp-servers-settings'
 import { useEffect, useState } from 'react'
 import { useAppStore } from '@/store'
@@ -152,6 +152,8 @@ function ChatList({ query }: { query: string }) {
 }
 export function MakerMindPanel({ page }: { page: Page }) {
   const [snapshot, setSnapshot] = useState<Snapshot>()
+  const [section, selectSection] = useState('电路模块')
+  const library = section === '电路模块' || section === 'Skill'
   const [github, setGithub] = useState('')
   const [catalog, setCatalog] = useState<Block[]>([])
   const [query, search] = useState('')
@@ -216,7 +218,11 @@ export function MakerMindPanel({ page }: { page: Page }) {
           ? { projectName: 'Module-' + Date.now(), modules: [{ blockId: id }] }
           : { id }
       )
-      if (op === 'skill-inspect') show(value.text)
+      if (op === 'skill-import') {
+        setGithub('')
+        search('')
+        show('已导入，请展开 Skill 查看说明和启用状态')
+      } else if (op === 'skill-inspect') show(value.text)
       else if (op === 'diff-compare')
         show(
           JSON.stringify(
@@ -245,6 +251,10 @@ export function MakerMindPanel({ page }: { page: Page }) {
   }
   const rows = page === 'mmTasks' ? snapshot && [...snapshot.productTasks, ...snapshot.queue] : snapshot?.changes
   const q = query.trim().toLowerCase()
+  const matches = catalog.filter(b =>
+    Boolean(b.source) === (section === '电路模块') &&
+    [b.id, b.name, b.title, b.description].join(' ').toLowerCase().includes(q)
+  )
   return (
     <section className="flex min-w-0 flex-1 flex-col border-r border-sidebar-border bg-sidebar text-xs text-sidebar-foreground">
       <header className="flex h-10 shrink-0 items-center justify-between border-b px-3">
@@ -268,10 +278,26 @@ export function MakerMindPanel({ page }: { page: Page }) {
             刷新列表
           </Button>
         </div>
-        {(page === 'mmChats' || page === 'mmModules') && (
+        {page === 'mmModules' && (
+          <nav aria-label="扩展中心" className="grid grid-cols-2 gap-1">
+            {['电路模块', 'Skill', '嘉立创扩展', '专业工具'].map(name => (
+              <Button key={name} size="sm" aria-pressed={section === name}
+                variant={section === name ? 'default' : 'outline'}
+                onClick={() => {
+                  selectSection(name)
+                  search('')
+                  confirm(undefined)
+                  show('')
+                }}>
+                {name}
+              </Button>
+            ))}
+          </nav>
+        )}
+        {(page === 'mmChats' || (page === 'mmModules' && library)) && (
           <input
             className="rounded border bg-background p-2"
-            placeholder={page === 'mmChats' ? '搜索工程对话' : '搜索模块或 Skill'}
+            placeholder={page === 'mmChats' ? '搜索工程对话' : '搜索' + section}
             value={query}
             onChange={(e) => search(e.target.value)}
           />
@@ -410,37 +436,46 @@ export function MakerMindPanel({ page }: { page: Page }) {
                 )}
             </article>
           ))}
-        {page === 'mmModules' && (
+        {page === 'mmModules' && section === '专业工具' && (
+          <div className="space-y-3 rounded border p-3">
+            <strong>本地 MCP 服务</strong>
+            <p>在设置中配置服务。组合板版本页提供 STEP 检查和本地切片入口。</p>
+            <Button size="sm" variant="outline" onClick={() => openMcpServersSettings({kind:'local'})}>管理 MCP 服务</Button>
+            <SliceSettings />
+          </div>
+        )}
+        {page === 'mmModules' && section === '嘉立创扩展' && <ExtensionMarket revision={revision} />}
+        {page === 'mmModules' && section === '电路模块' && (
+          <p>展开模块查看端口和默认参数。确认创建后，结果保存在独立候选副本中。</p>
+        )}
+        {page === 'mmModules' && section === 'Skill' && (
           <div className="space-y-2 rounded border p-2">
-            <div className="flex items-center justify-between">
-              <strong>扩展中心</strong>
-              <Button size="sm" variant="outline" onClick={() => openMcpServersSettings({kind:'local'})}>管理 MCP 服务</Button>
-            </div>
-            <ExtensionMarket />
-            <p>内置嘉立创 Skill 始终可用。第三方说明经启用后可由聊天读取，不运行脚本。</p>
+            <strong>导入聊天 Skill</strong>
+            <p>导入后展开条目，查看说明并启用到聊天。仅加载说明，不运行第三方脚本。</p>
             <input className="w-full rounded border bg-transparent p-2" aria-label="GitHub Skill 地址"
               placeholder="GitHub 仓库、目录或 SKILL.md 链接" value={github} onChange={e=>setGithub(e.target.value)} />
             <Button size="sm" disabled={busy||!github.trim()} onClick={()=>void run('skill-import',github.trim())}>从 GitHub 导入</Button>
           </div>
         )}
-        {page === 'mmModules' &&
-          catalog
-            .filter((b) =>
-              [b.id, b.name, b.title, b.description].join(' ').toLowerCase().includes(q)
-            )
+        {page === 'mmModules' && library && q && !matches.length && <p>没有匹配的{section}</p>}
+        {page === 'mmModules' && library &&
+          matches
             .map((b) => (
-              <details key={b.id} className="rounded border p-2 break-all">
+              <details key={section + b.id} className="rounded border p-2 break-all">
                 <summary className="cursor-pointer">
                   {b.source ? '模块' : 'Skill'} · {b.title || b.name}
                 </summary>
                 <p>
                   {b.description || b.name} · {b.version}
                 </p>
-                <p>{b.source?.recipePath || b.instructionPath}</p>
+                <details className="my-2 text-muted-foreground">
+                  <summary className="cursor-pointer">来源与许可</summary>
+                  <p>{b.source?.recipePath || b.instructionPath}</p>
                 <p>
                   {b.source?.license || b.license || '许可未知'} · SHA-256{' '}
                   {b.source?.sha256 || b.instructionSha256}
                 </p>
+                </details>
                 {b.source ? (
                   <>
                     <p>端口 {JSON.stringify(b.ports)}</p>

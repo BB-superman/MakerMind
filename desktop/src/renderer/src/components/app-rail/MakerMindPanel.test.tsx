@@ -57,3 +57,27 @@ it('resumes the original product task without an open project', async () => {
   fireEvent.click(screen.getByRole('button', { name: '确认' }))
   await waitFor(() => expect(api).toHaveBeenCalledWith('task-resume', { id: 'board-a' }))
 })
+it('loads the extension market on demand and shows registered menu locations', async () => {
+  const item = { id: 'example', version: '2.0.0', name: '工程评分' }
+  const api = vi.fn(async (op: string) => {
+    if (op === 'market-list') return {
+      session: 'test', items: [item], installed: [{ ...item, version: '1.0.0', menus: ['PCB · 评分'] }]
+    }
+    if (op === 'skills-list') return [{ id: 'skill', name: '板级检查', enabled: false }]
+    if (op === 'block-list') return []
+    return {}
+  })
+  window.makerMind = api
+  render(<MakerMindPanel page="mmModules" />)
+  fireEvent.click(screen.getByRole('button', { name: 'Skill' }))
+  await screen.findByText(/Skill · 板级检查/)
+  expect(api.mock.calls.some(([op]) => op === 'market-list')).toBe(false)
+  fireEvent.click(screen.getByRole('button', { name: '嘉立创扩展' }))
+  await screen.findByText('打开 PCB · 评分')
+  expect(screen.getByText(/版本不同/)).toBeTruthy()
+  expect(screen.queryByText('安装到当前 EDA 会话')).toBeNull()
+  expect(screen.queryByLabelText('GitHub Skill 地址')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: '专业工具' }))
+  expect(screen.getByText('管理 MCP 服务')).toBeTruthy()
+  expect(api.mock.calls.some(([op]) => op === 'market-install')).toBe(false)
+})

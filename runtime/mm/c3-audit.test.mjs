@@ -42,6 +42,17 @@ test("component collision fails assembly even with no unknown heights",()=>{
   assert.equal(checks.find(c=>c.id==="assembly").state,"failed");
   assert.match(checks.find(c=>c.id==="componentEnvelopes").message,/干涉 U2/);
 });
+test("a pin extending into the base blocks assembly and leaves a cap warning",()=>{
+  const {root,v,result}=fixture();
+  writeFileSync(join(root,"shell-status.json"),JSON.stringify({missingHeights:[],
+    pinTails:{passed:false,items:[{ref:"J1",pin:"1",passed:false}]},
+    keyAccess:[{capVerified:false,recessMm:[9.95,10.05]}]}));
+  const {checks}=auditBoard(v,result);
+  const assembly=checks.find(c=>c.id==="assembly");
+  assert.equal(assembly.state,"failed");
+  assert.match(assembly.message,/键帽/);
+  assert.match(checks.find(c=>c.id==="pinTails").message,/干涉 J1.1/);
+});
 test("version, audit digest and counts survive AuditLog persistence",async()=>{
   const {root,v,result}=fixture();
   const audit=recordAudit(v,result);

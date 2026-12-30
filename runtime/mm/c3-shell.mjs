@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {runCadWorker} from "./cross-domain.mjs";
 
 const mm=v=>Number((v*0.0254).toFixed(4));
-// Manufacturer upper bounds (mm), keyed to both SKU and MPN. See report 99.
+// Manufacturer upper bounds (mm), keyed to both SKU and MPN. See reports 99 and 102.
 const outlinesBySku={
   C51048199:["FRR0603F4701TS",3,1.7,.9,.55],
   C25804:["0603WAF1002T5E",4,1.7,.9,.55],
@@ -11,6 +11,8 @@ const outlinesBySku={
   C103419:["RTT03220JTP",5,1.7,.9,.55],
   C51118:["AP2112K-3.3TRG1",14,3.1,3,1.4],
   C2838502:["ESP32-C3-MINI-1-N4",33,13.35,16.75,2.55],
+  C318884:["TS-1187A-B-A-B",1,6.75,5.15,1.55],
+  C2905435:["KH-2.54PH180-1X4P-L11.5",1,10.46,2.6,8.9],
   // Shell height only. The shield tabs below the PCB need their own model.
   C165948:["TYPE-C-31-M-12",1,null,null,3.36]
 };
@@ -51,8 +53,8 @@ export function climateShellJob(text,snapshot,outDir){
   const pads=snapshot.placement.flatMap(c=>c.pads.map(p=>point(p.at)));
   for(const sx of [-1,1])for(const sy of [-1,1]){
     let chosen;
-    for(let offset=3;offset<=12;offset++){
-      const xMm=sx*(board.widthMm/2-offset),yMm=sy*(board.depthMm/2-3);
+    for(let inset=3;inset<=12&&!chosen;inset++)for(let offset=3;offset<=12;offset++){
+      const xMm=sx*(board.widthMm/2-offset),yMm=sy*(board.depthMm/2-inset);
       if(pads.every(p=>Math.hypot(p.xMm-xMm,p.yMm-yMm)>3)){
         chosen={xMm,yMm,outerDiameterMm:3.6,holeDiameterMm:0};break;
       }
@@ -62,12 +64,21 @@ export function climateShellJob(text,snapshot,outDir){
   }
   const props=Object.values(snapshot.pcb.components).map(c=>c.props);
   const heights=props.map(componentSize);
-  const envelopes=[];
-  for(const [index,{ref,widthMm,depthMm,heightMm}] of heights.entries()){
+  const envelopes=[],pinTails=[],actuators=[];
+  for(const [index,{ref,widthMm,depthMm,heightMm,sku}] of heights.entries()){
     const pose=snapshot.placement.find(c=>c.ref===ref);
     if(pose?.layer!==1||!(widthMm>0&&depthMm>0&&heightMm>0))continue;
     const transform=props[index]["3D Model Transform"]?.split(",").map(Number);
-    if(transform?.length!==9||!transform.every(Number.isFinite)||transform.slice(4,6).some(Boolean)||transform[8]!==0)continue;
+    if(transform?.length!==9||!transform.every(Number.isFinite)||transform.slice(4,6).some(Boolean))continue;
+    if(sku==="C2905435"){
+      // 11.5±0.2 overall minus 3.0±0.2 below the seating plane. The
+      // negative native model offset describes this tail, not a sunk body.
+      if(Math.abs(mm(transform[8])+3)>.01||pose.pads.length!==4)continue;
+      for(const pad of pose.pads)pinTails.push({ref,pin:pad.num,...point(pad.at),
+        angle:pose.at[2]??0,sideMm:.74,belowBoardMm:Number((3.2-board.thicknessMm).toFixed(3))});
+    }else if(transform[8]!==0)continue;
+    if(sku==="C318884")actuators.push({ref,minHeightMm:1.45,maxHeightMm:heightMm,
+      maxDiameterMm:2.2,travelMm:[.1,.3]});
     const [x,y,angle=0]=pose.at;
     const a=angle*Math.PI/180,dx=transform[6],dy=transform[7];
     envelopes.push({ref,widthMm,depthMm,heightMm,angle,
@@ -78,12 +89,12 @@ export function climateShellJob(text,snapshot,outDir){
   const innerHeightMm=Math.max(14,standoffHeightMm+board.thicknessMm+tallestKnown+1);
   const parameters={outerWidthMm:board.widthMm+2*(wallMm+clearanceMm),outerDepthMm:board.depthMm+2*(wallMm+clearanceMm),
     board,wallMm,baseThicknessMm,standoffHeightMm,lidThicknessMm:1.6,innerHeightMm,
-    frontPort,cutouts,standoffs,envelopes};
+    frontPort,cutouts,standoffs,envelopes,pinTails,actuators};
   return {schemaVersion:1,outDir,parameters,heights,centers,
     assumptions:["板厚按 1.6 mm，板角为无孔实心托台，仅按焊盘中心避让，固定方式待定。",
       "USB-C 开口按 12 × 5.4 mm，中心高出板面 1.6 mm。插头可达性待核对。",
       "外接屏通过 J1 走线孔连接，按键需配键帽。高度按型号和料号匹配尺寸图上界，其余读取模型标题，缺失值未推断。",
-      "包络仅核对顶面器件与上下壳，不含焊料、底面引脚、按键行程和插拔空间。"]};
+      "检查顶面包络及已匹配金航标排针的板下针脚。焊料、其他底面引脚、键帽机构和插拔空间未验证。"]};
 }
 
 export async function emitClimateShell(work,snapshot,workerScript,nodeExecutable){
@@ -98,7 +109,10 @@ export async function emitClimateShell(work,snapshot,workerScript,nodeExecutable
   const shell={freeHeightMm,knownClearances:job.heights.filter(p=>p.heightMm!==null)
     .map(p=>({ref:p.ref,clearanceMm:Number((freeHeightMm-p.heightMm).toFixed(3))})),generated:true,stepReadback:result.passed,assembly:"unverified",dimensions:result.dimensions,
     openings:result.openings,frontPort:result.readback.frontPort,boardEnvelope:result.readback.boardEnvelope,
-    componentEnvelopes:result.readback.componentEnvelopes,
+    componentEnvelopes:result.readback.componentEnvelopes,pinTails:result.readback.pinTails,
+    keyAccess:job.parameters.actuators.map(a=>({...a,
+      recessMm:[a.maxHeightMm,a.minHeightMm].map(h=>Number((freeHeightMm+job.parameters.lidThicknessMm-h).toFixed(3))),
+      capVerified:false})),
     uncheckedEnvelopes:job.heights.filter(p=>!job.parameters.envelopes.some(e=>p.ref===e.ref)).map(p=>p.ref),
     missingHeights:job.heights.filter(p=>p.heightMm===null).map(p=>p.ref),assumptions:job.assumptions};
   writeFileSync(join(work,"shell-status.json"),JSON.stringify(shell,null,2));

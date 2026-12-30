@@ -112,9 +112,21 @@ export function auditBoard(v,result){
       "已检查 "+bodies.items.length+" 个顶面器件包络与上下壳"+(clashes.length?"，干涉 "+clashes.join("、"):""),
       "shell-status.json","native-placement.json","cad-job.json",lower,lid);
   }
-  add("assembly","MakerMind",clashes.length?"failed":"unverified",
+  const tails=shell?.pinTails;
+  if(tails){
+    const lower="enclosure/lower-shell.step";
+    const blocked=tails.items.filter(p=>!p.passed).map(p=>p.ref+"."+p.pin);
+    add("pinTails","OpenCascade",status(tails.passed&&!blocked.length&&tails.items.length===4&&
+      evidence[lower]&&evidence["cad-job.json"]&&native),
+      "排针板下针脚 "+tails.items.length+" 根"+(blocked.length?"，干涉 "+blocked.join("、"):
+        "，距底板最小 "+Math.min(...tails.items.map(p=>p.clearanceMm))+" mm"),
+      "shell-status.json","native-placement.json","cad-job.json",lower);
+  }
+  const actuator=shell?.keyAccess?.find(a=>!a.capVerified);
+  add("assembly","MakerMind",clashes.length||tails?.passed===false?"failed":"unverified",
     "缺少高度的器件 "+(shell?.missingHeights?.length??"未知")+
-    (shell?.uncheckedEnvelopes?.length?"，未检查包络 "+shell.uncheckedEnvelopes.join("、"):""),"shell-status.json");
+    (shell?.uncheckedEnvelopes?.length?"，未检查包络 "+shell.uncheckedEnvelopes.join("、"):"")+
+    (actuator?"，按键低于上盖外表面 "+actuator.recessMm.join("～")+" mm，键帽机构待验证":""),"shell-status.json");
   let mapping=false;
   try{mapping=!!header&&evidence["firmware/include/climate_mapping.h"]===v.snapshot.firmware&&
     JSON.stringify(climateSpec(native,options.displayAddress))===JSON.stringify(fw.interfaces)}catch{}

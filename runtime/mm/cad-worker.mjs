@@ -299,6 +299,16 @@ async function run(job) {
       });
       checks.componentEnvelopes={items,passed:items.every(c=>c.passed)};
     }
+    if(job.parameters.pinTails?.length){
+      const items=job.parameters.pinTails.map(({ref,pin,sideMm,belowBoardMm,angle,xMm,yMm})=>{
+        const clearanceMm=data.standoffHeightMm-belowBoardMm;
+        const body=makeBaseBox(sideMm,sideMm,belowBoardMm).rotate(angle,[0,0,0],[0,0,1])
+          .translate(xMm,yMm,data.baseThicknessMm+clearanceMm);
+        const lowerMm3=Math.abs(measureVolume(reopenedLower.clone().intersect(body)));
+        return {ref,pin,clearanceMm:Number(clearanceMm.toFixed(4)),lowerMm3,passed:clearanceMm>0&&lowerMm3<.001};
+      });
+      checks.pinTails={items,passed:items.every(c=>c.passed)};
+    }
   }
   const passed =
     Object.values(checks).every(c=>c.passed)&&

@@ -1,0 +1,1181 @@
+{
+  "scope": "静态调研，未执行第三方代码，未验证整板",
+  "sources": [
+    {
+      "repo": "tsukimori-dev/kicad-pcba-engineering-skills",
+      "commit": "53d4c42365646e48b96a729562f9aaf83b39c94d",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "sha": "b2f795f2ab7552bdf86d0d8864fe02e6729bb96b",
+        "links": [
+          "https://github.com/tsukimori-dev/kicad-pcba-engineering-skills/blob/53d4c42365646e48b96a729562f9aaf83b39c94d/LICENSE#L1-L5"
+        ]
+      },
+      "items": [
+        {
+          "id": 1,
+          "category": "交付",
+          "transferable": "每次导出独立目录和清单",
+          "gap": "重跑清理策略待定",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "kicad-cli-automation/SKILL.md",
+          "sha": "bfdd1602929ee25837c56f1daad08a9ceb29f9ba",
+          "links": [
+            "https://github.com/tsukimori-dev/kicad-pcba-engineering-skills/blob/53d4c42365646e48b96a729562f9aaf83b39c94d/kicad-cli-automation/SKILL.md#L27-L35"
+          ]
+        },
+        {
+          "id": 2,
+          "category": "修复",
+          "transferable": "根因定位后最小改动复测",
+          "gap": "无V4修复器",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "kicad-debug-repair/SKILL.md",
+          "sha": "2addacce17d2ce12e5144b5d1e3951ca62f27293",
+          "links": [
+            "https://github.com/tsukimori-dev/kicad-pcba-engineering-skills/blob/53d4c42365646e48b96a729562f9aaf83b39c94d/kicad-debug-repair/SKILL.md#L27-L34"
+          ]
+        },
+        {
+          "id": 3,
+          "category": "复用",
+          "transferable": "记录电路来源版本和结构",
+          "gap": "未核样例许可",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "kicad-demo-miner/SKILL.md",
+          "sha": "d42552ae30fce2b2cf82b62aa2f6a786e9de1ce1",
+          "links": [
+            "https://github.com/tsukimori-dev/kicad-pcba-engineering-skills/blob/53d4c42365646e48b96a729562f9aaf83b39c94d/kicad-demo-miner/SKILL.md#L26-L34"
+          ]
+        },
+        {
+          "id": 4,
+          "category": "高速",
+          "transferable": "USB扇出和参考面切换审查",
+          "gap": "缺实际层叠",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "kicad-high-speed-and-power-review/SKILL.md",
+          "sha": "9fae650fe8e57bd0ef7d4edc290c9c570690425a",
+          "links": [
+            "https://github.com/tsukimori-dev/kicad-pcba-engineering-skills/blob/53d4c42365646e48b96a729562f9aaf83b39c94d/kicad-high-speed-and-power-review/SKILL.md#L26-L34"
+          ]
+        },
+        {
+          "id": 5,
+          "category": "封装",
+          "transferable": "引脚类型与封装过滤",
+          "gap": "缺云库映射",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "kicad-library-engineer/SKILL.md",
+          "sha": "769390b9a2843d23702c21e744f4b18bf79a9a5c",
+          "links": [
+            "https://github.com/tsukimori-dev/kicad-pcba-engineering-skills/blob/53d4c42365646e48b96a729562f9aaf83b39c94d/kicad-library-engineer/SKILL.md#L27-L35"
+          ]
+        },
+        {
+          "id": 6,
+          "category": "布局",
+          "transferable": "按工艺分区并锁定位置",
+          "gap": "无坐标求解",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "kicad-pcb-layout-engineer/SKILL.md",
+          "sha": "035bd52707cb05aeba4a2fd748db23946c60751f",
+          "links": [
+            "https://github.com/tsukimori-dev/kicad-pcba-engineering-skills/blob/53d4c42365646e48b96a729562f9aaf83b39c94d/kicad-pcb-layout-engineer/SKILL.md#L28-L36"
+          ]
+        },
+        {
+          "id": 7,
+          "category": "规划",
+          "transferable": "单Agent按需求选择审查项",
+          "gap": "无执行证据",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "kicad-pcba-engineering-suite/SKILL.md",
+          "sha": "cce897908a0f045707432976883c93f2a1b355ad",
+          "links": [
+            "https://github.com/tsukimori-dev/kicad-pcba-engineering-skills/blob/53d4c42365646e48b96a729562f9aaf83b39c94d/kicad-pcba-engineering-suite/SKILL.md#L47-L60"
+          ]
+        },
+        {
+          "id": 8,
+          "category": "发布",
+          "transferable": "ERC及DRC后比对网表",
+          "gap": "缺官方回读",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "kicad-pcba-release-engineer/SKILL.md",
+          "sha": "64f869c4648b41afde862e8f7bc2de4341da1dec",
+          "links": [
+            "https://github.com/tsukimori-dev/kicad-pcba-engineering-skills/blob/53d4c42365646e48b96a729562f9aaf83b39c94d/kicad-pcba-release-engineer/SKILL.md#L27-L35"
+          ]
+        },
+        {
+          "id": 9,
+          "category": "立项",
+          "transferable": "生成功能块接口表和电源树",
+          "gap": "未验证器件参数",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "kicad-requirements-architect/SKILL.md",
+          "sha": "df50b7fb0dd3b611d111a45618b7d712ec36e1cd",
+          "links": [
+            "https://github.com/tsukimori-dev/kicad-pcba-engineering-skills/blob/53d4c42365646e48b96a729562f9aaf83b39c94d/kicad-requirements-architect/SKILL.md#L27-L35"
+          ]
+        },
+        {
+          "id": 10,
+          "category": "原理图",
+          "transferable": "检查层级网络与字段",
+          "gap": "V4层级语义待核",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "kicad-schematic-engineer/SKILL.md",
+          "sha": "cd4a8fbf1bab69fc2a2e61ee3b5500984c11b7e0",
+          "links": [
+            "https://github.com/tsukimori-dev/kicad-pcba-engineering-skills/blob/53d4c42365646e48b96a729562f9aaf83b39c94d/kicad-schematic-engineer/SKILL.md#L27-L36"
+          ]
+        },
+        {
+          "id": 11,
+          "category": "审查",
+          "transferable": "BOM与CPL及Gerber联审",
+          "gap": "未解析导出包",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "kicad-senior-review-board/SKILL.md",
+          "sha": "e7befbab5c9a511ad2f1511080c89c21f1d95f5e",
+          "links": [
+            "https://github.com/tsukimori-dev/kicad-pcba-engineering-skills/blob/53d4c42365646e48b96a729562f9aaf83b39c94d/kicad-senior-review-board/SKILL.md#L26-L34"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ChengminLi/AI-PCB-layout",
+      "commit": "e1b9a64ac9ac306647fa30094932fb792d17e373",
+      "license": "CC-BY-4.0",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "sha": "da6ab6cc8f333d7e89a99812866df8f24374d47c",
+        "links": [
+          "https://github.com/ChengminLi/AI-PCB-layout/blob/e1b9a64ac9ac306647fa30094932fb792d17e373/LICENSE#L1-L5"
+        ]
+      },
+      "items": [
+        {
+          "id": 13,
+          "category": "电源",
+          "transferable": "换流环与栅极环优先布局、Kelvin单独引出并记录跨区例外",
+          "gap": "缺实板寄生参数",
+          "decision": "优先试验",
+          "type": "Skill",
+          "path": "power-pcb-design/SKILL.md",
+          "sha": "d1586ac3a6932b56d9a4c597cee298ebb8d9be40",
+          "links": [
+            "https://github.com/ChengminLi/AI-PCB-layout/blob/e1b9a64ac9ac306647fa30094932fb792d17e373/power-pcb-design/SKILL.md#L104-L129",
+            "https://github.com/ChengminLi/AI-PCB-layout/blob/e1b9a64ac9ac306647fa30094932fb792d17e373/power-pcb-design/SKILL.md#L130-L186",
+            "https://github.com/ChengminLi/AI-PCB-layout/blob/e1b9a64ac9ac306647fa30094932fb792d17e373/power-pcb-design/SKILL.md#L187-L190"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "Seahan1/hardware-agency-agents",
+      "commit": "1883924e40e0a99287718e801dade88027b71a7c",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "sha": "af84dbc0324e272ebc0d22000ebd4e156f918ed8",
+        "links": [
+          "https://github.com/Seahan1/hardware-agency-agents/blob/1883924e40e0a99287718e801dade88027b71a7c/LICENSE#L1-L5"
+        ]
+      },
+      "items": [
+        {
+          "id": 15,
+          "category": "DFA",
+          "transferable": "极性钢网贴装及混装审查",
+          "gap": "缺产线参数",
+          "decision": "候选",
+          "type": "角色",
+          "path": "hardware-agency-agents-cn/PCB 与板级实现方向/DFA工程师.md",
+          "sha": "a24a742fd3d6cf2cce23270045c8b65da56e903e",
+          "links": [
+            "https://github.com/Seahan1/hardware-agency-agents/blob/1883924e40e0a99287718e801dade88027b71a7c/hardware-agency-agents-cn/PCB%20%E4%B8%8E%E6%9D%BF%E7%BA%A7%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%90%91/DFA%E5%B7%A5%E7%A8%8B%E5%B8%88.md#L38-L44"
+          ]
+        },
+        {
+          "id": 16,
+          "category": "DFM",
+          "transferable": "核对孔径铜厚线距与铜平衡",
+          "gap": "缺工艺版本",
+          "decision": "候选",
+          "type": "角色",
+          "path": "hardware-agency-agents-cn/PCB 与板级实现方向/DFM工程师.md",
+          "sha": "63dc453a4319bc8a4f6fb6d78df99c2993f2e94f",
+          "links": [
+            "https://github.com/Seahan1/hardware-agency-agents/blob/1883924e40e0a99287718e801dade88027b71a7c/hardware-agency-agents-cn/PCB%20%E4%B8%8E%E6%9D%BF%E7%BA%A7%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%90%91/DFM%E5%B7%A5%E7%A8%8B%E5%B8%88.md#L38-L44"
+          ]
+        },
+        {
+          "id": 17,
+          "category": "布局",
+          "transferable": "结构锁定先于功能分区",
+          "gap": "缺求解器",
+          "decision": "候选",
+          "type": "角色",
+          "path": "hardware-agency-agents-cn/PCB 与板级实现方向/PCB Layout工程师.md",
+          "sha": "5efa439a89617473a83d8b0b301a94dfbad34e1b",
+          "links": [
+            "https://github.com/Seahan1/hardware-agency-agents/blob/1883924e40e0a99287718e801dade88027b71a7c/hardware-agency-agents-cn/PCB%20%E4%B8%8E%E6%9D%BF%E7%BA%A7%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%90%91/PCB%20Layout%E5%B7%A5%E7%A8%8B%E5%B8%88.md#L38-L44"
+          ]
+        },
+        {
+          "id": 18,
+          "category": "封装",
+          "transferable": "原点公差与Pin1和散热焊盘核对",
+          "gap": "缺封装实测",
+          "decision": "候选",
+          "type": "角色",
+          "path": "hardware-agency-agents-cn/PCB 与板级实现方向/PCB封装库工程师.md",
+          "sha": "c7aab517dacf47b113c75d489cbf2200b1c8375f",
+          "links": [
+            "https://github.com/Seahan1/hardware-agency-agents/blob/1883924e40e0a99287718e801dade88027b71a7c/hardware-agency-agents-cn/PCB%20%E4%B8%8E%E6%9D%BF%E7%BA%A7%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%90%91/PCB%E5%B0%81%E8%A3%85%E5%BA%93%E5%B7%A5%E7%A8%8B%E5%B8%88.md#L26-L32"
+          ]
+        },
+        {
+          "id": 19,
+          "category": "电源",
+          "transferable": "最小化功率环路",
+          "gap": "缺实际回路提取",
+          "decision": "候选",
+          "type": "角色",
+          "path": "hardware-agency-agents-cn/PCB 与板级实现方向/PCB硬件工程师.md",
+          "sha": "9eb8ce2a3aac61cc13722101bea5d5dae265e7f5",
+          "links": [
+            "https://github.com/Seahan1/hardware-agency-agents/blob/1883924e40e0a99287718e801dade88027b71a7c/hardware-agency-agents-cn/PCB%20%E4%B8%8E%E6%9D%BF%E7%BA%A7%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%90%91/PCB%E7%A1%AC%E4%BB%B6%E5%B7%A5%E7%A8%8B%E5%B8%88.md#L38-L44"
+          ]
+        },
+        {
+          "id": 20,
+          "category": "高速",
+          "transferable": "通道及定时预算",
+          "gap": "缺仿真模型",
+          "decision": "候选",
+          "type": "角色",
+          "path": "hardware-agency-agents-cn/PCB 与板级实现方向/SIPI工程师.md",
+          "sha": "b9c16cd563e477ea6050a8583c8726cf4607ec94",
+          "links": [
+            "https://github.com/Seahan1/hardware-agency-agents/blob/1883924e40e0a99287718e801dade88027b71a7c/hardware-agency-agents-cn/PCB%20%E4%B8%8E%E6%9D%BF%E7%BA%A7%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%90%91/SIPI%E5%B7%A5%E7%A8%8B%E5%B8%88.md#L38-L44"
+          ]
+        },
+        {
+          "id": 21,
+          "category": "射频",
+          "transferable": "天线净空参考地匹配检查",
+          "gap": "缺射频验证",
+          "decision": "候选",
+          "type": "角色",
+          "path": "hardware-agency-agents-cn/PCB 与板级实现方向/射频硬件工程师.md",
+          "sha": "cf055d7d24d0a71974e399a8bcbdc9ed7c49be82",
+          "links": [
+            "https://github.com/Seahan1/hardware-agency-agents/blob/1883924e40e0a99287718e801dade88027b71a7c/hardware-agency-agents-cn/PCB%20%E4%B8%8E%E6%9D%BF%E7%BA%A7%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%90%91/%E5%B0%84%E9%A2%91%E7%A1%AC%E4%BB%B6%E5%B7%A5%E7%A8%8B%E5%B8%88.md#L33-L39"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "选型",
+          "transferable": "标准阻容值回算公差",
+          "gap": "缺温漂数据",
+          "decision": "候选",
+          "type": "角色",
+          "path": "hardware-agency-agents-cn/PCB 与板级实现方向/电子元器件工程师.md",
+          "sha": "6d2fabe416753876ea7e0ac4396c9137c57957b5",
+          "links": [
+            "https://github.com/Seahan1/hardware-agency-agents/blob/1883924e40e0a99287718e801dade88027b71a7c/hardware-agency-agents-cn/PCB%20%E4%B8%8E%E6%9D%BF%E7%BA%A7%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%90%91/%E7%94%B5%E5%AD%90%E5%85%83%E5%99%A8%E4%BB%B6%E5%B7%A5%E7%A8%8B%E5%B8%88.md#L34-L41"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "DFT",
+          "transferable": "测试点可达性与寄生评估",
+          "gap": "缺探针几何",
+          "decision": "候选",
+          "type": "角色",
+          "path": "hardware-agency-agents-cn/PCB 与板级实现方向/硬件可测试性工程师.md",
+          "sha": "8e9755f22ef2d4ee4f338240dbeb8f5101e3dfd9",
+          "links": [
+            "https://github.com/Seahan1/hardware-agency-agents/blob/1883924e40e0a99287718e801dade88027b71a7c/hardware-agency-agents-cn/PCB%20%E4%B8%8E%E6%9D%BF%E7%BA%A7%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%90%91/%E7%A1%AC%E4%BB%B6%E5%8F%AF%E6%B5%8B%E8%AF%95%E6%80%A7%E5%B7%A5%E7%A8%8B%E5%B8%88.md#L20-L27"
+          ]
+        },
+        {
+          "id": 24,
+          "category": "DFA",
+          "transferable": "混装热窗口提示",
+          "gap": "不执行制造",
+          "decision": "候选",
+          "type": "角色",
+          "path": "hardware-agency-agents-cn/PCB 与板级实现方向/硬件工艺工程师.md",
+          "sha": "3fcb9736dc6bbb916344061b1857e3489608462f",
+          "links": [
+            "https://github.com/Seahan1/hardware-agency-agents/blob/1883924e40e0a99287718e801dade88027b71a7c/hardware-agency-agents-cn/PCB%20%E4%B8%8E%E6%9D%BF%E7%BA%A7%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%90%91/%E7%A1%AC%E4%BB%B6%E5%B7%A5%E8%89%BA%E5%B7%A5%E7%A8%8B%E5%B8%88.md#L26-L32"
+          ]
+        },
+        {
+          "id": 25,
+          "category": "高速",
+          "transferable": "时钟跨槽作为失败用例",
+          "gap": "虚构案例无实测",
+          "decision": "候选",
+          "type": "角色",
+          "path": "hardware-agency-agents-cn/PCB 与板级实现方向/高速PCB工程师.md",
+          "sha": "689bd1300e2865053fad68e8518ee1c137468864",
+          "links": [
+            "https://github.com/Seahan1/hardware-agency-agents/blob/1883924e40e0a99287718e801dade88027b71a7c/hardware-agency-agents-cn/PCB%20%E4%B8%8E%E6%9D%BF%E7%BA%A7%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%90%91/%E9%AB%98%E9%80%9FPCB%E5%B7%A5%E7%A8%8B%E5%B8%88.md#L31-L54"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "Toaster496/PCB-design",
+      "commit": "0a57782db10982912b87c9e7631dd033f53bdea4",
+      "license": "README 声明 MIT",
+      "licenseEvidence": {
+        "path": "README.md",
+        "sha": "672ab150c7cb160274001400d39380ad2354ccc5",
+        "links": [
+          "https://github.com/Toaster496/PCB-design/blob/0a57782db10982912b87c9e7631dd033f53bdea4/README.md#L71-L73"
+        ]
+      },
+      "items": [
+        {
+          "id": 26,
+          "category": "层叠",
+          "transferable": "按需求选择层数",
+          "gap": "缺叠层厂规",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "pcb-board-format/SKILL.md",
+          "sha": "689bb7ed8a402d50595c1d71bfac7bc99bafc666",
+          "links": [
+            "https://github.com/Toaster496/PCB-design/blob/0a57782db10982912b87c9e7631dd033f53bdea4/pcb-board-format/SKILL.md#L51-L65"
+          ]
+        },
+        {
+          "id": 27,
+          "category": "BOM",
+          "transferable": "标注生命周期和替代关系",
+          "gap": "替代件待确认",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "pcb-bom/SKILL.md",
+          "sha": "a21415b23e1dafeda9d41ee2688c9336a61c3729",
+          "links": [
+            "https://github.com/Toaster496/PCB-design/blob/0a57782db10982912b87c9e7631dd033f53bdea4/pcb-bom/SKILL.md#L70-L80"
+          ]
+        },
+        {
+          "id": 28,
+          "category": "规则",
+          "transferable": "按网络类别派生约束",
+          "gap": "不套默认值",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "pcb-design-rules/SKILL.md",
+          "sha": "23e0a4e76d676dacc684231f7cc2fa3520726985",
+          "links": [
+            "https://github.com/Toaster496/PCB-design/blob/0a57782db10982912b87c9e7631dd033f53bdea4/pcb-design-rules/SKILL.md#L26-L39"
+          ]
+        },
+        {
+          "id": 29,
+          "category": "立项",
+          "transferable": "将问题清单转为模型补全项",
+          "gap": "仅追问阻塞项",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "pcb-flow/SKILL.md",
+          "sha": "39bbbddc69c6458cc03dcf521e6e43c88ecbf940",
+          "links": [
+            "https://github.com/Toaster496/PCB-design/blob/0a57782db10982912b87c9e7631dd033f53bdea4/pcb-flow/SKILL.md#L53-L69"
+          ]
+        },
+        {
+          "id": 30,
+          "category": "布局",
+          "transferable": "去耦按回路面积排序",
+          "gap": "缺路径提取",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "pcb-layout/SKILL.md",
+          "sha": "b349f27085551bae8b520268564a14efecd5ed44",
+          "links": [
+            "https://github.com/Toaster496/PCB-design/blob/0a57782db10982912b87c9e7631dd033f53bdea4/pcb-layout/SKILL.md#L67-L90"
+          ]
+        },
+        {
+          "id": 31,
+          "category": "审查",
+          "transferable": "分阶段汇总失败样本",
+          "gap": "缺真实样本",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "pcb-pitfalls/SKILL.md",
+          "sha": "bb4e1ff21601da7e3ac7094f7f5a5b5460d5d047",
+          "links": [
+            "https://github.com/Toaster496/PCB-design/blob/0a57782db10982912b87c9e7631dd033f53bdea4/pcb-pitfalls/SKILL.md#L73-L94"
+          ]
+        },
+        {
+          "id": 32,
+          "category": "版本",
+          "transferable": "变更日志绑定检查点",
+          "gap": "排除自动上传",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "pcb-project-continuity/SKILL.md",
+          "sha": "5a094db5fd85ecf52feafce0b56023f485506925",
+          "links": [
+            "https://github.com/Toaster496/PCB-design/blob/0a57782db10982912b87c9e7631dd033f53bdea4/pcb-project-continuity/SKILL.md#L54-L68"
+          ]
+        },
+        {
+          "id": 33,
+          "category": "布线",
+          "transferable": "沿线核对参考地连续性",
+          "gap": "缺铺铜回读",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "pcb-routing/SKILL.md",
+          "sha": "8a84792cadcf898213cdc4c0cd66613e793eaf7d",
+          "links": [
+            "https://github.com/Toaster496/PCB-design/blob/0a57782db10982912b87c9e7631dd033f53bdea4/pcb-routing/SKILL.md#L42-L73"
+          ]
+        },
+        {
+          "id": 34,
+          "category": "复测",
+          "transferable": "按失效机制改进规则",
+          "gap": "排除记忆板级答案",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "pcb-skill-creator/SKILL.md",
+          "sha": "89c52a475b962b9545b8b12f9541ef43299c3ce1",
+          "links": [
+            "https://github.com/Toaster496/PCB-design/blob/0a57782db10982912b87c9e7631dd033f53bdea4/pcb-skill-creator/SKILL.md#L89-L101"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "davlug3/pcb-design-skill",
+      "commit": "6bf06bed9b9b7ac08f757f4c929a06708fce0596",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "sha": "43c50fc0516a08308a946989c17f396df38e13fd",
+        "links": [
+          "https://github.com/davlug3/pcb-design-skill/blob/6bf06bed9b9b7ac08f757f4c929a06708fce0596/LICENSE#L1-L5"
+        ]
+      },
+      "items": [
+        {
+          "id": 36,
+          "category": "复用",
+          "transferable": "生成前检索并复核封装和外观",
+          "gap": "缺引脚级验证",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "SKILL.md",
+          "sha": "148d33b457ae68960073c8bd990082e649e2c40d",
+          "links": [
+            "https://github.com/davlug3/pcb-design-skill/blob/6bf06bed9b9b7ac08f757f4c929a06708fce0596/SKILL.md#L104-L141",
+            "https://github.com/davlug3/pcb-design-skill/blob/6bf06bed9b9b7ac08f757f4c929a06708fce0596/SKILL.md#L142-L156"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "SPREsxm/claude-pcb-designer",
+      "commit": "d808009800f78fa37bc13c009cf6070301d34c23",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "sha": "f33f0961123013d2404821797387f1525a53ea02",
+        "links": [
+          "https://github.com/SPREsxm/claude-pcb-designer/blob/d808009800f78fa37bc13c009cf6070301d34c23/LICENSE#L1-L5"
+        ]
+      },
+      "items": [
+        {
+          "id": 38,
+          "category": "布局",
+          "transferable": "根据密度与EMC安排层叠审查",
+          "gap": "无整板结果",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "SKILL.md",
+          "sha": "68bb8a675f53b917495b896084a6c843c3e34642",
+          "links": [
+            "https://github.com/SPREsxm/claude-pcb-designer/blob/d808009800f78fa37bc13c009cf6070301d34c23/SKILL.md#L100-L115"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "cforcomputer/build-hardware-with-ai",
+      "commit": "0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "sha": "bdee58d3a4fbf8e70869bb0038d92adc36812d59",
+        "links": [
+          "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/LICENSE#L1-L5"
+        ]
+      },
+      "items": [
+        {
+          "id": 40,
+          "category": "DFA",
+          "transferable": "区分手工和工厂装配",
+          "gap": "不涉及实作",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "skills/hand-assembly/SKILL.md",
+          "sha": "672de1af9b6bcfdb7748be9668b5b379a1aa790f",
+          "links": [
+            "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/skills/hand-assembly/SKILL.md#L8-L13"
+          ]
+        },
+        {
+          "id": 41,
+          "category": "审计",
+          "transferable": "每项结论关联验收证据",
+          "gap": "缺工程版本绑定",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "skills/hardware-project/SKILL.md",
+          "sha": "11a83c9d24ca4049590572a658a292894e6dc919",
+          "links": [
+            "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/skills/hardware-project/SKILL.md#L37-L52"
+          ]
+        },
+        {
+          "id": 42,
+          "category": "仿真",
+          "transferable": "分压器与RC先用解析解校准",
+          "gap": "缺模型偏差实测",
+          "decision": "优先试验",
+          "type": "Skill",
+          "path": "skills/hardware-simulation/SKILL.md",
+          "sha": "74b079889b08f6de1aa152d2d4a4a3d5ac6256ca",
+          "links": [
+            "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/skills/hardware-simulation/SKILL.md#L25-L36"
+          ]
+        },
+        {
+          "id": 43,
+          "category": "光学",
+          "transferable": "光学专项",
+          "gap": "不在当前范围",
+          "decision": "排除",
+          "type": "Skill",
+          "path": "skills/optical-instruments/SKILL.md",
+          "sha": "86be52c065c492fe028b4b598cfe9e4d5ea33614",
+          "links": [
+            "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/skills/optical-instruments/SKILL.md#L27-L32"
+          ]
+        },
+        {
+          "id": 44,
+          "category": "选型",
+          "transferable": "库存变化不得覆盖锁定器件",
+          "gap": "库存时效未知",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "skills/part-sourcing/SKILL.md",
+          "sha": "20739bc08d720cd1455dcfa1d16a64f8d145f203",
+          "links": [
+            "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/skills/part-sourcing/SKILL.md#L57-L65"
+          ]
+        },
+        {
+          "id": 45,
+          "category": "布线",
+          "transferable": "按实际检查结果比较布线尝试",
+          "gap": "未验证整板",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "skills/pcb-fab/SKILL.md",
+          "sha": "605e20bb58261fb0b87e5c4aa912b473e168e13e",
+          "links": [
+            "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/skills/pcb-fab/SKILL.md#L28-L45"
+          ]
+        },
+        {
+          "id": 46,
+          "category": "结构",
+          "transferable": "核对模型和外形",
+          "gap": "不打印",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "skills/printed-parts/SKILL.md",
+          "sha": "315752903e0f2361315ad7b622b410d4d68ae04f",
+          "links": [
+            "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/skills/printed-parts/SKILL.md#L42-L63"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "fl4p/kicad-design",
+      "commit": "aaab6d0e4008450f4cfdd27e3d8293463d97fdc4",
+      "license": "未确认",
+      "licenseEvidence": {
+        "path": "README.md",
+        "sha": "fdceb239108b92e93675fb0b7a6af0769db86888",
+        "links": [
+          "https://github.com/fl4p/kicad-design/blob/aaab6d0e4008450f4cfdd27e3d8293463d97fdc4/README.md#L1-L5"
+        ]
+      },
+      "items": [
+        {
+          "id": 47,
+          "category": "版本",
+          "transferable": "区分设计源和生成副本",
+          "gap": "未核V4写回",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "SKILL.md",
+          "sha": "be716037a0819e2eb208bf39d830fffae7ad8f90",
+          "links": [
+            "https://github.com/fl4p/kicad-design/blob/aaab6d0e4008450f4cfdd27e3d8293463d97fdc4/SKILL.md#L105-L135"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "aklofas/kicad-happy",
+      "commit": "84dd153ff6bb4f9489d8d2d1876bdc94b338bda1",
+      "license": "MIT",
+      "licenseEvidence": {
+        "path": "LICENSE",
+        "sha": "97d226e65276914f2e7e83a06a34c2c478336040",
+        "links": [
+          "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/LICENSE#L1-L5"
+        ]
+      },
+      "items": [
+        {
+          "id": 49,
+          "category": "BOM",
+          "transferable": "核对极限条件并复查发布清单",
+          "gap": "缺真实降额曲线",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "skills/bom/SKILL.md",
+          "sha": "af72e47a5ed02d957f09ec9f6f06324f1eb98c7d",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/bom/SKILL.md#L200-L220",
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/bom/SKILL.md#L309-L318"
+          ]
+        },
+        {
+          "id": 50,
+          "category": "选型",
+          "transferable": "按型号整理规格",
+          "gap": "缺数据页版本",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "skills/datasheets/SKILL.md",
+          "sha": "70ce320e83aa57f5c3ceb76b2353f1851f0b51eb",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/datasheets/SKILL.md#L25-L34"
+          ]
+        },
+        {
+          "id": 51,
+          "category": "检索",
+          "transferable": "关键词分组",
+          "gap": "不扩DigiKey",
+          "decision": "排除",
+          "type": "Skill",
+          "path": "skills/digikey/SKILL.md",
+          "sha": "986bbbc982125ee441dbbea5fd55d69edf42b6b8",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/digikey/SKILL.md#L86-L94"
+          ]
+        },
+        {
+          "id": 52,
+          "category": "检索",
+          "transferable": "区分料号和泛查",
+          "gap": "不扩element14",
+          "decision": "排除",
+          "type": "Skill",
+          "path": "skills/element14/SKILL.md",
+          "sha": "ac9045d391ad33d27b8da43ff43c5e53648eae7d",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/element14/SKILL.md#L63-L72"
+          ]
+        },
+        {
+          "id": 53,
+          "category": "EMC",
+          "transferable": "分析绑定当前设计输入",
+          "gap": "缺认证实测",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "skills/emc/SKILL.md",
+          "sha": "0a408c70f61ddc40ad88eb7d07a8cd02654c92db",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/emc/SKILL.md#L51-L80"
+          ]
+        },
+        {
+          "id": 54,
+          "category": "BOM",
+          "transferable": "核对装配表与工程位号",
+          "gap": "缺V4导出验证",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "skills/jlcpcb/SKILL.md",
+          "sha": "c2200c3da4d49f38f372e83fc0858dea7588e7ec",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/jlcpcb/SKILL.md#L45-L60"
+          ]
+        },
+        {
+          "id": 55,
+          "category": "审查",
+          "transferable": "记录各检查面覆盖率",
+          "gap": "无实际通过证据",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "skills/kicad/SKILL.md",
+          "sha": "919ccb34b5a2c45575a7ebf5579781c8b7d3dab0",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/kicad/SKILL.md#L55-L73"
+          ]
+        },
+        {
+          "id": 56,
+          "category": "DFM",
+          "transferable": "追溯生效规则并预筛线距与环宽",
+          "gap": "近似间距不能替代官方DRC",
+          "decision": "优先试验",
+          "type": "源码",
+          "path": "skills/kicad/scripts/pcb/dfm.py",
+          "sha": "6377b3cfac8d458ce5f38bdc425d90874b929aa1",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/kicad/scripts/pcb/dfm.py#L68-L110",
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/kicad/scripts/pcb/dfm.py#L380-L413",
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/kicad/scripts/pcb/dfm.py#L550-L565"
+          ]
+        },
+        {
+          "id": 57,
+          "category": "回流",
+          "transferable": "结合图距离和层叠参考层沿线采样实际铺铜",
+          "gap": "采样可能漏掉窄缝",
+          "decision": "优先试验",
+          "type": "源码",
+          "path": "skills/kicad/scripts/pcb/routing.py",
+          "sha": "64cc5006b720925dfa07ed74efcaf6fce7030581",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/kicad/scripts/pcb/routing.py#L153-L219",
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/kicad/scripts/pcb/routing.py#L357-L377",
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/kicad/scripts/pcb/routing.py#L639-L695"
+          ]
+        },
+        {
+          "id": 58,
+          "category": "选型",
+          "transferable": "关联立创供应商号",
+          "gap": "仍需封装核对",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "skills/lcsc/SKILL.md",
+          "sha": "50cffa7a393cca175de66bd40dd729cb693c0aa5",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/lcsc/SKILL.md#L29-L35"
+          ]
+        },
+        {
+          "id": 59,
+          "category": "检索",
+          "transferable": "关键词查询",
+          "gap": "不扩Mouser",
+          "decision": "排除",
+          "type": "Skill",
+          "path": "skills/mouser/SKILL.md",
+          "sha": "1f9c3caeb40470db48626b726cf40a6a8fc2ce33",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/mouser/SKILL.md#L46-L53"
+          ]
+        },
+        {
+          "id": 60,
+          "category": "DFA",
+          "transferable": "区分装配要求",
+          "gap": "不扩PCBWay",
+          "decision": "排除",
+          "type": "Skill",
+          "path": "skills/pcbway/SKILL.md",
+          "sha": "c5ee7d875adf95a663f9ad9c2b53ec628daec399",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/pcbway/SKILL.md#L44-L52"
+          ]
+        },
+        {
+          "id": 61,
+          "category": "仿真",
+          "transferable": "按子电路分解验证",
+          "gap": "无整机验证",
+          "decision": "候选",
+          "type": "Skill",
+          "path": "skills/spice/SKILL.md",
+          "sha": "536f849137b5d606ffea594dc2edfbf5af787a5b",
+          "links": [
+            "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/spice/SKILL.md#L56-L83"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "Dropio12/Cherry-Hardware-Agent",
+      "commit": "879167e04bb4e49dadde2045a88cb0dddab77354",
+      "license": "README 声明 MIT",
+      "licenseEvidence": {
+        "path": "README.md",
+        "sha": "34728bddc612d3e2a3b5f3a713df99ca8c912424",
+        "links": [
+          "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/README.md#L409-L411"
+        ]
+      },
+      "items": [
+        {
+          "id": 62,
+          "category": "BOM",
+          "transferable": "梳理物料分类",
+          "gap": "与49主题重合",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "skills/bom/SKILL.md",
+          "sha": "9fa5fdb5dfd234692b8cd25673f84c2af0a80f85",
+          "links": [
+            "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/skills/bom/SKILL.md#L55-L65"
+          ]
+        },
+        {
+          "id": 63,
+          "category": "选型",
+          "transferable": "记录数据页",
+          "gap": "与50主题重合",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "skills/datasheets/SKILL.md",
+          "sha": "ebac1a9a16bb6d58b774210ff9f4e89644171ca0",
+          "links": [
+            "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/skills/datasheets/SKILL.md#L12-L20"
+          ]
+        },
+        {
+          "id": 64,
+          "category": "检索",
+          "transferable": "关键词检索",
+          "gap": "与51主题重合",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "skills/digikey/SKILL.md",
+          "sha": "44fd45feedf2905867e31aa073151f7407d15b80",
+          "links": [
+            "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/skills/digikey/SKILL.md#L86-L94"
+          ]
+        },
+        {
+          "id": 65,
+          "category": "检索",
+          "transferable": "区分检索类型",
+          "gap": "与52主题重合",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "skills/element14/SKILL.md",
+          "sha": "b7d5e93cbac1264d8e3c259b05afa52bd820dfc2",
+          "links": [
+            "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/skills/element14/SKILL.md#L63-L72"
+          ]
+        },
+        {
+          "id": 66,
+          "category": "EMC",
+          "transferable": "工程输入核查",
+          "gap": "与53主题重合",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "skills/emc/SKILL.md",
+          "sha": "6b187de904a71d3f64807b10a847c5e34c663fe5",
+          "links": [
+            "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/skills/emc/SKILL.md#L50-L60"
+          ]
+        },
+        {
+          "id": 67,
+          "category": "BOM",
+          "transferable": "装配字段检查",
+          "gap": "与54主题重合",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "skills/jlcpcb/SKILL.md",
+          "sha": "54709102951711228db68a2d18b001c05c9bede8",
+          "links": [
+            "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/skills/jlcpcb/SKILL.md#L44-L52"
+          ]
+        },
+        {
+          "id": 68,
+          "category": "审查",
+          "transferable": "审查覆盖列表",
+          "gap": "与55主题重合",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "skills/kicad/SKILL.md",
+          "sha": "2aa794f89abf69657c21e786938a699267f719c6",
+          "links": [
+            "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/skills/kicad/SKILL.md#L54-L64"
+          ]
+        },
+        {
+          "id": 69,
+          "category": "交付",
+          "transferable": "按文档类型生成硬件报告",
+          "gap": "模板未核",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "skills/kidoc/SKILL.md",
+          "sha": "b7dd09c65322dbbbadf7f57625741aae85b8b2bd",
+          "links": [
+            "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/skills/kidoc/SKILL.md#L53-L65"
+          ]
+        },
+        {
+          "id": 70,
+          "category": "选型",
+          "transferable": "供应商编号",
+          "gap": "与58主题重合",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "skills/lcsc/SKILL.md",
+          "sha": "2482f07f72419de54a2786777ae971615a6aeaad",
+          "links": [
+            "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/skills/lcsc/SKILL.md#L29-L35"
+          ]
+        },
+        {
+          "id": 71,
+          "category": "检索",
+          "transferable": "关键词搜索",
+          "gap": "与59主题重合",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "skills/mouser/SKILL.md",
+          "sha": "203f960c5fe2080b86f78e0375a40298d619b03a",
+          "links": [
+            "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/skills/mouser/SKILL.md#L46-L53"
+          ]
+        },
+        {
+          "id": 72,
+          "category": "DFA",
+          "transferable": "装配输入",
+          "gap": "与60主题重合",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "skills/pcbway/SKILL.md",
+          "sha": "11d7b8cc55bcbb7e05d9a65c7b8b65c04aa487aa",
+          "links": [
+            "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/skills/pcbway/SKILL.md#L40-L48"
+          ]
+        },
+        {
+          "id": 73,
+          "category": "仿真",
+          "transferable": "子电路检查",
+          "gap": "与61主题重合",
+          "decision": "仅概念",
+          "type": "Skill",
+          "path": "skills/spice/SKILL.md",
+          "sha": "abcaee12eed08afd939d38c21d24a563ef4317a6",
+          "links": [
+            "https://github.com/Dropio12/Cherry-Hardware-Agent/blob/879167e04bb4e49dadde2045a88cb0dddab77354/skills/spice/SKILL.md#L56-L69"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "Zane456/PCB-Agent-Teams",
+      "commit": "299d0d5a8764e3a2344a8757542844811ea391bb",
+      "license": "PolyForm Noncommercial 1.0.0",
+      "licenseEvidence": {
+        "path": "LICENSE.md",
+        "sha": "87ee61fdba1a6d2cc019c49d9930afd3d51be748",
+        "links": [
+          "https://github.com/Zane456/PCB-Agent-Teams/blob/299d0d5a8764e3a2344a8757542844811ea391bb/LICENSE.md#L1-L5"
+        ]
+      },
+      "items": [
+        {
+          "id": 74,
+          "category": "审查",
+          "transferable": "PCB检查输入",
+          "gap": "无V4执行证据",
+          "decision": "仅竞品观察",
+          "type": "Skill",
+          "path": ".claude/skills/check-pcb/SKILL.md",
+          "sha": "56c33be5499f4881dd708848c2af575926b608bd",
+          "links": [
+            "https://github.com/Zane456/PCB-Agent-Teams/blob/299d0d5a8764e3a2344a8757542844811ea391bb/.claude/skills/check-pcb/SKILL.md#L13-L35"
+          ]
+        },
+        {
+          "id": 75,
+          "category": "原理图",
+          "transferable": "仿真交叉审查",
+          "gap": "缺模型",
+          "decision": "仅竞品观察",
+          "type": "Skill",
+          "path": ".claude/skills/check-schematic/SKILL.md",
+          "sha": "207cca7696f63c9af7bc3d61d3fa8d13dc3f6596",
+          "links": [
+            "https://github.com/Zane456/PCB-Agent-Teams/blob/299d0d5a8764e3a2344a8757542844811ea391bb/.claude/skills/check-schematic/SKILL.md#L29-L45"
+          ]
+        },
+        {
+          "id": 76,
+          "category": "立项",
+          "transferable": "功能转方案",
+          "gap": "无真实项目",
+          "decision": "仅竞品观察",
+          "type": "Skill",
+          "path": ".claude/skills/circuit-design/SKILL.md",
+          "sha": "dea73ccd788309065f4d8bf1939a452e62cbac19",
+          "links": [
+            "https://github.com/Zane456/PCB-Agent-Teams/blob/299d0d5a8764e3a2344a8757542844811ea391bb/.claude/skills/circuit-design/SKILL.md#L48-L62"
+          ]
+        },
+        {
+          "id": 77,
+          "category": "选型",
+          "transferable": "核对候选适用性",
+          "gap": "缺规格复核",
+          "decision": "仅竞品观察",
+          "type": "Skill",
+          "path": ".claude/skills/component-preparing/SKILL.md",
+          "sha": "14203e7e66700ae5b374786309d9d09711cd732b",
+          "links": [
+            "https://github.com/Zane456/PCB-Agent-Teams/blob/299d0d5a8764e3a2344a8757542844811ea391bb/.claude/skills/component-preparing/SKILL.md#L56-L78"
+          ]
+        },
+        {
+          "id": 78,
+          "category": "选型",
+          "transferable": "批量筛选并列出异常",
+          "gap": "缺云库实测",
+          "decision": "仅竞品观察",
+          "type": "Skill",
+          "path": ".claude/skills/component-selecting-CN/SKILL.md",
+          "sha": "3064dbca32252ad33e1df71c7324bee0791fba3f",
+          "links": [
+            "https://github.com/Zane456/PCB-Agent-Teams/blob/299d0d5a8764e3a2344a8757542844811ea391bb/.claude/skills/component-selecting-CN/SKILL.md#L24-L38"
+          ]
+        },
+        {
+          "id": 79,
+          "category": "渠道",
+          "transferable": "区别地区限制",
+          "gap": "不扩渠道",
+          "decision": "仅竞品观察",
+          "type": "Skill",
+          "path": ".claude/skills/component-selecting-JP/SKILL.md",
+          "sha": "8f2cc319531bee94da907562fc4cdab24e4a03cd",
+          "links": [
+            "https://github.com/Zane456/PCB-Agent-Teams/blob/299d0d5a8764e3a2344a8757542844811ea391bb/.claude/skills/component-selecting-JP/SKILL.md#L26-L39"
+          ]
+        },
+        {
+          "id": 80,
+          "category": "布局",
+          "transferable": "单列布局与布通状态",
+          "gap": "未证明布通",
+          "decision": "仅竞品观察",
+          "type": "Skill",
+          "path": ".claude/skills/draw-pcb/SKILL.md",
+          "sha": "a2936ce3c2604fbb9d2d6efe8d3c714fe6835d39",
+          "links": [
+            "https://github.com/Zane456/PCB-Agent-Teams/blob/299d0d5a8764e3a2344a8757542844811ea391bb/.claude/skills/draw-pcb/SKILL.md#L92-L100"
+          ]
+        },
+        {
+          "id": 81,
+          "category": "原理图",
+          "transferable": "电学值与MPN分列",
+          "gap": "缺网表验证",
+          "decision": "仅竞品观察",
+          "type": "Skill",
+          "path": ".claude/skills/draw-schematic/SKILL.md",
+          "sha": "acb6e81f42212626f3d7cdaaaa6299a9ab367298",
+          "links": [
+            "https://github.com/Zane456/PCB-Agent-Teams/blob/299d0d5a8764e3a2344a8757542844811ea391bb/.claude/skills/draw-schematic/SKILL.md#L49-L58"
+          ]
+        },
+        {
+          "id": 82,
+          "category": "立项",
+          "transferable": "工程初始化",
+          "gap": "未核工程绑定",
+          "decision": "仅竞品观察",
+          "type": "Skill",
+          "path": ".claude/skills/project-init/SKILL.md",
+          "sha": "b4f070f38dcf5d8f0567fef5db263fce0538c4c3",
+          "links": [
+            "https://github.com/Zane456/PCB-Agent-Teams/blob/299d0d5a8764e3a2344a8757542844811ea391bb/.claude/skills/project-init/SKILL.md#L40-L49"
+          ]
+        },
+        {
+          "id": 83,
+          "category": "发布",
+          "transferable": "显式记录渠道偏好",
+          "gap": "不执行发布",
+          "decision": "仅竞品观察",
+          "type": "Skill",
+          "path": ".claude/skills/release/SKILL.md",
+          "sha": "c9dcd3c1f27991b27b3a58ec2ea32ca387ec4bec",
+          "links": [
+            "https://github.com/Zane456/PCB-Agent-Teams/blob/299d0d5a8764e3a2344a8757542844811ea391bb/.claude/skills/release/SKILL.md#L60-L71"
+          ]
+        },
+        {
+          "id": 84,
+          "category": "渠道",
+          "transferable": "地区不支持时提示",
+          "gap": "不替换渠道",
+          "decision": "仅竞品观察",
+          "type": "Skill",
+          "path": ".claude/skills/setup/SKILL.md",
+          "sha": "195f0142fa6573c27cfeded513a1c8b027d8207b",
+          "links": [
+            "https://github.com/Zane456/PCB-Agent-Teams/blob/299d0d5a8764e3a2344a8757542844811ea391bb/.claude/skills/setup/SKILL.md#L46-L53"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {verifyOnlineAssembly} from '../runtime/mm/online-assembly.mjs'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {normalizeProjectGraph,analyzeProjectGraph} from '../runtime/mm/review.mjs'
@@ -5,6 +6,16 @@ import {compareBoardNetlist} from '../runtime/mm/netlist-comparison.mjs'
 
 function snapshot(path){
  const {graph}=JSON.parse(readFileSync(path,'utf8'))
+ const header={code:'C124375',packageName:'HDR-TH_2P-P2.54-V-M-1'}
+ const selected={J1:header,J2:header,R1:{code:'C25804',packageName:'R0603'},C1:{code:'C14663',packageName:'C0603'}}
+ const expectedParts=[
+  {id:'J1',pins:{1:'SIG_IN',2:'GND'}},{id:'J2',pins:{1:'SIG_OUT',2:'GND'}},
+  {id:'R1',symbol:'RES',value:'10k',pins:{1:'SIG_IN',2:'SIG_OUT'}},
+  {id:'C1',symbol:'CAP',value:'100nF',pins:{1:'SIG_OUT',2:'GND'}}
+ ]
+ const assembly=verifyOnlineAssembly(graph,{uuid:process.env.MM_EXPECTED_RC_UUID||graph.project.uuid,parts:expectedParts,selected})
+ assert.deepEqual(assembly.issues,[])
+ assert.equal(assembly.evidence.length,8)
  const normalized=normalizeProjectGraph(graph)
  const [board]=normalized.pcbBoards
  const comparison=compareBoardNetlist(normalized.components,board)

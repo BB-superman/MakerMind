@@ -1,3 +1,5 @@
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
+import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
 import {
   NativeChatHeldTextSessionContext,
   NativeChatReplyRevealsContext,
@@ -240,7 +242,11 @@ export function NativeChatTurnActivityLine({
           </Tooltip>
         ) : (
           <>
-            <LoadingSpinner className="size-4 shrink-0" />
+            {isMakerMindDesktop() ? (
+              <MakerMindLogo width={20} motion={line.thinking || resolved.source === 'waiting' ? 'micro' : 'still'} />
+            ) : (
+              <LoadingSpinner className="size-4 shrink-0" />
+            )}
             <span id={labelId} className={labelClassName}>
               {label}
             </span>

@@ -1,3 +1,4 @@
+import { HomeHeading, HomeExamples, ProjectActions } from '@/components/onboarding/landing/Landing'
 import { ConversationCard } from '../../makermind/ConversationCard'
 import { useEffect, type RefObject } from 'react'
 import { BotServerOutageCard } from '@/components/bots/BotServerOutageCard'
@@ -15,6 +16,7 @@ type ComposerProps = Parameters<typeof NativeChatComposer>[0]
 /** Bottom of a structured chat's dock: standalone joined card (when no joinable surface is shown),
  *  bot server outage recovery, agent install slot, and the chat composer. */
 export function NativeChatStructuredDockFooter({
+  welcome,
   pane,
   paneKey,
   composerRef,
@@ -29,6 +31,7 @@ export function NativeChatStructuredDockFooter({
   notices,
   messages
 }: {
+  welcome?: boolean
   pane: Omit<NativeChatStructuredViewProps, 'mode'>
   paneKey: string
   composerRef: RefObject<NativeChatComposerHandle | null>
@@ -54,6 +57,11 @@ export function NativeChatStructuredDockFooter({
   return (
     <>
       <NativeChatDockStandaloneJoinedCardSlot />
+      {welcome && (
+        <div data-mm-home-only="" className="mb-4 shrink-0">
+          <HomeHeading chat />
+        </div>
+      )}
       {composerShown && pane.isVisible && isMakerMindDesktop() && (
         <ConversationCard
           key={draftScopeKey}
@@ -82,6 +90,17 @@ export function NativeChatStructuredDockFooter({
           recallSource={{ messages, withoutImageMarkers: true }}
         />
       ) : null}
+      {welcome && (
+        <div data-mm-home-only="" className="mt-3 flex shrink-0 flex-col items-center gap-5">
+          <HomeExamples
+            choose={(value) => {
+              composerRef.current?.focus()
+              composerRef.current?.insertTypedText(value)
+            }}
+          />
+          <ProjectActions />
+        </div>
+      )}
     </>
   )
 }

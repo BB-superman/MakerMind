@@ -15,7 +15,7 @@ import {
 } from './agent-icon-glyphs'
 import { AGENT_FAVICON_ASSETS } from './agent-favicon-assets'
 import { isMakerMindPiAgent } from '../../../../../shared/makermind/makermind-runtime'
-import makerMindIconUrl from '../../../../../../resources/icon.png?url'
+import makerMindIconUrl from '../../../../../../resources/logo.svg?url'
 
 export function AgentIcon({
   agent,
@@ -49,11 +49,10 @@ export function AgentIcon({
           src={makerMindIconUrl}
           width={size}
           height={size}
-          className={mutedClass}
+          className={cn(mutedClass, 'object-contain invert dark:invert-0')}
           alt=""
           aria-hidden
           draggable={false}
-          style={{ borderRadius: Math.max(2, Math.round(size / 5)) }}
         />
       )
     }

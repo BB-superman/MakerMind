@@ -1,3 +1,4 @@
+import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
 import { useCallback, useEffect, useState } from 'react'
 import { Check, FolderOpen, RefreshCw, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -227,7 +228,7 @@ export function MakerMindProjectPickerDialog({
 
           <div className="max-h-72 overflow-y-auto rounded-md border border-border">
             {loading ? (
-              <p className="px-3 py-6 text-center text-xs text-muted-foreground">正在读取嘉立创工作区工程…</p>
+              <p className="flex items-center justify-center gap-2 px-3 py-6 text-xs text-muted-foreground"><MakerMindLogo variant="trace" width={32} delay={200} />正在读取嘉立创工作区工程…</p>
             ) : null}
             {!loading && list && projects.length === 0 ? (
               <p className="px-3 py-6 text-center text-xs leading-relaxed text-muted-foreground">
@@ -267,7 +268,7 @@ export function MakerMindProjectPickerDialog({
                           {project.name || project.uuid.slice(0, 8)}
                         </span>
                         {opening ? (
-                          <span className="text-2xs text-muted-foreground">正在打开…</span>
+                          <span className="flex items-center gap-2 text-2xs text-muted-foreground"><MakerMindLogo variant="layers" width={22} delay={200} />正在打开…</span>
                         ) : null}
                       </div>
                       <div className="mt-1 truncate pl-5 text-2xs text-muted-foreground">

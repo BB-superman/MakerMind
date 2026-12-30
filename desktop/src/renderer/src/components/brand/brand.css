@@ -1,0 +1,63 @@
+.mm-wordmark,
+.mm-logo {
+  display: block;
+  flex: none;
+  max-width: 100%;
+}
+.mm-wordmark {
+  aspect-ratio: 317 / 56;
+  background: currentColor;
+  mask: url('./wordmark.svg') center / contain no-repeat;
+}
+.mm-logo {
+  position: relative;
+  aspect-ratio: 75 / 44;
+}
+.mm-logo::before,
+.mm-logo canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mm-logo::before {
+  content: '';
+  background: currentColor;
+  mask: url('../../../../../resources/logo.svg') center / contain no-repeat;
+}
+.mm-logo canvas,
+.mm-logo[data-phase='enter']::before {
+  display: none;
+}
+.mm-logo[data-phase='enter'] canvas {
+  display: block;
+  inset: -50%;
+  width: 200%;
+  max-width: none;
+  height: 200%;
+  pointer-events: none;
+}
+@keyframes mm-breathe {
+  50% {
+    opacity: var(--mm-dim, 0.44);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mm-logo:not([data-phase='enter']):not([data-motion='still'], [data-motion='once']) {
+    animation: mm-breathe var(--mm-cycle, 2.8s) ease-in-out infinite;
+  }
+  .mm-logo[data-motion='idle'] {
+    --mm-cycle: 5.6s;
+    --mm-dim: 0.72;
+  }
+  .mm-logo[data-motion='micro'] {
+    --mm-cycle: 2s;
+    --mm-dim: 0.55;
+  }
+  .mm-logo[data-hidden] {
+    animation-play-state: paused !important;
+  }
+  .mm-logo[data-editing][data-motion='idle'] {
+    animation: none !important;
+  }
+}

@@ -1,3 +1,4 @@
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import { useNativeChatStructuredSessionController } from './use-native-chat-structured-session-controller'
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import { NativeChatPairedServerAskStack } from './paired-server-asks/NativeChatPairedServerAskStack'
@@ -155,6 +156,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     (prompt === null || promptsUnanswerable) && readFailure?.final !== true && !botServerDown
   // An owned prompt keeps its card; otherwise a missing program leaves the composer disabled.
   const sessionActive = hostExecution.phase === 'ready' || controller.turnId !== null
+  const welcome = isMakerMindDesktop() && composerShown && viewState.kind === 'empty' &&
+    session.messages.length === 0 && !controller.isWorking && !prompt && !readFailure
   const installLayout = viewState.kind === 'empty' ? 'hero' : 'strip'
   const hidePreWorkSwitchUi = isPreWorkEmptyStructuredChat(historyPhase, viewState, controller)
   const { harnessSwitch, switchScope } = useBotChatHarnessSwitch(ownerWorktreeId, {
@@ -255,7 +258,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   return (
     <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
       <NativeChatSlackMirrorContext.Provider value={slackMirror}>
-        <NativeChatSurface surface={surface} working={controller.isWorking} className="relative">
+        <NativeChatSurface data-mm-welcome={welcome ? '' : undefined} surface={surface} working={controller.isWorking} className="relative">
           <NativeChatSubagentSheetLayer {...subagents.layer}>
             {nativeChatPaneHeader(
               activeProps,
@@ -378,6 +381,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 }}
               />
               <NativeChatStructuredDockFooter
+                welcome={welcome}
                 pane={activeProps}
                 paneKey={paneKey}
                 composerRef={composerRef}

@@ -1,3 +1,4 @@
+import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ShieldCheck, TriangleAlert } from 'lucide-react'
 import { bindMakerMindProject } from '@/lib/makermind-open-project'
@@ -563,6 +564,7 @@ export function MakerMindMutationHost(): React.JSX.Element | null {
                 {activeTask?.state === 'cancelling' ? '正在取消…' : '取消任务'}
               </Button>
               <Button type="button" size="sm" disabled>
+                <MakerMindLogo width={18} motion="micro" />
                 {activeTask
                   ? `正在执行 ${activeTask.progress.completed} / ${activeTask.progress.total}`
                   : `正在执行 ${changeCount} 项…`}

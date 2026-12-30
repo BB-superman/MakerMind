@@ -1,3 +1,4 @@
+import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
 import { MessageSquare, TriangleAlert } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -68,6 +69,13 @@ export function NativeChatEmptyState({
           <div className="native-chat-empty-state-icon empty:hidden">
             {shownPersona ? (
               shownPersona.icon
+            ) : isMakerMindRuntime() && (kind === 'empty' || kind === 'loading') ? (
+              <MakerMindLogo
+                variant="pixels"
+                width={64}
+                motion={kind === 'empty' ? 'idle' : 'loading'}
+                delay={kind === 'loading' ? 200 : 0}
+              />
             ) : (
               <div
                 className={

@@ -304,6 +304,7 @@ function AppWorkspaceShellInner(props: {
                   {layout.shouldMountTerminalWorkbench ? (
                     isMakerMindChatOnly() && layout.activeView !== 'settings' ? (
                       <MakerMindWorkbench
+                        reserveHeaderSpace={layout.leftTitlebarChromeLayout.isFloating}
                         chat={terminalWorkbenchContent}
                         chatVisible={layout.terminalWorkbenchVisible}
                       />

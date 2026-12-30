@@ -1,3 +1,5 @@
+import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
+import { CollapsedSidebarHeaderSpacer } from '@/app-shell/chrome/CollapsedSidebarHeaderSpacer'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Check,
@@ -14,7 +16,6 @@ import {
   ShieldCheck,
   TriangleAlert
 } from 'lucide-react'
-import Landing from '@/components/onboarding/landing/Landing'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import type { MakerMindDesignComponent, MakerMindLiveDesign } from '@/lib/makermind-design'
@@ -344,8 +345,8 @@ function DesignOperationPanel({ operation }: { operation: DesignOperation }): Re
   const progress = Math.min(100, Math.max(0, Math.round(operation.progress)))
   return (
     <div className="w-64 rounded-lg border border-border bg-background/95 px-4 py-3 shadow-xl">
+      <MakerMindLogo variant="layers" width={60} delay={200} className="mx-auto mb-3" />
       <div className="flex items-center gap-2 text-xs font-medium">
-        <LoaderCircle className="size-3.5 shrink-0 animate-spin text-foreground/75" />
         <span className="min-w-0 flex-1 truncate">{operation.message}</span>
         <span className="shrink-0 tabular-nums text-muted-foreground">{progress}%</span>
       </div>
@@ -519,12 +520,16 @@ function CrossDomainShellPreview({ report }: { report: CrossDomainReport }): Rea
 }
 
 export function MakerMindDesignWorkspace({
+  onDesignChange,
+  reserveHeaderSpace = false,
   inspectorHeight = INSPECTOR_DEFAULT_HEIGHT,
   inspectorOpen = true,
   onInspectorHeightChange = () => {},
   onInspectorOpenChange = () => {},
   onCollapse = () => {}
 }: {
+  onDesignChange?: (active: boolean) => void
+  reserveHeaderSpace?: boolean
   inspectorHeight?: number
   inspectorOpen?: boolean
   onInspectorHeightChange?: (height: number) => void
@@ -537,6 +542,8 @@ export function MakerMindDesignWorkspace({
   const [refreshing, setRefreshing] = useState(false)
   const [previewBusy, setPreviewBusy] = useState(false)
   const [operation, setOperation] = useState<DesignOperation | null>(null)
+  const activeDesign = Boolean(snapshot?.project || operation)
+  useEffect(() => onDesignChange?.(activeDesign), [activeDesign, onDesignChange])
   const [busyTarget, setBusyTarget] = useState('')
   useEffect(()=>{
   const select=(event:Event)=>{
@@ -1312,6 +1319,7 @@ export function MakerMindDesignWorkspace({
         className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-background"
       >
         <header className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-2.5">
+          {reserveHeaderSpace ? <CollapsedSidebarHeaderSpacer className="-mr-2" /> : null}
           <CircuitBoard className="size-3.5 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">
             <div className="truncate text-xs font-semibold">设计工作区</div>
@@ -1354,25 +1362,16 @@ export function MakerMindDesignWorkspace({
             <PanelLeftClose className="size-3.5" />
           </Button>
         </header>
-        {!hasDraft && !operation && !error ? (
-          <>
-            <div className="relative min-h-0 flex-1">
-              <Landing />
-            </div>
-            <div className="flex items-center justify-center gap-2 pb-2 text-xs text-muted-foreground">
-              <span>还没有打开嘉立创工程</span>
-              <Button type="button" variant="ghost" size="xs" disabled={refreshing} onClick={() => void refreshAll(1, true)}>
-                重新读取
-              </Button>
-            </div>
-          </>
-        ) : (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 bg-[#0b0d10] px-8 text-center">
           {operation ? (
             <DesignOperationPanel operation={operation} />
           ) : (
             <>
-              <CircuitBoard className="size-8 text-muted-foreground/60" />
+              {refreshing && !error ? (
+                <MakerMindLogo variant="layers" width={60} delay={200} />
+              ) : (
+                <CircuitBoard className="size-8 text-muted-foreground/60" />
+              )}
               <div className="text-xs font-medium">
                 {refreshing
                   ? '正在读取当前工程…'
@@ -1395,7 +1394,7 @@ export function MakerMindDesignWorkspace({
               ) : null}
             </>
           )}
-        </div>)}
+        </div>
         {notice ? (
           <div role="status" className="shrink-0 border-t border-status-warning-text/25 px-2.5 py-1 text-2xs text-status-warning-text">
             {notice}
@@ -1670,6 +1669,7 @@ export function MakerMindDesignWorkspace({
       className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-background"
     >
       <header className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-2.5">
+        {reserveHeaderSpace ? <CollapsedSidebarHeaderSpacer className="-mr-2" /> : null}
         <CircuitBoard className="size-3.5 shrink-0 text-status-success" />
         <div className="min-w-0 flex-1">
           <div className="truncate text-xs font-semibold">设计工作区</div>
@@ -1761,6 +1761,7 @@ export function MakerMindDesignWorkspace({
       <div className="flex min-h-[180px] flex-1 flex-col bg-[#0b0d10]">
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <MakerMindDesignViewport
+            showWaitingMark={!operation && !error && !snapshot.project.draft}
             src={
               snapshot.preview?.base64
                 ? `data:${snapshot.preview.mime};base64,${snapshot.preview.base64}`

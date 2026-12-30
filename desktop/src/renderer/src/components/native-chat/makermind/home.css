@@ -1,0 +1,17 @@
+[data-maker-mind-workbench="chat"] [data-native-chat-root] [data-native-chat-dock] {
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+[data-maker-mind-workbench="chat"] [data-mm-welcome] [data-mm-transcript] {
+  display: none;
+}
+[data-maker-mind-workbench="chat"] [data-mm-welcome] [data-native-chat-dock] {
+  margin-block: auto;
+  padding-block: 2.5rem;
+  max-width: 43rem;
+  overflow-y: auto;
+}
+[data-maker-mind-workbench="project"] [data-mm-home-only] {
+  display: none;
+}

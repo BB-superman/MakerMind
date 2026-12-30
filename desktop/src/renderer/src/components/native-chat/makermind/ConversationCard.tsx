@@ -1,3 +1,4 @@
+import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -7,7 +8,6 @@ import { isThreadHomeRequestOrGroup } from '../../../../../shared/folder-workspa
 import { rememberProjectChat } from '@/lib/makermind-open-project'
 import { navigate } from '@/components/app-rail/mm-navigation'
 import { RequirementPreview, type RequirementDraft } from '@/components/app-rail/RequirementsPanel'
-
 import { DevelopmentPlan, DraftPlan } from '@/components/app-rail/DevelopmentPlan'
 
 type Conversation = {
@@ -122,6 +122,14 @@ export function ConversationCard({
     if (path && tabId) rememberProjectChat(path, tabId, worktreeId, scope)
   }, [state?.path, state?.workspacePath, tabId, worktreeId, scope])
   if (!state) return error ? <p role="alert">{error}</p> : null
+  const compact =
+    state.kind === 'none' &&
+    state.stage === 'idle' &&
+    !state.running &&
+    !state.control &&
+    !error &&
+    !state.message &&
+    !state.text
   const selected = models.find((m) => m.id === (model || state.modelId))?.id || models[0]?.id
   const proposal =
     ['proposal', 'cancelled', 'failed', 'interrupted'].includes(state.stage) && !state.running
@@ -164,6 +172,21 @@ export function ConversationCard({
       setError(String(e))
     }
   }
+  if (compact)
+    return (
+      <div className="mx-3 flex justify-end">
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={pending}
+          onClick={() => void action('mode')}
+          aria-pressed={state.mode === 'discussion'}
+          title="切换需求识别模式"
+        >
+          {state.mode === 'auto' ? '自动' : '只讨论'}
+        </Button>
+      </div>
+    )
   return (
     <section
       className="mx-2 max-h-64 space-y-2 overflow-auto rounded-lg border bg-background p-2 text-xs"
@@ -373,7 +396,8 @@ export function ConversationCard({
         </p>
       )}
       {state.running && (
-        <article className="flex gap-2">
+        <article className="flex items-center gap-2">
+          <MakerMindLogo variant="layers" delay={200} width={40} />
           <Button
             size="sm"
             variant="outline"

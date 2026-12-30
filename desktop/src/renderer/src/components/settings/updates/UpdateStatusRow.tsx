@@ -1,3 +1,5 @@
+import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import type React from 'react'
 import { useState } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
@@ -147,12 +149,22 @@ export function UpdateStatusRow({
     <div className="@container/about-status">
       {/* A tighter gap on the 256px card keeps the version clear of the widest action, Skip delay. */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 @max-xs/about-status:gap-x-2">
-        <img
-          src={iconUrl}
-          alt=""
-          aria-hidden
-          className="col-start-1 row-start-1 row-end-3 size-7 rounded-md"
-        />
+        {isMakerMindDesktop() ? (
+          <MakerMindLogo
+            placement="about"
+            variant="magnet"
+            width={28}
+            motion="once"
+            className="col-start-1 row-start-1 row-end-3"
+          />
+        ) : (
+          <img
+            src={iconUrl}
+            alt=""
+            aria-hidden
+            className="col-start-1 row-start-1 row-end-3 size-7 rounded-md"
+          />
+        )}
         <div
           title={version.suffix ? (appVersion ?? undefined) : undefined}
           className={cn(
@@ -161,7 +173,9 @@ export function UpdateStatusRow({
           )}
         >
           <span className="shrink-0">
-            {t('settings.general.about.version', 'Orca {{version}}', { version: version.semver })}
+            {isMakerMindDesktop()
+              ? `MakerMind ${version.semver}`
+              : t('settings.general.about.version', 'Orca {{version}}', { version: version.semver })}
           </span>
           {version.suffix ? <span className="min-w-0 truncate">{version.suffix}</span> : null}
         </div>

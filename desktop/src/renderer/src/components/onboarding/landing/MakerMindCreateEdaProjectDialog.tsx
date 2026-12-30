@@ -1,3 +1,4 @@
+import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -78,6 +79,7 @@ export function MakerMindCreateEdaProjectDialog({
               ? '确认后将在当前嘉立创账号中创建云端工程。自动许愿生成目前仅支持本地草稿。'
               : '本地 .eprj3 草稿需要半离线模式。许愿生成不会上传该工程。'}
           </DialogWarning>
+          {busy && <MakerMindLogo variant="layers" width={56} delay={200} className="mx-auto" />}
           {error ? <DialogError>{error}</DialogError> : null}
         </div>
         <DialogFooter>

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { useEffect } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
@@ -7,8 +8,26 @@ import {
   updateMakerMindWorkbenchLayout
 } from '@/lib/makermind-workbench-layout'
 
+// The split layout requires an open design and a chat tab in the active workspace.
+vi.mock('@/store/use-app-store-keys', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/store/use-app-store-keys')>()),
+  useAppStoreKey: (key: string, select?: (value: unknown) => unknown) => {
+    if (key === 'activeWorktreeId') {
+      return 'workspace'
+    }
+    if (key === 'unifiedTabsByWorktree') {
+      return select?.({ workspace: [{ contentType: 'agent-session' }] })
+    }
+    return undefined
+  }
+}))
+
 vi.mock('./MakerMindDesignWorkspace', () => ({
-  MakerMindDesignWorkspace: (props: any) => {
+  MakerMindDesignWorkspace: (props: { onDesignChange: (open: boolean) => void; onCollapse: () => void }) => {
+    const { onDesignChange } = props
+    useEffect(() => {
+      onDesignChange(true)
+    }, [onDesignChange])
     return (
       <div data-testid="fake-design">
         <button type="button" onClick={props.onCollapse}>

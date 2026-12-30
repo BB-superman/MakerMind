@@ -1,3 +1,4 @@
+import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
 import { useEffect, useRef, useState } from 'react'
 import { Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -40,11 +41,13 @@ export function MakerMindDesignViewport({
   src,
   alt,
   documentId,
+  showWaitingMark = true,
   onRefresh = () => {}
 }: {
   src: string | null
   alt: string
   documentId: string
+  showWaitingMark?: boolean
   onRefresh?: () => void
 }): React.JSX.Element {
   const [view, setView] = useState<ViewState>(INITIAL_VIEW)
@@ -199,7 +202,10 @@ export function MakerMindDesignViewport({
         />
       ) : (
         <div className="grid h-full place-items-center px-6 text-center text-xs text-muted-foreground">
-          正在等待嘉立创 EDA 返回实时画面…
+          <div>
+            {showWaitingMark && <MakerMindLogo width={52} className="mx-auto mb-3" />}
+            正在等待嘉立创 EDA 返回实时画面…
+          </div>
         </div>
       )}
 

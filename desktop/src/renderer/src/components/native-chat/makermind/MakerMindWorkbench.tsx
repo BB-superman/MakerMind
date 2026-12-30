@@ -1,3 +1,6 @@
+import Landing from '@/components/onboarding/landing/Landing'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import './home.css'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { PanelLeftOpen, PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -15,12 +18,23 @@ import {
 } from '@/lib/makermind-workbench-layout'
 
 export function MakerMindWorkbench({
+  reserveHeaderSpace = false,
   chat,
   chatVisible
 }: {
+  reserveHeaderSpace?: boolean
   chat: ReactNode
   chatVisible: boolean
 }): React.JSX.Element {
+  const workspace = useAppStoreKey('activeWorktreeId')
+  const activeTab = useAppStoreKey('unifiedTabsByWorktree', (tabs) =>
+    Boolean(
+      workspace &&
+      tabs[workspace]?.some(
+        (tab) => tab.contentType === 'agent-session' || tab.contentType === 'room'
+      )
+    )
+  )
   const layout = useMakerMindWorkbenchLayout()
   const rootRef = useRef<HTMLDivElement | null>(null)
   const [availableWidth, setAvailableWidth] = useState(0)
@@ -39,9 +53,15 @@ export function MakerMindWorkbench({
     return () => observer.disconnect()
   }, [])
 
-  const showDesign = layout.designOpen
-  const showChat = layout.chatOpen
-  const contentAvailable = Math.max(0, availableWidth - 38)
+  const [project, setProject] = useState(false)
+  useEffect(() => {
+    const reveal = () => updateMakerMindWorkbenchLayout({ designOpen: true, chatOpen: true })
+    window.addEventListener('makermind-project-ready', reveal)
+    return () => window.removeEventListener('makermind-project-ready', reveal)
+  }, [])
+  const showDesign = project && (layout.designOpen || !activeTab)
+  const showChat = !project || (layout.chatOpen && activeTab)
+  const contentAvailable = Math.max(0, availableWidth - (project ? 38 : 0))
   const designWidth = showDesign
     ? showChat
       ? clampDesignWidth(
@@ -68,12 +88,16 @@ export function MakerMindWorkbench({
     const startWidth = designWidth
     const move = (moveEvent: PointerEvent): void => {
       const total = contentAvailable || DESIGN_MAX_WIDTH + CHAT_MIN_WIDTH
-      const maxDesign = Math.min(DESIGN_MAX_WIDTH, Math.max(DESIGN_MIN_WIDTH, total - CHAT_MIN_WIDTH))
-      const next = clampDesignWidth(
-        startWidth + (moveEvent.clientX - startX), total, true
+      const maxDesign = Math.min(
+        DESIGN_MAX_WIDTH,
+        Math.max(DESIGN_MIN_WIDTH, total - CHAT_MIN_WIDTH)
       )
+      const next = clampDesignWidth(startWidth + (moveEvent.clientX - startX), total, true)
       const bounded = Math.min(maxDesign, next)
-      updateMakerMindWorkbenchLayout({ designWidth: bounded, chatWidth: Math.max(CHAT_MIN_WIDTH, total - bounded) })
+      updateMakerMindWorkbenchLayout({
+        designWidth: bounded,
+        chatWidth: Math.max(CHAT_MIN_WIDTH, total - bounded)
+      })
     }
     const stop = (): void => {
       window.removeEventListener('pointermove', move)
@@ -94,14 +118,18 @@ export function MakerMindWorkbench({
   return (
     <div
       ref={rootRef}
-      data-maker-mind-workbench=""
+      data-maker-mind-workbench={project ? 'project' : 'chat'}
       className="relative flex h-full min-h-0 min-w-0 w-full overflow-hidden"
     >
       <div
-        className={showDesign ? `flex min-h-0 min-w-0 ${showChat ? 'shrink-0' : 'flex-1'}` : 'hidden'}
+        className={
+          showDesign ? `flex min-h-0 min-w-0 ${showChat ? 'shrink-0' : 'flex-1'}` : 'hidden'
+        }
         style={showDesign && showChat ? { width: designWidth } : undefined}
       >
         <MakerMindDesignWorkspace
+          onDesignChange={setProject}
+          reserveHeaderSpace={reserveHeaderSpace}
           inspectorHeight={layout.inspectorHeight}
           inspectorOpen={layout.inspectorOpen}
           onInspectorHeightChange={(inspectorHeight) =>
@@ -113,8 +141,9 @@ export function MakerMindWorkbench({
           onCollapse={() => updateMakerMindWorkbenchLayout({ designOpen: false })}
         />
       </div>
-      {!layout.designOpen ? (
+      {project && !showDesign ? (
         <aside className="flex w-8 shrink-0 flex-col items-center border-r border-border bg-sidebar py-2">
+          {reserveHeaderSpace ? <div className="h-9 shrink-0" /> : null}
           <Button
             type="button"
             variant="ghost"
@@ -141,7 +170,10 @@ export function MakerMindWorkbench({
           className="w-1.5 shrink-0 cursor-col-resize border-x border-border/70 bg-muted/30 outline-none hover:bg-accent focus-visible:bg-ring"
           onPointerDown={beginResize}
           onDoubleClick={() =>
-            updateMakerMindWorkbenchLayout({ designWidth: DESIGN_DEFAULT_WIDTH, chatWidth: CHAT_DEFAULT_WIDTH })
+            updateMakerMindWorkbenchLayout({
+              designWidth: DESIGN_DEFAULT_WIDTH,
+              chatWidth: CHAT_DEFAULT_WIDTH
+            })
           }
           onKeyDown={(event) => {
             if (event.key === 'ArrowLeft') {
@@ -163,10 +195,14 @@ export function MakerMindWorkbench({
 
       <TerminalWorkbenchContainer isVisible={chatVisible && showChat}>
         <div
-          className={showChat ? `relative flex min-h-0 min-w-0 ${showDesign ? 'shrink-0' : 'flex-1'}` : 'hidden'}
+          className={
+            showChat
+              ? `relative flex min-h-0 min-w-0 ${showDesign ? 'shrink-0' : 'flex-1'}`
+              : 'hidden'
+          }
           style={showChat && showDesign ? { width: chatWidth } : undefined}
         >
-          {showChat ? (
+          {project && showChat ? (
             <Button
               type="button"
               variant="ghost"
@@ -180,25 +216,28 @@ export function MakerMindWorkbench({
             </Button>
           ) : null}
           <div className="flex min-h-0 min-w-0 flex-1">{chat}</div>
+          {!project && !activeTab && chatVisible && <Landing />}
         </div>
       </TerminalWorkbenchContainer>
 
-      <aside className="flex w-8 shrink-0 flex-col items-center border-l border-border bg-sidebar py-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          title={showChat ? '收起对话边栏' : '展开 AI 对话'}
-          aria-label={showChat ? '收起对话边栏' : '展开 AI 对话'}
-          onClick={() => updateMakerMindWorkbenchLayout({ chatOpen: !showChat })}
-        >
-          {showChat ? (
-            <PanelRightClose className="size-3.5" />
-          ) : (
-            <PanelRightOpen className="size-3.5" />
-          )}
-        </Button>
-      </aside>
+      {project && activeTab && (
+        <aside className="flex w-8 shrink-0 flex-col items-center border-l border-border bg-sidebar py-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            title={showChat ? '收起对话边栏' : '展开 AI 对话'}
+            aria-label={showChat ? '收起对话边栏' : '展开 AI 对话'}
+            onClick={() => updateMakerMindWorkbenchLayout({ chatOpen: !showChat })}
+          >
+            {showChat ? (
+              <PanelRightClose className="size-3.5" />
+            ) : (
+              <PanelRightOpen className="size-3.5" />
+            )}
+          </Button>
+        </aside>
+      )}
     </div>
   )
 }

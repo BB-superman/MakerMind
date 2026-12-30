@@ -1,7 +1,8 @@
+import { MakerMindWordmark } from '@/components/brand/MakerMindLogo'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, LogIn, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
-import logo from '../../../../../resources/logo.png?url'
+import logo from '../../../../../resources/logo.svg?url'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
@@ -191,7 +192,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
             <ContextMenuTrigger asChild>
               <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'MakerMind')}>
                 <span className="titlebar-app-name-main">
-                  {t('auto.App.5096cbbc86', 'MakerMind')}
+                  <MakerMindWordmark width={88} />
                 </span>
               </div>
             </ContextMenuTrigger>

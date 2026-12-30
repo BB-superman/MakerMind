@@ -1,0 +1,90 @@
+[
+  {
+    "repo": "lsjosdv/esp32-sch-guard",
+    "url": "https://github.com/lsjosdv/esp32-sch-guard/blob/983160ed6faed8a9a3048f85f4174c9beae2f387/scripts/check_esp32.mjs#L79-L89",
+    "action": "沿目标网络遍历符合指定类型、恰有两脚且非主器件自身的元件，取另一脚网络或空值。",
+    "trigger": "审查 ESP32 使能、启动脚上拉或旁路连接时。",
+    "limit": "只走一跳，不验证阻容值、串联链路或实际电压。",
+    "verify": "对照原生网表检查上拉到正电源、错接地、另一端悬空和三端器件，另按芯片手册复核阻值。"
+  },
+  {
+    "repo": "shoufa56/PowerEDA-Skill",
+    "url": "https://github.com/shoufa56/PowerEDA-Skill/blob/afe2f1885ea83a2ff0979ca0b5ed95c11a33f34b/lib/calc/buck.js#L91-L105",
+    "action": "按最高输入电压求降压电感，向上取标准值后重算纹波、峰值、有效值与铜损。",
+    "trigger": "降压方案已有输出电压、电流、开关频率、输入上限和目标纹波比。",
+    "limit": "源码将纹波目标下限设为 0.2 A，直流电阻按电流粗估，固定的饱和与热裕量不能替代器件曲线。",
+    "verify": "用手册给出的温度及偏置下电感和电阻复算，扫输入与负载，对照稳态仿真纹波及峰值。"
+  },
+  {
+    "repo": "waahai/thermolens",
+    "url": "https://github.com/waahai/thermolens/blob/d0576240331a5c985ea61a54625f98d191ca6eb5/src/model/solve.ts#L44-L68",
+    "action": "按网格步长栅格化实际铜形，构造热输入并求二维稳态温度场，统计极值和高于 85 ℃ 的网格数，提取热点。",
+    "trigger": "已有铜形、耗散功率和热边界，需要比较布局热风险。",
+    "limit": "二维稳态不能推断瞬态结温，85 ℃ 为源码统计阈值，跨网格不可直接比较格数。",
+    "verify": "先用有解析解的导热问题校准，再减半网格步长对比峰值、热点坐标和超温面积，记录功率与边界假设。"
+  },
+  {
+    "repo": "yangweishi223/pinbridge",
+    "url": "https://github.com/yangweishi223/pinbridge/blob/affceac7ee75f2c49677bace1989428a9d1c83f7/pinbridge/audit_engine.py#L237-L256",
+    "action": "逐个查找固件配置引脚对应的原理图符号脚。缺脚时记录位号、期望网络、页路径、坐标及固件封装。",
+    "trigger": "已经匹配 MCU 配置和原理图主控器件。",
+    "limit": "缺少任一输入时未执行该检查，脚名未命中也可能是别名问题。",
+    "verify": "对照封装手册及原生符号，用有效脚、别名、封装缺脚三组配置验证定位和误报，禁止自动换脚。"
+  },
+  {
+    "repo": "zhou294/boardpact",
+    "url": "https://github.com/zhou294/boardpact/blob/238fec416687d9fd144e47956c90632dd7056c1c/boardpact/diff.py#L65-L84",
+    "action": "取新旧引脚名并集并排序，按脚比较前后网络，记录 MCU 料号及改网明细。",
+    "trigger": "候选改版与已接受版本都有硬件契约。",
+    "limit": "缺脚与空网络都回退为空字符串，可能漏掉未连接脚增删。",
+    "verify": "分别核对换网、已连脚删除、新增空脚及同名换芯片，另比较引脚存在性并复查固件映射。"
+  },
+  {
+    "repo": "zqlzuishuai/jlc-dfm-doctor",
+    "url": "https://github.com/zqlzuishuai/jlc-dfm-doctor/blob/2a7d2b9b49917cc112fb160d219f120df5fe1fca/src/jlc_dfm_doctor/rules/bom_rules.py#L39-L51",
+    "action": "对跨页同位号分组，仅当每项均有同一非空唯一标识时豁免，否则列出页名和元件编号。",
+    "trigger": "原理图包含多单元符号或跨页重号。",
+    "limit": "复制件错误沿用同一标识会被误豁免，缺标识的合法多单元也可能误报。",
+    "verify": "分别输入共享标识、不同标识、部分缺标识三组同位号记录，再对照原生物理封装数及 BOM 数量。"
+  },
+  {
+    "repo": "davlug3/pcb-design-skill",
+    "url": "https://github.com/davlug3/pcb-design-skill/blob/6bf06bed9b9b7ac08f757f4c929a06708fce0596/scripts/routing_feedback.py#L65-L73",
+    "action": "依次最小化未连接数、关键网络总线长、过孔数，未知或负的未连接数排后。",
+    "trigger": "同一网表、约束、阶段和关键网络集合的多个布线候选。",
+    "limit": "源码按零长度计入缺失的关键网络，不能据此判优，也不包含短路和制造检查。",
+    "verify": "用未布通短线、已布通长线、关键网络数据缺失和线长相同过孔数不同的候选测试，先独立核对整板连通和指标覆盖。"
+  },
+  {
+    "repo": "SPREsxm/claude-pcb-designer",
+    "url": "https://github.com/SPREsxm/claude-pcb-designer/blob/d808009800f78fa37bc13c009cf6070301d34c23/scripts/audit_release.py#L276-L294",
+    "action": "按分隔符拆分并统一位号大小写，展开同前缀且正向、端点差不超过 500 的范围，其他范围保留原记号供复核。",
+    "trigger": "装配物料表含合并位号或范围缩写。",
+    "limit": "转整数会抹去前导零，集合会折叠重复位号，需保留原文。",
+    "verify": "对照 R1-3、C2-C4、R3-C5、R3-1、R1-501、R1-502 和带前导零的条目，分别核对范围边界与原始数量。"
+  },
+  {
+    "repo": "cforcomputer/build-hardware-with-ai",
+    "url": "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/src/hwkit/bomcheck.py#L79-L101",
+    "action": "索引物料表位号并标记重复，读取位置表与可选网表，按焊盘数、装配属性及排除前缀筛选应装集合。",
+    "trigger": "板级清单、BOM 和贴片坐标表已生成。",
+    "limit": "排除坐标导出的器件仍可能需要人工装配，不能直接从采购数量扣除。",
+    "verify": "以正常贴装、禁装、仅排除坐标和跨行重号为样本，分别核对 BOM、CPL 与独立应装清单。"
+  },
+  {
+    "repo": "aklofas/kicad-happy",
+    "url": "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/kicad/scripts/pcb/routing.py#L493-L514",
+    "action": "沿线段含端点采样，查询参考层附近的实际填充铜形，排除过孔自身反焊盘后统计无覆盖采样点。",
+    "trigger": "铺铜回读后，已知参考层、铜区索引及采样半径。",
+    "limit": "跳过短于 0.1 mm 的线段，离散采样和邻域判定可能漏掉窄缝，覆盖不能证明低阻抗回流。",
+    "verify": "以连续平面、跨槽、窄缝及过孔反焊盘对照，细化间隔与半径，并用线段和铜区精确相交结果复核。"
+  },
+  {
+    "repo": "easyeda/easyeda-schematic-review-skill",
+    "url": "https://github.com/easyeda/easyeda-schematic-review-skill/blob/e025efc9dae1bd7018b4184426a0ee234ba2f811/scripts/merge-findings.mjs#L62-L83",
+    "action": "检查审查意见是否附证据，并在当前模型中回查器件唯一标识、脚号、网络名及 DRC 图元标识。",
+    "trigger": "合并模型意见与确定性审查报告之前。",
+    "limit": "各对象独立存在不代表脚与所述网络相连，部分空字段或未知证据类型也可能漏检。",
+    "verify": "用缺证据、失效图元、正确脚配错误但存在的网络、未知类型分别测试，再按原生网表逐端点验证归属。"
+  }
+]

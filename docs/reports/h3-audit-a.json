@@ -1,0 +1,257 @@
+[
+  {
+    "topic": "四候选的真实入口",
+    "code": [
+      "runtime/mm/placement-v2.mjs#L3-L13",
+      "runtime/mm/c3-build-pcb.mjs#L8-L18"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs#L20-L32",
+      "runtime/mm/c3-flow.mjs#L126-L150",
+      "runtime/mm/design-loop.mjs#L8-L9"
+    ],
+    "tests": [
+      "runtime/mm/placement-v2.test.mjs#L13-L34"
+    ],
+    "finding": "聊天解析未传候选编号。构建函数仅在指定编号时生成四案再选一案，默认单次摆位。测试依赖环境变量指定样本并直接调用生成器。",
+    "decision": "按可选编程入口记录，补从聊天选案和无效编号测试。",
+    "ids": [
+      "H2-L-71cfbde54c55acbc"
+    ]
+  },
+  {
+    "topic": "板框和固定尺寸",
+    "code": [
+      "runtime/mm/c3-board.mjs#L45-L49",
+      "runtime/mm/placement-v2.mjs#L6-L12",
+      "runtime/mm/c3-placement.mjs#L27-L33"
+    ],
+    "entry": [
+      "runtime/mm/c3-build-pcb.mjs#L13-L18",
+      "scripts/trial-c3.mjs#L6-L15"
+    ],
+    "tests": [
+      "runtime/mm/placement-v2.test.mjs#L14-L33"
+    ],
+    "finding": "基础板2200×1700 mil双层，候选宽高分别取上限1600和1350，专用坐标仅在两维正好达到上限时生效。试布拒绝候选尺寸与源板不同。",
+    "decision": "先区分硬锁板框和允许压缩的尺寸。补大板与单边小于上限用例，现有样本只断言一种尺寸。",
+    "ids": [
+      "MM-G-55197910a9180ed7"
+    ]
+  },
+  {
+    "topic": "锁定器件与失败隔离",
+    "code": [
+      "runtime/mm/c3-placement.mjs#L41-L55",
+      "runtime/mm/placement-v2.mjs#L8-L12"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs#L365-L380",
+      "runtime/mm/c3-build-pcb.mjs#L13-L16"
+    ],
+    "tests": [
+      "runtime/mm/c3-flow.test.mjs#L67-L84",
+      "runtime/mm/placement-v2.test.mjs#L19-L33"
+    ],
+    "finding": "改版从前版快照取锁定位姿覆盖锚点，位置非法抛错，单案异常会终止整个数组。测试包括锁键删除、两件锁定与越界。",
+    "decision": "逐案保留失败位号与原因，补单案失败后保留其他解的验证。不能由器件锁推断网络、板框或铜已锁定。",
+    "ids": [
+      "H2-L-388fe3baf4882c10"
+    ]
+  },
+  {
+    "topic": "封装包络与机械净空",
+    "code": [
+      "runtime/mm/c3-placement.mjs#L3-L19",
+      "runtime/mm/c3-placement.mjs#L36-L49"
+    ],
+    "entry": [
+      "runtime/mm/c3-placement.mjs#L22-L25",
+      "runtime/mm/c3-placement.mjs#L68-L72"
+    ],
+    "tests": [
+      "runtime/mm/placement-v2.test.mjs#L19-L33"
+    ],
+    "finding": "本体与焊盘合成轴对齐包络，器件间25 mil，一般退边10 mil。焊盘局部角非180度倍数时直接互换宽高，斜焊盘存在偏差。",
+    "decision": "锁定冲突测试没有覆盖偏心原点、斜焊盘及螺帽净空。补实际外形和孔槽复核。",
+    "ids": [
+      "MM-D-bc0295f05596",
+      "MM-R-28354594098cc237"
+    ]
+  },
+  {
+    "topic": "接口突出与退边",
+    "code": [
+      "runtime/mm/c3-placement.mjs#L31-L38",
+      "runtime/mm/c3-placement.mjs#L44-L55"
+    ],
+    "entry": [
+      "runtime/mm/c3-board.mjs#L59-L62",
+      "runtime/mm/c3-build-pcb.mjs#L15-L19"
+    ],
+    "tests": [
+      "runtime/mm/c3-board.test.mjs#L15-L26"
+    ],
+    "finding": "紧凑板J2默认位于800、180.5 mil，包络允许下探26 mil，退边按焊盘中心减原高度一半核12 mil，未按局部转角取投影。",
+    "decision": "现有电气测试不能证明插头可接近。按实际封装核开口法向、行程与转角退边。",
+    "ids": [
+      "H2-L-c33a76c5a0dab61a"
+    ]
+  },
+  {
+    "topic": "按端点摆放阻容",
+    "code": [
+      "runtime/mm/c3-placement.mjs#L34-L35",
+      "runtime/mm/c3-placement.mjs#L56-L74",
+      "runtime/mm/c3-placement.mjs#L91-L104"
+    ],
+    "entry": [
+      "runtime/mm/c3-board.mjs#L53-L65",
+      "runtime/mm/placement-v2.mjs#L6-L12"
+    ],
+    "tests": [
+      "runtime/mm/placement-v2.test.mjs#L20-L27"
+    ],
+    "finding": "固定八个阻容的目标位号与脚号，网格从40 mil起每20 mil取点，四向贪心。电气与均衡模式增加目标脚权重，3V3和GND通用权重为0.25。",
+    "decision": "测试只查候选差异与数量。补实际服务脚到去耦焊盘距离、回路及换件后的脚号。",
+    "ids": [
+      "MM-G-77e89f1fd92ee739",
+      "MM-R-ea18fd9568b8b9d6"
+    ]
+  },
+  {
+    "topic": "候选多样性与USB通道",
+    "code": [
+      "runtime/mm/c3-placement.mjs#L27-L35",
+      "runtime/mm/c3-placement.mjs#L56-L59",
+      "runtime/mm/c3-placement.mjs#L74-L90"
+    ],
+    "entry": [
+      "runtime/mm/placement-v2.mjs#L3-L12"
+    ],
+    "tests": [
+      "runtime/mm/placement-v2.test.mjs#L19-L26"
+    ],
+    "finding": "四案共享主要锚点，通道方案优先四只USB电阻，对J2至U2中心线左右各100 mil的区域交叠加罚。仅阻容移位也能通过现有去重断言。",
+    "decision": "按功能块位置、关键朝向与主通道拓扑去重。代价未证明实际通道可达，分别记录策略数和独立布局数。",
+    "ids": [
+      "MM-R-8ba388f2408f855a",
+      "MM-D-6d85c726fd30"
+    ]
+  },
+  {
+    "topic": "天线禁区与热距离",
+    "code": [
+      "runtime/mm/c3-placement.mjs#L36-L39",
+      "runtime/mm/c3-placement.mjs#L51-L55",
+      "runtime/mm/c3-placement.mjs#L106-L108"
+    ],
+    "entry": [
+      "scripts/trial-c3.mjs#L14-L19",
+      "runtime/mm/c3-independent-route.mjs#L13-L21"
+    ],
+    "tests": [
+      "runtime/mm/c3-placement.test.mjs#L16-L36"
+    ],
+    "finding": "按U2中心左右300 mil、纵向加225 mil至板顶返回天线区，试布作为禁区输入，摆位合法性未直接检查此区。热距离只取原点直线距离。",
+    "decision": "现有测试覆盖双层线孔与禁区记录。另核天线实际外形、器件禁放和导热路径，不能据距离判温升。",
+    "ids": [
+      "MM-F-cc4370a6c072",
+      "MM-R-044d65e8e562cda4"
+    ]
+  },
+  {
+    "topic": "试布锁定证据与覆盖",
+    "code": [
+      "scripts/trial-c3.mjs#L6-L19",
+      "scripts/trial-c3.mjs#L29-L41",
+      "runtime/mm/design-loop.mjs#L20-L29"
+    ],
+    "entry": [
+      "runtime/mm/design-loop.mjs#L44-L56",
+      "runtime/mm/design-loop.mjs#L63-L73"
+    ],
+    "tests": [
+      "runtime/mm/design-loop.test.mjs#L13-L31"
+    ],
+    "finding": "试布未传源板锁定表和按键侧，直接将locks设为真。仅信号开路触发布局试验，其余候选作为修复动作，不保证四案全测。修复测试使用注入布尔量。",
+    "decision": "锁定应比较前后位姿，缺证记未知。完整比较与失败重试分开统计。",
+    "ids": [
+      "H2-L-71cfbde54c55acbc",
+      "MM-R-86dc6a5cbf006ed7"
+    ]
+  },
+  {
+    "topic": "试布几何和规则输入",
+    "code": [
+      "runtime/mm/c3-independent-route.mjs#L13-L21",
+      "scripts/trial-c3.mjs#L17-L30"
+    ],
+    "entry": [
+      "scripts/trial-c3.mjs#L6-L12",
+      "runtime/mm/design-loop.mjs#L11-L19"
+    ],
+    "tests": [
+      "runtime/mm/design-loop.test.mjs#L8-L12",
+      "runtime/mm/c3-independent-route.test.mjs#L7-L20"
+    ],
+    "finding": "入口拒绝已有线孔铺铜的板，焊盘统一表达为零角矩形，脚本指定地网且禁区仅传天线。10 mil在此处进入指纹，未证明实际求解器使用该值。",
+    "decision": "现有测试检查地策略和未完成铜拒写。需比对求解配置与原生规则，补异形焊盘及多禁区对照。",
+    "ids": [
+      "MM-R-dfab9122ef7da99e"
+    ]
+  },
+  {
+    "topic": "副本验收与原生回读",
+    "code": [
+      "runtime/mm/c3-build-pcb.mjs#L19-L38",
+      "runtime/mm/c3-escape-review.mjs#L40-L53",
+      "runtime/mm/c3-placement.mjs#L135-L175"
+    ],
+    "entry": [
+      "runtime/mm/check-c3-placement.mjs#L8-L14"
+    ],
+    "tests": [
+      "runtime/mm/c3-placement.test.mjs#L6-L14",
+      "runtime/mm/c3-placement.test.mjs#L38-L58",
+      "runtime/mm/c3-escape-review.test.mjs#L21-L27"
+    ],
+    "finding": "仅摆位副本核网表、数量、模式和构建错误数，同封装净距另存。回读逐个消耗同号焊盘，容差0.1 mil及0.01度，只接受顶层。匹配与原生规则状态分别返回。",
+    "decision": "保留匹配、间距与原生检查三个结论。重复焊盘和物料一致性测试不证明四案均已原生验收。",
+    "ids": [
+      "H2-L-6c5cf3a69f8ad950"
+    ]
+  },
+  {
+    "topic": "取消时机",
+    "code": [
+      "runtime/mm/placement-v2.mjs#L6-L13",
+      "runtime/mm/c3-placement.mjs#L68-L104"
+    ],
+    "entry": [
+      "runtime/mm/c3-build-pcb.mjs#L15-L18",
+      "runtime/mm/c3-build-pcb.mjs#L28-L31"
+    ],
+    "tests": [
+      "runtime/mm/placement-v2.test.mjs#L7-L11"
+    ],
+    "finding": "生成器只在各策略开始前检查取消，网格搜索为同步循环。构建阶段另传信号。",
+    "decision": "现有测试仅含开始前取消，补长搜索中断和外部命令中断。",
+    "ids": []
+  },
+  {
+    "topic": "转接板局部优化另计",
+    "code": [
+      "runtime/mm/placement.mjs#L102-L121"
+    ],
+    "entry": [
+      "runtime/mm/carrier.mjs#L75-L92"
+    ],
+    "tests": [
+      "runtime/mm/placement.test.mjs#L10-L29"
+    ],
+    "finding": "转接板布线完成且评分、实铜检查具备后才尝试未锁阻容局部优化，另有过孔数与长度等回归判据。",
+    "decision": "单列转接板入口，不把其锁定与指标回归测试算作C3四候选覆盖。",
+    "ids": []
+  }
+]

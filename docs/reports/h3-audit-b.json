@@ -1,0 +1,282 @@
+[
+  {
+    "topic": "空板输入与追加边界",
+    "code": [
+      "runtime/mm/c3-independent-route.mjs#L13-L49",
+      "runtime/mm/copper-check.py#L383-L414"
+    ],
+    "entry": [
+      "runtime/mm/route-c3-copy.mjs#L12-L40",
+      "runtime/mm/c3-independent-route.mjs#L51-L66"
+    ],
+    "tests": [
+      "runtime/mm/c3-independent-route.test.mjs#L7-L25",
+      "runtime/mm/copper-escape.test.py#L143-L147"
+    ],
+    "finding": "C3正式副本入口拒绝已有铜，将盘转为零度矩形，路由器只收层1和12并取矩形边界。正式追加需完成、非空、无短断；预览追加只查待铺状态、非空和无地网铜。测试覆盖未完成拒绝、原生记录与重复端点，未见异形盘和真实旋转角保真测试。",
+    "decision": "保留两条路径的不同资格，普通副本与预览不可互换。引入异形封装前补真实盘形与物理层映射。",
+    "ids": []
+  },
+  {
+    "topic": "未铺铜几何连通",
+    "code": [
+      "runtime/mm/copper-check.py#L34-L117",
+      "runtime/mm/copper-check.py#L540-L558"
+    ],
+    "entry": [
+      "runtime/mm/layout-score.mjs#L32-L41",
+      "runtime/mm/copper-check.py#L383-L394"
+    ],
+    "tests": [
+      "runtime/mm/copper-check.test.py#L48-L79"
+    ],
+    "finding": "同网几何在共享层相交即归并，断网只列含焊盘的分量。异网短路按相交而非最小正间距判定，新增铜要求减少分量。断网与短路用例不能证明孔壁接触、悬空无盘残铜或制造间距。",
+    "decision": "保留预检，另核钻孔后实铜和未归属孤岛。",
+    "ids": [
+      "MM-R-77c307c214c7ec30"
+    ]
+  },
+  {
+    "topic": "受阻焊盘出线",
+    "code": [
+      "runtime/mm/copper-check.py#L420-L493",
+      "runtime/mm/copper-check.py#L574-L612"
+    ],
+    "entry": [
+      "runtime/mm/layout-score.mjs#L94-L109"
+    ],
+    "tests": [
+      "runtime/mm/copper-escape.test.py#L59-L109"
+    ],
+    "finding": "优先同层直达和局部搜索，通孔对可试底层。按地网及3V3取20密耳，其他取10密耳，异网净距固定10密耳。测试覆盖单侧受阻、双侧偏移、禁区和无网障碍。未从网络类读取局部线宽与区域覆盖优先级。",
+    "decision": "当前限已匹配板规的双层候选，补按支路实测出线宽度及盘边重叠。",
+    "ids": [
+      "MM-I-272aff07c9f6"
+    ]
+  },
+  {
+    "topic": "双孔下穿和折线扇出",
+    "code": [
+      "runtime/mm/copper-check.py#L272-L361",
+      "runtime/mm/copper-check.py#L564-L572"
+    ],
+    "entry": [
+      "runtime/mm/copper-check.py#L613-L624",
+      "runtime/mm/layout-score.mjs#L94-L109"
+    ],
+    "tests": [
+      "runtime/mm/copper-congestion.test.py#L10-L29",
+      "runtime/mm/copper-escape.test.py#L73-L88"
+    ],
+    "finding": "直射以50至120密耳离散半径探孔，地面模式直出少于两条才试弯折，试弯折时总候选数达到五条即停，采用外径24钻径12密耳双孔。测试回放折线连接、斜段及障碍净距；未证明任意钻径或盲埋孔可用。",
+    "decision": "保留同层失败后的有限备选，另核换层孔对参考面开窗的影响。",
+    "ids": [
+      "MM-I-272aff07c9f6"
+    ]
+  },
+  {
+    "topic": "多次序解堵和整轮择优",
+    "code": [
+      "runtime/mm/copper-check.py#L379-L380",
+      "runtime/mm/copper-check.py#L493-L536",
+      "runtime/mm/copper-check.py#L637-L694"
+    ],
+    "entry": [
+      "runtime/mm/layout-score.mjs#L94-L109"
+    ],
+    "tests": [
+      "runtime/mm/copper-congestion.test.py#L30-L37",
+      "runtime/mm/copper-escape.test.py#L110-L142"
+    ],
+    "finding": "最多三轮从空板重建，地面模式将失败分量的跨岛边提前。每网表层与下穿各4800节点，逐边1200及2400。按完成、短路、断网、缺边、孔数整轮择优，未按线长或共享通道密度打分。测试涵盖跨岛边前置、孤立点和预算留痕。",
+    "decision": "保留逐轮失败证据。重排不能证明已实现冻结其他网络的局部拆线重布。",
+    "ids": [
+      "MM-K-76b05ccda027"
+    ]
+  },
+  {
+    "topic": "地网预览隔离",
+    "code": [
+      "runtime/mm/design-loop.mjs#L11-L19",
+      "runtime/mm/copper-check.py#L411-L414",
+      "runtime/mm/copper-check.py#L626-L632",
+      "runtime/mm/copper-check.py#L655-L668"
+    ],
+    "entry": [
+      "scripts/preview-c3-ground.mjs#L17-L39",
+      "scripts/preview-c3-ground.mjs#L51-L70"
+    ],
+    "tests": [
+      "runtime/mm/design-loop.test.mjs#L8-L14",
+      "runtime/mm/copper-escape.test.py#L31-L58"
+    ],
+    "finding": "普通双层低速板和符合例外的温湿度板可选GND，排除隔离、模拟地及大电流。只从待布集合移除GND，信号预览始终未完成，保留地网与信号断网证据。单测覆盖特殊地、无信号断网与有信号断网。",
+    "decision": "维持预览不可生产。脚本仅在诊断为断开或铺铜证据失败时显式否决地连通，诊断未知时仍依赖原生检查，需分开显示。",
+    "ids": []
+  },
+  {
+    "topic": "双面重铺持久性",
+    "code": [
+      "runtime/mm/c3-pour.mjs#L12-L41",
+      "runtime/mm/c3-pour.mjs#L46-L58",
+      "runtime/mm/c3-pour.mjs#L92-L107"
+    ],
+    "entry": [
+      "scripts/preview-c3-ground.mjs#L51-L56"
+    ],
+    "tests": [
+      "runtime/mm/c3-pour.test.mjs#L9-L19"
+    ],
+    "finding": "矩形地面固定内缩20密耳，顶边按天线区域下沿截短。检查创建和重开后的双层父标识、网名、实心形状以及非零填充计数一致。测试覆盖缺失关联和路径变化，等数量不同铜形仍需独立判断。",
+    "decision": "保留持久性检查，增加填充几何差分，不以记录数替代地连通。",
+    "ids": [
+      "MM-K-d00e806014a4",
+      "MM-K-494dcd26362f"
+    ]
+  },
+  {
+    "topic": "地铜解析与锚点",
+    "code": [
+      "runtime/mm/ground-analysis.py#L12-L44",
+      "runtime/mm/ground-analysis.py#L87-L146",
+      "runtime/mm/ground-analysis.py#L160-L174"
+    ],
+    "entry": [
+      "scripts/preview-c3-ground.mjs#L46-L50",
+      "scripts/preview-c3-ground.mjs#L58-L66"
+    ],
+    "tests": [],
+    "finding": "填充坐标按10密耳转换，弧弦误差上限0.0001毫米，面与描边分开，固定J2.B1A12作为唯一入口，输入按文件路径核对。直接使用路由输入的地盘与普通孔外形，未按实际钻孔扣铜。未见针对该解析器的独立测试。",
+    "decision": "保留C3限定，需验证过期同路径快照、孔壁相切、弧与多环、孤立地盘及其他供电锚点。",
+    "ids": [
+      "MM-K-494dcd26362f",
+      "MM-K-c34f8ccfc129"
+    ]
+  },
+  {
+    "topic": "跨岛缝合点提议",
+    "code": [
+      "runtime/mm/ground-analysis.py#L47-L84"
+    ],
+    "entry": [
+      "scripts/preview-c3-ground.mjs#L27-L45"
+    ],
+    "tests": [],
+    "finding": "从已达岛出发找另一面未达岛，实铜各内缩13密耳，障碍外扩23密耳，候选区面积须大于0.01平方毫米。按最大交叠区取代表点，24/12密耳孔中心周围36密耳立即占位。脚本对比父副本摘要及信号铜。未见该缝合算法的直接回归。",
+    "decision": "仅作提议，需验证同层孤岛不可直通、狭缝选点、重铺后重新分岛及钻孔环接触。",
+    "ids": [
+      "MM-I-00f20d8224d6",
+      "MM-W-bb1cff995957"
+    ]
+  },
+  {
+    "topic": "铺铜前地线桥接",
+    "code": [
+      "resources/easyeda/skills/makermind-hardware/scripts/ground-bridge.mjs#L7-L44",
+      "resources/easyeda/skills/makermind-hardware/scripts/ground-bridge.mjs#L46-L104"
+    ],
+    "entry": [
+      "runtime/mm/c3-bend-repair.mjs#L21-L29",
+      "runtime/mm/route-c3-copy.mjs#L44-L56"
+    ],
+    "tests": [
+      "runtime/mm/c3-ground.test.mjs#L12-L33",
+      "runtime/mm/c3-pour.test.mjs#L26-L38"
+    ],
+    "finding": "无铺铜且四个板框点才尝试，取顶层地线和地孔，特例用两块顶面地盘无孔桥接。测试覆盖既有孔、受阻、天线禁区与保留原记录。此路径会主动追加地铜，与跳过地走线的平面预览不同。",
+    "decision": "仅在已明确允许地线的修复副本评估；地面策略下不得自动套用桥接结果。",
+    "ids": []
+  },
+  {
+    "topic": "连续转角和可选外部评分",
+    "code": [
+      "resources/easyeda/skills/makermind-hardware/scripts/board-quality.mjs#L4-L85",
+      "resources/easyeda/skills/makermind-hardware/scripts/board-quality.mjs#L113-L115",
+      "runtime/mm/c3-community-score.mjs#L3-L17",
+      "runtime/mm/layout-score.mjs#L143-L180"
+    ],
+    "entry": [
+      "runtime/mm/c3-independent-route.mjs#L66-L72",
+      "scripts/preview-c3-ground.mjs#L51-L56"
+    ],
+    "tests": [
+      "runtime/mm/c3-quality.test.mjs#L5-L41"
+    ],
+    "finding": "本地按网、层、斜率合并连续斜段检查3毫米，方向容差1度。碎段小于0.5毫米和最近地孔超过1毫米进入复核；仅部分指标阻塞。外部评分缺失可能返回不可用。测试含反向拆段、分支及近地孔。",
+    "decision": "保留独立本地检查，评分不可用需单列；近孔未证明双面参考可达。",
+    "ids": [
+      "MM-I-3f051b1e3220",
+      "MM-I-99b309a981ec"
+    ]
+  },
+  {
+    "topic": "折点清理与锁定保护",
+    "code": [
+      "resources/easyeda/skills/makermind-hardware/scripts/repair-bends.mjs#L60-L89",
+      "resources/easyeda/skills/makermind-hardware/scripts/repair-bends.mjs#L106-L159"
+    ],
+    "entry": [
+      "runtime/mm/c3-bend-repair.mjs#L21-L35",
+      "runtime/mm/route-c3-copy.mjs#L68-L86"
+    ],
+    "tests": [
+      "runtime/mm/c3-bend-repair.test.mjs#L11-L40",
+      "runtime/mm/c3-bend-repair.test.mjs#L59-L72"
+    ],
+    "finding": "局部滑移只处理层一二直线，遇带网圆弧要求人工复核。排除锁定、分组、锚定和不允许的分叉。传入几何时按冲突减少且不新增或恶化筛选。测试检查三通、锁定、出线及盘孔障碍。未见这条调用链执行自动删除短尾或冗余铜。",
+    "decision": "保留局部重接；不能把新路径共线简化报告为既有整板自动清理。",
+    "ids": [
+      "MM-R-e08d86773e5cfb39"
+    ]
+  },
+  {
+    "topic": "移孔后端点复核",
+    "code": [
+      "resources/easyeda/skills/makermind-hardware/scripts/repair-bends.mjs#L166-L200",
+      "runtime/mm/c3-bend-repair.mjs#L87-L123"
+    ],
+    "entry": [
+      "runtime/mm/route-c3-copy.mjs#L81-L99",
+      "runtime/mm/c3-bend-repair.mjs#L35-L54"
+    ],
+    "tests": [
+      "runtime/mm/c3-bend-repair.test.mjs#L41-L58"
+    ],
+    "finding": "仅普通过孔，两侧恰好不同层两条连接，板边留孔半径加12密耳；回读对比原网、孔径、线宽、层及两个外端。测试含锁定和支化拒绝，不覆盖多层复杂孔栈。",
+    "decision": "保持双层限制，补过孔附近同网分叉、板边临界和移动后实铜对照。",
+    "ids": []
+  },
+  {
+    "topic": "有限修复与候选择优",
+    "code": [
+      "runtime/mm/c3-bend-repair.mjs#L21-L84"
+    ],
+    "entry": [
+      "runtime/mm/route-c3-copy.mjs#L44-L101"
+    ],
+    "tests": [
+      "runtime/mm/c3-bend-repair.test.mjs#L11-L58"
+    ],
+    "finding": "主流程按剩余尝试计数从三次扣减，地线或成对修复单次。间距采纳另需原件和候选不变、指纹一致、原生通过、无未连、两项违规下降且孔线数量不变。测试引用为局部几何，未证明跨轮预算和原生重开。",
+    "decision": "区分函数返回候选与主流程实际采纳，补连续失败、原件变动与预算耗尽的事务回归。",
+    "ids": []
+  },
+  {
+    "topic": "载板预检断网补线",
+    "code": [
+      "runtime/mm/copper-check.py#L205-L269",
+      "runtime/mm/layout-score.mjs#L45-L81"
+    ],
+    "entry": [
+      "runtime/mm/layout-score.mjs#L143-L155"
+    ],
+    "tests": [
+      "runtime/mm/copper-check.test.py#L16-L47"
+    ],
+    "finding": "仅非原生评分且启用载板选项、几何失败时进入。已有异网接触直接停止，写独立修复前快照，顶层直达或有限搜索，复算通过才采纳。测试覆盖桥接、阻挡和搜索预算，未覆盖写快照失败。",
+    "decision": "保留独立修复前证据，区分预检补线与原生工程修复。",
+    "ids": [
+      "MM-W-01c7540c38aa"
+    ]
+  }
+]

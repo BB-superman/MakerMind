@@ -1,6 +1,6 @@
 {
-  "stage": "H4",
-  "state": "离线评分开发",
+  "stage": "H5",
+  "state": "离线布局开发",
   "sequence": [
     "H2",
     "H3",
@@ -76,6 +76,20 @@
       "索引和联合报告": {
         "file": "docs/reports/h3-review.md",
         "sha256": "842b438e5ba8b979b26ab6219fe45032e95a11216aaab7c9dc6bf37a8887e2db"
+      }
+    },
+    "H4": {
+      "十维测量": {
+        "file": "docs/reports/h4-results.json",
+        "sha256": "f18df110b8e70c0032a9caf53f42ed196206770428c404007e2586ca8c0c5b24"
+      },
+      "四阶段评价": {
+        "file": "docs/reports/h4-offline.md",
+        "sha256": "4dbe619e50b02faa7d4a9ab5ccbf891cab2f74775d86d26c133b3fced9f6003d"
+      },
+      "规则五类离线样例": {
+        "file": "docs/reports/h4-results.json",
+        "sha256": "f18df110b8e70c0032a9caf53f42ed196206770428c404007e2586ca8c0c5b24"
       }
     }
   },

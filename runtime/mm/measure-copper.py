@@ -98,6 +98,10 @@ def measure(board, rules, stage):
             if distance==0 or distance+1e-9<rules["minClearance"]:
                 issue("short" if distance==0 else "clearance",a["net"],distance,rules["minClearance"],
                       "异网铜形接触或净距不足 "+b["id"],"调整铜形或路径",a)
+    if post:
+        for source,(net,target) in rules.get("referenceLayers",{}).items():
+            if int(source) not in layers or target==int(source) or target not in planes.get(net,{}).get("layers",[]):
+                issue("referenceUnknown",net,target,"declared reference layer","缺少有效的参考铜层映射","按实际叠层复核",severity="unknown")
     groups={}
     for net in sorted({c["net"] for c in copper if c["net"]} | set(planes)):
         components=islands(copper,net)

@@ -18,6 +18,27 @@ class CopperTest(unittest.TestCase):
     def codes(self,stage="postPour"):
         return {i["code"] for i in measure(self.board,self.rules,stage)["issues"]}
 
+    def test_incomplete_evidence(self):
+        self.rules["referenceLayers"]={"1":["G",1]}
+        self.assertIn("referenceUnknown",self.codes())
+        del self.rules["referenceLayers"]
+        self.board["vias"][0]["drill"]=.8
+        with self.assertRaises(ValueError):
+            self.codes()
+        self.board["vias"]=[]
+        del self.rules["planes"]["G"]["minNeck"]
+        with self.assertRaises(KeyError):
+            self.codes()
+
+    def test_minimum_copper_spacing(self):
+        self.board["pours"][0]["holes"]=[[[1.5,1.5],[3,1.5],[3,3],[1.5,3]]]
+        self.board["pads"].append(dict(ref="X",pin=1,x=2,y=2,net="S",width=.6,height=.6,layer=1))
+        self.assertEqual(self.codes(),set())
+        self.board["pads"][-1]["x"]=1.999
+        self.assertIn("clearance",self.codes())
+        self.board["pads"][-1]["x"]=1.8
+        self.assertIn("short",self.codes())
+
     def test_contact(self):
         self.assertEqual(self.codes(),set())
         result=measure(self.board,self.rules,"final")

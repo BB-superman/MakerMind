@@ -1,3 +1,4 @@
+import { ExtensionMarket } from './ExtensionMarket'
 import { openMcpServersSettings } from '../settings/navigation/open-mcp-servers-settings'
 import { useEffect, useState } from 'react'
 import { useAppStore } from '@/store'
@@ -391,6 +392,7 @@ export function MakerMindPanel({ page }: { page: Page }) {
               <strong>扩展中心</strong>
               <Button size="sm" variant="outline" onClick={() => openMcpServersSettings({kind:'local'})}>管理 MCP 服务</Button>
             </div>
+            <ExtensionMarket />
             <p>内置嘉立创 Skill 始终可用。第三方说明经启用后可由聊天读取，不运行脚本。</p>
             <input className="w-full rounded border bg-transparent p-2" aria-label="GitHub Skill 地址"
               placeholder="GitHub 仓库、目录或 SKILL.md 链接" value={github} onChange={e=>setGithub(e.target.value)} />

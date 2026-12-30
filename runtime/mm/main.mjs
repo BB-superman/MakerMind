@@ -1,3 +1,4 @@
+import {marketService} from "./market.mjs";
 import {climateActions} from "./c3-flow.mjs";
 import {extensionSkills} from "./extension-skills.mjs";
 import {createRevision,decideRevision,revisionView} from "./carrier-revisions.mjs";
@@ -434,6 +435,7 @@ export async function startMakerMind() {
       throw cause;
     }
   }
+  const market=marketService({eda,audit});
   const skills = extensionSkills(join(folder,"github-skills"),{ list: listSkills, inspect: inspectSkill });
   const requirements = new RequirementsStore(join(folder, "project-metadata"));
   function metadataKey(project) {
@@ -853,6 +855,8 @@ export async function startMakerMind() {
         changes, queue, findings:uuid && report?.project?.uuid === uuid ? report.findings?.length : undefined};
     }
     try {
+    if(op==="market-list")return market.list(args.refresh===true)
+    if(op==="market-install")return market.install(args)
     if(op==='reference')return reference(args.key)
     if(op==="startup-state")return startupState
     if(op==="skills-list")return skills.list({ refresh: args?.refresh === true },true)

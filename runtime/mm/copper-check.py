@@ -26,6 +26,7 @@ import heapq
 import sys
 from shapely import Point, LineString, box, STRtree
 from shapely.affinity import rotate
+from shapely.ops import nearest_points
 
 
 def islands(objs, net):
@@ -67,11 +68,19 @@ def geometry(board):
                          layers=[1, 2] if through else [item["layer_id"]]))
 
     for p in board["pads"]:
-        if p["pad_shape"] != "RECT":
-            raise ValueError("Only RECT pads supported")
         x, y = p["x_mm"], p["y_mm"]
         w, h = p["width_mm"]/2, p["height_mm"]/2
-        add(p, "pad", rotate(box(x-w, y-h, x+w, y+h), p["angle_deg"] or 0), p["pad_type"] == "TH")
+        if p["pad_shape"] == "RECT":
+            shape = box(x-w, y-h, x+w, y+h)
+        elif p["pad_shape"] in ("OVAL", "CIRCLE"):
+            dx, dy = max(0, w-h), max(0, h-w)
+            spine = LineString([(x-dx,y-dy), (x+dx,y+dy)]) if dx or dy else Point(x,y)
+            shape = spine.buffer(min(w,h), quad_segs=64)
+        else:
+            raise ValueError("Unsupported pad shape: " + str(p["pad_shape"]))
+        angle = p.get("angle_deg") or 0
+        add(p, "pad", rotate(shape, angle, origin=(x,y)) if angle else shape,
+            p.get("pad_type") == "TH" or p["layer_id"] == 12)
     for t in board["lines"]:
         add(t, "track", LineString([t["start_mm"], t["end_mm"]]).buffer(t["width_mm"]/2))
     for v in board["vias"]:
@@ -80,8 +89,14 @@ def geometry(board):
     return objs
 
 
-def check(board):
-    objs = geometry(board)
+def keepouts(board):
+    return [dict(id=f"keepout-{i}", net=None, kind="keepout", shape=box(*rect), layers=[1, 2])
+            for i, rect in enumerate(board.get("keepouts_mm", []))]
+
+
+def check(board, objs=None):
+    if objs is None:
+        objs = geometry(board)
     opens, shorts = {}, []
     for net in sorted({o["net"] for o in objs if o["net"]}):
         groups = islands(objs, net)
@@ -110,7 +125,7 @@ def bridges(a, b):
     return [[a, [x+u, y+v], b], [a, [b[0]-u, b[1]-v], b]]
 
 
-def detour(start, goal, obstacles, boundary, radius, evidence):
+def detour(start, goal, obstacles, boundary, radius, evidence, budget=5000):
     # Eight directions, 10 mil steps, an off-grid elbow at the destination.
     step = 0.254
     tree = STRtree([o["shape"] for o in obstacles])
@@ -120,10 +135,12 @@ def detour(start, goal, obstacles, boundary, radius, evidence):
         return boundary.covers(line) and not len(tree.query(
             line, predicate="dwithin", distance=radius + 0.254001))
 
+    evidence["expanded"] = 0
+    if any(len(tree.query(Point(p), predicate="dwithin", distance=radius+0.254001)) for p in (start,goal)):
+        return None
     queue = [(math.dist(start, goal), 0, tuple(start), (), [start])]
     costs = {}
-    evidence["expanded"] = 0
-    while queue and evidence["expanded"] < 5000:
+    while queue and evidence["expanded"] < budget:
         _, cost, point, incoming, path = heapq.heappop(queue)
         if cost > costs.get((point, incoming), math.inf):
             continue
@@ -164,11 +181,11 @@ def repair(board, pair=None):
         if len(groups) != 2:
             continue
         pads = {p["id"]: [p["x_mm"], p["y_mm"]] for p in board["pads"]
-                if p["net"] == net and p["layer_id"] == 1}
+                if p["net"] == net and p["layer_id"] in (1, 12)}
         paths = [path for a in groups[0] for b in groups[1] if a in pads and b in pads
                  for path in bridges(pads[a], pads[b])]
         width = 20 if net in ("GND", "3V3") else 10
-        obstacles = [o for o in geometry(board) if o["net"] != net and 1 in o["layers"]]
+        obstacles = [o for o in geometry(board) + keepouts(board) if o["net"] != net and 1 in o["layers"]]
         radius = width * 0.0254 / 2
         bounds = board.get("bounds_mm")
         boundary = box(*bounds).buffer(-radius-0.3048) if bounds else None
@@ -198,8 +215,8 @@ def repair(board, pair=None):
                     continue
             else:
                 path = direct[index]
-            trace = LineString(path).buffer(radius)
-            blocked = [o["id"] for o in obstacles if trace.distance(o["shape"]) < 0.254]
+            trace = LineString(path)
+            blocked = [o["id"] for o in obstacles if trace.distance(o["shape"]) < radius + 0.254001]
             if bounds and not boundary.covers(LineString(path)):
                 blocked.append("board edge")
             attempt.update(path_mm=path, blocked=blocked)
@@ -219,9 +236,10 @@ def repair(board, pair=None):
     return dict(attempts=attempts, tracks=tracks)
 
 
-def underpass(board, net, start, goal):
+def underpass(board, net, start, goal, objects=None, evidence=None, budget=0):
     """Fan out to two through vias and cross on the bottom. All dimensions in mm."""
-    objects = geometry(board)
+    if objects is None:
+        objects = geometry(board) + keepouts(board)
     width = 20 if net in ("3V3", "GND") else 10
     radius = width * 0.0127
     outline = box(*board["bounds_mm"])
@@ -252,14 +270,25 @@ def underpass(board, net, start, goal):
         return [round(c/0.0254,6) for c in pt]
 
     candidates = []
-    for a in exits(start):
-        for b in exits(goal):
+    starts, goals = list(exits(start)), list(exits(goal))
+    if evidence is not None:
+        evidence["viaExits"] = [len(starts),len(goals)]
+    detours = []
+    for a in starts:
+        for b in goals:
             if math.dist(a,b) < 0.864:
                 continue
+            detours.append((math.dist(start,a)+math.dist(a,b)+math.dist(b,goal),a,b))
             for path in bridges(a,b):
                 if clear(bottom, path):
                     length = math.dist(start,a)+LineString(path).length+math.dist(b,goal)
                     candidates.append((length, path))
+    if not candidates and detours and budget and evidence is not None:
+        _,a,b = min(detours)
+        obstacles = [o for o in objects if o["net"] != net and 2 in o["layers"]]
+        path = detour(a, b, obstacles, boundary, radius, evidence, budget)
+        if path and clear(bottom,path):
+            candidates.append((LineString(path).length,path))
     if not candidates:
         return None
     _, path = min(candidates)
@@ -286,56 +315,230 @@ def apply_copper(board, tracks, vias):
 
 
 def route_all(board, allow_vias=True):
-    """Connect nearest disconnected terminals, recomputing copper islands after each edge."""
-    if any(p["layer_id"] != 1 for p in board["pads"]):
-        raise ValueError("Only top-side placement supported")
+    """Shortest terminal pairs first. Only return copper for a fully connected board."""
     if board["lines"] or board["vias"] or not board.get("bounds_mm"):
         raise ValueError("Expected a blank rectangular board")
-    points = {p["id"]: (p["x_mm"], p["y_mm"]) for p in board["pads"]}
-    tracks, vias, history, rejected = [], [], [], set()
-    while True:
-        report = check(board)
-        if report["shorts"] or not report["opens"]:
-            break
-        pairs = sorted((math.dist(points[a], points[b]), net, a, b)
-                       for net, groups in report["opens"].items()
-                       for i, group in enumerate(groups) for other in groups[i+1:]
-                       for a in group for b in other)
-        available = [p for p in pairs if tuple(sorted(p[2:])) not in rejected]
-        if available and len(rejected) < 12:
-            _, net, a, b = available[0]
-            result = repair(board, (net, [[a], [b]]))
-            history.append(dict(net=net, pads=[a,b], attempts=result["attempts"]))
-            if not result["tracks"]:
-                rejected.add(tuple(sorted((a,b))))
-                continue
-            tracks.extend(result["tracks"])
-            board = apply_copper(board,result["tracks"],[])
-            rejected.clear()
+    pads = board["pads"]
+    tracks, vias, history = [], [], []
+    objects = geometry(board)
+    zones = keepouts(board)
+    report = check(board, objects)
+
+    def fail(reason):
+        return dict(complete=False, tracks=[], vias=[], history=history, reason=reason, report=report)
+
+    if any(p["layer_id"] not in (1, 12) for p in pads):
+        return fail("unsupported pad layer")
+    points = {p["id"]: (p["x_mm"], p["y_mm"]) for p in pads}
+    if len(points) != len(pads):
+        return fail("duplicate pad id; assign unique physical terminal ids")
+    if report["shorts"]:
+        return fail("input pad short")
+    if not any(p["net"] for p in pads):
+        return fail("no named terminals")
+    if len({points[p["id"]] for p in pads if p["net"]}) != sum(bool(p["net"]) for p in pads):
+        return fail("coincident pad centres; physical terminal review required")
+    through = {o["id"] for o in objects if 2 in o["layers"]}
+    outline = box(*board["bounds_mm"])
+    # Adding copper never frees an already blocked direct path. Reuse the
+    # physical endpoint list instead of restarting every failed net each turn.
+    pairs = sorted((math.dist(points[a], points[b]), net, a, b)
+                   for net, groups in report["opens"].items()
+                   for i, group in enumerate(groups) for other in groups[i+1:]
+                   for a in group for b in other)
+    pending = report["opens"].copy()
+    rejected = []
+    blocked = {}
+    pad_objects = objects + zones
+    pad_tree = STRtree([o["shape"] for o in pad_objects])
+    terminals = {}
+    offsets = {}
+    conflicts = []
+    for o in objects:
+        net, key = o["net"], o["id"]
+        if net not in pending:
             continue
-        if not allow_vias:
-            break
-        for _,net,a,b in pairs[:12]:
-            bridge = underpass(board,net,points[a],points[b])
-            event = dict(net=net,pads=[a,b],strategy="underpass",accepted=False)
-            history.append(event)
-            if not bridge:
+        centre = Point(points[key])
+        radius = (20 if net in ("GND", "3V3") else 10)*0.0127
+        for j in pad_tree.query(centre, predicate="dwithin", distance=radius+0.254001):
+            other = pad_objects[j]
+            if net == other["net"]:
                 continue
-            trial = apply_copper(board,*bridge)
-            after = check(trial)
-            if after["shorts"] or len(after["opens"].get(net,[])) >= len(report["opens"][net]):
+            for layer in set(o["layers"]) & set(other["layers"]):
+                gap = (centre.distance(other["shape"]) - radius)/0.0254
+                blocked.setdefault((key, layer), []).append(dict(
+                    obstacle=other["id"], clearance_mil=round(gap,4)))
+                terminals.setdefault((key,layer), []).append(other)
+        for layer in o["layers"]:
+            pin = key, layer
+            if pin not in blocked:
                 continue
-            event.update(accepted=True,vias=bridge[1])
-            board = trial
-            tracks.extend(bridge[0])
-            vias.extend(bridge[1])
-            rejected.clear()
+            details = blocked[pin]
+            normals = []
+            for other in terminals[pin]:
+                closest = nearest_points(centre, other["shape"])[1]
+                gap = centre.distance(closest)
+                if gap:
+                    normals.append(((centre.x-closest.x)/gap, (centre.y-closest.y)/gap, gap))
+            opposed = any(x*u+y*v < -0.95 for x,y,_ in normals for u,v,_ in normals)
+            info = dict(pad=key, layer=layer, net=net, obstacles=details,
+                        constraint="bilateral" if opposed else "single-sided" if len(details)==1 else "multiple")
+            conflicts.append(info)
+            if opposed:
+                # Probe both ends of the long axis. The circular track end
+                # must retain at least 40% radius overlap beyond the pad edge.
+                x0,y0,x1,y1 = o["shape"].bounds
+                axis = 1 if y1-y0 >= x1-x0 else 0
+                for sign in (-1,1):
+                    xy = list(points[key])
+                    xy[axis] = round(((x0,y0) if sign<0 else (x1,y1))[axis]+sign*radius*0.56,6)
+                    pt = Point(xy)
+                    if pt.distance(o["shape"]) > radius*0.6 or not outline.buffer(-radius-0.3048).covers(pt):
+                        continue
+                    near = pad_tree.query(pt, predicate="dwithin", distance=radius+0.254001)
+                    if any(pad_objects[i]["net"] != net and layer in pad_objects[i]["layers"] for i in near):
+                        continue
+                    offsets[pin] = tuple(xy)
+                    info["offset_mm"] = xy
+                    del blocked[pin]
+                    break
+                continue
+            if len(details) != 1 or not normals:
+                continue
+            dx,dy,gap = normals[0]
+            # Offset away from one neighbouring pin only. The round end must
+            # continue to overlap the owning pad by at least half its radius.
+            for extra in (0.005,0.0254,0.0508):
+                move = radius+0.254-gap+extra
+                xy = round(centre.x+dx*move,6), round(centre.y+dy*move,6)
+                pt = Point(xy)
+                if pt.distance(o["shape"]) > radius/2 or not outline.buffer(-radius-0.3048).covers(pt):
+                    continue
+                near = pad_tree.query(pt, predicate="dwithin", distance=radius+0.254001)
+                if any(pad_objects[i]["net"] != net and layer in pad_objects[i]["layers"] for i in near):
+                    continue
+                offsets[pin] = xy
+                info["offset_mm"] = xy
+                del blocked[pin]
+                break
+    remaining = {net: 4800 for net in pending}
+    # Reserve constrained exits before routing longer, less constrained nets.
+    first = {}
+    for row in pairs:
+        if not any((key,1) in blocked for key in row[2:]):
+            for key in row[2:]:
+                if (key,1) in offsets:
+                    first.setdefault(key, row)
+    # Connect the middle pin of a fine-pitch three-pin row before its
+    # neighbours can join across its escape channel.
+    middle = set()
+    for length, net, a, b in pairs:
+        if length > 2.54:
             break
+        line = LineString([points[a], points[b]])
+        for i in pad_tree.query(line, predicate="intersects"):
+            o = pad_objects[i]
+            if o["kind"] == "pad" and o["net"] and o["net"] != net:
+                middle.add(o["id"])
+    for row in pairs:
+        if row[0] > 2.54:
+            break
+        if not any((key,1) in blocked for key in row[2:]):
+            for key in row[2:]:
+                if key in middle:
+                    first.setdefault(key,row)
+    priority = set(first.values())
+    pairs.sort(key=lambda row: (row not in priority, row[1] in ("GND","3V3")))
+
+    def connected(net, a, b):
+        return net not in pending or any(a in g and b in g for g in pending[net])
+
+    def accept(net, paths, holes):
+        nonlocal board
+        trial = apply_copper(board, paths, holes)
+        new = geometry(dict(pads=[], lines=trial["lines"][len(board["lines"]):],
+                            vias=trial["vias"][len(board["vias"]):]))
+        for item in new:
+            if any(item["shape"].distance(zone["shape"]) < 0.254 for zone in zones):
+                return False
+        groups = [[o["id"] for o in group if o["kind"] == "pad"]
+                  for group in islands(objects + new, net)]
+        groups = [group for group in groups if group]
+        if len(groups) >= len(pending[net]):
+            return False
+        if len(groups) == 1:
+            del pending[net]
         else:
-            break
-    complete = not report["shorts"] and not report["opens"]
-    return dict(complete=complete, tracks=tracks if complete else [], vias=vias if complete else [],
-                history=history, report=report)
+            pending[net] = groups
+        board = trial
+        objects.extend(new)
+        tracks.extend(paths)
+        vias.extend(holes)
+        return True
+
+    for _, net, a, b in pairs:
+        if connected(net, a, b):
+            continue
+        attempts = []
+        history.append(dict(net=net, pads=[a,b], attempts=attempts))
+        width = 20 if net in ("GND", "3V3") else 10
+        radius = width*0.0127
+        boundary = outline.buffer(-radius-0.3048)
+        done = False
+        for layer in ([1,2] if allow_vias and a in through and b in through else [1]):
+            start, goal = offsets.get((a,layer), points[a]), offsets.get((b,layer), points[b])
+            event = dict(strategy="direct", layer=layer, clearance_mil=10)
+            attempts.append(event)
+            pins = [key for key in (a,b) if (key,layer) in blocked]
+            if pins:
+                event["blocked"] = pins
+                continue
+            obstacles = [o for o in objects if o["net"] != net and layer in o["layers"]] + zones
+            tree = STRtree([o["shape"] for o in obstacles])
+            def clear(path):
+                line = LineString(path)
+                return boundary.covers(line) and not len(tree.query(
+                    line, predicate="dwithin", distance=radius+0.254001))
+            if any(not boundary.covers(Point(p)) or len(tree.query(
+                    Point(p), predicate="dwithin", distance=radius+0.254001)) for p in (start,goal)):
+                event["blocked"] = ["terminal clearance or board edge"]
+                continue
+            path = next((p for p in bridges(start,goal) if clear(p)), None)
+            if not path and remaining[net]:
+                event = dict(strategy="astar", layer=layer, clearance_mil=10)
+                attempts.append(event)
+                path = detour(start, goal, obstacles, boundary, radius, event, min(remaining[net],1200))
+                remaining[net] -= event["expanded"]
+            if not path:
+                event["blocked"] = ["no path within search budget"]
+                continue
+            path_mil = [[round(c/0.0254,6) for c in pt] for pt in path]
+            if accept(net, [dict(net=net, layer=layer, width=width, points=path_mil)], []):
+                event.update(accepted=True, path_mm=path)
+                done = True
+                break
+        if not done and allow_vias and (a,1) not in blocked and (b,1) not in blocked:
+            rejected.append((net,a,b))
+    via_budget = {net:4800 for net in pending}
+    for net,a,b in rejected:
+        if connected(net,a,b):
+            continue
+        event = dict(net=net,pads=[a,b],strategy="underpass",accepted=False)
+        bridge = underpass(board,net,offsets.get((a,1),points[a]),offsets.get((b,1),points[b]),
+                           objects+zones,event,min(via_budget[net],2400))
+        via_budget[net] -= event.get("expanded",0)
+        history.append(event)
+        if bridge and accept(net,*bridge):
+            event.update(accepted=True,vias=bridge[1])
+    report = check(board, objects)
+    report["terminalConflicts"] = conflicts
+    report["clearance_mil"] = 10
+    report["unresolved"] = sorted(report["opens"])
+    if report["shorts"]:
+        return fail("short after routing")
+    if report["opens"]:
+        return fail("unrouted within budget: " + ", ".join(report["opens"]))
+    return dict(complete=True, tracks=tracks, vias=vias, history=history, report=report)
 
 
 if __name__ == "__main__":

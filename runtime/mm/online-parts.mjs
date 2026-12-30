@@ -50,3 +50,12 @@ export async function previewOnlineParts(parts,invoke,signal){
   })
   return {items,unresolved:items.filter(x=>x.reason).map(x=>x.id)}
 }
+
+export async function lookupOnlineParts(eda,code,args) {
+  const id = await eda.onlineSession();
+  const rows = await eda.listSessions();
+  if (!rows.some(row => row.sessionId === id && row.status === "alive" && row.mode === "ONLINE"))
+    throw Error("全在线会话不可用，请重新连接嘉立创 EDA");
+  if (!(await eda.waitForOnlineAccount(id)).loggedIn) throw Error("请登录嘉立创 EDA 后重新预检");
+  return eda.run(eda.exe,["invoke","--session",id,"--timeout","90000","--args",JSON.stringify(args),"--code",code],100000);
+}

@@ -13,8 +13,8 @@ export function intent(text) {
 }
 
 export class Conversations {
-  constructor({ file, current, wish, models, audit, notify, ready, onGenerated }) {
-    Object.assign(this, { file, current, wish, models, audit, notify, ready, onGenerated });
+  constructor({ file, current, wish, models, audit, notify, ready, onlineLookup, onGenerated }) {
+    Object.assign(this, { file, current, wish, models, audit, notify, ready, onlineLookup, onGenerated });
     this.sessions = new Map();
     if (existsSync(file)) {
       try {
@@ -30,7 +30,7 @@ export class Conversations {
         Object.assign(s, {
           running: false,
           stage: "interrupted",
-          message: "生成已中断，请核对草稿后重试",
+          message: s.previewOnly ? "在线预检已中断，可重新预检" : "生成已中断，请核对草稿后重试",
         });
       }
   }
@@ -148,6 +148,7 @@ export class Conversations {
       typeof text === "string" &&
       text.length <= 4000
     ) {
+      if (s.previewOnly && s.text !== text) s.message = "需求已更新，请重新预检";
       s.text = text;
       this.save(s);
       return s;
@@ -182,7 +183,7 @@ export class Conversations {
       return s;
     }
     if (
-      action !== "confirm" ||
+      !(action === "confirm" || (action === "preview-online" && s.kind === "none")) ||
       s.mode !== "auto" ||
       !["none", "draft"].includes(s.kind) ||
       !["proposal", "failed", "cancelled", "interrupted"].includes(s.stage)
@@ -193,7 +194,9 @@ export class Conversations {
     if (typeof text !== "string" || !text.trim() || text.length > 4000)
       throw Error("请填写 1 到 4000 字的需求");
     const cfg = this.models().find((m) => m.id === modelId && m.enabled !== false);
+    const previewOnly = action === "preview-online";
     Object.assign(s, {
+      previewOnly,
       text: text.trim(),
       modelId,
       taskId: randomUUID(),
@@ -215,7 +218,7 @@ export class Conversations {
       });
     try {
       this.save(s);
-      await log("started");
+      await log(previewOnly ? "preview.started" : "started");
       if (!cfg) throw Error("请在模型设置中启用模型并重新选择");
       await this.ready();
       this.check(s);
@@ -228,6 +231,26 @@ export class Conversations {
             throw Error("工程已切换，请重新确认生成");
         };
         unchanged();
+        if (previewOnly) {
+          if (!this.onlineLookup) throw Error("未连接在线器件库");
+          const { plan, preview } = await this.wish.prepareOnlineWish(cfg, s.text, name?.trim() || "在线预检", {
+            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(420000)]),
+            invoke: this.onlineLookup,
+            onProgress: ({ stage, message }) => {
+              s.stage = stage;
+              s.message = message;
+              this.save(s);
+            },
+          });
+          controller.signal.throwIfAborted();
+          const rows = preview.items.map(item => item.id + " " + (item.reason ||
+            item.candidates.length + " 个候选（含 " + item.candidates[0].code + "）"));
+          s.stage = "proposal";
+          s.message = "在线预检 " + plan.recipe + " · " + rows.join("，") +
+            (preview.unresolved.length ? "。缺项待核实。" : "。待核对引脚。") + "未创建工程。";
+          await log(preview.unresolved.length ? "preview.unresolved" : "preview.resolved");
+          return s;
+        }
         const draft = await this.wish.createDraft(name, unchanged);
         Object.assign(s, {
           path: draft.path,
@@ -270,8 +293,8 @@ export class Conversations {
     } catch (error) {
       if (s.stage === "generated") throw error;
       s.stage = controller.signal.aborted ? "cancelled" : "failed";
-      s.message = controller.signal.aborted ? "已取消，继续时将从草稿重新构建" : error.message;
-      await log(s.stage);
+      s.message = controller.signal.aborted ? (previewOnly ? "在线预检已取消，未创建工程" : "已取消，继续时将从草稿重新构建") : error.message;
+      await log(previewOnly ? "preview." + s.stage : s.stage);
     } finally {
       this.active = null;
       s.running = false;

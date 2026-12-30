@@ -142,3 +142,48 @@ test("gateway strips request tags from history and rejects ambiguous messages", 
   assert.equal(messages[1].content[0].text,"改写后的问题");
   assert.equal(extractRequestId([{role:"user",content:tag+tag}]),undefined);
 });
+
+test("online preview survives restart, invalidates edits and never falls back to draft creation",async t=>{
+ const {open,wish}=await setup(t)
+ const chat=open()
+ await chat.action({scope,action:"home"})
+ chat.prepare(scope,confirm.text)
+ const request={...confirm,action:"preview-online"}
+ let drafts=0
+ wish.createDraft=()=>{drafts++}
+ const lookup=async()=>[]
+ chat.onlineLookup=lookup
+ wish.prepareOnlineWish=async(cfg,text,name,opts)=>{
+  assert.equal(opts.invoke,lookup)
+  return {plan:{recipe:"divider"},preview:{items:[{id:"TP1",reason:"封装未核实"}],unresolved:["TP1"]}}
+ }
+ const state=await chat.action(request)
+ assert.equal(state.kind,"none")
+ assert.equal(state.stage,"proposal")
+ assert.match(open().state(scope).message,/TP1/)
+ await chat.action({scope,action:"save",text:"修改参数"})
+ assert.doesNotMatch(state.message,/TP1/)
+ chat.onlineLookup=null
+ assert.equal((await chat.action(request)).stage,"failed")
+ await chat.action({scope,action:"mode",mode:"discussion"})
+ await assert.rejects(chat.action(request),/不允许/)
+ assert.equal(drafts,0)
+})
+test("online preview cancellation preserves the original request",async t=>{
+ const {open,wish}=await setup(t)
+ const chat=open()
+ await chat.action({scope,action:"home"})
+ chat.prepare(scope,confirm.text)
+ chat.onlineLookup=async()=>[]
+ const started=Promise.withResolvers()
+ wish.prepareOnlineWish=async(cfg,text,name,{signal})=>{
+  started.resolve()
+  return new Promise((_,reject)=>signal.addEventListener("abort",()=>reject(signal.reason),{once:true}))
+ }
+ const result=chat.action({...confirm,action:"preview-online"})
+ await started.promise
+ await chat.action({scope,action:"cancel",taskId:chat.state(scope).taskId})
+ assert.equal((await result).stage,"cancelled")
+ assert.equal(open().state(scope).text,confirm.text)
+ assert.equal(open().state(scope).kind,"none")
+})

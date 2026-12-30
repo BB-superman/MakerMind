@@ -103,7 +103,8 @@ export function ConversationCard({
     ['proposal', 'cancelled', 'failed', 'interrupted'].includes(state.stage) && !state.running
   const action = async (action: string) => {
     setError('')
-    if (action === 'confirm') setPending(true)
+    const submitting = action === 'confirm' || action === 'preview-online'
+    if (submitting) setPending(true)
     try {
       const next = await window.makerMind?.('chat-session', {
         scope,
@@ -115,11 +116,11 @@ export function ConversationCard({
         name
       })
       setState(next)
-      if (action === 'dismiss' || action === 'confirm') setText(undefined)
+      if (action === 'dismiss' || submitting) setText(undefined)
     } catch (e) {
       setError(String(e))
     } finally {
-      if (action === 'confirm') setPending(false)
+      if (submitting) setPending(false)
     }
   }
   const open = async () => {
@@ -225,8 +226,18 @@ export function ConversationCard({
             ))}
           </select>
           <div className="flex flex-wrap gap-2">
+            {state.kind === 'none' && (
+              <Button
+                size="sm"
+                disabled={pending || state.mode === 'discussion' || !selected || !(text ?? state.text).trim()}
+                onClick={() => void action('preview-online')}
+              >
+                在线预检器件
+              </Button>
+            )}
             <Button
               size="sm"
+              variant="outline"
               disabled={
                 pending ||
                 state.mode === 'discussion' ||
@@ -235,7 +246,7 @@ export function ConversationCard({
               }
               onClick={() => void action('confirm')}
             >
-              {state.stage === 'proposal' ? '确认并生成草稿' : '从草稿重新生成'}
+              {state.kind === 'none' ? '生成本地草稿' : '从本地草稿生成'}
             </Button>
             <Button
               size="sm"

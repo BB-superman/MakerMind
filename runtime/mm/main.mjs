@@ -31,6 +31,7 @@ import { Conversations } from "./conversations.mjs";
 import { RequirementsStore, requirementProjectId, parseRequirements } from "./requirements.mjs";
 import { develop } from "./development.mjs";
 import { RequirementWorkflow, requirementOperations } from "./requirement-workflow.mjs";
+import { lookupOnlineParts } from "./online-parts.mjs";
 import { WishService } from "./wish.mjs";
 import { batchUpdateProjects, importLocalProjects, importWorkspaceProjects, normalizeProjectPath, refreshWorkspaceProjects, rememberCurrentProject } from "./project-library.mjs";
 
@@ -443,6 +444,7 @@ export async function startMakerMind() {
   const conversations = new Conversations({
     file: join(folder, "mm-conversations.json"),
     wish, audit,
+    onlineLookup: (code,args) => lookupOnlineParts(eda,code,args),
     onGenerated: s => {
       s.requirementsId = metadataKey(s);
       const record=requirements.initialize(s.requirementsId, s.project, s.text, s.versionId);

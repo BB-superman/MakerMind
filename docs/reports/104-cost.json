@@ -1,0 +1,338 @@
+{
+  "currency": "USD",
+  "basis": "单板用量，按商城料号合并，不含运费、加工、结构和辅料",
+  "subtotal": 6.8796,
+  "total": null,
+  "priced": 27,
+  "unpriced": [
+    {
+      "ref": "外接",
+      "reason": "缺少商城料号"
+    }
+  ],
+  "quotes": [
+    {
+      "sku": "C77361",
+      "mpn": "SHT30-DIS-B2.5KS",
+      "value": "—",
+      "footprint": "DFN-8_L2.5-W2.5-P0.50-BL-EP",
+      "quantity": 1,
+      "refs": [
+        "U1"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C77361",
+      "unit": 2.8075,
+      "from": 1,
+      "to": 9,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:33:46.712Z",
+      "sourceSha256": "a42e69df6d4746f686890ca984ad894b301081208661110c76a3c15a3ca49390",
+      "subtotal": 2.8075
+    },
+    {
+      "sku": "C2168983",
+      "mpn": "CGA2B3X5R1H104M050BB",
+      "value": "100nF",
+      "footprint": "C0402",
+      "quantity": 1,
+      "refs": [
+        "C1"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C2168983",
+      "unit": 0.1425,
+      "from": 1,
+      "to": 49,
+      "availability": "https://schema.org/OutOfStock",
+      "at": "2026-12-30T10:33:48.017Z",
+      "sourceSha256": "ede2cc8d3b60049331c2717e8cc372111552d4a6094fb7bc47c2d49d4c81944e",
+      "subtotal": 0.1425
+    },
+    {
+      "sku": "C51048199",
+      "mpn": "FRR0603F4701TS",
+      "value": "4.7k",
+      "footprint": "R0603",
+      "quantity": 4,
+      "refs": [
+        "R3",
+        "R4",
+        "R1",
+        "R2"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C51048199",
+      "unit": 0.0023,
+      "from": 1,
+      "to": 999,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:33:49.417Z",
+      "sourceSha256": "deaad2096db5bd20042e4a6b6e17c2aff99cce20e1e4282ec7048e9b40c452c8",
+      "subtotal": 0.0092
+    },
+    {
+      "sku": "C2905435",
+      "mpn": "KH-2.54PH180-1X4P-L11.5",
+      "value": "—",
+      "footprint": "HDR-TH_4P-P2.54-V-M",
+      "quantity": 1,
+      "refs": [
+        "J1"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C2905435",
+      "unit": 0.0313,
+      "from": 1,
+      "to": 199,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:33:50.852Z",
+      "sourceSha256": "bfc38cbcbed03ab4c35c46169840a78557fc12473a797c9654f325f1b0f5d085",
+      "subtotal": 0.0313
+    },
+    {
+      "sku": "C2838502",
+      "mpn": "ESP32-C3-MINI-1-N4",
+      "value": "—",
+      "footprint": "WIFIM-SMD_ESP32-C3-MINI-1",
+      "quantity": 1,
+      "refs": [
+        "U2"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C2838502",
+      "unit": 3.1249,
+      "from": 1,
+      "to": 9,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:33:52.387Z",
+      "sourceSha256": "a1684b88a94f002a40c68e44e69dc8b7866094518018c029e61c3baf508a518b",
+      "subtotal": 3.1249
+    },
+    {
+      "sku": "C194427",
+      "mpn": "GRM188R6YA106MA73D",
+      "value": "10uF",
+      "footprint": "C0603",
+      "quantity": 2,
+      "refs": [
+        "C2",
+        "C6"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C194427",
+      "unit": 0.0812,
+      "from": 1,
+      "to": 99,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:33:53.708Z",
+      "sourceSha256": "fe2778f16e533b88dbbf671e78b6f8f7662df74e82ff9d4363e1d5081afe3167",
+      "subtotal": 0.1624
+    },
+    {
+      "sku": "C14663",
+      "mpn": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "footprint": "C0603",
+      "quantity": 1,
+      "refs": [
+        "C3"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C14663",
+      "unit": 0.0042,
+      "from": 1,
+      "to": 999,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:33:55.263Z",
+      "sourceSha256": "82e243c6d1045893725a7bf69540f22d3634f8a99ec450426bb9915ff3f9723c",
+      "subtotal": 0.0042
+    },
+    {
+      "sku": "C25804",
+      "mpn": "0603WAF1002T5E",
+      "value": "10k",
+      "footprint": "R0603",
+      "quantity": 5,
+      "refs": [
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "R13"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C25804",
+      "unit": 0.0014,
+      "from": 1,
+      "to": 999,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:33:56.644Z",
+      "sourceSha256": "9d2eb1cfa472cd2f8a3622aeed1b01845e134b5643ae3692563f5c5a44dcadaf",
+      "subtotal": 0.007
+    },
+    {
+      "sku": "C2236992",
+      "mpn": "CGA3E1X7R1V105M080AE",
+      "value": "1uF",
+      "footprint": "C0603",
+      "quantity": 1,
+      "refs": [
+        "C4"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C2236992",
+      "unit": 0.0534,
+      "from": 1,
+      "to": 9,
+      "availability": "https://schema.org/OutOfStock",
+      "at": "2026-12-30T10:33:57.810Z",
+      "sourceSha256": "aa00c45206b294c983d4d41df1d9ebe5a78110687fbb57b0c974707dccce40fb",
+      "subtotal": 0.0534
+    },
+    {
+      "sku": "C165948",
+      "mpn": "TYPE-C-31-M-12",
+      "value": "—",
+      "footprint": "USB-C_SMD-TYPE-C-31-M-12_1",
+      "quantity": 1,
+      "refs": [
+        "J2"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C165948",
+      "unit": 0.1869,
+      "from": 1,
+      "to": 49,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:33:59.354Z",
+      "sourceSha256": "38a4caaff894272999c3c8e8a09ef0d5436b35893b3eba38d1ad3b547d38087c",
+      "subtotal": 0.1869
+    },
+    {
+      "sku": "C123727",
+      "mpn": "ERJ3EKF5101V",
+      "value": "5.1k",
+      "footprint": "R0603",
+      "quantity": 2,
+      "refs": [
+        "R9",
+        "R10"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C123727",
+      "unit": 0.0062,
+      "from": 1,
+      "to": 499,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:34:00.746Z",
+      "sourceSha256": "c997f1309ceded6b8ae7158c2b4db0c4a3dc9616492b205c52680b162ada97c6",
+      "subtotal": 0.0124
+    },
+    {
+      "sku": "C103419",
+      "mpn": "RTT03220JTP",
+      "value": "22",
+      "footprint": "R0603",
+      "quantity": 2,
+      "refs": [
+        "R11",
+        "R12"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C103419",
+      "unit": 0.002,
+      "from": 1,
+      "to": 999,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:34:02.351Z",
+      "sourceSha256": "bf67b311713dd83c12fbab43a278145d77c6dd030e2aebde5427ae570e569276",
+      "subtotal": 0.004
+    },
+    {
+      "sku": "C51118",
+      "mpn": "AP2112K-3.3TRG1",
+      "value": "—",
+      "footprint": "SOT-25-5_L2.9-W1.6-P0.95-LS2.8-BL",
+      "quantity": 1,
+      "refs": [
+        "U3"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C51118",
+      "unit": 0.1537,
+      "from": 1,
+      "to": 49,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:34:03.718Z",
+      "sourceSha256": "05b43270c91b80bc63a406ede208c6c532517153c1be5ef84bd0338d32e6bf70",
+      "subtotal": 0.1537
+    },
+    {
+      "sku": "C108342",
+      "mpn": "0603B475K100NT",
+      "value": "4.7uF",
+      "footprint": "C0603",
+      "quantity": 1,
+      "refs": [
+        "C5"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C108342",
+      "unit": 0.1211,
+      "from": 1,
+      "to": 99,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:34:04.994Z",
+      "sourceSha256": "f88dda95f63a7626d71782ddc82db3327cca3320a6ae29aabb4c7d6607818186",
+      "subtotal": 0.1211
+    },
+    {
+      "sku": "C318884",
+      "mpn": "TS-1187A-B-A-B",
+      "value": "—",
+      "footprint": "SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5",
+      "quantity": 3,
+      "refs": [
+        "SW1",
+        "SW2",
+        "SW3"
+      ],
+      "url": "https://jlcpcb.com/partdetail/C318884",
+      "unit": 0.0197,
+      "from": 1,
+      "to": 199,
+      "availability": "https://schema.org/InStock",
+      "at": "2026-12-30T10:34:06.361Z",
+      "sourceSha256": "79646117e9587f108117a4b93d3ee8b26e85cc581ac984b00d75de712fd7795c",
+      "subtotal": 0.0591
+    }
+  ],
+  "evidence": {
+    "design.json": "06d198fccd4feb0c60a76a568524d0afe36f065a7c691c252747655f72eecb63",
+    "native-placement.json": "e6f9bfb586b1d6e3cfe1e57ba657127bbaad5754e5efc8d22c0410e458f7a7ef",
+    "sch": 27,
+    "pcb": 27
+  },
+  "stock": {
+    "inStock": [
+      "U1",
+      "R3",
+      "R4",
+      "R1",
+      "R2",
+      "J1",
+      "U2",
+      "C2",
+      "C6",
+      "C3",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R13",
+      "J2",
+      "R9",
+      "R10",
+      "R11",
+      "R12",
+      "U3",
+      "C5",
+      "SW1",
+      "SW2",
+      "SW3"
+    ],
+    "outOfStock": [
+      "C1",
+      "C4"
+    ],
+    "unknown": [],
+    "inStockSubtotal": 6.6837
+  }
+}

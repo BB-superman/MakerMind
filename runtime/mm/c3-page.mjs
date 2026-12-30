@@ -1,4 +1,5 @@
 import {boardScene} from "./c3-scene.mjs";
+import {stockStatus} from "./c3-cost.mjs";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 
@@ -117,10 +118,13 @@ export function groupedBom(cost){
   if(!cost.quotes?.length)return "";
   const groups=cost.quotes.map(q=>{
     const detail=q.conflict?["见位号明细","待复核","待复核"]:[q.mpn,q.value,q.footprint];
-    return "<tr>"+[q.sku,...detail,q.refs.join("、"),q.quantity,q.unit??"未知",q.subtotal??"未知",q.reason??"已报价"]
+    return "<tr>"+[q.sku,...detail,q.refs.join("、"),q.quantity,q.unit??"未知",q.subtotal??"未知",q.reason??stockStatus(q.availability)]
       .map(x=>"<td>"+escape(x)+"</td>").join("")+"</tr>";
   });
-  return `<details><summary>已绑定 ${groups.length} 种商城料号 · 按单板用量合并</summary>
+  const stock=cost.stock;
+  const warning=stock?.outOfStock.length?`<p class="warning">报价时页面显示缺货 · ${escape(stock.outOfStock.join("、"))}。参考小计含缺货报价。
+${stock.inStockSubtotal===null?"暂无标示有货的报价":"仅页面标示有货的物料小计 USD "+stock.inStockSubtotal}。实际可购数量待核实。</p>`:"";
+  return `${warning}<details><summary>已绑定 ${groups.length} 种商城料号 · 按单板用量合并</summary>
 <small>以下小计已计入上方已报价金额。无料号的器件见位号明细。</small>
 <table><tr><th>商城料号</th><th>型号</th><th>参数</th><th>封装</th><th>位号</th><th>数量</th><th>单价 USD</th><th>小计 USD</th><th>状态</th></tr>
 ${groups.join("")}</table></details>`;

@@ -21,6 +21,25 @@ export function readTier(html,sku,mpn,quantity){
 
 // Reuse only successful, identical public quantity tiers during consecutive exports.
 const recent=new Map();
+export function stockStatus(availability){
+  if(/^https?:\/\/schema\.org\/InStock$/.test(availability))return "页面显示有货";
+  if(/^https?:\/\/schema\.org\/OutOfStock$/.test(availability))return "页面显示缺货";
+  return "库存待核实";
+}
+
+export function stockSummary(quotes){
+  const inStock=[],outOfStock=[],unknown=[];
+  let micros=0;
+  for(const q of quotes){
+    const status=stockStatus(q.availability);
+    if(status==="页面显示有货"&&Number.isFinite(q.subtotal)){
+      inStock.push(...q.refs);
+      micros+=Math.round(q.subtotal*1e6);
+    }else if(status==="页面显示缺货")outOfStock.push(...q.refs);
+    else unknown.push(...q.refs);
+  }
+  return {inStock,outOfStock,unknown,inStockSubtotal:inStock.length?micros/1e6:null};
+}
 let queue=Promise.resolve();
 function publicPage(url,signal){
   const next=queue.then(async()=>{
@@ -77,7 +96,8 @@ export async function quoteBom(rows,request=fetch){
     micros+=amount;
   }
   const subtotal=units.size?micros/1e6:null;
-  const cost={currency:"USD",basis:"单板用量，按商城料号合并，不含运费、加工、结构和辅料",
+  const cost={currency:"USD",basis:"单板用量，按商城料号合并，参考小计含缺货报价，不含运费、加工、结构和辅料",
+    stock:stockSummary(quotes),
     subtotal,total:unpriced.length?null:subtotal,priced:rows.length-1-unpriced.length,unpriced,quotes};
   const pricedRows=rows.map((r,i)=>i&&units.has(r[4])?[...r.slice(0,-1),"USD "+units.get(r[4])]:r);
   return {cost,pricedRows};

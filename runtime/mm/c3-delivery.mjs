@@ -5,7 +5,7 @@ import {join,dirname,relative,resolve} from "node:path";
 import {mkdirSync,readFileSync,writeFileSync,copyFileSync,readdirSync,mkdtempSync,existsSync} from "node:fs";
 import {auditBoard} from "./c3-audit.mjs";
 import {passiveEstimate} from "./c3-passives.mjs";
-import {quoteBom} from "./c3-cost.mjs";
+import {quoteBom,stockStatus} from "./c3-cost.mjs";
 import {productPage} from "./c3-page.mjs";
 
 const hash=f=>createHash("sha256").update(readFileSync(f)).digest("hex");
@@ -14,8 +14,12 @@ const csv=v=>'"'+String(v).replace(/^([=+@-])/,"'$1").replaceAll('"','""')+'"';
 export function bomRows(design,native){
   const parts=Object.fromEntries(Object.values(native.pcb.components).map(c=>[c.props.Designator,c.props]));
   const rows=design.parts.map(p=>[p.id,p.ic||p.symbol?.name||(typeof p.symbol==="string"?p.symbol:null)||parts[p.id]?.Name||"未知",p.value||"—",
-    parts[p.id]?.FootprintName||p.footprint||parts[p.id]?.["Supplier Footprint"]||"未知",p.lcsc||"未知",1,"未知"]);
+    parts[p.id]?.FootprintName||p.footprint?.name||(typeof p.footprint==="string"?p.footprint:null)||parts[p.id]?.["Supplier Footprint"]||"未知",p.lcsc||"未知",1,"未知"]);
   return [["位号","器件","参数","封装","商城料号","数量","单价"],...rows,["外接","OLED 128×64","I²C","待选型","未知",1,"未知"]];
+}
+export function deliveryRows(pricedRows,cost){
+  const statuses=new Map(cost.quotes.map(q=>[q.sku,stockStatus(q.availability)]));
+  return pricedRows.map((row,i)=>[...row,i?statuses.get(row[4])??"待选型":"报价时库存"]);
 }
 export function verifyBundle(dir){
   const manifest=read(join(dir,"manifest.json"));
@@ -63,7 +67,8 @@ export async function exportClimate(v,result,outputRoot,online=false,lookup){
   save("version-audit.json",report);
   const design=read(join(dir,"design.json"));
   const rawRows=bomRows(design,read(join(dir,"native-placement.json")));
-  const {cost,pricedRows:rows}=await quoteBom(rawRows,online?fetch:null);
+  const {cost,pricedRows}=await quoteBom(rawRows,online?fetch:null);
+  const rows=deliveryRows(pricedRows,cost);
   if(online&&lookup&&design.parts.some(p=>!p.lcsc&&["RES","CAP"].includes(p.symbol)))
     cost.passives=await passiveEstimate(design,lookup);
   save("cost.json",cost);
@@ -75,7 +80,9 @@ export async function exportClimate(v,result,outputRoot,online=false,lookup){
     "J1 外接屏引脚顺序为 3V3、SDA、SCL、GND，核对模块实际排针与地址后再连接。",
     "在 firmware 目录用 PlatformIO 执行 pio run -e thermometer。编译所需依赖由 PlatformIO 管理。",
     image?"附带应用镜像，未烧录、未实测，不含引导程序和分区表。":"仅含固件源码，镜像校验或依赖许可不完整。",
-    ...missing.map(x=>"缺少许可文件 "+x),"报价来源、数量区间和缺失项见 cost.json。未报价物料、安装辅料及结构成本不能按零计算。",...job.assumptions,
+    ...missing.map(x=>"缺少许可文件 "+x),"报价来源、数量区间和缺失项见 cost.json。未报价物料、安装辅料及结构成本不能按零计算。",
+    ...(cost.stock.outOfStock.length?["报价时页面显示缺货的位号 "+cost.stock.outOfStock.join("、")+"。参考小计含这些报价，未自动换料。"]:[]),
+    ...job.assumptions,
     "未提供制造文件。外部分发前还需复核所有依赖及器件库许可。"].join("\r\n"));
   save("index.html",productPage(dir,v,report,rows,cost));
   const manifest={versionId:v.id,version:v.version,productionEligible:false,firmwareImage:image,missingLicenses:missing,

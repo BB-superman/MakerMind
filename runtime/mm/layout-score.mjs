@@ -13,7 +13,7 @@ export function scoreInput(design,geometry){
     for(let i=1;i<points.length;i++){
       const a=points[i-1],b=points[i],dx=b[0]-a[0],dy=b[1]-a[1];
       lines.push({id:"L"+lines.length,net,layer_id:layer,width_mm:mm(width),
-        start_mm:a.map(mm),end_mm:b.map(mm),length_mm:mm(Math.hypot(dx,dy)),angle_deg:Math.atan2(dy,dx)*180/Math.PI});
+        start_mm:a.map(mm),end_mm:b.map(mm),length_mm:mm(Math.hypot(dx,dy)),angle_deg:(Math.atan2(dy,dx)*180/Math.PI+180)%180});
     }
   }
   return {source_file:design.name,lines,

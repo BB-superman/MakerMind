@@ -447,7 +447,7 @@ export class BlockService {
         designPath,
         "--dir",
         candidatePath,
-        "--schematic-only",
+        ...(preparePcb?[]:["--schematic-only"]),
         "--report",
         reportPath,
         "--quiet",

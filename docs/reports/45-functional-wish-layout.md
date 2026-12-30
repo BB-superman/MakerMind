@@ -38,3 +38,7 @@ GPT-Pro gpt-6.3-astra 根据功能选择官方配方。预检用物化后的器�
 runtime/mm/layout-score.mjs 将官方几何的焊盘及设计的走线、器件、过孔从 mil 转换到 mm，生成 layout-board.json 和 layout-score.json。接入本地许愿构建摘要及转接板设计候选。当前传入顶层器件，未提供铺铜几何。仅评论已有铜线，不能证明连通性或量产资格。
 
 带右侧按键的转接板候选 local-data/carriers/9c09d8db-fee1-4796-961c-aec4dee871c1 生成四线总线候选 8 段共 60.96 mm。上游脚本实测非标准方向、穿器件和锐角折返均为 0。未完成按键支路及铺铜，尚未写入实际 PCB。原理图仍由官方 schematic-only 构建。
+
+## M15 转接板布线
+
+按官方焊盘坐标生成按键消抖、3V3、GND 和 I²C 走线。上游 epru_reader 的线角使用 180 度取模，已对齐。右侧按键实例 10da465d-2022-4e08-958f-f9f800b142ce 本地构建报告为 8 器件、24 焊盘、33 段、0 飞线。首次 D001 间距错误已调整路径，保留 D006 未铺铜警告。record-emitter 输出未经过在线 EDA 回读。

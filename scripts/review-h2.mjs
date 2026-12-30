@@ -51,5 +51,30 @@ for(const [i,d] of docs.entries()){
 const counts=Object.fromEntries(["reviewed","format","pending"].map(k=>[k,ledger.reduce((n,x)=>n+x[k].length,0)]));
 assert.equal(counts.reviewed,Object.keys(reviews).length);
 assert.equal(counts.reviewed+counts.format+counts.pending,923);
-writeFileSync("docs/reports/h2-gap-review.json",JSON.stringify({counts,ledger},null,2)+"\n");
-console.log(depth.length,counts);
+
+const kinds=new Set("策略 条件 限制 失败 重复 示例 操作 无关 暂缓".split(" "));
+const decisions=["a","b","c"].flatMap(k=>load("h2-lines-"+k));
+const ids=new Set(),totals={};
+for(const d of ledger)d.decisions=[];
+for(const {i,lines,kind,note,ref} of decisions){
+ const d=ledger[i];
+ assert(d&&lines.length&&note.trim()&&kinds.has(kind));
+ for(const line of lines){
+  const k=d.pending.indexOf(line);
+  assert(k>=0,d.repo+" duplicate or outside gap: "+line);
+  d.pending.splice(k,1);
+ }
+ if(kind==="重复"){
+  assert(/^L[1-9]\d*$/.test(ref)&&Number(ref.slice(1))<Math.min(...lines));
+ }
+ const sorted=[...lines].sort((a,b)=>a-b);
+ const id="H2-L-"+createHash("sha256").update(d.doc+"#"+sorted.join(",")).digest("hex").slice(0,16);
+ assert(!ids.has(id));ids.add(id);
+ d.decisions.push({id,lines:sorted,kind,note,ref});
+ totals[kind]=(totals[kind]||0)+lines.length;
+}
+assert.equal(Object.values(totals).reduce((a,b)=>a+b),755);
+assert(ledger.every(d=>!d.pending.length));
+counts.pending=0;counts.disposed=755;counts.groups=ids.size;
+writeFileSync("docs/reports/h2-gap-review.json",JSON.stringify({counts,totals,ledger},null,2)+"\n");
+console.log(depth.length,counts,totals);

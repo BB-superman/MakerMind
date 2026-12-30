@@ -24,7 +24,7 @@ function draw(){
  a.href=URL.createObjectURL(new Blob([JSON.stringify(list.map(([group,repo,category,summary,status,license,url])=>({group,repo,category,summary,status,license,url})),null,2)],{type:"application/json"}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
- const review=list.filter(r=>["H2 源码复读","H2 补读","H2 待核原文"].includes(r[0])).length;
+ const review=list.filter(r=>["H2 源码复读","H2 补读","H2 待核原文","H2 原文处置"].includes(r[0])).length;
  const graded=list.filter(r=>r[0]==="H3 来源分级").length;
  const actions=list.filter(r=>r[0]==="H2 工程动作").length;
  const pending=list.filter(r=>r[0]==="H1 来源初筛").length;

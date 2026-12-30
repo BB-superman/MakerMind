@@ -1,0 +1,2707 @@
+{
+  "f2f1a8f0c0fd56fc170df22efaf093d496581b47": [
+    {
+      "repo": "jackwang988/jlceda-pcb-ai-workflow",
+      "commit": "4d7068f242749087e3c1ace6b6d3469946756026",
+      "path": "scripts/geometry_audit.py",
+      "range": "L185-L218",
+      "grade": "A"
+    }
+  ],
+  "b4cde92d98df6f3224e62d91e01e63429395d410": [
+    {
+      "repo": "Mouren-Lee/jlceda-board-design",
+      "commit": "a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9",
+      "path": "scripts/pcb_multilayer_router.py",
+      "range": "L182-L193",
+      "grade": "A"
+    }
+  ],
+  "142d64df65b413f2fb38fb93e6994b617645a8cd": [
+    {
+      "repo": "guo87g9/jlceda-project-design",
+      "commit": "5e0c731ebdb3eff0110886c301d3fa64db34f89d",
+      "path": "en/jlceda-project-design/scripts/board_review.py",
+      "range": "L71",
+      "grade": "B"
+    }
+  ],
+  "54ad4833125ad2062a98dead1186661c71af0f5d": [
+    {
+      "repo": "LuweiLiao/jlceda-skill",
+      "commit": "7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "path": "skills/jlceda-pcb/scripts/check_edit_scope.py",
+      "range": "L19-L41",
+      "grade": "A"
+    }
+  ],
+  "86c6db9694ee33b9f70366c5ac3e3b03ac57f540": [
+    {
+      "repo": "MaNiaFans/jlceda-preflight",
+      "commit": "f694e41d1fe29afb8ab52d609e10639f8b1c7bee",
+      "path": "SKILL.md",
+      "range": "L15",
+      "grade": "B"
+    }
+  ],
+  "4ea5efab2a85bfdcbbb4c1a9a94d3ecf321d97c0": [
+    {
+      "repo": "Lorin1470/jlceda-pcb-agent-skill",
+      "commit": "663c7d88bc761623eef458908ba1c14ccb483531",
+      "path": "SKILL.md",
+      "range": "L24",
+      "grade": "B"
+    }
+  ],
+  "fea6ff84d88a02077e2fc723e4fe9433b36cbc2a": [
+    {
+      "repo": "Xulijun180/jlceda-pcb-workflow",
+      "commit": "1103ece67f49d1befd19247793eb85c0777fcec8",
+      "path": "scripts/placement.py",
+      "range": "L24-L41",
+      "grade": "A"
+    }
+  ],
+  "9f6de32842dd541d9708f8e0c9719bd3d87897f9": [
+    {
+      "repo": "WuXiaoMuer/pcb-craft",
+      "commit": "ac5b94190b9559aedaa2b84f5207db276ae46038",
+      "path": "skills/pcb-craft/references/multi-candidate-layout.md",
+      "range": "L20",
+      "grade": "B"
+    }
+  ],
+  "1e48aafe1939980094286ac35f25f0c643c8615d": [
+    {
+      "repo": "sang556/dvlceda-pcb-ai-workflow",
+      "commit": "6cb81a09e8b60b4a478b31c4e6b54e86c36917e3",
+      "path": "references/rf-evb-review.md",
+      "range": "L6",
+      "grade": "B"
+    }
+  ],
+  "1e36f3e47c2d2bd25710fcbcdb6506f56cf69ff0": [
+    {
+      "repo": "lalala-code/pcb-eye",
+      "commit": "c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff",
+      "path": "src/pcb_eye/geometry/spatial_ir.py",
+      "range": "L224-L232",
+      "grade": "A"
+    }
+  ],
+  "b14d91b1720e16436a1dc0be754a9b3a5ef6ab94": [
+    {
+      "repo": "jinge-oss/jlc-tapeout-guard",
+      "commit": "db34b88f9a1f371af6b235c75b8875f1492302c8",
+      "path": "README.md",
+      "range": "L19",
+      "grade": "B"
+    }
+  ],
+  "8e24f128ca5f864f99bba358de82f96c715f64c0": [
+    {
+      "repo": "FrostyT0216/pcb-beginner-coach",
+      "commit": "f3ab90afc7dfb3572566422435202349f4cf491f",
+      "path": "references/placement-methodology.md",
+      "range": "L11",
+      "grade": "B"
+    }
+  ],
+  "306c2949f8ae7b6e1b89e8c5bfd2276a20e64255": [
+    {
+      "repo": "v0id-byte/lceda-pcb-automation",
+      "commit": "8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "path": "lib/router.py",
+      "range": "L83-L90",
+      "grade": "A"
+    }
+  ],
+  "be24c656320f47bd675461c62f369e567456c5a0": [
+    {
+      "repo": "nengjiazhi-stack/jlc-pcb-layout-skill",
+      "commit": "b633962856c870414288d87383fccd080e18ee28",
+      "path": "README.md",
+      "range": "L45",
+      "grade": "B"
+    }
+  ],
+  "dcb9333a1dec45a739c062617ec1c67440a0d9fb": [
+    {
+      "repo": "easyeda/easyeda-enhanced-pcb-skill",
+      "commit": "2b890f45198f82c07c5e8ae7408d6e978fb16f31",
+      "path": "scripts/audit_routes.py",
+      "range": "L98-L120",
+      "grade": "A"
+    }
+  ],
+  "3e875c4ef2d866918d3fbeeebdd626e14da7786d": [
+    {
+      "repo": "2044260170/easyeda",
+      "commit": "b9bffca2075590dca36dbe423961c580b96a971d",
+      "path": "easyeda-bom-placement/scripts/place-common.mjs",
+      "range": "L3",
+      "grade": "C"
+    }
+  ],
+  "9ca53a08f162e3cdb11eb382f9739742191fd64f": [
+    {
+      "repo": "384799250-create/controller-board-codesign-agent",
+      "commit": "57bd0ff16beae90a7f4f7d2dc06ac45319c688ff",
+      "path": "README.md",
+      "range": "L19",
+      "grade": "B"
+    }
+  ],
+  "e5cfda1d1b239dbf75dd825d8d23c33593046134": [
+    {
+      "repo": "395819927/flyback-aux-power-agent-skill",
+      "commit": "97bf9970e177f795630a5d4db334fc1770150ae1",
+      "path": "README.md",
+      "range": "L10",
+      "grade": "B"
+    }
+  ],
+  "da64d02d6d15db1619100df5a3ffc1266bbf8874": [
+    {
+      "repo": "682012/jlc-eprj3-doctor",
+      "commit": "7938b94ebbfcb32e4cc4777b2207eef10444013b",
+      "path": "README.md",
+      "range": "L17",
+      "grade": "B"
+    }
+  ],
+  "5e1eb1126c987253fa2e8ff92b7b0363050ec412": [
+    {
+      "repo": "6bzd6/esp32-min-system-ai-skill",
+      "commit": "f675ef9bc620b5a77969802ea7eadf7f152c3741",
+      "path": "README.md",
+      "range": "L13",
+      "grade": "B"
+    }
+  ],
+  "757b93e20e25c6857b9e7e81d750b8b13fab0018": [
+    {
+      "repo": "89745123/AIPCB",
+      "commit": "52ef393ad6f8decbb56c9bbc615b50ce1f226627",
+      "path": "skills/jlc-pcb-route/examples/esp32s3-led-board/plan/integrate-routing.js",
+      "range": "L38-L54",
+      "grade": "A"
+    }
+  ],
+  "44da03dc323dd72b97060fc56b03d5048809659d": [
+    {
+      "repo": "Aki-Autumn/jlc-easyeda-pro-skill",
+      "commit": "c1f37cf801cd56a0ae954df4192bce07a4f2abed",
+      "path": "references/pcb-layout-routing-specs.md",
+      "range": "L24",
+      "grade": "B"
+    }
+  ],
+  "9d1f59c8cde696433348269485c50578115cbdd2": [
+    {
+      "repo": "Arclight262/operating-jlceda-pro",
+      "commit": "f404d21a120384743e5daca46f0e8a9fc5d2cda5",
+      "path": "skills/operating-jlceda-pro/references/layout-fidelity.md",
+      "range": "L7",
+      "grade": "C"
+    }
+  ],
+  "7f44da4c989b8e2709873e9de507ccc63250bc9d": [
+    {
+      "repo": "Arctic2520/lceda-antenna-design",
+      "commit": "b28607a21442f02f11d868dfd56e65c5367527ca",
+      "path": "scripts/board_geometry.py",
+      "range": "L571-L602",
+      "grade": "A"
+    }
+  ],
+  "c1ef1cec7061737cf930671fc08e5880d6f689c5": [
+    {
+      "repo": "Artree021/kicad-easyeda-pcb",
+      "commit": "23143de112a917a98358e75bb3a5ff3316e7ec73",
+      "path": "README.md",
+      "range": "L9",
+      "grade": "B"
+    }
+  ],
+  "a626bc4048b424b477f1c762c51417b93d9252e1": [
+    {
+      "repo": "Ausanx/modular-schematic-layout",
+      "commit": "932e73cfd34d6ed25be62defc2454067d819fb2f",
+      "path": "README.md",
+      "range": "L58",
+      "grade": "B"
+    }
+  ],
+  "dea18eaacb17a3b6b3a89bc20b437428d48b6e5e": [
+    {
+      "repo": "C29999/pcb-jlc-design",
+      "commit": "4edad07cd6373760203b91ffe635fb96b2980971",
+      "path": "README.md",
+      "range": "L51",
+      "grade": "B"
+    }
+  ],
+  "d8f1975319ef54e8df669575725e1525be1bd2ab": [
+    {
+      "repo": "C29999/pcb-jlc-design.2.0",
+      "commit": "a2593558b42ec54337fa9f43dc6c36a527c90f4f",
+      "path": "references/cases/2026-12-10-foc-layout-selection.md",
+      "range": "L9",
+      "grade": "B"
+    }
+  ],
+  "6f4498b9e73748c384184b6c18ca287dac5dd595": [
+    {
+      "repo": "Cao150702/sentence2pcb",
+      "commit": "6691f074d269972c056ef713a2ceb505ac10b017",
+      "path": "scripts/case2/s4_autolayout.js",
+      "range": "L3",
+      "grade": "C"
+    }
+  ],
+  "d983311759a65ab24df23f37ed67649f146a0222": [
+    {
+      "repo": "CaryLover/schematic-style",
+      "commit": "3534624c3983d9708b926af02e6ecbcc612fbe7b",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "B"
+    }
+  ],
+  "1fd5c4f966576bc9cf618cdc408a2c83095f0a63": [
+    {
+      "repo": "Chenzhouhui/lceda-pro-design",
+      "commit": "44bbe8e5125d84c1eabf281b2ca4e92cb8c6e620",
+      "path": "references/layout-and-mechanics.md",
+      "range": "L43",
+      "grade": "B"
+    }
+  ],
+  "e9a7df4a678f807ecd2c53c3cd296be5f250ab5a": [
+    {
+      "repo": "CreasarVictory0626/lceda-native-flow",
+      "commit": "8be2409d61354e8b62c10edfcc8960e3cd0925d7",
+      "path": "lceda_flow/router.py",
+      "range": "L531-L540",
+      "grade": "A"
+    }
+  ],
+  "136cef094c854f75456aed08cac0b32e709e141e": [
+    {
+      "repo": "DaCapo7/easyeda-agent-toolkit",
+      "commit": "25136e5fabc73d39c0d071aa4baad050cc30583b",
+      "path": "README.md",
+      "range": "L8",
+      "grade": "C"
+    }
+  ],
+  "d51329d312b5af999e30a648b6c9f2f1c69c275c": [
+    {
+      "repo": "EdgarJOJOP/easyeda-api-skill",
+      "commit": "368b89721d60953dcd230301e94b0f256cf03a48",
+      "path": "easyeda_mcp/layout_advisor.py",
+      "range": "L355-L367",
+      "grade": "A"
+    }
+  ],
+  "c4a99125b3a8c9b426195513e0d28eaa7603a31b": [
+    {
+      "repo": "FaijulMesbha/easyeda-control",
+      "commit": "48892b4f12751cfb4aa46f238d6474d579be3f59",
+      "path": "README.md",
+      "range": "L11",
+      "grade": "C"
+    }
+  ],
+  "12f54f54f0f288db6860c9aca7ed4842b169c8b5": [
+    {
+      "repo": "FelixxGou/WishBoard",
+      "commit": "2eac263218839247acec65e8f6f2827c1e6e716f",
+      "path": "skills/eda-hardware-design/scripts/pcb_layout.py",
+      "range": "L448-L452",
+      "grade": "A"
+    }
+  ],
+  "59e063a88fbec9803155dd1caca9a929af1fdff5": [
+    {
+      "repo": "Floatw007/hardware-review-skills",
+      "commit": "46c413037e531a53f083805440417098f6ffad89",
+      "path": "README.md",
+      "range": "L7",
+      "grade": "B"
+    }
+  ],
+  "3ab58b71b09673c3d486c2f88101ab52d840268e": [
+    {
+      "repo": "Fukochann/EasyEDA-Guard",
+      "commit": "625ee766aa0cb820ded61ab6aafcb670c9842027",
+      "path": "README.md",
+      "range": "L15",
+      "grade": "B"
+    }
+  ],
+  "d0e43138b00134946bba0c51ccdc8b4daf387726": [
+    {
+      "repo": "HoaXQuill/lceda-layout-skill",
+      "commit": "ac919066462cb6e32692c0d3d21dbbdc22c76353",
+      "path": "tools/route_score.py",
+      "range": "L36",
+      "grade": "B"
+    }
+  ],
+  "54568a0a8e651f10e88b418e246e47a0ae1263b8": [
+    {
+      "repo": "Ibook000/jlc-easyeda-design",
+      "commit": "0110d68aabc7d4bb60fd62a894b48c765ee2b59d",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "B"
+    }
+  ],
+  "c23af57bb54a1b2b66ff4d9d3cd87a5885cae214": [
+    {
+      "repo": "JIANG-JIAZHENG/opencode-jlceda-drawbot-CN-",
+      "commit": "4dc17c0b51a935b6f0291ad5280d6981f8848869",
+      "path": "instructions.md",
+      "range": "L6",
+      "grade": "C"
+    }
+  ],
+  "f0e3ce9b75b7bdb35d1211a2648ff882891f58ed": [
+    {
+      "repo": "JMVoid/easyeda-api-skill",
+      "commit": "7fc56163b6765af92e9b50712e965d3285c4f173",
+      "path": "README.md",
+      "range": "L12",
+      "grade": "B"
+    }
+  ],
+  "f6de5ef4ca8e132307949d0c95c8a3015180d576": [
+    {
+      "repo": "JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill",
+      "commit": "4277a53d8a23950ee234a9cbb6519590c690aa00",
+      "path": "scripts/audit_layout.js",
+      "range": "L29-L49",
+      "grade": "A"
+    }
+  ],
+  "4233b744d056aeec513fbacc143b68a87a52c994": [
+    {
+      "repo": "Just4Chen/lceda-design-review-agent",
+      "commit": "214962a592e26c06cf582c90cdd44c89c4cbbb86",
+      "path": "README.md",
+      "range": "L11",
+      "grade": "B"
+    }
+  ],
+  "725e912535e996b789fa05ea762dbc5176fe4a09": [
+    {
+      "repo": "JustBricker/easyeda-pro",
+      "commit": "88f86a0f6fc2e1281831782fc253d648e6263ccf",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "B"
+    }
+  ],
+  "855b1e1c62bd676d1d08604a79015dccb5c642a6": [
+    {
+      "repo": "Kayden-Lee-2025/kayden-embedded-agent-skills",
+      "commit": "9421d001a26151428822f82b34112f2c04e62099",
+      "path": "README.md",
+      "range": "L23",
+      "grade": "C"
+    }
+  ],
+  "e097303aedcc93a2c8cf0fc050fe0f0603ac2f47": [
+    {
+      "repo": "Kendery/suny-jlceda-pro",
+      "commit": "33cdcf92f1662e083b9db8a1ae4bb8c988ab234b",
+      "path": "scripts/pcb_apply_prelayout.js",
+      "range": "L195-L219",
+      "grade": "A"
+    }
+  ],
+  "9ab3d02b19ee8226d902e947c7af8585840b4a88ce3efa626145630585409723": [
+    {
+      "repo": "LDO75/Moy_EDA",
+      "commit": "b81d8381fdc1a5986af4d77632ff34e922d2e66a42e52709fd6ae982ebd25264",
+      "path": "references/layout.md",
+      "range": "L7",
+      "grade": "C"
+    }
+  ],
+  "45b1d5da3abcc99eef0dad779e9bc987ffffcb60": [
+    {
+      "repo": "LIHONGTAO-design/lab-research-skills",
+      "commit": "22c3d9cd931dfff38a47b1e2e0c68a9b1fc38bc0",
+      "path": "README.md",
+      "range": "L29",
+      "grade": "C"
+    }
+  ],
+  "7242e3f75a6f35eebc928577082528379fb7d96a": [
+    {
+      "repo": "LeonhardtHUST/leonskill-easyeda-project-analysis",
+      "commit": "f84bb1ca7e30208a7630218b8de53249b2938739",
+      "path": "README.md",
+      "range": "L14",
+      "grade": "B"
+    }
+  ],
+  "79b64b4592126e3a8ea3416b3d95cb25df138d9f": [
+    {
+      "repo": "LightningFlashEvE/light-easyeda-circuit-skill",
+      "commit": "9a5a16067c4fcbd2ac462c5fdcc9ca41937e074b",
+      "path": "SKILL.md",
+      "range": "L3",
+      "grade": "C"
+    }
+  ],
+  "142e8064b58961ef62ae3db771c11b59e8991ab0": [
+    {
+      "repo": "Lihuaderek/nfc-campus-card-pcb-skill",
+      "commit": "19a0dea70454f8891aa6eebabb462d5c7dbc6abc",
+      "path": "README.md",
+      "range": "L13",
+      "grade": "B"
+    }
+  ],
+  "5f8ed4c2a51353fa390ec60e917f56203a640baa": [
+    {
+      "repo": "LnYo-Cly/eda-to-easyeda-skill",
+      "commit": "3bffb68882e797b8b9fa9f034b120d5688f95c3e",
+      "path": "README.md",
+      "range": "L10",
+      "grade": "B"
+    }
+  ],
+  "14dc3218aa954650876a235b0cc05b23254871c7": [
+    {
+      "repo": "Lostsory/easyeda-pro-skill",
+      "commit": "e1f6b4cf0fb41584ae8ba0c8ef3241bf0aa1e091",
+      "path": "skills/easyeda-pro/scripts/lint-layout.js",
+      "range": "L8",
+      "grade": "C"
+    }
+  ],
+  "dd65d84fa65f710338392396a3ed89c860930105": [
+    {
+      "repo": "LuweiLiao/pcb-agent-kit",
+      "commit": "f32c614849ac8173a02b5f73784e9d7b9cc66ef5",
+      "path": "mcps/altium/src/eda_agent/core/placement_order.py",
+      "range": "L36-L49",
+      "grade": "A"
+    }
+  ],
+  "ae079a8ef4a0cc8738c50c4a50e9a89d3579fe57": [
+    {
+      "repo": "LuweiLiao/pcb-design",
+      "commit": "ac4bf7dc8641b6aec1816f0c7da99f75ee3b964c",
+      "path": "references/placement.md",
+      "range": "L15",
+      "grade": "B"
+    }
+  ],
+  "9349ef811f11a53f988f6c9786068da5f7f5e1c3": [
+    {
+      "repo": "MDSIXONE/OpenEDA-Skill",
+      "commit": "1c69ee0d2be8b650298caa0e54402cdadcc74c7a",
+      "path": "README.md",
+      "range": "L44",
+      "grade": "C"
+    }
+  ],
+  "fda32955d66ec3740a1c7a1e2becfe37adb78806": [
+    {
+      "repo": "MeteorCodes/easyeda-pro-cli",
+      "commit": "afaafdc03166b1a8faef134d6fce209b0019e17f",
+      "path": "README.md",
+      "range": "L6",
+      "grade": "C"
+    }
+  ],
+  "872c73419c21fbda354786461c594dbe75552766": [
+    {
+      "repo": "NingZiXi/jlceda-board-flow",
+      "commit": "1dfbfb431693a6e14fec8cef0e67e8f5dd8d552f",
+      "path": "scripts/route.py",
+      "range": "L18",
+      "grade": "B"
+    }
+  ],
+  "38d528ffa0045b531d9d6e83a1702c9f9334cf2b": [
+    {
+      "repo": "PaiJiang153/pcb-smt-viewer",
+      "commit": "8054f9819eea49fd63d31483da125effaee24a91",
+      "path": "README.md",
+      "range": "L24",
+      "grade": "B"
+    }
+  ],
+  "10db4cd416731c54bfd605a34d0de96ce6818294": [
+    {
+      "repo": "REX97496/lingshu-pcb-agent-toolkit",
+      "commit": "276cbd439c17c747ee7026b8150ec687d2caf574",
+      "path": "lib/route-path.js",
+      "range": "L335-L387",
+      "grade": "A"
+    }
+  ],
+  "25166130300163f323944f8ad130af5bbccc20f5": [
+    {
+      "repo": "Refrayn/lceda-power-review-skill",
+      "commit": "5fcc7b795487d7b716b7324efb37a27d3a1dfd0e",
+      "path": "src/lceda_power_review/advanced_rules.py",
+      "range": "L86",
+      "grade": "B"
+    }
+  ],
+  "a8a984eecb40a9600eb580edd100eef2c431dcdb": [
+    {
+      "repo": "RicardoZXXX/easyeda-designer-skill",
+      "commit": "84ca849a7a2e32e13da5418a55c0fe49b4c5097d",
+      "path": "README.md",
+      "range": "L17",
+      "grade": "C"
+    }
+  ],
+  "91314b6f9bfcebbcf55ce22e7ce6683d1e76d0ec": [
+    {
+      "repo": "Riven-Huang/hardware-design-review-skill",
+      "commit": "8fc936e0cfc89545f1614a984462b858c9b58cb7",
+      "path": "hardware-design-review/scripts/audit_design.py",
+      "range": "L8",
+      "grade": "B"
+    }
+  ],
+  "d0f9b1e0ab7fd72634c770bfe774904f91ffd080": [
+    {
+      "repo": "SPIDER-zl/coppertwin",
+      "commit": "341409f217e24acc2313114f692ebd2cd4b84875",
+      "path": "README.md",
+      "range": "L26",
+      "grade": "B"
+    }
+  ],
+  "051b9044536dd104b613cea2b293652a2bf4f6bf": [
+    {
+      "repo": "SUNWEBOKO/lceda-pcb-skill",
+      "commit": "14e209bcbd354a268c424a22a37c86c1965fb73b",
+      "path": "lceda-pcb/scripts/release_audit.py",
+      "range": "L384-L431",
+      "grade": "A"
+    }
+  ],
+  "777c20fec118c0f500cd3bf77c556ed5606d5d61": [
+    {
+      "repo": "SamHengg/THUPCBskill",
+      "commit": "41fcf41cb03c00e24420b046205c99c0a9b8da16",
+      "path": "thupcbskill/layout.md",
+      "range": "L14",
+      "grade": "B"
+    }
+  ],
+  "3b62371030b6c0ab8611aba15b92e372d52129bc": [
+    {
+      "repo": "SeaHi-Mo/jlc-hw-skills",
+      "commit": "db517e123da38661a39e418a8c8d49731ef9308c",
+      "path": "skills/jlc-sch/scripts/check-layout.js",
+      "range": "L4",
+      "grade": "C"
+    }
+  ],
+  "0fb01b1be15447d56a71b47b1a309ebfc75ec3f5": [
+    {
+      "repo": "Sepehr-dev632/pcb-agent-playbook",
+      "commit": "29992d71f11a17d67a652dabaf8c4088fb4063fc",
+      "path": "scripts/placement_check.py",
+      "range": "L38-L47",
+      "grade": "A"
+    }
+  ],
+  "1f6e2032d17e45a02f4ed93867f3de4d2170b74e": [
+    {
+      "repo": "LJ951/jlc-easyeda-pcb-routing",
+      "commit": "7ba193bd087f1a789f3f6aa1623b98387c4f3fb5",
+      "path": "references/layout-ground-pour-rules.md",
+      "range": "L40-L44",
+      "grade": "B"
+    }
+  ],
+  "69e1c6ed5ae4fd55c1e23f779cef8c6a2c0dc6e2": [
+    {
+      "repo": "luoleiyong/jlc-pcb-design-skill",
+      "commit": "5e0429825405fa4a13cf88b81565f00fec7fc239",
+      "path": "templates/review-checklist.md",
+      "range": "L27-L39",
+      "grade": "C"
+    }
+  ],
+  "9f085af7d75248d4eb7e109f205518046286e6bc": [
+    {
+      "repo": "Jerry-LI-2026/dcdc-pcb-skill",
+      "commit": "58def91586bc6e6063315b1414db5bb2a192f8e2",
+      "path": "review.py",
+      "range": "L155-L179",
+      "grade": "A"
+    }
+  ],
+  "00d5c5ab4c24849c807560aafc1a6f4c118dffc6": [
+    {
+      "repo": "qiao-1f/easyeda-pcb-layout",
+      "commit": "1c8cb4e9822e84bb309f058ff28136c3c2d7d4ca",
+      "path": "references/routing-failure-and-freerouting.md",
+      "range": "L16-L17",
+      "grade": "B"
+    }
+  ],
+  "a24700e1e3ee2cc0630f75efa302dd22ed231ad6": [
+    {
+      "repo": "wujian47/easyeda-pcb-layout-skill",
+      "commit": "fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "path": "scripts/return_path.py",
+      "range": "L93-L117",
+      "grade": "A"
+    }
+  ],
+  "506bbd415ca7f3d51d35f134e236c4ba8294e28c": [
+    {
+      "repo": "orangeburger-wang/new-layout-skill",
+      "commit": "fa444a7439b95c1ab1fe010702320c4b5741f17f",
+      "path": "scripts/plane-reserve.cjs",
+      "range": "L5-L41",
+      "grade": "A"
+    }
+  ],
+  "ef3a83666922994eedd39bf642458019a6229861": [
+    {
+      "repo": "tangspoon66/lceda-pro-pcb-design",
+      "commit": "9f22ede0bf7b7893494434ebca322d70af2e9c39",
+      "path": "SKILL.md",
+      "range": "L133-L136",
+      "grade": "B"
+    }
+  ],
+  "592490c45eb4e0ff2428146f3991f142d4cb91f9": [
+    {
+      "repo": "maigdgs/easyeda-pcb-rules",
+      "commit": "d280bbe8b5fc6742630f6d72e266b538f165eb4c",
+      "path": "references/constraint-checklist.md",
+      "range": "L11-L27",
+      "grade": "B"
+    }
+  ],
+  "908ebbd5c9609140e97395b3cf8168eb9213563d": [
+    {
+      "repo": "sjxbbdb/easyeda-pcb-design",
+      "commit": "1f47118541d3808e44e05e1397f766bc5932139a",
+      "path": "scripts/return_corridor.py",
+      "range": "L65-L74",
+      "grade": "A"
+    }
+  ],
+  "b478d96cb177aeafbc9a6ed8bb8e9604aaf6fab9": [
+    {
+      "repo": "lylyyy-111/easyeda-pcb-review",
+      "commit": "e795eb288d35ab342d655f678523100d1dbaa368",
+      "path": "scripts/return_paths.py",
+      "range": "L172-L193",
+      "grade": "A"
+    }
+  ],
+  "e252c8e6b823c62ad87646f8753544084dbca7af": [
+    {
+      "repo": "stelliakkk/easyeda-pcb-skill",
+      "commit": "9c45f68655966f1ecd5b77e2068b69fb14ca122c",
+      "path": "skills/easyeda-pcb/THIRD_PARTY_NOTICES.md",
+      "range": "L7-L8",
+      "grade": "C"
+    }
+  ],
+  "f30941e275f284856302e091c27da892952ec616": [
+    {
+      "repo": "xiaolimao0610/pcb-layout-routing-skill",
+      "commit": "216bbb8b58d6ead2b1c0e0f951c994c234f495d9",
+      "path": "pcb_return_path.py",
+      "range": "L216-L228",
+      "grade": "A"
+    }
+  ],
+  "4d8082644cead5bbc4f9037c047ced08e6fb2b39": [
+    {
+      "repo": "spiderman991/easyeda-pcb-craft",
+      "commit": "1d9ac97873409c71a5340164cab31485761d0669",
+      "path": "references/route-feedback.md",
+      "range": "L7-L15",
+      "grade": "B"
+    }
+  ],
+  "8a734fa9757406d0774a8991afc74f0b96c28a4b": [
+    {
+      "repo": "zsy-smu/easyeda-pcb-design",
+      "commit": "1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "path": "scripts/build_ground_plane.py",
+      "range": "L153-L196",
+      "grade": "A"
+    }
+  ],
+  "b23c69fee0e781e4b689ddc9752e68af3a6919c1": [
+    {
+      "repo": "zhangenzhi233/easyeda-pcb-workflow",
+      "commit": "3fb668e4717700838b12c05e397803d2045e1fe4",
+      "path": "skills/easyeda-pcb-workflow/scripts/check_reference_copper.py",
+      "range": "L152-L189",
+      "grade": "A"
+    }
+  ],
+  "5334b69372a810fcd7ae202381607310cde4ccc4": [
+    {
+      "repo": "staystrongluo-eng/lceda-layout-skill",
+      "commit": "624599a7b3f3783799d01cf60315669afdef4db7",
+      "path": "tools/route_score.py",
+      "range": "L287-L321",
+      "grade": "S"
+    }
+  ],
+  "02c5be566b6c2e625a37e6d1f13df3e82f39681f": [
+    {
+      "repo": "StephMonjaraz/STEPHs-Revenge-Lab",
+      "commit": "0f5a233ca1dbf8f6e569fe442860787d4be9a904",
+      "path": "phase-0_fundamentals/01_schematic_and_board/README.md",
+      "range": "L17",
+      "grade": "C"
+    }
+  ],
+  "aa12bd75c8cc6ed8a3234ca6e8e14549ca73b9d8": [
+    {
+      "repo": "Tail-BackShape/KiCAD-PCB-Layout-SKILL",
+      "commit": "94786a4d09f94db93cf30810e33082fc1538f049",
+      "path": "kicad-pcb-layout-skill/SKILL.md",
+      "range": "L32",
+      "grade": "B"
+    }
+  ],
+  "d8d203e7874b11979fc1dae116b744c3bc572b7d": [
+    {
+      "repo": "Talyorpan/jlceda-sch-pcb-automation",
+      "commit": "208b39dab9fe1d879b1a5d4eb09c2f05d314f42b",
+      "path": "README.md",
+      "range": "L60",
+      "grade": "B"
+    }
+  ],
+  "ec21b61870d06036fa68232afdbcfd7df277fe76": [
+    {
+      "repo": "TechRandom/autoeda-skills",
+      "commit": "8c1c8679070a6a347e589a764b9f5788d8a90ff5",
+      "path": "README.md",
+      "range": "L32",
+      "grade": "B"
+    }
+  ],
+  "b29a887428f65a98644a48b818ef33fa7c1cb493": [
+    {
+      "repo": "Tsaiguohua/mcu-hw-workflow-skills",
+      "commit": "8d67c9bf9aeb859a9e24aa9675a04cb3bf1f963e",
+      "path": "README.md",
+      "range": "L23",
+      "grade": "B"
+    }
+  ],
+  "dc9513d92dccea2d6d14c3ac3a84d9e0d5671dfc": [
+    {
+      "repo": "VictorAntonioCayupil/AGENT-DESIGN-PCB",
+      "commit": "283dca19f11f58d22121749c7462142e45f73a3d",
+      "path": "README.md",
+      "range": "L37",
+      "grade": "B"
+    }
+  ],
+  "a679f53a0c6124aaf01db66459dc8d1291aca710": [
+    {
+      "repo": "WANG-ctrl-beep/pcb-design-review",
+      "commit": "061841f5d254f56fa931658c66034baff667af95",
+      "path": "README.md",
+      "range": "L5",
+      "grade": "B"
+    }
+  ],
+  "bf16a84123ac6bc46b0f9773a1bffede2204c2d9": [
+    {
+      "repo": "WHFocus/WHFocus-EDA",
+      "commit": "5490e7a67254d7622e63d3851e993b056da8ee6d",
+      "path": "README.md",
+      "range": "L41",
+      "grade": "C"
+    }
+  ],
+  "4fb6fb297535ad6b2fd69f5b836408bd92b87157": [
+    {
+      "repo": "WZY-boop/BeyondDRC",
+      "commit": "34969d77c8f7a685161e2eb5087af72bd4029705",
+      "path": "README.md",
+      "range": "L13",
+      "grade": "B"
+    }
+  ],
+  "022515baca6de7fddd40cd2f936775d715a84faa": [
+    {
+      "repo": "Wang1988Dev/hw-wish-planner",
+      "commit": "f68e4f02ab900c4e032682c7535e07779f858469",
+      "path": "README.md",
+      "range": "L96",
+      "grade": "C"
+    }
+  ],
+  "27cedf757fe4f9a55e236cccebbf96fc534f6652": [
+    {
+      "repo": "WindyPro-rourou/pcb-design",
+      "commit": "7230049be8a9b4e41b720a0f9eeea79599ff9840",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "C"
+    }
+  ],
+  "85718c769090cd64410e1cde556e9b129d48ecf4": [
+    {
+      "repo": "XianYin69/EasyEDAssistant",
+      "commit": "60df517f53abb9cd75fe14b3a1e0836b2dae4ed1",
+      "path": "README.md",
+      "range": "L40",
+      "grade": "B"
+    }
+  ],
+  "b3b57aa9bbd610e96efd9e7810d41f3a591dd5a1": [
+    {
+      "repo": "XtangUser/hardware-design-mentor",
+      "commit": "eb8fff2aa59c8dc40642dc3488978a126c93fde1",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "C"
+    }
+  ],
+  "08e6ce84348c3a20d8cf41c1c7a165c4929d11ba": [
+    {
+      "repo": "YNYang2004/tang-laoshi-skill",
+      "commit": "f8a2924136a938da16d11c6bbf4c4d991ac6badb",
+      "path": "README.md",
+      "range": "L83",
+      "grade": "B"
+    }
+  ],
+  "419d4c6677245ad8c83e1a945cd302429be5996f": [
+    {
+      "repo": "YS-makera/zhuomo",
+      "commit": "1e24dc1b504e04e1a73398d000c4aa0bebd8604c",
+      "path": "README.md",
+      "range": "L30",
+      "grade": "B"
+    }
+  ],
+  "dc33f9138b3815ffa21213ca97218ec9222e2640": [
+    {
+      "repo": "Yvainekuozyx-la/lceda-pro-skills",
+      "commit": "3954622816e10310086e307baad61d51e7b5396a",
+      "path": "README.md",
+      "range": "L35",
+      "grade": "B"
+    }
+  ],
+  "bff00e98313900813ee97bdd6c9f259b09f8a7c8": [
+    {
+      "repo": "Yvonne-OH/pcb-copilot",
+      "commit": "ac378762beea68081956f4c48f2d9e5b18a31479",
+      "path": "README.md",
+      "range": "L29",
+      "grade": "B"
+    }
+  ],
+  "70d03e90bb6a686094aa53b438185fd4aa6151a6": [
+    {
+      "repo": "ZJUZhiyuCai/kicad-routing-review",
+      "commit": "d157b369c75b6907347601fed899dc9d95646787",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "B"
+    }
+  ],
+  "cde39b8daa59cefbe6c1d7279b0f9b03babd0602": [
+    {
+      "repo": "ZZZZZZYKBear/Bears-skill",
+      "commit": "0055c990580f70d21485632ea4f85919915b1768",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "B"
+    }
+  ],
+  "14ed8f2dd727c8faf55e9415335454b1d7a180ab": [
+    {
+      "repo": "Zero1683/PCB-Design-Skill",
+      "commit": "b8e5dd76ae1666e0e459246bba98dc2617d6839b",
+      "path": "README.md",
+      "range": "L33",
+      "grade": "C"
+    }
+  ],
+  "c6da13af78273dac934819f7ac96f77e3bbb7f3b": [
+    {
+      "repo": "ZhangStudyLife/easyeda-hardware-skill",
+      "commit": "679346dac826947a1f2b82bbb86c9830c3050b0b",
+      "path": "README.md",
+      "range": "L29",
+      "grade": "B"
+    }
+  ],
+  "e93713f128f7848a1f697dd7d0eee0d435697995": [
+    {
+      "repo": "ZhuRan3/WishPCB",
+      "commit": "ea7bf870e988805bff4946572536699c4227ff4d",
+      "path": "README.md",
+      "range": "L29",
+      "grade": "B"
+    }
+  ],
+  "8ef352217369195f8d0dadd418d6fdb3eee01ba1": [
+    {
+      "repo": "ahmadherdiansyah/boardsmith",
+      "commit": "a47cafff0f452267191c5f4367ea9f6ee461f830",
+      "path": "README.md",
+      "range": "L14",
+      "grade": "B"
+    }
+  ],
+  "abd68be6960ab01969ef73b0498f1e7070d8ddc6": [
+    {
+      "repo": "alinvarat/skill-emc-precompliance",
+      "commit": "e971e854257af78c22339b8761348463f8aa0cb2",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "B"
+    }
+  ],
+  "86f9431f8e0eed7b8f08dbbc53ddf08984994cfc": [
+    {
+      "repo": "alinvarat/skill-kicad-analyzer",
+      "commit": "01253374bc2bf24fe008099bac3825f34e590e69",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "B"
+    }
+  ],
+  "1b1ed7774ef104d9fd9de389361fb140d0938abf": [
+    {
+      "repo": "alinvarat/skill-kicad-board-design",
+      "commit": "a71268d8643c26e0738934d989323f5350941492",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "C"
+    }
+  ],
+  "9f99c205b960671c7cde3ab6aeeea759d3aed6bf": [
+    {
+      "repo": "anderswb/AB-Consult_PCB_Editor_Tools",
+      "commit": "d85f39e16654e164ff583ee085c1bf3a3d1631d2",
+      "path": "README.md",
+      "range": "L41",
+      "grade": "B"
+    }
+  ],
+  "9cf0e5b27159696858ce7d89c4f1c17164bad8d3": [
+    {
+      "repo": "andre17-hsx/kicad-scripted-pcb",
+      "commit": "31db824e19e04b8a8327d8f57c2c7f961ee88813",
+      "path": "README.md",
+      "range": "L6",
+      "grade": "B"
+    }
+  ],
+  "25f70a82cbc205d3bb2a1ca3a7502f28b4df48e5": [
+    {
+      "repo": "ashishmgupta1005-blip/ProtoForge",
+      "commit": "f94bfe54f07eec5bdd38e0562402d6287cc5ec07",
+      "path": "README.md",
+      "range": "L15",
+      "grade": "B"
+    }
+  ],
+  "e3e6255b375e5055809db02ec1d1c166722372e9": [
+    {
+      "repo": "ashllll/lceda-skills",
+      "commit": "173ba2f7fd0f705fc36856efc6381c961022c9a7",
+      "path": "README.md",
+      "range": "L12",
+      "grade": "B"
+    }
+  ],
+  "bebf2927fb4e766b942e95528af6ff6e5b7be93a": [
+    {
+      "repo": "auvorix/cupraxis",
+      "commit": "69f2de2817370fd7b67b68647a4949f7b438321d",
+      "path": "README.md",
+      "range": "L7",
+      "grade": "C"
+    }
+  ],
+  "620313913b1b1af3f70ab1cbf7f2f1455ad36076": [
+    {
+      "repo": "biosshot/easyeda-copilot",
+      "commit": "86a3d434b981427174e0ef5d7b6eb68ad2961a98",
+      "path": "README.md",
+      "range": "L36",
+      "grade": "B"
+    }
+  ],
+  "2ad16b854143a2204ccee1803e72809ed00ebbbd": [
+    {
+      "repo": "bitranox/kicad-skill",
+      "commit": "79782075cb4618a01756b6b3bc7bce9486524d56",
+      "path": "README.md",
+      "range": "L9",
+      "grade": "B"
+    }
+  ],
+  "17a23bc20b379f66536b8adc70820bcd9dde1a55": [
+    {
+      "repo": "bluzername/specs-to-pcb",
+      "commit": "b924144d1a96bf42a0492be8b6df5d6fcba99337",
+      "path": "README.md",
+      "range": "L8",
+      "grade": "C"
+    }
+  ],
+  "26415fefb1738d58d7791ef48691028522c27302": [
+    {
+      "repo": "c123178/easyeda-pro-production-skills",
+      "commit": "fe7581d68f579c6315aeb578912035f920501c1a",
+      "path": "README.md",
+      "range": "L56",
+      "grade": "B"
+    }
+  ],
+  "f8030e209d4df967cd4eb5bdb9e173f12fa5ff2d": [
+    {
+      "repo": "c123178/jlc-forge-agent",
+      "commit": "984b6fc69be2a8a4afc6126654f49aaadd1c4e51",
+      "path": "SKILL.md",
+      "range": "L20",
+      "grade": "B"
+    }
+  ],
+  "eddacf90fb996bd4bd580aaab3e7572a72a2e06d": [
+    {
+      "repo": "calligraphysystems/calligraphy-pcb-foundry-skill",
+      "commit": "16e10b2d79ca5a0a43e5b6e4d6caa23a0d8b0616",
+      "path": "README.md",
+      "range": "L1",
+      "grade": "B"
+    }
+  ],
+  "3b4227253f55809f0a59b8a7820f51b335245acd": [
+    {
+      "repo": "camura-io/lceda-agent-toolbox",
+      "commit": "9c4b822339970d5116a338ca175233b44cf5959b",
+      "path": "README.md",
+      "range": "L10",
+      "grade": "B"
+    }
+  ],
+  "cff8040553560d862740d85085058408bb801286": [
+    {
+      "repo": "chaccine/hardware-design-skill",
+      "commit": "0ae7c27f4f98a76944dbc5f932c241cd7b0678cd",
+      "path": "README.md",
+      "range": "L39",
+      "grade": "C"
+    }
+  ],
+  "dd5bdf0abada22e4e305da33f26139890c7206ce": [
+    {
+      "repo": "chaser-star/dsh-eda-review",
+      "commit": "9e0f0caaa04d51b54c36c18ea832ec173244dca2",
+      "path": "README.md",
+      "range": "L14",
+      "grade": "B"
+    }
+  ],
+  "5b5927225f931892e5a983f07a3068d4ae5fbada": [
+    {
+      "repo": "chenyapingxyz-hub/jlc-preflight-guard",
+      "commit": "8fbf11f4bc037ad56aaedd6db8fe5280462d5aee",
+      "path": "README.md",
+      "range": "L8",
+      "grade": "B"
+    }
+  ],
+  "2adc588b091c23b258b2f4e76b0ffa1a4cb1a8ae": [
+    {
+      "repo": "chinsymbol/easyeda-impedance-diffrouting",
+      "commit": "f3896b6c0c52b8f32d9b658782b024a4d7914f71",
+      "path": "README.md",
+      "range": "L2",
+      "grade": "B"
+    }
+  ],
+  "3aa2f8742d194c58dd256ac0d2de1fb101cd4c0c": [
+    {
+      "repo": "ctresb/hardware-design-toolkit",
+      "commit": "a7f2aa860bbf696152cead9d5dd34c566836f752",
+      "path": "README.md",
+      "range": "L79",
+      "grade": "C"
+    }
+  ],
+  "c0f95f4ba3d7f88fa1559c4c7e781eb8fa1e9833": [
+    {
+      "repo": "d4sync/EasyEDA_Agent",
+      "commit": "bdbd90e79e66a0394ec2a2b98ea02ad5041dda96",
+      "path": "README.md",
+      "range": "L11",
+      "grade": "C"
+    }
+  ],
+  "746ad1c70d33ef326c0bb049d1fbccde2a75158d": [
+    {
+      "repo": "daibs/easyeda-agent-skills",
+      "commit": "d099228188cfd7ec4f49475234a62ecdfa5f0f85",
+      "path": "README.md",
+      "range": "L96",
+      "grade": "B"
+    }
+  ],
+  "3aab13fe50aecf09b4d4bb7f2ec915f2e4de82df": [
+    {
+      "repo": "daishuge/pcb-skill",
+      "commit": "f94a2e9453aee1442a2965805b3e8f33a91c6a04",
+      "path": "README.md",
+      "range": "L4",
+      "grade": "C"
+    }
+  ],
+  "bba9729f2d3950fbac399be96d697894c12cefcc": [
+    {
+      "repo": "daxiang18/jlcbuju.skill",
+      "commit": "3be33d002d5f74296ec3992b240d5cfc7a8af1c7",
+      "path": "README.md",
+      "range": "L7",
+      "grade": "B"
+    }
+  ],
+  "4c99cafb1789a94fe88d32e8309a19b7f4d06870": [
+    {
+      "repo": "dbrouste/SKILL-PCB-EASYEDA",
+      "commit": "b7be3c1d6367e05e9eaafeb18a2b9c1e703ddde1",
+      "path": "README.md",
+      "range": "L15",
+      "grade": "B"
+    }
+  ],
+  "63f46c7623d21daf7720d0f62faef8295237a2d8": [
+    {
+      "repo": "deenqtt/hardware-pcb-design",
+      "commit": "da6d39db15775d3a0b24d4fba2fa7f584cc563bc",
+      "path": "README.md",
+      "range": "L6",
+      "grade": "C"
+    }
+  ],
+  "7e985e71040948b6ec9a4cce24df08e53d9e983b": [
+    {
+      "repo": "denjhang/easyeda-standard-skill",
+      "commit": "695eb11bb95173790362f7339f75d19e1a4385d9",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "B"
+    }
+  ],
+  "8ef3695288131f1eef9b413e9e7b44d750d16211": [
+    {
+      "repo": "dh118713-oss/pcb-routing-knowledge",
+      "commit": "13a9cee427fd5f247e0ebfde1cbc3524ac9e634c",
+      "path": "README.md",
+      "range": "L9",
+      "grade": "B"
+    }
+  ],
+  "ff3884b13a04c8d0db0dfbaaa1dd455d204ca137": [
+    {
+      "repo": "does-iot/smart-hardware-engineer",
+      "commit": "1db6c91927173aa04849e46d8e9766afd2d1f05b",
+      "path": "SKILL.md",
+      "range": "L13",
+      "grade": "B"
+    }
+  ],
+  "ff2b01d2f15fd83d865a0e411e8c67d5270fe435": [
+    {
+      "repo": "dungnotnull/pcb-design-assistant-agent-skill",
+      "commit": "c3540d07f889789dc1ad3eb8386c8877694a3d21",
+      "path": "README.md",
+      "range": "L14",
+      "grade": "B"
+    }
+  ],
+  "6da049ce658b64959cd213b0e1030251d876235e": [
+    {
+      "repo": "easyeda/easyeda-eprj3-skill",
+      "commit": "594be6ebd1febc3001fd3aa3787eba7ffbd37b47",
+      "path": "scripts/lib/drc.js",
+      "range": "L178-L189",
+      "grade": "A"
+    }
+  ],
+  "67e77929be86694b77874f3cccb496a504b7fbe1": [
+    {
+      "repo": "easyeda/easyeda-format-skill",
+      "commit": "c0ffeb4bcc03047bb32d88db9faed24e5ebcad30",
+      "path": "README.md",
+      "range": "L56",
+      "grade": "B"
+    }
+  ],
+  "bf2218d26ee026e355c6c6f1ffa8c72a460ad2a3": [
+    {
+      "repo": "easypaper-top/pcb-style-transfer",
+      "commit": "424ce536ff89b9ca888f88d7ad814d5605032d63",
+      "path": "README.md",
+      "range": "L15",
+      "grade": "B"
+    }
+  ],
+  "0060fd3c0508256ad9dd2576faa1393d50c8f0b3": [
+    {
+      "repo": "fahmiwael/Design-PCB",
+      "commit": "a1629ae6df71f21d73e9a7ce2446f2765cbc6f81",
+      "path": "README.md",
+      "range": "L2",
+      "grade": "C"
+    }
+  ],
+  "d8ed8bc2dc31b5e357dda3fcd76cff55b2743ea1e73107e879935c23e0301faa": [
+    {
+      "repo": "far-north-tech/hardware-skills",
+      "commit": "5a25eb1e15afe3cf93d126eb5144bf6aa1f43fb00504d3bd0afb1967160d87c5",
+      "path": "README.md",
+      "range": "L10",
+      "grade": "B"
+    }
+  ],
+  "270fd7f5c22fc62b4ae4e0ddd50cd059264354ac": [
+    {
+      "repo": "fatjiao/pcba-supplier-review",
+      "commit": "a32d50221ade192d1aef9a30bd1fc1a4a4688a4f",
+      "path": "README.md",
+      "range": "L169",
+      "grade": "B"
+    }
+  ],
+  "7f69b8c258a6b58deb99fe9709116ca0331f54c7": [
+    {
+      "repo": "flitfancy/flitrealize",
+      "commit": "ca86a92f5ea74d35394593888a78b881d9d629d4",
+      "path": "README.md",
+      "range": "L26",
+      "grade": "C"
+    }
+  ],
+  "5f90e0593088620444301c099fc6edd6045427e1": [
+    {
+      "repo": "full-aigc-skills/easyeda-skills",
+      "commit": "ad45a665857063cbc519c81246a17f3f23b424ae",
+      "path": "README.md",
+      "range": "L41",
+      "grade": "B"
+    }
+  ],
+  "a392c6ebd561bbb3fe2e649b6e23e4cdd1d6d71d": [
+    {
+      "repo": "gemma0816/jlc-circuit-skills",
+      "commit": "73fa3c654139b702e0d0ae2091360aa137c25e31",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "C"
+    }
+  ],
+  "c08d032e6e50243ad7c39ead9b507ccecd74e603": [
+    {
+      "repo": "gobyhsu/automotive-pcb-review",
+      "commit": "3ee4acb18a6ceebfef338e71acdcc5863d481673",
+      "path": "README.md",
+      "range": "L3",
+      "grade": "B"
+    }
+  ],
+  "9fe88c59343e30ecd2c694790704820fa54bfd87": [
+    {
+      "repo": "googolplex1/kicad-design-skills",
+      "commit": "a3e79c19d1eb3b8779af214d7052a40130936308",
+      "path": "README.md",
+      "range": "L9",
+      "grade": "C"
+    }
+  ],
+  "3c0bafd19e82a6bd3a4edd3c70402ea3f48a652e": [
+    {
+      "repo": "guzi171/my-agent-skills",
+      "commit": "25ad4170f63dc1bfa10623a57edbcb9808e723a6",
+      "path": "README.md",
+      "range": "L17",
+      "grade": "B"
+    }
+  ],
+  "f0320d8574074524c1060795de359fbf42aceb0c": [
+    {
+      "repo": "haohao-0725/PCB_Layout_with_AGENT_in_KiCAD",
+      "commit": "5096ac03dda7cc4438d9ad5e9a3d2481e923d11f",
+      "path": "README.md",
+      "range": "L10",
+      "grade": "B"
+    }
+  ],
+  "8da222dd61d6ac5e42207b8e7d6ee277a8d10261": [
+    {
+      "repo": "hgy043/ai-pcb-workflow",
+      "commit": "1d0799c7a76a84039f0488a53f5dce07ac8bac8d",
+      "path": "README.md",
+      "range": "L4",
+      "grade": "C"
+    }
+  ],
+  "477b06a0859611397c5693144c62ea7fcb06f49d": [
+    {
+      "repo": "hminhphi/kicad-pcb-workflow",
+      "commit": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+      "path": "README.md",
+      "range": "L10",
+      "grade": "B"
+    }
+  ],
+  "5f9939ddd97d2a0d7a3770cc849b8ece42db8283": [
+    {
+      "repo": "hohoanganh/hw-agent-skills",
+      "commit": "115d26b994fbeb9a24c633d1507bec12f265338f",
+      "path": "README.md",
+      "range": "L11",
+      "grade": "B"
+    }
+  ],
+  "c72f9a832ed7ff4af1cea9d521fcd51c06a5ddbe": [
+    {
+      "repo": "hornej/hw-skills",
+      "commit": "63385863cc28ca94658282262a2c3a9404511bdd",
+      "path": "README.md",
+      "range": "L18",
+      "grade": "C"
+    }
+  ],
+  "8972c9b91b0c2155388b74d138774a6d10c4b6ba": [
+    {
+      "repo": "hubosmart/hubo-backpack-skill",
+      "commit": "0e94d7082ee37c202e21c183fe7383cf93b12327",
+      "path": "README.md",
+      "range": "L18",
+      "grade": "C"
+    }
+  ],
+  "43d81cca2cdd9102a05f5322ea2a57ef2ca5281a": [
+    {
+      "repo": "hyl64/jlcmcp",
+      "commit": "5e53ddaa07e1763de6c1b17a82aafa2cb1476d4b",
+      "path": "README.md",
+      "range": "L88",
+      "grade": "B"
+    }
+  ],
+  "e43837578191b43780702e5afaf79da567821822": [
+    {
+      "repo": "hyuhang822-blip/kicad-sch-to-pcb",
+      "commit": "3e99216f7682820ea4192ee9db5d8f27b557753b",
+      "path": "README.md",
+      "range": "L43",
+      "grade": "C"
+    }
+  ],
+  "f5aacdf7504e2aedcbab5d59620b083b281d220d": [
+    {
+      "repo": "hyxyy666/revguard",
+      "commit": "ac768ab0787f30a9e314b7f2fceb3f5c0e468cdd",
+      "path": "README.md",
+      "range": "L18",
+      "grade": "B"
+    }
+  ],
+  "abc3c5d34f88567c33af64d7c9fd5215478de6ca": [
+    {
+      "repo": "jan-guenter/easyeda-pro-agent-plugin",
+      "commit": "8c85189ae6a88dfb245f6f89d3ad3719527d69d2",
+      "path": "README.md",
+      "range": "L238",
+      "grade": "B"
+    }
+  ],
+  "a5bb1ec441eba5930760ec4bae44978c6f030d48": [
+    {
+      "repo": "jarvisluk/pcb-design",
+      "commit": "273c5bc1c0bec12d4b9ec8c5c1a32ff9abc88eb9",
+      "path": "README.md",
+      "range": "L13",
+      "grade": "B"
+    }
+  ],
+  "f60982f3f691e317846d1fee1905bbd3f24d3b51": [
+    {
+      "repo": "jiachuhao3-byte/birthday-star-pcb",
+      "commit": "4424aee89b119adc75fe7af6c1b3b55c362b08dd",
+      "path": "README.md",
+      "range": "L54",
+      "grade": "B"
+    }
+  ],
+  "a7fdfeb98e6c080141ff2335c8cdd9c6e80b32b5": [
+    {
+      "repo": "jvanderberg/kicad-skills",
+      "commit": "7837f97c91f2444a5dc067e3811e9762ac91b7db",
+      "path": "README.md",
+      "range": "L12",
+      "grade": "B"
+    }
+  ],
+  "3e99f00e0c3d0232d9ba7229fe4750c7adc765c3": [
+    {
+      "repo": "kabidey/PCB-Superpower",
+      "commit": "edfa671dceaf057da84905ab654174e3da38212f",
+      "path": "README.md",
+      "range": "L40",
+      "grade": "B"
+    }
+  ],
+  "bc3503386d3bce3bd3244b297583a59c1edcacf6": [
+    {
+      "repo": "kamaljavvadi16-alt/pcb-design-skill",
+      "commit": "75e96ace227ca32ac953b224a0db0c86e485bdb0",
+      "path": "README.md",
+      "range": "L4",
+      "grade": "B"
+    }
+  ],
+  "531fe979929e9ffb23231c62738d44ff2cb3c18d": [
+    {
+      "repo": "karimf1/buck-converter",
+      "commit": "18d1bf308c9a557ec301ed585d3766230a9cbffd",
+      "path": "README.md",
+      "range": "L19",
+      "grade": "B"
+    }
+  ],
+  "7cbcdfb523823b88fa220296302d5b05caf4d90e": [
+    {
+      "repo": "kianwa/EasyEDA_SuperBuddy",
+      "commit": "5328c580124e3f22a7394889c315da2bba7aafb5",
+      "path": "README.md",
+      "range": "L31",
+      "grade": "B"
+    }
+  ],
+  "9d14f5f1e13d9cb2e55b3464655dcdf5c15003a0": [
+    {
+      "repo": "korilla-w/hardware-design-skill",
+      "commit": "e95df83c34959ad9e862892c7029b3a4695694f4",
+      "path": "README.md",
+      "range": "L9",
+      "grade": "C"
+    }
+  ],
+  "b6e3899ae200f2dd774c622d25415e5d648f3a0c": [
+    {
+      "repo": "l34rn3d/pcb-design-toolkit",
+      "commit": "2b6dcc9b06127b810854cd54f72820faa302d37a",
+      "path": "README.md",
+      "range": "L12",
+      "grade": "B"
+    }
+  ],
+  "c8ef25f76eadcedf85cc84fa6518ae6c4103eb25": [
+    {
+      "repo": "laz119/pcb-design-rules",
+      "commit": "28b687c3788d2f2c2d67ada39e835481a345ba00",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "ab0c07c81f28bbfe44cadcc8689680e8bf31c2c3": [
+    {
+      "repo": "lbaoyu567/lceda-embedded-board-ai-skill",
+      "commit": "be0d4208a9edcf240854770509a0766bda746d31",
+      "path": "SKILL.md",
+      "range": "L4-L9",
+      "grade": "B"
+    }
+  ],
+  "1c485c74b81373af02ccd40dc665cde4ad3c9c5f": [
+    {
+      "repo": "leiyingsheng/vibe-hardware",
+      "commit": "8ddf975743c48af1fff1747b92701be77d12dd0c",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "5c1e370f5037957e5ee084236904ce051e786184": [
+    {
+      "repo": "lengoctuong2005/pcb-design-to-product",
+      "commit": "0145628d2bc6bbe558d173cbbd5e3c33bff95e36",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "b62398602c67e4381d7631b21bff866349b04fcf": [
+    {
+      "repo": "lilinhan24-lab/han-easyeda-design",
+      "commit": "d30236531c0712050431a465c0f84ad22cda6cef",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "f10ffa4fd3f5b9c260f2d691976faab0643022a0": [
+    {
+      "repo": "lingeasy886/easyeda-pro-skills",
+      "commit": "b4a1fc88294ed95c218bb722ef8bb4dc9cd473dc",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "2359749371f8cb780c085289f9d7018bba667edd": [
+    {
+      "repo": "liubihaha05/dsh-pcb-industrial-design",
+      "commit": "6603b045f6a5f9934fe1b358b33bb92a39fed70f",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "C"
+    }
+  ],
+  "a82da0220db7659b593a0f26d7d10a181e667a8e": [
+    {
+      "repo": "liubihaha05/pcb-industrial-design",
+      "commit": "3d3ebd22e4304acac4ffdffc0a8460d07753597b",
+      "path": "SKILL.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "83308a65e9a384c3b3131723bc3a8555574c53a5": [
+    {
+      "repo": "liunian171/lceda-cli_skills",
+      "commit": "a65f0a4dc8246ad50d97b9f2e0ac5af55935f14a",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "4a81c7b020dbc9691e05b9417fa8d66883487f11": [
+    {
+      "repo": "loker11q/codex-jlc-eda-mcp",
+      "commit": "9d583682a73809da374c11f810f1fc95b67622d1",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "2cdea95d73c983bf567c79d3f03834bd13361333": [
+    {
+      "repo": "lovely-him/easyeda-schematic-layout",
+      "commit": "de9ee58000bb56aa02ff6950843c1f350477a498",
+      "path": "SKILL.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "9859bdc5fd6cf69b1a0a60bc4549168704d08797": [
+    {
+      "repo": "lsjosdv/esp32-sch-guard",
+      "commit": "983160ed6faed8a9a3048f85f4174c9beae2f387",
+      "path": "scripts/check_esp32.mjs",
+      "range": "L79-L89",
+      "grade": "S"
+    }
+  ],
+  "f9b09ad07ae77aff7f753d5849be6e80e290e0c9": [
+    {
+      "repo": "lucvt001/PCB_Skills_Claude_Plugin",
+      "commit": "6d8c63f7a39dd84849349a840475031abf81d9a6",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "3cd09cd19866c74d1f41c3ef6e8c729de4049424": [
+    {
+      "repo": "machomochi/embedded-claude-skills",
+      "commit": "6959725fde10001e3007ea3779d4be1204ba6289",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "86d1809f431b9fb1bfbfac2f3d8136526d99d712": [
+    {
+      "repo": "maker114/PCB-Render-Kit",
+      "commit": "6cdc8c95d2e70582c8600df301e850a3dae1db05",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "696fc25fa3bd2d6f71249ce52f1489c4a0d53f78": [
+    {
+      "repo": "mickzhuz/orcad-schematic-review-skill",
+      "commit": "0582c44ee19ac0be2e70d8e9d7579c84a19ff64f",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "864b1c7fa7aaa90a9b378e2fca48ce4d431b678a": [
+    {
+      "repo": "milo598/milo-eda",
+      "commit": "acf124721a7deb7b4ed3bfa4ccad8111ee3746f9",
+      "path": "README.md",
+      "range": "L7-L12",
+      "grade": "B"
+    }
+  ],
+  "92e3b19de504d05093f2400fb5d21a4a4876bfc0": [
+    {
+      "repo": "mintandkiwi/precision-afe-review",
+      "commit": "4816524c30ea3ea0a8e2e5ffe3c174a545f4ef75",
+      "path": "SKILL.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "ded8d345a35d7caebfeafbb85aa38c0b5d74fe10": [
+    {
+      "repo": "mkz0930/lceda-pitfall-guard",
+      "commit": "cbe6a4bbb7dbf634ecde8e8c7d11168d7b4f1d66",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "50b9e9233c5082cffd9a06c9c187d1efd135018c": [
+    {
+      "repo": "moltrus/skill-script",
+      "commit": "4172524175ef42c3ab8cfd5c1ea046db7af67585",
+      "path": "README.md",
+      "range": "L2-L3",
+      "grade": "B"
+    }
+  ],
+  "7d02b43153e215ca1464e01ad09ed3e1ab09f591": [
+    {
+      "repo": "mrgolftech/schematic-review",
+      "commit": "b2e61894d20b9379f6e38551de3724e4329ff6c5",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "9ba0d6ad9760aad2cf1233e37ea0a1adb9705e1d": [
+    {
+      "repo": "multigram/dsh-hardware-lite",
+      "commit": "420eb2e2a40e68e9020d569a7affd9d2117f7d57",
+      "path": "README.md",
+      "range": "L9-L14",
+      "grade": "C"
+    }
+  ],
+  "513b0fd65ba9a83a4fb8dae6d15821fce3ab1b90": [
+    {
+      "repo": "naspaw/kicad-schematic-skill",
+      "commit": "47a492826b71386bb1ac8ccb5abeddbba710f64e",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "8accfab1d5faa5f10c15bf0ab80e1aa9089a03a5": [
+    {
+      "repo": "ndsl95/EasyEDA-Mipi-Signal-differential-Skill",
+      "commit": "b08858f3cc2abf2bedf5e5fcb543b08faf91ce66",
+      "path": "README.md",
+      "range": "L7-L12",
+      "grade": "B"
+    }
+  ],
+  "1d375d7bc081d9f8db90c9dda2f49ed6c85bddde": [
+    {
+      "repo": "nicolas-rabault/pcb-routing-skill",
+      "commit": "bc1d7f041f0d57da0b8065b4b53dc89fcbc539da",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "1932a3d58ed11db46eb4932e328afdcd54127c29": [
+    {
+      "repo": "ntupel/kicad-schematic-toolkit",
+      "commit": "4cdc76b86c1848f662a978bcd83e951ffddaa1d3",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "53f15d922d6ce3a27dccf7c5a8ef48800a036109": [
+    {
+      "repo": "ohmai-pcb/ohmai",
+      "commit": "d01b003b75af83b383a8bad03dc7e20da0c95f9f",
+      "path": "README.md",
+      "range": "L9-L14",
+      "grade": "B"
+    }
+  ],
+  "2fd0581473d0b7c3206386fe2bc56313dd14887b": [
+    {
+      "repo": "omarfarukbadhon/Complete-Electronics-Hardware-Design-Course-2022---EsteemPCB",
+      "commit": "12f7d9ed43915b7126c629a3dbf913a6cd83694f",
+      "path": "README.md",
+      "range": "L6-L11",
+      "grade": "C"
+    }
+  ],
+  "e4176e26ceb28c0bbdc66de8bf28ed08915dfabd": [
+    {
+      "repo": "orange227hub/eprj-guard",
+      "commit": "36255361ec2c4646941e585c31b4d2de9fbb9e20",
+      "path": "README.md",
+      "range": "L7-L12",
+      "grade": "B"
+    }
+  ],
+  "0aa9b8464e45d6dc449fe6796141c548f17b3922": [
+    {
+      "repo": "pahanmanodya/Audio-Amplifier-PCB",
+      "commit": "b7fed6ec1985b0424953fe51b2fc065de0f61640",
+      "path": "Audio_Amplifier_PCB_Design.docx",
+      "grade": "C"
+    }
+  ],
+  "cba2bacb5d5203d793db56cedc27e9658eb566e9": [
+    {
+      "repo": "patizidexiaopingtou/ai-jlceda",
+      "commit": "8e35617a635b0aac56a7f7da10fade6025cd3876",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "3d110ae71e4aa5fa448415a6ce7a880965de9ddd": [
+    {
+      "repo": "paulkos-hw-lecture-notes/hardware-lecture-skills",
+      "commit": "4618314820ae88a9d7f819e7dbbfbc61af188415",
+      "path": "README.md",
+      "range": "L17-L21",
+      "grade": "B"
+    }
+  ],
+  "f639b08ed57b8b0047ece918a037b058466d0bc3": [
+    {
+      "repo": "pawan3890/Mastery-PCB-DESIGNING",
+      "commit": "a8cd4a8b28ab2e3889e6d17eb77ef2156d21c41c",
+      "path": "IR_Module/README.md",
+      "grade": "B"
+    }
+  ],
+  "8e6d8cc71f5902151c5cf267f0e79acbea17aded": [
+    {
+      "repo": "pierrejay/pcb-review-skills",
+      "commit": "a9b79c38c2c1e04addac44ac3612499727e044a0",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "1c6aee1d30949fc035439d86df83bac25c527722": [
+    {
+      "repo": "pjx202/eda-preflight",
+      "commit": "c1d5d046b91a7a7ac8b38bcda88ba05e6efd2d87",
+      "path": "SKILL.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "31c3d28f74fdd5180fb6fdc39b053e2a3b3b7c66": [
+    {
+      "repo": "praveenkumar-30726/PCB-Design",
+      "commit": "f422484f6faf43665c335b0d65094c85004c511c",
+      "path": "README.md",
+      "range": "L2-L3",
+      "grade": "B"
+    }
+  ],
+  "ee5bcf50d76d2fe59b6ade125e23c78ba9085cb7": [
+    {
+      "repo": "punkfab/circuit-skills",
+      "commit": "d6f1ae46915f3bd223dbdf44cb58d965cdbfb0c3",
+      "path": "README.md",
+      "range": "L4-L9",
+      "grade": "B"
+    }
+  ],
+  "cb734d6ece1fc3738c8dea157263deab0ee141f1": [
+    {
+      "repo": "qbwww/pdf-sch-converter",
+      "commit": "fab4dcfeb7ebebb73addbc39f3c86279ce04961c",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "31ab2e4f688460855b2764893254365c0937ec65": [
+    {
+      "repo": "qiao37f-design/PCB-Mentor",
+      "commit": "5bfc9f0e12bece3e926b05ecb3ab8a607f80bc2c",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "ba7dd3a6b6e605fe872b41130bc609b0edd949fb": [
+    {
+      "repo": "qtfyzzl/jlceda-pro-skill",
+      "commit": "473eeb858f8f435b0606aa7222f8d8d670956d39",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "d2f204246f9c91c82c02ca422d4d3f6a39be7916": [
+    {
+      "repo": "quanhengwen/easyeda-codex-toolkit",
+      "commit": "824a901dd347f10cd93910b9136f9c67e4a7b0cb",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "0d5102420bd84ea13468c91f63e03d24f75cd707": [
+    {
+      "repo": "quhuii-lgtm/easyeda-aicommand-skill",
+      "commit": "f86813e06f27686fd924ab47f88469ec222c3f51",
+      "path": "README.md",
+      "range": "L7-L12",
+      "grade": "B"
+    }
+  ],
+  "2b6a7ab367a8025e62a025938f83c456502a43e3": [
+    {
+      "repo": "radiolok/pcb-layout-skill",
+      "commit": "888af32b043d18fd61047b15ada94ffa74866aa7",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "7c9e01dfa9dd8341e52706c74545aa8eea58c2de": [
+    {
+      "repo": "rainnnnning/eda-hardware-skills",
+      "commit": "c294cc72045b466fac78c083d86e7ec0277952e2",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "32f6af44b3f7fb8129dd7259343b6592b81b5be1": [
+    {
+      "repo": "raman-kumar-kheti/KiCad_Pcb_Skill",
+      "commit": "5abab30620781c4640ab24b7a21e68422d5a6b50",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "74960bfba7d2364be811dad04eb5be36cf827b06": [
+    {
+      "repo": "recepuysal/claude-pcb-design-skill",
+      "commit": "dfcd4c58172d8b01c587653e30c7481ac2b1e792",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "0b91842e5076844d8daf1dd4e7a19d508c92906a": [
+    {
+      "repo": "rgdsgz/eda-gateway",
+      "commit": "b874a085bc1dbfad5374431cb30878fbed98ee15",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "C"
+    }
+  ],
+  "ec0a0b242fa210672ff0b3b2b15ed973aa04f00d": [
+    {
+      "repo": "rivercraftReflectEdition/board-review",
+      "commit": "493a6e31c3f997037df08189acac3da5bd4a82ce",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "9f70a8116c213796119e2c42a49a3e43ce7ba4cd": [
+    {
+      "repo": "ron2015schmitt/PCBLayoutReviewForOrCADCadence",
+      "commit": "05f5bc9d3411f9187acb1146529e80fa61208823",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "C"
+    }
+  ],
+  "ba8329fa0ca64d920b318c8023404510ecef3cf4": [
+    {
+      "repo": "roshaninoida2233-cloud/JLCEDA-AI-Designer",
+      "commit": "ecf85654e00e80580eca91b960ce75a4514bf73a",
+      "path": "SKILL.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "7bf36fed9464fc27fc01623fd88d91c371f83e58": [
+    {
+      "repo": "roshaninoida2233-cloud/jlc-pilot",
+      "commit": "c109d7567476271e267e34618b61617c4e7b22c6",
+      "path": "README.md",
+      "range": "L13-L18",
+      "grade": "B"
+    }
+  ],
+  "0acd5a8660956ed3ae491c5ad8bba4eed8bb1d83": [
+    {
+      "repo": "ruochuawa/lceda-skill",
+      "commit": "63b56729e782f9b8591e78bbd2b8b20159b2a926",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "5a81d1d11158adb0cc6835ddaa7e84e574e6981b": [
+    {
+      "repo": "saifubhatti/altium_design_challenge_board",
+      "commit": "4f0f92ca0d104c1e66ccca74c1b7f6eee8f5902a",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "8dbb012737fdcf1ab2832f56ccfbf29a92d75698": [
+    {
+      "repo": "sanityARO/pcb-pr-skill",
+      "commit": "eec2a3e189b7874a6d4a40f134074edd84f7531d",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "bf4418343a7c82ec0b49e85895ebca6850ecb8f4": [
+    {
+      "repo": "sebasdv/estudio-ergonomico-handheld",
+      "commit": "33cb7c595ea7895b13a975411adf773d18f09dc9",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "45aa81fbac117a52b33af7bb1eb951f5d85399f8": [
+    {
+      "repo": "sequoia-hope/boardroom",
+      "commit": "abd3434b0a365e9e87b2de52084202b20e6ad6d7",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "b184dce0bcc191f15f9a539c11707359822930e1": [
+    {
+      "repo": "settchan2003-design/kicad-schematic-review-skill",
+      "commit": "a25c34fe55bd9ce5f2218f833430b58f32b0d082",
+      "path": "SKILL.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "32d5ffd3222074ef24271e54f69680934a4a4f87": [
+    {
+      "repo": "shan-eda/aipcb",
+      "commit": "cb35e9d5576753c1b43b47ec5f17c1183aa3f12f",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "C"
+    }
+  ],
+  "4a5129a0ab2aa598c656f46c0ce0697ca4f33ecb": [
+    {
+      "repo": "shan-eda/eda-flow-agent",
+      "commit": "b7935e193b7b397a74259e6a7eed01b05d351d9b",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "f9d7fed43042cd8b6c67a1da61cdf6bc9ee66922": [
+    {
+      "repo": "shaunchokshi/kicad-happy",
+      "commit": "a6732bfb2d8c12e2526d98dc2a19a68b9ecb4bcb",
+      "path": "README.md",
+      "range": "L8-L13",
+      "grade": "C"
+    }
+  ],
+  "81f04bcc69de6caeaccf8d304cd1dda3c8fce120": [
+    {
+      "repo": "shlyne/hardware-design",
+      "commit": "469c2113e790575d9b6d6c129cc927e9ddc0cb49",
+      "path": "README.md",
+      "range": "L7-L12",
+      "grade": "B"
+    }
+  ],
+  "7936fc93a6c1633fdf8503d18121d938de7f3fea": [
+    {
+      "repo": "shoufa56/PowerEDA-Skill",
+      "commit": "afe2f1885ea83a2ff0979ca0b5ed95c11a33f34b",
+      "path": "lib/calc/buck.js",
+      "range": "L91-L105",
+      "grade": "S"
+    }
+  ],
+  "620ee8f10ccf2b2e9a4e2a841713e22babed1faa": [
+    {
+      "repo": "sj1547139223/smart-hardware-engineer",
+      "commit": "eae1aa575a18680e561bc66b24db8f5e6686ddee",
+      "path": "README.md",
+      "range": "L7-L12",
+      "grade": "C"
+    }
+  ],
+  "0a4ca202a8de28a72b4e5b89393cba9c4af99d98": [
+    {
+      "repo": "skylucao/codex-pcb-toolkit",
+      "commit": "001737fd5f72d1906a4ad54e0b35e0973db5fcf2",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "6adfb0162cd20ee4406f178a462b103d63b6ef14": [
+    {
+      "repo": "skytide-chen/dsh-easyEDA-design-helper",
+      "commit": "7c3ce3d1e2052b279002bbeda40cff505a427f62",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "714eba1d3535b9e261f2c315a4de80ad0ea2ae00": [
+    {
+      "repo": "spnirmal/guitar-pedal",
+      "commit": "c5cc9abcf0271d83d664e7dba222d048dcbcaa3c",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "9321acc72c6a11010cc06ca71be748e3addb59e2": [
+    {
+      "repo": "stefanskotte/pcb-routing",
+      "commit": "1728abfb727720e3d44bd562d0ab6f116aca81e9",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "9760d6b64e73ccaedb965422582e078c2a47fd7c": [
+    {
+      "repo": "studio-edul/pcb-layout-skill",
+      "commit": "62921624db3dffdb0afa097f6b270f68acde3c4d",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "1e858561a2edd5e21a0a46344b8233eb30959cf7": [
+    {
+      "repo": "sunzhejian/hardware-design-to-manufacturing-skill",
+      "commit": "78a2eb72f349f41315cd40989daa429095522410",
+      "path": "README.md",
+      "range": "L13-L18",
+      "grade": "B"
+    }
+  ],
+  "4b13b55df4d60d68d6602265a729cde71669ca6a": [
+    {
+      "repo": "sutony1/windows-ai-eda-workflow",
+      "commit": "8cb9c2919e67d8f09d413f1ff014b91238ae232c",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "191e301239369fa85b6db44a67e2c62aac880099": [
+    {
+      "repo": "syednahm/pcb-layout",
+      "commit": "dbb4be1328cf8a4445cb0fbd61347fb2ee85229c",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "7554cdbfd8cbbb31fedd5cae05830bce5fa94d07": [
+    {
+      "repo": "tangtzh/easyeda-api-skill",
+      "commit": "36158848849402b99e5dca41e9e951bb163654f2",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "0c86eee3b822fed1b9b8be4d81035e73ae3fd963": [
+    {
+      "repo": "taozai886/pcb-design-skill",
+      "commit": "4eae50efc260ffd106b578babe58be263d957fb6",
+      "path": "README.md",
+      "range": "L6-L11",
+      "grade": "B"
+    }
+  ],
+  "3f5c5daa1e00611fab936b98efb38d58c6580452": [
+    {
+      "repo": "teklabsdigital/hw-skills",
+      "commit": "12f767e7367dfbef3ebb6cc5f9c3ec7d8061de9a",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "f24add6cda34df8cd1ebacf602381e4f12246f95": [
+    {
+      "repo": "teklabsdigital/hw-skills-examples",
+      "commit": "d528d926928a882c48a36a127122f5584e5a220a",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "0b7f9b61ae093a6c341bab88b6fa60b70f4f2d21": [
+    {
+      "repo": "ugeugeHigh/codex-skills-for-kicad",
+      "commit": "c23e336f01d05261ccf2f542e3492727c9d8c27b",
+      "path": "kicad-codex-skills-public/README.md",
+      "grade": "B"
+    }
+  ],
+  "cd38ad6fed9fe3537c0b18cf65859532098ee51f": [
+    {
+      "repo": "utkarshsethi/STM32-Development-Board-for-Teaching",
+      "commit": "e9183560b73d1614f36efbca1c9888fa5a8421a9",
+      "path": "README.md",
+      "range": "L3-L7",
+      "grade": "B"
+    }
+  ],
+  "d62d54ac8972290e9ee5eeacc042e63af3264fe2": [
+    {
+      "repo": "v0id-byte/easyeda-pro-claude-skill",
+      "commit": "78c6e986d951a530f70321d14f3c1c667cbe7534",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "f29999763cf00220656338b3a3a474b6e598240f": [
+    {
+      "repo": "vv96ll/hardware-pcb-engineering",
+      "commit": "c59ab819940b911a7e4a3e3eb90bb3be3727b9d9",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "ec22343b42cbcf2903ece1d954cec0b6727a0ece": [
+    {
+      "repo": "waahai/thermolens",
+      "commit": "d0576240331a5c985ea61a54625f98d191ca6eb5",
+      "path": "src/model/solve.ts",
+      "range": "L44-L68",
+      "grade": "S"
+    }
+  ],
+  "1677160e5243bb4feedc3dd9df5d9af9cb5af7ff": [
+    {
+      "repo": "wafchg/MyEDA-Skill",
+      "commit": "e70e23a81df4a6b0abbcb791b5297aa15e5c3332",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "670a9872b5d0d53497bb4ae748ef628d3faa6aed": [
+    {
+      "repo": "wangkj123/usb-ir-core-agent",
+      "commit": "15db64f9107d3ee6031cc401a13fb2ebf6d33b2a",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "b603362a25b9b436effe8384c8e1cb9509ac2265": [
+    {
+      "repo": "weijia6767-lang/easyeda-sch-doctor",
+      "commit": "dbf7aca95b7c5eadb25c4ad9c655b95e1298e6c7",
+      "path": "SKILL.md",
+      "range": "L4-L9",
+      "grade": "B"
+    }
+  ],
+  "80226e7a6cf4ffd861d0f3053a9c43dd39eec7ab": [
+    {
+      "repo": "wenqiiizwq-creator/PCB-Layout",
+      "commit": "6a33001fc802e32a4ff0c1cfe31bb0864857af26",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "8cd404e028f108bdfc36c76d04a6ca9af84330c0": [
+    {
+      "repo": "wenqiiizwq-creator/schematic-review",
+      "commit": "a484106f82106869d008e8ee75b351b3aeca49f2",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "782e0a052f3b6bd7bb7d148ed0a831c68b2baad3": [
+    {
+      "repo": "wensedong/codex-lceda-pcb",
+      "commit": "b37a53e8593235bbda4a7aec5c7fe57c76b8ed84",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "e975d2d8ea366d53cfd2da1c8c6bfedc1b28cc4a": [
+    {
+      "repo": "worynim/easyeda-circuit-workflow",
+      "commit": "92437af97c10769541e62e7e635bdb5b48509948",
+      "path": "README.md",
+      "range": "L4-L9",
+      "grade": "B"
+    }
+  ],
+  "3c6cc6387b1ae46c38e5bc8407e9ec26f02c3f59": [
+    {
+      "repo": "wrenchInTheWorks/kicad-project-kit",
+      "commit": "ae877b0bfe8611dd8cc687c9dd5ef8b2c4a55758",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "C"
+    }
+  ],
+  "32fd3aa142823b09cb3429f565df802f98b02a6e": [
+    {
+      "repo": "wusezhiren/lceda-skill",
+      "commit": "d21fd66d2e115e37bfc152d248c2930924dfb0d8",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "91aa7ba50ff9ef07cd69659479e622a94b99f0db": [
+    {
+      "repo": "x404962/Iceda-audit-modify-skill",
+      "commit": "5ac8431a8feb23b5b1553bfdb28b0c30e2423498",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "0c49951b2908b6fbb97726c0a3f8fb2f8ea27a09": [
+    {
+      "repo": "xiaogusi2/jlc-eda-guard",
+      "commit": "06ca7f0eeb0b79772458db325811ec81610c7750",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "9c38ecf680b21b6b5a4529502221b750e06528d7": [
+    {
+      "repo": "xiaoyangjun24450/xyj-hardware-product-workflow",
+      "commit": "d3bf3c06b8f0f36bfb06ca12bdb27e869bf35569",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "cf69c14f8bbbe61a4f1f2f34f3e1f5ab481776dd": [
+    {
+      "repo": "xilingx/schematic-design-spec",
+      "commit": "8e6b9285d1966052784e6922728816e9c4c82984",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "83b146e325dc471170d199d1ea6badbe5e9d52e6": [
+    {
+      "repo": "xingkongtianxia/gewu-pcb-skills",
+      "commit": "32b7fc0e41114052716a6065efb8ff9fca301a27",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "665d5bb1869819ac96b486ff397e72355dc661d8": [
+    {
+      "repo": "xoxyuxu/easyeda-api-skill",
+      "commit": "72d3ce97b6bf3ece54b75806933df12980e83b7d",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "4c69e630fc5ebfe6248b28a2c1d99c5760935fc1": [
+    {
+      "repo": "xuanyushen707-max/pcb-design-engineering",
+      "commit": "bac036f76cb02e774fd6aee0fe902e49b6838254",
+      "path": "README.md",
+      "range": "L7-L12",
+      "grade": "C"
+    }
+  ],
+  "547f055c7c8a76aeac502b532fd1ed1d43469059": [
+    {
+      "repo": "xunhuwei-beep/all",
+      "commit": "3d23e8a3c0118b7fc62fc8fd7c0704c47a00f514",
+      "path": "jlceda-eda.zip",
+      "grade": "B"
+    }
+  ],
+  "4b61234d5ef3228cd382470bd9d557a420548cd5": [
+    {
+      "repo": "xutianq999/pcb-design-skill",
+      "commit": "ad75f9d8e7291fd31ecb5c3b90a0f05f9037a456",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "206c3893f8c3e15f7161fdc4934261916ca8fbb8": [
+    {
+      "repo": "xxhhwtxx/pcb-art-keychain-skill",
+      "commit": "117c8061144f57fe9254c6260e471bed2b116a05",
+      "path": "README.md",
+      "range": "L6-L11",
+      "grade": "B"
+    }
+  ],
+  "a8c82cae4601f45f5a25ed3edbd3dcc361ff558a": [
+    {
+      "repo": "xysx90301-code/lceda-ai-pcb-studio",
+      "commit": "21bf8ad8851a7cf7fa53c598d934acfb57f23bce",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "d85138eabe4b07a21e853fe9f75ab3098734ee50": [
+    {
+      "repo": "yangdongwei193/idea-to-hardware",
+      "commit": "e49ea612e1b49de88a3137787fcba0ee16b76ecc",
+      "path": "README.md",
+      "range": "L7-L12",
+      "grade": "B"
+    }
+  ],
+  "42aeea330c8b5262d2349b0b102aa57dd4538f8d": [
+    {
+      "repo": "yangweishi223/pinbridge",
+      "commit": "affceac7ee75f2c49677bace1989428a9d1c83f7",
+      "path": "pinbridge/audit_engine.py",
+      "range": "L237-L256",
+      "grade": "S"
+    }
+  ],
+  "e149fec81de7175153b61114124c5f974d912b78": [
+    {
+      "repo": "yangzhaoxu411/chip-netlist-skill",
+      "commit": "e0b658849f39824c1e9c47956c70e67d1262b4a1",
+      "path": "README.md",
+      "range": "L5-L10",
+      "grade": "B"
+    }
+  ],
+  "989b952bdb01da89dac61222f7424b070392408a": [
+    {
+      "repo": "yhl886468-lgtm/AI-easyeda",
+      "commit": "6ebc5cdb6735d33d938d84695b54cc560581a1a2",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "715d6613b526b5ff01699bb66a56ee4711e7a652": [
+    {
+      "repo": "yi178/easyeda-design-agent",
+      "commit": "ad7be36d34d65b5a4904ff9ad6d80c9baa3ba78e",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "8160f584068d6fc2bfc4affcf34df1088629443f": [
+    {
+      "repo": "youoshin0614/easyeda-pro-hw-review",
+      "commit": "f7315e03f4aed54c3a2074cb3c390c6c1f62fdd4",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "74b9d2ee9ae5c2f973ca0cd64bc10918ef804e87": [
+    {
+      "repo": "yuan666-yuan/jlcda-craftsman",
+      "commit": "bac325cc67d3329b4ea8fa45d1ca5da7e0ef4a3a",
+      "path": "README.md",
+      "range": "L2-L3",
+      "grade": "B"
+    }
+  ],
+  "d05310ddeea9a12572ce083a541b80373ae9fd55": [
+    {
+      "repo": "yuan666-yuan/lceda-pro-skill",
+      "commit": "a82bfc188c8ebc3f35132e95b68b7a09bd329ae1",
+      "path": "README.md",
+      "range": "L10-L15",
+      "grade": "B"
+    }
+  ],
+  "5719d67ab532015acb8d603802ed75cfe45e423f": [
+    {
+      "repo": "yufeiyufei888/electronic-design-skills-toolkit",
+      "commit": "34718a9ef6c15079fe15d34166a4dd47717696b9",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "edb4ad9a61fae63e8db596134b0be7c2c4564c6e": [
+    {
+      "repo": "zhangjiangbo3-maker/pcb-project-assistant",
+      "commit": "651c5176027a3d13e75dd1e2db836dc9d7ebeec5",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "1b1751469ee598ead3e5bcd8567233bcb26294d3": [
+    {
+      "repo": "zhbi98/pcb-layout-design",
+      "commit": "f316a68016443b4a43d8813d4ab1062eeff29243",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "ba67fb68d964eca51022363771a1cd9065eb8322": [
+    {
+      "repo": "zhenboyeye-dotcom/dsh-easyeda-official",
+      "commit": "cea2c03586dcf869b26bf57b297dae26a3fa6802",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "1d0c8cdc7de34b196e007bcb998ba495e2933d1d": [
+    {
+      "repo": "zhou294/boardpact",
+      "commit": "238fec416687d9fd144e47956c90632dd7056c1c",
+      "path": "boardpact/diff.py",
+      "range": "L65-L84",
+      "grade": "S"
+    }
+  ],
+  "4db9a9d6c59db42712c774119caaff38bde02075": [
+    {
+      "repo": "zhoushoujianwork/easyeda-agent",
+      "commit": "568b54373ee99efe3813911213ef2f5a879b81ef",
+      "path": "README.md",
+      "range": "L9-L14",
+      "grade": "B"
+    }
+  ],
+  "fbc795ebed292f778514ee397cac8af60e4ccff8": [
+    {
+      "repo": "zhr1008/hardware-design-skills",
+      "commit": "19a0e96885e11376e235b7c9009e2ebbb03c8697",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "a992753c87c194dd44d02cc40ce88f495b232551": [
+    {
+      "repo": "zhuangzard/pcbpilot",
+      "commit": "a1137f25a72ce19aec57d375f7f34b5a486dc656",
+      "path": "README.md",
+      "range": "L8-L13",
+      "grade": "B"
+    }
+  ],
+  "1d1ce857334d45eafcf1a2b4965c8f8da6f6b41e": [
+    {
+      "repo": "ziqidennisliu/lceda-hardware-skill",
+      "commit": "1dc7cbadb7fb67e7d7357f3a82a49200c3b9fc17",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "aee5aed6217f6f484d5dc71535be7c7c9d089dac": [
+    {
+      "repo": "zqlzuishuai/jlc-dfm-doctor",
+      "commit": "2a7d2b9b49917cc112fb160d219f120df5fe1fca",
+      "path": "src/jlc_dfm_doctor/rules/bom_rules.py",
+      "range": "L39-L51",
+      "grade": "S"
+    }
+  ],
+  "3a13093432cc8ced1211425514db497f9b76cd68": [
+    {
+      "repo": "zyua678/eda-schematic-workflow",
+      "commit": "64fad4d1edb88839d6e6fe56c07cd56b522a7be6",
+      "path": "README.md",
+      "range": "L3-L8",
+      "grade": "B"
+    }
+  ],
+  "2addacce17d2ce12e5144b5d1e3951ca62f27293": [
+    {
+      "repo": "tsukimori-dev/kicad-pcba-engineering-skills",
+      "commit": "53d4c42365646e48b96a729562f9aaf83b39c94d",
+      "path": "kicad-debug-repair/SKILL.md",
+      "range": "L27-L34",
+      "grade": "B"
+    }
+  ],
+  "d1586ac3a6932b56d9a4c597cee298ebb8d9be40": [
+    {
+      "repo": "ChengminLi/AI-PCB-layout",
+      "commit": "e1b9a64ac9ac306647fa30094932fb792d17e373",
+      "path": "power-pcb-design/SKILL.md",
+      "range": "L104-L129",
+      "grade": "B"
+    }
+  ],
+  "63dc453a4319bc8a4f6fb6d78df99c2993f2e94f": [
+    {
+      "repo": "Seahan1/hardware-agency-agents",
+      "commit": "1883924e40e0a99287718e801dade88027b71a7c",
+      "path": "hardware-agency-agents-cn/PCB 与板级实现方向/DFM工程师.md",
+      "range": "L38-L44",
+      "grade": "B"
+    }
+  ],
+  "b349f27085551bae8b520268564a14efecd5ed44": [
+    {
+      "repo": "Toaster496/PCB-design",
+      "commit": "0a57782db10982912b87c9e7631dd033f53bdea4",
+      "path": "pcb-layout/SKILL.md",
+      "range": "L67-L90",
+      "grade": "B"
+    }
+  ],
+  "142c94cbdf43ec1ca80f5e5a2569903035874b97": [
+    {
+      "repo": "davlug3/pcb-design-skill",
+      "commit": "6bf06bed9b9b7ac08f757f4c929a06708fce0596",
+      "path": "scripts/routing_feedback.py",
+      "range": "L65-L73",
+      "grade": "A"
+    }
+  ],
+  "c5a3c8202de3669442b39c8681c5161f8644dac7": [
+    {
+      "repo": "SPREsxm/claude-pcb-designer",
+      "commit": "d808009800f78fa37bc13c009cf6070301d34c23",
+      "path": "scripts/audit_release.py",
+      "range": "L276-L294",
+      "grade": "A"
+    }
+  ],
+  "9c501cfe9bdb4d00ed3f4b5c26faf9dfeed38d77": [
+    {
+      "repo": "cforcomputer/build-hardware-with-ai",
+      "commit": "0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55",
+      "path": "src/hwkit/bomcheck.py",
+      "range": "L79-L101",
+      "grade": "A"
+    }
+  ],
+  "be716037a0819e2eb208bf39d830fffae7ad8f90": [
+    {
+      "repo": "fl4p/kicad-design",
+      "commit": "aaab6d0e4008450f4cfdd27e3d8293463d97fdc4",
+      "path": "SKILL.md",
+      "range": "L105-L135",
+      "grade": "C"
+    }
+  ],
+  "64cc5006b720925dfa07ed74efcaf6fce7030581": [
+    {
+      "repo": "aklofas/kicad-happy",
+      "commit": "84dd153ff6bb4f9489d8d2d1876bdc94b338bda1",
+      "path": "skills/kicad/scripts/pcb/routing.py",
+      "range": "L493-L514",
+      "grade": "S"
+    }
+  ],
+  "b7dd09c65322dbbbadf7f57625741aae85b8b2bd": [
+    {
+      "repo": "Dropio12/Cherry-Hardware-Agent",
+      "commit": "879167e04bb4e49dadde2045a88cb0dddab77354",
+      "path": "skills/kidoc/SKILL.md",
+      "range": "L53-L65",
+      "grade": "B"
+    }
+  ],
+  "a2936ce3c2604fbb9d2d6efe8d3c714fe6835d39": [
+    {
+      "repo": "Zane456/PCB-Agent-Teams",
+      "commit": "299d0d5a8764e3a2344a8757542844811ea391bb",
+      "path": ".claude/skills/draw-pcb/SKILL.md",
+      "range": "L92-L100",
+      "grade": "C"
+    }
+  ],
+  "badb6a147b8b620e78d3b5548bff5ab8ae3dcf5a": [
+    {
+      "repo": "easyeda/easyeda-schematic-review-skill",
+      "commit": "e025efc9dae1bd7018b4184426a0ee234ba2f811",
+      "path": "scripts/merge-findings.mjs",
+      "range": "L62-L83",
+      "grade": "A"
+    }
+  ],
+  "2ca1ca5b29dec0bd739b23896992d9218eac942b": [
+    {
+      "repo": "easyeda/easyeda-enhanced-schematic-skill",
+      "commit": "0c4b9a0ad94d532923dee5c828a6efa7444f4506",
+      "path": "SKILL.md",
+      "range": "L4-L9",
+      "grade": "B"
+    }
+  ]
+}

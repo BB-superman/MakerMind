@@ -62,6 +62,10 @@ for(const k of ["a","b","c"])for(const d of h("2-depth-"+k)){
 }
 for(const d of h("2-gap-review").ledger){
  for(const r of d.reviewed)add("H2 补读",d.repo,r.domain,r.action+" · "+r.limit,"待归并",licenseOf(d.repo),d.doc+"#L"+r.line);
+ for(const r of d.decisions){
+  const summary=[r.note,r.id,"原文行号 "+r.lines.join("、"),r.ref&&"参见 "+r.ref].filter(Boolean).join(" · ");
+  add("H2 原文处置",d.repo,r.kind,summary,"原文 · "+r.kind,licenseOf(d.repo),d.doc+"#L"+r.lines[0]);
+ }
  if(d.pending.length)add("H2 待核原文",d.repo,d.pending.length+" 行","原文行号 "+d.pending.join("、"),"尚未判定",licenseOf(d.repo),d.doc+"#L"+d.pending[0]);
 }
 for(const r of screen){

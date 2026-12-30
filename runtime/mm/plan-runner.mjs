@@ -1,3 +1,4 @@
+import {carrierSpec,checkCarrierInterfaces} from "./carrier-spec.mjs";
 import {join} from "node:path";
 import {existsSync,readFileSync,writeFileSync,renameSync,mkdirSync} from "node:fs";
 import {randomUUID} from "node:crypto";
@@ -148,6 +149,14 @@ export class PlanRunner {
           return {...ok("已核对确认项及 "+issues.locks.length+" 个工程锁定对象",{record,snapshot}),projectHash:digest(snapshot)};
         }
         return ok("已核对 "+items.length+" 条确认项",record);
+      }
+      case "selection":{
+        const spec=carrierSpec(items.map(i=>i.text).join("，"));
+        if(!spec)return block("缺少匹配的模块接口方案");
+        try{
+          const summary=checkCarrierInterfaces(spec);
+          return ok("候选接口检查 · "+summary+"。实际接线与模块电压待核实",{spec});
+        }catch(error){return block(error.message)}
       }
       case "calculate":
         if(!request)return block("缺少与当前需求一致的仿真方案，请重新核对推荐参数");

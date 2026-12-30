@@ -1,3 +1,4 @@
+import {carrierSpec} from "./carrier-spec.mjs";
 import {circuitReferences} from "./circuit-references.mjs";
 import {basis,signalGoal} from "./functional-wish.mjs";
 import {createHash,randomUUID} from "node:crypto";
@@ -39,6 +40,7 @@ export function develop(record,projectVersion,previous) {
     !/(?:不要|无需|不需要|不增加|取消|移除|删除|禁止).*(?:按键|按钮)/.test(i.text));
   const opening=button && /右侧|左侧|开孔/.test(text);
   const enclosureRequired=opening || /外壳|开孔|结构/.test(text);
+  const candidate=passive?undefined:carrierSpec(text);
   const priorLocks=previous?.projectId===record.projectId ? previous.lockBaselines || [] : [];
   const lockBaselines=priorLocks.filter(b=>items.some(i=>i.id===b.id && i.lock &&
     i.lock.kind===b.kind && i.lock.target===b.target));
@@ -56,7 +58,7 @@ export function develop(record,projectVersion,previous) {
   const add=(taskId,title,dependencies,domain,reason="",optional=false)=>{
     if(optional && plan.omitted.includes(taskId)) return;
     const inputs=items.filter(i=>i.domains.includes(domain)).map(i=>[i.id,i.text,i.lock,i.method,i.benchRequest]);
-    const inputFingerprint=digest([projectVersion,taskId,inputs,dependencies.map(id=>plan.tasks.find(t=>t.taskId===id)?.inputFingerprint)]);
+    const inputFingerprint=digest([projectVersion,taskId,inputs,...(taskId==='selection'?[candidate]:[]),dependencies.map(id=>plan.tasks.find(t=>t.taskId===id)?.inputFingerprint)]);
     const old=previous?.tasks.find(t=>t.taskId===taskId);
     const reusable=old?.status==="已完成" && old.inputFingerprint===inputFingerprint && taskId!=="requirements";
     plan.tasks.push(reusable?structuredClone(old):{taskId,title,dependencies,domain,optional,reason,
@@ -67,7 +69,7 @@ export function develop(record,projectVersion,previous) {
     add("calculate",goal==="divider" || /分压/.test(text)?"计算分压与阻值":"计算 RC 截止频率",["requirements"],"selection");
     add("simulation","固定测试台仿真与手算对照",["calculate"],"selection");
   }else{
-    add("selection",button?"复核 GPIO 和按键兼容性":"多模块选型与兼容检查",["requirements"],"selection","能力待接入 · 多模块接口和引脚验证");
+    add("selection",candidate?"核对转接板候选接口与引脚":button?"复核 GPIO 和按键兼容性":"多模块选型与兼容检查",["requirements"],"selection",candidate?"":"能力待接入 · 多模块接口和引脚验证");
   }
   add("schematic","回读工程原理图及网络",[passive?"calculate":"selection"],"schematic");
   add("verification","工程体检及官方规则检查",["schematic"],"verification");

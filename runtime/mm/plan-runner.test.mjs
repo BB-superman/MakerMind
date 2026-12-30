@@ -131,3 +131,24 @@ test("divider plan derives the DC bench from confirmed Chinese requirements and 
  assert.deepEqual(await execute(),await execute())
  assert.equal(calls,1)
 })
+import {checkCarrierInterfaces,carrierSpec} from "./carrier-spec.mjs";
+test("selection records the same candidate pin checks as carrier generation",async t=>{
+ const root=mkdtempSync(join(tmpdir(),"mm-selection-"));
+ t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const requirements=new RequirementsStore(join(root,"meta"));
+ const text="桌面温湿度计，SHT30，右侧增加按键";
+ const record=requirements.initialize("workspace:p","温湿度计",text,"p");
+ const runner=new PlanRunner({root,requirements,current:()=>({projectId:record.projectId,projectVersion:"p"})});
+ const plan=runner.make(record,"p");
+ const task=plan.tasks.find(t=>t.taskId==="selection");
+ assert.equal(task.reason,"");
+ const result=await runner.execute(plan,task);
+ assert.equal(result.status,"已完成");
+ assert.deepEqual(result.data.spec,carrierSpec(text));
+ const spec=result.data.spec;
+ spec.key.gpio=5;
+ assert.throws(()=>checkCarrierInterfaces(spec),/冲突/);
+ spec.key.gpio=3;
+ spec.ports[2].address=spec.ports[1].address;
+ assert.throws(()=>checkCarrierInterfaces(spec),/重复/);
+});

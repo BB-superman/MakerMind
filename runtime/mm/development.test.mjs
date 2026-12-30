@@ -30,3 +30,11 @@ test("derive confirmed parameters without substituting defaults",()=>{
   assert.ok(Math.abs(bench("RC 低通 10kΩ 100nF").frequency-159.155)<0.001);
   assert.deepEqual(bench("分压器，5V 输入，两个10kΩ电阻，输出2.5V"),{analysis:"divider-dc",vin:5,r1:10000,r2:10000});
 });
+test("divider reads component counts without borrowing unrelated quantities",()=>{
+  for(const phrase of ["两颗 10kΩ 电阻串联","2 只 10kΩ 电阻","两枚电阻，各为 10kΩ","R1 和 R2 均为 10kΩ"]){
+    assert.deepEqual(bench("分压器，5V 输入，"+phrase+"，输出 2.5V"),{analysis:"divider-dc",vin:5,r1:10000,r2:10000})
+  }
+  for(const phrase of ["两个测试点，一颗 10kΩ 电阻","12颗 10kΩ 电阻","10kΩ，10kΩ，1kΩ","两颗电阻 10kΩ 和 0Ω"]){
+    assert.equal(bench("分压器，5V 输入，"+phrase+"，输出 2.5V"),undefined)
+  }
+})

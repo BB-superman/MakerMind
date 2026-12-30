@@ -16,7 +16,9 @@ export function bench(text) {
     if(c>0) return {analysis:"rc-lowpass-ac",r,c,frequency:1/(2*Math.PI*r*c)};
   } else if (/分压/.test(text)) {
     const volts=[...text.matchAll(/(\d+(?:\.\d+)?)\s*V/gi)].map(m=>Number(m[1]));
-    const bottom=r2 || (/两个|两只|相同|等值|各|均为/.test(text)?r:0);
+    const pair=/(?:两|二|(?<![\d.])2)\s*(?:个|只|颗|枚|支)\s*(?:(?:相同|等值)(?:的)?\s*)?(?:电阻|\d+(?:\.\d+)?\s*[kKM]?\s*(?:Ω|欧|ohm|电阻))|(?:电阻|阻值|R1\s*(?:和|与|、|及)\s*R2)\s*(?:相同|等值|均为|各为|各)|(?:相同|等值)(?:的)?\s*电阻/i.test(text);
+    if(resistors.length>2)return;
+    const bottom=r2 ?? (pair?r:0);
     if(r && bottom && volts.length===2 && Math.abs(volts[0]*bottom/(r+bottom)-volts[1])<1e-6)
       return {analysis:"divider-dc",vin:volts[0],r1:r,r2:bottom};
   }

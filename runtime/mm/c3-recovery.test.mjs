@@ -40,3 +40,18 @@ test("only failed independent routing exposes open nets for task and audit",t=>{
   save({success:true});
   assert.equal(routingFailure(work),undefined);
 });
+test("routing evidence survives audit serialization without exposing the work directory",async t=>{
+  const {AuditLog}=await import("./audit.mjs");
+  const work=setup(t);
+  writeFileSync(join(work,"router.json"),JSON.stringify({engine:"makermind-shapely",
+    value:{result:{success:false,totalNetsCount:18,failedNets:["GND","DP"]}}}));
+  const audit=new AuditLog({directory:work});
+  await audit.append({type:"climate.failed",...routingFailure(work).auditEvent});
+  const reopened=new AuditLog({directory:work});
+  await reopened.init();
+  const [event]=reopened.events;
+  assert.match(event.message,/GND、DP/);
+  assert.equal(event.details.errorCode,"ROUTE_OPEN");
+  assert.match(event.details.checkpointId,/^[a-f0-9]{64}$/);
+  assert.equal(JSON.stringify(event).includes("mm-c3-restore-"),false);
+});

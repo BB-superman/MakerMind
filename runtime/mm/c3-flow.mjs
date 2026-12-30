@@ -34,14 +34,19 @@ export function c3Option(text,previous){
 export function routingFailure(work){
   const evidence=join(work,"router.json");
   if(!existsSync(evidence))return;
-  const report=JSON.parse(readFileSync(evidence,"utf8"));
+  const bytes=readFileSync(evidence);
+  const report=JSON.parse(bytes.toString("utf8"));
   const r=report.value?.result;
   if(report.engine!=="makermind-shapely"||r?.success!==false)return;
   const reason=r.failedNets?.length?
     r.totalNetsCount+" 个网络中有 "+r.failedNets.length+" 个未布通（"+r.failedNets.join("、")+"）":
     r.reason||"未生成完整走线";
   return Object.assign(Error("独立布线中断，"+reason+"。布局已保留，可重试。报告 "+evidence),
-    {evidence,failedNets:r.failedNets});
+    {evidence,failedNets:r.failedNets,auditEvent:{
+      message:r.failedNets?.length?"独立布线未通网络 "+r.failedNets.join("、"):"独立布线未完成",
+      details:{checkpointId:createHash("sha256").update(bytes).digest("hex"),total:r.totalNetsCount,
+        errorCode:r.failedNets?.length?"ROUTE_OPEN":"ROUTE_FAILED"}
+    }});
 }
 
 export async function routeClimate(service,base,bin,geometry=base){
@@ -211,9 +216,9 @@ export function climateActions({lookup,sliceConfig,openPage,saveRevision=saveBoa
       if(current(scope,planId)!==s||record?.id!==id||s.mode!=="auto"||s.running||s.onlineWrite||
         s.climateRuns.at(-1)!==record||currentBoard(s)?.id!==record.base||pendingBoard(s))throw Error("立项或模式已变化，停止进入下一阶段");
     }
-    const log=async(type,details={})=>{
+    const log=async(type,details={},message)=>{
       conversations.save(s);
-      await audit.append({type:"climate."+type,transactionId:id,taskId:id,details:{projectId:planId,versionId:id,...details}});
+      await audit.append({type:"climate."+type,transactionId:id,taskId:id,message,details:{projectId:planId,versionId:id,...details}});
     };
     const output=()=>({id,candidatePath:record.candidatePath,reviewMessage:record.summary||record.stage});
     if(record?.id===id&&record.candidatePath&&s.climateHistory?.versions.some(v=>v.id===id))return output();
@@ -255,7 +260,7 @@ export function climateActions({lookup,sliceConfig,openPage,saveRevision=saveBoa
       return output();
     }catch(error){
       Object.assign(record,{finished:true,stage:"生成中断",summary:error.message});
-      await log(signal.aborted?"cancelled":"failed",{reason:error.message,evidence:error.evidence,failures:error.failedNets});
+      await log(signal.aborted?"cancelled":"failed",error.auditEvent?.details,error.auditEvent?.message);
       throw error;
     }
   };

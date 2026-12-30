@@ -1,0 +1,736 @@
+[
+  {
+    "selectedForPourReplay": true,
+    "repair": {
+      "limit": 10,
+      "blocked": [],
+      "original": "4912002ed9979c6c0d91e08fc85134d533604f9b030b8f87ebb9979421245752",
+      "candidate": "5899d60e3bb81638e789ab0100b71a54769ed5bd2f06ef77a87c423bbaca3ed4",
+      "edits": [
+        {
+          "net": "DN",
+          "ids": [
+            "e206ec1dc0359409",
+            "3096884da81cadcd",
+            "77da4c26c6be9da2",
+            "ce76a875327d7007"
+          ],
+          "offsetMil": 4,
+          "removed": 1
+        },
+        {
+          "net": "SDA",
+          "ids": [
+            "261160301db94180",
+            "bda52e3b6f7aece1",
+            "3014232fb3fc1292",
+            "b578fc50c0e78b71"
+          ],
+          "offsetMil": -4,
+          "removed": 1
+        },
+        {
+          "net": "USB_DP",
+          "ids": [
+            "12c8b59866df4082",
+            "dd543710f96894a1",
+            "62808bb077b023fe"
+          ],
+          "offsetMil": 0.5,
+          "removed": 2
+        },
+        {
+          "net": "3V3",
+          "ids": [
+            "1dd0a43cdf1ff706",
+            "65c7080f087e48c6",
+            "679633f5b6f2a241"
+          ],
+          "offsetMil": 3,
+          "removed": 1
+        },
+        {
+          "net": "3V3",
+          "ids": [
+            "30f40f79c298cc03",
+            "a366eaa271db84ee",
+            "b07d4988eabc04a4"
+          ],
+          "offsetMil": 4,
+          "removed": 1
+        },
+        {
+          "net": "3V3",
+          "ids": [
+            "532f5f4dd9e2a89e",
+            "7afa7f0fa5e7b3c7",
+            "176a9bc599758946"
+          ],
+          "offsetMil": -3,
+          "removed": 1
+        },
+        {
+          "net": "GND",
+          "ids": [
+            "14bcb6f0f56a3adb",
+            "64675dc5db864df9",
+            "74ae55dec25384dd"
+          ],
+          "offsetMil": -2,
+          "removed": 1
+        },
+        {
+          "net": "VBUS",
+          "ids": [
+            "1ae8ac71ccc85c16",
+            "1c550af4421415e8",
+            "834be9c2ed051e30"
+          ],
+          "offsetMil": 3.5,
+          "removed": 1
+        },
+        {
+          "net": "GND",
+          "ids": [
+            "077de167d6017d1b",
+            "b7d595498f0c91fd",
+            "8dd23cb66dc6c558"
+          ],
+          "offsetMil": -1,
+          "removed": 1
+        },
+        {
+          "net": "GND",
+          "ids": [
+            "8c3a0043b6047753",
+            "48a3e80147286444",
+            "11c01c8639af53b2"
+          ],
+          "offsetMil": -4,
+          "removed": 1
+        },
+        {
+          "net": "BOOT",
+          "ids": [
+            "d1466aec6200387c",
+            "18ff6f50b1b2d3a4",
+            "a9a07360a113cb65"
+          ],
+          "offsetMil": 4,
+          "removed": 1
+        },
+        {
+          "net": "SCL",
+          "ids": [
+            "0362ff4f012ace7c",
+            "2f38b0030ec35ee3",
+            "7d6f78623123a04c"
+          ],
+          "offsetMil": 0.5,
+          "removed": 1
+        },
+        {
+          "net": "SDA",
+          "ids": [
+            "9464d8b7219f908f",
+            "c5c48c5787c1e12f",
+            "d1e2dc88df1aa111"
+          ],
+          "offsetMil": -4,
+          "removed": 1
+        },
+        {
+          "net": "SDA",
+          "ids": [
+            "e7d32269682f892a",
+            "2f609461e5e06460",
+            "cf28c89069f31b26"
+          ],
+          "offsetMil": -3,
+          "removed": 1
+        }
+      ],
+      "productionEligible": false,
+      "before": {
+        "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+        "tracks": 267,
+        "vias": 13,
+        "length": 592.6164848701881,
+        "netMatch": true,
+        "native": "passed",
+        "drc": 103,
+        "pad": {
+          "INTRA": 20
+        },
+        "padWarnings": 8,
+        "warnings": 6,
+        "failures": [
+          "clearance",
+          "INTRA"
+        ],
+        "d001": 103,
+        "groups": {
+          "pad-track": 67,
+          "track-track": 24,
+          "track-via": 11,
+          "pad-via": 1
+        }
+      },
+      "after": {
+        "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+        "tracks": 267,
+        "vias": 13,
+        "length": 593.3003528607729,
+        "netMatch": true,
+        "native": "passed",
+        "drc": 88,
+        "pad": {
+          "INTRA": 20
+        },
+        "padWarnings": 8,
+        "warnings": 6,
+        "failures": [
+          "clearance",
+          "INTRA"
+        ],
+        "d001": 88,
+        "groups": {
+          "pad-track": 56,
+          "track-track": 24,
+          "track-via": 7,
+          "pad-via": 1
+        }
+      },
+      "sourceUnchanged": true,
+      "candidateUnchanged": true,
+      "remaining": 0,
+      "unconnected": 0
+    },
+    "poured": {
+      "original": "5899d60e3bb81638e789ab0100b71a54769ed5bd2f06ef77a87c423bbaca3ed4",
+      "rect": [
+        "R",
+        20,
+        1455,
+        2160,
+        1435,
+        0,
+        0
+      ],
+      "productionEligible": false,
+      "created": {
+        "borders": [
+          {
+            "id": "94664276636c650e",
+            "layer": 1
+          },
+          {
+            "id": "7b3943bbfe7e28b0",
+            "layer": 2
+          }
+        ],
+        "fills": [
+          {
+            "id": "94664276636c650e",
+            "layer": 1,
+            "parent": "94664276636c650e",
+            "count": 95
+          },
+          {
+            "id": "7b3943bbfe7e28b0",
+            "layer": 2,
+            "parent": "7b3943bbfe7e28b0",
+            "count": 17
+          }
+        ],
+        "regions": [
+          {
+            "id": "756a09b661dc0ffe",
+            "layer": 1,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          },
+          {
+            "id": "54a73d55cc2eb7ef",
+            "layer": 2,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          }
+        ]
+      },
+      "reopened": {
+        "borders": [
+          {
+            "id": "94664276636c650e",
+            "layer": 1
+          },
+          {
+            "id": "7b3943bbfe7e28b0",
+            "layer": 2
+          }
+        ],
+        "fills": [
+          {
+            "id": "94664276636c650e",
+            "layer": 1,
+            "parent": "94664276636c650e",
+            "count": 95
+          },
+          {
+            "id": "7b3943bbfe7e28b0",
+            "layer": 2,
+            "parent": "7b3943bbfe7e28b0",
+            "count": 17
+          }
+        ],
+        "regions": [
+          {
+            "id": "756a09b661dc0ffe",
+            "layer": 1,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          },
+          {
+            "id": "54a73d55cc2eb7ef",
+            "layer": 2,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          }
+        ]
+      },
+      "candidate": "41ff09cef69cf6245989d15a813011d16971a20d8c3d9fdc7c79a0670956f6cf",
+      "sourceUnchanged": true,
+      "native": "passed",
+      "netMatch": true,
+      "counts": {
+        "pads": 139,
+        "tracks": 267,
+        "vias": 13,
+        "pours": 2
+      },
+      "drc": 88,
+      "padErrors": {
+        "INTRA": 20
+      },
+      "regionsVerified": true,
+      "failures": [
+        "requiresPostPourReview",
+        "clearance",
+        "INTRA"
+      ],
+      "fillsVerified": true,
+      "spacing": {
+        "pad-track": 56,
+        "track-track": 24,
+        "track-via": 7,
+        "pad-via": 1
+      },
+      "netcheck": {
+        "schematic": {
+          "pins": 105,
+          "nets": 17,
+          "parts": 25
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 139
+          }
+        ],
+        "unconnected": 0
+      },
+      "pins": 131,
+      "antennaHits": 0,
+      "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+      "placementMatches": true
+    }
+  },
+  {
+    "selectedForPourReplay": true,
+    "repair": {
+      "limit": 10,
+      "blocked": [],
+      "original": "f4ee7b2c623dce4be620e2a5f177beabb8c3f8428d8fd098a9dc03193f9e7f63",
+      "candidate": "0cc34a82082cf74924d11f4d4c6ae7366031198e058f1db4585f6737dce495b2",
+      "edits": [
+        {
+          "net": "DN",
+          "ids": [
+            "65d5f34ab789d95e",
+            "479c6ebc8f1da3f9",
+            "834a30fa51d54bbf"
+          ],
+          "offsetMil": -2.5,
+          "removed": 1
+        },
+        {
+          "net": "3V3",
+          "ids": [
+            "96ff1f1925af58e6",
+            "d48460aaa331348a",
+            "a3e096d8239426d9"
+          ],
+          "offsetMil": -3,
+          "removed": 1
+        },
+        {
+          "net": "VBUS",
+          "ids": [
+            "83e4067a7d96bdb3",
+            "715e08611d264ed7",
+            "e877ddd28c11e4f3"
+          ],
+          "offsetMil": -3.5,
+          "removed": 1
+        },
+        {
+          "net": "GND",
+          "ids": [
+            "d972f84910eba3d6",
+            "7460d3cea742fc37",
+            "99a669d0492f8dd5"
+          ],
+          "offsetMil": -2,
+          "removed": 1
+        },
+        {
+          "net": "3V3",
+          "ids": [
+            "40897f867e7e4226",
+            "eba6b123953ff00b",
+            "7b43850b018e0ad3"
+          ],
+          "offsetMil": -2.5,
+          "removed": 1
+        },
+        {
+          "net": "VBUS",
+          "ids": [
+            "a328535d0b0bfa17",
+            "d4332cbf9f290b01",
+            "84b96806965d7832"
+          ],
+          "offsetMil": 3.5,
+          "removed": 1
+        },
+        {
+          "net": "BOOT",
+          "ids": [
+            "fc79329d00b5e5aa",
+            "b9836a2b8306e080",
+            "5c4b96b9324486cd"
+          ],
+          "offsetMil": 1.5,
+          "removed": 1
+        },
+        {
+          "net": "SDA",
+          "ids": [
+            "f62587835bc3f3ab",
+            "620673b2ab09306a",
+            "5b0d43dc1d468d30"
+          ],
+          "offsetMil": -6.5,
+          "removed": 2
+        },
+        {
+          "net": "UNIT",
+          "ids": [
+            "a7c6219e62b57d60",
+            "908b3040b7c59bfe",
+            "0dcff150441f7275"
+          ],
+          "offsetMil": -3.5,
+          "removed": 1
+        },
+        {
+          "net": "GND",
+          "ids": [
+            "930805a0c113854a",
+            "e524ed9947b180f2",
+            "a1590db7739a4d06"
+          ],
+          "offsetMil": -4,
+          "removed": 1
+        },
+        {
+          "net": "SDA",
+          "ids": [
+            "c1af9c8dbfae9d9a",
+            "b7d7f21eaf3accad",
+            "167f3150129f49f0"
+          ],
+          "offsetMil": -4,
+          "removed": 3
+        },
+        {
+          "net": "GND",
+          "ids": [
+            "8702aa1457296ea4",
+            "9f8e75cb9e157690",
+            "06da2d38a548ac5e"
+          ],
+          "offsetMil": -3,
+          "removed": 1
+        },
+        {
+          "net": "GND",
+          "ids": [
+            "f067c67712d4d6fe",
+            "ec1f5e8be3f542de",
+            "0aa3b8ecaa492959"
+          ],
+          "offsetMil": -3,
+          "removed": 1
+        },
+        {
+          "net": "EN",
+          "ids": [
+            "a718897c6ae1d010",
+            "5976d832f0e48e6e",
+            "24e45b802a1da4f3"
+          ],
+          "offsetMil": -2.5,
+          "removed": 1
+        },
+        {
+          "net": "EN",
+          "ids": [
+            "28ec24741495be96",
+            "3c92843878ca6992",
+            "67c885742cbd7af3"
+          ],
+          "offsetMil": 4,
+          "removed": 1
+        },
+        {
+          "net": "3V3",
+          "ids": [
+            "5dd1ed67f2e7740a",
+            "84702fd20c8f6609",
+            "50f3ecd67c81f2a8"
+          ],
+          "offsetMil": -0.5,
+          "removed": 3
+        }
+      ],
+      "productionEligible": false,
+      "before": {
+        "fingerprint": "c2a463446627328cc0df888ae77637757b46ec0540a91c534ce4601527ab827f",
+        "tracks": 321,
+        "vias": 18,
+        "length": 697.0031891488686,
+        "netMatch": true,
+        "native": "passed",
+        "drc": 123,
+        "pad": {
+          "INTRA": 20
+        },
+        "padWarnings": 11,
+        "warnings": 6,
+        "failures": [
+          "clearance",
+          "INTRA"
+        ],
+        "d001": 123,
+        "groups": {
+          "pad-track": 89,
+          "track-track": 13,
+          "track-via": 16,
+          "pad-via": 5
+        }
+      },
+      "after": {
+        "fingerprint": "c2a463446627328cc0df888ae77637757b46ec0540a91c534ce4601527ab827f",
+        "tracks": 321,
+        "vias": 18,
+        "length": 698.0026848094072,
+        "netMatch": true,
+        "native": "passed",
+        "drc": 102,
+        "pad": {
+          "INTRA": 20
+        },
+        "padWarnings": 8,
+        "warnings": 6,
+        "failures": [
+          "clearance",
+          "INTRA"
+        ],
+        "d001": 102,
+        "groups": {
+          "pad-track": 79,
+          "track-track": 7,
+          "track-via": 11,
+          "pad-via": 5
+        }
+      },
+      "sourceUnchanged": true,
+      "candidateUnchanged": true,
+      "remaining": 0,
+      "unconnected": 0
+    },
+    "poured": {
+      "original": "0cc34a82082cf74924d11f4d4c6ae7366031198e058f1db4585f6737dce495b2",
+      "rect": [
+        "R",
+        20,
+        1455,
+        2160,
+        1435,
+        0,
+        0
+      ],
+      "productionEligible": false,
+      "created": {
+        "borders": [
+          {
+            "id": "e918324332b529e4",
+            "layer": 1
+          },
+          {
+            "id": "f7c0e04ab127c4ea",
+            "layer": 2
+          }
+        ],
+        "fills": [
+          {
+            "id": "e918324332b529e4",
+            "layer": 1,
+            "parent": "e918324332b529e4",
+            "count": 100
+          },
+          {
+            "id": "f7c0e04ab127c4ea",
+            "layer": 2,
+            "parent": "f7c0e04ab127c4ea",
+            "count": 17
+          }
+        ],
+        "regions": [
+          {
+            "id": "ec9c3e4cac0696f6",
+            "layer": 1,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          },
+          {
+            "id": "8950642798abb12e",
+            "layer": 2,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          }
+        ]
+      },
+      "reopened": {
+        "borders": [
+          {
+            "id": "e918324332b529e4",
+            "layer": 1
+          },
+          {
+            "id": "f7c0e04ab127c4ea",
+            "layer": 2
+          }
+        ],
+        "fills": [
+          {
+            "id": "e918324332b529e4",
+            "layer": 1,
+            "parent": "e918324332b529e4",
+            "count": 100
+          },
+          {
+            "id": "f7c0e04ab127c4ea",
+            "layer": 2,
+            "parent": "f7c0e04ab127c4ea",
+            "count": 17
+          }
+        ],
+        "regions": [
+          {
+            "id": "ec9c3e4cac0696f6",
+            "layer": 1,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          },
+          {
+            "id": "8950642798abb12e",
+            "layer": 2,
+            "rules": [
+              6,
+              5,
+              7
+            ]
+          }
+        ]
+      },
+      "candidate": "db88817ecaf6ba074769705431c7354b2996b6ca69140e26c3dcfd65264e172e",
+      "sourceUnchanged": true,
+      "native": "passed",
+      "netMatch": true,
+      "counts": {
+        "pads": 145,
+        "tracks": 321,
+        "vias": 18,
+        "pours": 2
+      },
+      "drc": 102,
+      "padErrors": {
+        "INTRA": 20
+      },
+      "regionsVerified": true,
+      "failures": [
+        "requiresPostPourReview",
+        "clearance",
+        "INTRA"
+      ],
+      "fillsVerified": true,
+      "spacing": {
+        "pad-track": 79,
+        "track-track": 7,
+        "track-via": 11,
+        "pad-via": 5
+      },
+      "netcheck": {
+        "schematic": {
+          "pins": 112,
+          "nets": 18,
+          "parts": 27
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 145
+          }
+        ],
+        "unconnected": 0
+      },
+      "pins": 137,
+      "antennaHits": 0,
+      "fingerprint": "c2a463446627328cc0df888ae77637757b46ec0540a91c534ce4601527ab827f",
+      "placementMatches": true
+    }
+  }
+]

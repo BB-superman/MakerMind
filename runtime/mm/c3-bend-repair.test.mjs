@@ -25,3 +25,15 @@ test("blocked, locked and anchored ends stay fixed",()=>{
   assert.equal(repairBends(text(),native,{blocked:["mid"]}).text,text());
   assert.equal(repairBends(text(),{placement:[{pads:[{at:[0,0]}]}]}).text,text());
 });
+
+test("10 mil search accounts for pads on the same layer and through vias",()=>{
+  const input=text().split("\n").slice(0,-1).join("\n");
+  const pad={x:20,y:-12,w:8,h:6,net:"B",layer:1};
+  const run=(pads,vias=[])=>repairBends(input,native,{limit:10,geometry:{pads,vias}});
+  assert.equal(run([pad]).edits[0].offsetMil,3);
+  assert.equal(run([{...pad,layer:2}]).text,input);
+  assert.equal(run([{...pad,layer:12}]).edits[0].offsetMil,3);
+  assert.equal(run([],[{x:20,y:-12,width:8,net:"B"}]).edits[0].offsetMil,4);
+  assert.equal(run([pad,{...pad,y:16}]).text,input);
+  assert.equal(run([{...pad,net:"A"}]).text,input);
+});

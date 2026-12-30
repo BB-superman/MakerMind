@@ -2,7 +2,7 @@ import {copyFileSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,writeFileSyn
 import {join,resolve} from "node:path";
 import {execFileSync} from "node:child_process";
 import {pourCopy} from "./c3-pour.mjs";
-import {repairCandidates} from "./c3-bend-repair.mjs";
+import {repairCandidates,improvesSpacing} from "./c3-bend-repair.mjs";
 import {checkPlacement} from "./check-c3-placement.mjs";
 import {reviewRouting} from "./review-c3-routing.mjs";
 import {antennaRegions,verifyRegions} from "./c3-regions.mjs";
@@ -44,11 +44,12 @@ writeFileSync(join(work,"router.json"),output);
 verify(false);
 checkPlacement(work,bin);
 const result=reviewRouting(work,base,work);
-let pourSource=work;
+let pourSource=work,remainingAttempts=3;
 if(result.copperReview.conflicts.length&&result.nativeDrc==="passed"){
   const log={runs:[],adopted:false};
   try{
     log.runs=repairCandidates(work,base,bin,work);
+    remainingAttempts-=log.runs.length;
     const last=log.runs.at(-1);
     if(last?.report.after.native==="passed"&&last.report.after.netMatch&&last.report.remaining===0&&
       last.report.after.drc<=result.drcErrors)pourSource=last.work;
@@ -57,6 +58,18 @@ if(result.copperReview.conflicts.length&&result.nativeDrc==="passed"){
 }
 if(result.nativeDrc==="passed"&&result.netMatch&&result.regionsVerified&&!result.counts.pours&&
    (!result.copperReview.conflicts.length||pourSource!==work)){
+  if(result.findings.D001&&remainingAttempts>0){
+    const spacing={runs:[],selectedForPour:false,adopted:false};
+    try{
+      spacing.runs=repairCandidates(pourSource,base,bin,work,true,remainingAttempts);
+      const trial=spacing.runs.at(-1);
+      if(trial&&improvesSpacing(trial.report)){
+        spacing.selectedForPour=true;
+        pourSource=trial.work;
+      }
+    }catch(error){spacing.error=error.message}
+    writeFileSync(join(work,"spacing-candidates.json"),JSON.stringify(spacing,null,2));
+  }
   let log;
   try{
     const candidate=pourCopy(pourSource,base,bin,work);

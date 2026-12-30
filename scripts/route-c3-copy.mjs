@@ -3,6 +3,7 @@ import {join,resolve} from "node:path";
 import {execFileSync} from "node:child_process";
 import {checkPlacement} from "./check-c3-placement.mjs";
 import {reviewRouting} from "./review-c3-routing.mjs";
+import {antennaRegions,verifyRegions} from "./c3-regions.mjs";
 const base=resolve(process.argv[2]),bin=process.argv[3];
 const report=JSON.parse(readFileSync(join(base,"build-report.json"),"utf8"));
 if(report.pcb.mode!=="placed-only"||report.pcb.tracks||!report.netcheck.match)throw Error("Expected placed-only PCB");
@@ -19,12 +20,23 @@ function clone(src,dst){
   }
 }
 clone(join(base,"C3Climate.eprj3"),project);
+const geometryRoot=process.argv[4]||base;
+copyFileSync(join(geometryRoot,"geometry.json"),join(work,"geometry.json"));
+copyFileSync(join(base,"design.json"),join(work,"design.json"));
+const zone=JSON.parse(readFileSync(join(base,"placement.json"),"utf8")).antennaKeepoutMil;
+function verify(create){
+  const regions=antennaRegions(work,bin,zone,create);
+  const text=readFileSync(join(project,"pcb","PCB1.epcb2"),"utf8");
+  if(!verifyRegions(text,zone,regions))throw Error("Antenna regions missing or changed");
+}
+verify(true);
 const args=["resources/easyeda/skills/easyeda-eprj3-skill/scripts/eda.js","route","--dir",project];
 if(bin)args.push("--cli",bin);
 const output=execFileSync(process.execPath,args,{encoding:"utf8",windowsHide:true,timeout:1000000});
 writeFileSync(join(work,"router.json"),output);
-checkPlacement(work,bin,base);
-const result=reviewRouting(work,base);
+verify(false);
+checkPlacement(work,bin);
+const result=reviewRouting(work,base,work);
 console.log(result);
 if(!result.router?.success||result.nativeDrc!=="passed"||!result.netMatch||!result.placement.placementMatches||
    result.drcErrors||Object.keys(result.padErrors).length||result.antennaConflicts.length||

@@ -1,0 +1,117 @@
+{
+  "placement": {
+    "components": 27,
+    "pads": 145,
+    "maxOffsetMil": 0.07071067811859044,
+    "issues": [],
+    "placementMatches": true,
+    "nativeState": "passed",
+    "violations": {},
+    "productionEligible": false
+  },
+  "router": {
+    "success": true,
+    "totalNetsCount": 18,
+    "successNetsCount": 18,
+    "failedNets": [],
+    "duration": 52857
+  },
+  "netMatch": true,
+  "nativePins": 137,
+  "pinDifferences": [],
+  "missingParts": [],
+  "nativeDrc": "passed",
+  "counts": {
+    "pads": 145,
+    "tracks": 290,
+    "vias": 18,
+    "pours": 0
+  },
+  "drcErrors": 115,
+  "drcWarnings": 7,
+  "findings": {
+    "D001": 115,
+    "D006": 1,
+    "D007": 1,
+    "D010": 4,
+    "D012": 1
+  },
+  "padErrors": {
+    "INTRA": 20,
+    "TRACK_CLEAR": 7
+  },
+  "padWarnings": 5,
+  "trackClearance": [
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.117mm < 6mil",
+      "a": "TRK#0f058b",
+      "an": "SCL",
+      "b": "TRK#461d87",
+      "bn": "SDA",
+      "gap": 0.11696168301516208
+    },
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.117mm < 6mil",
+      "a": "TRK#0f058b",
+      "an": "SCL",
+      "b": "TRK#ee1297",
+      "bn": "SDA",
+      "gap": 0.11696118316486542
+    },
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.117mm < 6mil",
+      "a": "TRK#0f058b",
+      "an": "SCL",
+      "b": "TRK#9a10fa",
+      "bn": "SDA",
+      "gap": 0.11696118316486542
+    },
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.116mm < 6mil",
+      "a": "TRK#bf30b0",
+      "an": "USB_DM",
+      "b": "TRK#94e551",
+      "bn": "GND",
+      "gap": 0.11606971919356118
+    },
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.116mm < 6mil",
+      "a": "TRK#bf30b0",
+      "an": "USB_DM",
+      "b": "TRK#fc669a",
+      "bn": "GND",
+      "gap": 0.11606971919356118
+    },
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.116mm < 6mil",
+      "a": "TRK#51976f",
+      "an": "USB_DM",
+      "b": "TRK#94e551",
+      "bn": "GND",
+      "gap": 0.11606971919356118
+    },
+    {
+      "kind": "TRACK_CLEAR",
+      "msg": "different-net track gap 0.116mm < 6mil",
+      "a": "TRK#51976f",
+      "an": "USB_DM",
+      "b": "TRK#fc669a",
+      "bn": "GND",
+      "gap": 0.11606971919356118
+    }
+  ],
+  "antennaKeepoutMil": [
+    800,
+    1475,
+    1400,
+    1700
+  ],
+  "antennaConflicts": [],
+  "productionEligible": false
+}

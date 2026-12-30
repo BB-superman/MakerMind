@@ -20,3 +20,17 @@ test("antenna exclusion checks both layers, track width and via radius",()=>{
     line("LINE",{...track,startY:1,endY:1}),line("VIA",{centerX:9,centerY:15,viaDiameter:4})].join("\n");
   assert.deepEqual(antennaConflicts(text,[10,10,30,30]).map(x=>x.type),["LINE","VIA"]);
 });
+
+import {verifyRegions} from "../../scripts/c3-regions.mjs";
+test("both native region IDs must retain the locked boundary and all exclusions",()=>{
+  const regions=[1,2].map(layer=>({layer,id:String(layer),rules:[6,5,7]}));
+  const text=regions.map(({layer,id})=>JSON.stringify({type:"REGION",id})+"||"+JSON.stringify({
+    layerId:layer,locked:true,regionType:"PROHIBIT",path:[["R",10,30,20,20,0,0]],
+    prohibitType:["TRACK","COPPER","FILL"]
+  })+"|").join("\n");
+  const check=(source,list=regions)=>verifyRegions(source,[10,10,30,30],list);
+  assert.ok(check(text));
+  assert.ok(!check(text,regions.slice(1)));
+  assert.ok(!check(text.replace("COPPER","OTHER")));
+  assert.ok(!check(text.replace("10,30","10,10")));
+});

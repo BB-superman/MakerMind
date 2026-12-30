@@ -44,6 +44,46 @@ def points(path):
     return [(p.real*UNIT, p.imag*UNIT) for p in out]
 
 
+def stitching(groups, data, pcb):
+    # Candidate centres must fit an entire 24 mil annulus on BOTH real fills.
+    from shapely import union_all, box
+    board = dict(pads=data["pads"], lines=[], vias=[])
+    for row in pcb.read_text(encoding="utf-8-sig").splitlines():
+        if not row.strip():
+            continue
+        h,b = map(json.loads,row.rstrip("|").split("||",1))
+        if h["type"] == "LINE" and b["layerId"] in (1,2):
+            board["lines"].append(dict(id=h["id"],net=b.get("netName"),layer_id=b["layerId"],
+                start_mm=[b["startX"]*MIL,b["startY"]*MIL],end_mm=[b["endX"]*MIL,b["endY"]*MIL],width_mm=b["width"]*MIL))
+        if h["type"] == "VIA":
+            board["vias"].append(dict(id=h["id"],net=b.get("netName"),x_mm=b["centerX"]*MIL,
+                y_mm=b["centerY"]*MIL,diameter_mm=b["viaDiameter"]*MIL))
+    blocked = union_all([o["shape"] for o in copper["geometry"](board)]+
+                        [box(*r) for r in data.get("keepouts_mm",[])]).buffer(23*MIL)
+    fills = [(i,o["layers"][0],o["shape"].buffer(-13*MIL)) for i,g in enumerate(groups)
+             for o in g if o["kind"]=="fill"]
+    reached, vias = {0}, []
+    while True:
+        choices = []
+        for i,l,a in fills:
+            if i not in reached:
+                continue
+            for j,m,b in fills:
+                if j in reached or l == m:
+                    continue
+                overlap = a.intersection(b).difference(blocked)
+                if overlap.area > .01:
+                    choices.append((overlap.area,j,overlap))
+        if not choices:
+            break
+        _,j,area = max(choices,key=lambda c:c[0])
+        pt = area.representative_point()
+        vias.append(dict(net="GND",at=[round(pt.x/MIL,5),round(pt.y/MIL,5)],diameter=24,drill=12))
+        reached.add(j)
+        blocked = blocked.union(pt.buffer(36*MIL))
+    return vias
+
+
 def analyze(pcb, source):
     data = json.loads(source.read_text(encoding="utf-8-sig"))
     if Path(data["source_file"]).resolve() != pcb.resolve():
@@ -99,6 +139,11 @@ def analyze(pcb, source):
             count[kind] += 1
             objs.append(dict(kind=kind, net="GND", id=f["id"], shape=shape, layers=[layer]))
     groups = copper["islands"](objs, "GND")
+    # Anchor C3 diagnostics to the USB power return, never to the largest island.
+    anchors = [g for g in groups if any(o["kind"] == "pad" and o["id"].split("#")[0] == "J2.B1A12" for o in g)]
+    if len(anchors) != 1:
+        raise ValueError("expected one J2.B1A12 power return")
+    groups = anchors + [g for g in groups if g is not anchors[0]]
     islands = []
     for group in groups:
         item = dict(pads=[o["id"] for o in group if o["kind"] == "pad"],
@@ -114,7 +159,7 @@ def analyze(pcb, source):
         islands.append(item)
     return dict(status="disconnected" if len(groups)>1 else "geometrically-connected",
                 productionEligible=False, count=count, padCount=len(board["pads"]),
-                islandCount=len(groups), isolatedPads=[g[0]["id"] for g in groups
+                proposedVias=stitching(groups,data,pcb), anchor="J2.B1A12", islandCount=len(groups), isolatedPads=[g[0]["id"] for g in groups
                     if len(g)==1 and g[0]["kind"]=="pad"], islands=islands)
 
 

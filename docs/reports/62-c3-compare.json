@@ -1,0 +1,268 @@
+{
+  "fingerprint": "c2a463446627328cc0df888ae77637757b46ec0540a91c534ce4601527ab827f",
+  "runs": [
+    {
+      "name": "c3-route-e83c3b1f",
+      "failures": [
+        "unrecordedInput",
+        "antenna",
+        "clearance",
+        "INTRA",
+        "TRACK_CLEAR"
+      ],
+      "mm": 722.9950836090579,
+      "vias": 17,
+      "durationMs": 68382,
+      "warnings": 11,
+      "errors": 92,
+      "padErrors": {
+        "INTRA": 20,
+        "TRACK_CLEAR": 3
+      },
+      "antennaHits": 2
+    },
+    {
+      "name": "c3-route-TNKkMN",
+      "failures": [
+        "unrecordedInput",
+        "clearance",
+        "INTRA",
+        "TRACK_CLEAR"
+      ],
+      "mm": 685.0759292054416,
+      "vias": 18,
+      "durationMs": 52857,
+      "warnings": 12,
+      "errors": 115,
+      "padErrors": {
+        "INTRA": 20,
+        "TRACK_CLEAR": 7
+      },
+      "antennaHits": 0
+    }
+  ],
+  "prePourCandidate": null,
+  "productionEligible": false,
+  "measurements": [
+    {
+      "SDA": {
+        "mm": 45.75256292585331,
+        "vias": 2,
+        "tracks": 14,
+        "minWidthMil": 8.82
+      },
+      "GND": {
+        "mm": 265.01445639285436,
+        "vias": 1,
+        "tracks": 143,
+        "minWidthMil": 10
+      },
+      "ADDR": {
+        "mm": 1.9513101701907551,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 8.82
+      },
+      "NRST": {
+        "mm": 3.339632319898181,
+        "vias": 0,
+        "tracks": 4,
+        "minWidthMil": 8.82
+      },
+      "SCL": {
+        "mm": 44.86234733238429,
+        "vias": 2,
+        "tracks": 14,
+        "minWidthMil": 8.82
+      },
+      "3V3": {
+        "mm": 101.31177108268417,
+        "vias": 3,
+        "tracks": 46,
+        "minWidthMil": 10
+      },
+      "BOOT": {
+        "mm": 58.04273439042535,
+        "vias": 2,
+        "tracks": 14,
+        "minWidthMil": 10
+      },
+      "STRAP8": {
+        "mm": 2.1297840395833916,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 10
+      },
+      "CC1": {
+        "mm": 1.9572696776672311,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 10
+      },
+      "USB_DM": {
+        "mm": 2.287421498091319,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 10
+      },
+      "USB_DP": {
+        "mm": 3.662174991126956,
+        "vias": 0,
+        "tracks": 4,
+        "minWidthMil": 10
+      },
+      "UNIT": {
+        "mm": 48.78156945191298,
+        "vias": 2,
+        "tracks": 11,
+        "minWidthMil": 10
+      },
+      "CC2": {
+        "mm": 1.9605311952573599,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 10
+      },
+      "DP": {
+        "mm": 28.08660610623119,
+        "vias": 0,
+        "tracks": 8,
+        "minWidthMil": 10
+      },
+      "DN": {
+        "mm": 27.024412900096607,
+        "vias": 2,
+        "tracks": 10,
+        "minWidthMil": 10
+      },
+      "EN": {
+        "mm": 58.78207215179217,
+        "vias": 3,
+        "tracks": 16,
+        "minWidthMil": 10
+      },
+      "VBUS": {
+        "mm": 22.507391618615554,
+        "vias": 0,
+        "tracks": 15,
+        "minWidthMil": 10
+      },
+      "STRAP2": {
+        "mm": 5.541035364392929,
+        "vias": 0,
+        "tracks": 7,
+        "minWidthMil": 10
+      }
+    },
+    {
+      "SDA": {
+        "mm": 50.294928649065696,
+        "vias": 2,
+        "tracks": 15,
+        "minWidthMil": 8.82
+      },
+      "GND": {
+        "mm": 233.14737534705088,
+        "vias": 2,
+        "tracks": 121,
+        "minWidthMil": 10
+      },
+      "ADDR": {
+        "mm": 1.9513101701907551,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 8.82
+      },
+      "NRST": {
+        "mm": 3.339632319898181,
+        "vias": 0,
+        "tracks": 4,
+        "minWidthMil": 8.82
+      },
+      "SCL": {
+        "mm": 48.365499125682874,
+        "vias": 3,
+        "tracks": 12,
+        "minWidthMil": 8.82
+      },
+      "3V3": {
+        "mm": 101.24021440842291,
+        "vias": 2,
+        "tracks": 43,
+        "minWidthMil": 10
+      },
+      "CC1": {
+        "mm": 1.9572696776672311,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 10
+      },
+      "DN": {
+        "mm": 24.623981203408302,
+        "vias": 0,
+        "tracks": 7,
+        "minWidthMil": 10
+      },
+      "UNIT": {
+        "mm": 47.37104703671509,
+        "vias": 2,
+        "tracks": 13,
+        "minWidthMil": 10
+      },
+      "BOOT": {
+        "mm": 43.65784797688178,
+        "vias": 2,
+        "tracks": 13,
+        "minWidthMil": 10
+      },
+      "STRAP8": {
+        "mm": 2.1297840395833916,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 10
+      },
+      "EN": {
+        "mm": 52.37569837452625,
+        "vias": 3,
+        "tracks": 13,
+        "minWidthMil": 10
+      },
+      "DP": {
+        "mm": 36.03562437135709,
+        "vias": 2,
+        "tracks": 12,
+        "minWidthMil": 10
+      },
+      "USB_DP": {
+        "mm": 3.662174991126956,
+        "vias": 0,
+        "tracks": 4,
+        "minWidthMil": 10
+      },
+      "CC2": {
+        "mm": 1.9605311952573599,
+        "vias": 0,
+        "tracks": 2,
+        "minWidthMil": 10
+      },
+      "VBUS": {
+        "mm": 24.874981846033474,
+        "vias": 0,
+        "tracks": 16,
+        "minWidthMil": 10
+      },
+      "STRAP2": {
+        "mm": 5.498234835009031,
+        "vias": 0,
+        "tracks": 4,
+        "minWidthMil": 10
+      },
+      "USB_DM": {
+        "mm": 2.5897936375645303,
+        "vias": 0,
+        "tracks": 5,
+        "minWidthMil": 10
+      }
+    }
+  ]
+}

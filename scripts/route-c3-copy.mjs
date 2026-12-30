@@ -4,6 +4,7 @@ import {execFileSync} from "node:child_process";
 import {checkPlacement} from "./check-c3-placement.mjs";
 import {reviewRouting} from "./review-c3-routing.mjs";
 import {antennaRegions,verifyRegions} from "./c3-regions.mjs";
+import {routeScope} from "../resources/easyeda/skills/makermind-hardware/scripts/whole-board.mjs";
 const base=resolve(process.argv[2]),bin=process.argv[3];
 const report=JSON.parse(readFileSync(join(base,"build-report.json"),"utf8"));
 if(report.pcb.mode!=="placed-only"||report.pcb.tracks||!report.netcheck.match)throw Error("Expected placed-only PCB");
@@ -23,7 +24,11 @@ clone(join(base,"C3Climate.eprj3"),project);
 const geometryRoot=process.argv[4]||base;
 copyFileSync(join(geometryRoot,"geometry.json"),join(work,"geometry.json"));
 copyFileSync(join(base,"design.json"),join(work,"design.json"));
-const zone=JSON.parse(readFileSync(join(base,"placement.json"),"utf8")).antennaKeepoutMil;
+const placement=JSON.parse(readFileSync(join(base,"placement.json"),"utf8"));
+const zone=placement.antennaKeepoutMil;
+const input=name=>JSON.parse(readFileSync(join(work,name+".json"),"utf8"));
+const scope=routeScope(input("design"),input("geometry"),placement,readFileSync(join(project,"pcb","PCB1.epcb2")));
+writeFileSync(join(work,"route-input.json"),JSON.stringify(scope,null,2));
 function verify(create){
   const regions=antennaRegions(work,bin,zone,create);
   const text=readFileSync(join(project,"pcb","PCB1.epcb2"),"utf8");
@@ -38,6 +43,4 @@ verify(false);
 checkPlacement(work,bin);
 const result=reviewRouting(work,base,work);
 console.log(result);
-if(!result.router?.success||result.nativeDrc!=="passed"||!result.netMatch||!result.placement.placementMatches||
-   result.drcErrors||Object.keys(result.padErrors).length||result.antennaConflicts.length||
-   result.pinDifferences.length||result.missingParts.length)process.exitCode=1;
+if(result.failures.length)process.exitCode=1;

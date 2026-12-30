@@ -1,4 +1,6 @@
-import {readFileSync,writeFileSync} from "node:fs";
+import {verifyRegions} from "./c3-regions.mjs";
+import {routeScope,measureRoutes,assessRoute} from "../resources/easyeda/skills/makermind-hardware/scripts/whole-board.mjs";
+import {existsSync,readFileSync,writeFileSync} from "node:fs";
 import {join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {spawnSync} from "node:child_process";
@@ -49,14 +51,21 @@ export function reviewRouting(work,base,geometryRoot=base){
   const native=compareNative(snapshot.sch,snapshot.pcb,snapshot.check);
   const placement=placementReview(read(base,"design"),read(geometryRoot,"geometry"),snapshot);
   const zone=read(base,"placement").antennaKeepoutMil;
-  const hits=antennaConflicts(readFileSync(join(project,"pcb","PCB1.epcb2"),"utf8"),zone);
+  const text=readFileSync(join(project,"pcb","PCB1.epcb2"),"utf8");
+  const hits=antennaConflicts(text,zone);
+  const scope=routeScope(read(base,"design"),read(geometryRoot,"geometry"),read(base,"placement"),
+    readFileSync(join(base,"C3Climate.eprj3","pcb","PCB1.epcb2")));
+  const regionsVerified=existsSync(join(work,"regions-reopened.json"))&&verifyRegions(text,zone,read(work,"regions-reopened"));
   const count=(items,key)=>items.reduce((out,item)=>{out[item[key]]=(out[item[key]]||0)+1;return out},{});
-  const result={placement,router:read(work,"router").value.result,netMatch:net.match,
+  const recorded=existsSync(join(work,"route-input.json"))?read(work,"route-input").fingerprint:null;
+  if(recorded&&recorded!==scope.fingerprint)throw Error("Route input mismatch");
+  const result={scope,inputRecorded:!!recorded,regionsVerified,copper:measureRoutes(text),placement,router:read(work,"router").value.result,netMatch:net.match,
     nativePins:native.matchedPins,pinDifferences:native.pins,missingParts:native.parts,
     nativeDrc:snapshot.check.state,counts:drc.counts,drcErrors:drc.errors,drcWarnings:drc.warnings,
     findings:count(drc.findings,"code"),padErrors:count(pads.errors,"kind"),padWarnings:pads.warnings.length,
     trackClearance:pads.errors.filter(x=>x.kind==="TRACK_CLEAR"),
     antennaKeepoutMil:zone,antennaConflicts:hits,productionEligible:false};
+  result.failures=assessRoute(result);
   writeFileSync(join(work,"route-review.json"),JSON.stringify(result,null,2));
   return result;
 }

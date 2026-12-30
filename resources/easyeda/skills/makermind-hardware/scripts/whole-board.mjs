@@ -1,0 +1,63 @@
+import {createHash} from "node:crypto";
+
+export function routeScope(design,geometry,placement,source){
+  const pins=design.parts.flatMap(p=>Object.values(p.pins));
+  const nets=[...new Set(pins.filter(n=>n&&n!=="NC"))].sort();
+  const rules={trackGapMil:6,clearanceMil:10,antenna:placement.antennaKeepoutMil};
+  const fingerprint=createHash("sha256").update(JSON.stringify([design,geometry,placement,rules])).update(source).digest("hex");
+  return {fingerprint,nets,pins:pins.length,parts:design.parts.length,
+    pads:geometry.footprints.flatMap(f=>f.pads).length,rules};
+}
+
+// Measure actual planar copper, excluding via barrel length and pad interiors as separate objects.
+export function measureRoutes(text){
+  const nets=new Map();
+  for(const line of text.split(/\r?\n/)){
+    if(!/^\{"type":"(LINE|VIA)"/.test(line))continue;
+    const [header,body]=line.split("||");
+    if(!body||body==="|")continue;
+    const p=JSON.parse(body.replace(/\|$/,""));
+    if(!p.netName)continue;
+    const via=JSON.parse(header).type==="VIA";
+    if(!via&&![1,2].includes(p.layerId))continue;
+    const row=nets.get(p.netName)??{mm:0,vias:0,tracks:0};
+    if(via)row.vias++;
+    else{
+      row.tracks++;
+      row.mm+=Math.hypot(p.endX-p.startX,p.endY-p.startY)*0.0254;
+      row.minWidthMil=Math.min(row.minWidthMil??Infinity,p.width);
+    }
+    nets.set(p.netName,row);
+  }
+  const rows=[...nets.values()];
+  const sum=k=>rows.reduce((n,r)=>n+r[k],0);
+  return {mm:sum("mm"),tracks:sum("tracks"),vias:sum("vias"),byNet:Object.fromEntries(nets)};
+}
+
+export function assessRoute(r){
+  const {scope:s,router:t,placement:p,copper:c}=r;
+  const failures=[];
+  if(!r.inputRecorded)failures.push("unrecordedInput");
+  if(r.counts.pours!==0)failures.push("requiresPostPourReview");
+  if(!t?.success||t.failedNets?.length!==0||!s.nets.length||t.totalNetsCount!==s.nets.length||
+    t.successNetsCount!==s.nets.length)failures.push("routing");
+  if(!p.placementMatches||p.components!==s.parts||p.pads!==s.pads||r.counts.pads!==s.pads)failures.push("placement");
+  if(!r.netMatch||r.nativePins!==s.pins||r.pinDifferences.length||r.missingParts.length)failures.push("netlist");
+  if(r.nativeDrc!=="passed")failures.push("nativeDRC");
+  if(!r.regionsVerified||r.antennaConflicts.length)failures.push("antenna");
+  if(r.drcErrors!==0)failures.push("clearance");
+  failures.push(...Object.keys(r.padErrors));
+  if(!Number.isFinite(c.mm)||c.mm<=0||c.tracks!==r.counts.tracks||c.vias!==r.counts.vias||
+    s.nets.some(net=>!c.byNet[net]?.tracks)||Object.keys(c.byNet).some(net=>!s.nets.includes(net)))failures.push("copperCoverage");
+  return failures;
+}
+
+export function compareRoutes(entries){
+  const key=entries[0]?.report.scope.fingerprint;
+  if(!key||entries.some(e=>e.report.scope.fingerprint!==key))throw Error("Different layout or rules");
+  const runs=entries.map(({name,report:r})=>({name,failures:assessRoute(r),mm:r.copper.mm,
+    vias:r.copper.vias,durationMs:r.router.duration,warnings:r.drcWarnings+r.padWarnings,
+    errors:r.drcErrors,padErrors:r.padErrors,antennaHits:r.antennaConflicts.length}));
+  const valid=runs.filter(x=>!x.failures.length).sort((a,b)=>a.warnings-b.warnings||a.mm-b.mm||a.vias-b.vias);
+  return {fingerprint:key,runs,prePourCandidate:valid[0]?.name??null,productionEligible:false};
+}

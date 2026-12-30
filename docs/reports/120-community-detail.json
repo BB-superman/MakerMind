@@ -1,0 +1,4579 @@
+{
+  "counts": {
+    "sources": 30,
+    "actions": 388,
+    "restrictions": 118,
+    "unread": 1981
+  },
+  "reason": "本轮限定入口文件。附属文档、脚本、资源、样例、测试和其他语言版本只查目录，未逐文件核内容或执行。",
+  "notes": "按入口行序逐段提取动作，合并同一决策的连续规则或表格行。部分长行只读到动作及对象，未覆盖的条件须回原文核对。限制标记只对应已提炼的否定或范围要求，未标记不意味着可自由执行。不将案例参数、客户端模式、安装方法或订单流程当成项目规则。仅见工具入口的内容按上游描述登记，没有据此判定实现可用。",
+  "data": [
+    {
+      "repo": "jackwang988/jlceda-pcb-ai-workflow",
+      "commit": "4d7068f242749087e3c1ace6b6d3469946756026",
+      "license": "MIT（数据例外）",
+      "licenseUrl": "https://github.com/jackwang988/jlceda-pcb-ai-workflow/blob/4d7068f242749087e3c1ace6b6d3469946756026/LICENSE",
+      "doc": "https://github.com/jackwang988/jlceda-pcb-ai-workflow/blob/4d7068f242749087e3c1ace6b6d3469946756026/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 21,
+        "code": 25,
+        "other": 20
+      },
+      "unreadCount": 66,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        15,
+        19,
+        26,
+        38,
+        40,
+        41,
+        51,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        72,
+        76,
+        80
+      ],
+      "actions": [
+        {
+          "start": 17,
+          "end": 17,
+          "category": "验证",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "退出成功仅代表覆盖内通过"
+        },
+        {
+          "start": 21,
+          "end": 25,
+          "category": "布局",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "按拓扑分区预留通道并测量外框"
+        },
+        {
+          "start": 28,
+          "end": 30,
+          "category": "边界",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "禁止下单、上传和已知阻塞调用"
+        },
+        {
+          "start": 31,
+          "end": 32,
+          "category": "规则",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "缺来源或证据不放行，不能改网删件规避问题"
+        },
+        {
+          "start": 33,
+          "end": 34,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "保存后按统一单位和层号对账"
+        },
+        {
+          "start": 35,
+          "end": 36,
+          "category": "变更",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "未经确认和备份禁止清板，留原始确认记录"
+        },
+        {
+          "start": 42,
+          "end": 43,
+          "category": "选型",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "量化需求与工艺后核实料号、脚号及封装"
+        },
+        {
+          "start": 44,
+          "end": 45,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "原理图先过电气检查，机械与方向约束进入布线"
+        },
+        {
+          "start": 46,
+          "end": 49,
+          "category": "交付",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "复核铜层、物料和坐标，记录依据与人工项"
+        },
+        {
+          "start": 60,
+          "end": 71,
+          "category": "验证",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "导出与检查分离，跟踪规范变化"
+        },
+        {
+          "start": 74,
+          "end": 74,
+          "category": "规则",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "阈值按来源集中维护，禁止散落常量"
+        },
+        {
+          "start": 78,
+          "end": 78,
+          "category": "规则",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "区分工艺超限和建议性告警"
+        },
+        {
+          "start": 82,
+          "end": 85,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "粗筛不能代替原生检查，文件存在不能证明正确"
+        }
+      ]
+    },
+    {
+      "repo": "Mouren-Lee/jlceda-board-design",
+      "commit": "a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9",
+      "license": "根目录未见许可",
+      "licenseUrl": null,
+      "doc": "https://github.com/Mouren-Lee/jlceda-board-design/blob/a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 17,
+        "code": 40,
+        "other": 13
+      },
+      "unreadCount": 70,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        15,
+        17,
+        18,
+        19,
+        23,
+        31,
+        35,
+        36,
+        54,
+        63,
+        65,
+        66,
+        68,
+        89,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        101,
+        102,
+        103,
+        126
+      ],
+      "actions": [
+        {
+          "start": 21,
+          "end": 21,
+          "category": "回读",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "按具体签名查询，不整库倾倒接口定义"
+        },
+        {
+          "start": 25,
+          "end": 26,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按上游半离线流程整工程备份并保存"
+        },
+        {
+          "start": 27,
+          "end": 29,
+          "category": "布线",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "禁止内置布线，先离线验证再分块落板"
+        },
+        {
+          "start": 33,
+          "end": 33,
+          "category": "变更",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "局部任务不扩展到全部阶段"
+        },
+        {
+          "start": 37,
+          "end": 38,
+          "category": "规则",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核会话并冻结供电和层数"
+        },
+        {
+          "start": 39,
+          "end": 40,
+          "category": "原理",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "根据复杂度调纸幅，逐区检查网表与选型"
+        },
+        {
+          "start": 41,
+          "end": 42,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "分模块布置，按负载选择电源线宽"
+        },
+        {
+          "start": 43,
+          "end": 44,
+          "category": "铺铜",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按层数设计内缩与缝合并复查几何"
+        },
+        {
+          "start": 45,
+          "end": 47,
+          "category": "铺铜",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "限定泪滴对象，反查导出孤岛和各面丝印"
+        },
+        {
+          "start": 48,
+          "end": 52,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "同条件评选整板候选并从真实工程取几何"
+        },
+        {
+          "start": 56,
+          "end": 61,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "只查快照，不写工程，未覆盖项不算通过"
+        },
+        {
+          "start": 70,
+          "end": 72,
+          "category": "原理",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按器件规模和接口分页准备原理图"
+        },
+        {
+          "start": 73,
+          "end": 75,
+          "category": "原理",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "标空脚保留坐标，移动保留镜像，按实际引脚接线"
+        },
+        {
+          "start": 76,
+          "end": 77,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "另次调用核网表，按版本处理导入"
+        },
+        {
+          "start": 78,
+          "end": 81,
+          "category": "规则",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按层识别通孔，重核规则并分页读飞线"
+        },
+        {
+          "start": 82,
+          "end": 86,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按激活文档导出，删除与重建分步执行"
+        },
+        {
+          "start": 87,
+          "end": 87,
+          "category": "规则",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "分开标注盘径和孔径并核盘中孔"
+        },
+        {
+          "start": 97,
+          "end": 99,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按回流与跨分割风险分簇局部重布"
+        },
+        {
+          "start": 100,
+          "end": 100,
+          "category": "变更",
+          "restriction": true,
+          "shape": "表格",
+          "summary": "修复前留快照，连续无改善时停止并回退"
+        },
+        {
+          "start": 104,
+          "end": 110,
+          "category": "验证",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "对照文档索引、原理与板图快照及导出层"
+        },
+        {
+          "start": 111,
+          "end": 113,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "衡量模块聚合度，按并查集归并冲突"
+        },
+        {
+          "start": 114,
+          "end": 116,
+          "category": "布线",
+          "restriction": true,
+          "shape": "表格",
+          "summary": "保护关键网，教学单层算法不能当全板方案"
+        },
+        {
+          "start": 117,
+          "end": 118,
+          "category": "铺铜",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核对填充替代泪滴和导出死铜"
+        },
+        {
+          "start": 119,
+          "end": 124,
+          "category": "验证",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "用回归板及版本升级后的只读样本检查证据"
+        },
+        {
+          "start": 128,
+          "end": 128,
+          "category": "交付",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "按器件、网络、引脚和铜对象量化状态"
+        }
+      ]
+    },
+    {
+      "repo": "guo87g9/jlceda-project-design",
+      "commit": "5e0c731ebdb3eff0110886c301d3fa64db34f89d",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/guo87g9/jlceda-project-design/blob/5e0c731ebdb3eff0110886c301d3fa64db34f89d/LICENSE",
+      "doc": "https://github.com/guo87g9/jlceda-project-design/blob/5e0c731ebdb3eff0110886c301d3fa64db34f89d/zh-CN/jlceda-project-design/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 39,
+        "code": 26,
+        "other": 5
+      },
+      "unreadCount": 70,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        14,
+        15,
+        36,
+        44
+      ],
+      "actions": [
+        {
+          "start": 10,
+          "end": 10,
+          "category": "边界",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "项目产物不写进技能目录"
+        },
+        {
+          "start": 12,
+          "end": 12,
+          "category": "回读",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "仅文件检查不启编辑器，审查不改板，执行须真实回读"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "category": "需求",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "分轮确认方案并复用已核实会话"
+        },
+        {
+          "start": 18,
+          "end": 19,
+          "category": "电源",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "遍历开关组合，检查反灌和启动脚"
+        },
+        {
+          "start": 20,
+          "end": 21,
+          "category": "电源",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "分段核浪涌和复位，双向核插头与负载分流"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "category": "原理",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核同步采样、首样及射频干扰"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "比较铜损、耐压、偏斜和阶跃压降"
+        },
+        {
+          "start": 27,
+          "end": 29,
+          "category": "原理",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "换封装逐脚复查，核变更及装配标记"
+        },
+        {
+          "start": 30,
+          "end": 31,
+          "category": "电源",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核实铜颈分流，仅有晶振时加专项核查"
+        },
+        {
+          "start": 32,
+          "end": 34,
+          "category": "验证",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "仿真和实际制造数据分别核验，使用项目规则"
+        },
+        {
+          "start": 38,
+          "end": 42,
+          "category": "需求",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "新建先确认，改版先对版本，只读审查按风险排序"
+        },
+        {
+          "start": 46,
+          "end": 47,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核对客户端、工程、板和图页身份"
+        },
+        {
+          "start": 48,
+          "end": 49,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "小批写入核实真实对象后应用变更"
+        },
+        {
+          "start": 50,
+          "end": 51,
+          "category": "交付",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按同版文件清单记录证据及未覆盖项"
+        }
+      ]
+    },
+    {
+      "repo": "LuweiLiao/jlceda-skill",
+      "commit": "7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/LuweiLiao/jlceda-skill/blob/7c3bf1b428ad28224d98bc971328ec8eb66d39a4/LICENSE",
+      "doc": "https://github.com/LuweiLiao/jlceda-skill/blob/7c3bf1b428ad28224d98bc971328ec8eb66d39a4/skills/jlceda-pcb/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 15,
+        "code": 5,
+        "other": 5
+      },
+      "unreadCount": 25,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        14,
+        22,
+        28,
+        29,
+        38,
+        48,
+        50,
+        59,
+        66,
+        74
+      ],
+      "actions": [
+        {
+          "start": 12,
+          "end": 12,
+          "category": "变更",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "不将局部修线扩大为整板重做"
+        },
+        {
+          "start": 16,
+          "end": 20,
+          "category": "边界",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "只读任务不写入，不自行安装、授权或采购"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "category": "原理",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "按任务阶段核每个模块引脚"
+        },
+        {
+          "start": 30,
+          "end": 31,
+          "category": "选型",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核电流、上电状态、信号作用域和不装件"
+        },
+        {
+          "start": 32,
+          "end": 34,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "依据本体预留通道，逐支路核回流及同版输出"
+        },
+        {
+          "start": 36,
+          "end": 36,
+          "category": "规则",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "通用值不得覆盖工程约束"
+        },
+        {
+          "start": 40,
+          "end": 46,
+          "category": "变更",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "记下允许动作和原板基线，区分强制与偏好"
+        },
+        {
+          "start": 52,
+          "end": 53,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按脚序和服务对象比较成组方向与路径"
+        },
+        {
+          "start": 54,
+          "end": 56,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "轮廓检查后成组移动与重接，重开核连通"
+        },
+        {
+          "start": 57,
+          "end": 57,
+          "category": "交付",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "未完成事项不得随阶段推进消失"
+        },
+        {
+          "start": 61,
+          "end": 64,
+          "category": "验证",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按器件、线路、重复模块和持久化分别核对"
+        },
+        {
+          "start": 68,
+          "end": 72,
+          "category": "交付",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "区分计划、写入、重开、连通和视觉结果"
+        },
+        {
+          "start": 76,
+          "end": 76,
+          "category": "验证",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "记录问题根因与改进复测方法"
+        }
+      ]
+    },
+    {
+      "repo": "MaNiaFans/jlceda-preflight",
+      "commit": "f694e41d1fe29afb8ab52d609e10639f8b1c7bee",
+      "license": "根目录未见许可",
+      "licenseUrl": null,
+      "doc": "https://github.com/MaNiaFans/jlceda-preflight/blob/f694e41d1fe29afb8ab52d609e10639f8b1c7bee/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 2,
+        "code": 1,
+        "other": 3
+      },
+      "unreadCount": 6,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        15,
+        20
+      ],
+      "actions": [
+        {
+          "start": 8,
+          "end": 10,
+          "category": "需求",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "先核客户端，分别记录约束与器件"
+        },
+        {
+          "start": 11,
+          "end": 13,
+          "category": "原理",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "分模块网表落盘后布线和核对导出"
+        },
+        {
+          "start": 16,
+          "end": 18,
+          "category": "变更",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "用户确认差异后仅改受影响部分，不动锁定项"
+        },
+        {
+          "start": 21,
+          "end": 21,
+          "category": "需求",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "要求冲突时停止写入并列备选"
+        }
+      ]
+    },
+    {
+      "repo": "Lorin1470/jlceda-pcb-agent-skill",
+      "commit": "663c7d88bc761623eef458908ba1c14ccb483531",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/Lorin1470/jlceda-pcb-agent-skill/blob/663c7d88bc761623eef458908ba1c14ccb483531/LICENSE",
+      "doc": "https://github.com/Lorin1470/jlceda-pcb-agent-skill/blob/663c7d88bc761623eef458908ba1c14ccb483531/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 5,
+        "code": 2,
+        "other": 3
+      },
+      "unreadCount": 10,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        24,
+        32,
+        34,
+        35,
+        37,
+        39
+      ],
+      "actions": [
+        {
+          "start": 8,
+          "end": 15,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "先解析原包并定位真实对象，不改原件"
+        },
+        {
+          "start": 16,
+          "end": 22,
+          "category": "证据",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "区分观测与计算，保留原坐标"
+        },
+        {
+          "start": 26,
+          "end": 30,
+          "category": "检查",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "不能仅凭悬空、名称或距离判电气故障"
+        },
+        {
+          "start": 40,
+          "end": 44,
+          "category": "回读",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "先探测陌生格式再生成结构化摘要"
+        }
+      ]
+    },
+    {
+      "repo": "Xulijun180/jlceda-pcb-workflow",
+      "commit": "1103ece67f49d1befd19247793eb85c0777fcec8",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/Xulijun180/jlceda-pcb-workflow/blob/1103ece67f49d1befd19247793eb85c0777fcec8/LICENSE",
+      "doc": "https://github.com/Xulijun180/jlceda-pcb-workflow/blob/1103ece67f49d1befd19247793eb85c0777fcec8/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 14,
+        "code": 43,
+        "other": 34
+      },
+      "unreadCount": 91,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        12,
+        18,
+        22,
+        37,
+        45,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        62
+      ],
+      "actions": [
+        {
+          "start": 10,
+          "end": 10,
+          "category": "边界",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "审查时禁止同步、写入及采购"
+        },
+        {
+          "start": 14,
+          "end": 16,
+          "category": "布线",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "保留内层，关键网先行，合并线路与电源规格"
+        },
+        {
+          "start": 20,
+          "end": 20,
+          "category": "原理",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "先定网格再分开落件与接线"
+        },
+        {
+          "start": 24,
+          "end": 30,
+          "category": "验证",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "先查仿真环境，独立规格对照几何与缺项"
+        },
+        {
+          "start": 32,
+          "end": 32,
+          "category": "选型",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按固件和手册核逻辑电平、去耦和上拉"
+        },
+        {
+          "start": 33,
+          "end": 33,
+          "category": "布局",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "只动指定器件，在副本按真实焊盘试排"
+        },
+        {
+          "start": 34,
+          "end": 35,
+          "category": "回流",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核参考面、极性、偏斜及回流孔，检查与导出同配置"
+        },
+        {
+          "start": 39,
+          "end": 43,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "完整备份后用隔离会话，只关闭自己开的实例"
+        },
+        {
+          "start": 47,
+          "end": 48,
+          "category": "需求",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "对照最大负载、接口针序和指定库"
+        },
+        {
+          "start": 49,
+          "end": 50,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "先排机械和碰撞，按核实铜段估算供电"
+        },
+        {
+          "start": 51,
+          "end": 53,
+          "category": "交付",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "仅按要求导出，错误先处理再续"
+        }
+      ]
+    },
+    {
+      "repo": "WuXiaoMuer/pcb-craft",
+      "commit": "ac5b94190b9559aedaa2b84f5207db276ae46038",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/WuXiaoMuer/pcb-craft/blob/ac5b94190b9559aedaa2b84f5207db276ae46038/LICENSE",
+      "doc": "https://github.com/WuXiaoMuer/pcb-craft/blob/ac5b94190b9559aedaa2b84f5207db276ae46038/skills/pcb-craft/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 12,
+        "code": 1,
+        "other": 20
+      },
+      "unreadCount": 33,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        9,
+        11,
+        31,
+        46,
+        58,
+        64,
+        77,
+        79,
+        88,
+        107,
+        123,
+        131,
+        133,
+        147,
+        149,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160
+      ],
+      "actions": [
+        {
+          "start": 13,
+          "end": 16,
+          "category": "需求",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核现有资料、约束和假设后备份"
+        },
+        {
+          "start": 17,
+          "end": 23,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "先锁结构，接口先于主控，关键线先于覆铜，重开核查"
+        },
+        {
+          "start": 25,
+          "end": 27,
+          "category": "验证",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "软件结果不能证明硬件实际行为"
+        },
+        {
+          "start": 29,
+          "end": 29,
+          "category": "质量",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "整齐或效率不能弥补电气缺陷"
+        },
+        {
+          "start": 33,
+          "end": 44,
+          "category": "需求",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "先读工程补齐电流峰值、叠层和接口条件"
+        },
+        {
+          "start": 48,
+          "end": 51,
+          "category": "选型",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "交叉核料号、封装和被动件降额"
+        },
+        {
+          "start": 52,
+          "end": 56,
+          "category": "原理",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按最坏负载列电源树，查跨页标签与隐藏脚"
+        },
+        {
+          "start": 60,
+          "end": 62,
+          "category": "回流",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "逐层记参考面并预留配电空间"
+        },
+        {
+          "start": 66,
+          "end": 70,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "固定基线，四组独立摆位按模块试走"
+        },
+        {
+          "start": 71,
+          "end": 75,
+          "category": "验证",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "整板同条件试布并等比例展示选版"
+        },
+        {
+          "start": 81,
+          "end": 84,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "锁轮廓和槽孔，接口旁放保护件，主控留扇出"
+        },
+        {
+          "start": 85,
+          "end": 86,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "隔开模拟与噪声源，统一同类器件方向"
+        },
+        {
+          "start": 90,
+          "end": 92,
+          "category": "布线",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "先留电源通道，按总线顺序和出口走折线"
+        },
+        {
+          "start": 93,
+          "end": 96,
+          "category": "回流",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "检查连续参考和换层地孔，差分并行，晶振短环"
+        },
+        {
+          "start": 97,
+          "end": 105,
+          "category": "铺铜",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "改线重铺去孤岛，另核开关环路及晶振"
+        },
+        {
+          "start": 109,
+          "end": 121,
+          "category": "规则",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "模板仅作起点，依铜厚压降重算并核当前工艺"
+        },
+        {
+          "start": 125,
+          "end": 129,
+          "category": "丝印",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "逐件核标号、极性与插头视角，切换铜层可见性"
+        },
+        {
+          "start": 135,
+          "end": 140,
+          "category": "验证",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核无飞线、板框闭合、器件与关键网一致"
+        },
+        {
+          "start": 141,
+          "end": 146,
+          "category": "交付",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "同版复查重铺连通、装配变体、钻孔与采购号"
+        }
+      ]
+    },
+    {
+      "repo": "sang556/dvlceda-pcb-ai-workflow",
+      "commit": "6cb81a09e8b60b4a478b31c4e6b54e86c36917e3",
+      "license": "MIT（数据例外）",
+      "licenseUrl": "https://github.com/sang556/dvlceda-pcb-ai-workflow/blob/6cb81a09e8b60b4a478b31c4e6b54e86c36917e3/LICENSE",
+      "doc": "https://github.com/sang556/dvlceda-pcb-ai-workflow/blob/6cb81a09e8b60b4a478b31c4e6b54e86c36917e3/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 33,
+        "code": 32,
+        "other": 26
+      },
+      "unreadCount": 91,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        19,
+        23,
+        30,
+        42,
+        46,
+        48,
+        49,
+        61,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        88,
+        90,
+        92
+      ],
+      "actions": [
+        {
+          "start": 15,
+          "end": 17,
+          "category": "交付",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "分阶段留存决策，本地封存与平台交接分开"
+        },
+        {
+          "start": 21,
+          "end": 21,
+          "category": "结构",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "按同版坐标核插拔空间，结构变化反查板框和避铜"
+        },
+        {
+          "start": 25,
+          "end": 29,
+          "category": "布局",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "几何快照不能代替原生检查"
+        },
+        {
+          "start": 32,
+          "end": 35,
+          "category": "边界",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "禁止下单、猜工艺或放松规则规避问题"
+        },
+        {
+          "start": 36,
+          "end": 40,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "核层号与保存结果，未经备份和用户确认不得清板"
+        },
+        {
+          "start": 44,
+          "end": 44,
+          "category": "回流",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "射频布局前查叠层，重开后核接地"
+        },
+        {
+          "start": 50,
+          "end": 53,
+          "category": "选型",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核连接就绪、工艺声明、料号和拓扑"
+        },
+        {
+          "start": 54,
+          "end": 54,
+          "category": "回读",
+          "restriction": true,
+          "shape": "表格",
+          "summary": "库更新成功不能代替图纸实例及引脚复核"
+        },
+        {
+          "start": 55,
+          "end": 59,
+          "category": "交付",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按约束核布局及导出，明确能力范围"
+        },
+        {
+          "start": 86,
+          "end": 86,
+          "category": "规则",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "阈值必须有来源，不嵌入脚本"
+        },
+        {
+          "start": 94,
+          "end": 97,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "粗筛不替代几何或功能验收"
+        }
+      ]
+    },
+    {
+      "repo": "lalala-code/pcb-eye",
+      "commit": "c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff",
+      "license": "MIT + No Capture",
+      "licenseUrl": "https://github.com/lalala-code/pcb-eye/blob/c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff/LICENSE",
+      "doc": "https://github.com/lalala-code/pcb-eye/blob/c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff/skills/pcb-visual-review/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 7,
+        "code": 46,
+        "other": 11
+      },
+      "unreadCount": 64,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        10,
+        35
+      ],
+      "actions": [
+        {
+          "start": 12,
+          "end": 15,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "先核路径、层数及对象规模"
+        },
+        {
+          "start": 17,
+          "end": 20,
+          "category": "检查",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按风险级附坐标、重叠量和发现编号"
+        },
+        {
+          "start": 22,
+          "end": 26,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "图像确认可疑点，排除有意留空后再查移件净距"
+        },
+        {
+          "start": 28,
+          "end": 33,
+          "category": "变更",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "仅丝印允许预演后确认写回，失败回滚"
+        },
+        {
+          "start": 37,
+          "end": 38,
+          "category": "交付",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按发现编号分开缺陷和误报"
+        }
+      ]
+    },
+    {
+      "repo": "jinge-oss/jlc-tapeout-guard",
+      "commit": "db34b88f9a1f371af6b235c75b8875f1492302c8",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/jinge-oss/jlc-tapeout-guard/blob/db34b88f9a1f371af6b235c75b8875f1492302c8/LICENSE",
+      "doc": "https://github.com/jinge-oss/jlc-tapeout-guard/blob/db34b88f9a1f371af6b235c75b8875f1492302c8/skills/jlc-tapeout-guard/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 17,
+        "code": 9,
+        "other": 29
+      },
+      "unreadCount": 55,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        16
+      ],
+      "actions": [
+        {
+          "start": 14,
+          "end": 14,
+          "category": "验证",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "禁止只凭编辑器DRC认定可生产"
+        },
+        {
+          "start": 18,
+          "end": 21,
+          "category": "变更",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "只读探测并按复杂度分级，修改前备份"
+        },
+        {
+          "start": 23,
+          "end": 25,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核稳压反馈和电流，关闭后独立复核网表"
+        },
+        {
+          "start": 27,
+          "end": 29,
+          "category": "结构",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "查同网盘、本体和钻孔重叠"
+        },
+        {
+          "start": 31,
+          "end": 33,
+          "category": "结构",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "以插拔向量与板外法向夹角核接口朝向"
+        },
+        {
+          "start": 35,
+          "end": 40,
+          "category": "连通",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "反查导出铜连通分量，分别统计短路、断网和缺铜脚"
+        },
+        {
+          "start": 42,
+          "end": 44,
+          "category": "交付",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核底部开口与焊膏，分离离线装配清单"
+        }
+      ]
+    },
+    {
+      "repo": "FrostyT0216/pcb-beginner-coach",
+      "commit": "f3ab90afc7dfb3572566422435202349f4cf491f",
+      "license": "署名与限制使用 v1.0",
+      "licenseUrl": "https://github.com/FrostyT0216/pcb-beginner-coach/blob/f3ab90afc7dfb3572566422435202349f4cf491f/LICENSE",
+      "doc": "https://github.com/FrostyT0216/pcb-beginner-coach/blob/f3ab90afc7dfb3572566422435202349f4cf491f/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 10,
+        "code": 6,
+        "other": 7
+      },
+      "unreadCount": 23,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        24,
+        26,
+        28,
+        30,
+        65,
+        67,
+        88,
+        90,
+        92,
+        108,
+        109,
+        110,
+        112,
+        114,
+        138,
+        139,
+        140,
+        141,
+        152,
+        154,
+        173,
+        175,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188
+      ],
+      "actions": [
+        {
+          "start": 32,
+          "end": 36,
+          "category": "交付",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按用户语言对应实际界面术语"
+        },
+        {
+          "start": 37,
+          "end": 46,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "不跳过原理审查，关键料列资料依据并双单位报告"
+        },
+        {
+          "start": 47,
+          "end": 63,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "复用已有会话，临时实例单独管理"
+        },
+        {
+          "start": 69,
+          "end": 86,
+          "category": "规划",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "索引多板与占位值，无布线时不作走线结论"
+        },
+        {
+          "start": 94,
+          "end": 100,
+          "category": "选型",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按器件实例核脚序、压差、耐压及逻辑阈值"
+        },
+        {
+          "start": 101,
+          "end": 107,
+          "category": "原理",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "查启动绑带、外围计算、栅驱、偏置与保护极性"
+        },
+        {
+          "start": 116,
+          "end": 137,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "将板框、安装孔和天线禁区写入分步计划"
+        },
+        {
+          "start": 142,
+          "end": 150,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "区分既有裸板与仅原理推演"
+        },
+        {
+          "start": 156,
+          "end": 171,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "只对已有线路查拐角、残桩和前后差异"
+        }
+      ]
+    },
+    {
+      "repo": "v0id-byte/lceda-pcb-automation",
+      "commit": "8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/v0id-byte/lceda-pcb-automation/blob/8edf100a2abbc4928f33e6a9d5257c7d7bd1c307/LICENSE",
+      "doc": "https://github.com/v0id-byte/lceda-pcb-automation/blob/8edf100a2abbc4928f33e6a9d5257c7d7bd1c307/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 7,
+        "code": 55,
+        "other": 16
+      },
+      "unreadCount": 78,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        15,
+        28,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        55,
+        56,
+        58,
+        60,
+        67,
+        69,
+        76,
+        97,
+        99,
+        117,
+        127,
+        135,
+        137,
+        138,
+        157,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170
+      ],
+      "actions": [
+        {
+          "start": 17,
+          "end": 20,
+          "category": "规则",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "分批留快照，不调松检查消除报错"
+        },
+        {
+          "start": 21,
+          "end": 26,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "调用成功非落盘凭据，先副本演练再转换单位"
+        },
+        {
+          "start": 39,
+          "end": 46,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "逐文件发现标识、原点及避铜区"
+        },
+        {
+          "start": 47,
+          "end": 53,
+          "category": "布线",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "保留平面层，逐网取孔与间距类别"
+        },
+        {
+          "start": 61,
+          "end": 66,
+          "category": "验证",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "先取两端网表与孤岛、线宽基线"
+        },
+        {
+          "start": 71,
+          "end": 74,
+          "category": "连通",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "先比原理变更再比同步后PCB，定位新增对象"
+        },
+        {
+          "start": 78,
+          "end": 82,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "用异网盘和外框搜索合法位置，先排去耦"
+        },
+        {
+          "start": 83,
+          "end": 88,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "翻面查镜像和实体轮廓，移件同步处理连线"
+        },
+        {
+          "start": 89,
+          "end": 95,
+          "category": "过孔",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "查盘中孔和机械槽，尝试短支引出过孔"
+        },
+        {
+          "start": 100,
+          "end": 108,
+          "category": "布线",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按净距扩大障碍，在多层网格上搜索并核孔间距"
+        },
+        {
+          "start": 109,
+          "end": 115,
+          "category": "布线",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "密区先比较顺序，优先大空间和限长网，端点对准盘"
+        },
+        {
+          "start": 119,
+          "end": 126,
+          "category": "铺铜",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "重铺后定位地岛并局部缝合"
+        },
+        {
+          "start": 129,
+          "end": 133,
+          "category": "回流",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "不在孤岛内部盲加孔，检查围堵、器件朝向和端点"
+        },
+        {
+          "start": 139,
+          "end": 142,
+          "category": "验证",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "原规则复查并区分设计意图和两端网表差异"
+        },
+        {
+          "start": 143,
+          "end": 148,
+          "category": "验证",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核本体、孔径、残段、颈缩与锐角"
+        },
+        {
+          "start": 149,
+          "end": 155,
+          "category": "交付",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "保存重开后独立审查导出和物料"
+        }
+      ]
+    },
+    {
+      "repo": "nengjiazhi-stack/jlc-pcb-layout-skill",
+      "commit": "b633962856c870414288d87383fccd080e18ee28",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/nengjiazhi-stack/jlc-pcb-layout-skill/blob/b633962856c870414288d87383fccd080e18ee28/LICENSE",
+      "doc": "https://github.com/nengjiazhi-stack/jlc-pcb-layout-skill/blob/b633962856c870414288d87383fccd080e18ee28/jlc-pcb-layout/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 17,
+        "code": 8,
+        "other": 28
+      },
+      "unreadCount": 53,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        19,
+        20,
+        29,
+        41,
+        43,
+        44,
+        53,
+        55,
+        57,
+        59,
+        61,
+        63,
+        65,
+        66,
+        67,
+        69,
+        75,
+        77,
+        79,
+        80,
+        81,
+        83,
+        85,
+        87,
+        89,
+        90,
+        91,
+        93,
+        101,
+        103,
+        105,
+        107,
+        108,
+        109,
+        110,
+        111,
+        113,
+        115,
+        117,
+        119,
+        121,
+        123,
+        130,
+        132,
+        133,
+        134,
+        136,
+        143,
+        145,
+        147,
+        149,
+        151,
+        160,
+        162,
+        164,
+        179,
+        180,
+        181,
+        182,
+        183,
+        187,
+        189,
+        190,
+        198,
+        200,
+        202,
+        204,
+        205,
+        206,
+        207,
+        208,
+        215,
+        222,
+        224,
+        225,
+        231,
+        233,
+        235,
+        236,
+        246,
+        248,
+        250,
+        252,
+        254,
+        256,
+        258,
+        259,
+        287,
+        289,
+        291,
+        292,
+        307,
+        309,
+        310,
+        311,
+        312,
+        314,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        327,
+        328,
+        330,
+        331,
+        332,
+        333,
+        334,
+        336,
+        337,
+        338,
+        339,
+        340,
+        341,
+        343,
+        344,
+        345,
+        346,
+        347,
+        349,
+        350,
+        351,
+        352,
+        353,
+        354,
+        355,
+        356,
+        357,
+        358,
+        360,
+        361,
+        362,
+        363,
+        364,
+        365,
+        366,
+        367,
+        368,
+        369,
+        370,
+        371,
+        373,
+        375,
+        377,
+        379,
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386,
+        387,
+        388,
+        389,
+        390,
+        391,
+        392,
+        393,
+        394,
+        395,
+        396,
+        397,
+        398,
+        399,
+        401,
+        404,
+        419,
+        421,
+        422,
+        423,
+        424,
+        425,
+        426,
+        427,
+        428,
+        429,
+        430,
+        431,
+        432,
+        433,
+        434,
+        435,
+        436,
+        437,
+        438,
+        439,
+        440,
+        441,
+        442,
+        443,
+        444,
+        445,
+        446,
+        447,
+        448,
+        449,
+        450,
+        451,
+        452,
+        453,
+        454,
+        455,
+        456,
+        457,
+        458,
+        459,
+        460,
+        461,
+        462,
+        463,
+        464,
+        465,
+        466,
+        467,
+        468,
+        469,
+        470,
+        471,
+        472,
+        474,
+        476
+      ],
+      "actions": [
+        {
+          "start": 21,
+          "end": 27,
+          "category": "规划",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "分离功能块、具体芯片、计算和执行"
+        },
+        {
+          "start": 31,
+          "end": 36,
+          "category": "规则",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "不猜参数、料号和坐标，不乱序落件或虚报未知项"
+        },
+        {
+          "start": 37,
+          "end": 37,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "未做原生及辅助检查不得认定完成"
+        },
+        {
+          "start": 38,
+          "end": 38,
+          "category": "布线",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "该上游同时限制自动布局与外部代布，例外须单列"
+        },
+        {
+          "start": 39,
+          "end": 39,
+          "category": "变更",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "替换前先撤旧段，逐图元记账而非按数量猜测"
+        },
+        {
+          "start": 45,
+          "end": 51,
+          "category": "规划",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "区分只读、速查、改版与新建"
+        },
+        {
+          "start": 71,
+          "end": 73,
+          "category": "需求",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "去掉误匹配功能块，补电流与专用参数"
+        },
+        {
+          "start": 95,
+          "end": 99,
+          "category": "原理",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按缺失外围、告警和待选型分级"
+        },
+        {
+          "start": 125,
+          "end": 128,
+          "category": "规则",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按脚密度选层，电流与热需求影响铜厚"
+        },
+        {
+          "start": 138,
+          "end": 141,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按面积及连接分区，依尺寸排布并避开锚点"
+        },
+        {
+          "start": 153,
+          "end": 158,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "逐块落盘，图元按编号对账，禁止无网覆铜"
+        },
+        {
+          "start": 165,
+          "end": 178,
+          "category": "验证",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "合并器件、板框及铜对象快照后检查过程记录"
+        },
+        {
+          "start": 185,
+          "end": 185,
+          "category": "验证",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "无线路记录不能判断走线质量"
+        },
+        {
+          "start": 191,
+          "end": 191,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "检查同网共线段的重叠比例"
+        },
+        {
+          "start": 192,
+          "end": 192,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "累计自由端到首个节点的残段长度"
+        },
+        {
+          "start": 193,
+          "end": 193,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "查闭合铜环及周长"
+        },
+        {
+          "start": 194,
+          "end": 194,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "以曼哈顿生成树评估绕行"
+        },
+        {
+          "start": 195,
+          "end": 196,
+          "category": "变更",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "查已删图元残留和未登记增删"
+        },
+        {
+          "start": 210,
+          "end": 213,
+          "category": "变更",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "切段单独判断，仅有基线不能完成对账"
+        },
+        {
+          "start": 217,
+          "end": 220,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "区分硬错误、建议、未查和已声明例外"
+        },
+        {
+          "start": 226,
+          "end": 229,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "检查阵列对齐、节距离散、旋转和线段方向"
+        },
+        {
+          "start": 237,
+          "end": 238,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核极性件及同封装首脚方向"
+        },
+        {
+          "start": 239,
+          "end": 240,
+          "category": "结构",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核设备高度限制和高低件间距"
+        },
+        {
+          "start": 241,
+          "end": 242,
+          "category": "结构",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核电感耦合方向及重心偏移"
+        },
+        {
+          "start": 243,
+          "end": 244,
+          "category": "结构",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核插拔空间及定位标记分布"
+        },
+        {
+          "start": 260,
+          "end": 263,
+          "category": "规则",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按温升、电位差区分载流、线距和爬电"
+        },
+        {
+          "start": 264,
+          "end": 265,
+          "category": "过孔",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "结合板厚核孔径与盘径组合"
+        },
+        {
+          "start": 266,
+          "end": 269,
+          "category": "结构",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "区分封装、安装工艺和焊盘边界净距"
+        },
+        {
+          "start": 270,
+          "end": 273,
+          "category": "结构",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核板边、导轨、高度、重心与插拔余量"
+        },
+        {
+          "start": 274,
+          "end": 277,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "检查极性方向、非对称基准及孔周留空"
+        },
+        {
+          "start": 278,
+          "end": 281,
+          "category": "结构",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "区分分板工艺，核定位和测试探针空间"
+        },
+        {
+          "start": 282,
+          "end": 285,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "去耦靠电源脚，串阻靠驱动，晶振下避信号，核分割电位"
+        },
+        {
+          "start": 293,
+          "end": 296,
+          "category": "原理",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核去耦储能、复位时间和晶体杂散电容"
+        },
+        {
+          "start": 297,
+          "end": 301,
+          "category": "原理",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按速率核上拉，分查双CC、总线两端和偏置"
+        },
+        {
+          "start": 302,
+          "end": 305,
+          "category": "原理",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核限流、源阻抗、瞬态保护与线圈续流"
+        },
+        {
+          "start": 406,
+          "end": 410,
+          "category": "边界",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "未经授权不得删件改框，禁二进制直改、自动布线和重复叠画"
+        },
+        {
+          "start": 411,
+          "end": 417,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "禁止伪造料号、脚号和检查，未经同意不改网表"
+        }
+      ]
+    },
+    {
+      "repo": "easyeda/easyeda-enhanced-pcb-skill",
+      "commit": "2b890f45198f82c07c5e8ae7408d6e978fb16f31",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/easyeda/easyeda-enhanced-pcb-skill/blob/2b890f45198f82c07c5e8ae7408d6e978fb16f31/LICENSE",
+      "doc": "https://github.com/easyeda/easyeda-enhanced-pcb-skill/blob/2b890f45198f82c07c5e8ae7408d6e978fb16f31/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 18,
+        "code": 103,
+        "other": 2
+      },
+      "unreadCount": 123,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        20,
+        22,
+        31,
+        49
+      ],
+      "actions": [
+        {
+          "start": 8,
+          "end": 18,
+          "category": "规划",
+          "restriction": true,
+          "shape": "表格",
+          "summary": "核装配与参考面，审查及参考板学习仅只读"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "冻结基线，按电流与回流通道反推位置"
+        },
+        {
+          "start": 27,
+          "end": 29,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "高速组先行，审候选后重铺、保存和独立重开"
+        },
+        {
+          "start": 33,
+          "end": 33,
+          "category": "结构",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "按实际笔宽检查同面轮廓，不容许相交"
+        },
+        {
+          "start": 34,
+          "end": 34,
+          "category": "过孔",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "同层优先，必要时从两端盘边搜索换层"
+        },
+        {
+          "start": 35,
+          "end": 36,
+          "category": "差分",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核端点、串阻和极性，比较双阵列间隔与分层"
+        },
+        {
+          "start": 37,
+          "end": 38,
+          "category": "规则",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "统一接口命名并检查同组对应层"
+        },
+        {
+          "start": 39,
+          "end": 40,
+          "category": "电源",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核最坏分流与温升，逐端检查开尔文连接"
+        },
+        {
+          "start": 41,
+          "end": 41,
+          "category": "布线",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "相邻同网矩形盘各自出短边，不跨缝直连"
+        },
+        {
+          "start": 42,
+          "end": 42,
+          "category": "布线",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "原生弧按切线检查，不以弦线替代"
+        },
+        {
+          "start": 43,
+          "end": 45,
+          "category": "布线",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核各段方向、分支夹角及旋转后盘边出线"
+        },
+        {
+          "start": 46,
+          "end": 46,
+          "category": "差分",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "采用连续切弧补长，拒绝折线补偿"
+        },
+        {
+          "start": 47,
+          "end": 47,
+          "category": "铺铜",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "轮廓和内孔均避免尖角或直角"
+        },
+        {
+          "start": 51,
+          "end": 53,
+          "category": "验证",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "按网组去重保留叠层差异，区分写入与验收"
+        }
+      ]
+    },
+    {
+      "repo": "LJ951/jlc-easyeda-pcb-routing",
+      "commit": "7ba193bd087f1a789f3f6aa1623b98387c4f3fb5",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/LJ951/jlc-easyeda-pcb-routing/blob/7ba193bd087f1a789f3f6aa1623b98387c4f3fb5/LICENSE",
+      "doc": "https://github.com/LJ951/jlc-easyeda-pcb-routing/blob/7ba193bd087f1a789f3f6aa1623b98387c4f3fb5/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 5,
+        "code": 0,
+        "other": 2
+      },
+      "unreadCount": 7,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        10,
+        20,
+        22,
+        32,
+        47,
+        49,
+        51
+      ],
+      "actions": [
+        {
+          "start": 12,
+          "end": 18,
+          "category": "布局",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "先列叠层假设，拥挤先调摆位，未复核覆铜不得报完成"
+        },
+        {
+          "start": 24,
+          "end": 30,
+          "category": "规则",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按用户安全机械、手册、计算、工艺、工程和默认值排序"
+        },
+        {
+          "start": 34,
+          "end": 39,
+          "category": "规则",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "更严要求优先，密区小孔不能全板套用"
+        },
+        {
+          "start": 40,
+          "end": 45,
+          "category": "电源",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "核板边、覆铜和丝印，禁止将制造极值当作常规目标"
+        },
+        {
+          "start": 53,
+          "end": 53,
+          "category": "证据",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "外部资料不可读时禁止编造，补读后标明适用条件"
+        }
+      ]
+    },
+    {
+      "repo": "luoleiyong/jlc-pcb-design-skill",
+      "commit": "5e0429825405fa4a13cf88b81565f00fec7fc239",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/luoleiyong/jlc-pcb-design-skill/blob/5e0429825405fa4a13cf88b81565f00fec7fc239/LICENSE",
+      "doc": "https://github.com/luoleiyong/jlc-pcb-design-skill/blob/5e0429825405fa4a13cf88b81565f00fec7fc239/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 5,
+        "code": 0,
+        "other": 2
+      },
+      "unreadCount": 7,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        33,
+        35,
+        37,
+        46,
+        54,
+        56,
+        66,
+        68,
+        70,
+        72,
+        73,
+        108,
+        109,
+        110,
+        112,
+        114,
+        116,
+        117,
+        127,
+        133,
+        135,
+        137,
+        148,
+        154,
+        156,
+        158,
+        160,
+        161,
+        162,
+        164,
+        165,
+        166,
+        167,
+        168,
+        184,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        207,
+        209,
+        211,
+        213,
+        226,
+        236,
+        238,
+        239,
+        245,
+        247,
+        249,
+        251,
+        252,
+        253,
+        267,
+        277,
+        287,
+        289,
+        290,
+        291,
+        292,
+        294,
+        295,
+        296,
+        297,
+        298,
+        299,
+        300,
+        302,
+        303,
+        304,
+        312,
+        318,
+        320,
+        322,
+        323,
+        340,
+        342,
+        344,
+        346,
+        361,
+        379,
+        381,
+        383,
+        384,
+        396,
+        398,
+        400,
+        401,
+        402,
+        403,
+        404,
+        405,
+        406,
+        407,
+        408
+      ],
+      "actions": [
+        {
+          "start": 39,
+          "end": 45,
+          "category": "规则",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "架构与选型核实后再调用接口，禁止屏蔽检查"
+        },
+        {
+          "start": 47,
+          "end": 53,
+          "category": "边界",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "留工艺余量和阶段快照，关键网复核，不自动放行"
+        },
+        {
+          "start": 58,
+          "end": 60,
+          "category": "布局",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "不以自动结果定关键网，不改锁定结构或侵入禁区"
+        },
+        {
+          "start": 61,
+          "end": 64,
+          "category": "边界",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "不擅自上传、覆盖已发布版、混接电源或跳过输入约束"
+        },
+        {
+          "start": 74,
+          "end": 80,
+          "category": "规则",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "区分板厚、外形公差及不同层数的线路要求"
+        },
+        {
+          "start": 81,
+          "end": 90,
+          "category": "过孔",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "分别审查孔距、环宽、槽宽和金属化"
+        },
+        {
+          "start": 91,
+          "end": 97,
+          "category": "规则",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按加工方式核铜边、孔边、阻焊桥"
+        },
+        {
+          "start": 98,
+          "end": 106,
+          "category": "结构",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核字符、工具边、定位点和拼板工艺"
+        },
+        {
+          "start": 118,
+          "end": 125,
+          "category": "规划",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按需求、方案、原理、封装、布局、布线与制造分级"
+        },
+        {
+          "start": 129,
+          "end": 131,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "未过阶段前不得默认为完成，例外留档"
+        },
+        {
+          "start": 139,
+          "end": 146,
+          "category": "需求",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "查工作模式、接口、环境和验收计划"
+        },
+        {
+          "start": 150,
+          "end": 152,
+          "category": "需求",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "不可猜关键输入，逐项说明假设和验证方法"
+        },
+        {
+          "start": 170,
+          "end": 182,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "查连接模式并绑定会话，禁止改发布版"
+        },
+        {
+          "start": 193,
+          "end": 206,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "按具体接口取签名，核内层返回，修正后仍失败即停"
+        },
+        {
+          "start": 215,
+          "end": 224,
+          "category": "原理",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按真实库和引脚几何接线，标空脚后核网表"
+        },
+        {
+          "start": 228,
+          "end": 234,
+          "category": "原理",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "不隐藏供电脚、不混供电轨或省去保护，统一差分命名"
+        },
+        {
+          "start": 240,
+          "end": 243,
+          "category": "原理",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "诊断标签端点冲突、单脚网及遮挡"
+        },
+        {
+          "start": 255,
+          "end": 265,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "检查导入数量、板框坐标单位与闭合唯一性"
+        },
+        {
+          "start": 269,
+          "end": 272,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "固定机械和接口后分功率、数字和模拟区"
+        },
+        {
+          "start": 273,
+          "end": 275,
+          "category": "结构",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "天线区排除器件与铜及丝印，另核高度和板边"
+        },
+        {
+          "start": 279,
+          "end": 285,
+          "category": "布线",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "强约束先行，按电流和参考面布线，禁止非工艺盘中孔"
+        },
+        {
+          "start": 306,
+          "end": 310,
+          "category": "铺铜",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "复查板外器件与穿槽路径，重建后清除孤岛"
+        },
+        {
+          "start": 314,
+          "end": 316,
+          "category": "铺铜",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "双面地避开天线，孔槽周边禁走线"
+        },
+        {
+          "start": 324,
+          "end": 339,
+          "category": "交付",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "分查层图、钻孔、物料、坐标和文档版本"
+        },
+        {
+          "start": 348,
+          "end": 359,
+          "category": "验证",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核启动、保护、单点网及封装采购一致性"
+        },
+        {
+          "start": 363,
+          "end": 377,
+          "category": "验证",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核板框、装配、阻抗、热设计与导出层完整性"
+        },
+        {
+          "start": 385,
+          "end": 394,
+          "category": "变更",
+          "restriction": true,
+          "shape": "表格",
+          "summary": "追查脚号、端点、混轨及原点，不压制违规"
+        },
+        {
+          "start": 410,
+          "end": 411,
+          "category": "规则",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "上游文档与客户端冲突时核当前签名"
+        }
+      ]
+    },
+    {
+      "repo": "Jerry-LI-2026/dcdc-pcb-skill",
+      "commit": "58def91586bc6e6063315b1414db5bb2a192f8e2",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/Jerry-LI-2026/dcdc-pcb-skill/blob/58def91586bc6e6063315b1414db5bb2a192f8e2/LICENSE",
+      "doc": "https://github.com/Jerry-LI-2026/dcdc-pcb-skill/blob/58def91586bc6e6063315b1414db5bb2a192f8e2/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 3,
+        "code": 7,
+        "other": 8
+      },
+      "unreadCount": 18,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        10,
+        16,
+        18,
+        27,
+        31,
+        32
+      ],
+      "actions": [
+        {
+          "start": 8,
+          "end": 8,
+          "category": "验证",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "仿真与几何分开，不从相邻长度推测响应"
+        },
+        {
+          "start": 12,
+          "end": 15,
+          "category": "仿真",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "区分样例与用户模型，在副本核依赖与工况"
+        },
+        {
+          "start": 20,
+          "end": 26,
+          "category": "布线",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "用网表确认干扰源，按同板坐标比改版"
+        },
+        {
+          "start": 29,
+          "end": 29,
+          "category": "验证",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "按网络和证据标明每项适用性"
+        },
+        {
+          "start": 33,
+          "end": 33,
+          "category": "过孔",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "错列孔位避免避空带截断载流区"
+        },
+        {
+          "start": 34,
+          "end": 34,
+          "category": "结构",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核被动件两端热不平衡"
+        },
+        {
+          "start": 35,
+          "end": 35,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "区分同层穿盘缝及内层下穿"
+        },
+        {
+          "start": 36,
+          "end": 36,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "同网邻盘按焊接要求和引脚用途选择直连或扇出"
+        },
+        {
+          "start": 37,
+          "end": 37,
+          "category": "回流",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "查分割及换层地孔实际接网"
+        },
+        {
+          "start": 38,
+          "end": 38,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核开关线与敏感线在相邻层的平行暴露"
+        },
+        {
+          "start": 39,
+          "end": 39,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "查尖角、缩颈和不必要绕行"
+        }
+      ]
+    },
+    {
+      "repo": "qiao-1f/easyeda-pcb-layout",
+      "commit": "1c8cb4e9822e84bb309f058ff28136c3c2d7d4ca",
+      "license": "根目录未见许可",
+      "licenseUrl": null,
+      "doc": "https://github.com/qiao-1f/easyeda-pcb-layout/blob/1c8cb4e9822e84bb309f058ff28136c3c2d7d4ca/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 10,
+        "code": 1,
+        "other": 2
+      },
+      "unreadCount": 13,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        17,
+        30,
+        48,
+        59,
+        71,
+        73,
+        75,
+        83,
+        98,
+        115,
+        117,
+        119,
+        121,
+        129,
+        131,
+        133,
+        135,
+        136,
+        156,
+        160,
+        167,
+        169,
+        171,
+        211,
+        213,
+        236,
+        238,
+        240,
+        241
+      ],
+      "actions": [
+        {
+          "start": 8,
+          "end": 15,
+          "category": "规则",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "仅适用指定双层范围，几何对称不能证明阻抗"
+        },
+        {
+          "start": 19,
+          "end": 28,
+          "category": "变更",
+          "restriction": true,
+          "shape": "表格",
+          "summary": "检查只读，保留未指定改动"
+        },
+        {
+          "start": 32,
+          "end": 38,
+          "category": "原理",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按回路排图，块内直连跨块标签，分开验收电气和图面"
+        },
+        {
+          "start": 40,
+          "end": 46,
+          "category": "回读",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "手工精修也重开复验，不能凭单一返回认定成功"
+        },
+        {
+          "start": 50,
+          "end": 57,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "核真实路径、器件、双铜层及版本，不猜工程状态"
+        },
+        {
+          "start": 61,
+          "end": 64,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "工艺和原理确认后先机械再功率与外围"
+        },
+        {
+          "start": 65,
+          "end": 69,
+          "category": "回流",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "优先热环、晶振和差分，重铺后同修订作几何回归"
+        },
+        {
+          "start": 77,
+          "end": 81,
+          "category": "变更",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "留原图哈希，保留板关联及身份，重开交叉核验"
+        },
+        {
+          "start": 85,
+          "end": 96,
+          "category": "规则",
+          "restriction": true,
+          "shape": "表格",
+          "summary": "初始数值不证明达标，孔距按边缘量，阻焊桥另查"
+        },
+        {
+          "start": 100,
+          "end": 113,
+          "category": "规则",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "个案约束仅用于指定项目，保存后核实电源类成员"
+        },
+        {
+          "start": 123,
+          "end": 123,
+          "category": "电源",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "经验估算不替代实际温升验证"
+        },
+        {
+          "start": 125,
+          "end": 127,
+          "category": "电源",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "所有路径计最窄点、回流和辐条，电阻估算不能证明热安全"
+        },
+        {
+          "start": 137,
+          "end": 140,
+          "category": "连通",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "查飞线、未装件、违规处置及板框包含"
+        },
+        {
+          "start": 141,
+          "end": 145,
+          "category": "规则",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核最小宽距、过孔、分板铜距与尖角"
+        },
+        {
+          "start": 146,
+          "end": 149,
+          "category": "回流",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "逐处核换层、参考面割裂、实铺地与热预算"
+        },
+        {
+          "start": 150,
+          "end": 154,
+          "category": "交付",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核丝印、孔位、原理可读性及同版输出，列未验证项"
+        },
+        {
+          "start": 158,
+          "end": 158,
+          "category": "证据",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "必须提供量值或可定位对象，禁仅用定性形容"
+        },
+        {
+          "start": 162,
+          "end": 165,
+          "category": "证据",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "不能只用截图、笼统判断或库来源免责"
+        },
+        {
+          "start": 173,
+          "end": 173,
+          "category": "验证",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "只有电阻推算时热项仍属未核"
+        },
+        {
+          "start": 175,
+          "end": 182,
+          "category": "规则",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "同网不豁免孔槽及工艺距离，不作全局放宽"
+        },
+        {
+          "start": 184,
+          "end": 190,
+          "category": "变更",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "先查替代封装，例外保留出处与实测值"
+        },
+        {
+          "start": 192,
+          "end": 192,
+          "category": "变更",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "已知封装问题不得因重复出现而忽略"
+        },
+        {
+          "start": 194,
+          "end": 209,
+          "category": "交付",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "失败先修复再复验，决策冲突列成本和版本"
+        },
+        {
+          "start": 215,
+          "end": 221,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "不凭空板或文件大小推断已导入，移动后重铺"
+        },
+        {
+          "start": 222,
+          "end": 227,
+          "category": "回流",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "检查缩颈、跨线和双CC，不能共用下拉"
+        },
+        {
+          "start": 228,
+          "end": 234,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "禁止仅用零违规或局部路径证明可制造"
+        },
+        {
+          "start": 242,
+          "end": 246,
+          "category": "原理",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按坐标系、打印区、支路和重叠标签定位错误"
+        },
+        {
+          "start": 247,
+          "end": 253,
+          "category": "验证",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "复位查储能，采样查开关噪声，插向查差分汇合"
+        }
+      ]
+    },
+    {
+      "repo": "wujian47/easyeda-pcb-layout-skill",
+      "commit": "fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+      "license": "根目录未见许可",
+      "licenseUrl": null,
+      "doc": "https://github.com/wujian47/easyeda-pcb-layout-skill/blob/fcd646fb5e664d7e623cd62cfedd64f94ebf4599/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 9,
+        "code": 10,
+        "other": 10
+      },
+      "unreadCount": 29,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        16,
+        24,
+        35
+      ],
+      "actions": [
+        {
+          "start": 8,
+          "end": 14,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "先过强约束再比绕行，拥挤时重排和旋转"
+        },
+        {
+          "start": 18,
+          "end": 22,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "只读按资料范围作答，区分散热、回流和共享孔"
+        },
+        {
+          "start": 26,
+          "end": 33,
+          "category": "验证",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "同版输入比较碰撞、差分截面、分支折角及热孔偏心"
+        },
+        {
+          "start": 37,
+          "end": 40,
+          "category": "变更",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "写前复查人工改动，按实际铜重铺并分别报告状态"
+        }
+      ]
+    },
+    {
+      "repo": "orangeburger-wang/new-layout-skill",
+      "commit": "fa444a7439b95c1ab1fe010702320c4b5741f17f",
+      "license": "根目录未见许可",
+      "licenseUrl": null,
+      "doc": "https://github.com/orangeburger-wang/new-layout-skill/blob/fa444a7439b95c1ab1fe010702320c4b5741f17f/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 14,
+        "code": 29,
+        "other": 3
+      },
+      "unreadCount": 46,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        20,
+        36
+      ],
+      "actions": [
+        {
+          "start": 8,
+          "end": 14,
+          "category": "布线",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "分模块完成，禁止直接或间接调用编辑器自动布线"
+        },
+        {
+          "start": 16,
+          "end": 18,
+          "category": "规则",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "分阶段预检并记录可改范围"
+        },
+        {
+          "start": 22,
+          "end": 26,
+          "category": "布局",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "先量降压器出口，按实际盘与回路生成候选"
+        },
+        {
+          "start": 28,
+          "end": 32,
+          "category": "布线",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "困难引脚组先试，再按网验证实际宽距和孔层"
+        },
+        {
+          "start": 34,
+          "end": 34,
+          "category": "规则",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "历史参数不能直接继承为新板规则"
+        },
+        {
+          "start": 38,
+          "end": 40,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "芯片末段单查，假设平面与局部豁免不得扩大"
+        }
+      ]
+    },
+    {
+      "repo": "tangspoon66/lceda-pro-pcb-design",
+      "commit": "9f22ede0bf7b7893494434ebca322d70af2e9c39",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/tangspoon66/lceda-pro-pcb-design/blob/9f22ede0bf7b7893494434ebca322d70af2e9c39/LICENSE",
+      "doc": "https://github.com/tangspoon66/lceda-pro-pcb-design/blob/9f22ede0bf7b7893494434ebca322d70af2e9c39/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 2,
+        "code": 0,
+        "other": 1
+      },
+      "unreadCount": 3,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        13,
+        14,
+        15,
+        17,
+        19,
+        47,
+        49,
+        51,
+        64,
+        109,
+        138
+      ],
+      "actions": [
+        {
+          "start": 21,
+          "end": 33,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "核客户端状态，禁止在线直接编辑工程文件或猜接口"
+        },
+        {
+          "start": 34,
+          "end": 45,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "不关闭用户会话，分阶段等就绪并检查业务值及输出"
+        },
+        {
+          "start": 52,
+          "end": 62,
+          "category": "选型",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "按料号核脚号、按键方向、插座外伸和型号后缀，不擅代料"
+        },
+        {
+          "start": 65,
+          "end": 68,
+          "category": "原理",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按库返回坐标绘制正交连线"
+        },
+        {
+          "start": 69,
+          "end": 76,
+          "category": "原理",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核启动脚、复位和调试上拉造成的误动作"
+        },
+        {
+          "start": 77,
+          "end": 80,
+          "category": "电源",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核下载模式下USB负载及充电分流"
+        },
+        {
+          "start": 81,
+          "end": 92,
+          "category": "电源",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "小开关不直接承载主电流，核关断隔离和检测反灌"
+        },
+        {
+          "start": 93,
+          "end": 98,
+          "category": "结构",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核发光器件压差和不同插头机械防错"
+        },
+        {
+          "start": 99,
+          "end": 107,
+          "category": "原理",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核双CC、串阻、保护反灌和持久化检查"
+        },
+        {
+          "start": 110,
+          "end": 121,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "先固定孔与接口，隔离天线，紧缩开关环路和去耦"
+        },
+        {
+          "start": 122,
+          "end": 125,
+          "category": "布线",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "避免覆盖预布线及热孔，直接核存盘数量"
+        },
+        {
+          "start": 126,
+          "end": 132,
+          "category": "丝印",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核底层镜像、极性和接口标志，保护USB预走线"
+        },
+        {
+          "start": 133,
+          "end": 136,
+          "category": "铺铜",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "避开天线后详细复查违规与未连"
+        },
+        {
+          "start": 139,
+          "end": 149,
+          "category": "交付",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "交叉核网表、非法数值、层文件及装配面，目检后保存"
+        }
+      ]
+    },
+    {
+      "repo": "maigdgs/easyeda-pcb-rules",
+      "commit": "d280bbe8b5fc6742630f6d72e266b538f165eb4c",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/maigdgs/easyeda-pcb-rules/blob/d280bbe8b5fc6742630f6d72e266b538f165eb4c/LICENSE",
+      "doc": "https://github.com/maigdgs/easyeda-pcb-rules/blob/d280bbe8b5fc6742630f6d72e266b538f165eb4c/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 3,
+        "code": 0,
+        "other": 2
+      },
+      "unreadCount": 5,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        10,
+        17,
+        26,
+        34,
+        36,
+        43,
+        52
+      ],
+      "actions": [
+        {
+          "start": 12,
+          "end": 15,
+          "category": "边界",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "检查任务不得改配置，核目标和实际接口"
+        },
+        {
+          "start": 19,
+          "end": 24,
+          "category": "原理",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "该上游禁止标题和斜线，使用公共地干线并核前后脚网"
+        },
+        {
+          "start": 28,
+          "end": 32,
+          "category": "规则",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "分开记录制造能力、设计目标、配置和实测"
+        },
+        {
+          "start": 38,
+          "end": 41,
+          "category": "规则",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核网络类、区域覆盖和单位，再与实体比对"
+        },
+        {
+          "start": 45,
+          "end": 47,
+          "category": "变更",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "写前重查目标和原值，不覆盖无关字段"
+        },
+        {
+          "start": 48,
+          "end": 50,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "超时先读状态，改规则不等于已改铜形"
+        },
+        {
+          "start": 54,
+          "end": 58,
+          "category": "交付",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "区分建议、配置、检查与硬件验证，列操作结果"
+        }
+      ]
+    },
+    {
+      "repo": "sjxbbdb/easyeda-pcb-design",
+      "commit": "1f47118541d3808e44e05e1397f766bc5932139a",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/sjxbbdb/easyeda-pcb-design/blob/1f47118541d3808e44e05e1397f766bc5932139a/LICENSE",
+      "doc": "https://github.com/sjxbbdb/easyeda-pcb-design/blob/1f47118541d3808e44e05e1397f766bc5932139a/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 48,
+        "code": 161,
+        "other": 31
+      },
+      "unreadCount": 240,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        13,
+        15,
+        27,
+        29,
+        30,
+        31,
+        32,
+        33,
+        44,
+        50,
+        56,
+        68,
+        76,
+        82,
+        84,
+        85,
+        86
+      ],
+      "actions": [
+        {
+          "start": 8,
+          "end": 11,
+          "category": "选型",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "区分额定极限和工作点，先核原厂版本再补应用说明"
+        },
+        {
+          "start": 17,
+          "end": 25,
+          "category": "变更",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按任务选起点，换件回到最早受影响环节"
+        },
+        {
+          "start": 35,
+          "end": 42,
+          "category": "需求",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "仅首次建档，拆分确认项、推导、假设和延期"
+        },
+        {
+          "start": 46,
+          "end": 48,
+          "category": "选型",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "由电源树和信号方向核预算及订货后缀"
+        },
+        {
+          "start": 52,
+          "end": 54,
+          "category": "原理",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按推荐电路记录改值原因，逐页复查跨页网"
+        },
+        {
+          "start": 58,
+          "end": 62,
+          "category": "回读",
+          "restriction": true,
+          "shape": "表格",
+          "summary": "续画先保留手动改动，逐盘核同步差异"
+        },
+        {
+          "start": 63,
+          "end": 66,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "结构和层数先定，按局部供电和受限回路分批实施"
+        },
+        {
+          "start": 70,
+          "end": 74,
+          "category": "交付",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "规划可测性，留变更、偏差及回退依据"
+        },
+        {
+          "start": 78,
+          "end": 80,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "查保存回执并重开，列证据和遗留项"
+        }
+      ]
+    },
+    {
+      "repo": "lylyyy-111/easyeda-pcb-review",
+      "commit": "e795eb288d35ab342d655f678523100d1dbaa368",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/lylyyy-111/easyeda-pcb-review/blob/e795eb288d35ab342d655f678523100d1dbaa368/LICENSE",
+      "doc": "https://github.com/lylyyy-111/easyeda-pcb-review/blob/e795eb288d35ab342d655f678523100d1dbaa368/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 15,
+        "code": 91,
+        "other": 28
+      },
+      "unreadCount": 134,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        10,
+        11,
+        13,
+        19,
+        25,
+        31,
+        37,
+        43,
+        53,
+        58,
+        64,
+        70,
+        80,
+        82,
+        84,
+        85,
+        86,
+        87
+      ],
+      "actions": [
+        {
+          "start": 15,
+          "end": 17,
+          "category": "边界",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "只读审查不保存、重铺或代跑原生检查"
+        },
+        {
+          "start": 21,
+          "end": 23,
+          "category": "验证",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "复用指定结果，同板同覆盖比较改版差异"
+        },
+        {
+          "start": 27,
+          "end": 29,
+          "category": "电源",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按负载索引追查共用铜段或单孔失效"
+        },
+        {
+          "start": 33,
+          "end": 35,
+          "category": "连通",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "模拟排除图元，分开原始孤岛与新增断点"
+        },
+        {
+          "start": 39,
+          "end": 41,
+          "category": "差分",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "核两侧覆盖和偏离区段，标明缺测"
+        },
+        {
+          "start": 45,
+          "end": 51,
+          "category": "连通",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "区分两端断开和跨网传播，查逐接点链"
+        },
+        {
+          "start": 55,
+          "end": 56,
+          "category": "回流",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按确定层映射检查参考面与近孔"
+        },
+        {
+          "start": 60,
+          "end": 62,
+          "category": "证据",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "必经过孔只表示模型内的指定端点依赖"
+        },
+        {
+          "start": 66,
+          "end": 68,
+          "category": "规则",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "工艺只使用已知项目下限并统一单位"
+        },
+        {
+          "start": 72,
+          "end": 78,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "按任务分开电源频响、压降、差分和连通，不擅扩范围"
+        },
+        {
+          "start": 89,
+          "end": 97,
+          "category": "证据",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "区分未指派和未建模，只用可公开型号查资料"
+        }
+      ]
+    },
+    {
+      "repo": "stelliakkk/easyeda-pcb-skill",
+      "commit": "9c45f68655966f1ecd5b77e2068b69fb14ca122c",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/stelliakkk/easyeda-pcb-skill/blob/9c45f68655966f1ecd5b77e2068b69fb14ca122c/LICENSE",
+      "doc": "https://github.com/stelliakkk/easyeda-pcb-skill/blob/9c45f68655966f1ecd5b77e2068b69fb14ca122c/skills/easyeda-pcb/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 37,
+        "code": 24,
+        "other": 41
+      },
+      "unreadCount": 102,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        10,
+        18,
+        32,
+        47
+      ],
+      "actions": [
+        {
+          "start": 12,
+          "end": 16,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "目标不唯一不猜窗口，单通道写入并保留恢复点"
+        },
+        {
+          "start": 20,
+          "end": 25,
+          "category": "验证",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "首次接口做小样，文字变化只查相关图面"
+        },
+        {
+          "start": 26,
+          "end": 28,
+          "category": "变更",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "局部移件核邻网，层叠等变化废止旧假设，冻结再全验"
+        },
+        {
+          "start": 30,
+          "end": 30,
+          "category": "验证",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "无新证据不重复原检查，修根因后定向复测"
+        },
+        {
+          "start": 34,
+          "end": 40,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "以实料与当前工艺约束机械锚点和敏感信号"
+        },
+        {
+          "start": 41,
+          "end": 45,
+          "category": "变更",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按专项查铜和特殊盘，泪滴先预览后授权写副本"
+        },
+        {
+          "start": 49,
+          "end": 52,
+          "category": "铺铜",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "不碰锁定件，仅在指定阶段重铺，核回流与孤岛"
+        },
+        {
+          "start": 54,
+          "end": 54,
+          "category": "验证",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "修改期局部回归，发布时集中检查"
+        }
+      ]
+    },
+    {
+      "repo": "xiaolimao0610/pcb-layout-routing-skill",
+      "commit": "216bbb8b58d6ead2b1c0e0f951c994c234f495d9",
+      "license": "非商业协作 1.0",
+      "licenseUrl": "https://github.com/xiaolimao0610/pcb-layout-routing-skill/blob/216bbb8b58d6ead2b1c0e0f951c994c234f495d9/LICENSE.md",
+      "doc": "https://github.com/xiaolimao0610/pcb-layout-routing-skill/blob/216bbb8b58d6ead2b1c0e0f951c994c234f495d9/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 25,
+        "code": 103,
+        "other": 31
+      },
+      "unreadCount": 159,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        20,
+        21,
+        27
+      ],
+      "actions": [
+        {
+          "start": 8,
+          "end": 16,
+          "category": "回读",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "输出独立保存，失败按阶段和受影响网络续算"
+        },
+        {
+          "start": 18,
+          "end": 18,
+          "category": "布线",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "保留完整脚网、旧铜、固定件和间距"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "模块内直接接线，板型变化后重新分区"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "密脚局部重布，结合回流和逐层质量决定换法"
+        }
+      ]
+    },
+    {
+      "repo": "spiderman991/easyeda-pcb-craft",
+      "commit": "1d9ac97873409c71a5340164cab31485761d0669",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/spiderman991/easyeda-pcb-craft/blob/1d9ac97873409c71a5340164cab31485761d0669/LICENSE",
+      "doc": "https://github.com/spiderman991/easyeda-pcb-craft/blob/1d9ac97873409c71a5340164cab31485761d0669/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 29,
+        "code": 22,
+        "other": 20
+      },
+      "unreadCount": 71,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        15,
+        17,
+        19,
+        27,
+        29,
+        30,
+        40,
+        53,
+        55,
+        57,
+        58,
+        63,
+        65,
+        79,
+        93
+      ],
+      "actions": [
+        {
+          "start": 9,
+          "end": 13,
+          "category": "质量",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "先定授权版本，分开连通性和布线形态"
+        },
+        {
+          "start": 21,
+          "end": 25,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "确认宿主和会话，多窗口定位目标"
+        },
+        {
+          "start": 31,
+          "end": 38,
+          "category": "变更",
+          "restriction": true,
+          "shape": "表格",
+          "summary": "审查不写，局部改动保留其他布线，约束贯穿批命令"
+        },
+        {
+          "start": 42,
+          "end": 45,
+          "category": "回读",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "临时切层后恢复显示，优先核手动摆位"
+        },
+        {
+          "start": 47,
+          "end": 51,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "逐端点查封装，拥挤通道并组试走，发现新编辑重设基线"
+        },
+        {
+          "start": 59,
+          "end": 59,
+          "category": "回流",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "从边沿或接口追踪耦合路径"
+        },
+        {
+          "start": 60,
+          "end": 60,
+          "category": "电源",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "从负载供回端反推工况预算"
+        },
+        {
+          "start": 61,
+          "end": 61,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "以整支路投影判断能否减少换层"
+        },
+        {
+          "start": 67,
+          "end": 71,
+          "category": "原理",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "辨识装配版本，精密采样核参考返回和保护环"
+        },
+        {
+          "start": 72,
+          "end": 72,
+          "category": "差分",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "由球号和采样源划定字节组"
+        },
+        {
+          "start": 73,
+          "end": 73,
+          "category": "结构",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "分开天线、模组和馈线的净空要求"
+        },
+        {
+          "start": 74,
+          "end": 74,
+          "category": "结构",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "温湿度核壳内气流和传热，惯性器件核应力"
+        },
+        {
+          "start": 75,
+          "end": 75,
+          "category": "回流",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "检查两个插向及防护路径"
+        },
+        {
+          "start": 76,
+          "end": 76,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "查时钟、负载、屏蔽与排线空间冲突"
+        },
+        {
+          "start": 77,
+          "end": 77,
+          "category": "电源",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按开关状态取换流环及采样首次共铜位置"
+        },
+        {
+          "start": 81,
+          "end": 86,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "先试最困难组，保留相邻组和返回空间"
+        },
+        {
+          "start": 87,
+          "end": 89,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "比较晶振端点对称性、成组转角法向间距与换出口方案"
+        },
+        {
+          "start": 91,
+          "end": 91,
+          "category": "变更",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "沿同组端点比较改版层、孔及节距"
+        },
+        {
+          "start": 95,
+          "end": 100,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "图元和脚号对账不能证明实际铜接触"
+        }
+      ]
+    },
+    {
+      "repo": "zsy-smu/easyeda-pcb-design",
+      "commit": "1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/zsy-smu/easyeda-pcb-design/blob/1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c/LICENSE",
+      "doc": "https://github.com/zsy-smu/easyeda-pcb-design/blob/1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 48,
+        "code": 112,
+        "other": 19
+      },
+      "unreadCount": 179,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        23,
+        25,
+        27,
+        28,
+        61,
+        115,
+        130,
+        142
+      ],
+      "actions": [
+        {
+          "start": 8,
+          "end": 15,
+          "category": "需求",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "恢复上次验证状态，标记被替代需求并复查启动与选型"
+        },
+        {
+          "start": 17,
+          "end": 21,
+          "category": "电源",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "控制板逐脚绑旁路，开关电源先定反馈和保护点"
+        },
+        {
+          "start": 29,
+          "end": 35,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "先留出口及参考面，阻塞时比较多网让位"
+        },
+        {
+          "start": 36,
+          "end": 42,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按供电与反馈约束分区，保留同网分支并对比候选"
+        },
+        {
+          "start": 43,
+          "end": 49,
+          "category": "验证",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "分开导入、实际几何和导出铜连接"
+        },
+        {
+          "start": 50,
+          "end": 55,
+          "category": "变更",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核换件关联、重导入错版与局部变更范围"
+        },
+        {
+          "start": 57,
+          "end": 59,
+          "category": "电源",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "先核共同压降和去耦回路，差分先于普通网"
+        },
+        {
+          "start": 63,
+          "end": 70,
+          "category": "验证",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "优先复用匹配输入的检查，区分插向和保护脚"
+        },
+        {
+          "start": 71,
+          "end": 75,
+          "category": "验证",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按独立要求核脚网、板框、孔及朝向"
+        },
+        {
+          "start": 76,
+          "end": 78,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "包络仅作粗筛，同网同宽同层才做简化候选"
+        },
+        {
+          "start": 79,
+          "end": 85,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "由真实双层盘试走，定位出口障碍与余量"
+        },
+        {
+          "start": 86,
+          "end": 88,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "隐藏参考板线路后比较试布和去回通道"
+        },
+        {
+          "start": 89,
+          "end": 92,
+          "category": "布线",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "换序仍堵时联合让位，回读保存源确认"
+        },
+        {
+          "start": 93,
+          "end": 95,
+          "category": "重排",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按改动范围比较单件移动与同封装换位"
+        },
+        {
+          "start": 96,
+          "end": 99,
+          "category": "铺铜",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "核外层参考覆盖、带孔洞实铜和导出逐盘连接"
+        },
+        {
+          "start": 100,
+          "end": 104,
+          "category": "验证",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "遍历两脚件正交旋转，校验旧报告和交付清单时效"
+        },
+        {
+          "start": 106,
+          "end": 109,
+          "category": "证据",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "同网名不证明实体相连，按工具覆盖解释退出码"
+        },
+        {
+          "start": 111,
+          "end": 113,
+          "category": "验证",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "流程大改补充真实任务回归"
+        },
+        {
+          "start": 117,
+          "end": 121,
+          "category": "回读",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "单编辑器不并行写入，存基线后抽核数据适配"
+        },
+        {
+          "start": 122,
+          "end": 125,
+          "category": "布局",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "让试布反馈摆位，限定局部改动范围并按影响复测"
+        },
+        {
+          "start": 126,
+          "end": 128,
+          "category": "丝印",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "按实际字形与开窗验证，交付包须往返复核"
+        },
+        {
+          "start": 132,
+          "end": 140,
+          "category": "验证",
+          "restriction": true,
+          "shape": "列表",
+          "summary": "分查功能、脚网、铜、机械及导出，不忽略未覆盖弧线"
+        },
+        {
+          "start": 144,
+          "end": 146,
+          "category": "交付",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "按版本保存旧问题及修复证据"
+        }
+      ]
+    },
+    {
+      "repo": "zhangenzhi233/easyeda-pcb-workflow",
+      "commit": "3fb668e4717700838b12c05e397803d2045e1fe4",
+      "license": "根目录未见许可",
+      "licenseUrl": null,
+      "doc": "https://github.com/zhangenzhi233/easyeda-pcb-workflow/blob/3fb668e4717700838b12c05e397803d2045e1fe4/skills/easyeda-pcb-workflow/SKILL.md",
+      "treeTruncated": false,
+      "unread": {
+        "docs": 30,
+        "code": 19,
+        "other": 61
+      },
+      "unreadCount": 110,
+      "unmappedNonemptyLines": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        36,
+        38,
+        39,
+        48,
+        65
+      ],
+      "actions": [
+        {
+          "start": 8,
+          "end": 16,
+          "category": "需求",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "核用户正在看的板，统一写入者并记录约束来源与完整料号"
+        },
+        {
+          "start": 18,
+          "end": 24,
+          "category": "结构",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "按整机尺度考虑线束，多层先打通代表链路"
+        },
+        {
+          "start": 26,
+          "end": 28,
+          "category": "回流",
+          "restriction": true,
+          "shape": "段落",
+          "summary": "逐信号孔核参考面变化，抽查不替代全板"
+        },
+        {
+          "start": 30,
+          "end": 34,
+          "category": "布线",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "定位盘号与层后查折返、窄颈和全网形态"
+        },
+        {
+          "start": 40,
+          "end": 42,
+          "category": "布局",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "从针序和电源规格推导分区及关键机械位置"
+        },
+        {
+          "start": 43,
+          "end": 46,
+          "category": "规则",
+          "restriction": false,
+          "shape": "表格",
+          "summary": "按实际工艺和接口约束整理线与标记"
+        },
+        {
+          "start": 50,
+          "end": 56,
+          "category": "结构",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "核目标文档、插拔与夹具配合、同面可焊空间"
+        },
+        {
+          "start": 58,
+          "end": 64,
+          "category": "验证",
+          "restriction": false,
+          "shape": "列表",
+          "summary": "原理、板图、制造包独立取证，先审变更再同步"
+        },
+        {
+          "start": 67,
+          "end": 67,
+          "category": "变更",
+          "restriction": false,
+          "shape": "段落",
+          "summary": "从被移动器件沿因果链回查回路和间距"
+        }
+      ]
+    }
+  ]
+}

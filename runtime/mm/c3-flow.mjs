@@ -31,6 +31,19 @@ export function c3Option(text,previous){
     displayAddress:before&&!/0x3[cd]/i.test(text)?before.displayAddress:spec.ports[2].address};
 }
 
+export function routingFailure(work){
+  const evidence=join(work,"router.json");
+  if(!existsSync(evidence))return;
+  const report=JSON.parse(readFileSync(evidence,"utf8"));
+  const r=report.value?.result;
+  if(report.engine!=="makermind-shapely"||r?.success!==false)return;
+  const reason=r.failedNets?.length?
+    r.totalNetsCount+" 个网络中有 "+r.failedNets.length+" 个未布通（"+r.failedNets.join("、")+"）":
+    r.reason||"未生成完整走线";
+  return Object.assign(Error("独立布线中断，"+reason+"。布局已保留，可重试。报告 "+evidence),
+    {evidence,failedNets:r.failedNets});
+}
+
 export async function routeClimate(service,base,bin,geometry=base){
   let work=mkdtempSync(join(service.root,"c3-route-"));
   const worker=fileURLToPath(new URL("./route-c3-copy.mjs",import.meta.url));
@@ -39,6 +52,8 @@ export async function routeClimate(service,base,bin,geometry=base){
       windowsHide:true,timeout:1250000,cwd:work,
       env:{...process.env,MAKERMIND_SKILLS_DIR:dirname(service.skillRoot())}});
   }catch(e){
+    const failure=routingFailure(work);
+    if(failure)throw failure;
     if(e.code!==2)throw Error("布线或回读中断，副本保留于 "+work+" · "+String(e.stderr||e.message).slice(-600));
   }
   const groundFile=join(work,"ground-candidates.json");
@@ -82,6 +97,9 @@ export function checkpoint(work,stage){
     stage==="route"?["route-review.json","route-input.json","native-placement.json"]:
     ["design.json","geometry.json","build-report.json",...(stage==="schematic"?
       ["verification.json","readback.json"]:["placement.json"])];
+  if(stage==="shell")for(const name of ["enclosure/keycaps.step","enclosure/keycaps.stl"]){
+    if(existsSync(join(work,name)))files.push(name);
+  }
   const project="C3Climate.eprj3";
   for(const name of readdirSync(join(work,project),{recursive:true}).sort()){
     if(/\.(esch2|epcb2|eprj3|ecfg|evar)$/i.test(name)&&!name.startsWith(".tmp"))
@@ -237,7 +255,7 @@ export function climateActions({lookup,sliceConfig,openPage,saveRevision=saveBoa
       return output();
     }catch(error){
       Object.assign(record,{finished:true,stage:"生成中断",summary:error.message});
-      await log(signal.aborted?"cancelled":"failed",{reason:error.message});
+      await log(signal.aborted?"cancelled":"failed",{reason:error.message,evidence:error.evidence,failures:error.failedNets});
       throw error;
     }
   };

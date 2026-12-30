@@ -1,0 +1,40 @@
+import unittest
+import runpy
+from pathlib import Path
+
+module = runpy.run_path(str(Path(__file__).with_name("copper-check.py")))
+repair = module["repair"]
+check = module["check"]
+
+
+def pad(name, net, x, y):
+    return dict(id=name, net=net, x_mm=x, y_mm=y, width_mm=1, height_mm=1,
+                angle_deg=0, pad_shape="RECT", pad_type="SMD", layer_id=1)
+
+
+class CopperRepair(unittest.TestCase):
+    def test_bridge(self):
+        board = dict(pads=[pad("A", "3V3", 1, 1), pad("B", "3V3", 1, 8)], lines=[], vias=[])
+        fix = repair(board)
+        self.assertEqual(len(fix["tracks"]), 1)
+        self.assertFalse(fix["attempts"][0]["after"]["opens"])
+        self.assertEqual(board["lines"], [])
+
+    def test_blocked_three_times(self):
+        board = dict(pads=[pad("A", "SDA", 1, 1), pad("B", "SDA", 9, 1),
+                           pad("C", "SDA", 9, 2), pad("D", "SDA", 9, 3),
+                           pad("E", "SDA", 9, 4), dict(pad("G", "GND", 5, 3),height_mm=10)],
+                     lines=[], vias=[])
+        fix = repair(board)
+        self.assertEqual(len(fix["attempts"]), 3)
+        self.assertTrue(all("G" in a["blocked"] for a in fix["attempts"]))
+        self.assertEqual(fix["tracks"], [])
+
+    def test_short(self):
+        board = dict(pads=[pad("A", "3V3", 1, 1), pad("B", "GND", 1, 1)], lines=[], vias=[])
+        self.assertTrue(check(board)["shorts"])
+        self.assertEqual(repair(board)["stopped"], "short")
+
+
+if __name__ == "__main__":
+    unittest.main()

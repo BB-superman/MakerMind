@@ -57,7 +57,7 @@ def islands(objs, net):
     return sorted(groups.values(), key=lambda g: (-sum(1 for x in g if x['kind'] == 'pad'), -len(g)))
 
 
-def check(board):
+def geometry(board):
     objs = []
 
     def add(item, kind, shape, through=False):
@@ -75,6 +75,11 @@ def check(board):
     for v in board["vias"]:
         add(v, "via", Point(v["x_mm"], v["y_mm"]).buffer(v["diameter_mm"]/2), True)
 
+    return objs
+
+
+def check(board):
+    objs = geometry(board)
     opens, shorts = {}, []
     for net in sorted({o["net"] for o in objs if o["net"]}):
         groups = islands(objs, net)
@@ -92,6 +97,54 @@ def check(board):
                 opens=opens, shorts=shorts, scope="unfilled copper geometry only")
 
 
+
+def bridges(a, b):
+    x, y = a
+    dx, dy = b[0]-x, b[1]-y
+    length = min(abs(dx), abs(dy))
+    if length == 0 or abs(abs(dx)-abs(dy)) < 1e-6:
+        return [[a, b]]
+    u, v = length if dx > 0 else -length, length if dy > 0 else -length
+    return [[a, [x+u, y+v], b], [a, [b[0]-u, b[1]-v], b]]
+
+
+def repair(board):
+    # Only join two isolated groups on the top layer of a generated carrier.
+    report = check(board)
+    attempts, tracks = [], []
+    if report["shorts"]:
+        return dict(attempts=[], tracks=[], stopped="short")
+    for net, groups in report["opens"].items():
+        if len(groups) != 2:
+            continue
+        pads = {p["id"]: [p["x_mm"], p["y_mm"]] for p in board["pads"]
+                if p["net"] == net and p["layer_id"] == 1}
+        paths = [path for a in groups[0] for b in groups[1] if a in pads and b in pads
+                 for path in bridges(pads[a], pads[b])]
+        width = 20 if net in ("GND", "3V3") else 10
+        obstacles = [o for o in geometry(board) if o["net"] != net and 1 in o["layers"]]
+        for path in sorted(paths, key=lambda p: LineString(p).length)[:3]:
+            trace = LineString(path).buffer(width * 0.0254 / 2)
+            blocked = [o["id"] for o in obstacles if trace.distance(o["shape"]) < 0.1524]
+            attempt = dict(net=net, path_mm=path, clearance_mil=6, blocked=blocked)
+            attempts.append(attempt)
+            if blocked:
+                continue
+            lines = [dict(id=f"repair-{len(attempts)}-{i}", net=net, layer_id=1,
+                          start_mm=a, end_mm=b, width_mm=width*0.0254)
+                     for i, (a, b) in enumerate(zip(path, path[1:]))]
+            trial = dict(board, lines=board["lines"] + lines)
+            after = check(trial)
+            attempt["after"] = after
+            if not after["shorts"] and net not in after["opens"]:
+                tracks.append(dict(net=net, layer=1, width=width,
+                                   points=[[round(c/0.0254, 6) for c in pt] for pt in path]))
+                board = trial
+                break
+    return dict(attempts=attempts, tracks=tracks)
+
+
 if __name__ == "__main__":
     with open(sys.argv[1], encoding="utf8") as source:
-        print(json.dumps(check(json.load(source))))
+        board = json.load(source)
+    print(json.dumps(repair(board) if "--repair" in sys.argv else check(board)))

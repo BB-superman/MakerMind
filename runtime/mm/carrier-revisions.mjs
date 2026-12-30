@@ -19,6 +19,14 @@ export function createRevision(result,spec,definition,text,previous){
     if(/USB|主控/i.test(segment))locks.add("J1");
   }
   const diff=[],conflicts=[];
+  const report=JSON.parse(readFileSync(join(dir,"build-report.json"),"utf8"));
+  if(report.drc?.errors>0||report.pcb?.rats>0)conflicts.push("本地 PCB 存在错误或飞线");
+  if(report.netcheck?.match===false||report.erc?.errors?.length)conflicts.push("原理图或网表检查异常");
+  const copperPath=join(dir,"copper-check.json");
+  if(existsSync(copperPath)){
+    const check=JSON.parse(readFileSync(copperPath,"utf8"));
+    if(check.status==="failed")conflicts.push(check.summary);
+  }
   if(previous){
     const old=previous.snapshot;
     for(const [key,label] of Object.entries({ports:"模块及地址",parts:"原理图器件和连接",board:"板框",place:"PCB 布局",tracks:"PCB 走线",openings:"上盖开孔",pins:"固件引脚"})){
@@ -31,7 +39,7 @@ export function createRevision(result,spec,definition,text,previous){
   }
   const revision={id:basename(dir),base:previous?.id,version:definition.version,planId:definition.planId,
     candidatePath:result.candidatePath,locks:[...locks],diff,conflicts,snapshot:current,
-    status:previous?"candidate":"accepted"};
+    status:previous?"candidate":conflicts.length?"rejected":"accepted"};
   writeFileSync(join(dir,"revision.json"),JSON.stringify(revision,null,2));
   carrierReport(revision,text);
   return revision;

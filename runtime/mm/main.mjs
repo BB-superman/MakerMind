@@ -741,6 +741,19 @@ export async function startMakerMind() {
         s.mode!=="auto" || s.carrierHistory?.versions.at(-1)?.status==="candidate" ||
         s.carrierHistory?.current!==previous?.id)throw Error("立项或版本已变化，请刷新");
       const revision=createRevision(result,spec,s.definition,s.text,previous);
+      const repairPath=join(dirname(result.candidatePath),"repair.json");
+      if(existsSync(repairPath)){
+        const repair=JSON.parse(readFileSync(repairPath,"utf8"));
+        await audit.append({type:"carrier.repair",transactionId:revision.id,details:{
+          planId:revision.planId,version:revision.version,attempts:repair.attempts.length,
+          applied:repair.applied,summary:repair.summary,evidence:repairPath
+        }});
+      }
+      if(revision.status==="rejected"){
+        await audit.append({type:"carrier.rejected",transactionId:revision.id,details:{conflicts:revision.conflicts}});
+        shell.showItemInFolder(result.candidatePath);
+        throw Error("检查未通过，未切换当前版本："+revision.conflicts.join("，"));
+      }
       history.versions.push(revision);
       history.current??=revision.id;
       s.carrierHistory=history;

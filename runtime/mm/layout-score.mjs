@@ -39,6 +39,45 @@ export async function checkCopper(board,python,signal){
   }
 }
 
+export async function repairCarrier(design,geometry,dir,python,before,signal){
+  const save=(file,data)=>writeFileSync(join(dir,file),JSON.stringify(data,null,2));
+  const record={before,attempts:[],applied:false};
+  if(before.shorts.length){
+    record.summary="异网接触，保留原走线等待人工处理";
+    save("repair.json",record);
+    return before;
+  }
+  const board=join(dir,"layout-board.json");
+  const checkpoint="before-repair.json";
+  writeFileSync(join(dir,checkpoint),JSON.stringify(design),{flag:"wx"});
+  record.checkpoint=checkpoint;
+  record.summary="已保存检查点，等待复核";
+  save("repair.json",record);
+  try{
+    const script=fileURLToPath(new URL("./copper-check.py",import.meta.url));
+    const {stdout}=await promisify(execFile)(python,["-I","-X","utf8",script,board,"--repair"],{windowsHide:true,timeout:15000,signal});
+    const {attempts,tracks}=JSON.parse(stdout);
+    record.attempts=attempts;
+    if(tracks.length){
+      const trial={...design,pcb:{...design.pcb,tracks:[...design.pcb.tracks,...tracks]}};
+      const input=scoreInput(trial,geometry);
+      save("repair-trial.json",input);
+      record.after=await checkCopper(join(dir,"repair-trial.json"),python,signal);
+      if(record.after.status==="checked"){
+        save("layout-board.json",input);
+        design.pcb.tracks=trial.pcb.tracks;
+        record.applied=true;
+      }
+    }
+    record.summary=record.applied?"已补线并通过几何复核，待官方检查":"未能消除全部问题，保留原走线";
+  }catch(e){
+    record.summary="修复中断，保留原走线";
+    record.error=e.message;
+    if(signal?.aborted)throw e;
+  }finally{save("repair.json",record)}
+  return record.applied?record.after:before;
+}
+
 export async function scoreLayout(design,geometry,dir,signal){
   const root=process.env.MAKERMIND_LAYOUT_SKILL || join(process.env.LOCALAPPDATA||homedir(),"MakerMind","tools","lceda-layout-skill-624599a7");
   const script=join(root,"tools","route_score.py");
@@ -52,6 +91,7 @@ export async function scoreLayout(design,geometry,dir,signal){
     writeFileSync(board,JSON.stringify(input));
     if(design.name==="ThermoCarrier"){
       copper=await checkCopper(board,python,signal);
+      if(copper.status==="failed")copper=await repairCarrier(design,geometry,dir,python,copper,signal);
       writeFileSync(join(dir,"copper-check.json"),JSON.stringify(copper,null,2));
     }
     if(!existsSync(script))return {copper,status:"unavailable",reason:"未安装 lceda-layout-skill"};

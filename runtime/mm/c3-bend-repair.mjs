@@ -1,5 +1,5 @@
 import {createRequire} from "node:module";
-import {officialScripts,repairBends} from "./c3-tools.mjs";
+import {officialScripts,shortenPairs,repairBends} from "./c3-tools.mjs";
 import {checkPlacement} from "./check-c3-placement.mjs";
 import {reviewRouting} from "./review-c3-routing.mjs";
 import {antennaRegions} from "./c3-regions.mjs";
@@ -23,7 +23,7 @@ const before=read("route-review"),source=join(src,pcb),original=hash(source);
 if(before.counts.pours)throw Error("仅允许铺铜前改线");
 const geometry=spacing?createRequire(import.meta.url)(join(officialScripts,"lib","drc.js")).pcbGeometry(source):undefined;
 const limit=spacing?before.scope.rules.clearanceMil:before.scope.rules.trackGapMil;
-const patched=repairBends(readFileSync(source,"utf8"),read("native-placement"),{blocked,limit,geometry,fanout:spacing==="fanout",viaMode:spacing==="via"});
+const patched=spacing==="pair"?shortenPairs(readFileSync(source,"utf8"),geometry,["USB_DM","USB_DP"],limit):repairBends(readFileSync(source,"utf8"),read("native-placement"),{blocked,limit,geometry,fanout:spacing==="fanout",viaMode:spacing==="via"});
 if(spacing===true){
   const fanout=repairBends(patched.text,read("native-placement"),{limit,geometry,fanout:true,
     blocked:[...blocked,...patched.edits.flatMap(e=>e.ids)]});
@@ -31,7 +31,7 @@ if(spacing===true){
   patched.edits.push(...fanout.edits.map(e=>({...e,kind:"fanout"})));
 }
 if(!patched.edits.length)return;
-const work=mkdtempSync(join(root,spacing==="fanout"?"c3-fanout-":spacing==="via"?"c3-via-":spacing?"c3-spacing-":"c3-bend-"));
+const work=mkdtempSync(join(root,spacing==="pair"?"c3-pair-":spacing==="fanout"?"c3-fanout-":spacing==="via"?"c3-via-":spacing?"c3-spacing-":"c3-bend-"));
 copy(join(src,"C3Climate.eprj3"),join(work,"C3Climate.eprj3"));
 for(const f of ["geometry","design","router","route-input"])copyFileSync(join(src,f+".json"),join(work,f+".json"));
 const file=join(work,pcb);
@@ -65,6 +65,7 @@ export function improvesSpacing({before:a,after:b,remaining,sourceUnchanged,cand
 
 export function repairCandidates(src,base,bin,root,spacing=false,budget=3){
   const blocked=new Set(),runs=[];
+  if(spacing==="pair")budget=Math.min(budget,1);
   for(let i=0;i<Math.min(3,budget);i++){
     const next=attempt(src,base,bin,root,[...blocked],spacing);
     if(!next)break;

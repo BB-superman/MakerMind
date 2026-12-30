@@ -2,7 +2,7 @@
 name: makermind-hardware
 description: 在 MakerMind 立项、组合开放参考电路、比较布线候选、检查或改版嘉立创工程时使用。纯知识问答无需启动工程操作。
 metadata:
-  version: '0.9.0'
+  version: '0.10.0'
 ---
 
 # MakerMind 硬件开发
@@ -19,3 +19,4 @@ metadata:
 
 ## 嘉立创双层整板候选
 使用 scripts/whole-board.mjs 的 compareRoutes 对比原生回读和独立复核结果。MakerMind 仓库入口为 scripts/compare-c3-routes.mjs，参数依次为布局目录、几何目录、至少两个布线副本。没有合格候选时保留失败清单，禁止自动采用。
+

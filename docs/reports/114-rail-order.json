@@ -1,0 +1,1088 @@
+[
+  {
+    "source": "c3-independent-m21md4",
+    "pads": 145,
+    "nets": 18,
+    "keepouts_mm": [
+      [
+        20.32,
+        37.464999999999996,
+        35.559999999999995,
+        43.18
+      ]
+    ],
+    "complete": false,
+    "tracks": [],
+    "vias": [],
+    "reason": "unrouted within budget: CC1, CC2, DN, DP",
+    "report": {
+      "tool": "pcbgeo + Shapely",
+      "pads": 145,
+      "tracks": 248,
+      "opens": {
+        "CC1": [
+          [
+            "J2.A5#17"
+          ],
+          [
+            "R9.1#49"
+          ]
+        ],
+        "CC2": [
+          [
+            "J2.B5#23"
+          ],
+          [
+            "R10.1#51"
+          ]
+        ],
+        "DN": [
+          [
+            "J2.B7#18"
+          ],
+          [
+            "J2.A7#20"
+          ],
+          [
+            "R11.1#53"
+          ]
+        ],
+        "DP": [
+          [
+            "J2.A6#19"
+          ],
+          [
+            "J2.B6#21"
+          ],
+          [
+            "R12.1#55"
+          ]
+        ]
+      },
+      "shorts": [],
+      "scope": "unfilled copper geometry only",
+      "prioritized": [
+        "C3.1#5"
+      ],
+      "terminalConflicts": [
+        {
+          "pad": "J2.A5#17",
+          "layer": 1,
+          "net": "CC1",
+          "obstacles": [
+            {
+              "obstacle": "J2.B8#16",
+              "clearance_mil": 8.7845
+            },
+            {
+              "obstacle": "J2.B7#18",
+              "clearance_mil": 8.7745
+            }
+          ],
+          "constraint": "bilateral"
+        },
+        {
+          "pad": "J2.B7#18",
+          "layer": 1,
+          "net": "DN",
+          "obstacles": [
+            {
+              "obstacle": "J2.A5#17",
+              "clearance_mil": 8.7745
+            },
+            {
+              "obstacle": "J2.A6#19",
+              "clearance_mil": 8.7845
+            }
+          ],
+          "constraint": "bilateral"
+        },
+        {
+          "pad": "J2.A6#19",
+          "layer": 1,
+          "net": "DP",
+          "obstacles": [
+            {
+              "obstacle": "J2.B7#18",
+              "clearance_mil": 8.7845
+            },
+            {
+              "obstacle": "J2.A7#20",
+              "clearance_mil": 8.7745
+            }
+          ],
+          "constraint": "bilateral"
+        },
+        {
+          "pad": "J2.A7#20",
+          "layer": 1,
+          "net": "DN",
+          "obstacles": [
+            {
+              "obstacle": "J2.A6#19",
+              "clearance_mil": 8.7745
+            },
+            {
+              "obstacle": "J2.B6#21",
+              "clearance_mil": 8.7845
+            }
+          ],
+          "constraint": "bilateral"
+        },
+        {
+          "pad": "J2.B6#21",
+          "layer": 1,
+          "net": "DP",
+          "obstacles": [
+            {
+              "obstacle": "J2.A8#22",
+              "clearance_mil": 8.7645
+            },
+            {
+              "obstacle": "J2.A7#20",
+              "clearance_mil": 8.7845
+            }
+          ],
+          "constraint": "bilateral"
+        },
+        {
+          "pad": "J2.B5#23",
+          "layer": 1,
+          "net": "CC2",
+          "obstacles": [
+            {
+              "obstacle": "J2.A8#22",
+              "clearance_mil": 8.7945
+            }
+          ],
+          "constraint": "single-sided"
+        },
+        {
+          "pad": "U1.5#71",
+          "layer": 1,
+          "net": "3V3",
+          "obstacles": [
+            {
+              "obstacle": "U1.6#72",
+              "clearance_mil": 4.7685
+            }
+          ],
+          "constraint": "single-sided",
+          "offset_mm": [
+            5.205942,
+            40.316023
+          ]
+        },
+        {
+          "pad": "U1.6#72",
+          "layer": 1,
+          "net": "NRST",
+          "obstacles": [
+            {
+              "obstacle": "U1.5#71",
+              "clearance_mil": 9.7685
+            },
+            {
+              "obstacle": "U1.7#73",
+              "clearance_mil": 9.7685
+            }
+          ],
+          "constraint": "bilateral",
+          "offset_mm": [
+            4.5679359999999996,
+            40.737142
+          ]
+        },
+        {
+          "pad": "U1.7#73",
+          "layer": 1,
+          "net": "GND",
+          "obstacles": [
+            {
+              "obstacle": "U1.6#72",
+              "clearance_mil": 4.7685
+            }
+          ],
+          "constraint": "single-sided",
+          "offset_mm": [
+            3.92993,
+            40.316023
+          ]
+        },
+        {
+          "pad": "U1.4#75",
+          "layer": 1,
+          "net": "SCL",
+          "obstacles": [
+            {
+              "obstacle": "U1.3#76",
+              "clearance_mil": 9.7685
+            }
+          ],
+          "constraint": "single-sided",
+          "offset_mm": [
+            5.078942,
+            37.915977
+          ]
+        },
+        {
+          "pad": "U1.2#77",
+          "layer": 1,
+          "net": "ADDR",
+          "obstacles": [
+            {
+              "obstacle": "U1.3#76",
+              "clearance_mil": 9.7685
+            },
+            {
+              "obstacle": "U1.1#78",
+              "clearance_mil": 9.7585
+            }
+          ],
+          "constraint": "bilateral",
+          "offset_mm": [
+            4.06781,
+            37.494858
+          ]
+        },
+        {
+          "pad": "U1.1#78",
+          "layer": 1,
+          "net": "SDA",
+          "obstacles": [
+            {
+              "obstacle": "U1.2#77",
+              "clearance_mil": 9.7585
+            }
+          ],
+          "constraint": "single-sided",
+          "offset_mm": [
+            3.556804,
+            37.915977
+          ]
+        }
+      ],
+      "clearance_mil": 10,
+      "unresolved": [
+        "CC1",
+        "CC2",
+        "DN",
+        "DP"
+      ]
+    },
+    "search": {
+      "inputHash": "d7c8aeb33eea505e23871a99d2951be9b650b89281dbde58f668b21afb72f377",
+      "selected": "isolated-first",
+      "passes": [
+        {
+          "strategy": "signal-first",
+          "complete": false,
+          "reason": "unrouted within budget: 3V3, CC1, CC2, DN, DP",
+          "elapsedMs": 1298,
+          "prioritized": [],
+          "expandedTrace": 22443,
+          "expandedUnderpass": 2943,
+          "attempts": 1131,
+          "trialTracks": 243,
+          "trialVias": 22,
+          "opens": {
+            "3V3": [
+              [
+                "C1.1#1",
+                "C2.1#3",
+                "C6.1#11",
+                "J1.1#12",
+                "R1.2#32",
+                "R2.2#34",
+                "R4.2#38",
+                "R5.2#40",
+                "R6.2#42",
+                "R7.2#44",
+                "R8.2#46",
+                "R13.2#56",
+                "U1.5#71",
+                "U2.3#81",
+                "U3.5#141"
+              ],
+              [
+                "C3.1#5"
+              ]
+            ],
+            "CC1": [
+              [
+                "J2.A5#17"
+              ],
+              [
+                "R9.1#49"
+              ]
+            ],
+            "CC2": [
+              [
+                "J2.B5#23"
+              ],
+              [
+                "R10.1#51"
+              ]
+            ],
+            "DN": [
+              [
+                "J2.B7#18"
+              ],
+              [
+                "J2.A7#20"
+              ],
+              [
+                "R11.1#53"
+              ]
+            ],
+            "DP": [
+              [
+                "J2.A6#19"
+              ],
+              [
+                "J2.B6#21"
+              ],
+              [
+                "R12.1#55"
+              ]
+            ]
+          },
+          "shorts": [],
+          "missingLinks": 7
+        },
+        {
+          "strategy": "isolated-first",
+          "complete": false,
+          "reason": "unrouted within budget: CC1, CC2, DN, DP",
+          "elapsedMs": 1315,
+          "prioritized": [
+            "C3.1#5"
+          ],
+          "expandedTrace": 22372,
+          "expandedUnderpass": 2943,
+          "attempts": 1195,
+          "trialTracks": 248,
+          "trialVias": 24,
+          "opens": {
+            "CC1": [
+              [
+                "J2.A5#17"
+              ],
+              [
+                "R9.1#49"
+              ]
+            ],
+            "CC2": [
+              [
+                "J2.B5#23"
+              ],
+              [
+                "R10.1#51"
+              ]
+            ],
+            "DN": [
+              [
+                "J2.B7#18"
+              ],
+              [
+                "J2.A7#20"
+              ],
+              [
+                "R11.1#53"
+              ]
+            ],
+            "DP": [
+              [
+                "J2.A6#19"
+              ],
+              [
+                "J2.B6#21"
+              ],
+              [
+                "R12.1#55"
+              ]
+            ]
+          },
+          "shorts": [],
+          "missingLinks": 6
+        },
+        {
+          "strategy": "ground-last",
+          "complete": false,
+          "reason": "unrouted within budget: BOOT, CC1, CC2, DN, DP, NRST",
+          "elapsedMs": 1680,
+          "prioritized": [
+            "C3.1#5"
+          ],
+          "expandedTrace": 29353,
+          "expandedUnderpass": 7743,
+          "attempts": 1134,
+          "trialTracks": 227,
+          "trialVias": 22,
+          "opens": {
+            "BOOT": [
+              [
+                "R8.1#47",
+                "U2.23#101"
+              ],
+              [
+                "SW1.3#60",
+                "SW1.4#61"
+              ]
+            ],
+            "CC1": [
+              [
+                "J2.A5#17"
+              ],
+              [
+                "R9.1#49"
+              ]
+            ],
+            "CC2": [
+              [
+                "J2.B5#23"
+              ],
+              [
+                "R10.1#51"
+              ]
+            ],
+            "DN": [
+              [
+                "J2.B7#18"
+              ],
+              [
+                "J2.A7#20"
+              ],
+              [
+                "R11.1#53"
+              ]
+            ],
+            "DP": [
+              [
+                "J2.A6#19"
+              ],
+              [
+                "J2.B6#21"
+              ],
+              [
+                "R12.1#55"
+              ]
+            ],
+            "NRST": [
+              [
+                "R4.1#39"
+              ],
+              [
+                "U1.6#72"
+              ]
+            ]
+          },
+          "shorts": [],
+          "missingLinks": 8
+        }
+      ],
+      "allowVias": true,
+      "elapsedMs": 4294,
+      "budget": {
+        "maxPasses": 3,
+        "tracePerNet": 4800,
+        "underpassPerNet": 4800,
+        "tracePerEdge": 1200,
+        "underpassPerEdge": 2400
+      }
+    }
+  },
+  {
+    "source": "c3-placed-vgZGuP",
+    "pads": 139,
+    "nets": 17,
+    "keepouts_mm": [
+      [
+        20.32,
+        37.464999999999996,
+        35.559999999999995,
+        43.18
+      ]
+    ],
+    "complete": false,
+    "tracks": [],
+    "vias": [],
+    "reason": "unrouted within budget: CC1, CC2, DN, DP, NRST, STRAP2",
+    "report": {
+      "tool": "pcbgeo + Shapely",
+      "pads": 139,
+      "tracks": 218,
+      "opens": {
+        "CC1": [
+          [
+            "J2.A5#17"
+          ],
+          [
+            "R9.1#49"
+          ]
+        ],
+        "CC2": [
+          [
+            "J2.B5#23"
+          ],
+          [
+            "R10.1#51"
+          ]
+        ],
+        "DN": [
+          [
+            "J2.B7#18"
+          ],
+          [
+            "J2.A7#20"
+          ],
+          [
+            "R11.1#53"
+          ]
+        ],
+        "DP": [
+          [
+            "J2.A6#19"
+          ],
+          [
+            "J2.B6#21"
+          ],
+          [
+            "R12.1#55"
+          ]
+        ],
+        "NRST": [
+          [
+            "R4.1#39"
+          ],
+          [
+            "U1.6#66"
+          ]
+        ],
+        "STRAP2": [
+          [
+            "R6.1#43"
+          ],
+          [
+            "U2.5#77"
+          ]
+        ]
+      },
+      "shorts": [],
+      "scope": "unfilled copper geometry only",
+      "prioritized": [],
+      "terminalConflicts": [
+        {
+          "pad": "J2.A5#17",
+          "layer": 1,
+          "net": "CC1",
+          "obstacles": [
+            {
+              "obstacle": "J2.B7#18",
+              "clearance_mil": 8.7745
+            },
+            {
+              "obstacle": "J2.B8#16",
+              "clearance_mil": 8.7845
+            }
+          ],
+          "constraint": "bilateral"
+        },
+        {
+          "pad": "J2.B7#18",
+          "layer": 1,
+          "net": "DN",
+          "obstacles": [
+            {
+              "obstacle": "J2.A6#19",
+              "clearance_mil": 8.7845
+            },
+            {
+              "obstacle": "J2.A5#17",
+              "clearance_mil": 8.7745
+            }
+          ],
+          "constraint": "bilateral"
+        },
+        {
+          "pad": "J2.A6#19",
+          "layer": 1,
+          "net": "DP",
+          "obstacles": [
+            {
+              "obstacle": "J2.A7#20",
+              "clearance_mil": 8.7745
+            },
+            {
+              "obstacle": "J2.B7#18",
+              "clearance_mil": 8.7845
+            }
+          ],
+          "constraint": "bilateral"
+        },
+        {
+          "pad": "J2.A7#20",
+          "layer": 1,
+          "net": "DN",
+          "obstacles": [
+            {
+              "obstacle": "J2.A6#19",
+              "clearance_mil": 8.7745
+            },
+            {
+              "obstacle": "J2.B6#21",
+              "clearance_mil": 8.7845
+            }
+          ],
+          "constraint": "bilateral"
+        },
+        {
+          "pad": "J2.B6#21",
+          "layer": 1,
+          "net": "DP",
+          "obstacles": [
+            {
+              "obstacle": "J2.A7#20",
+              "clearance_mil": 8.7845
+            },
+            {
+              "obstacle": "J2.A8#22",
+              "clearance_mil": 8.7645
+            }
+          ],
+          "constraint": "bilateral"
+        },
+        {
+          "pad": "J2.B5#23",
+          "layer": 1,
+          "net": "CC2",
+          "obstacles": [
+            {
+              "obstacle": "J2.A8#22",
+              "clearance_mil": 8.7945
+            }
+          ],
+          "constraint": "single-sided"
+        },
+        {
+          "pad": "U1.5#65",
+          "layer": 1,
+          "net": "3V3",
+          "obstacles": [
+            {
+              "obstacle": "U1.6#66",
+              "clearance_mil": 4.7685
+            }
+          ],
+          "constraint": "single-sided",
+          "offset_mm": [
+            5.205942,
+            40.316023
+          ]
+        },
+        {
+          "pad": "U1.6#66",
+          "layer": 1,
+          "net": "NRST",
+          "obstacles": [
+            {
+              "obstacle": "U1.5#65",
+              "clearance_mil": 9.7685
+            },
+            {
+              "obstacle": "U1.7#67",
+              "clearance_mil": 9.7685
+            }
+          ],
+          "constraint": "bilateral",
+          "offset_mm": [
+            4.5679359999999996,
+            40.737142
+          ]
+        },
+        {
+          "pad": "U1.7#67",
+          "layer": 1,
+          "net": "GND",
+          "obstacles": [
+            {
+              "obstacle": "U1.6#66",
+              "clearance_mil": 4.7685
+            }
+          ],
+          "constraint": "single-sided",
+          "offset_mm": [
+            3.92993,
+            40.316023
+          ]
+        },
+        {
+          "pad": "U1.4#69",
+          "layer": 1,
+          "net": "SCL",
+          "obstacles": [
+            {
+              "obstacle": "U1.3#70",
+              "clearance_mil": 9.7685
+            }
+          ],
+          "constraint": "single-sided",
+          "offset_mm": [
+            5.078942,
+            37.915977
+          ]
+        },
+        {
+          "pad": "U1.2#71",
+          "layer": 1,
+          "net": "ADDR",
+          "obstacles": [
+            {
+              "obstacle": "U1.3#70",
+              "clearance_mil": 9.7685
+            },
+            {
+              "obstacle": "U1.1#72",
+              "clearance_mil": 9.7585
+            }
+          ],
+          "constraint": "bilateral",
+          "offset_mm": [
+            4.06781,
+            37.494858
+          ]
+        },
+        {
+          "pad": "U1.1#72",
+          "layer": 1,
+          "net": "SDA",
+          "obstacles": [
+            {
+              "obstacle": "U1.2#71",
+              "clearance_mil": 9.7585
+            }
+          ],
+          "constraint": "single-sided",
+          "offset_mm": [
+            3.556804,
+            37.915977
+          ]
+        }
+      ],
+      "clearance_mil": 10,
+      "unresolved": [
+        "CC1",
+        "CC2",
+        "DN",
+        "DP",
+        "NRST",
+        "STRAP2"
+      ]
+    },
+    "search": {
+      "inputHash": "33cbf21e212655e15de7048a322d9bd256c7b5043e2a66118a63c5bf70b6dbf1",
+      "selected": "signal-first",
+      "passes": [
+        {
+          "strategy": "signal-first",
+          "complete": false,
+          "reason": "unrouted within budget: CC1, CC2, DN, DP, NRST, STRAP2",
+          "elapsedMs": 1219,
+          "prioritized": [],
+          "expandedTrace": 21021,
+          "expandedUnderpass": 4800,
+          "attempts": 1061,
+          "trialTracks": 218,
+          "trialVias": 26,
+          "opens": {
+            "CC1": [
+              [
+                "J2.A5#17"
+              ],
+              [
+                "R9.1#49"
+              ]
+            ],
+            "CC2": [
+              [
+                "J2.B5#23"
+              ],
+              [
+                "R10.1#51"
+              ]
+            ],
+            "DN": [
+              [
+                "J2.B7#18"
+              ],
+              [
+                "J2.A7#20"
+              ],
+              [
+                "R11.1#53"
+              ]
+            ],
+            "DP": [
+              [
+                "J2.A6#19"
+              ],
+              [
+                "J2.B6#21"
+              ],
+              [
+                "R12.1#55"
+              ]
+            ],
+            "NRST": [
+              [
+                "R4.1#39"
+              ],
+              [
+                "U1.6#66"
+              ]
+            ],
+            "STRAP2": [
+              [
+                "R6.1#43"
+              ],
+              [
+                "U2.5#77"
+              ]
+            ]
+          },
+          "shorts": [],
+          "missingLinks": 8
+        },
+        {
+          "strategy": "isolated-first",
+          "complete": false,
+          "reason": "unrouted within budget: CC1, CC2, DN, DP, NRST, STRAP2",
+          "elapsedMs": 1218,
+          "prioritized": [
+            "R4.1#39",
+            "R6.1#43",
+            "U1.6#66",
+            "U2.5#77"
+          ],
+          "expandedTrace": 21021,
+          "expandedUnderpass": 4800,
+          "attempts": 1061,
+          "trialTracks": 218,
+          "trialVias": 26,
+          "opens": {
+            "CC1": [
+              [
+                "J2.A5#17"
+              ],
+              [
+                "R9.1#49"
+              ]
+            ],
+            "CC2": [
+              [
+                "J2.B5#23"
+              ],
+              [
+                "R10.1#51"
+              ]
+            ],
+            "DN": [
+              [
+                "J2.B7#18"
+              ],
+              [
+                "J2.A7#20"
+              ],
+              [
+                "R11.1#53"
+              ]
+            ],
+            "DP": [
+              [
+                "J2.A6#19"
+              ],
+              [
+                "J2.B6#21"
+              ],
+              [
+                "R12.1#55"
+              ]
+            ],
+            "NRST": [
+              [
+                "R4.1#39"
+              ],
+              [
+                "U1.6#66"
+              ]
+            ],
+            "STRAP2": [
+              [
+                "R6.1#43"
+              ],
+              [
+                "U2.5#77"
+              ]
+            ]
+          },
+          "shorts": [],
+          "missingLinks": 8
+        },
+        {
+          "strategy": "ground-last",
+          "complete": false,
+          "reason": "unrouted within budget: CC1, CC2, DN, DP, GND, NRST, SDA, STRAP2",
+          "elapsedMs": 1293,
+          "prioritized": [
+            "R4.1#39",
+            "R6.1#43",
+            "U1.6#66",
+            "U2.5#77"
+          ],
+          "expandedTrace": 21730,
+          "expandedUnderpass": 4800,
+          "attempts": 1107,
+          "trialTracks": 217,
+          "trialVias": 20,
+          "opens": {
+            "CC1": [
+              [
+                "J2.A5#17"
+              ],
+              [
+                "R9.1#49"
+              ]
+            ],
+            "CC2": [
+              [
+                "J2.B5#23"
+              ],
+              [
+                "R10.1#51"
+              ]
+            ],
+            "DN": [
+              [
+                "J2.B7#18"
+              ],
+              [
+                "J2.A7#20"
+              ],
+              [
+                "R11.1#53"
+              ]
+            ],
+            "DP": [
+              [
+                "J2.A6#19"
+              ],
+              [
+                "J2.B6#21"
+              ],
+              [
+                "R12.1#55"
+              ]
+            ],
+            "GND": [
+              [
+                "C1.2#1",
+                "C2.2#2",
+                "C3.2#4",
+                "C4.2#6",
+                "C5.2#8",
+                "C6.2#10",
+                "J1.4#15",
+                "J2.A1B12#24",
+                "J2.B1A12#25",
+                "J2.2#28",
+                "J2.1#29",
+                "J2.4#30",
+                "J2.3#31",
+                "R3.2#36",
+                "R9.2#48",
+                "R10.2#50",
+                "SW1.1#56",
+                "SW1.2#57",
+                "SW2.1#60",
+                "SW2.2#61",
+                "U1.9#64",
+                "U1.7#67",
+                "U1.8#68",
+                "U2.1#73",
+                "U2.2#74",
+                "U2.11#83",
+                "U2.14#86",
+                "U2.36#108",
+                "U2.37#109",
+                "U2.38#110",
+                "U2.39#111",
+                "U2.40#112",
+                "U2.41#113",
+                "U2.42#114",
+                "U2.43#115",
+                "U2.44#116",
+                "U2.45#117",
+                "U2.46#118",
+                "U2.47#119",
+                "U2.48#120",
+                "U2.50#121",
+                "U2.52#123",
+                "U2.53#124",
+                "U2.49#125",
+                "U2.49#126",
+                "U2.49#127",
+                "U2.49#128",
+                "U2.49#129",
+                "U2.49#130",
+                "U2.49#131",
+                "U2.49#132",
+                "U2.49#133",
+                "U3.2#137"
+              ],
+              [
+                "U2.51#122"
+              ]
+            ],
+            "NRST": [
+              [
+                "R4.1#39"
+              ],
+              [
+                "U1.6#66"
+              ]
+            ],
+            "SDA": [
+              [
+                "J1.2#13",
+                "R1.1#33",
+                "U1.1#72"
+              ],
+              [
+                "U2.19#91"
+              ]
+            ],
+            "STRAP2": [
+              [
+                "R6.1#43"
+              ],
+              [
+                "U2.5#77"
+              ]
+            ]
+          },
+          "shorts": [],
+          "missingLinks": 10
+        }
+      ],
+      "allowVias": true,
+      "elapsedMs": 3729,
+      "budget": {
+        "maxPasses": 3,
+        "tracePerNet": 4800,
+        "underpassPerNet": 4800,
+        "tracePerEdge": 1200,
+        "underpassPerEdge": 2400
+      }
+    }
+  }
+]

@@ -23,6 +23,8 @@
 import json
 import math
 import heapq
+import time
+import hashlib
 import sys
 from shapely import Point, LineString, box, STRtree
 from shapely.affinity import rotate
@@ -314,7 +316,11 @@ def apply_copper(board, tracks, vias):
     return dict(board,lines=lines,vias=holes)
 
 
-def route_all(board, allow_vias=True):
+TRACE_LIMIT, UNDERPASS_LIMIT = 4800, 4800
+TRACE_EDGE, UNDERPASS_EDGE = 1200, 2400
+
+
+def _route_once(board, allow_vias, rescue, ground_last):
     """Shortest terminal pairs first. Only return copper for a fully connected board."""
     if board["lines"] or board["vias"] or not board.get("bounds_mm"):
         raise ValueError("Expected a blank rectangular board")
@@ -421,7 +427,7 @@ def route_all(board, allow_vias=True):
                 info["offset_mm"] = xy
                 del blocked[pin]
                 break
-    remaining = {net: 4800 for net in pending}
+    remaining = {net: TRACE_LIMIT for net in pending}
     # Reserve constrained exits before routing longer, less constrained nets.
     first = {}
     for row in pairs:
@@ -448,7 +454,16 @@ def route_all(board, allow_vias=True):
                 if key in middle:
                     first.setdefault(key,row)
     priority = set(first.values())
-    pairs.sort(key=lambda row: (row not in priority, row[1] in ("GND","3V3")))
+    urgent = {}
+    if rescue:
+        for row in pairs:
+            if not any((key,1) in blocked for key in row[2:]):
+                for key in row[2:]:
+                    if key in rescue:
+                        urgent.setdefault(key,row)
+    early = set(urgent.values())
+    deferred = ("GND",) if ground_last else ("GND","3V3")
+    pairs.sort(key=lambda row: (row not in early, row not in priority, row[1] in deferred))
 
     def connected(net, a, b):
         return net not in pending or any(a in g and b in g for g in pending[net])
@@ -507,7 +522,7 @@ def route_all(board, allow_vias=True):
             if not path and remaining[net]:
                 event = dict(strategy="astar", layer=layer, clearance_mil=10)
                 attempts.append(event)
-                path = detour(start, goal, obstacles, boundary, radius, event, min(remaining[net],1200))
+                path = detour(start, goal, obstacles, boundary, radius, event, min(remaining[net],TRACE_EDGE))
                 remaining[net] -= event["expanded"]
             if not path:
                 event["blocked"] = ["no path within search budget"]
@@ -519,18 +534,19 @@ def route_all(board, allow_vias=True):
                 break
         if not done and allow_vias and (a,1) not in blocked and (b,1) not in blocked:
             rejected.append((net,a,b))
-    via_budget = {net:4800 for net in pending}
+    via_budget = {net:UNDERPASS_LIMIT for net in pending}
     for net,a,b in rejected:
         if connected(net,a,b):
             continue
         event = dict(net=net,pads=[a,b],strategy="underpass",accepted=False)
         bridge = underpass(board,net,offsets.get((a,1),points[a]),offsets.get((b,1),points[b]),
-                           objects+zones,event,min(via_budget[net],2400))
+                           objects+zones,event,min(via_budget[net],UNDERPASS_EDGE))
         via_budget[net] -= event.get("expanded",0)
         history.append(event)
         if bridge and accept(net,*bridge):
             event.update(accepted=True,vias=bridge[1])
     report = check(board, objects)
+    report["prioritized"] = sorted(urgent)
     report["terminalConflicts"] = conflicts
     report["clearance_mil"] = 10
     report["unresolved"] = sorted(report["opens"])
@@ -539,6 +555,58 @@ def route_all(board, allow_vias=True):
     if report["opens"]:
         return fail("unrouted within budget: " + ", ".join(report["opens"]))
     return dict(complete=True, tracks=tracks, vias=vias, history=history, report=report)
+
+
+def route_all(board, allow_vias=True, max_passes=3):
+    """Reroute from the same blank board, never combine partial passes."""
+    if max_passes not in (1,2,3):
+        raise ValueError("max_passes must be 1, 2 or 3")
+    started = time.perf_counter()
+    fingerprint = hashlib.sha256(json.dumps(
+        {k:board.get(k,[]) for k in ("bounds_mm","keepouts_mm","pads","lines","vias")},
+        sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    selected, best, rescue = None, None, set()
+    passes = []
+    for mode in ("signal-first", "isolated-first", "ground-last")[:max_passes]:
+        if mode == "isolated-first" and not rescue:
+            continue
+        if mode == "ground-last" and not any(p["net"]=="3V3" for p in board["pads"]):
+            continue
+        t = time.perf_counter()
+        run = _route_once(board, allow_vias, rescue, mode=="ground-last")
+        report = run["report"]
+        opens = report["opens"]
+        history = run["history"]
+        trace_expanded = sum(attempt.get("expanded",0) for event in history for attempt in event.get("attempts",[]))
+        via_expanded = sum(event.get("expanded",0) for event in history)
+        missing = sum(len(groups)-1 for groups in opens.values())
+        via_count = sum(len(event.get("vias",[])) for event in history)
+        passes.append(dict(strategy=mode,complete=run["complete"],reason=run.get("reason"),
+                           elapsedMs=round(1000*(time.perf_counter()-t)),prioritized=report.get("prioritized",[]),
+                           expandedTrace=trace_expanded,expandedUnderpass=via_expanded,attempts=len(history),
+                           trialTracks=report["tracks"],trialVias=via_count,opens=opens,
+                           shorts=report["shorts"],missingLinks=missing))
+        # A complete board always wins. On failure expose the most informative
+        # whole attempt; never score connectivity by the number of segments.
+        score = (not run["complete"],len(report["shorts"]),len(opens),missing,via_count)
+        if best is None or score < best:
+            best, selected, winner = score, run, mode
+        if run["complete"] or report["shorts"] or not history:
+            break
+        if mode == "signal-first":
+            # Only move terminals with a valid exit to the front. Impossible
+            # centre escapes remain in every attempt and in the final audit.
+            excluded = {item["pad"] for item in report["terminalConflicts"]
+                        if item["layer"]==1 and "offset_mm" not in item}
+            rescue = {group[0] for groups in opens.values() for group in groups
+                      if len(group)==1 and group[0] not in excluded}
+
+    selected["search"] = dict(inputHash=fingerprint,selected=winner,passes=passes,allowVias=allow_vias,
+                              elapsedMs=round(1000*(time.perf_counter()-started)),
+                              budget=dict(maxPasses=max_passes,tracePerNet=TRACE_LIMIT,
+                                          underpassPerNet=UNDERPASS_LIMIT if allow_vias else 0,
+                                          tracePerEdge=TRACE_EDGE,underpassPerEdge=UNDERPASS_EDGE if allow_vias else 0))
+    return selected
 
 
 if __name__ == "__main__":

@@ -79,6 +79,39 @@ class Escape(unittest.TestCase):
         self.assertFalse(blocked["complete"])
         self.assertNotIn("offset_mm",blocked["report"]["terminalConflicts"][0])
 
+    def test_rebuild_from_blank_with_isolated_terminals_first(self):
+        xy = [(11,3),(11,1),(5,1),(5,7),(3,3),(9,1)]
+        source = board(*(pad(f"P{i}",str(i//2),x,y) for i,(x,y) in enumerate(xy)))
+        original = route(source,allow_vias=False,max_passes=1)
+        self.assertFalse(original["complete"])
+        self.assertEqual(original["tracks"],[])
+        result = route(source,allow_vias=False)
+        self.assert_clear(source,result)
+        search = result["search"]
+        self.assertEqual(search["inputHash"],original["search"]["inputHash"])
+        self.assertEqual(search["selected"],"isolated-first")
+        first, second = search["passes"]
+        self.assertEqual(first["opens"],original["report"]["opens"])
+        self.assertEqual(second["prioritized"],["P4","P5"])
+        self.assertEqual(second["opens"],{})
+        self.assertFalse(result["vias"])
+        self.assertFalse(source["lines"])
+
+    def test_failed_search_retains_evidence_and_budget(self):
+        source = board(pad("A","3V3",1,4),pad("B","3V3",11,4),keepouts=[[5,0,7,8]])
+        result = route(source)
+        self.assertFalse(result["complete"])
+        self.assertFalse(result["tracks"] or result["vias"])
+        limits = result["search"]["budget"]
+        self.assertEqual(len(result["search"]["passes"]),limits["maxPasses"])
+        for run in result["search"]["passes"]:
+            self.assertIn("3V3",run["opens"])
+            self.assertEqual(run["missingLinks"],1)
+            self.assertLessEqual(run["expandedTrace"],limits["tracePerNet"])
+            self.assertLessEqual(run["expandedUnderpass"],limits["underpassPerNet"])
+        with self.assertRaises(ValueError):
+            route(source,max_passes=4)
+
     def test_duplicate_terminal_does_not_loop(self):
         a = pad("A","D",1,1)
         self.assertIn("duplicate",route(board(a,pad("A","D",2,2)))["reason"])

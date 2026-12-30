@@ -9,6 +9,15 @@ import {edgeGap} from './copper-review.mjs';
 // Summing ALL branches at full current estimates length, DC drop and Joule loss;
 // this is not a path solve, thermal simulation, field measurement or manufacturing release.
 // Copper at 20 C, no contact resistance. No polygons, cutouts or blind vias.
+//
+// Plane exception (postPour/final only): rules.planes[returnNet] declares
+// {anchor:'J1.1',layers:[1,2],minNeck:0.3}; supply.ref identifies the load.
+// Caller MUST verify poured copper, provenance and revision independently.
+// board.returnPaths[]: {revision,source,net,returnNet,anchor,ref,layer,
+// resistanceOhm,lengthMm,minSectionMm2,minNeckMm}. revision must equal
+// board.revision, source identifies the external measurement record. Length
+// is centre-to-centre on copper, including all return stubs and barrels.
+// Shared return currents and multiple loads still require a separate solver.
 const eps = 1e-9;
 const positive = n => Number.isFinite(n) && n > 0;
 const length = t => Math.hypot(t.x2-t.x1,t.y2-t.y1);
@@ -46,6 +55,26 @@ function gap(a,b) {
   let distance = Infinity;
   for (const e of a.edges) for (const f of b.edges) distance = Math.min(distance,edgeGap(e,f));
   return Math.max(0,distance);
+}
+
+function planeEvidence(board,rules,rail,plane,pads) {
+  const {net,returnNet,ref} = rail;
+  if (!validName(ref) || !validName(board.revision) || !validName(plane?.anchor) ||
+      !positive(plane.minNeck) || !Array.isArray(plane.layers) || !plane.layers.length ||
+      !plane.layers.every(layer=>Number.isInteger(layer) && layer>0 && layer<=rules.layers) ||
+      !Array.isArray(board.returnPaths)) return;
+  const rows = board.returnPaths.filter(p=>p?.net===net && p.returnNet===returnNet &&
+    p.ref===ref && p.anchor===plane.anchor && p.revision===board.revision);
+  if (rows.length!==1) return;
+  const path = rows[0];
+  if (!validName(path.source) || !plane.layers.includes(path.layer) ||
+      ![path.resistanceOhm,path.lengthMm,path.minSectionMm2,path.minNeckMm].every(positive)) return;
+  const anchors = pads.filter(p=>p.pin!=null && p.ref+'.'+p.pin===plane.anchor);
+  const loads = pads.filter(p=>p.ref===ref);
+  if (anchors.length!==1 || loads.length!==1 || anchors[0].ref===ref) return;
+  const anchor=anchors[0], load=loads[0];
+  if (path.lengthMm+eps < Math.hypot(anchor.x-load.x,anchor.y-load.y)) return;
+  return {path,sourceRef:anchor.ref};
 }
 
 export function measureProcess(board={}, rules={}, stage) {
@@ -172,6 +201,21 @@ export function measureProcess(board={}, rules={}, stage) {
         return copper.filter(o=>o.item.net===net);
       });
       const terminals = branches.map(group=>new Set(group.filter(o=>o.kind==='pads').map(o=>o.item.ref)));
+      const plane = rules.planes?.[rail.returnNet];
+      let measured;
+      if (Object.hasOwn(rules.planes??{},rail.returnNet)) {
+        if (stage==='postPour' || stage==='final') {
+          measured = planeEvidence(board,rules,rail,plane,
+            branches[1].filter(o=>o.kind==='pads').map(o=>o.item));
+        }
+        if (!measured || terminals[0].size!==2 || !terminals[0].has(measured.sourceRef) ||
+          !terminals[0].has(rail.ref)) {
+          missing(power,'planeReturnEvidence',rail,'缺少同版本实测平面回流路径，或源端、负载、层及路径不匹配');
+          continue;
+        }
+        // Measured return includes visible tracks. Count the feed separately.
+        branches.pop();
+      }
       if (branches.some(group=>!group.some(o=>o.kind==='tracks') || new Set(group.map(root)).size!==1) ||
         [...terminals[0]].filter(ref=>terminals[1].has(ref)).length<2) {
         missing(power,'supplyPath',rail,'供回电铜未分别连通，或缺少共同源端和负载端器件');
@@ -184,6 +228,15 @@ export function measureProcess(board={}, rules={}, stage) {
         continue;
       }
       let loopMm=0, resistanceOhm=0, currentDensityAmm2=0;
+      if (measured) {
+        const path = measured.path;
+        loopMm = path.lengthMm;
+        resistanceOhm = path.resistanceOhm;
+        currentDensityAmm2 = rail.currentA/path.minSectionMm2;
+        if (path.minNeckMm+eps < plane.minNeck)
+          report(power,'planeNeck','hard',rail,path.minNeckMm,plane.minNeck,
+            '实测回流路径颈宽不足','调整回流瓶颈并重新测量');
+      }
       for (const {kind,item} of conductors) {
         const via = kind==='vias';
         const mm = via ? rules.boardThicknessMm : length(item);
@@ -199,6 +252,7 @@ export function measureProcess(board={}, rules={}, stage) {
         continue;
       }
       measurements.supplies.push({net:rail.net,returnNet:rail.returnNet,estimate:true,
+        ...(measured ? {returnPath:{...measured.path}} : {}),
         currentA:rail.currentA,loopMm,resistanceOhm,dropV,lossW,currentDensityAmm2});
       for (const [code,value,limit,reason] of [
         ['loopMm',loopMm,rail.maxLoopMm,'供回电总铜长'],
@@ -212,7 +266,7 @@ export function measureProcess(board={}, rules={}, stage) {
       }
     }
     // Worst normalized stress: adding easy rails cannot dilute a weak one.
-    if (!has(power,'unknown')) metrics.power = 100/worst;
+    if (!has(power,'unknown')) metrics.power = has(power,'hard') ? 0 : 100/worst;
   }
   return {metrics,issues,measurements};
 }

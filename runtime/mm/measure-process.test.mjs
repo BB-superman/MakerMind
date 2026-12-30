@@ -107,3 +107,55 @@ test('cannot inflate score with disconnected stubs, missing returns or duplicate
   assert.equal(run().metrics.manufacturing,null);
 });
 
+// Synthetic arithmetic fixture only. No external measurement is performed here.
+function planeFixture() {
+  const fixture = example(), {board,rules}=fixture;
+  rules.planes={G:{anchor:'U0.2',layers:[1,2],minNeck:0.3}};
+  rules.supplies[0].ref='U1';
+  board.revision='unit-r1';
+  board.returnPaths=[{revision:board.revision,source:'unit-only',net:'V',returnNet:'G',
+    anchor:'U0.2',ref:'U1',layer:2,resistanceOhm:0.003,lengthMm:12,minSectionMm2:0.01,minNeckMm:0.3}];
+  return fixture;
+}
+
+test('plane return evidence replaces visible stubs and preserves feed checks',()=>{
+  const {board,run}=planeFixture();
+  assert.equal(run('prePour').metrics.power,null);
+  const result=run('postPour');
+  assert.equal(result.metrics.power,100);
+  const [row]=result.measurements.supplies;
+  assert.equal(row.loopMm,22);
+  assert.equal(row.currentDensityAmm2,50);
+  assert.deepEqual(row.returnPath,board.returnPaths[0]);
+  assert.ok(Math.abs(row.dropV-0.5*(0.003+1.724e-5*10/0.0175))<1e-12);
+  board.tracks.pop();
+  assert.deepEqual(run('final').metrics,result.metrics);
+  board.tracks[0].x2=9;
+  assert.equal(run('final').metrics.power,null);
+});
+
+test('plane declaration or unbound data cannot supply missing resistance',()=>{
+  for (const patch of [{source:''},{revision:'old'},{ref:'U0'},{net:'X'},{returnNet:'V'},
+    {anchor:'U0.1'},{layer:3},{lengthMm:9},{minSectionMm2:0},{resistanceOhm:undefined},
+    {resistanceOhm:0},{resistanceOhm:NaN},{minNeckMm:null}]) {
+    const {board,run}=planeFixture();
+    Object.assign(board.returnPaths[0],patch);
+    assert.equal(run('final').metrics.power,null,JSON.stringify(patch));
+  }
+  const {board,run}=planeFixture();
+  board.returnPaths.push({...board.returnPaths[0]});
+  assert.equal(run('final').metrics.power,null);
+  delete board.returnPaths;
+  assert.deepEqual(codes(run('postPour')),['planeReturnEvidence']);
+});
+
+test('measured neck failure is distinct from advisory loss estimates',()=>{
+  const {board,run}=planeFixture();
+  board.returnPaths[0].minNeckMm=0.28;
+  board.returnPaths[0].resistanceOhm=0.2;
+  const result=run('final');
+  assert.equal(result.metrics.power,0);
+  assert.ok(result.issues.some(i=>i.code==='planeNeck' && i.severity==='hard'));
+  assert.ok(result.issues.some(i=>i.code==='lossW' && i.severity==='quality'));
+});
+

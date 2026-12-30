@@ -1,0 +1,156 @@
+[
+  {
+    "topic": "H4 四阶段评分与比较",
+    "code": [
+      "resources/easyeda/skills/makermind-hardware/scripts/evaluator-v2.mjs#L1-L47",
+      "resources/easyeda/skills/makermind-hardware/scripts/evaluator-v2.mjs#L50-L63"
+    ],
+    "entry": [
+      "runtime/mm/design-loop.mjs#L9-L18"
+    ],
+    "tests": [
+      "runtime/mm/evaluator-v2.test.mjs#L11-L59"
+    ],
+    "finding": "基础、铺铜前、铺铜后及终检逐层追加门槛。十项权重固定，明确排除才重分，适用指标缺失则无总分。比较要求非空同指纹、同阶段、同排除项，仅通过者可按分数排序。生产资格固定为假。",
+    "decision": "保留评分器。合成测试涉及缺测、失败及比较范围，仍需校准权重并在调用处核实排除理由和证据版本。",
+    "ids": []
+  },
+  {
+    "topic": "H4 通用铺铜前取证",
+    "code": [
+      "runtime/mm/layout-score.mjs#L113-L140",
+      "runtime/mm/copper-check.py#L99-L116"
+    ],
+    "entry": [
+      "runtime/mm/layout-score.mjs#L143-L181"
+    ],
+    "tests": [
+      "runtime/mm/c3-quality.test.mjs#L42-L54"
+    ],
+    "finding": "未传 nativeQuality 时检查焊盘连通分量与异网接触，显式 GND 平面允许延后地线检查。未涵盖填充铜和孤立线岛。几何项只能报失败，工艺和十项指标未传入，故此路径 passed 为假且 score 为空。外部走线成本单列。",
+    "decision": "A-113 仅局部对应。补齐 A-112 全网对照及禁区、工艺、规则版本指纹。长斜线测试未验证整条取证路径。",
+    "ids": [
+      "MM-R-77c307c214c7ec30",
+      "MM-R-05a0651d52bd7d3b"
+    ]
+  },
+  {
+    "topic": "H4 许愿正式分支",
+    "code": [
+      "runtime/mm/wish.mjs#L939-L976",
+      "runtime/mm/wish.mjs#L989-L1003",
+      "runtime/mm/wish.mjs#L1034-L1075",
+      "runtime/mm/layout-score.mjs#L32-L43",
+      "runtime/mm/layout-score.mjs#L136-L140"
+    ],
+    "entry": [
+      "runtime/mm/conversations.mjs#L343-L356",
+      "runtime/mm/tools.mjs#L196-L197"
+    ],
+    "tests": [
+      "runtime/mm/conversations.test.mjs#L40-L69",
+      "runtime/mm/conversations.test.mjs#L84-L108"
+    ],
+    "finding": "本地生成最多三轮，评分阻断项可触发走线和过孔修正。缺证或评分工具不可用不触发此阻断，另有格式、ERC、DRC 和网表校验。在线生成及恢复另走分支。",
+    "decision": "会话测试使用替代生成器。分别补线上和本地真实断网、工具不可用案例，不能将本地反馈算作在线验收。",
+    "ids": []
+  },
+  {
+    "topic": "H4 转接板候选选择",
+    "code": [
+      "runtime/mm/carrier.mjs#L47-L86",
+      "runtime/mm/carrier.mjs#L163-L191",
+      "runtime/mm/placement.mjs#L115-L122",
+      "runtime/mm/carrier-revisions.mjs#L36-L49"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs#L739-L752"
+    ],
+    "tests": [
+      "runtime/mm/placement.test.mjs#L20-L29"
+    ],
+    "finding": "本轮位置快照参与锁定检查，上版约束在版本比较时再核。存在固定排针回退，3V3、GND 与其他线宽按 20 和 10 分组。试布局检查同指纹和阻断项，再用旧成本、过孔及退化条件选优，未用 H4 比较器。",
+    "decision": "保留旧成本对照。已有测试检查成本下降但过孔或长度增加等情况，需补跨版锁定和真实候选排序。",
+    "ids": []
+  },
+  {
+    "topic": "H7 转接板单次补线",
+    "code": [
+      "runtime/mm/layout-score.mjs#L45-L83",
+      "runtime/mm/copper-check.py#L205-L270"
+    ],
+    "entry": [
+      "runtime/mm/carrier.mjs#L75-L78",
+      "runtime/mm/main.mjs#L739-L764"
+    ],
+    "tests": [],
+    "finding": "已有短路时保留原线，否则补线前保存 JSON，单次修复复查合格才替换内存候选。仍有断短路会提前抛错，构建返回后的修复审计可能无法记录失败。",
+    "decision": "与上游双层副本重开原则对照，几何复查尚缺持久化重开证据。补失败审计和重开测试。",
+    "ids": [
+      "MM-R-4729123596431e1b"
+    ]
+  },
+  {
+    "topic": "H7 通用候选修复器",
+    "code": [
+      "runtime/mm/design-loop.mjs#L20-L32",
+      "runtime/mm/design-loop.mjs#L43-L77"
+    ],
+    "entry": [
+      "scripts/trial-c3.mjs#L37-L41"
+    ],
+    "tests": [
+      "runtime/mm/design-loop.test.mjs#L13-L31"
+    ],
+    "finding": "固定问题动作表，由调用方提供实现。按问题键限三次、每动作一次、总上限 36。保留候选 JSON 和历史，拒绝指纹漂移、锁失效及已通过项退化。所查运行时未见正式调用，入口为试验脚本。",
+    "decision": "模拟动作覆盖异常、去重、第三次和漂移。补真实动作、持久检查点及重启恢复，再接正式任务。",
+    "ids": []
+  },
+  {
+    "topic": "H7 C3 布局试验",
+    "code": [
+      "scripts/trial-c3.mjs#L6-L18",
+      "scripts/trial-c3.mjs#L29-L41"
+    ],
+    "entry": [],
+    "tests": [],
+    "finding": "试验限定 C3、10 mil、GND 平面与 180 秒。锁直接置真，仅信号断网触发布局候选。未实现换序及重布动作，断网数量减少但仍未连通时布尔门槛不变。检查点保存结果行。",
+    "decision": "仅对照拥堵反馈布局思路。增加实测锁、可恢复工程副本和剩余断网明细，保留全网门槛。",
+    "ids": [
+      "MM-R-ecebec17ed645d87"
+    ]
+  },
+  {
+    "topic": "H4 C3 终检预览",
+    "code": [
+      "runtime/mm/design-loop.mjs#L34-L42",
+      "runtime/mm/c3-community-score.mjs#L6-L18",
+      "scripts/preview-c3-ground.mjs#L51-L70"
+    ],
+    "entry": [],
+    "tests": [],
+    "finding": "原生质量输入绕过通用预评。固定读取 pcb/PCB1.epcb2，核对摘要、引脚差异和 DRC。地连接仅在失败时明确置假，缺少通过证据、孤岛、独立检查及完整指标。",
+    "decision": "保留预览身份，补原生填充铜重开与独立核验。此脚本无法给出完整终检分。",
+    "ids": []
+  },
+  {
+    "topic": "H7 正式温湿度计修复",
+    "code": [
+      "runtime/mm/route-c3-copy.mjs#L43-L108",
+      "runtime/mm/c3-bend-repair.mjs#L21-L26",
+      "runtime/mm/c3-bend-repair.mjs#L60-L84"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs#L708-L710",
+      "runtime/mm/c3-flow.mjs#L57-L94",
+      "runtime/mm/c3-flow.mjs#L126-L128"
+    ],
+    "tests": [
+      "runtime/mm/c3-bend-repair.test.mjs#L11-L57",
+      "runtime/mm/c3-independent-route.test.mjs#L7-L26"
+    ],
+    "finding": "默认 routeClimate 调用独立工作进程。限定 D001 和未覆铜输入，地线首轮预算一次，按运行次数扣减三次总预算。弯线、间距及过孔候选另有筛选逻辑，与通用修复器分离。",
+    "decision": "保留专用链作为对照。分支、间距及记录完整性测试未证明真实整板采用了全部修复，需逐步记录副本采纳和铺铜后结果。",
+    "ids": []
+  }
+]

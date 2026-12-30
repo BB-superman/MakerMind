@@ -1,0 +1,4631 @@
+{
+  "pages": {
+    "easyeda skill#1": {
+      "ok": true,
+      "total": 176,
+      "count": 100
+    },
+    "lceda skill#1": {
+      "ok": true,
+      "total": 60,
+      "count": 60
+    },
+    "jlceda skill#1": {
+      "ok": true,
+      "total": 63,
+      "count": 63
+    },
+    "PCB layout skill#1": {
+      "ok": true,
+      "total": 90,
+      "count": 90
+    },
+    "PCB review skill#1": {
+      "ok": true,
+      "total": 67,
+      "count": 67
+    },
+    "嘉立创 skill#1": {
+      "ok": true,
+      "total": 168,
+      "count": 100
+    },
+    "立创EDA skill#1": {
+      "ok": true,
+      "total": 156,
+      "count": 100
+    },
+    "pcb routing skill#1": {
+      "ok": true,
+      "total": 59,
+      "count": 59
+    },
+    "schematic review skill#1": {
+      "ok": true,
+      "total": 57,
+      "count": 57
+    },
+    "hardware design skill PCB#1": {
+      "ok": true,
+      "total": 63,
+      "count": 63
+    },
+    "easyeda skill#2": {
+      "ok": true,
+      "total": 177,
+      "count": 77
+    },
+    "嘉立创 skill#2": {
+      "ok": true,
+      "total": 168,
+      "count": 68
+    },
+    "立创EDA skill#2": {
+      "ok": true,
+      "total": 156,
+      "count": 56
+    }
+  },
+  "repos": {
+    "easyeda/easyeda-api-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "zhoushoujianwork/easyeda-agent": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "biosshot/easyeda-copilot": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "easyeda/easyeda-cli-skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "easyeda/easyeda-eprj3-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "daishuge/pcb-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "pcb routing skill",
+        "PCB layout skill"
+      ]
+    },
+    "easyeda/easyeda-enhanced-schematic-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "easyeda/extension-dev-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "easyeda/easyeda-format-skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "nengjiazhi-stack/jlc-pcb-layout-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "PCB layout skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "hyl64/jlcmcp": {
+      "branch": "master",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Zero1683/PCB-Design-Skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "easyeda/easyeda-enhanced-pcb-skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "easyeda/easyeda-schematic-review-skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "schematic review skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Artree021/kicad-easyeda-pcb": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Seahan1/hardware-agency-agents": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "shan-eda/aipcb": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "LJ951/jlc-easyeda-pcb-routing": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "pcb routing skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "DaCapo7/easyeda-agent-toolkit": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "quhuii-lgtm/easyeda-aicommand-skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "jlceda skill"
+      ]
+    },
+    "shan-eda/eda-flow-agent": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "lingeasy886/easyeda-pro-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "yufeiyufei888/electronic-design-skills-toolkit": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "worynim/easyeda-circuit-workflow": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "eggfly/easyeda-agent-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "jlceda skill"
+      ]
+    },
+    "studio-edul/pcb-layout-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "pcb routing skill",
+        "PCB layout skill"
+      ]
+    },
+    "SPREsxm/claude-pcb-designer": {
+      "branch": "master",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "PCB review skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "c123178/easyeda-pro-production-skills": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "v0id-byte/easyeda-pro-claude-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "LnYo-Cly/eda-to-easyeda-skill": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "jlceda skill"
+      ]
+    },
+    "Ibook000/jlc-easyeda-design": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "rgdsgz/eda-gateway": {
+      "branch": "main",
+      "license": "GPL-3.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "jlceda skill"
+      ]
+    },
+    "yhl886468-lgtm/AI-easyeda": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "d4sync/EasyEDA_Agent": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "pcb routing skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "2044260170/easyeda": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill"
+      ]
+    },
+    "xoxyuxu/easyeda-api-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "full-aigc-skills/easyeda-skills": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "yuan666-yuan/lceda-pro-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Lostsory/easyeda-pro-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "EdgarJOJOP/easyeda-api-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "dbrouste/SKILL-PCB-EASYEDA": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "dh118713-oss/easyeda-execution-skill": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "stelliakkk/easyeda-pcb-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "pcb routing skill",
+        "schematic review skill",
+        "PCB layout skill",
+        "PCB review skill",
+        "立创EDA skill",
+        "嘉立创 skill"
+      ]
+    },
+    "RicardoZXXX/easyeda-designer-skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "daibs/easyeda-agent-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "ShigeruWakida/easyeda-agent-skills": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "XianYin69/EasyEDAssistant": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "jlceda skill"
+      ]
+    },
+    "denjhang/easyeda-standard-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "tangtzh/easyeda-api-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "ZhangStudyLife/easyeda-hardware-skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "flitfancy/flitrealize": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "JMVoid/easyeda-api-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "Yvainekuozyx-la/lceda-pro-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "jlceda skill",
+        "PCB review skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "wujian47/easyeda-pcb-layout-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "PCB layout skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Aki-Autumn/jlc-easyeda-pro-skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Xylonzzz/easyeda-schematic-edit-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "LightningFlashEvE/light-easyeda-circuit-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "yangzhaoxu411/chip-netlist-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "schematic review skill"
+      ]
+    },
+    "chinsymbol/easyeda-impedance-diffrouting": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "Jean-Valjean-dev/lceda-review": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "schematic review skill",
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "JustBricker/easyeda-pro": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "asdffr12/easyeda-api": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "jan-guenter/easyeda-pro-agent-plugin": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "ndsl95/EasyEDA-Mipi-Signal-differential-Skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "youoshin0614/easyeda-pro-hw-review": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "schematic review skill",
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Oweik/pcb-art-easyeda": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "qiao-1f/easyeda-pcb-layout": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "PCB layout skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "yi178/easyeda-design-agent": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "Ausanx/modular-schematic-layout": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "FaijulMesbha/easyeda-control": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "skytide-chen/dsh-easyEDA-design-helper": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "ashllll/lceda-skills": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "weijia6767-lang/easyeda-sch-doctor": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "MDSIXONE/OpenEDA-Skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "Keegankei/easyeda-schematic-style": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "ybq755/easyeda-api-service": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "LeonhardtHUST/leonskill-easyeda-project-analysis": {
+      "branch": "master",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Lgun-code/easyeda-to-kicad-zero-drc": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "quanhengwen/easyeda-codex-toolkit": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "zhenboyeye-dotcom/dsh-easyeda-official": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "jlceda skill"
+      ]
+    },
+    "maigdgs/easyeda-pcb-rules": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill"
+      ]
+    },
+    "lylyyy-111/easyeda-pcb-review": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "pcb routing skill",
+        "PCB review skill",
+        "立创EDA skill",
+        "嘉立创 skill"
+      ]
+    },
+    "ai-sherry-dev/guada-plugin-easyeda-pro": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "lovely-him/easyeda-schematic-layout": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill"
+      ]
+    },
+    "luoleiyong/jlc-pcb-design-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "MeteorCodes/easyeda-pro-cli": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "立创EDA skill",
+        "嘉立创 skill"
+      ]
+    },
+    "Ye9137/easyeda-fast-dev": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Fukochann/EasyEDA-Guard": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "recepuysal/claude-pcb-design-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "sjxbbdb/easyeda-pcb-design": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "pcb routing skill",
+        "schematic review skill",
+        "PCB layout skill",
+        "PCB review skill",
+        "立创EDA skill",
+        "嘉立创 skill"
+      ]
+    },
+    "zsy-smu/easyeda-pcb-design": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "x404962/Iceda-audit-modify-skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Floatw007/hardware-review-skills": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "jlceda skill"
+      ]
+    },
+    "lilinhan24-lab/han-easyeda-design": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "zhangenzhi233/easyeda-pcb-workflow": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "YHLLXY/pcb-art-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "korilla-w/hardware-design-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "Chensl2007/easyeda-schematic-review": {
+      "branch": "main",
+      "license": "GPL-3.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "schematic review skill",
+        "PCB review skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "jasper-zsh/hardware-skills": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "jlceda skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "staystrongluo-eng/lceda-layout-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "SUNWEBOKO/lceda-pcb-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill"
+      ]
+    },
+    "wusezhiren/lceda-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill"
+      ]
+    },
+    "ruochuawa/lceda-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "v0id-byte/lceda-pcb-automation": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "jlceda skill",
+        "PCB layout skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Chr0mium24/lceda-schematic-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "schematic review skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "ziqidennisliu/lceda-hardware-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "jlceda skill"
+      ]
+    },
+    "HoaXQuill/lceda-layout-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Arctic2520/lceda-antenna-design": {
+      "branch": "main",
+      "license": "GPL-3.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "liunian171/lceda-cli_skills": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill"
+      ]
+    },
+    "XHR666/lceda-workbench": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "easyeda skill"
+      ]
+    },
+    "Gongqibin/lceda-ai-hardware-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "easyeda skill"
+      ]
+    },
+    "lbaoyu567/lceda-embedded-board-ai-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill"
+      ]
+    },
+    "Refrayn/lceda-power-review-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "god567-max76/lceda-design-audit-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill"
+      ]
+    },
+    "Chenzhouhui/lceda-pro-design": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "jlceda skill",
+        "easyeda skill"
+      ]
+    },
+    "CreasarVictory0626/lceda-native-flow": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "jlceda skill"
+      ]
+    },
+    "xysx90301-code/lceda-ai-pcb-studio": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "jlceda skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "mkz0930/lceda-pitfall-guard": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "furina2233/lceda-image-2-pcb": {
+      "branch": "master",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "wensedong/codex-lceda-pcb": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "pcb routing skill",
+        "PCB layout skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "tangspoon66/lceda-pro-pcb-design": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "pcb routing skill",
+        "PCB layout skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "snsididjdjsjsj/lceda-art2pcb": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Just4Chen/lceda-design-review-agent": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "PCB review skill",
+        "嘉立创 skill",
+        "立创EDA skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "12549298/lceda-cadence-library-converter": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "exsheeper11-rgb/lceda-schematic-assistant": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "jlceda skill",
+        "easyeda skill",
+        "立创EDA skill"
+      ]
+    },
+    "camura-io/lceda-agent-toolbox": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "立创EDA skill",
+        "嘉立创 skill"
+      ]
+    },
+    "milo598/milo-eda": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "PCB layout skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "gyfisavailable/SchemJenny": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "dfggg121/eda-schematic": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill"
+      ]
+    },
+    "rainnnnning/eda-hardware-skills": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "jlceda skill",
+        "PCB layout skill"
+      ]
+    },
+    "alchaincyf/huashu-hardware": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "WANG-ctrl-beep/pcb-design-review": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "PCB review skill"
+      ]
+    },
+    "Kayden-Lee-2025/kayden-embedded-agent-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "jlceda skill",
+        "easyeda skill"
+      ]
+    },
+    "lalala-code/pcb-eye": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "jlceda skill",
+        "easyeda skill"
+      ]
+    },
+    "WindyPro-rourou/pcb-design": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "pcb routing skill",
+        "easyeda skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "YS-makera/zhuomo": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "chaser-star/dsh-eda-review": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "PCB review skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "c123178/jlc-forge-agent": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "shlyne/hardware-design": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "easyeda skill",
+        "hardware design skill PCB",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "yuan666-yuan/jlcda-craftsman": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "schematic review skill",
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "zhuangzard/pcbpilot": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "pcb routing skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "spiderman991/easyeda-pcb-craft": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "orange227hub/eprj-guard": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "laz119/pcb-design-rules": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "lceda skill",
+        "easyeda skill",
+        "PCB review skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "hminhphi/kicad-pcb-workflow": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "Novin3dp/claude-KiCad-pcb-designer-skill": {
+      "branch": "claude/wonderful-noether-tswpeg",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "kabidey/PCB-Superpower": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "TechRandom/autoeda-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "ctresb/hardware-design-toolkit": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "haohao-0725/PCB_Layout_with_AGENT_in_KiCAD": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill"
+      ]
+    },
+    "punkfab/circuit-skills": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill"
+      ]
+    },
+    "xutianq999/pcb-design-skill": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "raman-kumar-kheti/KiCad_Pcb_Skill": {
+      "branch": "master",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill"
+      ]
+    },
+    "dungnotnull/pcb-design-assistant-agent-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill"
+      ]
+    },
+    "dh118713-oss/pcb-routing-knowledge": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill"
+      ]
+    },
+    "nicolas-rabault/pcb-routing-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "Maxpeng59/Claude-pcb-design-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "Molinzzj/general-pcb-routing-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill"
+      ]
+    },
+    "xiaolimao0610/pcb-layout-routing-skill": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill",
+        "立创EDA skill",
+        "嘉立创 skill"
+      ]
+    },
+    "sanityARO/pcb-pr-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "stefanskotte/pcb-routing": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "radiolok/pcb-layout-skill": {
+      "branch": "main",
+      "license": "BSD-3-Clause",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill"
+      ]
+    },
+    "Mini-Touch/pcb-layout": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill"
+      ]
+    },
+    "anderswb/AB-Consult_PCB_Editor_Tools": {
+      "branch": "master",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "WuXiaoMuer/pcb-craft": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "jlceda skill",
+        "easyeda skill",
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "LuweiLiao/pcb-design": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "Archangel1101/OpenPCB-Skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "l34rn3d/pcb-design-toolkit": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "calligraphysystems/calligraphy-pcb-foundry-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB review skill"
+      ]
+    },
+    "apws/261029-codex-kicad-pcb": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "QiuYi111/PCB-Bot": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "andre17-hsx/kicad-scripted-pcb": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "vv96ll/hardware-pcb-engineering": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "ZJUZhiyuCai/kicad-routing-review": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB review skill"
+      ]
+    },
+    "BhavyaMunnam/PCB-DESIGNING": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "xuanyushen707-max/pcb-design-engineering": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "FaijulMesbha/diylc-control": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill"
+      ]
+    },
+    "Sepehr-dev632/pcb-agent-playbook": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "easyeda skill"
+      ]
+    },
+    "fahmiwael/Design-PCB": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "Kononenko-K/KiCad-Engineering": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "praveenkumar-30726/PCB-Design": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "FrostyT0216/pcb-beginner-coach": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "jlceda skill",
+        "PCB layout skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "pahanmanodya/Audio-Amplifier-PCB": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "bitranox/kicad-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "SamHengg/THUPCBskill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "easyeda skill"
+      ]
+    },
+    "Muhtashim489/Custom-based-Arduino-Uno-R3": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill"
+      ]
+    },
+    "NAVEENKUMARGUDE333/AC-to-DC-5V-Power-Supply-PCB": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "easyeda skill"
+      ]
+    },
+    "patizidexiaopingtou/ai-jlceda": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "schematic review skill",
+        "jlceda skill",
+        "PCB layout skill",
+        "easyeda skill",
+        "PCB review skill"
+      ]
+    },
+    "NAVEENKUMARGUDE333/12V-to-5V-DC-Power-Supply-Converter-PCB": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill",
+        "easyeda skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "alinvarat/skill-emc-precompliance": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "Hassan-Hameed-786/Torch-Circuit-": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill",
+        "PCB layout skill",
+        "easyeda skill"
+      ]
+    },
+    "karlsonrwa/NcprCutouts": {
+      "branch": "master",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "pcb routing skill"
+      ]
+    },
+    "jackwang988/schematic-review-expert": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "Keitark/pcba-design-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB layout skill",
+        "PCB review skill"
+      ]
+    },
+    "AvatarSD/KiSkill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "IntelligentElectron/universal-netlist": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB layout skill",
+        "PCB review skill"
+      ]
+    },
+    "Matthew-Laplace/schematic-readability": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "ScottJeong/altium-claude-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "settchan2003-design/kicad-schematic-review-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "ugeugeHigh/codex-skills-for-kicad": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "Seahan1/kicad-agent": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "wenqiiizwq-creator/schematic-review": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "chen66663/schematic-reviewer": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "嘉立创 skill"
+      ]
+    },
+    "naspaw/kicad-schematic-skill": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "mrgolftech/schematic-review": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "mickzhuz/orcad-schematic-review-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "settchan2003-design/AD-schematic-review-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "abrar-nazib/kicad-clean-schematics-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "Daiwei191413/schematic-trace-review": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "foxsheep1214/schematic-review": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "ntupel/kicad-schematic-toolkit": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "rivercraftReflectEdition/board-review": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "mintandkiwi/precision-afe-review": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "DickChen1992/cl-review-hw": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "sequoia-hope/boardroom": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "SUTD-SPACE-BAR/Claude-PCBReview": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB layout skill",
+        "PCB review skill"
+      ]
+    },
+    "GeneKong/kicad-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "alinvarat/skill-kicad-analyzer": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "alinvarat/skill-kicad-board-design": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB layout skill",
+        "PCB review skill"
+      ]
+    },
+    "chenyinheng/hardware-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "leiyingsheng/vibe-hardware": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB layout skill",
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "Lway-ai/circuit-draw": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "esc5221/claude-kit": {
+      "branch": "master",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "wrenchInTheWorks/kicad-project-kit": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "lyrics0097/stem-circuit-notes-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "huayangcai27/konium-hardware-analysis": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "Natchpai/Hardware-Copilot": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "guo87g9/jlceda-project-design": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "jlceda skill",
+        "PCB layout skill",
+        "easyeda skill",
+        "PCB review skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "OHNope/AutoKiCad": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "HaoyangPing0324/drawio-research-skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill"
+      ]
+    },
+    "ahmadherdiansyah/boardsmith": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB layout skill",
+        "easyeda skill",
+        "PCB review skill"
+      ]
+    },
+    "RoodsBurger/eagle-pcb-studio": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "1837620622/ad-psim-pcb": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB review skill"
+      ]
+    },
+    "CK-Consulting/kicad-happy": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB layout skill",
+        "PCB review skill"
+      ]
+    },
+    "shaunchokshi/kicad-happy": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "schematic review skill",
+        "PCB layout skill",
+        "PCB review skill"
+      ]
+    },
+    "jackwang988/jlceda-pcb-ai-workflow": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "ericshang98/hw-review": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "PCB review skill"
+      ]
+    },
+    "xunhuwei-beep/all": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill"
+      ]
+    },
+    "Mouren-Lee/jlceda-board-design": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "easyeda skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "LuweiLiao/jlceda-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill"
+      ]
+    },
+    "MaNiaFans/jlceda-preflight": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill"
+      ]
+    },
+    "xiao-gaga/xiangwu-jlceda-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill"
+      ]
+    },
+    "qtfyzzl/jlceda-pro-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill"
+      ]
+    },
+    "fuzzy0306/jlceda-pcb-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill"
+      ]
+    },
+    "Lorin1470/jlceda-pcb-agent-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill"
+      ]
+    },
+    "guzi171/my-agent-skills": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill"
+      ]
+    },
+    "Kendery/suny-jlceda-pro": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "easyeda skill"
+      ]
+    },
+    "NingZiXi/jlceda-art-pcb": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "easyeda skill"
+      ]
+    },
+    "Talyorpan/jlceda-sch-pcb-automation": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "easyeda skill"
+      ]
+    },
+    "Xulijun180/jlceda-pcb-workflow": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "立创EDA skill"
+      ]
+    },
+    "roshaninoida2233-cloud/JLCEDA-AI-Designer": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Arclight262/operating-jlceda-pro": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "NingZiXi/jlceda-board-flow": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "立创EDA skill",
+        "嘉立创 skill"
+      ]
+    },
+    "herouu/chenke-nl2jlceda": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "JIANG-JIAZHENG/opencode-jlceda-drawbot-CN-": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "sang556/dvlceda-pcb-ai-workflow": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "easyeda skill"
+      ]
+    },
+    "LIHONGTAO-design/lab-research-skills": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill"
+      ]
+    },
+    "Riven-Huang/hardware-design-review-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "easyeda skill",
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "LonelyQAQ/bom-sourcing": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill"
+      ]
+    },
+    "daxiang18/jlcbuju.skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "easyeda skill",
+        "立创EDA skill",
+        "嘉立创 skill"
+      ]
+    },
+    "jinge-oss/jlc-tapeout-guard": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "easyeda skill"
+      ]
+    },
+    "sj1547139223/smart-hardware-engineer": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "easyeda skill"
+      ]
+    },
+    "maker114/PCB-Render-Kit": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "easyeda skill",
+        "立创EDA skill",
+        "嘉立创 skill"
+      ]
+    },
+    "LDO75/Moy_EDA": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "89745123/AIPCB": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "jlceda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "zhbi98/pcb-layout-design": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "ChengminLi/AI-PCB-layout": {
+      "branch": "main",
+      "license": "CC-BY-4.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "PCB review skill"
+      ]
+    },
+    "ezrover/ESP32-AI-Agent-Skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "ron2015schmitt/PCBLayoutReviewForOrCADCadence": {
+      "branch": "master",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "PCB review skill"
+      ]
+    },
+    "hohoanganh/hw-agent-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "Battingchart300/ai-pcb-design-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "easyeda skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "moltrus/skill-script": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "syednahm/pcb-layout": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "PCB review skill"
+      ]
+    },
+    "BryndellTorio/Sample-Layout": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "Tail-BackShape/KiCAD-PCB-Layout-SKILL": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "2411824-boop/skill_create_PCB-": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "googolplex1/kicad-design-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "taozai886/pcb-design-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "wenqiiizwq-creator/PCB-Layout": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "lucvt001/PCB_Skills_Claude_Plugin": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "Daiwei191413/heypcb-circuit-skills": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "orangeburger-wang/new-layout-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Ani579/OP-AMP-MOTOR-DRIVER-SCH": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "SPNithya/Pcb-design-with-kicad": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "lengoctuong2005/pcb-design-to-product": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "deenqtt/hardware-pcb-design": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "732857315/skill_circuit-board-design": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "itsmemohitjagtap/audio-amplifier-pcb-altium": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "jarvisluk/pcb-design": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "Jigyasa14122004/KiCAD-555-timer-PCB": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "YNYang2004/tang-laoshi-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "Saadbel37/pcb-design-workflow": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "Lakshmi-priya938/PCB-FABRICATION": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "ashishmgupta1005-blip/ProtoForge": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "Helan-Princess14/Servo-Tester-PCB": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "HariHaran445/PCB-Designing-projects-using-Altium": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "Ruthvik-reddy-A/PCB-design-projects": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "pawan3890/Mastery-PCB-DESIGNING": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "X-zhoushujia/hardware-ai-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "easyeda skill"
+      ]
+    },
+    "justinfederico/STM32testPCB": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "Ash-P-T/PCB-BUSINESS-CARD": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "easyeda skill"
+      ]
+    },
+    "teklabsdigital/hw-skills": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "ahslater-cloud/agent-bringup": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "teklabsdigital/hw-skills-examples": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "DRayen10/AC-to-DC-converter-PCB-Design-with-KiCad": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "DevanandhiniB/SpO-Sensor-PCB-Design-using-KiCad": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "saifubhatti/altium_design_challenge_board": {
+      "branch": "main",
+      "license": "Unlicense",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "sebasdv/estudio-ergonomico-handheld": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "suhayllah/asurtv_shell_motorcontrol": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "xiaoyangjun24450/xyj-hardware-product-workflow": {
+      "branch": "master",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "StephMonjaraz/STEPHs-Revenge-Lab": {
+      "branch": "master",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "karimf1/buck-converter": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "Satrajit17/Tiny-Solar-Power-Supply": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "mayurbobde486-sys/PORTFOLIO": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "calebpromoore-creator/Benchtop-Power-Supply": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill"
+      ]
+    },
+    "Abdul-Hakim88/ESP32-With-2-USB-C-s": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB layout skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "kianwa/EasyEDA_SuperBuddy": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "sutony1/windows-ai-eda-workflow": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "Yu-xiao404/Groove46-Skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill"
+      ]
+    },
+    "PaiJiang153/pcb-smt-viewer": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "zyua678/eda-schematic-workflow": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "xingkongtianxia/gewu-pcb-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "chaccine/hardware-design-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "PCB review skill",
+        "嘉立创 skill",
+        "立创EDA skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "cursorhu/pcb-mcu-board": {
+      "branch": "master",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "pjx202/eda-preflight": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "edeliris/lcsc2kicad-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "Tsaiguohua/mcu-hw-workflow-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "hubosmart/hubo-backpack-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Lihuaderek/nfc-campus-card-pcb-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "yangweishi223/pinbridge": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "Davidzw211/pcb-assembly-map": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Wang1988Dev/hw-wish-planner": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "banxia0222/kicad-bom-basic-optimizer": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "alinvarat/skill-maker-showcase-site": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "682012/jlc-eprj3-doctor": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "mmc-cube/pcb-art-design": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "shan-eda/pcb-art-design": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "SPIDER-zl/coppertwin": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "xilingx/schematic-design-spec": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "liubihaha05/dsh-pcb-industrial-design": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "waahai/thermolens": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Devon202507/allegro-netlist-docs": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "384799250-create/controller-board-codesign-agent": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "VictorAntonioCayupil/AGENT-DESIGN-PCB": {
+      "branch": "master",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "WieHeistDu119/silksight-agent": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "LuweiLiao/pcb-agent-kit": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "hgy043/ai-pcb-workflow": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill"
+      ]
+    },
+    "liubihaha05/pcb-industrial-design": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "easyeda skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "jvanderberg/kicad-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "pierrejay/pcb-review-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "ObitoLambo/pcb-design-review-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "gobyhsu/automotive-pcb-review": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "bluzername/specs-to-pcb": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "fatjiao/pcba-supplier-review": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "aaonhub/pcb-agent-kit": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "Fubaiiiii/pcb-design-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "sunzhejian/hardware-design-to-manufacturing-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "FlashLukas/AaltoPCBskill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "hornej/hw-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "AKARSH-SAHAYA/eda-review": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "far-north-tech/hardware-skills": {
+      "branch": "main",
+      "license": "GPL-3.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill",
+        "hardware design skill PCB"
+      ]
+    },
+    "machomochi/embedded-claude-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "Haddad974/engineering-council-skill": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "Seobuk/pcb-step-slim": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "PCB review skill"
+      ]
+    },
+    "yangdongwei193/idea-to-hardware": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill"
+      ]
+    },
+    "xxhhwtxx/pcb-art-keychain-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Cerwor/jlc-k230-lushan-pi": {
+      "branch": "master",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill"
+      ]
+    },
+    "Annmlo/JLC_CLI_SKILL": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill"
+      ]
+    },
+    "gemma0816/jlc-circuit-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "wafchg/MyEDA-Skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "does-iot/smart-hardware-engineer": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "shoufa56/PowerEDA-Skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "SeaHi-Mo/jlc-hw-skills": {
+      "branch": "master",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "zqlzuishuai/jlc-dfm-doctor": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "CaryLover/schematic-style": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "chenyapingxyz-hub/jlc-preflight-guard": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Jerry-LI-2026/dcdc-pcb-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "violetlily/image-to-pcb-art": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "HUPOWANGLAOSHIBAN/jlc-preflight": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Cao150702/sentence2pcb": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "La-pluma0829/jlc-map-pcb-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill"
+      ]
+    },
+    "roshaninoida2233-cloud/jlc-pilot": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "lsjosdv/esp32-sch-guard": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "HDHh666/WireProof": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "qbwww/pdf-sch-converter": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "evilchan64/EasyPCBCase": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "HQU-AIot/skill-lcsc-component-selection": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill"
+      ]
+    },
+    "395819927/flyback-aux-power-agent-skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "ServolessWaveRider/circuit-ir-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill"
+      ]
+    },
+    "zealllot/jlc-fab": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill"
+      ]
+    },
+    "ZZZZZZYKBear/Bears-skill": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "AAAclc/SchFirm": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "levitation-well/jlc-hw-verify-skills": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "REX97496/lingshu-pcb-agent-toolkit": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "FelixxGou/WishBoard": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Ju11u5/acquisition-verify": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "6bzd6/esp32-min-system-ai-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "zhou294/boardpact": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "yuanfeng5721/hardware-design-skill": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "立创EDA skill",
+        "嘉立创 skill"
+      ]
+    },
+    "YoakeLee/pinfit-eda": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "立创EDA skill",
+        "嘉立创 skill"
+      ]
+    },
+    "TecAlfred/pcb-tricolor-forge": {
+      "branch": "main",
+      "license": "AGPL-3.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "立创EDA skill",
+        "嘉立创 skill"
+      ]
+    },
+    "1999AZZAR/pcb-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "Satianpong-Ded/Hydroponic_PCB": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "kamaljavvadi16-alt/pcb-design-skill": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "zhr1008/hardware-design-skills": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "omarfarukbadhon/Complete-Electronics-Hardware-Design-Course-2022---EsteemPCB": {
+      "branch": "master",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "paulkos-hw-lecture-notes/hardware-lecture-skills": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "bartpleiter/FPGC5": {
+      "branch": "main",
+      "license": "GPL-3.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "hyuhang822-blip/kicad-sch-to-pcb": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "XtangUser/hardware-design-mentor": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB",
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "multigram/dsh-hardware-lite": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "cforcomputer/build-hardware-with-ai": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "ohmai-pcb/ohmai": {
+      "branch": "main",
+      "license": "Apache-2.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "zhangyvchen99-art/engineering-autonomy": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "dipanr705-12/my-portfolio": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "pranavmali2005/pranavmali2005": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "nareshvarma1416/portfolio": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "raghavendran10/Raghvendran-Project-Portfolio": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "LakshBhilawe/Potfolio": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "auvorix/cupraxis": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "spnirmal/guitar-pedal": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "Gitclonein/Embedded-Projects-in-PECSA-robotics": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "electro-sc/Workshops-Season-2023": {
+      "branch": "master",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "Shagun-Balutia/Pixel-Puzzle": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "SuruceanuIvan/MSP430Uploader": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "vedh-sonawane/nfc-preview": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "utkarshsethi/STM32-Development-Board-for-Teaching": {
+      "branch": "master",
+      "license": "CC-BY-SA-4.0",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "hardware design skill PCB"
+      ]
+    },
+    "C29999/pcb-jlc-design.2.0": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Joho6666/schematic-replication": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "wangkj123/usb-ir-core-agent": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "xiaogusi2/jlc-eda-guard": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "cocokiss/autolight-eda": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Hongjun1-RGB/jlcpcb-schematic-ai-generator": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill"
+      ]
+    },
+    "hyxyy666/revguard": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "huaian1124/yf-eda": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "WZY-boop/BeyondDRC": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "ZhuRan3/WishPCB": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "jianghulun123/embedded_dev_flow": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill"
+      ]
+    },
+    "WHFocus/WHFocus-EDA": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "jiachuhao3-byte/birthday-star-pcb": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "qiao37f-design/PCB-Mentor": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "easypaper-top/pcb-style-transfer": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "dodid/jlc-selector": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill"
+      ]
+    },
+    "Jiemanosh/cardpcb-anime-brutalist": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "Yvonne-OH/pcb-copilot": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "C29999/pcb-jlc-design": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "loker11q/codex-jlc-eda-mcp": {
+      "branch": "main",
+      "license": "MIT",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "zhangjiangbo3-maker/pcb-project-assistant": {
+      "branch": "main",
+      "license": null,
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    },
+    "skylucao/codex-pcb-toolkit": {
+      "branch": "main",
+      "license": "NOASSERTION",
+      "archived": false,
+      "fork": false,
+      "queries": [
+        "嘉立创 skill",
+        "立创EDA skill"
+      ]
+    }
+  }
+}

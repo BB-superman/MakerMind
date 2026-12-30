@@ -13,11 +13,13 @@ type Step = {
   optional: boolean
   verificationEvidence: { path: string; summary: string; version: number }[]
 }
+type Evidence = { planId?: string; checks: [string, string][]; report: boolean }
 type Plan = {
   history?: {
+    evidence?: Evidence
     current: number
     currentId: string
-    pending?: { id: string; version: number; diff: string[]; conflicts: string[] }
+    pending?: { evidence?: Evidence; id: string; version: number; diff: string[]; conflicts: string[] }
   }
   carrier?: { ports: { module: string }[]; key?: { gpio: number } }
   planId: string
@@ -102,15 +104,22 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
     try {
       const updated = await window.makerMind?.('carrier-version', { scope, action, id })
       setPlan({ ...plan, history: updated })
-      if (action !== 'show') setResult(action === 'accept' ? '已切换本地工程版本' : '保留原版，候选文件已归档')
+      if (action !== 'show' && action !== 'report') setResult(action === 'accept' ? '已切换本地工程版本' : '保留原版，候选文件已归档')
     } catch (e) {
       setResult(String(e))
     }
   }
+  const evidence = pending?.evidence ?? history?.evidence
+  const built = !!evidence && evidence.planId === plan.planId
   return <details className="max-h-44 overflow-y-auto text-xs">
-    <summary>开发计划预览 · {plan.tasks.length} 步 · 尚未执行</summary>
+    <summary>开发计划预览 · {plan.tasks.length} 步 · {built ? "已生成本地样件，待验收" : "当前计划尚未生成样件"}</summary>
     {history && <div className="space-y-1">
       <Button size="sm" variant="outline" onClick={() => void decide('show', history.currentId)}>查看当前转接板 V{history.current}</Button>
+      {history.evidence?.report && <Button size="sm" variant="outline" onClick={() => void decide('report', history.currentId)}>当前成果页</Button>}
+      {evidence && <details><summary>{pending ? '候选' : '当前版本'}生成时的检查记录</summary>
+        {evidence.checks.map(([title, value]) => <p key={title}>{title} · {value}</p>)}
+      </details>}
+      {pending?.evidence?.report && <Button size="sm" variant="outline" onClick={() => void decide('report', pending.id)}>候选成果页</Button>}
       {pending && <>
         <p>候选 V{pending.version} · {pending.diff.join('、') || '设计参数相同'}</p>
         {pending.conflicts.map(line => <p key={line} role="alert">{line}</p>)}
@@ -136,6 +145,6 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
     </div>}
     {result && <p role="status" className="break-all">{result}</p>}
     {plan.impact.map((line, i) => <p key={i}>{line}</p>)}
-    {plan.tasks.map(t => <p key={t.taskId}>{t.title} · {t.reason || '待确认'}</p>)}
+    {!built && plan.tasks.map(t => <p key={t.taskId}>{t.title} · {t.reason || '待确认'}</p>)}
   </details>
 }

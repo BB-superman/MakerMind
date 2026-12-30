@@ -712,9 +712,13 @@ export async function startMakerMind() {
       const s=conversations.state(args.scope);
       const h=s.carrierHistory;
       if(!h || s.kind!=="none")throw Error("未找到本地转接板版本");
-      if(args.action==="show"){
+      if(args.action==="show"||args.action==="report"){
         const v=h.versions.find(v=>v.id===args.id);
-        if(v)shell.showItemInFolder(v.candidatePath);
+        if(!v)throw Error("版本不存在");
+        if(args.action==="report"){
+          const error=await shell.openPath(join(dirname(v.candidatePath),"index.html"));
+          if(error)throw Error(error);
+        }else shell.showItemInFolder(v.candidatePath);
       }else{
         if(s.mode!=="auto")throw Error("只讨论模式下不能切换版本");
         decideRevision(h,args.id,args.action);

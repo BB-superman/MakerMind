@@ -1,5 +1,5 @@
 import {carrierReport} from "./carrier-report.mjs";
-import {readFileSync,writeFileSync} from "node:fs";
+import {existsSync,readFileSync,writeFileSync} from "node:fs";
 import {dirname,join,basename} from "node:path";
 
 const changed=(a,b)=>JSON.stringify(a)!==JSON.stringify(b);
@@ -48,10 +48,19 @@ export function decideRevision(history,id,action){
   else throw Error("未知版本操作");
   return history;
 }
+export function revisionEvidence(v){
+  const dir=dirname(v.candidatePath);
+  try{
+    const report=JSON.parse(readFileSync(join(dir,"verification.json"),"utf8"));
+    if(report.id!==v.id||report.version!==v.version)throw Error("版本不匹配");
+    return {planId:v.planId,checks:report.checks.map(([title,value,file])=>[title,
+      file&&!existsSync(join(dir,file))?"证据文件缺失":String(value)]),report:existsSync(join(dir,"index.html"))};
+  }catch{return {planId:v.planId,checks:[["检查记录","缺失或版本不匹配"]],report:false}}
+}
 export function revisionView(history){
   if(!history)return;
   const active=history.versions.find(v=>v.id===history.current);
   const pending=history.versions.find(v=>v.status==="candidate");
-  return {current:active.version,currentId:active.id,pending:pending&&{
-    id:pending.id,version:pending.version,diff:pending.diff,conflicts:pending.conflicts}};
+  return {evidence:revisionEvidence(active),current:active.version,currentId:active.id,pending:pending&&{
+    evidence:revisionEvidence(pending),id:pending.id,version:pending.version,diff:pending.diff,conflicts:pending.conflicts}};
 }

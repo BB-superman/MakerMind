@@ -1,8 +1,9 @@
+import {createHash,randomUUID} from "node:crypto";
 import {execFile} from "node:child_process";
 import {promisify} from "node:util";
 import {fileURLToPath} from "node:url";
 import {join,dirname} from "node:path";
-import {readFileSync,mkdtempSync,writeFileSync} from "node:fs";
+import {readdirSync,readFileSync,mkdtempSync,writeFileSync} from "node:fs";
 import {carrierSpec} from "./carrier-spec.mjs";
 import {buildC3} from "./c3-board.mjs";
 import {buildC3Placement} from "./c3-build-pcb.mjs";
@@ -30,31 +31,120 @@ export async function routeClimate(service,base,bin,geometry=base){
       (r.failures.length?"待复核 "+r.failures.join("、"):"铺铜前检查通过")+"。尚未铺铜，不可生产。"};
 }
 
-export async function buildClimate(service,options,bin,stage){
-  await stage("schematic");
-  const sch=await buildC3(service,options);
-  if(!sch.verified)throw Error("原理图未通过，查看 "+sch.work);
-  await stage("placement",sch.work);
-  const placed=await buildC3Placement(service,sch.work,options);
-  await stage("routing",placed.work);
-  const result=await routeClimate(service,placed.work,bin);
-  const record={...result,options,schematic:sch.work,placement:placed.work};
+
+
+
+export function checkpoint(work,stage){
+  const files=stage==="route"?["route-review.json","route-input.json","native-placement.json"]:
+    ["design.json","geometry.json","build-report.json",...(stage==="schematic"?
+      ["verification.json","readback.json"]:["placement.json"])];
+  const project="C3Climate.eprj3";
+  for(const name of readdirSync(join(work,project),{recursive:true}).sort()){
+    if(/\.(esch2|epcb2|eprj3|ecfg|evar)$/i.test(name)&&!name.startsWith(".tmp"))
+      files.push(join(project,name));
+  }
+  const hash=createHash("sha256");
+  for(const name of files){
+    const bytes=readFileSync(join(work,name));
+    hash.update(JSON.stringify([name,bytes.length])).update(bytes);
+  }
+  return {work,hash:hash.digest("hex")};
+}
+
+export async function buildClimate(service,options,bin,stage,{saved={},signal,tools={}}={}){
+  const {schematic=buildC3,placement=buildC3Placement,routing=routeClimate}=tools;
+  const reuse=name=>{
+    const item=saved[name];
+    if(!item)return;
+    if(checkpoint(item.work,name).hash!==item.hash)throw Error("已保存阶段文件已变更，请重新生成独立副本");
+    return item.work;
+  };
+  const step=async(name,previous)=>{
+    await stage(name,previous);
+    signal?.throwIfAborted();
+  };
+  let sch=reuse("schematic");
+  if(!sch){
+    await step("schematic");
+    const result=await schematic(service,options);
+    if(!result.verified)throw Error("原理图未通过，查看 "+result.work);
+    sch=result.work;
+    saved.schematic=checkpoint(sch,"schematic");
+  }
+  let placed=reuse("placement");
+  if(!placed){
+    await step("placement",sch);
+    placed=(await placement(service,sch,options)).work;
+    saved.placement=checkpoint(placed,"placement");
+  }
+  await step("routing",placed);
+  if(saved.route)reuse("route");
+  const result=saved.route?.result??await routing(service,placed,bin);
+  saved.route={...checkpoint(dirname(result.evidence),"route"),result};
+  const record={...result,options,schematic:sch,placement:placed};
   writeFileSync(join(dirname(result.evidence),"climate.json"),JSON.stringify(record,null,2));
+  signal?.throwIfAborted();
   return record;
 }
 
-export function climateActions({conversations,audit,service,bin,key,build=buildClimate,show}){
+export function climateActions({tasks,conversations,audit,service,bin,key,build=buildClimate,show}){
   const active=new Set();
   const preview=s=>{
     const run=s.climateRuns?.findLast(r=>r.planId===s.definition?.planId);
     const option=s.kind==="none"&&s.mode==="auto"?c3Option(s.text):undefined;
-    const interrupted=run&&!run.finished&&!active.has(s.scope);
-    return {option,run:interrupted?{...run,stage:"已中断，可重新生成",finished:true}:run};
+    if(!run)return {option};
+    const task=tasks.tasks.get(run.id);
+    if(!task)return {option,run:run.finished?run:{...run,stage:"已中断，可重新生成",finished:true}};
+    const t=tasks.publicTask(task);
+    return {option,run:{...run,canCancel:t.canCancel,canResume:t.canResume,finished:!t.canCancel,
+      stage:t.canCancel?t.progress.message:t.canResume?({cancelled:"已取消",interrupted:"已中断",failed:"生成失败"}[t.state]):run.stage,
+      summary:t.error?.message??run.summary}};
   };
-  async function handle(op,{scope,planId}){
+  function current(scope,planId){
     const s=conversations.state(scope);
     if(s.kind!=="none"||!s.definition||s.definition.planId!==planId||key(s)!==s.definition.key)
       throw Error("请先保存最新立项");
+    return s;
+  }
+  tasks.climateRunner=async({scope,planId,id},{signal,onProgress})=>{
+    const s=current(scope,planId);
+    const record=s.climateRuns?.findLast(r=>r.planId===planId);
+    function check(){
+      if(current(scope,planId)!==s||record?.id!==id||s.mode!=="auto"||s.running||s.onlineWrite||
+        s.climateRuns.at(-1)!==record)throw Error("立项或模式已变化，停止进入下一阶段");
+    }
+    check();
+    const log=async(type,details={})=>{
+      conversations.save(s);
+      await audit.append({type:"climate."+type,transactionId:id,taskId:id,details:{planId,scope,...details}});
+    };
+    const output=()=>({id,candidatePath:record.candidatePath,reviewMessage:record.summary||record.stage});
+    if(record.candidatePath)return output();
+    record.finished=false;
+    delete record.summary;
+    try{
+      await log("start",{option:record.option});
+      const result=await build(service,record.option,bin(),async(stage,source)=>{
+        conversations.save(s);
+        signal.throwIfAborted();
+        check();
+        record.stage={schematic:"生成原理图并回读",placement:"布局与导入网络",routing:"整板布线与重开复核"}[stage];
+        if(source)record.source=source;
+        const completed=["schematic","placement","routing"].indexOf(stage);
+        await onProgress({stage,completed,total:3,percent:completed*100/3,message:record.stage});
+        await log(stage,{source});
+      },{signal,saved:record.checkpoints??={}});
+      Object.assign(record,result,{finished:true,stage:result.failures.length?"待复核":"已完成铺铜前检查"});
+      await log("review",{evidence:result.evidence,failures:result.failures});
+      return output();
+    }catch(error){
+      Object.assign(record,{finished:true,stage:"生成中断",summary:error.message});
+      await log(signal.aborted?"cancelled":"failed",{reason:error.message});
+      throw error;
+    }
+  };
+  async function handle(op,{scope,planId}){
+    const s=current(scope,planId);
     const {option,run}=preview(s);
     if(op==="c3-status")return preview(s);
     if(op==="c3-show"){
@@ -62,31 +152,15 @@ export function climateActions({conversations,audit,service,bin,key,build=buildC
       show(run.candidatePath);
       return;
     }
-    if(op!=="c3-build"||!option||s.running||s.onlineWrite||active.has(scope))
+    if(op!=="c3-build"||!option||s.running||s.onlineWrite||active.has(scope)||run?.canCancel)
       throw Error("当前会话不可生成组合板");
-    const record={id:crypto.randomUUID(),planId,option,stage:"准备生成",finished:false};
-    const log=async(type,details={})=>{
-      conversations.save(s);
-      await audit.append({type:"climate."+type,transactionId:record.id,details:{planId,scope,...details}});
-    };
+    const record={id:randomUUID(),planId,option,stage:"准备生成",finished:false};
     active.add(scope);
-    (s.climateRuns??=[]).push(record);
     try{
-      await log("start",{option});
-      const result=await build(service,option,bin(),async(stage,source)=>{
-        if(s.definition?.planId!==planId||key(s)!==s.definition.key||s.mode!=="auto"||s.kind!=="none")
-          throw Error("立项或模式已变化，停止进入下一阶段");
-        record.stage={schematic:"生成原理图并回读",placement:"布局与导入网络",routing:"整板布线与重开复核"}[stage];
-        if(source)record.source=source;
-        await log(stage,{source});
-      });
-      Object.assign(record,result,{finished:true,stage:result.failures.length?"待复核":"已完成铺铜前检查"});
-      await log("review",{evidence:result.evidence,failures:result.failures});
-      return record;
-    }catch(error){
-      Object.assign(record,{finished:true,stage:"生成中断",summary:error.message});
-      await log("failed",{reason:error.message});
-      throw error;
+      (s.climateRuns??=[]).push(record);
+      conversations.save(s);
+      await tasks.startClimate({id:record.id,scope,planId,projectName:s.definition.name});
+      return preview(s).run;
     }finally{active.delete(scope)}
   }
   return {preview,handle};

@@ -1,14 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {climateActions,c3Option} from "./c3-flow.mjs";
+import {TaskManager} from "./tasks.mjs";
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {climateActions,c3Option,buildClimate} from "./c3-flow.mjs";
 
 const args={scope:"a",planId:"plan"};
-function fixture(build){
-  const s={scope:"a",mode:"auto",kind:"none",text:"桌面温湿度计，左侧按键，0x45",definition:{key:"key",planId:"plan"}};
+function fixture(build,root=mkdtempSync(join(tmpdir(),"mm-c3-task-")),restored){
+  const tasks=new TaskManager({root});
+  const s=restored??{scope:"a",mode:"auto",kind:"none",text:"桌面温湿度计，左侧按键，0x45",definition:{key:"key",planId:"plan"}};
   const events=[],saved=[];
-  const actions=climateActions({build,bin:()=>"cli",key:()=>"key",audit:{append:e=>events.push(e.type)},
+  const actions=climateActions({tasks,build,bin:()=>"cli",key:()=>"key",audit:{append:e=>events.push(e.type)},
     conversations:{state:()=>s,save:x=>saved.push(structuredClone(x))}});
-  return {s,events,saved,...actions};
+  return {s,events,saved,tasks,root,...actions};
 }
 test("C3 creation keeps alternatives explicit",()=>{
   assert.deepEqual(c3Option("桌面温湿度计，左侧按键，0x45"),{side:"left",address:69});
@@ -20,11 +25,13 @@ test("review failure remains visible after restoring the same draft",async()=>{
     for(const step of ["schematic","placement","routing"])await stage(step);
     return {failures:["clearance"],candidatePath:"copy",productionEligible:false};
   });
-  const result=await f.handle("c3-build",args);
+  const started=await f.handle("c3-build",args);
+  await f.tasks.waitForCompletion(started.id);
+  const result=f.preview(f.s).run;
   assert.deepEqual(f.events,["climate.start","climate.schematic","climate.placement","climate.routing","climate.review"]);
   assert.equal(result.stage,"待复核");
   assert.equal(f.preview(f.saved.at(-1)).run.candidatePath,"copy");
-  assert.equal(f.preview(f.saved[1]).run.stage,"已中断，可重新生成");
+  assert.equal(f.tasks.tasks.get(started.id).progress.message,"待复核");
   f.s.definition.planId="other";
   assert.equal(f.preview(f.s).run,undefined);
 });
@@ -37,8 +44,72 @@ test("discussion, stale plan and duplicate request never dispatch the builder",a
     await stage("placement");
   });
   await assert.rejects(f.handle("c3-build",{...args,planId:"old"}));
-  await assert.rejects(f.handle("c3-build",args),/模式/);
+  const started=await f.handle("c3-build",args);
+  const failed=await f.tasks.waitForCompletion(started.id);
+  assert.match(failed.error.message,/模式/);
   await assert.rejects(f.handle("c3-build",args));
   assert.equal(calls,1);
   assert.equal(f.events.at(-1),"climate.failed");
+});
+
+function stageFiles(dir,stage){
+  const work=join(dir,stage);
+  mkdirSync(join(work,"C3Climate.eprj3","pcb"),{recursive:true});
+  for(const file of ["design.json","geometry.json","build-report.json","readback.json","verification.json",
+      "placement.json","C3Climate.eprj3/pcb/PCB1.epcb2"])writeFileSync(join(work,file),stage);
+  return {work,verified:true};
+}
+
+test("cancel after placement, restore from disk and finish without duplicate writes",async()=>{
+  const root=mkdtempSync(join(tmpdir(),"mm-c3-resume-"));
+  const calls=[];
+  const entered=Promise.withResolvers(),release=Promise.withResolvers();
+  const tools={
+    schematic:async()=>{calls.push("sch");return stageFiles(root,"sch")},
+    placement:async()=>{
+      calls.push("pcb");entered.resolve();await release.promise;
+      return stageFiles(root,"pcb");
+    },
+    routing:async()=>{
+      calls.push("route");
+      const {work}=stageFiles(root,"route");
+      for(const file of ["route-review.json","route-input.json","native-placement.json"])writeFileSync(join(work,file),"{}");
+      return {failures:["clearance"],candidatePath:"candidate",summary:"待复核",evidence:join(work,"route-review.json")};
+    }
+  };
+  const build=(a,b,c,d,ctx)=>buildClimate(a,b,c,d,{...ctx,tools});
+  const first=fixture(build,root);
+  const {id}=await first.handle("c3-build",args);
+  await entered.promise;
+  await first.tasks.cancel(id);
+  release.resolve();
+  assert.equal((await first.tasks.waitForCompletion(id)).state,"cancelled");
+  const restored=fixture(build,root,first.saved.at(-1));
+  await restored.tasks.init();
+  assert.ok(restored.preview(restored.s).run.canResume);
+  await restored.tasks.resume(id);
+  const task=await restored.tasks.waitForCompletion(id);
+  assert.equal(task.state,"completed");
+  assert.equal(task.progress.message,"待复核");
+  assert.equal(task.attempts,2);
+  assert.equal((await restored.tasks.resume(id)).status,"already_completed");
+  assert.deepEqual(calls,["sch","pcb","route"]);
+  assert.equal(restored.preview(restored.s).run.candidatePath,"candidate");
+});
+
+test("restart marks unfinished task interrupted, changed geometry prevents reuse",async()=>{
+  const f=fixture(async(a,b,c,d,ctx)=>buildClimate(a,b,c,d,{...ctx,tools:{
+    schematic:async()=>stageFiles(f.root,"sch"),placement:async()=>{throw Error("EDA offline")}
+  }}));
+  const {id}=await f.handle("c3-build",args);
+  await f.tasks.waitForCompletion(id);
+  const file=join(f.root,id,"task.json");
+  const task=JSON.parse(readFileSync(file));
+  writeFileSync(file,JSON.stringify({...task,state:"running"}));
+  const restored=fixture(buildClimate,f.root,f.saved.at(-1));
+  await restored.tasks.init();
+  assert.equal(restored.preview(restored.s).run.stage,"已中断");
+  writeFileSync(join(f.root,"sch","geometry.json"),"changed");
+  await restored.tasks.retry(id);
+  assert.match((await restored.tasks.waitForCompletion(id)).error.message,/已变更/);
 });

@@ -16,7 +16,7 @@ type Step = {
 type Evidence = { planId?: string; checks: [string, string][]; report: boolean }
 type Climate = {
   option?: { address: number; side: string }
-  run?: { stage: string; finished: boolean; summary?: string; candidatePath?: string }
+  run?: { id: string; canCancel?: boolean; canResume?: boolean; stage: string; finished: boolean; summary?: string; candidatePath?: string }
 }
 type Plan = {
   climate?: Climate
@@ -109,13 +109,24 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
     let live = true
     const timer = setInterval(() => {
       void window.makerMind?.('c3-status', { scope, planId }).then((climate: Climate) => {
-        if (live) setPlan(p => p?.planId === planId ? { ...p, climate } : p)
+        if (live) setPlan(p => p && p.planId === planId ? { ...p, climate } : p)
       }).catch(() => clearInterval(timer))
     }, 2500)
     return () => { live = false; clearInterval(timer) }
   }, [scope, planId, tracking, !!plan?.climate])
   if (!text || !plan) return null
   const { option, run } = plan.climate ?? {}
+  const controlClimate = async (action: 'task-cancel' | 'task-resume') => {
+    if (!run) return
+    setResult('')
+    try {
+      await window.makerMind?.(action, { id: run.id })
+      const climate = await window.makerMind?.('c3-status', { scope, planId })
+      setPlan(p => p && p.planId === planId ? { ...p, climate } : p)
+    } catch (e) {
+      setResult(String(e))
+    }
+  }
   const history = plan.history
   const pending = history?.pending
   const decide = async (action: string, id: string) => {
@@ -148,6 +159,8 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
     </div>}
     {run && <div role="status" className="break-words">
       <p>组合板 · {run.stage}</p><p>{run.summary}</p>
+      {run.canCancel && <Button size="sm" variant="outline" onClick={() => void controlClimate('task-cancel')}>取消组合板任务</Button>}
+      {run.canResume && option && <Button size="sm" onClick={() => void controlClimate('task-resume')}>从已保存阶段继续</Button>}
       {run.candidatePath && <Button size="sm" variant="outline" onClick={() =>
         void window.makerMind?.('c3-show', { scope, planId }).catch(e => setResult(String(e)))}>查看工程副本</Button>}
     </div>}

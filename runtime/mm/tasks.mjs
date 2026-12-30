@@ -60,6 +60,7 @@ export class TaskManager {
     this.createId = createId;
     this.tasks = new Map();
     this.active = new Map();
+    this.pendingWrites = new Map();
     this.loaded = false;
   }
 
@@ -111,6 +112,15 @@ export class TaskManager {
   }
 
   async persist(task) {
+    const previous=this.pendingWrites.get(task.id)??Promise.resolve();
+    const write=previous.catch(()=>{}).then(()=>this.writeTask(task));
+    this.pendingWrites.set(task.id,write);
+    try{await write}finally{
+      if(this.pendingWrites.get(task.id)===write)this.pendingWrites.delete(task.id);
+    }
+  }
+
+  async writeTask(task) {
     const folder = this.taskFolder(task.id);
     await mkdir(folder, { recursive: true });
     const path = join(folder, "task.json");
@@ -140,7 +150,21 @@ export class TaskManager {
     });
   }
 
+  async startClimate({id,scope,planId,projectName}) {
+    await this.init();
+    const now=this.now();
+    const task={id,transactionId:id,kind:"climate-build",scope,planId,projectName,
+      title:"C3 组合板生成与复核",state:"queued",stage:"queued",attempts:0,
+      progress:{completed:0,total:3,percent:0,message:"等待生成",updatedAt:now},
+      createdAt:now,updatedAt:now};
+    await this.persist(task);
+    await this.recordAudit("task.created",task);
+    this.dispatch(task,"apply","initial");
+    return this.publicTask(task);
+  }
+
   async canResumeTask(task) {
+    if(task?.kind==="climate-build")return !!task.scope&&!!task.planId;
     if (!task?.transactionId || !this.mutations?.get) return false;
     try {
       const transaction = await this.mutations.get(task.transactionId);
@@ -179,7 +203,7 @@ export class TaskManager {
       canCancel: active,
       canResume: resumable,
       canRetry: resumable,
-      canReapply: task.state === "completed" || resumable,
+      canReapply: task.kind!=="climate-build" && (task.state === "completed" || resumable),
     };
   }
 
@@ -284,6 +308,7 @@ export class TaskManager {
   }
 
   dispatch(task, mode, counter) {
+    if(this.active.has(task.id))throw taskError("BUSY","该任务正在执行中");
     const controller = new AbortController();
     const promise = this.run(task, mode, counter, controller.signal).finally(() => {
       this.active.delete(task.id);
@@ -304,8 +329,8 @@ export class TaskManager {
     task.progress = {
       ...task.progress,
       completed: Math.max(0, Number(task.progress?.completed) || 0),
-      percent: 1,
-      message: mode === "resume" ? "正在核对已完成操作" : "正在启动受控变更任务",
+      percent: task.kind==="climate-build"?task.progress.percent:1,
+      message: mode === "resume" ? "正在核对已完成操作" : task.kind==="climate-build"?"准备生成组合板":"正在启动受控变更任务",
       updatedAt: timestamp,
     };
     await this.persist(task);
@@ -343,8 +368,9 @@ export class TaskManager {
         await this.persist(task);
         await this.recordAudit("task.progress", task);
       };
-      const transaction =
-        mode === "resume"
+      const transaction = task.kind==="climate-build"
+        ? await this.climateRunner(task,{signal,onProgress})
+        : mode === "resume"
           ? await this.mutations.resume(task.transactionId, { signal, onProgress })
           : await this.mutations.apply(task.transactionId, { signal, onProgress });
       task.state = "completed";
@@ -354,7 +380,7 @@ export class TaskManager {
         completed: transaction.changeCount || task.progress?.total || 1,
         total: transaction.changeCount || task.progress?.total || 1,
         percent: 100,
-        message: "任务完成并已回读验证",
+        message: transaction.reviewMessage || "任务完成并已回读验证",
         updatedAt: this.now(),
       };
       task.resultRef = {
@@ -365,7 +391,7 @@ export class TaskManager {
       task.resumable = false;
       task.completedAt = this.now();
       terminalReported = true;
-      await this.recordAudit("task.completed", task, { message: "候选副本已验证" });
+      await this.recordAudit("task.completed", task, { message: transaction.reviewMessage || "候选副本已验证" });
     } catch (error) {
       const cancelled =
         signal.aborted ||
@@ -415,9 +441,9 @@ export class TaskManager {
         message: "正在等待当前官方调用结束并停止后续阶段",
         updatedAt: this.now(),
       };
+      active.controller.abort(taskError("CANCELLED", "任务已取消"));
       await this.persist(task);
       await this.recordAudit("task.cancel_requested", task);
-      active.controller.abort(taskError("CANCELLED", "任务已取消"));
     }
     return this.publicTask(task);
   }

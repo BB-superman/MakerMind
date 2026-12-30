@@ -11,6 +11,11 @@
 // Pair coverage measures the union of same-layer parallel projections within
 // edge-gap limits on each arm; compare the smaller fraction. Length = planar sum.
 // Optional minWidthByNet, minEdgeMm, minSegmentMm, maxBends, maxDetourRatio.
+// Body pass-through = centreline inside same-side rotated body of unrelated net.
+// Dense pad rules densePitchMm + minEscapeMm use pad width,height and angle
+// (degrees) at a centred exit. Negative straightMm means inside pad shadow.
+// Via purpose test/thermal/stitch/plane or test:true exempts transition review.
+// maxParallelMm + parallelGapMm target adjacent runs outside declared pairs.
 // A missing metric is null. Hard defects score zero, quality penalties are
 // absolute (no dilution by adding tracks), not a production qualification.
 import {edgeGap} from "./copper-review.mjs";
@@ -285,6 +290,126 @@ export function measureRouting(board={},rules={}){
     if(gap!==null&&gap<r.minGapMm-eps)signal("PAIR_GAP","hard",pair,gap,r.minGapMm,"差分边距过小","拉开并行段");
     if(fraction<r.minCoverage-eps)signal("PAIR_COVERAGE","hard",pair,fraction,r.minCoverage,"同层有效耦合不足","恢复成对走线");
   }
+  routingDetails(board,rules,nets,lines,nodes,measurements,route,signal,missing);
   const score=k=>hard.has(k)?0:unknown.has(k)?null:Math.max(0,100-cost[k]);
   return {metrics:{routing:score("routing"),signal:score("signal")},issues,measurements};
+}
+
+// Clip the centreline in the rotated local frame. Tangency with the edge of a
+// body is not a traversal. A positive-length overlap is a review, not a short.
+function bodySpan(t,p){
+  const angle=(p.angle??0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+  const q=diff(t.a,viaPoint(p));
+  let lo=0,hi=t.length;
+  for(const [axis,r] of [[[c,s],p.width/2],[[-s,c],p.height/2]]){
+    const x=dot(q,axis),d=dot(t.unit,axis);
+    if(Math.abs(d)<eps){
+      if(Math.abs(x)>=r-eps)return 0;
+      continue;
+    }
+    const a=(-r-x)/d,b=(r-x)/d;
+    lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));
+  }
+  return Math.max(0,hi-lo);
+}
+function routingDetails(board,rules,nets,lines,nodes,out,route,signal,missing){
+  const pads=board.pads??[];
+  out.bodyCrossings=[];out.viaTransitions=[];out.escapes=[];out.parallelRuns=[];
+  for(const p of board.parts??[]){
+    if(p.mounted===false||p.dnp)continue;
+    if(!p.ref||![p.x,p.y,p.width,p.height,p.angle??0].every(finite)||p.width<=0||p.height<=0||p.layer==null){
+      missing(route,"BODY",p);continue;
+    }
+    const connected=new Set(pads.filter(x=>x.ref===p.ref).map(x=>x.net));
+    for(const t of lines){
+      if(t.layer!==p.layer||connected.has(t.net))continue;
+      const length=bodySpan(t,p);
+      if(length<=eps)continue;
+      out.bodyCrossings.push({ref:p.ref,net:t.net,layer:t.layer,track:t.ref,lengthMm:length});
+      route("BODY_CROSSING","quality",{...t,ref:p.ref},length,0,"无关走线穿过同面器件投影","确认底部走线限制及绕行空间");
+    }
+  }
+  for(const n of nets.values())for(const v of n.vias){
+    const layers=new Set(n.tracks.filter(t=>edgeGap(t,v)<=eps).map(t=>t.layer));
+    const protectedVia=!!rules.planes?.[n.net]||v.test===true||v.testPoint===true||
+      ["test","plane","thermal","stitch"].includes(v.purpose);
+    out.viaTransitions.push({ref:v.ref,net:n.net,layers:[...layers],protected:protectedVia});
+    if(!protectedVia&&layers.size<2)
+      route("NO_LAYER_CHANGE","quality",v,layers.size,2,"同网线仅接一层或未接入过孔","先核实平面、测试与热用途再审查冗余孔");
+  }
+  if(rules.densePitchMm!==undefined||rules.minEscapeMm!==undefined){
+    if(!finite(rules.densePitchMm)||rules.densePitchMm<=0||!finite(rules.minEscapeMm)||rules.minEscapeMm<0)
+      missing(route,"ESCAPE_RULE");
+    else for(const p of pads){
+      if(!p.net||!p.ref||p.hole)continue;
+      const peers=pads.filter(q=>q!==p&&q.ref===p.ref&&q.layer===p.layer);
+      const pitch=Math.min(...peers.map(q=>dist(viaPoint(p),viaPoint(q))));
+      if(pitch>rules.densePitchMm+eps)continue;
+      if(![p.width,p.height,p.angle??0].every(finite)||p.width<=0||p.height<=0){
+        missing(route,"ESCAPE_PAD",p);continue;
+      }
+      const origin=viaPoint(p),start=nodes.get(key(p.net,p.layer,origin));
+      if(!start?.length){
+        if(!rules.planes?.[p.net])missing(route,"ESCAPE_ORIGIN",p);
+        continue;
+      }
+      for(const {row,dir} of start){
+        let length=row.length,prev=row;
+        // Join collinear splits up to the first turn, branch or end.
+        for(;;){
+          const end=origin.map((x,i)=>x+length*dir[i]);
+          const edges=nodes.get(key(p.net,p.layer,end));
+          if(edges?.length!==2)break;
+          const next=edges.find(x=>x.row!==prev);
+          if(!next||dot(next.dir,dir)<1-eps)break;
+          prev=next.row;length+=prev.length;
+        }
+        const a=(p.angle??0)*Math.PI/180;
+        const shadow=Math.min(p.width/2/Math.abs(dot(dir,[Math.cos(a),Math.sin(a)])),
+          p.height/2/Math.abs(dot(dir,[-Math.sin(a),Math.cos(a)])));
+        const clear=length-shadow;
+        out.escapes.push({ref:p.ref,pin:p.pin,net:p.net,pitchMm:pitch,shadowMm:shadow,straightMm:clear});
+        if(clear<rules.minEscapeMm-eps)
+          route(clear<-eps?"PAD_SHADOW":"DENSE_ESCAPE","quality",p,clear,rules.minEscapeMm,
+            "密脚出口在焊盘投影内或盘外直段不足","将首折移出焊盘并检查相邻脚出口");
+      }
+    }
+  }
+  if(rules.maxParallelMm===undefined&&rules.parallelGapMm===undefined)return;
+  if(![rules.maxParallelMm,rules.parallelGapMm].every(x=>finite(x)&&x>=0)){
+    missing(signal,"PARALLEL_RULE");return;
+  }
+  // Group by both infinite lines, so splitting either neighbour cannot hide
+  // a long continuous parallel span, or combine separate corridors.
+  const groups=new Map();
+  for(let i=0;i<lines.length;i++)for(let j=0;j<i;j++){
+    let a=lines[i],b=lines[j];
+    if(a.net===b.net||a.layer!==b.layer||Math.abs(cross(a.unit,b.unit))>eps)continue;
+    if(a.net>b.net)[a,b]=[b,a];
+    if(rules.differentialPairs?.some(r=>(r.p===a.net&&r.n===b.net)||(r.p===b.net&&r.n===a.net)))continue;
+    const u=a.unit[0]<-eps||Math.abs(a.unit[0])<=eps&&a.unit[1]<0?a.unit.map(x=>-x):a.unit;
+    const gap=Math.abs(cross(u,diff(a.a,b.a)))-(a.width+b.width)/2;
+    if(gap>rules.parallelGapMm+eps)continue;
+    const span=t=>[dot(u,t.a),dot(u,t.b)].sort((x,y)=>x-y);
+    const [x,y]=span(a),[s,t]=span(b),lo=Math.max(x,s),hi=Math.min(y,t);
+    if(hi-lo<=eps)continue;
+    const id=JSON.stringify([a.net,b.net,a.layer,...[...u,cross(u,a.a),cross(u,b.a)].map(x=>Math.round(x/eps))]);
+    if(!groups.has(id))groups.set(id,[]);
+    groups.get(id).push({lo,hi,gap,a,b});
+  }
+  for(const spans of groups.values()){
+    let run;
+    function finish(){
+      if(!run)return;
+      const {a,b,gap,hi,lo}=run,length=hi-lo;
+      out.parallelRuns.push({nets:[a.net,b.net],layer:a.layer,lengthMm:length,minGapMm:gap});
+      if(length>rules.maxParallelMm+eps)signal("ADJACENT_PARALLEL","quality",a,length,rules.maxParallelMm,
+        "与 "+b.net+" 的近距平行段过长","增加边距或错开并行区域");
+    }
+    for(const s of spans.sort((a,b)=>a.lo-b.lo)){
+      if(!run||s.lo>run.hi+eps){finish();run={...s}}
+      else {run.hi=Math.max(run.hi,s.hi);run.gap=Math.min(run.gap,s.gap)}
+    }
+    finish();
+  }
 }

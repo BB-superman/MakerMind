@@ -1,3 +1,4 @@
+import {carrierSpec,buildCarrier} from "./carrier.mjs";
 import {candidateManifest,onlineStageCode} from "./online-write.mjs";
 import {definitionKey,saveDefinition,bindDefinition} from "./product-definition.mjs";
 import {prepareChat} from './chat-prepare.mjs';
@@ -705,12 +706,22 @@ export async function startMakerMind() {
       !/^file:.*\/renderer\/index\.html(?:[?#]|$)/.test(frame.url)
     )
       throw Error("非本地工作台");
+    if (op === "carrier-build") {
+      const s=conversations.state(args.scope);
+      const spec=carrierSpec(s.text);
+      if(!spec || s.kind!=="none" || s.mode!=="auto" || s.running || s.onlineWrite ||
+          s.definition?.key!==definitionKey(s) || s.definition.planId!==args.planId)
+        throw Error("请先在自动模式确认最新立项");
+      const result=await buildCarrier(blockService,spec);
+      await shell.showItemInFolder(result.candidatePath);
+      return result;
+    }
     if (op === "plan-preview") {
       const s=conversations.state(args.scope);
       if(!["none","draft"].includes(s.kind)||!s.text)throw Error("请先描述产品需求");
       if(s.definition?.key===definitionKey(s)){
         const saved=plans.get("definition:"+s.scope);
-        if(saved?.planId===s.definition.planId)return saved;
+        if(saved?.planId===s.definition.planId)return {...saved,carrier:s.mode==="auto"?carrierSpec(s.text):undefined};
       }
       return develop({projectId:s.scope,name:"需求草稿",version:0,items:draftRequirements(s)},"draft");
     }

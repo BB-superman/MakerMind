@@ -380,79 +380,7 @@ export class BlockService {
     }
   }
 
-  async instantiate({ projectName, modules, signal = AbortSignal.timeout(180000) }) {
-    await this.registry.init();
-    const name = cleanText(projectName, 80);
-    if (!SAFE_PROJECT_NAME.test(name)) throw Error("模块候选工程名称无效");
-    if (!Array.isArray(modules) || modules.length < 1 || modules.length > MAX_BLOCK_INSTANCES) {
-      throw Error(`一次模块组合必须包含 1 到 ${MAX_BLOCK_INSTANCES} 个模块`);
-    }
-    const manifests = [];
-    const instances = [];
-    let totalParts = 0;
-    for (const input of modules) {
-      const blockId = cleanText(input?.blockId, 160);
-      const manifest = await this.registry.get(blockId);
-      if (!manifest) throw Error(`标准模块不存在：${blockId}`);
-      if (manifest.constraints?.requiresDeviceBinding) {
-        throw Error(`模块 ${manifest.name} 需要器件绑定，当前标准模块实例化暂不支持`);
-      }
-      instances.push(normalizeInstance(input, manifest));
-      manifests.push(manifest);
-      totalParts += manifest.parts.length;
-    }
-    if (totalParts > MAX_PARTS) {
-      throw Error(`模块组合总器件数 ${totalParts} 超过当前官方原理图上限 ${MAX_PARTS}`);
-    }
-    const id = this.createId();
-    const transactionRoot = resolve(this.root, id);
-    if (!transactionRoot.startsWith(this.root)) throw Error("模块候选目录越界");
-    mkdirSync(transactionRoot, { recursive: true });
-    const workRoot = join(transactionRoot, "work");
-    const candidateRoot = join(transactionRoot, "candidate");
-    mkdirSync(workRoot, { recursive: true });
-    mkdirSync(candidateRoot, { recursive: true });
-    let target = join(workRoot, "empty.json");
-    writeFileSync(target, "{}", "utf8");
-    const applyResults = [];
-    for (let index = 0; index < instances.length; index++) {
-      const instance = instances[index];
-      const manifest = manifests[index];
-      const output = join(workRoot, `module-${index + 1}.json`);
-      const args = [
-        "apply",
-        manifest.name,
-        "--to",
-        target,
-        "--out",
-        output,
-        "--json",
-      ];
-      const paramText = Object.entries(instance.params)
-        .map(([key, value]) => `${key}=${value}`)
-        .join(",");
-      if (paramText) args.push("--set", paramText);
-      const netText = Object.entries(instance.netRenames)
-        .map(([from, to]) => `${from}=${to}`)
-        .join(",");
-      if (netText) args.push("--net", netText);
-      const { stdout } = await this.runOfficialScript("recipe.js", args, signal);
-      let applyResult;
-      try {
-        applyResult = JSON.parse(stdout);
-      } catch {
-        throw Error(`官方 recipe ${manifest.name} 未返回有效 JSON`);
-      }
-      applyResults.push(applyResult);
-      target = output;
-    }
-    const resolved = JSON.parse(readFileSync(target, "utf8"));
-    resolved.name = name;
-    resolved.board = {
-      width: Number(resolved.board?.width) || 1200,
-      height: Number(resolved.board?.height) || 800,
-      layers: Number(resolved.board?.layers) || 2,
-    };
+  async buildSchematic(resolved,name,workRoot,candidateRoot,signal) {
     const blocks = (resolved.blocks || []).filter(
       (block) => Array.isArray(block.parts) && block.parts.length,
     );
@@ -526,6 +454,83 @@ export class BlockService {
       signal,
     );
     if (!existsSync(candidatePath)) throw Error("官方模块构建未生成候选工程");
+    return candidatePath;
+  }
+
+  async instantiate({ projectName, modules, signal = AbortSignal.timeout(180000) }) {
+    await this.registry.init();
+    const name = cleanText(projectName, 80);
+    if (!SAFE_PROJECT_NAME.test(name)) throw Error("模块候选工程名称无效");
+    if (!Array.isArray(modules) || modules.length < 1 || modules.length > MAX_BLOCK_INSTANCES) {
+      throw Error(`一次模块组合必须包含 1 到 ${MAX_BLOCK_INSTANCES} 个模块`);
+    }
+    const manifests = [];
+    const instances = [];
+    let totalParts = 0;
+    for (const input of modules) {
+      const blockId = cleanText(input?.blockId, 160);
+      const manifest = await this.registry.get(blockId);
+      if (!manifest) throw Error(`标准模块不存在：${blockId}`);
+      if (manifest.constraints?.requiresDeviceBinding) {
+        throw Error(`模块 ${manifest.name} 需要器件绑定，当前标准模块实例化暂不支持`);
+      }
+      instances.push(normalizeInstance(input, manifest));
+      manifests.push(manifest);
+      totalParts += manifest.parts.length;
+    }
+    if (totalParts > MAX_PARTS) {
+      throw Error(`模块组合总器件数 ${totalParts} 超过当前官方原理图上限 ${MAX_PARTS}`);
+    }
+    const id = this.createId();
+    const transactionRoot = resolve(this.root, id);
+    if (!transactionRoot.startsWith(this.root)) throw Error("模块候选目录越界");
+    mkdirSync(transactionRoot, { recursive: true });
+    const workRoot = join(transactionRoot, "work");
+    const candidateRoot = join(transactionRoot, "candidate");
+    mkdirSync(workRoot, { recursive: true });
+    mkdirSync(candidateRoot, { recursive: true });
+    let target = join(workRoot, "empty.json");
+    writeFileSync(target, "{}", "utf8");
+    const applyResults = [];
+    for (let index = 0; index < instances.length; index++) {
+      const instance = instances[index];
+      const manifest = manifests[index];
+      const output = join(workRoot, `module-${index + 1}.json`);
+      const args = [
+        "apply",
+        manifest.name,
+        "--to",
+        target,
+        "--out",
+        output,
+        "--json",
+      ];
+      const paramText = Object.entries(instance.params)
+        .map(([key, value]) => `${key}=${value}`)
+        .join(",");
+      if (paramText) args.push("--set", paramText);
+      const netText = Object.entries(instance.netRenames)
+        .map(([from, to]) => `${from}=${to}`)
+        .join(",");
+      if (netText) args.push("--net", netText);
+      const { stdout } = await this.runOfficialScript("recipe.js", args, signal);
+      let applyResult;
+      try {
+        applyResult = JSON.parse(stdout);
+      } catch {
+        throw Error(`官方 recipe ${manifest.name} 未返回有效 JSON`);
+      }
+      applyResults.push(applyResult);
+      target = output;
+    }
+    const resolved = JSON.parse(readFileSync(target, "utf8"));
+    resolved.name = name;
+    resolved.board = {
+      width: Number(resolved.board?.width) || 1200,
+      height: Number(resolved.board?.height) || 800,
+      layers: Number(resolved.board?.layers) || 2,
+    };
+    const candidatePath=await this.buildSchematic(resolved,name,workRoot,candidateRoot,signal);
     const expectedInstances = instances.map((instance, index) => ({
       manifest: manifests[index],
       instance,

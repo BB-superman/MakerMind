@@ -14,6 +14,7 @@ type Step = {
   verificationEvidence: { path: string; summary: string; version: number }[]
 }
 type Plan = {
+  carrier?: { ports: { module: string }[]; key?: { gpio: number } }
   planId: string
   name: string
   requirementsVersion: number
@@ -79,7 +80,10 @@ export function DevelopmentPlan({ scope, disabled }: { scope?: string; disabled?
 
 export function DraftPlan({ scope, text }: { scope: string; text: string }) {
   const [plan, setPlan] = useState<Plan>()
+  const [building, setBuilding] = useState(false)
+  const [result, setResult] = useState('')
   useEffect(() => {
+    setResult('')
     let live = true
     if (text) void window.makerMind?.('plan-preview', { scope })
       .then(p => { if (live) setPlan(p) })
@@ -89,6 +93,21 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
   if (!text || !plan) return null
   return <details className="max-h-44 overflow-y-auto text-xs">
     <summary>开发计划预览 · {plan.tasks.length} 步 · 尚未执行</summary>
+    {plan.carrier && <div className="space-y-1 py-1">
+      <p>转接板建议 · {plan.carrier.ports.map(p => p.module).join(' + ')}{plan.carrier.key && ' + 消抖按键'}</p>
+      <Button size="sm" variant="outline" disabled={building} onClick={async () => {
+        setBuilding(true)
+        try {
+          const draft = await window.makerMind?.('carrier-build', { scope, planId: plan.planId })
+          setResult(draft.notes.join(' ') + ' ' + draft.candidatePath)
+        } catch (e) {
+          setResult(String(e))
+        } finally {
+          setBuilding(false)
+        }
+      }}>{building ? '正在构建…' : '按已保存的 V' + plan.requirementsVersion + ' 生成本地转接板原理图'}</Button>
+      {result && <p role="status" className="break-all">{result}</p>}
+    </div> }
     {plan.impact.map((line, i) => <p key={i}>{line}</p>)}
     {plan.tasks.map(t => <p key={t.taskId}>{t.title} · {t.reason || '待确认'}</p>)}
   </details>

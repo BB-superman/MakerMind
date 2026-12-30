@@ -17,6 +17,11 @@ export function boardScene(text,native,job){
   const mm=n=>Number((n*.0254).toFixed(5));
   const xy=(x,y)=>[mm(x-left-w/2),mm(y-top+h/2)];
   for(const c of native.placement){
+    const body=job.parameters?.envelopes?.find(p=>p.ref===c.ref);
+    if(body){
+      bodies.push([body.xMm,body.yMm,body.widthMm,body.depthMm,body.heightMm,body.angle]);
+      continue;
+    }
     const part=job.heights.find(p=>p.ref===c.ref);
     const dims=part?.title.match(/_L([\d.]+)-W([\d.]+)-H/);
     const [x,y,angle=0]=c.at;

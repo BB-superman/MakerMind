@@ -288,6 +288,17 @@ async function run(job) {
     const lowerMm3=Math.abs(measureVolume(reopenedLower.clone().intersect(board.clone())));
     const lidMm3=Math.abs(measureVolume(reopenedLid.clone().translate(0,0,lowerHeightMm).intersect(board.clone())));
     checks.boardEnvelope={lowerMm3,lidMm3,passed:lowerMm3<0.001&&lidMm3<0.001};
+    if(job.parameters.envelopes?.length){
+      const lidInPlace=reopenedLid.clone().translate(0,0,lowerHeightMm);
+      const surface=data.baseThicknessMm+data.standoffHeightMm+data.board.thicknessMm;
+      const items=job.parameters.envelopes.map(({ref,widthMm,depthMm,heightMm,angle,xMm,yMm})=>{
+        const body=makeBaseBox(widthMm,depthMm,heightMm).rotate(angle,[0,0,0],[0,0,1]).translate(xMm,yMm,surface);
+        const lowerMm3=Math.abs(measureVolume(reopenedLower.clone().intersect(body.clone())));
+        const lidMm3=Math.abs(measureVolume(lidInPlace.clone().intersect(body.clone())));
+        return {ref,lowerMm3,lidMm3,passed:lowerMm3<0.001&&lidMm3<0.001};
+      });
+      checks.componentEnvelopes={items,passed:items.every(c=>c.passed)};
+    }
   }
   const passed =
     Object.values(checks).every(c=>c.passed)&&

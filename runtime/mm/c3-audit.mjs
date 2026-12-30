@@ -102,7 +102,19 @@ export function auditBoard(v,result){
     "接口仿真未完成，"+(sim.error||"缺少测量数据"),simFile,...inputs);
   add("shell","OpenCascade",status(shell?.stepReadback&&shell.boardEnvelope?.passed&&shell.frontPort?.passed&&
     evidence[step]===v.snapshot.step&&shell.openings.every(o=>o.matched)),"板体、USB 开孔与上盖孔位",step,"shell-status.json");
-  add("assembly","MakerMind","unverified","缺少高度的器件 "+(shell?.missingHeights?.length??"未知"),"shell-status.json");
+  const bodies=shell?.componentEnvelopes;
+  const clashes=bodies?.items.filter(c=>!c.passed).map(c=>c.ref)??[];
+  if(bodies){
+    const lower="enclosure/lower-shell.step",lid="enclosure/lid.step";
+    source(lower);source(lid);source("cad-job.json");
+    add("componentEnvelopes","OpenCascade",status(bodies.passed&&!clashes.length&&bodies.items.length&&
+      evidence[lower]&&evidence[lid]&&evidence["cad-job.json"]&&native),
+      "已检查 "+bodies.items.length+" 个顶面器件包络与上下壳"+(clashes.length?"，干涉 "+clashes.join("、"):""),
+      "shell-status.json","native-placement.json","cad-job.json",lower,lid);
+  }
+  add("assembly","MakerMind",clashes.length?"failed":"unverified",
+    "缺少高度的器件 "+(shell?.missingHeights?.length??"未知")+
+    (shell?.uncheckedEnvelopes?.length?"，未检查包络 "+shell.uncheckedEnvelopes.join("、"):""),"shell-status.json");
   let mapping=false;
   try{mapping=!!header&&evidence["firmware/include/climate_mapping.h"]===v.snapshot.firmware&&
     JSON.stringify(climateSpec(native,options.displayAddress))===JSON.stringify(fw.interfaces)}catch{}

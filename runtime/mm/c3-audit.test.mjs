@@ -34,6 +34,14 @@ test("repair never overwrites an existing image",()=>{
   assert.equal(repairImage(v,result).applied,false);
   assert.equal(readFileSync(file,"utf8"),"original");
 });
+test("component collision fails assembly even with no unknown heights",()=>{
+  const {root,v,result}=fixture();
+  writeFileSync(join(root,"shell-status.json"),JSON.stringify({missingHeights:[],
+    componentEnvelopes:{passed:false,items:[{ref:"U2",passed:false}]}}));
+  const {checks}=auditBoard(v,result);
+  assert.equal(checks.find(c=>c.id==="assembly").state,"failed");
+  assert.match(checks.find(c=>c.id==="componentEnvelopes").message,/干涉 U2/);
+});
 test("version, audit digest and counts survive AuditLog persistence",async()=>{
   const {root,v,result}=fixture();
   const audit=recordAudit(v,result);

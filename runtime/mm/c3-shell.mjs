@@ -3,6 +3,31 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {runCadWorker} from "./cross-domain.mjs";
 
 const mm=v=>Number((v*0.0254).toFixed(4));
+// Manufacturer upper bounds (mm), keyed to both SKU and MPN. See report 99.
+const outlinesBySku={
+  C51048199:["FRR0603F4701TS",3,1.7,.9,.55],
+  C25804:["0603WAF1002T5E",4,1.7,.9,.55],
+  C123727:["ERJ3EKF5101V",2,1.75,.95,.55],
+  C103419:["RTT03220JTP",5,1.7,.9,.55],
+  C51118:["AP2112K-3.3TRG1",14,3.1,3,1.4],
+  C2838502:["ESP32-C3-MINI-1-N4",33,13.35,16.75,2.55],
+  // Shell height only. The shield tabs below the PCB need their own model.
+  C165948:["TYPE-C-31-M-12",1,null,null,3.36]
+};
+export function componentSize(p){
+  const ref=p.Designator,title=p["3D Model Title"]||"",sku=p["Supplier Part"];
+  const known=outlinesBySku[sku];
+  if(known&&known[0]===p["Manufacturer Part"]){
+    const [mpn,page,widthMm,depthMm,heightMm]=known;
+    return {ref,title,widthMm,depthMm,heightMm,source:"datasheet-bound",sku,mpn,page,
+      url:"https://www.lcsc.com/datasheet/"+sku+".pdf"};
+  }
+  const height=title.match(/-H(\d+(?:\.\d+)?)(?:-|$)/);
+  const dims=title.match(/_L([\d.]+)-W([\d.]+)-H/);
+  return {ref,title,heightMm:height?Number(height[1]):null,
+    widthMm:dims?Number(dims[1]):null,depthMm:dims?Number(dims[2]):null,
+    source:height?"model-title":"unknown"};
+}
 export function climateShellJob(text,snapshot,outDir){
   const outlines=text.split(/\r?\n/).filter(line=>line.startsWith('{"type":"POLY"')&&line.includes('"polyType":"BOARD_OUTLINE"'));
   if(outlines.length!==1)throw Error("需要单一板框");
@@ -35,21 +60,30 @@ export function climateShellJob(text,snapshot,outDir){
     if(!chosen)throw Error("板角托台与焊盘冲突");
     standoffs.push(chosen);
   }
-  const heights=Object.values(snapshot.pcb.components).map(({props:p})=>{
-    const title=p["3D Model Title"]||"";
-    const height=title.match(/-H(\d+(?:\.\d+)?)(?:-|$)/);
-    return {ref:p.Designator,title,heightMm:height?Number(height[1]):null};
-  });
+  const props=Object.values(snapshot.pcb.components).map(c=>c.props);
+  const heights=props.map(componentSize);
+  const envelopes=[];
+  for(const [index,{ref,widthMm,depthMm,heightMm}] of heights.entries()){
+    const pose=snapshot.placement.find(c=>c.ref===ref);
+    if(pose?.layer!==1||!(widthMm>0&&depthMm>0&&heightMm>0))continue;
+    const transform=props[index]["3D Model Transform"]?.split(",").map(Number);
+    if(transform?.length!==9||!transform.every(Number.isFinite)||transform.slice(4,6).some(Boolean)||transform[8]!==0)continue;
+    const [x,y,angle=0]=pose.at;
+    const a=angle*Math.PI/180,dx=transform[6],dy=transform[7];
+    envelopes.push({ref,widthMm,depthMm,heightMm,angle,
+      ...point([x+dx*Math.cos(a)-dy*Math.sin(a),y+dx*Math.sin(a)+dy*Math.cos(a)])});
+  }
   const clearanceMm=0.6;
   const tallestKnown=Math.max(0,...heights.map(p=>p.heightMm??0));
   const innerHeightMm=Math.max(14,standoffHeightMm+board.thicknessMm+tallestKnown+1);
   const parameters={outerWidthMm:board.widthMm+2*(wallMm+clearanceMm),outerDepthMm:board.depthMm+2*(wallMm+clearanceMm),
     board,wallMm,baseThicknessMm,standoffHeightMm,lidThicknessMm:1.6,innerHeightMm,
-    frontPort,cutouts,standoffs};
+    frontPort,cutouts,standoffs,envelopes};
   return {schemaVersion:1,outDir,parameters,heights,centers,
     assumptions:["板厚按 1.6 mm，板角为无孔实心托台，仅按焊盘中心避让，固定方式待定。",
       "USB-C 开口按 12 × 5.4 mm，中心高出板面 1.6 mm。插头可达性待核对。",
-      "外接屏通过 J1 走线孔连接，按键需配键帽。高度来自模型标题，缺失值未推断。"]};
+      "外接屏通过 J1 走线孔连接，按键需配键帽。高度按型号和料号匹配尺寸图上界，其余读取模型标题，缺失值未推断。",
+      "包络仅核对顶面器件与上下壳，不含焊料、底面引脚、按键行程和插拔空间。"]};
 }
 
 export async function emitClimateShell(work,snapshot,workerScript,nodeExecutable){
@@ -64,6 +98,8 @@ export async function emitClimateShell(work,snapshot,workerScript,nodeExecutable
   const shell={freeHeightMm,knownClearances:job.heights.filter(p=>p.heightMm!==null)
     .map(p=>({ref:p.ref,clearanceMm:Number((freeHeightMm-p.heightMm).toFixed(3))})),generated:true,stepReadback:result.passed,assembly:"unverified",dimensions:result.dimensions,
     openings:result.openings,frontPort:result.readback.frontPort,boardEnvelope:result.readback.boardEnvelope,
+    componentEnvelopes:result.readback.componentEnvelopes,
+    uncheckedEnvelopes:job.heights.filter(p=>!job.parameters.envelopes.some(e=>p.ref===e.ref)).map(p=>p.ref),
     missingHeights:job.heights.filter(p=>p.heightMm===null).map(p=>p.ref),assumptions:job.assumptions};
   writeFileSync(join(work,"shell-status.json"),JSON.stringify(shell,null,2));
   return shell;

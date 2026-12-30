@@ -1,3 +1,4 @@
+import {scoreLayout} from "./layout-score.mjs";
 import {checkReferenceCircuit} from "./circuit-references.mjs";
 import {recommendBench} from "./functional-wish.mjs";
 import { previewOnlineParts } from "./online-parts.mjs";
@@ -1023,9 +1024,11 @@ export class WishService {
           await this.runOfficialScript("validate.js", ["--dir", projectPath], signal).catch(() => {
             throw Error("生成工程的独立结构校验未通过");
           });
+          const layoutScore=await scoreLayout(design,prepared.geometry,attemptRoot,signal);
           stagingProject = projectPath;
           summary = {
             ...candidateSummary,
+            layoutScore,
             attempts: planAttempts + routeAttempts,
             planAttempts,
             routeAttempts,

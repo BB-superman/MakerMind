@@ -380,7 +380,7 @@ export class BlockService {
     }
   }
 
-  async buildSchematic(resolved,name,workRoot,candidateRoot,signal) {
+  async buildSchematic(resolved,name,workRoot,candidateRoot,signal,preparePcb) {
     const blocks = (resolved.blocks || []).filter(
       (block) => Array.isArray(block.parts) && block.parts.length,
     );
@@ -409,7 +409,7 @@ export class BlockService {
       pcb: {
         ...(resolved.pcb && typeof resolved.pcb === "object" ? resolved.pcb : {}),
         mode: "routed",
-        place: initialPlace,
+        place: resolved.pcb?.place ?? initialPlace,
       },
     };
     const skeletonPath = join(workRoot, "skeleton.json");
@@ -432,9 +432,10 @@ export class BlockService {
       pcb: {
         ...(resolved.pcb && typeof resolved.pcb === "object" ? resolved.pcb : {}),
         mode: "routed",
-        place: initialPlace,
+        place: resolved.pcb?.place ?? initialPlace,
       },
     };
+    if(preparePcb)await preparePcb(design,geometry);
     const designPath = join(workRoot, "design.json");
     const candidatePath = join(candidateRoot, `${name}.eprj3`);
     const reportPath = join(workRoot, "build-report.json");

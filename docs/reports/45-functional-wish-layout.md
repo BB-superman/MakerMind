@@ -30,3 +30,11 @@ GPT-Pro gpt-6.3-astra 根据功能选择官方配方。预检用物化后的器�
 - 过滤传感器信号中的高频噪声。1 kΩ 和 100 nF，截止频率约 1591.55 Hz，交流测试台通过。实际带宽仍需结合信号确认。
 - 首次混合规格检索发现 J1 UUID 不一致。按规格分组查询后两个案例均通过在线只读核验，未放宽最终标识检查。临时脚本的通过标签固定写作 divider，第二例依据 rc-lowpass 配方和 J1/R1/C1/J2 清单核实。
 - 41 项定向测试通过。未新建或改写云工程，尚未对新逻辑做桌面端创建至重启的完整验收。多模块整机仅能讨论建议。
+
+## M15 外部评分工具接入
+
+固定上述 624599a7 版本。仅在用户机器上调用上游 tools/route_score.py 和 rules/lceda-rules.yaml，不随 MakerMind 分发。可执行 scripts/setup-layout-score.ps1 获取两份文件，或用 MAKERMIND_LAYOUT_SKILL 指定已有仓库，MAKERMIND_PYTHON 指定 Python。工具缺失时显示未评分。使用 Python 标准库，输入只写本地。
+
+runtime/mm/layout-score.mjs 将官方几何的焊盘及设计的走线、器件、过孔从 mil 转换到 mm，生成 layout-board.json 和 layout-score.json。接入本地许愿构建摘要及转接板设计候选。当前传入顶层器件，未提供铺铜几何。仅评论已有铜线，不能证明连通性或量产资格。
+
+带右侧按键的转接板候选 local-data/carriers/9c09d8db-fee1-4796-961c-aec4dee871c1 生成四线总线候选 8 段共 60.96 mm。上游脚本实测非标准方向、穿器件和锐角折返均为 0。未完成按键支路及铺铜，尚未写入实际 PCB。原理图仍由官方 schematic-only 构建。

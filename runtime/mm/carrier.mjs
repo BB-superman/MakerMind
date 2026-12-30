@@ -1,3 +1,4 @@
+import {scoreLayout} from "./layout-score.mjs";
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {join} from "node:path";
 
@@ -45,13 +46,32 @@ export async function buildCarrier(service,spec){
   const design=composeCarrier(spec,read);
   const work=join(service.root,service.createId());
   mkdirSync(work,{recursive:true});
-  const candidatePath=await service.buildSchematic(design,design.name,work,work,AbortSignal.timeout(90000));
+  const place={};
+  const x=spec.key?.side==="left"?1200:400;
+  spec.ports.forEach((port,i)=>{place[port.id]=[x,220+i*300,0]});
+  if(spec.key){
+    const mirror=v=>spec.key.side==="left"?1600-v:v;
+    Object.assign(place,{SW1:[mirror(1350),550,0],R1:[mirror(850),160,0],
+      C1:[mirror(1050),320,0],R2:[mirror(1050),160,0],J4:[mirror(1350),160,0]});
+  }
+  design.pcb={place};
+  let score;
+  const signal=AbortSignal.timeout(90000);
+  const candidatePath=await service.buildSchematic(design,design.name,work,work,signal,async (resolved,geometry)=>{
+    const headers=spec.ports.map(p=>geometry.footprints.find(f=>f.ref===p.id));
+    resolved.pcb.tracks=headers[0].pads.map(({net})=>({
+      net,layer:1,width:["3V3","GND"].includes(net)?20:10,
+      points:headers.map(h=>h.pads.find(p=>p.net===net).boardAt)
+    }));
+    score=await scoreLayout(resolved,geometry,work,signal);
+  });
   const notes=[
     "模块转接板原理图草稿，外部模块通过跳线连接，不按模块原生排针顺序直插。",
     "J1 由 QT Py USB 供电后的 3V3 输出供电。各四针接口依次为 3V3、SDA、SCL、GND。",
     ...spec.ports.map(p=>p.id+" "+p.module+" "+(p.role==="host"?"SDA GPIO"+p.sda+" / SCL GPIO"+p.scl:"目标地址 0x"+p.address.toString(16))),
     ...(spec.key?["J4.1 接 A1/GPIO3，J4.2 接地，低电平有效。"]:[]),
-    "需核实模块地址跳线、板载上拉合阻、供电余量、实物封装及接口方向。未布线，未通过制造检查。"
+    "design.json 含四线总线候选，未写入 PCB。需核实跳线、上拉、供电余量、封装和方向，未通过制造检查。",
+    score.status==="scored"?"lceda-layout-skill 总线候选评分 · "+score.metrics.total_lines+" 段，穿器件 "+score.metrics.component_passthrough_count+"，锐角折返 "+score.metrics.bends_acute_foldback_count:"未评分："+score.reason
   ];
   writeFileSync(join(work,"interfaces.json"),JSON.stringify({spec,notes,parts:design.parts.map(({id,pins})=>({id,pins}))},null,2));
   writeFileSync(join(work,"接线说明.txt"),notes.join("\r\n"));

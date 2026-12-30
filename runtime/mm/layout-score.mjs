@@ -4,6 +4,7 @@ import {promisify} from "node:util";
 import {existsSync,readFileSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {homedir} from "node:os";
+import {buildDesignConstraints,evaluateCandidate,diagnoseFailures} from "./design-loop.mjs";
 
 const mm=v=>Number((v*0.0254).toFixed(6));
 const xy=([x,y])=>({x_mm:mm(x),y_mm:mm(y)});
@@ -108,24 +109,55 @@ export async function routeInput(input,dir,signal,timeout=20000){
   return result;
 }
 
-export async function scoreLayout(design,geometry,dir,signal,nativeQuality){
+// The unfilled geometry checker cannot establish post-pour connectivity or DRC.
+export function evaluatePrePour(design,input,copper,quality,locked={}){
+  const plane=input.ground_plane==="GND"?"GND":null;
+  const {fingerprint}=buildDesignConstraints({
+    board:design.board,layers:design.board?.layers,locked,plane,
+    pads:input.pads.map(p=>[p.id,p.net,p.layer_id,p.width_mm,p.height_mm]).sort()
+  });
+  const checks={locks:Object.entries(locked).every(([id,pose])=>
+    Array.isArray(pose)&&JSON.stringify(design.pcb.place[id])===JSON.stringify(pose))};
+  const issues=[];
+  if(quality?.blockers.length){
+    checks.geometry=false;
+    issues.push(...quality.blockers.map(code=>({code})));
+  }
+  let deferred=[];
+  if(copper?.opens&&Array.isArray(copper.shorts)&&copper.pads>0){
+    const opens=Object.keys(copper.opens);
+    deferred=opens.filter(net=>net===plane);
+    const disconnected=opens.filter(net=>net!==plane);
+    checks.signalsConnected=!disconnected.length;
+    checks.noShorts=!copper.shorts.length;
+    issues.push(...disconnected.map(net=>({code:"signalsConnected",net,groups:copper.opens[net]})),
+      ...copper.shorts.map(([a,net,b,otherNet])=>({code:"noShorts",net,otherNet,objects:[a,b]})));
+  }
+  const rating=evaluateCandidate({id:design.name,stage:"prePour",fingerprint,checks});
+  const feedback=issues.filter(i=>i.objects||i.groups).slice(0,8).map(i=>i.objects
+    ?"异网短路 "+i.net+" / "+i.otherNet+" ("+i.objects.join(", ")+")"
+    :"断网 "+i.net+" "+JSON.stringify(i.groups).slice(0,180)).join("；");
+  return {...rating,checks,deferred,feedback,issues:diagnoseFailures({issues})};
+}
+
+export async function scoreLayout(design,geometry,dir,signal,nativeQuality,{carrier=false,locked={}}={}){
   const root=process.env.MAKERMIND_LAYOUT_SKILL || join(process.env.LOCALAPPDATA||homedir(),"MakerMind","tools","lceda-layout-skill-624599a7");
   const script=join(root,"tools","route_score.py");
   const python=pythonPath();
   const board=join(dir,"layout-board.json"),out=join(dir,"layout-score.json");
-  let copper,quality=nativeQuality;
+  let copper,evaluation,quality=nativeQuality;
   try{
     const input=scoreInput(design,geometry);
-    if(!input.lines.length)return {status:"unrouted",quality};
+    if(design.pcb.ground_plane==="GND")input.ground_plane="GND";
     writeFileSync(board,JSON.stringify(input));
-    if(design.name==="ThermoCarrier"){
+    if(!nativeQuality){
       copper=await checkCopper(board,python,signal);
-      if(copper.status==="failed")copper=await repairCarrier(design,geometry,dir,python,copper,signal);
+      if(carrier&&copper.status==="failed")copper=await repairCarrier(design,geometry,dir,python,copper,signal);
       writeFileSync(join(dir,"copper-check.json"),JSON.stringify(copper,null,2));
     }
     if(!quality){
       const {boardQuality}=await import("./c3-tools.mjs");
-      const tracks=design.pcb.tracks.flatMap(({net,layer,width,points})=>points.slice(1).map(([x2,y2],i)=>({
+      const tracks=(design.pcb.tracks??[]).flatMap(({net,layer,width,points})=>points.slice(1).map(([x2,y2],i)=>({
         net,layer,width,x1:points[i][0],y1:points[i][1],x2,y2
       })));
       const vias=(design.pcb.vias??[]).map(({net,at:[x,y]})=>({net,x,y}));
@@ -133,13 +165,18 @@ export async function scoreLayout(design,geometry,dir,signal,nativeQuality){
       quality=boardQuality({tracks,vias,pads});
       writeFileSync(join(dir,"board-quality.json"),JSON.stringify(quality,null,2));
     }
-    if(!existsSync(script))return {copper,quality,status:"unavailable",reason:"未安装 lceda-layout-skill"};
+    if(!nativeQuality){
+      evaluation=evaluatePrePour(design,input,copper,quality,locked);
+      writeFileSync(join(dir,"evaluation-v2.json"),JSON.stringify(evaluation,null,2));
+    }
+    if(!design.pcb.tracks?.length)return {copper,quality,evaluation,status:"unrouted"};
+    if(!existsSync(script))return {copper,quality,evaluation,status:"unavailable",reason:"未安装 lceda-layout-skill"};
     await promisify(execFile)(python,["-I","-X","utf8",script,"--board",board,"--rules",join(root,"rules","lceda-rules.yaml"),"--output",out],
       {windowsHide:true,timeout:30000,signal});
     const audit=JSON.parse(readFileSync(out,"utf8"));
-    return {copper,quality,status:"scored",tool:"lceda-layout-skill",metrics:audit.metrics,cost:audit.cost_score.total,coverage:audit.coverage,report:out};
+    return {copper,quality,evaluation,status:"scored",tool:"lceda-layout-skill",metrics:audit.metrics,cost:audit.cost_score.total,coverage:audit.coverage,report:out};
   }catch(e){
     if(signal?.aborted)throw e;
-    return {copper,quality,status:"unavailable",reason:e.message};
+    return {copper,quality,evaluation,status:"unavailable",reason:e.message};
   }
 }

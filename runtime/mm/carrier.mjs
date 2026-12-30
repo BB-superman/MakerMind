@@ -56,6 +56,7 @@ export async function buildCarrier(service,spec,cadWorker){
   if(spec.key)Object.assign(place,{SW1:at(1350,550,180),R1:at(850,160),
     C1:at(1050,320,180),R2:at(1050,160),J4:at(1350,160)});
   design.pcb={place};
+  const options={carrier:true,locked:Object.fromEntries((spec.locks??[]).map(ref=>[ref,place[ref]]))};
   let score,route,placementNote;
   const signal=AbortSignal.timeout(90000);
   let candidatePath=await service.buildSchematic(design,design.name,work,work,signal,async (resolved,geometry)=>{
@@ -71,11 +72,13 @@ export async function buildCarrier(service,spec,cadWorker){
       }));
       if(spec.key)routeButton(resolved.pcb.tracks,geometry,left,design.board.width);
     }
-    score=await scoreLayout(resolved,geometry,work,signal);
+    score=await scoreLayout(resolved,geometry,work,signal,undefined,options);
+    if(score.evaluation?.feedback)throw Error("转接板补线后仍未通过："+score.evaluation.feedback);
+    if(score.evaluation?.checks.locks===false)throw Error("转接板器件锁定位置无效");
     if(route.complete && score.status==="scored" && score.copper?.status==="checked"){
       const candidate=localCandidate(resolved,geometry,spec.locks);
       if(candidate){
-        const choice=await comparePlacement(service,resolved,work,signal,candidate,score);
+        const choice=await comparePlacement(service,resolved,work,signal,candidate,score,options);
         placementNote=choice
           ?"布局优化 · "+candidate.moved.join("、")+" 位置已调整，评分 "+score.cost+" → "+choice.score.cost
           :"保留初始布局，候选未获采用，详见 placement.json";
@@ -108,6 +111,7 @@ export async function buildCarrier(service,spec,cadWorker){
     "需核实跳线、上拉、供电余量、封装和方向，未通过制造检查。",
     "焊盘回读 · "+pads.summary,
     score.copper?.summary??"铜箔几何预检未执行",
+    ...(score.evaluation?.blockers.length?["铺铜前候选仍需修复："+score.quality.blockers.join("、")]:[]),
     score.status==="scored"?"lceda-layout-skill 走线候选评分 · "+score.metrics.total_lines+" 段，穿器件 "+score.metrics.component_passthrough_count+"，锐角折返 "+score.metrics.bends_acute_foldback_count:"未评分："+score.reason
   ];
   writeFileSync(join(work,"interfaces.json"),JSON.stringify({spec,notes,parts:design.parts.map(({id,pins})=>({id,pins}))},null,2));
@@ -134,7 +138,7 @@ function routeButton(tracks,geometry,left,width){
     point(1450,260),point(1400,210),pad("J4","GND"));
 }
 
-async function comparePlacement(service,baseline,work,signal,candidate,original){
+async function comparePlacement(service,baseline,work,signal,candidate,original,options){
   const dir=join(work,"placement-trial");
   mkdirSync(dir);
   const record={candidate,original:{cost:original.cost,vias:baseline.pcb.vias.length},selected:false};
@@ -156,8 +160,13 @@ async function comparePlacement(service,baseline,work,signal,candidate,original)
     }
     design.pcb.tracks=route.tracks;
     design.pcb.vias=route.vias;
-    score=await scoreLayout(design,geometry,dir,signal);
+    score=await scoreLayout(design,geometry,dir,signal,undefined,options);
     record.trial={cost:score.cost,vias:route.vias.length,status:score.status};
+    if(!score.evaluation||score.evaluation.fingerprint!==original.evaluation?.fingerprint||score.evaluation.blockers.length){
+      record.reason=score.evaluation?.feedback||"候选约束不一致或铺铜前门槛未通过";
+      save();
+      return;
+    }
     if(!improves({...original,vias:baseline.pcb.vias.length},{...score,vias:route.vias.length})){
       save();
       return;
@@ -178,7 +187,7 @@ async function comparePlacement(service,baseline,work,signal,candidate,original)
     save();
     return;
   }
-  for(const name of ["skeleton.json","routing-input.json","routing-result.json","layout-board.json","layout-score.json","board-quality.json","copper-check.json"]){
+  for(const name of ["skeleton.json","routing-input.json","routing-result.json","layout-board.json","layout-score.json","board-quality.json","copper-check.json","evaluation-v2.json"]){
     copyFileSync(join(dir,name),join(work,name));
   }
   record.selected=true;

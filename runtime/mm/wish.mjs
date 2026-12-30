@@ -967,6 +967,13 @@ export class WishService {
           }, draft.marker.name);
           mkdirSync(attemptRoot, { recursive: true });
           writeFileSync(designPath, JSON.stringify(design, null, 2), "utf8");
+          const layoutScore=await scoreLayout(design,prepared.geometry,attemptRoot,signal,undefined,
+            {locked:prepared.skeleton.pcb.place});
+          const assessment=layoutScore.evaluation;
+          if(assessment?.blockers.length){
+            throw Error("铺铜前检查未通过："+[assessment.feedback,...(layoutScore.quality?.blockers??[]),
+              assessment.checks.locks===false?"器件锁定位置已变化":""].filter(Boolean).join("；"));
+          }
           await this.runOfficialScript(
             "build.js",
             ["--design", designPath, "--dir", projectPath, "--report", reportPath, "--quiet"],
@@ -1025,7 +1032,6 @@ export class WishService {
           await this.runOfficialScript("validate.js", ["--dir", projectPath], signal).catch(() => {
             throw Error("生成工程的独立结构校验未通过");
           });
-          const layoutScore=await scoreLayout(design,prepared.geometry,attemptRoot,signal);
           stagingProject = projectPath;
           summary = {
             ...candidateSummary,
@@ -1060,7 +1066,7 @@ export class WishService {
             { role: "assistant", content: String(lastReply || "").slice(0, 100000) },
             {
               role: "user",
-              content: `MakerMind 本地用官方 easyeda-eprj3 build.js 生成并检查 PCB 后未通过：${safeFeedback}\n请根据真实焊盘坐标和错误修正 tracks/vias。只输出修正后的 PCB tracks/vias JSON，不要修改官方原理图、recipe、器件或板框。`,
+              content: `MakerMind 本地 PCB 检查未通过：${safeFeedback}\n请根据真实焊盘坐标和错误修正 tracks/vias。只输出修正后的 PCB tracks/vias JSON，不要修改官方原理图、recipe、器件或板框。`,
             },
           );
         }

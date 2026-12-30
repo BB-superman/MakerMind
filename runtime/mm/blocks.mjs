@@ -381,7 +381,7 @@ export class BlockService {
     }
   }
 
-  async buildSchematic(resolved,name,workRoot,candidateRoot,signal,preparePcb,inspectGeometry) {
+  async buildSchematic(resolved,name,workRoot,candidateRoot,signal,preparePcb,inspectGeometry,explicitPlace) {
     const blocks = (resolved.blocks || []).filter(
       (block) => Array.isArray(block.parts) && block.parts.length,
     );
@@ -406,7 +406,7 @@ export class BlockService {
     const skeleton = {
       ...resolved,
       blocks,
-      sch: { place: initialPlace },
+      sch: { place: explicitPlace ?? initialPlace },
       pcb: {
         ...(resolved.pcb && typeof resolved.pcb === "object" ? resolved.pcb : {}),
         mode: "routed",
@@ -430,7 +430,7 @@ export class BlockService {
     const design = {
       ...resolved,
       name,
-      sch: canonicalSchematic(resolved, geometry),
+      sch: canonicalSchematic(resolved, geometry, explicitPlace),
       pcb: {
         ...(resolved.pcb && typeof resolved.pcb === "object" ? resolved.pcb : {}),
         mode: "routed",

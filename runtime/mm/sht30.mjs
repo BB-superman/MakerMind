@@ -27,7 +27,7 @@ export function verifySensorGeometry(geometry){
   }
 }
 
-export function verifySensorNetlist(design,readback){
+export function verifySensorNetlist(design,readback,packages={}){
   const differences=[];
   let pins=0;
   const parts=new Map(readback.parts.map(p=>[p.ref,p]));
@@ -35,7 +35,7 @@ export function verifySensorNetlist(design,readback){
   for(const p of design.parts){
     const actual=parts.get(p.id);
     if(!actual){differences.push(p.id);continue}
-    const footprint=p.ic?"DFN-8_L2.5-W2.5-P0.50-BL-EP":p.footprint.name??p.footprint;
+    const footprint=packages[p.id]??(p.ic?"DFN-8_L2.5-W2.5-P0.50-BL-EP":p.footprint.name??p.footprint);
     if(actual.footprint!==footprint||(p.ic&&actual.device!==p.ic))differences.push(p.id+" device/footprint");
     if(Object.keys(actual.pins).length!==Object.keys(p.pins).length)differences.push(p.id+" pin count");
     for(const [num,net] of Object.entries(p.pins)){

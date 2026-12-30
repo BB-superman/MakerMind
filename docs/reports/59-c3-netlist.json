@@ -1,0 +1,406 @@
+{
+  "scope": "schematic-only",
+  "check": {
+    "pins": 137,
+    "differences": [],
+    "match": true
+  },
+  "verified": true,
+  "schDrc": {
+    "passed": true,
+    "counts": {
+      "fatalError": 0,
+      "error": 0,
+      "warn": 1
+    },
+    "total": 1,
+    "violations": [
+      {
+        "type": "warn",
+        "rule": "ATTRMATCHCODE",
+        "net": null,
+        "primitives": [
+          {
+            "name": "U2($1I69)",
+            "designator": null,
+            "sheet": "e8690813cd3a1eac",
+            "id": "1267218700be4550"
+          }
+        ]
+      }
+    ]
+  },
+  "erc": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "sheets": [
+        {
+          "sheet": "Schematic1/P1",
+          "components": 140,
+          "pins": 249,
+          "nets": 18,
+          "unconnected": 25
+        }
+      ],
+      "pcbs": []
+    }
+  },
+  "layout": [],
+  "productionEligible": false,
+  "parts": [
+    {
+      "ref": "C1",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0402",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C2",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C3",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C4",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "EN",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C5",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "VBUS",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C6",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J1",
+      "name": "I2C_PORT",
+      "device": "I2C_PORT",
+      "footprint": "HDR_4P_I2C",
+      "pins": {
+        "1": "3V3",
+        "2": "SDA",
+        "3": "SCL",
+        "4": "GND"
+      }
+    },
+    {
+      "ref": "J2",
+      "name": "={Manufacturer Part}",
+      "device": "TYPE-C-31-M-12",
+      "footprint": "USB-C_SMD-TYPE-C-31-M-12_1",
+      "pins": {
+        "1": "GND",
+        "2": "GND",
+        "3": "GND",
+        "4": "GND",
+        "A1B12": "GND",
+        "A4B9": "VBUS",
+        "B8": "",
+        "A5": "CC1",
+        "B7": "DN",
+        "A6": "DP",
+        "A7": "DN",
+        "B6": "DP",
+        "A8": "",
+        "B5": "CC2",
+        "B4A9": "VBUS",
+        "B1A12": "GND"
+      }
+    },
+    {
+      "ref": "R1",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "SDA",
+        "2": "3V3"
+      }
+    },
+    {
+      "ref": "R2",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "SCL",
+        "2": "3V3"
+      }
+    },
+    {
+      "ref": "R3",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "ADDR",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R4",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "NRST",
+        "2": "3V3"
+      }
+    },
+    {
+      "ref": "R5",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "EN",
+        "2": "3V3"
+      }
+    },
+    {
+      "ref": "R6",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "STRAP2",
+        "2": "3V3"
+      }
+    },
+    {
+      "ref": "R7",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "STRAP8",
+        "2": "3V3"
+      }
+    },
+    {
+      "ref": "R8",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "BOOT",
+        "2": "3V3"
+      }
+    },
+    {
+      "ref": "R9",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "CC1",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R10",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "CC2",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R11",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "DN",
+        "2": "USB_DM"
+      }
+    },
+    {
+      "ref": "R12",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "DP",
+        "2": "USB_DP"
+      }
+    },
+    {
+      "ref": "R13",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "UNIT",
+        "2": "3V3"
+      }
+    },
+    {
+      "ref": "SW1",
+      "name": "PUSH_BUTTON",
+      "device": "PUSH_BUTTON",
+      "footprint": "SW_4P",
+      "pins": {
+        "1": "GND",
+        "2": "GND",
+        "3": "BOOT",
+        "4": "BOOT"
+      }
+    },
+    {
+      "ref": "SW2",
+      "name": "PUSH_BUTTON",
+      "device": "PUSH_BUTTON",
+      "footprint": "SW_4P",
+      "pins": {
+        "1": "GND",
+        "2": "GND",
+        "3": "EN",
+        "4": "EN"
+      }
+    },
+    {
+      "ref": "SW3",
+      "name": "PUSH_BUTTON",
+      "device": "PUSH_BUTTON",
+      "footprint": "SW_4P",
+      "pins": {
+        "1": "GND",
+        "2": "GND",
+        "3": "UNIT",
+        "4": "UNIT"
+      }
+    },
+    {
+      "ref": "U1",
+      "name": "={Manufacturer Part}",
+      "device": "SHT30-DIS-B2.5KS",
+      "footprint": "DFN-8_L2.5-W2.5-P0.50-BL-EP",
+      "pins": {
+        "1": "SDA",
+        "2": "ADDR",
+        "3": "",
+        "4": "SCL",
+        "5": "3V3",
+        "6": "NRST",
+        "7": "GND",
+        "8": "GND",
+        "9": "GND"
+      }
+    },
+    {
+      "ref": "U2",
+      "name": "ESP32-C3-MINI-1-N4",
+      "device": "ESP32-C3-MINI-1-N4",
+      "footprint": "WIFIM-SMD_ESP32-C3-MINI-1",
+      "pins": {
+        "1": "GND",
+        "2": "GND",
+        "3": "3V3",
+        "4": "",
+        "5": "STRAP2",
+        "6": "UNIT",
+        "7": "",
+        "8": "EN",
+        "9": "",
+        "10": "",
+        "11": "GND",
+        "12": "",
+        "13": "",
+        "14": "GND",
+        "15": "",
+        "16": "",
+        "17": "",
+        "18": "",
+        "19": "SDA",
+        "20": "SCL",
+        "21": "",
+        "22": "STRAP8",
+        "23": "BOOT",
+        "24": "",
+        "25": "",
+        "26": "USB_DM",
+        "27": "USB_DP",
+        "28": "",
+        "29": "",
+        "30": "",
+        "31": "",
+        "32": "",
+        "33": "",
+        "34": "",
+        "35": "",
+        "36": "GND",
+        "37": "GND",
+        "38": "GND",
+        "39": "GND",
+        "40": "GND",
+        "41": "GND",
+        "42": "GND",
+        "43": "GND",
+        "44": "GND",
+        "45": "GND",
+        "46": "GND",
+        "47": "GND",
+        "48": "GND",
+        "49": "GND",
+        "50": "GND",
+        "51": "GND",
+        "52": "GND",
+        "53": "GND"
+      }
+    },
+    {
+      "ref": "U3",
+      "name": "={Manufacturer Part}",
+      "device": "AP2112K-3.3TRG1",
+      "footprint": "SOT-25-5_L2.9-W1.6-P0.95-LS2.8-BL",
+      "pins": {
+        "1": "VBUS",
+        "2": "GND",
+        "3": "VBUS",
+        "4": "",
+        "5": "3V3"
+      }
+    }
+  ]
+}

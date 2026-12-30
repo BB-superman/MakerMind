@@ -436,9 +436,9 @@ function validateRecipePlan(raw, catalog) {
   return { recipe: recipe.name, set: Object.fromEntries(Object.entries(set).map(([k, v]) => [k, String(v)])), net: Object.fromEntries(Object.entries(net).map(([k,v])=>[k,String(v)])), board: { width, height, layers }, pcb: { place: normalizedPlace } };
 }
 
-export function canonicalSchematic(design, geometry) {
+export function canonicalSchematic(design, geometry, explicitPlace) {
   const parts = Array.isArray(design.parts) ? design.parts : [];
-  if (parts.length > SUPPORTED_RECIPE_MAX_PARTS) throw Error(`首版标准原理图最多支持 ${SUPPORTED_RECIPE_MAX_PARTS} 个器件`);
+  if (!explicitPlace && parts.length > SUPPORTED_RECIPE_MAX_PARTS) throw Error(`首版标准原理图最多支持 ${SUPPORTED_RECIPE_MAX_PARTS} 个器件`);
   const place = {};
   const blockFrames = {};
   const blocks = (design.blocks || []).filter((block) => Array.isArray(block.parts) && block.parts.length);
@@ -451,7 +451,7 @@ export function canonicalSchematic(design, geometry) {
     block.parts.forEach((ref, index) => {
       const row = Math.floor(index / 4);
       const column = index % 4;
-      place[ref] = [160 + column * 230, cursorY - row * 220, 0];
+      place[ref] = explicitPlace?.[ref] ?? [160 + column * 230, cursorY - row * 220, 0];
     });
     cursorY -= rows * 220 + 40;
   }

@@ -1,6 +1,11 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {climateShellJob,componentSize} from "./c3-shell.mjs";
+import {mkdtempSync,readFileSync,writeFileSync} from "node:fs";
+import {join} from "node:path";
+import {tmpdir} from "node:os";
+import {fileURLToPath} from "node:url";
+import {runCadWorker} from "./cross-domain.mjs";
 const text='{"type":"POLY"}||{"path":["R",0,1700,2200,1700,0,0],"polyType":"BOARD_OUTLINE"}|';
 function snapshot(){
   const positions={J1:[350,850],J2:[1100,206],SW1:[200,180],SW2:[1990,180],SW3:[1990,600],U1:[170,1540]};
@@ -60,4 +65,34 @@ test("a blocked support row moves inwards while respecting all pad centres",()=>
   const [support]=climateShellJob(text,n).parameters.standoffs;
   assert.ok(support.yMm>-18.59);
   for(const x of [3,6,9,12])assert.ok(Math.hypot(support.xMm+27.94-x,support.yMm+18.59)>3);
+});
+test("STEP readback checks upper stop, guide interference and worst case key travel",async()=>{
+  const n=snapshot();
+  for(const Designator of ["SW1","SW2","SW3"])n.pcb.components.push({props:{Designator,
+    "Supplier Part":"C318884","Manufacturer Part":"TS-1187A-B-A-B","3D Model Transform":"255.905,204.76337,0,0,0,0,0,0,0"}});
+  const job=climateShellJob(text,n);
+  async function check(){
+    const outDir=mkdtempSync(join(tmpdir(),"mm-caps-"));
+    const jobPath=join(outDir,"job.json");
+    writeFileSync(jobPath,JSON.stringify({...job,outDir}));
+    const {result}=await runCadWorker({jobPath,outDir,nodeExecutable:process.execPath,
+      workerScript:fileURLToPath(new URL("./cad-worker.mjs",import.meta.url))});
+    assert.ok(result?.ok,result?.error?.message);
+    assert.match(readFileSync(join(outDir,"keycaps.step"),"utf8"),/ISO-10303-21/);
+    return result;
+  }
+  const good=await check();
+  assert.equal(good.passed,true);
+  assert.equal(good.readback.keycaps.items.length,3);
+  for(const k of good.readback.keycaps.items){
+    assert.ok(Math.abs(k.radialMm-.25)<.001&&Math.abs(k.strokeMm-.55)<.001);
+    assert.ok(k.retentionMm3>.001&&k.guideMm3<.001);
+  }
+  const [a,b,c]=job.parameters.keycaps;
+  a.barrelMm=6.7;
+  b.strokeMm=.2;
+  c.flangeDiameterMm=6.1;
+  const bad=await check();
+  assert.equal(bad.passed,false);
+  assert.deepEqual(bad.readback.keycaps.items.map(k=>k.passed),[false,false,false]);
 });

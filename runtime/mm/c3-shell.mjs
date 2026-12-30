@@ -30,6 +30,16 @@ export function componentSize(p){
     widthMm:dims?Number(dims[1]):null,depthMm:dims?Number(dims[2]):null,
     source:height?"model-title":"unknown"};
 }
+// Upper stop at the guide's bottom face. Travel includes tolerance and lost motion.
+export function keycapSpec(actuator,hole,freeHeightMm,lidThicknessMm){
+  const gapMm=.15,guideMm=4,flangeMm=.8,protrusionMm=1.2;
+  const reachMm=freeHeightMm-actuator.maxHeightMm-gapMm;
+  const strokeMm=freeHeightMm-reachMm-actuator.minHeightMm+actuator.travelMm[1];
+  if(reachMm<=guideMm+flangeMm||hole.diameterMm<=2)throw Error("键帽导向空间不足 "+actuator.ref);
+  return {...actuator,xMm:hole.xMm,yMm:hole.yMm,guideMm,flangeMm,reachMm,strokeMm,
+    barrelMm:hole.diameterMm-.5,outerMm:hole.diameterMm+1.6,flangeDiameterMm:hole.diameterMm+1.2,
+    tipMm:1.2,topMm:lidThicknessMm+protrusionMm};
+}
 export function climateShellJob(text,snapshot,outDir){
   const outlines=text.split(/\r?\n/).filter(line=>line.startsWith('{"type":"POLY"')&&line.includes('"polyType":"BOARD_OUTLINE"'));
   if(outlines.length!==1)throw Error("需要单一板框");
@@ -87,14 +97,18 @@ export function climateShellJob(text,snapshot,outDir){
   const clearanceMm=0.6;
   const tallestKnown=Math.max(0,...heights.map(p=>p.heightMm??0));
   const innerHeightMm=Math.max(14,standoffHeightMm+board.thicknessMm+tallestKnown+1);
+  const lidThicknessMm=1.6;
+  const keycaps=actuators.map(a=>keycapSpec(a,cutouts.find(c=>c.id===a.ref),
+    innerHeightMm-standoffHeightMm-board.thicknessMm,lidThicknessMm));
   const parameters={outerWidthMm:board.widthMm+2*(wallMm+clearanceMm),outerDepthMm:board.depthMm+2*(wallMm+clearanceMm),
-    board,wallMm,baseThicknessMm,standoffHeightMm,lidThicknessMm:1.6,innerHeightMm,
-    frontPort,cutouts,standoffs,envelopes,pinTails,actuators};
+    board,wallMm,baseThicknessMm,standoffHeightMm,lidThicknessMm,innerHeightMm,
+    frontPort,cutouts,standoffs,envelopes,pinTails,actuators,keycaps};
   return {schemaVersion:1,outDir,parameters,heights,centers,
     assumptions:["板厚按 1.6 mm，板角为无孔实心托台，仅按焊盘中心避让，固定方式待定。",
       "USB-C 开口按 12 × 5.4 mm，中心高出板面 1.6 mm。插头可达性待核对。",
-      "外接屏通过 J1 走线孔连接，按键需配键帽。高度按型号和料号匹配尺寸图上界，其余读取模型标题，缺失值未推断。",
-      "检查顶面包络及已匹配金航标排针的板下针脚。焊料、其他底面引脚、键帽机构和插拔空间未验证。"]};
+      "外接屏通过 J1 走线孔连接。高度按型号和料号匹配尺寸图上界，其余读取模型标题，缺失值未推断。",
+      "检查顶面包络及已匹配金航标排针的板下针脚。焊料、其他底面引脚和插拔空间未验证。",
+      ...(keycaps.length?["键帽从上盖内侧装入，模型位于法兰上止点。斜压、摩擦、回弹和工艺公差未验证。"]:[])]};
 }
 
 export async function emitClimateShell(work,snapshot,workerScript,nodeExecutable){
@@ -110,9 +124,10 @@ export async function emitClimateShell(work,snapshot,workerScript,nodeExecutable
     .map(p=>({ref:p.ref,clearanceMm:Number((freeHeightMm-p.heightMm).toFixed(3))})),generated:true,stepReadback:result.passed,assembly:"unverified",dimensions:result.dimensions,
     openings:result.openings,frontPort:result.readback.frontPort,boardEnvelope:result.readback.boardEnvelope,
     componentEnvelopes:result.readback.componentEnvelopes,pinTails:result.readback.pinTails,
+    keycaps:result.readback.keycaps,
     keyAccess:job.parameters.actuators.map(a=>({...a,
       recessMm:[a.maxHeightMm,a.minHeightMm].map(h=>Number((freeHeightMm+job.parameters.lidThicknessMm-h).toFixed(3))),
-      capVerified:false})),
+      capVerified:result.readback.keycaps?.items.some(c=>c.ref===a.ref&&c.passed)??false})),
     uncheckedEnvelopes:job.heights.filter(p=>!job.parameters.envelopes.some(e=>p.ref===e.ref)).map(p=>p.ref),
     missingHeights:job.heights.filter(p=>p.heightMm===null).map(p=>p.ref),assumptions:job.assumptions};
   writeFileSync(join(work,"shell-status.json"),JSON.stringify(shell,null,2));

@@ -63,6 +63,10 @@ export async function exportClimate(v,result,outputRoot,online=false,lookup){
   const image=!missing.length&&["mapping","firmware"].every(id=>report.checks.find(c=>c.id===id)?.state==="passed");
   if(image)add("firmware/firmware.bin");
   const job=read(join(src,"cad-job.json"));
+  if(job.parameters.keycaps?.length){
+    add("enclosure/keycaps.step");
+    add("enclosure/keycaps.stl");
+  }
   save("cad-job.json",{...job,outDir:"enclosure"});
   save("version-audit.json",report);
   const design=read(join(dir,"design.json"));

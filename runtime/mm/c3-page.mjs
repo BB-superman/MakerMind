@@ -45,6 +45,7 @@ function viewer(data,dimensions,scene){
     }
     return arr;
   });
+  const caps=meshes.length===3?meshes.pop():null;
   const [width,depth,thickness,z,top]=dimensions;
   function box(arr,x,y,w,d,h,base,angle=0){
     const c=Math.cos(angle),s=Math.sin(angle);
@@ -72,6 +73,7 @@ function viewer(data,dimensions,scene){
     }
   }
   for(const a of [board,front,back,parts,marks,rings])meshes.push(new Float32Array(a));
+  if(caps)meshes.push(caps);
   const mode=document.querySelector("#mode");
   const buffers=meshes.map(arr=>{
     const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,arr,g.STATIC_DRAW);return b;
@@ -89,14 +91,14 @@ function viewer(data,dimensions,scene){
     g.uniform2f(uniform("scale"),span/canvas.width,span/canvas.height);
     g.uniform2f(uniform("angle"),yaw,pitch);
     meshes.forEach((arr,i)=>{
-      if(i<2&&mode.value!=="assembly")return;
+      if((i<2||arr===caps)&&mode.value!=="assembly")return;
       g.bindBuffer(g.ARRAY_BUFFER,buffers[i]);
       for(const [name,offset] of [["p",0],["n",12]]){
         const loc=g.getAttribLocation(program,name);
         g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,3,g.FLOAT,false,24,offset);
       }
-      g.uniform1f(uniform("offset"),(i===0?-gap:i===1?top+gap:z)-(mode.value==="assembly"?top/2:z+thickness/2));
-      g.uniform3fv(uniform("color"),[[.22,.36,.43],[.68,.8,.85],[.04,.42,.32],[1,.69,.23],[.38,.76,1],[.23,.23,.29],[1,.93,.75],[1,.85,.46]][i]);
+      g.uniform1f(uniform("offset"),(i===0?-gap:i===1||arr===caps?top+gap:z)-(mode.value==="assembly"?top/2:z+thickness/2));
+      g.uniform3fv(uniform("color"),[[.22,.36,.43],[.68,.8,.85],[.04,.42,.32],[1,.69,.23],[.38,.76,1],[.23,.23,.29],[1,.93,.75],[1,.85,.46],[.01,.47,.47]][i]);
       g.drawArrays(g.TRIANGLES,0,arr.length/6);
     });
   }
@@ -133,7 +135,8 @@ export function productPage(root,v,report,rows,cost){
   const cad=JSON.parse(readFileSync(join(root,"cad-job.json"))),job=cad.parameters;
   const scene=boardScene(readFileSync(join(root,"C3Climate.eprj3/pcb/PCB1.epcb2"),"utf8"),
     JSON.parse(readFileSync(join(root,"native-placement.json"))),cad);
-  const meshes=["lower-shell","lid"].map(name=>{
+  const hasCaps=job.keycaps?.length>0;
+  const meshes=["lower-shell","lid",...(hasCaps?["keycaps"]:[])].map(name=>{
     const bytes=readFileSync(join(root,"enclosure",name+".stl"));
     if(bytes.length!==84+50*bytes.readUInt32LE(80))throw Error("STL 数据不完整");
     return bytes.toString("base64");
@@ -157,6 +160,7 @@ a{color:#006d66;text-decoration:underline;text-underline-offset:4px}em,.failed{c
 <h1>桌面温湿度计</h1><p>ESP32-C3-MINI-1 · SHT30 · 外接 OLED · ${v.option.unitKey?"温标切换键":"无温标键"}</p>
 <nav><a href="C3Climate.eprj3/">EDA 工程</a><a href="enclosure/enclosure.step">装配 STEP</a><a href="firmware/">固件</a><a href="BOM.csv">物料表</a><a href="version-audit.json">审计数据</a><a href="README.txt">使用说明</a></nav>
 <div class="grid"><section><canvas aria-label="外壳与 PCB 外形三维模型"></canvas>
+${hasCaps?'<small><a href="enclosure/keycaps.step">键帽 STEP</a> · 上盖内侧装入，斜压与回弹待实测</small>':""}
 <select id="mode" aria-label="三维视图"><option value="assembly">整机装配</option><option value="top">PCB 顶层</option><option value="bottom">PCB 底层</option></select>
 <label>装配 <input id="spread" type="range" min="0" max="20" value="12"> 分解</label>
 <small>拖动旋转 · ${scene.tracks.length} 段走线（顶层橙、底层蓝） · ${scene.holes.length} 个过孔环<br>

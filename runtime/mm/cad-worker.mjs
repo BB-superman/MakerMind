@@ -5,6 +5,7 @@ import {
   exportSTEP,
   importSTEP,
   makeBaseBox,
+  makeCompound,
   makeCylinder,
   measureVolume,
   setOC,
@@ -173,12 +174,29 @@ async function run(job) {
     lid = lid.cut(cutter);
   }
 
+  const keys=job.parameters.keycaps??[];
+  const caps=[];
+  let guideVolume=0;
+  for(const k of keys){
+    const hole=data.cutouts.find(c=>c.id===k.ref);
+    const post=(diameter,z,height)=>makeCylinder(diameter/2,height,[k.xMm,k.yMm,z],[0,0,1]);
+    const guide=post(k.outerMm,-k.guideMm,k.guideMm)
+      .cut(post(hole.diameterMm,-k.guideMm-1,k.guideMm+2));
+    guideVolume+=Math.PI/4*(k.outerMm**2-hole.diameterMm**2)*k.guideMm;
+    lid=lid.fuse(guide);
+    const flangeBase=-k.guideMm-k.flangeMm;
+    const shape=post(k.barrelMm,-k.guideMm,k.topMm+k.guideMm)
+      .fuse(post(k.flangeDiameterMm,flangeBase,k.flangeMm))
+      .fuse(post(k.tipMm,-k.reachMm,k.reachMm+flangeBase));
+    caps.push({shape,name:"keycap-"+k.ref});
+  }
   const lowerStep = exportSTEP([{ shape: lower, name: "lower-shell" }]);
   const lidStep = exportSTEP([{ shape: lid, name: "lid" }]);
   const assembly = exportSTEP([
     { shape: lower, name: "lower-shell" },
     ...(board?[{shape:board,name:"PCB envelope"}]:[]),
     { shape: lid.clone().translate(0, 0, lowerHeightMm), name: "lid" },
+    ...caps.map(({shape,name})=>({name,shape:shape.clone().translate(0,0,lowerHeightMm)})),
   ]);
   const lowerStl = lower.blobSTL({
     binary: true,
@@ -206,6 +224,14 @@ async function run(job) {
     writeBlob(files.lidStl, lidStl),
   ]);
 
+  let reopenedCaps;
+  if(caps.length){
+    files.keycapsStep=path.join(data.outDir,"keycaps.step");
+    files.keycapsStl=path.join(data.outDir,"keycaps.stl");
+    await writeBlob(files.keycapsStep,exportSTEP(caps));
+    await writeBlob(files.keycapsStl,makeCompound(caps.map(c=>c.shape.clone())).blobSTL({binary:true,tolerance:.05,angularTolerance:.1}));
+    reopenedCaps=await importSTEP(new Blob([await fs.readFile(files.keycapsStep)],{type:"model/step"}));
+  }
   const reopenedLid = await importSTEP(
     new Blob([await fs.readFile(files.lidStep)], { type: "model/step" }),
   );
@@ -216,7 +242,7 @@ async function run(job) {
   const lowerBounds = reopenedLower.boundingBox;
   const measuredLidVolume = measureVolume(reopenedLid);
   const expectedLidVolume =
-    data.outerWidthMm * data.outerDepthMm * data.lidThicknessMm -
+    guideVolume+data.outerWidthMm * data.outerDepthMm * data.lidThicknessMm -
     data.cutouts.reduce(
       (sum, cutout) =>
         sum +
@@ -274,6 +300,40 @@ async function run(job) {
   const volumeErrorMm3 = Math.abs(measuredLidVolume - expectedLidVolume);
   const volumeToleranceMm3 = Math.max(0.5, expectedLidVolume * 0.002);
   const checks={};
+  if(reopenedCaps){
+    const overlap=(a,b)=>Math.abs(measureVolume(a.clone().intersect(b.clone())));
+    const surface=data.innerHeightMm-data.standoffHeightMm-data.board.thicknessMm;
+    const items=keys.map(k=>{
+      const tool=(d,z,h)=>makeCylinder(d/2,h,[k.xMm,k.yMm,z],[0,0,1]);
+      const hole=data.cutouts.find(c=>c.id===k.ref);
+      const cap=reopenedCaps.clone().intersect(tool(k.outerMm,-k.reachMm-1,k.reachMm+k.topMm+2));
+      const pressed=cap.clone().translate(0,0,-k.strokeMm);
+      const [[,,bottom],[,,top]]=cap.boundingBox.bounds;
+      const tipGapMm=surface+bottom-k.maxHeightMm;
+      const protrusionMm=top-data.lidThicknessMm-k.strokeMm;
+      const neededMm=surface+bottom-k.minHeightMm+k.travelMm[1];
+      const cylinder=cap.clone().intersect(tool(k.outerMm,-k.guideMm/2,k.guideMm/2));
+      const radialMm=(hole.diameterMm-cylinder.boundingBox.width)/2;
+      const gaugeMm3=overlap(reopenedLid,tool(hole.diameterMm-.02,-k.guideMm,k.guideMm+data.lidThicknessMm));
+      const guideMm3=Math.max(overlap(cap,reopenedLid),overlap(pressed,reopenedLid));
+      const retentionMm3=overlap(cap.clone().translate(0,0,.1),reopenedLid);
+      const wallMm3=overlap(pressed.clone().translate(0,0,lowerHeightMm),reopenedLower);
+      let nearbyMm3=0,aligned=false;
+      for(const e of job.parameters.envelopes){
+        const offset=Math.hypot(k.xMm-e.xMm,k.yMm-e.yMm);
+        if(offset>(k.outerMm+Math.hypot(e.widthMm,e.depthMm))/2)continue;
+        const body=makeBaseBox(e.widthMm,e.depthMm,e.heightMm).rotate(e.angle,[0,0,0],[0,0,1]).translate(e.xMm,e.yMm,-surface);
+        if(e.ref===k.ref)aligned=offset<.01;
+        // The stem intentionally enters its own actuator envelope at full travel.
+        nearbyMm3+=overlap(e.ref===k.ref?cap:pressed,body);
+      }
+      const passed=aligned&&tipGapMm>0&&protrusionMm>0&&k.strokeMm>=neededMm-.001&&radialMm>.1&&
+        gaugeMm3<.001&&guideMm3<.001&&wallMm3<.001&&nearbyMm3<.001&&retentionMm3>.001;
+      return {ref:k.ref,tipGapMm,protrusionMm,strokeMm:k.strokeMm,radialMm,gaugeMm3,guideMm3,retentionMm3,wallMm3,nearbyMm3,aligned,passed};
+    });
+    const lidMm3=overlap(reopenedLid.clone().translate(0,0,lowerHeightMm),reopenedLower);
+    checks.keycaps={items,lidMm3,passed:items.every(k=>k.passed)&&lidMm3<.001};
+  }
   if(port){
     const blockedMm3=Math.abs(measureVolume(reopenedLower.clone().intersect(portTool())));
     const expectedRemovalMm3=port.widthMm*port.heightMm*data.wallMm;
@@ -314,7 +374,7 @@ async function run(job) {
     Object.values(checks).every(c=>c.passed)&&
     Math.abs(lidBounds.width - data.outerWidthMm) <= 0.05 &&
     Math.abs(lidBounds.height - data.outerDepthMm) <= 0.05 &&
-    Math.abs(lidBounds.depth - data.lidThicknessMm) <= 0.05 &&
+    Math.abs(lidBounds.depth - data.lidThicknessMm - Math.max(0,...keys.map(k=>k.guideMm))) <= 0.05 &&
     Math.abs(lowerBounds.width - data.outerWidthMm) <= 0.05 &&
     Math.abs(lowerBounds.height - data.outerDepthMm) <= 0.05 &&
     Math.abs(lowerBounds.depth - lowerHeightMm) <= 0.05 &&

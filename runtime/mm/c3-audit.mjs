@@ -122,11 +122,23 @@ export function auditBoard(v,result){
         "，距底板最小 "+Math.min(...tails.items.map(p=>p.clearanceMm))+" mm"),
       "shell-status.json","native-placement.json","cad-job.json",lower);
   }
+  const caps=shell?.keycaps;
+  if(caps){
+    const capFiles=["enclosure/keycaps.step","enclosure/keycaps.stl"];
+    for(const file of capFiles)source(file);
+    const coverage=shell.keyAccess?.length===caps.items.length&&shell.keyAccess.every(a=>
+      caps.items.some(c=>c.ref===a.ref&&c.passed));
+    const verified=caps.passed&&coverage&&caps.items.length&&capFiles.every(file=>evidence[file])&&
+      evidence["enclosure/lid.step"]&&evidence["cad-job.json"]&&native;
+    add("keycaps","OpenCascade",status(verified),"键帽与导向套 "+caps.items.length+" 组，"+
+      (verified?"最小径向间隙 "+Math.min(...caps.items.map(c=>c.radialMm)).toFixed(2)+" mm，已核对止退与轴向行程":"几何或回读证据未通过"),
+      "shell-status.json","native-placement.json","cad-job.json","enclosure/lid.step","enclosure/lower-shell.step",...capFiles);
+  }
   const actuator=shell?.keyAccess?.find(a=>!a.capVerified);
-  add("assembly","MakerMind",clashes.length||tails?.passed===false?"failed":"unverified",
+  add("assembly","MakerMind",clashes.length||tails?.passed===false||caps?.passed===false?"failed":"unverified",
     "缺少高度的器件 "+(shell?.missingHeights?.length??"未知")+
     (shell?.uncheckedEnvelopes?.length?"，未检查包络 "+shell.uncheckedEnvelopes.join("、"):"")+
-    (actuator?"，按键低于上盖外表面 "+actuator.recessMm.join("～")+" mm，键帽机构待验证":""),"shell-status.json");
+    (actuator?"，按键低于上盖外表面 "+actuator.recessMm.join("～")+" mm，键帽机构待验证":caps?"，键帽斜压和回弹待实测":""),"shell-status.json");
   let mapping=false;
   try{mapping=!!header&&evidence["firmware/include/climate_mapping.h"]===v.snapshot.firmware&&
     JSON.stringify(climateSpec(native,options.displayAddress))===JSON.stringify(fw.interfaces)}catch{}

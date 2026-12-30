@@ -1,4 +1,7 @@
-import {measurePlacement} from '../../resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs'
+import {skillsDirectory} from './skills.mjs'
+import {join} from 'node:path'
+import {pathToFileURL} from 'node:url'
+const {measurePlacement}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/measure-placement.mjs')))
 
 const eps=1e-8
 const positive=v=>Number.isFinite(v) && v>0
@@ -163,6 +166,15 @@ export function placementFrames(board={},rules={}) {
     const ceil=v=>Math.ceil((v-eps)*100)/100
     const seed=(w,h)=>add(Math.min(maxW,ceil(Math.max(minW,w))),Math.min(maxH,ceil(Math.max(minH,h))))
     seed(minW,minH)
+    for(const g of rules.alignmentGroups??[]){
+      if(!positive(g.pitch)||!g.refs?.length)continue
+      const row=g.refs.map(ref=>byRef.get(ref))
+      if(row.some(p=>!p))continue
+      const boxes=row.map(p=>bounds({...p,angle:g.angle??p.angle??0}))
+      const span=(row.length-1)*g.pitch
+      seed(Math.max(...boxes.map(b=>b.w))+2*edge+(g.axis==='x'?span:0),
+        Math.max(...boxes.map(b=>b.h))+2*edge+(g.axis==='y'?span:0))
+    }
     for (const factor of [1,1.45,2.2]) {
       for (const ratio of new Set([0.5,0.75,1,4/3,2,minW/minH])) {
         const size=target*factor

@@ -1,6 +1,6 @@
 {
-  "stage": "H5",
-  "state": "离线布局开发",
+  "stage": "H6",
+  "state": "离线布线与铺铜开发",
   "sequence": [
     "H2",
     "H3",
@@ -90,6 +90,20 @@
       "规则五类离线样例": {
         "file": "docs/reports/h4-results.json",
         "sha256": "f18df110b8e70c0032a9caf53f42ed196206770428c404007e2586ca8c0c5b24"
+      }
+    },
+    "H5": {
+      "通用板框和器件关系": {
+        "file": "docs/reports/h5-geometry.md",
+        "sha256": "32f4a8f4243c862cbd2b3ed1f634c3338483c2c745b160e49f7b111d4c00dfca"
+      },
+      "四种布局和锁定": {
+        "file": "docs/reports/h5-search.md",
+        "sha256": "6dfeb752200ec293927edcaa4795500a4334fd9296506b3bb51dbb9c3a297152"
+      },
+      "离线布局测试": {
+        "file": "docs/reports/h5-results.json",
+        "sha256": "14597230b2d877b13888e18d239cbf0de37d3dc866610a862a0afee7f9c70087"
       }
     }
   },

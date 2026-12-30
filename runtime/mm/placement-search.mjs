@@ -1,0 +1,230 @@
+import {placementGraph} from './placement-graph.mjs'
+import {placementFrames} from './placement-frames.mjs'
+import {placementIntent} from './placement-intent.mjs'
+import {placementPressure} from './placement-pressure.mjs'
+import {refinePlacement} from './placement-refine.mjs'
+import {transformPart,placementBounds} from './placement-transform.mjs'
+import {skillsDirectory} from './skills.mjs'
+import {join} from 'node:path'
+import {pathToFileURL} from 'node:url'
+const {measurePlacement}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/measure-placement.mjs')))
+
+// Relative search costs only. Final engineering scores use the H4 evaluator.
+const profiles={
+ compact:{area:4,pin:1,channel:.3,align:2},
+ electrical:{area:.2,pin:6,channel:.6,align:1},
+ channel:{area:.3,pin:1,channel:5,align:1},
+ balanced:{area:1,pin:2,channel:1,align:4}
+}
+const eps=1e-7
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const gap=(a,b)=>Math.max(a.left-b.right,b.left-a.right,a.top-b.bottom,b.top-a.bottom)
+const same=(a,b)=>a.layer==null||b.layer==null||a.layer===b.layer||a.throughHole||b.throughHole
+const key=(a,b)=>JSON.stringify([a,b].sort())
+const pin=(item,id)=>item.pads.find(p=>String(p.pin)===String(id))
+const entry=(part,pads)=>({part,pads,box:placementBounds(part,pads)})
+function entries(board){
+ return board.parts.map(p=>entry(p,board.pads.filter(q=>q.ref===p.ref)))
+}
+function assemble(board,items){
+ const map=new Map(items.map(i=>[i.part.ref,{...i,index:0}]))
+ return {...board,parts:board.parts.map(p=>map.get(p.ref).part),
+  pads:board.pads.map(p=>{const value=map.get(p.ref);return value.pads[value.index++]})}
+}
+function sample(frames,n){
+ if(frames.length<=n)return frames
+ return Array.from({length:n},(_,i)=>frames[Math.round(i*(frames.length-1)/Math.max(n-1,1))])
+}
+
+export function generatePlacements(board,input={},options={}){
+ const {signal,frameLimit=8,limit=16,grid=7}=options
+ signal?.throwIfAborted()
+ const graph=placementGraph(board,input)
+ const rules=placementIntent(board,input,graph)
+ rules.locks=[...(input.locks??[])]
+ for(const p of board.parts.filter(p=>p.locked)){
+  const {ref,x,y,angle=0,layer}=p
+  if(!rules.locks.some(l=>l.ref===ref))rules.locks.push({ref,x,y,angle,layer})
+ }
+ const {locks=[],access=[],keepouts=[],criticalPairs=[],thermalPairs,alignmentGroups,softHeatPairs,
+  minEdge:edge=0,minClearance=0,minAssembly=0}=rules
+ const clearance=Math.max(minClearance,minAssembly)
+ const locked=new Map(locks.map(p=>[p.ref,p]))
+ const ports=new Map(access.map(p=>[p.ref,p]))
+ const zones=keepouts.map(p=>entry(p,[]))
+ const thermal=new Map(thermalPairs.map(p=>[key(p.a,p.b),p.minDistance]))
+ const soft=new Set(softHeatPairs.map(p=>key(p.a,p.b)))
+ const services=[...graph.services,...criticalPairs]
+ const groups=new Map(alignmentGroups.flatMap(g=>g.refs.map(r=>[r,g])))
+ const budget={frameLimit,limit,grid}
+ const fail=reason=>Object.keys(profiles).map(id=>({id,budget,feasible:false,reason,board:null}))
+ if(board.parts.some(p=>p.locked&&(['x','y','layer'].some(k=>p[k]!==locked.get(p.ref)[k])||
+  (p.angle??0)!==(locked.get(p.ref).angle??0))))return fail('conflicting_lock')
+ if(['tracks','vias','pours'].some(k=>board[k]?.length))return fail('requires_unrouted_input')
+ const refs=new Set(board.parts.map(p=>p.ref))
+ if(board.pads.some(p=>!refs.has(p.ref))||!board.pads.length)return fail('incomplete_pad_inventory')
+ if(locks.some(l=>l.layer!=null&&board.parts.find(p=>p.ref===l.ref)?.layer!==l.layer))return fail('layer_lock')
+ const available=placementFrames(board,rules)
+ const priority=new Set()
+ for(const group of alignmentGroups.filter(g=>g.pitch)){
+  const axis=group.axis==='x'?'width':'height'
+  const span=group.pitch*(group.refs.length-1)+2*edge+
+   Math.max(...board.parts.filter(p=>group.refs.includes(p.ref)).map(p=>p[axis]))
+  const frame=available.find(f=>f[axis]>=span-eps)
+  if(frame)priority.add(frame)
+ }
+ const frames=[...priority,...sample(available.filter(f=>!priority.has(f)),Math.max(0,frameLimit-priority.size))].slice(0,frameLimit)
+ if(!frames.length)return fail('frame_constraints')
+ const links=new Map(graph.edges.map(e=>[key(e.a,e.b),e.weight]))
+ const order=[]
+ const pending=new Set(board.parts)
+ while(pending.size){
+  let best,value=-Infinity
+  for(const p of pending){
+   const rank=locked.has(p.ref)?5:ports.has(p.ref)?4:
+    rules.intent.heatSources.includes(p.ref)||['ic','mcu','display','sensor'].includes(graph.roles[p.ref])?3:
+    services.some(s=>s.a.ref===p.ref||s.b.ref===p.ref)?2:1
+   const cost=rank*1e6+p.width*p.height+order.reduce((s,q)=>s+(links.get(key(p.ref,q.ref))??0),0)
+   if(cost>value){best=p;value=cost}
+  }
+  pending.delete(best);order.push(best)
+ }
+ function valid(i,others,f){
+  const {part:p,box:b}=i
+  if(Math.min(b.left,b.top,f.width-b.right,f.height-b.bottom)<edge-eps)return false
+  if(zones.some(z=>same(p,z.part)&&gap(b,z.box)<-eps))return false
+  for(const q of others){
+   if(same(p,q.part)&&gap(b,q.box)<clearance-eps)return false
+   const t=thermal.get(key(q.part.ref,p.ref))
+   if(t&&Math.hypot(Math.max(0,b.left-q.box.right,q.box.left-b.right),
+    Math.max(0,b.top-q.box.bottom,q.box.top-b.bottom))<t-eps)return false
+  }
+  return true
+ }
+ function local(i,others,w){
+  const p=i.part,group=groups.get(p.ref)
+  let cost=0
+  for(const q of others){
+   const k=key(p.ref,q.part.ref),d=dist(p,q.part)
+   cost+=d*((links.get(k)??0)+(graph.modules[p.ref]===graph.modules[q.part.ref] ? .5 : 0))
+   if(soft.has(k))cost+=100/(d+.1)
+   if(group?.refs.includes(q.part.ref)){
+    const cross=group.axis==='x'?'y':'x'
+    const pitch=group.pitch*Math.abs(group.refs.indexOf(p.ref)-group.refs.indexOf(q.part.ref))
+    cost+=w.align*(Math.abs(p[cross]-q.part[cross])*8+(p.angle===q.part.angle?0:3)+
+     (pitch?Math.abs(d-pitch)*5:0))
+   }
+   if(same(p,q.part))cost+=w.channel/(.1+Math.max(0,gap(i.box,q.box)))
+  }
+  for(const s of services){
+   const [a,b]=s.a.ref===p.ref?[s.a,s.b]:[s.b,s.a]
+   if(a.ref!==p.ref)continue
+   const other=others.find(j=>j.part.ref===b.ref)
+   if(!other)continue
+   const x=pin(i,a.pin),y=pin(other,b.pin)
+   if(!x||!y)continue
+   const d=dist(x,y)
+   cost+=d*w.pin*3+Math.max(0,d-(s.maxDistance??Infinity))*1000
+  }
+  return cost
+ }
+ function acceptable(b){
+  const result=measurePlacement(b,rules)
+  return !result.issues.some(i=>i.severity==='hard'||['thermal_gap','critical_distance','critical_pair','thermal_pair'].includes(i.code))
+ }
+ function move(b,ref,x,y,angle){
+  const allowed=board.parts.find(p=>p.ref===ref)?.allowedAngles
+  if(locked.has(ref)||ports.has(ref)||(allowed&&!allowed.includes(angle)))return null
+  const {part,pads}=transformPart(board,ref,x,y,angle)
+  const item=entry(part,pads),others=entries(b).filter(i=>i.part.ref!==ref)
+  if(!valid(item,others,b))return null
+  const next=assemble(b,[...others,item])
+  return acceptable(next)?next:null
+ }
+ function place(f,w){
+  const placed=[]
+  for(const p of order){
+   signal?.throwIfAborted()
+   const lock=locked.get(p.ref),port=ports.get(p.ref),group=groups.get(p.ref)
+   let best,min=Infinity
+   const angles=lock?[lock.angle??p.angle??0]:port?[port.angle]:p.allowedAngles??[0,90,180,270]
+   for(const angle of angles){
+    if(p.allowedAngles&&!p.allowedAngles.includes(angle))continue
+    const origin=transformPart(board,p.ref,0,0,angle)
+    const box=placementBounds(origin.part,origin.pads)
+    const x0=edge-box.left,x1=f.width-edge-box.right,y0=edge-box.top,y1=f.height-edge-box.bottom
+    const points=[]
+    if(lock)points.push([lock.x,lock.y])
+    else{
+     for(let u=0;u<=grid;u++)for(let v=0;v<=grid;v++)
+      points.push([x0+(x1-x0)*u/grid,y0+(y1-y0)*v/grid])
+     points.push([f.width/2,f.height/2])
+     if(group?.pitch){
+      const offset=(group.refs.indexOf(p.ref)-(group.refs.length-1)/2)*group.pitch
+      points.push([f.width/2+(group.axis==='x'?offset:0),f.height/2+(group.axis==='y'?offset:0)])
+     }
+     for(const j of placed){
+      const {x,y,ref}=j.part
+      const pad=clearance+(w.channel>1?(rules.minWidth??0)+minClearance:0)
+      points.push([j.box.left-pad-box.right,y],[j.box.right+pad-box.left,y],
+       [x,j.box.top-pad-box.bottom],[x,j.box.bottom+pad-box.top])
+      if(group?.pitch&&group.refs.includes(ref)){
+       const delta=group.pitch*(group.refs.indexOf(p.ref)-group.refs.indexOf(ref))
+       points.push(group.axis==='x'?[x+delta,y]:[x,y+delta])
+      }
+      for(const s of services){
+       const [a,b]=s.a.ref===p.ref?[s.a,s.b]:[s.b,s.a]
+       if(a.ref!==p.ref||b.ref!==ref)continue
+       const here=pin(origin,a.pin),there=pin(j,b.pin)
+       if(!here||!there)continue
+       for(const u of [j.box.left-clearance-box.right,j.box.right+clearance-box.left])points.push([u,there.y-here.y])
+       for(const v of [j.box.top-clearance-box.bottom,j.box.bottom+clearance-box.top])points.push([there.x-here.x,v])
+      }
+     }
+    }
+    for(let [x,y] of points){
+     if(port&&!lock){
+      if(port.side==='left')x=x0
+      if(port.side==='right')x=x1
+      if(port.side==='top')y=y0
+      if(port.side==='bottom')y=y1
+     }
+     const part={...origin.part,x,y}
+     const i={part,box:{left:x+box.left,right:x+box.right,top:y+box.top,bottom:y+box.bottom}}
+     if(!valid(i,placed,f))continue
+     i.pads=origin.pads.map(q=>({...q,x:q.x+x,y:q.y+y}))
+     const c=local(i,placed,w)+w.area*dist(part,{x:f.width/2,y:f.height/2})*.15+
+      (group?.pitch?Math.abs(part[group.axis]-((group.axis==='x'?f.width:f.height)/2+
+       (group.refs.indexOf(p.ref)-(group.refs.length-1)/2)*group.pitch))*w.align:0)+
+      (angle===(group?.angle??p.angle??0)?0:.02)
+     if(c<min){min=c;best=i}
+    }
+   }
+   if(!best)return {failed:p.ref}
+   placed.push(best)
+  }
+  return {board:assemble({...board,...f},placed)}
+ }
+ return Object.entries(profiles).map(([id,w])=>{
+  const rejected=[]
+  function score(b,pressure){
+   const items=entries(b)
+   const imbalance=measurePlacement(b,rules).measurements.whitespace.reduce((s,m)=>s+100-m.balance,0)
+   return w.area*(Math.sqrt(b.width*b.height)+imbalance*.03)+pressure.cost*w.channel+
+    items.reduce((s,item,k)=>s+local(item,items.slice(0,k),w),0)
+  }
+  let best
+  for(const frame of frames){
+   const {board:b,failed}=place(frame,w)
+   if(!b||!acceptable(b)){
+    rejected.push({frame,failed,issues:b?measurePlacement(b,rules).issues:[]})
+    continue
+   }
+   const pressure=placementPressure(b,rules),cost=score(b,pressure)
+   if(!best||cost<best.cost)best={board:b,cost}
+  }
+  if(!best)return {id,feasible:false,budget,rejected,reason:'search_exhausted',board:null}
+  const result=refinePlacement(best.board,rules,{move,score,limit,signal})
+  return {id,feasible:true,budget,rejected,...result,graph,rules,placement:measurePlacement(result.board,rules)}
+ })
+}

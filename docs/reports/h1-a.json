@@ -1,0 +1,1382 @@
+[
+  {
+    "repo": "12549298/lceda-cadence-library-converter",
+    "decision": "exclude",
+    "reason": "Cadence 库提取，不迁移板级线路与约束",
+    "url": "https://github.com/12549298/lceda-cadence-library-converter/blob/34b027943ff9251aff669b6182580ada3ccdf663/README.md#L78",
+    "index": 1,
+    "commit": "34b027943ff9251aff669b6182580ada3ccdf663",
+    "path": "README.md",
+    "blob": "e382de137462fd8c0b0863757fd53275b3022cc8"
+  },
+  {
+    "repo": "1837620622/ad-psim-pcb",
+    "decision": "exclude",
+    "reason": "面向 AD、KiCad 和 PSIM",
+    "url": "https://github.com/1837620622/ad-psim-pcb/blob/4f98276bfd93a4a8ffd1d12922f92e8aca29efe8/README.md#L14",
+    "index": 2,
+    "commit": "4f98276bfd93a4a8ffd1d12922f92e8aca29efe8",
+    "path": "README.md",
+    "blob": "fff79edbf7f7deab6a1a075ab6b178772983cac4"
+  },
+  {
+    "repo": "1999AZZAR/pcb-skill",
+    "decision": "exclude",
+    "reason": "原生驱动 KiCad 9",
+    "url": "https://github.com/1999AZZAR/pcb-skill/blob/40c9df3edaf5628849118c9f28803c3537364fe9/README.md#L5",
+    "index": 3,
+    "commit": "40c9df3edaf5628849118c9f28803c3537364fe9",
+    "path": "README.md",
+    "blob": "6048467e3fe90fcf8163fd4589f10abc6d2299c3"
+  },
+  {
+    "repo": "2044260170/easyeda",
+    "decision": "relevant",
+    "reason": "EasyEDA 从轮廓和弧段识别铺铜并协同放置",
+    "url": "https://github.com/2044260170/easyeda/blob/b9bffca2075590dca36dbe423961c580b96a971d/README.md#L10",
+    "index": 4,
+    "commit": "b9bffca2075590dca36dbe423961c580b96a971d",
+    "path": "README.md",
+    "blob": "8abdcaad10536d9d12760e877b0098d4b96b9a76"
+  },
+  {
+    "repo": "2411824-boop/skill_create_PCB-",
+    "decision": "exclude",
+    "reason": "KiCad 四层自动布线",
+    "url": "https://github.com/2411824-boop/skill_create_PCB-/blob/0bcdb1f4707320028fc299ef21ad1ee1d0430a8c/SKILL.md#L3",
+    "index": 5,
+    "commit": "0bcdb1f4707320028fc299ef21ad1ee1d0430a8c",
+    "path": "SKILL.md",
+    "blob": "a27900647c3206fe478a5b0c447398ce564d3d7f"
+  },
+  {
+    "repo": "384799250-create/controller-board-codesign-agent",
+    "decision": "relevant",
+    "reason": "主控协同设计给出嘉立创原生 PCB2",
+    "url": "https://github.com/384799250-create/controller-board-codesign-agent/blob/57bd0ff16beae90a7f4f7d2dc06ac45319c688ff/README.md#L19",
+    "index": 6,
+    "commit": "57bd0ff16beae90a7f4f7d2dc06ac45319c688ff",
+    "path": "README.md",
+    "blob": "9ca53a08f162e3cdb11eb382f9739742191fd64f"
+  },
+  {
+    "repo": "395819927/flyback-aux-power-agent-skill",
+    "decision": "relevant",
+    "reason": "反激电源的原生板设计及隔离审查",
+    "url": "https://github.com/395819927/flyback-aux-power-agent-skill/blob/97bf9970e177f795630a5d4db334fc1770150ae1/README.md#L10",
+    "index": 7,
+    "commit": "97bf9970e177f795630a5d4db334fc1770150ae1",
+    "path": "README.md",
+    "blob": "e5cfda1d1b239dbf75dd825d8d23c33593046134"
+  },
+  {
+    "repo": "682012/jlc-eprj3-doctor",
+    "decision": "relevant",
+    "reason": "原生变更前后网络与焊盘差异，供布局审计",
+    "url": "https://github.com/682012/jlc-eprj3-doctor/blob/7938b94ebbfcb32e4cc4777b2207eef10444013b/README.md#L17",
+    "index": 8,
+    "commit": "7938b94ebbfcb32e4cc4777b2207eef10444013b",
+    "path": "README.md",
+    "blob": "da64d02d6d15db1619100df5a3ffc1266bbf8874"
+  },
+  {
+    "repo": "6bzd6/esp32-min-system-ai-skill",
+    "decision": "relevant",
+    "reason": "ESP32 生成用例含布局与板框",
+    "url": "https://github.com/6bzd6/esp32-min-system-ai-skill/blob/f675ef9bc620b5a77969802ea7eadf7f152c3741/README.md#L13",
+    "index": 9,
+    "commit": "f675ef9bc620b5a77969802ea7eadf7f152c3741",
+    "path": "README.md",
+    "blob": "5e1eb1126c987253fa2e8ff92b7b0363050ec412"
+  },
+  {
+    "repo": "732857315/skill_circuit-board-design",
+    "decision": "exclude",
+    "reason": "KiCad 专用",
+    "url": "https://github.com/732857315/skill_circuit-board-design/blob/71ee36d39cae9c92db14b6620e55f2f9b76e187c/README.md#L3",
+    "index": 10,
+    "commit": "71ee36d39cae9c92db14b6620e55f2f9b76e187c",
+    "path": "README.md",
+    "blob": "8a96d3f938976d710ab054e4eddc2705aa94d76e"
+  },
+  {
+    "repo": "89745123/AIPCB",
+    "decision": "relevant",
+    "reason": "许愿流程接嘉立创 CLI 与原生工程，待查板级能力",
+    "url": "https://github.com/89745123/AIPCB/blob/52ef393ad6f8decbb56c9bbc615b50ce1f226627/README.md#L5",
+    "index": 11,
+    "commit": "52ef393ad6f8decbb56c9bbc615b50ce1f226627",
+    "path": "README.md",
+    "blob": "d2a812eb4a3ff06ea1f908f8e515ccac6df6b75d"
+  },
+  {
+    "repo": "AAAclc/SchFirm",
+    "decision": "exclude",
+    "reason": "原理图与固件脚号核对",
+    "url": "https://github.com/AAAclc/SchFirm/blob/60829307d4b850364d74ed4abdc248be4dd033cc/README.md#L149",
+    "index": 12,
+    "commit": "60829307d4b850364d74ed4abdc248be4dd033cc",
+    "path": "README.md",
+    "blob": "de9dd7ed857a52672e5a03ad23e07257d72b26ba"
+  },
+  {
+    "repo": "AKARSH-SAHAYA/eda-review",
+    "decision": "exclude",
+    "reason": "KiCad ERC、DRC 和工程审查",
+    "url": "https://github.com/AKARSH-SAHAYA/eda-review/blob/813e7b5a5186f66b8c299faaedc41ca79d79256f/README.md#L14",
+    "index": 13,
+    "commit": "813e7b5a5186f66b8c299faaedc41ca79d79256f",
+    "path": "README.md",
+    "blob": "b4ad726ee635ff187d4c1578fefa5ee47afe8106"
+  },
+  {
+    "repo": "Abdul-Hakim88/ESP32-With-2-USB-C-s",
+    "decision": "exclude",
+    "reason": "双 USB-C ESP32-S3 单板作品",
+    "url": "https://github.com/Abdul-Hakim88/ESP32-With-2-USB-C-s/blob/3fa5bf6856373455b09332bef605f59f4b3aa79a/README.md#L1",
+    "index": 14,
+    "commit": "3fa5bf6856373455b09332bef605f59f4b3aa79a",
+    "path": "README.md",
+    "blob": "c61c3135b74cca72743e01d8acb4a8115c5a2379"
+  },
+  {
+    "repo": "Aki-Autumn/jlc-easyeda-pro-skill",
+    "decision": "relevant",
+    "reason": "专业版 CLI 工艺规则含线宽线距和焊环",
+    "url": "https://github.com/Aki-Autumn/jlc-easyeda-pro-skill/blob/c1f37cf801cd56a0ae954df4192bce07a4f2abed/README.md#L16",
+    "index": 15,
+    "commit": "c1f37cf801cd56a0ae954df4192bce07a4f2abed",
+    "path": "README.md",
+    "blob": "e7e93bc6845bc1e1812b856eb02f4921bf7a4411"
+  },
+  {
+    "repo": "Ani579/OP-AMP-MOTOR-DRIVER-SCH",
+    "decision": "exclude",
+    "reason": "KiCad 电机驱动案例",
+    "url": "https://github.com/Ani579/OP-AMP-MOTOR-DRIVER-SCH/blob/5732f006f62d536a20bfba6a92e1bdfb369a80ea/README.md#L5",
+    "index": 16,
+    "commit": "5732f006f62d536a20bfba6a92e1bdfb369a80ea",
+    "path": "README.md",
+    "blob": "a536c2cf53e4fb09cf8725ea20ef08ee8008d26b"
+  },
+  {
+    "repo": "Annmlo/JLC_CLI_SKILL",
+    "decision": "exclude",
+    "reason": "仅检查工具连通",
+    "url": "https://github.com/Annmlo/JLC_CLI_SKILL/blob/3f506859660c2749620db336941ffb276c8dcacc/README.md#L3",
+    "index": 17,
+    "commit": "3f506859660c2749620db336941ffb276c8dcacc",
+    "path": "README.md",
+    "blob": "8f60d6cb9af46b3750f3a78ee95bfc7cc5f4cfa4"
+  },
+  {
+    "repo": "Archangel1101/OpenPCB-Skill",
+    "decision": "exclude",
+    "reason": "温湿度计摆位建议未见嘉立创接口",
+    "url": "https://github.com/Archangel1101/OpenPCB-Skill/blob/823253e180838db265eac3afa06757ca5c9b5e19/README.md#L34",
+    "index": 18,
+    "commit": "823253e180838db265eac3afa06757ca5c9b5e19",
+    "path": "README.md",
+    "blob": "26fc73442d062a014255984d0d4d900042e3dac9"
+  },
+  {
+    "repo": "Arclight262/operating-jlceda-pro",
+    "decision": "relevant",
+    "reason": "嘉立创桌面操作涵盖板图与版面一致性",
+    "url": "https://github.com/Arclight262/operating-jlceda-pro/blob/f404d21a120384743e5daca46f0e8a9fc5d2cda5/README.md#L38",
+    "index": 19,
+    "commit": "f404d21a120384743e5daca46f0e8a9fc5d2cda5",
+    "path": "README.md",
+    "blob": "d095ec272ada91fe6b4d66fda90b97faef574504"
+  },
+  {
+    "repo": "Arctic2520/lceda-antenna-design",
+    "decision": "relevant",
+    "reason": "天线板边净空与馈线参考地",
+    "url": "https://github.com/Arctic2520/lceda-antenna-design/blob/b28607a21442f02f11d868dfd56e65c5367527ca/README.md#L6",
+    "index": 20,
+    "commit": "b28607a21442f02f11d868dfd56e65c5367527ca",
+    "path": "README.md",
+    "blob": "5e29c0e36e4e850c2931066cc6c18564d84b3b55"
+  },
+  {
+    "repo": "Artree021/kicad-easyeda-pcb",
+    "decision": "relevant",
+    "reason": "KiCad 到 EasyEDA 迁移，保留目标端处理",
+    "url": "https://github.com/Artree021/kicad-easyeda-pcb/blob/23143de112a917a98358e75bb3a5ff3316e7ec73/README.md#L9",
+    "index": 21,
+    "commit": "23143de112a917a98358e75bb3a5ff3316e7ec73",
+    "path": "README.md",
+    "blob": "c1ef1cec7061737cf930671fc08e5880d6f689c5"
+  },
+  {
+    "repo": "Ash-P-T/PCB-BUSINESS-CARD",
+    "decision": "exclude",
+    "reason": "EasyEDA 名片作品",
+    "url": "https://github.com/Ash-P-T/PCB-BUSINESS-CARD/blob/f19f179b3474a0cd867cabcd33e98653f64c1914/README.md#L2",
+    "index": 22,
+    "commit": "f19f179b3474a0cd867cabcd33e98653f64c1914",
+    "path": "README.md",
+    "blob": "80ad1d132ec2a9db51ddcdb2c0ea1e3ec614a176"
+  },
+  {
+    "repo": "Ausanx/modular-schematic-layout",
+    "decision": "relevant",
+    "reason": "PCB 施工与线宽核算接嘉立创 CLI",
+    "url": "https://github.com/Ausanx/modular-schematic-layout/blob/932e73cfd34d6ed25be62defc2454067d819fb2f/README.md#L58",
+    "index": 23,
+    "commit": "932e73cfd34d6ed25be62defc2454067d819fb2f",
+    "path": "README.md",
+    "blob": "a626bc4048b424b477f1c762c51417b93d9252e1"
+  },
+  {
+    "repo": "AvatarSD/KiSkill",
+    "decision": "exclude",
+    "reason": "KiCad 专用布局",
+    "url": "https://github.com/AvatarSD/KiSkill/blob/b27ce9e0f7bee10ef6dd606baabcbaf0c3c1eecc/README.md#L61",
+    "index": 24,
+    "commit": "b27ce9e0f7bee10ef6dd606baabcbaf0c3c1eecc",
+    "path": "README.md",
+    "blob": "d41ba5f4c2187815a1699cef6b9f0ceda16a5c04"
+  },
+  {
+    "repo": "Battingchart300/ai-pcb-design-skill",
+    "decision": "exclude",
+    "reason": "KiCad 特定语法与版本",
+    "url": "https://github.com/Battingchart300/ai-pcb-design-skill/blob/f6b2bdccbc89f9e3c682c8bcf0d9d27be92cb3f3/README.md#L97",
+    "index": 25,
+    "commit": "f6b2bdccbc89f9e3c682c8bcf0d9d27be92cb3f3",
+    "path": "README.md",
+    "blob": "acd930ed1a3e9ca5f2a06d702d5453a042db2785"
+  },
+  {
+    "repo": "BhavyaMunnam/PCB-DESIGNING",
+    "decision": "exclude",
+    "reason": "个人 PCB 实践作品集",
+    "url": "https://github.com/BhavyaMunnam/PCB-DESIGNING/blob/b1f2f3eccd1d1a4b0d790e1a282c6e0817cef437/README.md#L3",
+    "index": 26,
+    "commit": "b1f2f3eccd1d1a4b0d790e1a282c6e0817cef437",
+    "path": "README.md",
+    "blob": "57e3c8941c17873f6b04fba634368f199aa482ee"
+  },
+  {
+    "repo": "BryndellTorio/Sample-Layout",
+    "decision": "exclude",
+    "reason": "内层归档含 Gerber/RD0193-00597-PC_LAYER1.art 等单板制造图",
+    "url": "https://github.com/BryndellTorio/Sample-Layout/blob/c2ebe3cc313a655de02199481260ff5db65f48da/IMX6-Sample-Layout.zip",
+    "index": 27,
+    "commit": "c2ebe3cc313a655de02199481260ff5db65f48da",
+    "path": "IMX6-Sample-Layout.zip",
+    "blob": "b10f9cfb8aff4e435fb8a553f32b81850c26a572"
+  },
+  {
+    "repo": "C29999/pcb-jlc-design",
+    "decision": "relevant",
+    "reason": "PCB 布局、层叠、差分、布线与铜",
+    "url": "https://github.com/C29999/pcb-jlc-design/blob/4edad07cd6373760203b91ffe635fb96b2980971/README.md#L51",
+    "index": 28,
+    "commit": "4edad07cd6373760203b91ffe635fb96b2980971",
+    "path": "README.md",
+    "blob": "dea18eaacb17a3b6b3a89bc20b437428d48b6e5e"
+  },
+  {
+    "repo": "C29999/pcb-jlc-design.2.0",
+    "decision": "relevant",
+    "reason": "嘉立创板级原生绘制与回读",
+    "url": "https://github.com/C29999/pcb-jlc-design.2.0/blob/a2593558b42ec54337fa9f43dc6c36a527c90f4f/README.md#L31",
+    "index": 29,
+    "commit": "a2593558b42ec54337fa9f43dc6c36a527c90f4f",
+    "path": "README.md",
+    "blob": "0d9cc5b15bf2d8ec3e01c54f69acf0f19bd58eb8"
+  },
+  {
+    "repo": "CK-Consulting/kicad-happy",
+    "decision": "exclude",
+    "reason": "KiCad 设计评审",
+    "url": "https://github.com/CK-Consulting/kicad-happy/blob/e19683d1b5696fb720baacc89627186900fb5875/README.md#L8",
+    "index": 30,
+    "commit": "e19683d1b5696fb720baacc89627186900fb5875",
+    "path": "README.md",
+    "blob": "f9d7fed43042cd8b6c67a1da61cdf6bc9ee66922"
+  },
+  {
+    "repo": "Cao150702/sentence2pcb",
+    "decision": "relevant",
+    "reason": "CLI 覆盖原理图和 PCB，仅参考设计阶段",
+    "url": "https://github.com/Cao150702/sentence2pcb/blob/6691f074d269972c056ef713a2ceb505ac10b017/README.md#L17",
+    "index": 31,
+    "commit": "6691f074d269972c056ef713a2ceb505ac10b017",
+    "path": "README.md",
+    "blob": "a34bad4dc2e9a33e12ea6966f85369dece187a9e"
+  },
+  {
+    "repo": "CaryLover/schematic-style",
+    "decision": "relevant",
+    "reason": "嘉立创原理图审查向 PCB 交接关键回路布局约束",
+    "url": "https://github.com/CaryLover/schematic-style/blob/3534624c3983d9708b926af02e6ecbcc612fbe7b/README.md#L3",
+    "index": 32,
+    "commit": "3534624c3983d9708b926af02e6ecbcc612fbe7b",
+    "path": "README.md",
+    "blob": "d983311759a65ab24df23f37ed67649f146a0222"
+  },
+  {
+    "repo": "Cerwor/jlc-k230-lushan-pi",
+    "decision": "exclude",
+    "reason": "K230 视觉与屏幕开发",
+    "url": "https://github.com/Cerwor/jlc-k230-lushan-pi/blob/3974ec84f27d5778d90c9d6e45035e576bdca65a/README.md#L3",
+    "index": 33,
+    "commit": "3974ec84f27d5778d90c9d6e45035e576bdca65a",
+    "path": "README.md",
+    "blob": "755cd2ecb06b8fc19c025738a7e9b8337bc19e3e"
+  },
+  {
+    "repo": "Chensl2007/easyeda-schematic-review",
+    "decision": "exclude",
+    "reason": "转板前原理审查",
+    "url": "https://github.com/Chensl2007/easyeda-schematic-review/blob/f60f0ce1b9c51ef227a0641e42340ecb34fe5fc8/README.md#L3",
+    "index": 34,
+    "commit": "f60f0ce1b9c51ef227a0641e42340ecb34fe5fc8",
+    "path": "README.md",
+    "blob": "b949680b45df8c8b6b3b838bc5f9a4bb4d0de558"
+  },
+  {
+    "repo": "Chenzhouhui/lceda-pro-design",
+    "decision": "relevant",
+    "reason": "布局分区、机械约束与回流",
+    "url": "https://github.com/Chenzhouhui/lceda-pro-design/blob/44bbe8e5125d84c1eabf281b2ca4e92cb8c6e620/README.md#L20",
+    "index": 35,
+    "commit": "44bbe8e5125d84c1eabf281b2ca4e92cb8c6e620",
+    "path": "README.md",
+    "blob": "61d43975ed2110785f54024b449aaeb449beaa64"
+  },
+  {
+    "repo": "Chr0mium24/lceda-schematic-skill",
+    "decision": "exclude",
+    "reason": "专业版原理重画审查",
+    "url": "https://github.com/Chr0mium24/lceda-schematic-skill/blob/d300017d14e7e42e106a270f44e55e4cd19922ab/README.md#L3",
+    "index": 36,
+    "commit": "d300017d14e7e42e106a270f44e55e4cd19922ab",
+    "path": "README.md",
+    "blob": "8176304569e0ec8f9e32f4896d9f741f651072ec"
+  },
+  {
+    "repo": "CreasarVictory0626/lceda-native-flow",
+    "decision": "relevant",
+    "reason": "需求编译到可编辑原生板",
+    "url": "https://github.com/CreasarVictory0626/lceda-native-flow/blob/8be2409d61354e8b62c10edfcc8960e3cd0925d7/README.md#L29",
+    "index": 37,
+    "commit": "8be2409d61354e8b62c10edfcc8960e3cd0925d7",
+    "path": "README.md",
+    "blob": "bf6ba8c08a053c5150cf98a6e344e1ca18b88752"
+  },
+  {
+    "repo": "DRayen10/AC-to-DC-converter-PCB-Design-with-KiCad",
+    "decision": "exclude",
+    "reason": "KiCad 电源转换板示例",
+    "url": "https://github.com/DRayen10/AC-to-DC-converter-PCB-Design-with-KiCad/blob/93980c5e4e9c09f0fda3265ef284d63980890a14/README.md#L2",
+    "index": 38,
+    "commit": "93980c5e4e9c09f0fda3265ef284d63980890a14",
+    "path": "README.md",
+    "blob": "18c3a3694170e74afb08b71a033267ed20119a61"
+  },
+  {
+    "repo": "DaCapo7/easyeda-agent-toolkit",
+    "decision": "relevant",
+    "reason": "嘉立创 Python 与 PowerShell 工具含 PCB 同步",
+    "url": "https://github.com/DaCapo7/easyeda-agent-toolkit/blob/25136e5fabc73d39c0d071aa4baad050cc30583b/README.md#L8",
+    "index": 39,
+    "commit": "25136e5fabc73d39c0d071aa4baad050cc30583b",
+    "path": "README.md",
+    "blob": "136cef094c854f75456aed08cac0b32e709e141e"
+  },
+  {
+    "repo": "Daiwei191413/heypcb-circuit-skills",
+    "decision": "exclude",
+    "reason": "参考板布局手册未见嘉立创专用入口",
+    "url": "https://github.com/Daiwei191413/heypcb-circuit-skills/blob/7aa7a26ab0a2321caa310a2ee13dd4f98600c380/README.md#L3",
+    "index": 40,
+    "commit": "7aa7a26ab0a2321caa310a2ee13dd4f98600c380",
+    "path": "README.md",
+    "blob": "1468a76aa41e22bae7ca86875157cff7c90feea9"
+  },
+  {
+    "repo": "Daiwei191413/schematic-trace-review",
+    "decision": "exclude",
+    "reason": "OrCAD 脚网复核",
+    "url": "https://github.com/Daiwei191413/schematic-trace-review/blob/cab7090cb84ad23ff6d34fb0a068d22b13775ed8/README.md#L3",
+    "index": 41,
+    "commit": "cab7090cb84ad23ff6d34fb0a068d22b13775ed8",
+    "path": "README.md",
+    "blob": "f4e57a62df650592bdefd67be22e0ea801813f3f"
+  },
+  {
+    "repo": "Davidzw211/pcb-assembly-map",
+    "decision": "exclude",
+    "reason": "Gerber 和 BOM 装配图，未见摆位求解",
+    "url": "https://github.com/Davidzw211/pcb-assembly-map/blob/ac07505dd4815a02b5bf966d2257f09f95c78480/README.md#L19",
+    "index": 42,
+    "commit": "ac07505dd4815a02b5bf966d2257f09f95c78480",
+    "path": "README.md",
+    "blob": "643dc112fd50c1941f1da2622a42ddaf6fd71a45"
+  },
+  {
+    "repo": "DevanandhiniB/SpO-Sensor-PCB-Design-using-KiCad",
+    "decision": "exclude",
+    "reason": "KiCad 血氧检测实例",
+    "url": "https://github.com/DevanandhiniB/SpO-Sensor-PCB-Design-using-KiCad/blob/5db680673df74a66c3b9ece0a0e260c3ca98ff75/README.md#L7",
+    "index": 43,
+    "commit": "5db680673df74a66c3b9ece0a0e260c3ca98ff75",
+    "path": "README.md",
+    "blob": "780e4d2a8e2debc66bd39583f12539845364fcdb"
+  },
+  {
+    "repo": "Devon202507/allegro-netlist-docs",
+    "decision": "exclude",
+    "reason": "Cadence 连接器针脚文档排版",
+    "url": "https://github.com/Devon202507/allegro-netlist-docs/blob/002697106a511578acdea054bd9b1a273f4cafa6/README.md#L3",
+    "index": 44,
+    "commit": "002697106a511578acdea054bd9b1a273f4cafa6",
+    "path": "README.md",
+    "blob": "07dd47b11fb152b959ce012994ff3142a554422e"
+  },
+  {
+    "repo": "DickChen1992/cl-review-hw",
+    "decision": "exclude",
+    "reason": "OrCAD 原理图",
+    "url": "https://github.com/DickChen1992/cl-review-hw/blob/eb92422d1c57aba8d32943fc069c9a941c0b882f/README.md#L3",
+    "index": 45,
+    "commit": "eb92422d1c57aba8d32943fc069c9a941c0b882f",
+    "path": "README.md",
+    "blob": "62b38380c6a7039e8866bb4eaf3db484c2081cb4"
+  },
+  {
+    "repo": "EdgarJOJOP/easyeda-api-skill",
+    "decision": "relevant",
+    "reason": "EasyEDA 通道连通与阻塞诊断",
+    "url": "https://github.com/EdgarJOJOP/easyeda-api-skill/blob/368b89721d60953dcd230301e94b0f256cf03a48/README.md#L38",
+    "index": 46,
+    "commit": "368b89721d60953dcd230301e94b0f256cf03a48",
+    "path": "README.md",
+    "blob": "d8f38067f08d18d8780c82aff40eaa8e4be94f91"
+  },
+  {
+    "repo": "FaijulMesbha/diylc-control",
+    "decision": "exclude",
+    "reason": "DIY Layout Creator 平台",
+    "url": "https://github.com/FaijulMesbha/diylc-control/blob/ec1b49ad9f3b42a84139614ea86635fe71d493dc/README.md#L3",
+    "index": 47,
+    "commit": "ec1b49ad9f3b42a84139614ea86635fe71d493dc",
+    "path": "README.md",
+    "blob": "f6ca0a75ac1ce325f3dd38592d69a921ba5cfc30"
+  },
+  {
+    "repo": "FaijulMesbha/easyeda-control",
+    "decision": "relevant",
+    "reason": "EasyEDA 标准版 PCB JSON 读写，仅作格式参考",
+    "url": "https://github.com/FaijulMesbha/easyeda-control/blob/48892b4f12751cfb4aa46f238d6474d579be3f59/README.md#L11",
+    "index": 48,
+    "commit": "48892b4f12751cfb4aa46f238d6474d579be3f59",
+    "path": "README.md",
+    "blob": "c4a99125b3a8c9b426195513e0d28eaa7603a31b"
+  },
+  {
+    "repo": "FelixxGou/WishBoard",
+    "decision": "relevant",
+    "reason": "需求摘要关联叠层、布局和布线任务",
+    "url": "https://github.com/FelixxGou/WishBoard/blob/2eac263218839247acec65e8f6f2827c1e6e716f/README.md#L41",
+    "index": 49,
+    "commit": "2eac263218839247acec65e8f6f2827c1e6e716f",
+    "path": "README.md",
+    "blob": "555fbb4d7b7c8e8e32af49a24cadc46f686140a2"
+  },
+  {
+    "repo": "FlashLukas/AaltoPCBskill",
+    "decision": "exclude",
+    "reason": "KiCad 工作流",
+    "url": "https://github.com/FlashLukas/AaltoPCBskill/blob/f7e528c4272a2a44e11ee7b1dd838464db0693ac/README.md#L8",
+    "index": 50,
+    "commit": "f7e528c4272a2a44e11ee7b1dd838464db0693ac",
+    "path": "README.md",
+    "blob": "f6e156721f46102c0ba055ee14a3c638fb14d2c7"
+  },
+  {
+    "repo": "Floatw007/hardware-review-skills",
+    "decision": "relevant",
+    "reason": "嘉立创布局和 EMC 评审",
+    "url": "https://github.com/Floatw007/hardware-review-skills/blob/46c413037e531a53f083805440417098f6ffad89/README.md#L7",
+    "index": 51,
+    "commit": "46c413037e531a53f083805440417098f6ffad89",
+    "path": "README.md",
+    "blob": "59e063a88fbec9803155dd1caca9a929af1fdff5"
+  },
+  {
+    "repo": "Fubaiiiii/pcb-design-skill",
+    "decision": "exclude",
+    "reason": "通用工艺和 JLCPCB 制造约束，未见嘉立创 EDA 实现",
+    "url": "https://github.com/Fubaiiiii/pcb-design-skill/blob/7e4395eabca30a00e464181d04893ad32786ca16/README.md#L26",
+    "index": 52,
+    "commit": "7e4395eabca30a00e464181d04893ad32786ca16",
+    "path": "README.md",
+    "blob": "9523c82f22564af83f78b4c02d76a7fbb92c9a02"
+  },
+  {
+    "repo": "Fukochann/EasyEDA-Guard",
+    "decision": "relevant",
+    "reason": "检出误用内层的线路",
+    "url": "https://github.com/Fukochann/EasyEDA-Guard/blob/625ee766aa0cb820ded61ab6aafcb670c9842027/README.md#L15",
+    "index": 53,
+    "commit": "625ee766aa0cb820ded61ab6aafcb670c9842027",
+    "path": "README.md",
+    "blob": "3ab58b71b09673c3d486c2f88101ab52d840268e"
+  },
+  {
+    "repo": "GeneKong/kicad-skills",
+    "decision": "exclude",
+    "reason": "KiCad 10 专用",
+    "url": "https://github.com/GeneKong/kicad-skills/blob/37714019658db9c188c0ebe42d5cd5dab95f9e2b/README.md#L3",
+    "index": 54,
+    "commit": "37714019658db9c188c0ebe42d5cd5dab95f9e2b",
+    "path": "README.md",
+    "blob": "fd86a3dbfd098efb5bf93c9cfd17b97f24b8bddb"
+  },
+  {
+    "repo": "Gitclonein/Embedded-Projects-in-PECSA-robotics",
+    "decision": "exclude",
+    "reason": "个人嵌入式项目集",
+    "url": "https://github.com/Gitclonein/Embedded-Projects-in-PECSA-robotics/blob/8f40c6fb59609c9447301f07cca3bd3657ddd9a4/README.md#L3",
+    "index": 55,
+    "commit": "8f40c6fb59609c9447301f07cca3bd3657ddd9a4",
+    "path": "README.md",
+    "blob": "96b5d3d947d84dde9ea161222d5e771e8c7a5d40"
+  },
+  {
+    "repo": "Gongqibin/lceda-ai-hardware-skill",
+    "decision": "exclude",
+    "reason": "仅原理图摆放插件",
+    "url": "https://github.com/Gongqibin/lceda-ai-hardware-skill/blob/86f2683d6adf1ce85cb136344b01fe5746ba4877/README.md#L31",
+    "index": 56,
+    "commit": "86f2683d6adf1ce85cb136344b01fe5746ba4877",
+    "path": "README.md",
+    "blob": "9bce384a3f07cdeaed715264b23bc94c698ad090"
+  },
+  {
+    "repo": "HDHh666/WireProof",
+    "decision": "exclude",
+    "reason": "跨板线束针孔核验",
+    "url": "https://github.com/HDHh666/WireProof/blob/2b024df43db22e083eb947292104b2fbe75f02f9/README.md#L3",
+    "index": 57,
+    "commit": "2b024df43db22e083eb947292104b2fbe75f02f9",
+    "path": "README.md",
+    "blob": "235d9edcc7659d203b35c4a083fb7ebac34f7b80"
+  },
+  {
+    "repo": "HQU-AIot/skill-lcsc-component-selection",
+    "decision": "exclude",
+    "reason": "选型和报价",
+    "url": "https://github.com/HQU-AIot/skill-lcsc-component-selection/blob/6fed42a60ec41b72dcb07a47ad3c6a160a9a8912/README.md#L3",
+    "index": 58,
+    "commit": "6fed42a60ec41b72dcb07a47ad3c6a160a9a8912",
+    "path": "README.md",
+    "blob": "0a94fa2afd5ff5124356a05b7b837e886f066070"
+  },
+  {
+    "repo": "HUPOWANGLAOSHIBAN/jlc-preflight",
+    "decision": "exclude",
+    "reason": "BOM 与电源网络命名审查，未见布局处理",
+    "url": "https://github.com/HUPOWANGLAOSHIBAN/jlc-preflight/blob/61dc1398b14ee767ac8d352b153fb0bbaf011d5e/README.md#L5",
+    "index": 59,
+    "commit": "61dc1398b14ee767ac8d352b153fb0bbaf011d5e",
+    "path": "README.md",
+    "blob": "dbceb1ce2020dd28a6c3458a33337b67fad7b7b4"
+  },
+  {
+    "repo": "Haddad974/engineering-council-skill",
+    "decision": "exclude",
+    "reason": "工程决策评议框架",
+    "url": "https://github.com/Haddad974/engineering-council-skill/blob/05cc4083bfb772810c1d81d7fb39885bd8e8b413/README.md#L5",
+    "index": 60,
+    "commit": "05cc4083bfb772810c1d81d7fb39885bd8e8b413",
+    "path": "README.md",
+    "blob": "c479e8f644ecb1381f86a81b7076cb6f6cb55246"
+  },
+  {
+    "repo": "HaoyangPing0324/drawio-research-skill",
+    "decision": "exclude",
+    "reason": "Draw.io 科研插图",
+    "url": "https://github.com/HaoyangPing0324/drawio-research-skill/blob/caf700bf783bc88e0f797202dd3c0354546c6c61/README.md#L2",
+    "index": 61,
+    "commit": "caf700bf783bc88e0f797202dd3c0354546c6c61",
+    "path": "README.md",
+    "blob": "fe286b86edc8770e88ee3c4dcdac1f0217ca374d"
+  },
+  {
+    "repo": "HariHaran445/PCB-Designing-projects-using-Altium",
+    "decision": "exclude",
+    "reason": "Altium 四路继电器单板工程",
+    "url": "https://github.com/HariHaran445/PCB-Designing-projects-using-Altium/blob/21ad3212a9033131ce24bf4efb6d96dee0a46d20/4_Channel_Relay/4channelrelay.PrjPcb#L1",
+    "index": 62,
+    "commit": "21ad3212a9033131ce24bf4efb6d96dee0a46d20",
+    "path": "4_Channel_Relay/4channelrelay.PrjPcb",
+    "blob": "19bfd3327b4ef8f553158ee2056f09bbce933048"
+  },
+  {
+    "repo": "Hassan-Hameed-786/Torch-Circuit-",
+    "decision": "exclude",
+    "reason": "手电单板",
+    "url": "https://github.com/Hassan-Hameed-786/Torch-Circuit-/blob/b3f1adc320769346314be54417aec68a0b22cde2/README.md#L3",
+    "index": 63,
+    "commit": "b3f1adc320769346314be54417aec68a0b22cde2",
+    "path": "README.md",
+    "blob": "df3511c06638c570ae23c7f62065f193b8366471"
+  },
+  {
+    "repo": "Helan-Princess14/Servo-Tester-PCB",
+    "decision": "exclude",
+    "reason": "舵机测试板练习",
+    "url": "https://github.com/Helan-Princess14/Servo-Tester-PCB/blob/5efbe09d7365fad3ab90881b0823022d9589486e/README.md#L2",
+    "index": 64,
+    "commit": "5efbe09d7365fad3ab90881b0823022d9589486e",
+    "path": "README.md",
+    "blob": "90ae1b216d7bf69a0fa5fcffe9b09b0de7881ee1"
+  },
+  {
+    "repo": "HoaXQuill/lceda-layout-skill",
+    "decision": "relevant",
+    "reason": "嘉立创工程级设计，衍生自 staystrongluo，按同族处理",
+    "url": "https://github.com/HoaXQuill/lceda-layout-skill/blob/ac919066462cb6e32692c0d3d21dbbdc22c76353/README.md#L7",
+    "index": 65,
+    "commit": "ac919066462cb6e32692c0d3d21dbbdc22c76353",
+    "path": "README.md",
+    "blob": "5e7e17da4cae522c7080409d8a19ae5b0e3395fe"
+  },
+  {
+    "repo": "Hongjun1-RGB/jlcpcb-schematic-ai-generator",
+    "decision": "exclude",
+    "reason": "原理图布局与连接",
+    "url": "https://github.com/Hongjun1-RGB/jlcpcb-schematic-ai-generator/blob/6ca41f815fead93dc4304eb82ab0dc2a9b98eae5/README.md#L41",
+    "index": 66,
+    "commit": "6ca41f815fead93dc4304eb82ab0dc2a9b98eae5",
+    "path": "README.md",
+    "blob": "3e4237ef391a7cf53eb5c5b8798b402f2c731204"
+  },
+  {
+    "repo": "Ibook000/jlc-easyeda-design",
+    "decision": "relevant",
+    "reason": "原理功能分区用于生成 PCB 布局",
+    "url": "https://github.com/Ibook000/jlc-easyeda-design/blob/0110d68aabc7d4bb60fd62a894b48c765ee2b59d/README.md#L3",
+    "index": 67,
+    "commit": "0110d68aabc7d4bb60fd62a894b48c765ee2b59d",
+    "path": "README.md",
+    "blob": "54568a0a8e651f10e88b418e246e47a0ae1263b8"
+  },
+  {
+    "repo": "IntelligentElectron/universal-netlist",
+    "decision": "exclude",
+    "reason": "面向 Altium、Cadence 和 KiCad 网表",
+    "url": "https://github.com/IntelligentElectron/universal-netlist/blob/a02ddfd04ec3ffceaf08cbfc6d0b8622b3265b1d/README.md#L23",
+    "index": 68,
+    "commit": "a02ddfd04ec3ffceaf08cbfc6d0b8622b3265b1d",
+    "path": "README.md",
+    "blob": "6a3b96bb27d63705f4cd13fba0323bd6e47a0fdd"
+  },
+  {
+    "repo": "JIANG-JIAZHENG/opencode-jlceda-drawbot-CN-",
+    "decision": "relevant",
+    "reason": "自然语言控制嘉立创 PCB、DRC 与覆铜",
+    "url": "https://github.com/JIANG-JIAZHENG/opencode-jlceda-drawbot-CN-/blob/4dc17c0b51a935b6f0291ad5280d6981f8848869/instructions.md#L6",
+    "index": 69,
+    "commit": "4dc17c0b51a935b6f0291ad5280d6981f8848869",
+    "path": "instructions.md",
+    "blob": "c23af57bb54a1b2b66ff4d9d3cd87a5885cae214"
+  },
+  {
+    "repo": "JMVoid/easyeda-api-skill",
+    "decision": "relevant",
+    "reason": "EasyEDA Pro PCB 源文件格式，仅作接口参考",
+    "url": "https://github.com/JMVoid/easyeda-api-skill/blob/7fc56163b6765af92e9b50712e965d3285c4f173/README.md#L12",
+    "index": 70,
+    "commit": "7fc56163b6765af92e9b50712e965d3285c4f173",
+    "path": "README.md",
+    "blob": "f0e3ce9b75b7bdb35d1211a2648ff882891f58ed"
+  },
+  {
+    "repo": "Jean-Valjean-dev/lceda-review",
+    "decision": "exclude",
+    "reason": "明确仅原理图",
+    "url": "https://github.com/Jean-Valjean-dev/lceda-review/blob/9ee8f778af246a5ad8a18f445ca2fb7f47dbc2d2/README.md#L108",
+    "index": 71,
+    "commit": "9ee8f778af246a5ad8a18f445ca2fb7f47dbc2d2",
+    "path": "README.md",
+    "blob": "a072d6d9cc51080fdf309baeece125d007996f6c"
+  },
+  {
+    "repo": "JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill",
+    "decision": "relevant",
+    "reason": "生理信号板布局、布线和 DRC",
+    "url": "https://github.com/JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill/blob/4277a53d8a23950ee234a9cbb6519590c690aa00/README.md#L25",
+    "index": 72,
+    "commit": "4277a53d8a23950ee234a9cbb6519590c690aa00",
+    "path": "README.md",
+    "blob": "1a0b962ec677189ce163113d0b21810183c036ad"
+  },
+  {
+    "repo": "Jiemanosh/cardpcb-anime-brutalist",
+    "decision": "exclude",
+    "reason": "艺术卡视觉构图",
+    "url": "https://github.com/Jiemanosh/cardpcb-anime-brutalist/blob/8d3cc22ee1e901fb4e5cc12f25d0d6073dd22a5f/README.md#L3",
+    "index": 73,
+    "commit": "8d3cc22ee1e901fb4e5cc12f25d0d6073dd22a5f",
+    "path": "README.md",
+    "blob": "576c84a98f28f61e3ca0ee74275daaafdb40bde5"
+  },
+  {
+    "repo": "Jigyasa14122004/KiCAD-555-timer-PCB",
+    "decision": "exclude",
+    "reason": "KiCad 555 定时器个例",
+    "url": "https://github.com/Jigyasa14122004/KiCAD-555-timer-PCB/blob/64229f61426aa28748dfc7d3026777b72f0be0e5/README.md#L2",
+    "index": 74,
+    "commit": "64229f61426aa28748dfc7d3026777b72f0be0e5",
+    "path": "README.md",
+    "blob": "eb9050af56a35c66ba1a1858526ea276c1e73670"
+  },
+  {
+    "repo": "Joho6666/schematic-replication",
+    "decision": "exclude",
+    "reason": "图片复刻原理图",
+    "url": "https://github.com/Joho6666/schematic-replication/blob/e883e76ca19c1a447d581e52d05bb159d12625db/README.md#L3",
+    "index": 75,
+    "commit": "e883e76ca19c1a447d581e52d05bb159d12625db",
+    "path": "README.md",
+    "blob": "fa312de43661b434e48a0be6d66d5f515cd3a022"
+  },
+  {
+    "repo": "Ju11u5/acquisition-verify",
+    "decision": "exclude",
+    "reason": "传感器采集诊断",
+    "url": "https://github.com/Ju11u5/acquisition-verify/blob/4b2db0a38cc5b752c84c4edf8d4e87eb785c91ac/README.md#L1",
+    "index": 76,
+    "commit": "4b2db0a38cc5b752c84c4edf8d4e87eb785c91ac",
+    "path": "README.md",
+    "blob": "bb97ad2894114207cd241bdaccf21c4800a8e2c4"
+  },
+  {
+    "repo": "Just4Chen/lceda-design-review-agent",
+    "decision": "relevant",
+    "reason": "嘉立创板级数据与规则审查",
+    "url": "https://github.com/Just4Chen/lceda-design-review-agent/blob/214962a592e26c06cf582c90cdd44c89c4cbbb86/README.md#L11",
+    "index": 77,
+    "commit": "214962a592e26c06cf582c90cdd44c89c4cbbb86",
+    "path": "README.md",
+    "blob": "4233b744d056aeec513fbacc143b68a87a52c994"
+  },
+  {
+    "repo": "JustBricker/easyeda-pro",
+    "decision": "relevant",
+    "reason": "嘉立创原生格式只读渲染，辅助布局核查",
+    "url": "https://github.com/JustBricker/easyeda-pro/blob/88f86a0f6fc2e1281831782fc253d648e6263ccf/README.md#L3",
+    "index": 78,
+    "commit": "88f86a0f6fc2e1281831782fc253d648e6263ccf",
+    "path": "README.md",
+    "blob": "725e912535e996b789fa05ea762dbc5176fe4a09"
+  },
+  {
+    "repo": "Kayden-Lee-2025/kayden-embedded-agent-skills",
+    "decision": "relevant",
+    "reason": "包含 lceda-pcb-review",
+    "url": "https://github.com/Kayden-Lee-2025/kayden-embedded-agent-skills/blob/9421d001a26151428822f82b34112f2c04e62099/README.md#L23",
+    "index": 79,
+    "commit": "9421d001a26151428822f82b34112f2c04e62099",
+    "path": "README.md",
+    "blob": "855b1e1c62bd676d1d08604a79015dccb5c642a6"
+  },
+  {
+    "repo": "Keegankei/easyeda-schematic-style",
+    "decision": "exclude",
+    "reason": "原理图可读性",
+    "url": "https://github.com/Keegankei/easyeda-schematic-style/blob/b18604763c45dd82d8994d5433f65afc4863424a/README.md#L4",
+    "index": 80,
+    "commit": "b18604763c45dd82d8994d5433f65afc4863424a",
+    "path": "README.md",
+    "blob": "cd9767554d80da7c2484ff374b5b363fdd491771"
+  },
+  {
+    "repo": "Keitark/pcba-design-skills",
+    "decision": "exclude",
+    "reason": "通用 PCBA 团队示例偏 KiCad，未见嘉立创入口",
+    "url": "https://github.com/Keitark/pcba-design-skills/blob/d41e9996f052016727403236cf0f7476f8f23a1b/README.md#L125",
+    "index": 81,
+    "commit": "d41e9996f052016727403236cf0f7476f8f23a1b",
+    "path": "README.md",
+    "blob": "9a82a132c0d8698e56a4959497fe2d24d4d0cfb1"
+  },
+  {
+    "repo": "Kendery/suny-jlceda-pro",
+    "decision": "relevant",
+    "reason": "机械与分区预布局",
+    "url": "https://github.com/Kendery/suny-jlceda-pro/blob/33cdcf92f1662e083b9db8a1ae4bb8c988ab234b/README.md#L15",
+    "index": 82,
+    "commit": "33cdcf92f1662e083b9db8a1ae4bb8c988ab234b",
+    "path": "README.md",
+    "blob": "a84b070ef73c9aa147cc8a09e0b36a5cd34e8759"
+  },
+  {
+    "repo": "Kononenko-K/KiCad-Engineering",
+    "decision": "exclude",
+    "reason": "KiCad 工作流",
+    "url": "https://github.com/Kononenko-K/KiCad-Engineering/blob/1508d79c82da75a3312f97f4fe61fa6569b899ce/README.md#L3",
+    "index": 83,
+    "commit": "1508d79c82da75a3312f97f4fe61fa6569b899ce",
+    "path": "README.md",
+    "blob": "71ab7672e50286937c7d5079cff588686a4778ff"
+  },
+  {
+    "repo": "LDO75/Moy_EDA",
+    "decision": "relevant",
+    "reason": "优先接口、关键回路与回流，再对齐",
+    "url": "https://github.com/LDO75/Moy_EDA/blob/b81d8381fdc1a5986af4d77632ff34e922d2e66a42e52709fd6ae982ebd25264/README.md#L7",
+    "index": 84,
+    "commit": "b81d8381fdc1a5986af4d77632ff34e922d2e66a42e52709fd6ae982ebd25264",
+    "path": "README.md",
+    "blob": "6748b9d3f764a7453a0a37df8322f44b1b8a1541d4fb8e6010baae299f1f32c4"
+  },
+  {
+    "repo": "LIHONGTAO-design/lab-research-skills",
+    "decision": "relevant",
+    "reason": "jlc-eda-rule-automation 含 PCB 审查",
+    "url": "https://github.com/LIHONGTAO-design/lab-research-skills/blob/22c3d9cd931dfff38a47b1e2e0c68a9b1fc38bc0/README.md#L29",
+    "index": 85,
+    "commit": "22c3d9cd931dfff38a47b1e2e0c68a9b1fc38bc0",
+    "path": "README.md",
+    "blob": "45b1d5da3abcc99eef0dad779e9bc987ffffcb60"
+  },
+  {
+    "repo": "La-pluma0829/jlc-map-pcb-skill",
+    "decision": "exclude",
+    "reason": "地图艺术",
+    "url": "https://github.com/La-pluma0829/jlc-map-pcb-skill/blob/55d7556b2081216a7b2e864adff8d057e0ef0e8c/README.md#L3",
+    "index": 86,
+    "commit": "55d7556b2081216a7b2e864adff8d057e0ef0e8c",
+    "path": "README.md",
+    "blob": "a9e517fb7b9f38f15867c18e3e664895fc792f56"
+  },
+  {
+    "repo": "LakshBhilawe/Potfolio",
+    "decision": "exclude",
+    "reason": "电子工程师个人主页",
+    "url": "https://github.com/LakshBhilawe/Potfolio/blob/e45cd0a36d50806e82b111247811a26313ed3615/index.html#L6",
+    "index": 87,
+    "commit": "e45cd0a36d50806e82b111247811a26313ed3615",
+    "path": "index.html",
+    "blob": "b728b9bcb8306c863067cbfa19289758aab7e3a1"
+  },
+  {
+    "repo": "Lakshmi-priya938/PCB-FABRICATION",
+    "decision": "exclude",
+    "reason": "PCB 制造工作坊",
+    "url": "https://github.com/Lakshmi-priya938/PCB-FABRICATION/blob/c6a9e050f7326e292a485ba90bdbfb88425ae5dc/README.md#L4",
+    "index": 88,
+    "commit": "c6a9e050f7326e292a485ba90bdbfb88425ae5dc",
+    "path": "README.md",
+    "blob": "4a5c683d1001e6003964ec2f7d7518a7b5ac7579"
+  },
+  {
+    "repo": "LeonhardtHUST/leonskill-easyeda-project-analysis",
+    "decision": "relevant",
+    "reason": "提取板框、走线和过孔几何",
+    "url": "https://github.com/LeonhardtHUST/leonskill-easyeda-project-analysis/blob/f84bb1ca7e30208a7630218b8de53249b2938739/README.md#L14",
+    "index": 89,
+    "commit": "f84bb1ca7e30208a7630218b8de53249b2938739",
+    "path": "README.md",
+    "blob": "7242e3f75a6f35eebc928577082528379fb7d96a"
+  },
+  {
+    "repo": "Lgun-code/easyeda-to-kicad-zero-drc",
+    "decision": "exclude",
+    "reason": "向 KiCad 写入转换规则，目标平台不符",
+    "url": "https://github.com/Lgun-code/easyeda-to-kicad-zero-drc/blob/442b05ca9986b87fcfe0bd2566d950c117d7a8a2/README.md#L15",
+    "index": 90,
+    "commit": "442b05ca9986b87fcfe0bd2566d950c117d7a8a2",
+    "path": "README.md",
+    "blob": "de06a28b1f20fbf2a7b3eaeac65202d4b1db9d3b"
+  },
+  {
+    "repo": "LightningFlashEvE/light-easyeda-circuit-skill",
+    "decision": "relevant",
+    "reason": "EasyEDA 原理与 PCB 工作流",
+    "url": "https://github.com/LightningFlashEvE/light-easyeda-circuit-skill/blob/9a5a16067c4fcbd2ac462c5fdcc9ca41937e074b/SKILL.md#L3",
+    "index": 91,
+    "commit": "9a5a16067c4fcbd2ac462c5fdcc9ca41937e074b",
+    "path": "SKILL.md",
+    "blob": "79b64b4592126e3a8ea3416b3d95cb25df138d9f"
+  },
+  {
+    "repo": "Lihuaderek/nfc-campus-card-pcb-skill",
+    "decision": "relevant",
+    "reason": "NFC 校园卡线圈及避让过孔布局专例",
+    "url": "https://github.com/Lihuaderek/nfc-campus-card-pcb-skill/blob/19a0dea70454f8891aa6eebabb462d5c7dbc6abc/README.md#L13",
+    "index": 92,
+    "commit": "19a0dea70454f8891aa6eebabb462d5c7dbc6abc",
+    "path": "README.md",
+    "blob": "142e8064b58961ef62ae3db771c11b59e8991ab0"
+  },
+  {
+    "repo": "LnYo-Cly/eda-to-easyeda-skill",
+    "decision": "relevant",
+    "reason": "导入原生工程修复板绑定与封装映射",
+    "url": "https://github.com/LnYo-Cly/eda-to-easyeda-skill/blob/3bffb68882e797b8b9fa9f034b120d5688f95c3e/README.md#L10",
+    "index": 93,
+    "commit": "3bffb68882e797b8b9fa9f034b120d5688f95c3e",
+    "path": "README.md",
+    "blob": "5f8ed4c2a51353fa390ec60e917f56203a640baa"
+  },
+  {
+    "repo": "LonelyQAQ/bom-sourcing",
+    "decision": "exclude",
+    "reason": "BOM 淘宝比价",
+    "url": "https://github.com/LonelyQAQ/bom-sourcing/blob/c901dedd5ef166098df1cd55007b0db159612761/README.md#L3",
+    "index": 94,
+    "commit": "c901dedd5ef166098df1cd55007b0db159612761",
+    "path": "README.md",
+    "blob": "1d673cf45374e20881d0f3777d9c47fd3b91cc11"
+  },
+  {
+    "repo": "Lostsory/easyeda-pro-skill",
+    "decision": "relevant",
+    "reason": "原生 PCB 规则检查",
+    "url": "https://github.com/Lostsory/easyeda-pro-skill/blob/e1f6b4cf0fb41584ae8ba0c8ef3241bf0aa1e091/README.md#L3",
+    "index": 95,
+    "commit": "e1f6b4cf0fb41584ae8ba0c8ef3241bf0aa1e091",
+    "path": "README.md",
+    "blob": "ceae933cbe5b5ca8f51a58386d3d5d96cfa6aea7"
+  },
+  {
+    "repo": "LuweiLiao/pcb-agent-kit",
+    "decision": "relevant",
+    "reason": "次选后端支持 EasyEDA Pro",
+    "url": "https://github.com/LuweiLiao/pcb-agent-kit/blob/f32c614849ac8173a02b5f73784e9d7b9cc66ef5/README.md#L16",
+    "index": 96,
+    "commit": "f32c614849ac8173a02b5f73784e9d7b9cc66ef5",
+    "path": "README.md",
+    "blob": "56d7a69e2f4155c9e32bad2c0089f5638fa0ad22"
+  },
+  {
+    "repo": "LuweiLiao/pcb-design",
+    "decision": "relevant",
+    "reason": "比较完整路径、回流与结构，待核对 jlceda-pcb 同族",
+    "url": "https://github.com/LuweiLiao/pcb-design/blob/ac4bf7dc8641b6aec1816f0c7da99f75ee3b964c/README.md#L11",
+    "index": 97,
+    "commit": "ac4bf7dc8641b6aec1816f0c7da99f75ee3b964c",
+    "path": "README.md",
+    "blob": "ec67f94fa81bb6723aeb0ac3a4fae74fe2353327"
+  },
+  {
+    "repo": "Lway-ai/circuit-draw",
+    "decision": "exclude",
+    "reason": "绘制噪声源符号",
+    "url": "https://github.com/Lway-ai/circuit-draw/blob/28a3c6d2f428d236d0ddb49d5e1d014639a6ed58/README.md#L5",
+    "index": 98,
+    "commit": "28a3c6d2f428d236d0ddb49d5e1d014639a6ed58",
+    "path": "README.md",
+    "blob": "44c3422dbc0c55949e5745412d75723b28eaaa72"
+  },
+  {
+    "repo": "MDSIXONE/OpenEDA-Skill",
+    "decision": "relevant",
+    "reason": "机械协同提取孔与接口，尚属计划",
+    "url": "https://github.com/MDSIXONE/OpenEDA-Skill/blob/1c69ee0d2be8b650298caa0e54402cdadcc74c7a/README.md#L44",
+    "index": 99,
+    "commit": "1c69ee0d2be8b650298caa0e54402cdadcc74c7a",
+    "path": "README.md",
+    "blob": "9349ef811f11a53f988f6c9786068da5f7f5e1c3"
+  },
+  {
+    "repo": "Matthew-Laplace/schematic-readability",
+    "decision": "exclude",
+    "reason": "原理图可读性",
+    "url": "https://github.com/Matthew-Laplace/schematic-readability/blob/ef6fd7d7c3c86a2ae9d0eaeb4640cc4f61a9ea51/README.md#L3",
+    "index": 100,
+    "commit": "ef6fd7d7c3c86a2ae9d0eaeb4640cc4f61a9ea51",
+    "path": "README.md",
+    "blob": "bfb0adce6f8d1455b8898a3eb5a9b113e8ea0efa"
+  },
+  {
+    "repo": "Maxpeng59/Claude-pcb-design-skill",
+    "decision": "exclude",
+    "reason": "输出渲染和网表，留给用户在 LCEDA 完成",
+    "url": "https://github.com/Maxpeng59/Claude-pcb-design-skill/blob/edd28767ea7f902ebdb95de989f9031aa0338952/README.md#L68",
+    "index": 101,
+    "commit": "edd28767ea7f902ebdb95de989f9031aa0338952",
+    "path": "README.md",
+    "blob": "4f8d5c93f32742bdc8603aee10e76988f7c8473d"
+  },
+  {
+    "repo": "MeteorCodes/easyeda-pro-cli",
+    "decision": "relevant",
+    "reason": "嘉立创 CLI 与 MCP 读写 PCB",
+    "url": "https://github.com/MeteorCodes/easyeda-pro-cli/blob/afaafdc03166b1a8faef134d6fce209b0019e17f/README.md#L6",
+    "index": 102,
+    "commit": "afaafdc03166b1a8faef134d6fce209b0019e17f",
+    "path": "README.md",
+    "blob": "fda32955d66ec3740a1c7a1e2becfe37adb78806"
+  },
+  {
+    "repo": "Mini-Touch/pcb-layout",
+    "decision": "exclude",
+    "reason": "KiCad 工作流",
+    "url": "https://github.com/Mini-Touch/pcb-layout/blob/fd42dbc0f0b3719a50ec4e448043b0c4fa6ab1a6/README.md#L3",
+    "index": 103,
+    "commit": "fd42dbc0f0b3719a50ec4e448043b0c4fa6ab1a6",
+    "path": "README.md",
+    "blob": "0060f93ed24b578236898eb59f8d1e771b99f7a6"
+  },
+  {
+    "repo": "Molinzzj/general-pcb-routing-skills",
+    "decision": "exclude",
+    "reason": "已移除平台特性，仅保留通用原则",
+    "url": "https://github.com/Molinzzj/general-pcb-routing-skills/blob/12ab8277b802232bef92dd38312647c6a09c0e2a/README.md#L13",
+    "index": 104,
+    "commit": "12ab8277b802232bef92dd38312647c6a09c0e2a",
+    "path": "README.md",
+    "blob": "d30e83b2aebca5f21defe960da88f8e41cb5d80d"
+  },
+  {
+    "repo": "Muhtashim489/Custom-based-Arduino-Uno-R3",
+    "decision": "exclude",
+    "reason": "Arduino 单板练习",
+    "url": "https://github.com/Muhtashim489/Custom-based-Arduino-Uno-R3/blob/b3cc58da8cb357121e081d83a3495fc68cccaf9c/README.md#L2",
+    "index": 105,
+    "commit": "b3cc58da8cb357121e081d83a3495fc68cccaf9c",
+    "path": "README.md",
+    "blob": "3f652596d4b425988c343245e88bbd3b436d7469"
+  },
+  {
+    "repo": "NAVEENKUMARGUDE333/12V-to-5V-DC-Power-Supply-Converter-PCB",
+    "decision": "exclude",
+    "reason": "12V 降压案例",
+    "url": "https://github.com/NAVEENKUMARGUDE333/12V-to-5V-DC-Power-Supply-Converter-PCB/blob/b4d30a7ca8e8d1f8e2f47462db64f64ecc9e4b83/README.md#L3",
+    "index": 106,
+    "commit": "b4d30a7ca8e8d1f8e2f47462db64f64ecc9e4b83",
+    "path": "README.md",
+    "blob": "9de654c2d919d359067ccc0b9e62eadd4609683d"
+  },
+  {
+    "repo": "NAVEENKUMARGUDE333/AC-to-DC-5V-Power-Supply-PCB",
+    "decision": "exclude",
+    "reason": "PCB 挑战电源板作品",
+    "url": "https://github.com/NAVEENKUMARGUDE333/AC-to-DC-5V-Power-Supply-PCB/blob/021531f9504009c52a1f49e01ac9eab5801dc1ae/README.md#L7",
+    "index": 107,
+    "commit": "021531f9504009c52a1f49e01ac9eab5801dc1ae",
+    "path": "README.md",
+    "blob": "a36af5495c81e4cc69ea4403a5763a99411bfbf3"
+  },
+  {
+    "repo": "Natchpai/Hardware-Copilot",
+    "decision": "exclude",
+    "reason": "KiCad 10 工作流",
+    "url": "https://github.com/Natchpai/Hardware-Copilot/blob/087ffb1b07d2cc2126c595f549f746343a04d9b1/README.md#L3",
+    "index": 108,
+    "commit": "087ffb1b07d2cc2126c595f549f746343a04d9b1",
+    "path": "README.md",
+    "blob": "61ab8e09dfe1e2f2f56eb2b75259f848474d892b"
+  },
+  {
+    "repo": "NingZiXi/jlceda-art-pcb",
+    "decision": "exclude",
+    "reason": "角色艺术板矢量装饰",
+    "url": "https://github.com/NingZiXi/jlceda-art-pcb/blob/39029a328ff70e5b59e9c8a3fa8318e2b87165be/README.md#L30",
+    "index": 109,
+    "commit": "39029a328ff70e5b59e9c8a3fa8318e2b87165be",
+    "path": "README.md",
+    "blob": "7092af3a052f32f70bdf14d61451f0a45f1956fd"
+  },
+  {
+    "repo": "NingZiXi/jlceda-board-flow",
+    "decision": "relevant",
+    "reason": "专业版全流程手工走线",
+    "url": "https://github.com/NingZiXi/jlceda-board-flow/blob/1dfbfb431693a6e14fec8cef0e67e8f5dd8d552f/README.md#L3",
+    "index": 110,
+    "commit": "1dfbfb431693a6e14fec8cef0e67e8f5dd8d552f",
+    "path": "README.md",
+    "blob": "2869a357f80a8938c4b2df4fcf081682b85195f5"
+  },
+  {
+    "repo": "Novin3dp/claude-KiCad-pcb-designer-skill",
+    "decision": "exclude",
+    "reason": "KiCad 工作流",
+    "url": "https://github.com/Novin3dp/claude-KiCad-pcb-designer-skill/blob/90ca2236794b77c56a2f0f5b7b517bb24d737465/README.md#L3",
+    "index": 111,
+    "commit": "90ca2236794b77c56a2f0f5b7b517bb24d737465",
+    "path": "README.md",
+    "blob": "59e9f0b5e5701a13c21a6dbeae25e439c82cabed"
+  },
+  {
+    "repo": "OHNope/AutoKiCad",
+    "decision": "exclude",
+    "reason": "KiCad 工作流",
+    "url": "https://github.com/OHNope/AutoKiCad/blob/238c270794f6e047caf599c6986dae62a042a9fc/README.md#L9",
+    "index": 112,
+    "commit": "238c270794f6e047caf599c6986dae62a042a9fc",
+    "path": "README.md",
+    "blob": "c8ec308eebf2032aa0f25e2fb90c879e027a41fb"
+  },
+  {
+    "repo": "ObitoLambo/pcb-design-review-skill",
+    "decision": "exclude",
+    "reason": "KiCad 解析",
+    "url": "https://github.com/ObitoLambo/pcb-design-review-skill/blob/035702b348ff96b87a9422299a6c1bcae406353e/README.md#L11",
+    "index": 113,
+    "commit": "035702b348ff96b87a9422299a6c1bcae406353e",
+    "path": "README.md",
+    "blob": "580f4e80b8799f8f98145a2dff7d6c11c62c4e9e"
+  },
+  {
+    "repo": "Oweik/pcb-art-easyeda",
+    "decision": "exclude",
+    "reason": "分层艺术图案",
+    "url": "https://github.com/Oweik/pcb-art-easyeda/blob/e5f1999fd304ad23dcab6e4cd51ddb244ca87ac1/README.md#L5",
+    "index": 114,
+    "commit": "e5f1999fd304ad23dcab6e4cd51ddb244ca87ac1",
+    "path": "README.md",
+    "blob": "c39386ff3d6860741905e2af586e1043fe7110a6"
+  },
+  {
+    "repo": "PaiJiang153/pcb-smt-viewer",
+    "decision": "relevant",
+    "reason": "解析专业版封装与焊盘，供摆位复核",
+    "url": "https://github.com/PaiJiang153/pcb-smt-viewer/blob/8054f9819eea49fd63d31483da125effaee24a91/README.md#L24",
+    "index": 115,
+    "commit": "8054f9819eea49fd63d31483da125effaee24a91",
+    "path": "README.md",
+    "blob": "38d528ffa0045b531d9d6e83a1702c9f9334cf2b"
+  },
+  {
+    "repo": "QiuYi111/PCB-Bot",
+    "decision": "exclude",
+    "reason": "KiCad 路由",
+    "url": "https://github.com/QiuYi111/PCB-Bot/blob/a5d3ae7f51a8682283a26677916ac004700d23cf/README.md#L3",
+    "index": 116,
+    "commit": "a5d3ae7f51a8682283a26677916ac004700d23cf",
+    "path": "README.md",
+    "blob": "ddec46082ab62d89846e09b2f051ff1cb3c0951d"
+  },
+  {
+    "repo": "REX97496/lingshu-pcb-agent-toolkit",
+    "decision": "relevant",
+    "reason": "嘉立创板框、布线和 DRC",
+    "url": "https://github.com/REX97496/lingshu-pcb-agent-toolkit/blob/276cbd439c17c747ee7026b8150ec687d2caf574/README.md#L6",
+    "index": 117,
+    "commit": "276cbd439c17c747ee7026b8150ec687d2caf574",
+    "path": "README.md",
+    "blob": "c0a125776d660d50f1e989fcc47abf566c465a71"
+  },
+  {
+    "repo": "Refrayn/lceda-power-review-skill",
+    "decision": "relevant",
+    "reason": "供电、USB 与布局规则",
+    "url": "https://github.com/Refrayn/lceda-power-review-skill/blob/5fcc7b795487d7b716b7324efb37a27d3a1dfd0e/README.md#L20",
+    "index": 118,
+    "commit": "5fcc7b795487d7b716b7324efb37a27d3a1dfd0e",
+    "path": "README.md",
+    "blob": "004e2a741d64ba6019db77c2540b783bced4bb8d"
+  },
+  {
+    "repo": "RicardoZXXX/easyeda-designer-skill",
+    "decision": "relevant",
+    "reason": "嘉立创布局布线操作指南",
+    "url": "https://github.com/RicardoZXXX/easyeda-designer-skill/blob/84ca849a7a2e32e13da5418a55c0fe49b4c5097d/README.md#L17",
+    "index": 119,
+    "commit": "84ca849a7a2e32e13da5418a55c0fe49b4c5097d",
+    "path": "README.md",
+    "blob": "a8a984eecb40a9600eb580edd100eef2c431dcdb"
+  },
+  {
+    "repo": "Riven-Huang/hardware-design-review-skill",
+    "decision": "relevant",
+    "reason": "原生板图及审查数据",
+    "url": "https://github.com/Riven-Huang/hardware-design-review-skill/blob/8fc936e0cfc89545f1614a984462b858c9b58cb7/README.md#L8",
+    "index": 120,
+    "commit": "8fc936e0cfc89545f1614a984462b858c9b58cb7",
+    "path": "README.md",
+    "blob": "dc78e524c4d94cc1ed33fc422c17e90daeab2f80"
+  },
+  {
+    "repo": "RoodsBurger/eagle-pcb-studio",
+    "decision": "exclude",
+    "reason": "EAGLE 与 Fusion 工作流",
+    "url": "https://github.com/RoodsBurger/eagle-pcb-studio/blob/8114363fb620118ed53aa69e55e4d7ce314608bf/README.md#L3",
+    "index": 121,
+    "commit": "8114363fb620118ed53aa69e55e4d7ce314608bf",
+    "path": "README.md",
+    "blob": "1cbb77a834f1aa15b58271393ae7b12a877c933d"
+  },
+  {
+    "repo": "Ruthvik-reddy-A/PCB-design-projects",
+    "decision": "exclude",
+    "reason": "个人 PCB 项目集",
+    "url": "https://github.com/Ruthvik-reddy-A/PCB-design-projects/blob/42f8a82b630917b6c51023677a687ff63e737272/README.md#L10",
+    "index": 122,
+    "commit": "42f8a82b630917b6c51023677a687ff63e737272",
+    "path": "README.md",
+    "blob": "e59cdcf0cc02a998bcbf2817309b63cd8f44f7c4"
+  },
+  {
+    "repo": "SPIDER-zl/coppertwin",
+    "decision": "relevant",
+    "reason": "eprj3 实铜、过孔、走线和焊盘解析，支持 SI/PI 分析",
+    "url": "https://github.com/SPIDER-zl/coppertwin/blob/341409f217e24acc2313114f692ebd2cd4b84875/README.md#L26",
+    "index": 123,
+    "commit": "341409f217e24acc2313114f692ebd2cd4b84875",
+    "path": "README.md",
+    "blob": "d0f9b1e0ab7fd72634c770bfe774904f91ffd080"
+  },
+  {
+    "repo": "SPNithya/Pcb-design-with-kicad",
+    "decision": "exclude",
+    "reason": "KiCad 工作流",
+    "url": "https://github.com/SPNithya/Pcb-design-with-kicad/blob/b07eb65ade394138f3a21ec1828876cb6c80744b/README.md#L2",
+    "index": 124,
+    "commit": "b07eb65ade394138f3a21ec1828876cb6c80744b",
+    "path": "README.md",
+    "blob": "6c9a2af4dbd059c0539a89c8699fceadbea40936"
+  },
+  {
+    "repo": "SUNWEBOKO/lceda-pcb-skill",
+    "decision": "relevant",
+    "reason": "原生 CLI 双层与四层布局及量化验收",
+    "url": "https://github.com/SUNWEBOKO/lceda-pcb-skill/blob/14e209bcbd354a268c424a22a37c86c1965fb73b/lceda-pcb/SKILL.md#L3",
+    "index": 125,
+    "commit": "14e209bcbd354a268c424a22a37c86c1965fb73b",
+    "path": "lceda-pcb/SKILL.md",
+    "blob": "92329c483a91a37891d505bbd8e19390d48d96ed"
+  },
+  {
+    "repo": "SUTD-SPACE-BAR/Claude-PCBReview",
+    "decision": "exclude",
+    "reason": "KiCad 工作流",
+    "url": "https://github.com/SUTD-SPACE-BAR/Claude-PCBReview/blob/82bff416e60f57bb1906ae1cdfc79b09ec335617/README.md#L3",
+    "index": 126,
+    "commit": "82bff416e60f57bb1906ae1cdfc79b09ec335617",
+    "path": "README.md",
+    "blob": "cb9576815975716ee5522462d3e71fc0a23cbb48"
+  },
+  {
+    "repo": "Saadbel37/pcb-design-workflow",
+    "decision": "exclude",
+    "reason": "KiCad 与 Altium 工作流",
+    "url": "https://github.com/Saadbel37/pcb-design-workflow/blob/f14cf626c08d54d40c694d8fc7882c0eb2593607/README.md#L3",
+    "index": 127,
+    "commit": "f14cf626c08d54d40c694d8fc7882c0eb2593607",
+    "path": "README.md",
+    "blob": "6f8b2268db1b4d092426f1a82bf9350b53af2db1"
+  },
+  {
+    "repo": "SamHengg/THUPCBskill",
+    "decision": "relevant",
+    "reason": "EasyEDA Pro 刚性板设计",
+    "url": "https://github.com/SamHengg/THUPCBskill/blob/41fcf41cb03c00e24420b046205c99c0a9b8da16/README.md#L3",
+    "index": 128,
+    "commit": "41fcf41cb03c00e24420b046205c99c0a9b8da16",
+    "path": "README.md",
+    "blob": "55f3e8db45d06744c05cf137669b81da71e24d35"
+  },
+  {
+    "repo": "Satianpong-Ded/Hydroponic_PCB",
+    "decision": "exclude",
+    "reason": "EasyEDA 水培单板案例",
+    "url": "https://github.com/Satianpong-Ded/Hydroponic_PCB/blob/356f57164ff7cd6f9b3a0d82ede83f458fffed27/README.md#L5",
+    "index": 129,
+    "commit": "356f57164ff7cd6f9b3a0d82ede83f458fffed27",
+    "path": "README.md",
+    "blob": "638a8443e395f20fe2ad40862dd34db8f54b0e45"
+  },
+  {
+    "repo": "Satrajit17/Tiny-Solar-Power-Supply",
+    "decision": "exclude",
+    "reason": "KiCad 小型电源实例",
+    "url": "https://github.com/Satrajit17/Tiny-Solar-Power-Supply/blob/16afd8d2d790281580b3c4a0471829eaac4f26fe/README.md#L12",
+    "index": 130,
+    "commit": "16afd8d2d790281580b3c4a0471829eaac4f26fe",
+    "path": "README.md",
+    "blob": "e6b5be4344a21459e008f65fff1eed1ab290b19d"
+  },
+  {
+    "repo": "ScottJeong/altium-claude-skills",
+    "decision": "exclude",
+    "reason": "Altium 专用 PCB 放置",
+    "url": "https://github.com/ScottJeong/altium-claude-skills/blob/586ca3db7a9ee3dc5935c38a0a89c7704b6b6b1f/README.md#L6",
+    "index": 131,
+    "commit": "586ca3db7a9ee3dc5935c38a0a89c7704b6b6b1f",
+    "path": "README.md",
+    "blob": "3d00b031a82bd00ec4aeab896523b507a7cc721c"
+  },
+  {
+    "repo": "SeaHi-Mo/jlc-hw-skills",
+    "decision": "relevant",
+    "reason": "板框分区、电源、线路和测试点",
+    "url": "https://github.com/SeaHi-Mo/jlc-hw-skills/blob/db517e123da38661a39e418a8c8d49731ef9308c/README.md#L81",
+    "index": 132,
+    "commit": "db517e123da38661a39e418a8c8d49731ef9308c",
+    "path": "README.md",
+    "blob": "1acaf86d13441c97ec9ac9a325d47482495545fa"
+  },
+  {
+    "repo": "Seahan1/kicad-agent",
+    "decision": "exclude",
+    "reason": "KiCad 原理图",
+    "url": "https://github.com/Seahan1/kicad-agent/blob/f1798ab69ead04c71d36209e785a5d2aef12d365/README.md#L3",
+    "index": 133,
+    "commit": "f1798ab69ead04c71d36209e785a5d2aef12d365",
+    "path": "README.md",
+    "blob": "25ff9fa697fc435f925b03b4353a87a01f8db3d3"
+  },
+  {
+    "repo": "Seobuk/pcb-step-slim",
+    "decision": "exclude",
+    "reason": "STEP 装配简化",
+    "url": "https://github.com/Seobuk/pcb-step-slim/blob/f9edd63e718b83c2f3b72a3f51acc803c7019741/README.md#L5",
+    "index": 134,
+    "commit": "f9edd63e718b83c2f3b72a3f51acc803c7019741",
+    "path": "README.md",
+    "blob": "b3599a5030e1f005e94fafff8260db58e5f8f13c"
+  },
+  {
+    "repo": "Sepehr-dev632/pcb-agent-playbook",
+    "decision": "relevant",
+    "reason": "EasyEDA Pro 四层板经验，仅作方法参考",
+    "url": "https://github.com/Sepehr-dev632/pcb-agent-playbook/blob/29992d71f11a17d67a652dabaf8c4088fb4063fc/README.md#L5",
+    "index": 135,
+    "commit": "29992d71f11a17d67a652dabaf8c4088fb4063fc",
+    "path": "README.md",
+    "blob": "32d315347c463c13a791309e14012e84868818c7"
+  },
+  {
+    "repo": "ServolessWaveRider/circuit-ir-skill",
+    "decision": "exclude",
+    "reason": "明确未做 PCB 优化",
+    "url": "https://github.com/ServolessWaveRider/circuit-ir-skill/blob/de14ac4753ecb799151975f75487fb8e3d822e27/README.md#L157",
+    "index": 136,
+    "commit": "de14ac4753ecb799151975f75487fb8e3d822e27",
+    "path": "README.md",
+    "blob": "e048d850cc0d7b45b903792c2bf82a2436f394a3"
+  },
+  {
+    "repo": "Shagun-Balutia/Pixel-Puzzle",
+    "decision": "exclude",
+    "reason": "硬件游戏项目",
+    "url": "https://github.com/Shagun-Balutia/Pixel-Puzzle/blob/c9817302b2bcea068a3ee739488a80078421ee12/README.md#L3",
+    "index": 137,
+    "commit": "c9817302b2bcea068a3ee739488a80078421ee12",
+    "path": "README.md",
+    "blob": "ea1b1d7ac87a4e4d0e1bccf8c411920e2552aa42"
+  },
+  {
+    "repo": "ShigeruWakida/easyeda-agent-skills",
+    "decision": "exclude",
+    "reason": "通用桥与连接帮助，未见布局流程",
+    "url": "https://github.com/ShigeruWakida/easyeda-agent-skills/blob/ce1589bdf8341b536b811dbac7cc1fb64735fcc2/README.md#L7",
+    "index": 138,
+    "commit": "ce1589bdf8341b536b811dbac7cc1fb64735fcc2",
+    "path": "README.md",
+    "blob": "499f5df66e593474553c73c2f464820e995005f8"
+  }
+]

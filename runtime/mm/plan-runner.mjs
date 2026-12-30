@@ -1,7 +1,7 @@
 import {join} from "node:path";
 import {existsSync,readFileSync,writeFileSync,renameSync,mkdirSync} from "node:fs";
 import {randomUUID} from "node:crypto";
-import {develop,digest,bench} from "./development.mjs";
+import {develop,digest,confirmedBench} from "./development.mjs";
 import {manifestDirectory,normalizeSnapshot} from "./mutation.mjs";
 import {verifyPlanLocks} from "./requirement-locks.mjs";
 
@@ -132,7 +132,7 @@ export class PlanRunner {
     };
     const record=this.requirements.get(p.projectId);
     const items=record.items.filter(i=>i.confirmed);
-    const request=bench(items.map(i=>i.text).join("，"));
+    const request=confirmedBench(items);
     const ok=(summary,data)=>({status:"已完成",summary,data});
     const block=summary=>({status:"已阻塞",summary});
     switch(t.taskId){
@@ -150,7 +150,7 @@ export class PlanRunner {
         return ok("已核对 "+items.length+" 条确认项",record);
       }
       case "calculate":
-        if(!request)return block("请明确输入输出和两个阻值，或 RC 低通阻容值，并核对参数");
+        if(!request)return block("缺少与当前需求一致的仿真方案，请重新核对推荐参数");
         return ok(request.frequency?"截止频率 "+request.frequency.toFixed(3)+" Hz":"输出 "+request.vin*request.r2/(request.r1+request.r2)+" V",request);
       case "simulation":{
         if(!request)return block("缺少仿真参数");

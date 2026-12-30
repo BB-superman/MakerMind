@@ -21,9 +21,13 @@ async function queryCandidates(eda,keywords){
   const rows=groups.map(g=>g.devices.map(d=>({
     code:d.attributes?.['Supplier Part'],title:d.displayTitle,packageName:d.footprint?.displayTitle
   })).filter(d=>/^C\d+$/.test(d.code)))
-  const ids=[...new Set(rows.flat().map(d=>d.code))]
-  const details=ids.length?await eda.lib_Device.getByLcscIds(ids):[]
-  return rows.map(group=>group.flatMap(row=>{
+  const batches=[]
+  for(const group of rows){
+    const ids=[...new Set(group.map(d=>d.code))]
+    batches.push(ids.length?await eda.lib_Device.getByLcscIds(ids):[])
+  }
+  return rows.map((group,i)=>group.flatMap(row=>{
+    const details=batches[i]
     const matches=details.filter(d=>d.otherProperty?.['Supplier Part']===row.code)
     if(matches.length!==1)return []
     const d=matches[0],a=d.otherProperty

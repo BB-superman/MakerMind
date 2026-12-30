@@ -1,3 +1,4 @@
+import {recommendBench} from "./functional-wish.mjs";
 import { previewOnlineParts } from "./online-parts.mjs";
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -330,14 +331,14 @@ function recipePlanPrompt(projectName, catalog) {
     params: recipe.params,
     board: recipe.board,
   }));
-  return `你是 MakerMind 的硬件方案规划阶段。不要自行发明原理图拓扑，必须从嘉立创官方 easyeda-eprj3 Skill 已验证的 recipe 电路块中选择最接近用户需求的一项。
+  return `你是 MakerMind 的硬件方案规划阶段。不要自行发明原理图拓扑，必须从嘉立创官方 easyeda-eprj3 Skill 已验证的 recipe 电路块中选择能完整满足目标的一项，禁止以局部电路代替整机。
 
 可用官方电路块：
 ${JSON.stringify(recipes, null, 2)}
 
 规则：
 1. 只输出一个 JSON 对象，不要 Markdown、解释、命令或 JavaScript。
-2. 成功方案只允许顶层字段 recipe、set、net、board、pcb。recipe 为所选电路块的 name 字符串，绝不输出 name 字段。set 的键必须逐字复制所选电路块 params 的键（区分大小写，不能用器件位号代替）。默认值符合要求时省略 set。net 仅用于映射官方网络名。
+2. 成功方案只允许顶层字段 recipe、set、net、board、pcb、inputVoltage。用户通常只描述功能，自行推导拓扑、数量和常用标准阻容值，保留明确约束。ADC 信号衰减可选 divider，额外用 inputVoltage 给出输入电压数字（V），禁止用分压器供电。传感器高频去噪可推荐 rc-lowpass，按信号带宽选值。不要因未指定器件或数量拒绝规划。recipe 为所选电路块的 name 字符串，绝不输出 name 字段。set 的键必须逐字复制所选电路块 params 的键（区分大小写，不能用器件位号代替）。默认值符合要求时省略 set。net 仅用于映射官方网络名。
 3. board 指定 width、height（mil）和 layers（2、4 或 6）；不提供时使用 recipe 默认板框。
 4. pcb.place 必须为所选 recipe 的每个器件给出顶层 [x,y,angle]。坐标必须在板框内并给连接器、焊盘和走线留空间；统一用 rotation 0 或 90/180/270。
 5. 不输出 parts、pins、封装或铜线。拓扑、器件值、封装和参数由官方 recipe.js 在本地生成，原理图由官方增强原理图 Skill 的“模块框 + 网标/端口短引线扇出”规范生成，PCB 下一阶段再依据真实焊盘几何布线。
@@ -384,7 +385,7 @@ ${JSON.stringify({ board: design.board, footprints }, null, 2)}
 }
 
 function validateRecipePlan(raw, catalog) {
-  const allowed = new Set(["recipe", "set", "net", "board", "pcb", "error"]);
+  const allowed = new Set(["recipe", "set", "net", "board", "pcb", "inputVoltage", "error"]);
   const unknown = Object.keys(raw).filter((key) => !allowed.has(key));
   if (unknown.length) throw Error("方案含未允许字段：" + unknown.join("、"));
   if (typeof raw.error === "string") {
@@ -855,13 +856,16 @@ export class WishService {
       let reply = "";
       try {
         reply = await this.complete(cfg, planMessages, signal);
-        plan = validateRecipePlan(parseModelJson(reply), catalog);
+        const raw = parseModelJson(reply);
+        plan = validateRecipePlan(raw, catalog);
         prepared = await this.prepareRecipeDesign(
           plan,
           join(stageRoot, `plan-${attempt}`),
           projectName,
           signal,
         );
+        const proposal = recommendBench(plan.recipe, prepared.skeleton.parts, wish, raw.inputVoltage);
+        if (proposal) plan.proposal = proposal;
         break;
       } catch (error) {
         if (signal.aborted) throw signal.reason;

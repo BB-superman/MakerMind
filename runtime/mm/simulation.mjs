@@ -56,7 +56,7 @@ function inRange(value, min, max, label) {
   return value;
 }
 
-function parseRequest(raw) {
+export function parseRequest(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw Error("仿真请求格式无效");
   const analysis = clean(raw.analysis);
   const allowed = ANALYSIS_KEYS[analysis];

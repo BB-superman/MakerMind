@@ -7,7 +7,7 @@ export function intent(text) {
   if (/^(为什么|怎么|如何|能否|可以吗|解释|讨论|假如|如果)|[?？]$/.test(text)) return "discussion";
   if (/检查|审计|体检|DRC|ERC/i.test(text)) return "review";
   if (/新增|增加|更换|修改|改成|改为|移动|调整|删除/.test(text)) return "change";
-  if (/设计|生成|制作|新建|搭建|创建|做一|做个|画一|build |create |design /i.test(text))
+  if (/设计|生成|制作|新建|搭建|创建|做一|做个|画一|(?:降到|降至|分压到).*ADC|(?:过滤|滤除|抑制).*高频噪声|build |create |design /i.test(text))
     return "create";
   return /工程|器件|电阻|引脚|网络|清单|BOM/i.test(text) ? "query" : "chat";
 }
@@ -305,7 +305,7 @@ export class Conversations {
           const rows = preview.items.map(item => item.id + " " + (item.reason ||
             item.candidates.length + " 个候选（含 " + item.candidates[0].code + "）"));
           s.stage = "proposal";
-          s.message = "在线预检 " + plan.recipe + " · " + rows.join("，") +
+          s.message = (plan.proposal ? "AI 推荐（待确认）"+plan.proposal.text+" " : "") + "在线预检 " + plan.recipe + " · " + rows.join("，") +
             (preview.unresolved.length ? "。缺项待核实。" : "。待核对引脚。") + "未创建工程。";
           await log(preview.unresolved.length ? "preview.unresolved" : "preview.resolved");
           return s;
@@ -351,7 +351,7 @@ export class Conversations {
       });
       this.save(s);
       try {
-        this.onGenerated?.(s);
+        this.onGenerated?.(s, online ? (recovering ? s.onlineWrite.list : list)?.plan?.proposal : undefined);
       } catch (error) {
         s.message += " 需求记录保存失败，已保留原对话：" + error.message;
       }

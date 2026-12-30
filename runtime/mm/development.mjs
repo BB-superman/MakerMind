@@ -1,3 +1,4 @@
+import {basis} from "./functional-wish.mjs";
 import {createHash,randomUUID} from "node:crypto";
 export const digest = data => createHash("sha256").update(JSON.stringify(data)).digest("hex");
 export function scale(text) {
@@ -23,6 +24,11 @@ export function bench(text) {
       return {analysis:"divider-dc",vin:volts[0],r1:r,r2:bottom};
   }
 }
+export function confirmedBench(items) {
+  const decision=items.find(i=>i.confirmed && i.benchRequest);
+  if (decision) return decision.basis===basis(items) ? decision.benchRequest : undefined;
+  return bench(items.filter(i=>i.confirmed).map(i=>i.text).join("，"));
+}
 export function develop(record,projectVersion,previous) {
   const items=record.items.filter(i=>i.confirmed);
   const text=items.map(i=>i.text).join("，");
@@ -46,7 +52,7 @@ export function develop(record,projectVersion,previous) {
     /右侧/.test(text)?"外壳右侧开孔":/左侧/.test(text)?"外壳左侧开孔":"复核外壳开孔",/华氏|温标/.test(text)?"固件检测按键并切换温标":"增加按键检测","复核受影响检查");
   const add=(taskId,title,dependencies,domain,reason="",optional=false)=>{
     if(optional && plan.omitted.includes(taskId)) return;
-    const inputs=items.filter(i=>i.domains.includes(domain)).map(i=>[i.id,i.text,i.lock,i.method]);
+    const inputs=items.filter(i=>i.domains.includes(domain)).map(i=>[i.id,i.text,i.lock,i.method,i.benchRequest]);
     const inputFingerprint=digest([projectVersion,taskId,inputs,dependencies.map(id=>plan.tasks.find(t=>t.taskId===id)?.inputFingerprint)]);
     const old=previous?.tasks.find(t=>t.taskId===taskId);
     const reusable=old?.status==="已完成" && old.inputFingerprint===inputFingerprint && taskId!=="requirements";

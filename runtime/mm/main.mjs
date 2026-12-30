@@ -448,9 +448,9 @@ export async function startMakerMind() {
     onlineRecover: (write,signal) => recoverOnline(eda,write,signal),
     onlineGenerate: (list,options) => generateOnline(eda.exe,list,options),
     onlineLookup: (code,args) => lookupOnlineParts(eda,code,args),
-    onGenerated: s => {
+    onGenerated: (s, proposal) => {
       s.requirementsId = metadataKey(s);
-      const record=requirements.initialize(s.requirementsId, s.project, s.text, s.versionId);
+      const record=requirements.initialize(s.requirementsId, s.project, s.text, s.versionId, proposal);
       plans.make(record,s.versionId);
     },
     models: () => entries,

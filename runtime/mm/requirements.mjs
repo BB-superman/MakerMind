@@ -1,3 +1,4 @@
+import {basis} from "./functional-wish.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -161,13 +162,18 @@ export class RequirementsStore {
     writeFileSync(tmp, JSON.stringify(doc, null, 2), { flag: "wx" });
     renameSync(tmp, file);
   }
-  initialize(projectId, name, text, projectVersion) {
+  initialize(projectId, name, text, projectVersion, proposal) {
     const current = this.get(projectId);
     if (current.version) return current;
+    const items = parseRequirements(text);
+    if (proposal) {
+      const decision = requirementItem({source:"recommendation",category:"decision",text:proposal.text});
+      items.push({...decision, confirmed:true, benchRequest:proposal.request, basis:basis(items)});
+    }
     return this.commit(
       projectId,
       0,
-      { name: txt(name, 200), items: parseRequirements(text) },
+      { name: txt(name, 200), items },
       projectVersion,
     );
   }

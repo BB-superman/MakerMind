@@ -1,3 +1,4 @@
+import { productExamples, useProductDraft } from './use-product-draft'
 import { updateMakerMindWorkbenchLayout } from '@/lib/makermind-workbench-layout'
 import { startThread } from '@/components/sidebar/threads/start-thread'
 import { Button } from '@/components/ui/button'
@@ -9,7 +10,7 @@ import { MakerMindCreateEdaProjectDialog } from './MakerMindCreateEdaProjectDial
 import { MakerMindProjectPickerDialog } from './MakerMindProjectPickerDialog'
 
 export default function Landing(): React.JSX.Element {
-  const [text, setText] = useState('')
+  const { text, setText, choose, transferred } = useProductDraft()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const t = useTranslate()
@@ -22,6 +23,7 @@ export default function Landing(): React.JSX.Element {
         <div className="flex flex-col items-center gap-4 py-8 @max-xs:gap-3 @max-xs:py-4">
           <LandingBrand />
           <h1 className="text-xl font-semibold">今天，你想创造什么？</h1>
+          <p className="text-sm text-muted-foreground">说说想实现的功能，AI 会推荐器件和参数。确认方案后再生成工程。</p>
           <form
             className="w-full space-y-2"
             onSubmit={async (e) => {
@@ -32,6 +34,7 @@ export default function Landing(): React.JSX.Element {
               try {
                 updateMakerMindWorkbenchLayout({ chatOpen:true })
                 await startThread(null, () => false, text.trim())
+                transferred(text)
               } catch (cause) {
                 setError(String(cause))
               } finally {
@@ -48,17 +51,13 @@ export default function Landing(): React.JSX.Element {
               onChange={(e) => setText(e.target.value)}
             />
             <div className="flex flex-wrap items-center gap-1">
-              {Object.entries({
-                温湿度计: '做一个 USB 供电的桌面温湿度计，显示温度和湿度',
-                分压器: '设计一个无主控分压器，将 5V 分压到 2.5V',
-                'RC 滤波器': '设计一个 1kΩ 和 100nF 的 RC 低通滤波器'
-              }).map(([label, value]) => (
+              {Object.entries(productExamples).map(([label, value]) => (
                 <Button
                   key={label}
                   type="button"
                   size="sm"
                   variant="ghost"
-                  onClick={() => setText(value)}
+                  onClick={() => choose(value)}
                 >
                   {label}
                 </Button>

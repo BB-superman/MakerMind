@@ -1,3 +1,4 @@
+import { confirmDraftTransfer } from '../../onboarding/landing/confirm-draft-transfer'
 import { getRuntimeEnvironmentRegistration } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { toast } from 'sonner'
 import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
@@ -77,6 +78,7 @@ export async function startThread(
       { runtimeEnvironmentId: host.kind === 'runtime' ? host.environmentId : null }
     )
     if (superseded()) {
+      if (initialDraft) throw Error('工作区已切换，想法已保留，请重新发送。')
       return
     }
     if (!home) {
@@ -85,6 +87,7 @@ export async function startThread(
     worktreeId = folderWorkspaceKey(home.folderWorkspace.id)
   }
   if (cancelled() || !worktreeId) {
+    if (initialDraft) throw Error('工作区已切换，想法已保留，请重新发送。')
     return
   }
   // Resolve inventory for the selected copy before changing the user's actual selection.
@@ -110,9 +113,11 @@ export async function startThread(
   const target = getDetectionTargetIdentityForWorktree(launchState(), worktreeId)
   const agent = await resolveDefaultAgentForWorktreeNewTab(launchState, worktreeId)
   if (superseded()) {
+    if (initialDraft) throw Error('工作区已切换，想法已保留，请重新发送。')
     return
   }
   if (!agent) {
+    if (initialDraft) throw Error('未找到可用的默认助手，请检查模型设置。想法已保留。')
     toast.error(
       translate(
         'threads.noAgent',
@@ -160,7 +165,9 @@ export async function startThread(
     }
   })
   if(initialDraft && (!result || 'refused' in result)) throw Error('无法打开原生聊天，请检查模型设置后重试。输入内容已保留。')
-  if (!opening && result && 'structuredSettlement' in result) {
+  if (initialDraft && result && 'structuredSettlement' in result) {
+    await confirmDraftTransfer(await result.structuredSettlement)
+  } else if (!opening && result && 'structuredSettlement' in result) {
     await result.structuredSettlement
   }
   if (initialDraft && !opening) throw Error('聊天工作区已切换，请重新带入需求。')

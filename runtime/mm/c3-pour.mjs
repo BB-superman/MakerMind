@@ -3,7 +3,7 @@ import {cli} from "./c3-tools.mjs";
 import {copy} from "./c3-bend-repair.mjs";
 import {checkPlacement} from "./check-c3-placement.mjs";
 import {reviewRouting} from "./review-c3-routing.mjs";
-import {readFileSync,writeFileSync,copyFileSync,mkdtempSync} from "node:fs";
+import {readFileSync,writeFileSync,copyFileSync,mkdtempSync,readdirSync} from "node:fs";
 import {join} from "node:path";
 import {createHash} from "node:crypto";
 
@@ -41,6 +41,21 @@ function inspect(project,bin,rect,create){
       return {borders,fills,regions};
     `,{timeout:90000});
   }finally{cli.closeSession(bin,session)}
+}
+
+// Only call on a disposable preview copy. The C3 antenna is along the upper edge.
+export async function previewGround(project,bin,board,zone){
+  const top=Math.min(board.height,zone[1])-20;
+  if(board.layers!==2||!(board.width>40&&top>20))throw Error("预览需要双层板及有效的天线下方空间");
+  const dir=join(project,"pcb"),files=readdirSync(dir).filter(f=>f.endsWith(".epcb2"));
+  if(files.length!==1)throw Error("预览需要单块 PCB");
+  const pcb=join(dir,files[0]),rect=["R",20,top,board.width-40,top-20,0,0];
+  const report={previewOnly:true,productionEligible:false,original:hash(pcb),rect,zone};
+  report.created=inspect(project,bin,rect,true);
+  report.reopened=inspect(project,bin,rect,false);
+  report.candidate=hash(pcb);
+  report.fillsVerified=verifyPour(report,readFileSync(pcb,"utf8"));
+  return report;
 }
 
 export function pourCopy(src,base,bin,root,{repairGround=false}={}){

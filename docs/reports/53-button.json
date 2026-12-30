@@ -1,0 +1,784 @@
+{
+  "name": "button",
+  "input": {
+    "source_file": "ThermoCarrier",
+    "lines": [],
+    "bounds_mm": [
+      0,
+      0,
+      40.64,
+      27.94
+    ],
+    "components": [
+      {
+        "id": "J1",
+        "designator": "J1",
+        "layer_id": 1,
+        "x_mm": 10.16,
+        "y_mm": 5.588
+      },
+      {
+        "id": "J2",
+        "designator": "J2",
+        "layer_id": 1,
+        "x_mm": 10.16,
+        "y_mm": 13.208
+      },
+      {
+        "id": "J3",
+        "designator": "J3",
+        "layer_id": 1,
+        "x_mm": 10.16,
+        "y_mm": 20.828
+      },
+      {
+        "id": "SW1",
+        "designator": "SW1",
+        "layer_id": 1,
+        "x_mm": 34.29,
+        "y_mm": 13.97
+      },
+      {
+        "id": "R1",
+        "designator": "R1",
+        "layer_id": 1,
+        "x_mm": 21.59,
+        "y_mm": 4.064
+      },
+      {
+        "id": "C1",
+        "designator": "C1",
+        "layer_id": 1,
+        "x_mm": 26.67,
+        "y_mm": 8.128
+      },
+      {
+        "id": "R2",
+        "designator": "R2",
+        "layer_id": 1,
+        "x_mm": 26.67,
+        "y_mm": 4.064
+      },
+      {
+        "id": "J4",
+        "designator": "J4",
+        "layer_id": 1,
+        "x_mm": 34.29,
+        "y_mm": 4.064
+      }
+    ],
+    "pads": [
+      {
+        "id": "J1.1",
+        "designator": "J1",
+        "pad_num": "1",
+        "net": "3V3",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 6.35,
+        "y_mm": 5.588
+      },
+      {
+        "id": "J1.2",
+        "designator": "J1",
+        "pad_num": "2",
+        "net": "SDA",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 8.89,
+        "y_mm": 5.588
+      },
+      {
+        "id": "J1.3",
+        "designator": "J1",
+        "pad_num": "3",
+        "net": "SCL",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 11.43,
+        "y_mm": 5.588
+      },
+      {
+        "id": "J1.4",
+        "designator": "J1",
+        "pad_num": "4",
+        "net": "GND",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 13.97,
+        "y_mm": 5.588
+      },
+      {
+        "id": "J2.1",
+        "designator": "J2",
+        "pad_num": "1",
+        "net": "3V3",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 6.35,
+        "y_mm": 13.208
+      },
+      {
+        "id": "J2.2",
+        "designator": "J2",
+        "pad_num": "2",
+        "net": "SDA",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 8.89,
+        "y_mm": 13.208
+      },
+      {
+        "id": "J2.3",
+        "designator": "J2",
+        "pad_num": "3",
+        "net": "SCL",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 11.43,
+        "y_mm": 13.208
+      },
+      {
+        "id": "J2.4",
+        "designator": "J2",
+        "pad_num": "4",
+        "net": "GND",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 13.97,
+        "y_mm": 13.208
+      },
+      {
+        "id": "J3.1",
+        "designator": "J3",
+        "pad_num": "1",
+        "net": "3V3",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 6.35,
+        "y_mm": 20.828
+      },
+      {
+        "id": "J3.2",
+        "designator": "J3",
+        "pad_num": "2",
+        "net": "SDA",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 8.89,
+        "y_mm": 20.828
+      },
+      {
+        "id": "J3.3",
+        "designator": "J3",
+        "pad_num": "3",
+        "net": "SCL",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 11.43,
+        "y_mm": 20.828
+      },
+      {
+        "id": "J3.4",
+        "designator": "J3",
+        "pad_num": "4",
+        "net": "GND",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 13.97,
+        "y_mm": 20.828
+      },
+      {
+        "id": "SW1.1",
+        "designator": "SW1",
+        "pad_num": "1",
+        "net": "GND",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.27,
+        "x_mm": 36.83,
+        "y_mm": 15.748
+      },
+      {
+        "id": "SW1.2",
+        "designator": "SW1",
+        "pad_num": "2",
+        "net": "GND",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.27,
+        "x_mm": 36.83,
+        "y_mm": 12.192
+      },
+      {
+        "id": "SW1.3",
+        "designator": "SW1",
+        "pad_num": "3",
+        "net": "BTN",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.27,
+        "x_mm": 31.75,
+        "y_mm": 15.748
+      },
+      {
+        "id": "SW1.4",
+        "designator": "SW1",
+        "pad_num": "4",
+        "net": "BTN",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.27,
+        "x_mm": 31.75,
+        "y_mm": 12.192
+      },
+      {
+        "id": "R1.2",
+        "designator": "R1",
+        "pad_num": "2",
+        "net": "BTN",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 0.806475,
+        "height_mm": 0.864006,
+        "x_mm": 22.343364,
+        "y_mm": 4.064
+      },
+      {
+        "id": "R1.1",
+        "designator": "R1",
+        "pad_num": "1",
+        "net": "3V3",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 0.806475,
+        "height_mm": 0.864006,
+        "x_mm": 20.836636,
+        "y_mm": 4.064
+      },
+      {
+        "id": "C1.1",
+        "designator": "C1",
+        "pad_num": "1",
+        "net": "BTN",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 0.5842,
+        "height_mm": 0.635,
+        "x_mm": 27.1526,
+        "y_mm": 8.128
+      },
+      {
+        "id": "C1.2",
+        "designator": "C1",
+        "pad_num": "2",
+        "net": "GND",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 0.5842,
+        "height_mm": 0.635,
+        "x_mm": 26.1874,
+        "y_mm": 8.128
+      },
+      {
+        "id": "R2.2",
+        "designator": "R2",
+        "pad_num": "2",
+        "net": "BTN_OUT",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 0.806475,
+        "height_mm": 0.864006,
+        "x_mm": 27.423364,
+        "y_mm": 4.064
+      },
+      {
+        "id": "R2.1",
+        "designator": "R2",
+        "pad_num": "1",
+        "net": "BTN",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 0.806475,
+        "height_mm": 0.864006,
+        "x_mm": 25.916636,
+        "y_mm": 4.064
+      },
+      {
+        "id": "J4.1",
+        "designator": "J4",
+        "pad_num": "1",
+        "net": "BTN_OUT",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 33.02,
+        "y_mm": 4.064
+      },
+      {
+        "id": "J4.2",
+        "designator": "J4",
+        "pad_num": "2",
+        "net": "GND",
+        "layer_id": 1,
+        "pad_type": "SMD",
+        "pad_shape": "RECT",
+        "angle_deg": 0,
+        "width_mm": 1.524,
+        "height_mm": 1.524,
+        "x_mm": 35.56,
+        "y_mm": 4.064
+      }
+    ],
+    "vias": []
+  },
+  "vias": [],
+  "tracks": [
+    {
+      "net": "BTN",
+      "layer": 1,
+      "width": 10,
+      "points": [
+        [
+          1250,
+          620
+        ],
+        [
+          1250,
+          480
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": 1,
+      "width": 20,
+      "points": [
+        [
+          1450,
+          620
+        ],
+        [
+          1450,
+          480
+        ]
+      ]
+    },
+    {
+      "net": "BTN",
+      "layer": 1,
+      "width": 10,
+      "points": [
+        [
+          879.66,
+          160
+        ],
+        [
+          1020.34,
+          160
+        ]
+      ]
+    },
+    {
+      "net": "BTN",
+      "layer": 1,
+      "width": 10,
+      "points": [
+        [
+          1020.34,
+          160
+        ],
+        [
+          1069,
+          208.66
+        ],
+        [
+          1069,
+          320
+        ]
+      ]
+    },
+    {
+      "net": "BTN_OUT",
+      "layer": 1,
+      "width": 10,
+      "points": [
+        [
+          1079.66,
+          160
+        ],
+        [
+          1300,
+          160
+        ]
+      ]
+    },
+    {
+      "net": "BTN",
+      "layer": 1,
+      "width": 10,
+      "points": [
+        [
+          1069,
+          320
+        ],
+        [
+          1229,
+          480
+        ],
+        [
+          1250,
+          480
+        ]
+      ]
+    },
+    {
+      "net": "3V3",
+      "layer": 1,
+      "width": 20,
+      "points": [
+        [
+          250,
+          520
+        ],
+        [
+          250,
+          820
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": 1,
+      "width": 20,
+      "points": [
+        [
+          550,
+          520
+        ],
+        [
+          550,
+          820
+        ]
+      ]
+    },
+    {
+      "net": "SCL",
+      "layer": 1,
+      "width": 10,
+      "points": [
+        [
+          450,
+          520
+        ],
+        [
+          450,
+          820
+        ]
+      ]
+    },
+    {
+      "net": "SDA",
+      "layer": 1,
+      "width": 10,
+      "points": [
+        [
+          350,
+          520
+        ],
+        [
+          350,
+          820
+        ]
+      ]
+    },
+    {
+      "net": "3V3",
+      "layer": 1,
+      "width": 20,
+      "points": [
+        [
+          250,
+          520
+        ],
+        [
+          250,
+          220
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": 1,
+      "width": 20,
+      "points": [
+        [
+          550,
+          520
+        ],
+        [
+          550,
+          220
+        ]
+      ]
+    },
+    {
+      "net": "SCL",
+      "layer": 1,
+      "width": 10,
+      "points": [
+        [
+          450,
+          520
+        ],
+        [
+          450,
+          220
+        ]
+      ]
+    },
+    {
+      "net": "SDA",
+      "layer": 1,
+      "width": 10,
+      "points": [
+        [
+          350,
+          520
+        ],
+        [
+          350,
+          220
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": 1,
+      "width": 20,
+      "points": [
+        [
+          1450,
+          480
+        ],
+        [
+          1400,
+          430
+        ],
+        [
+          1400,
+          160
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": 1,
+      "width": 20,
+      "points": [
+        [
+          550,
+          220
+        ],
+        [
+          931,
+          220
+        ],
+        [
+          1031,
+          320
+        ]
+      ]
+    },
+    {
+      "net": "GND",
+      "layer": 1,
+      "width": 20,
+      "points": [
+        [
+          1031,
+          320
+        ],
+        [
+          1031,
+          490
+        ],
+        [
+          1211,
+          670
+        ],
+        [
+          1291,
+          670
+        ],
+        [
+          1461,
+          500
+        ],
+        [
+          1461,
+          491
+        ],
+        [
+          1450,
+          480
+        ]
+      ]
+    },
+    {
+      "net": "3V3",
+      "layer": 1,
+      "width": 20,
+      "points": [
+        [
+          250,
+          220
+        ],
+        [
+          310,
+          160
+        ],
+        [
+          820.34,
+          160
+        ]
+      ]
+    }
+  ],
+  "drc": {
+    "mode": "routed",
+    "skipped": [],
+    "findings": [
+      {
+        "code": "D006",
+        "level": "warn",
+        "msg": "no copper pour on the board (expected a ground plane)",
+        "fix": "add the ground pour in the EasyEDA client (this skill never pours); or record why a plane is not required"
+      }
+    ],
+    "errors": 0,
+    "warnings": 1,
+    "score": 96,
+    "counts": {
+      "pads": 24,
+      "tracks": 28,
+      "vias": 0,
+      "pours": 0
+    }
+  },
+  "rats": 0,
+  "netcheck": true,
+  "metrics": {
+    "pad_exit_review_count": 15,
+    "unsplit_t_review_count": 0,
+    "total_lines": 28,
+    "total_length_mm": 144.69,
+    "avg_segment_mm": 5.17,
+    "layer_distribution": {
+      "Layer_1": {
+        "count": 28,
+        "length_mm": 144.72
+      }
+    },
+    "non_45_segment_count": 0,
+    "non_45_ratio_pct": 0,
+    "long_diagonal_gt_3mm_count": 4,
+    "component_passthrough_count": 0,
+    "fragment_lt_0_5mm_count": 2,
+    "fragment_ratio_pct": 7.14,
+    "fragment_length_mm": 0.62,
+    "fragment_length_ratio_pct": 0.43,
+    "bends_45_count": 14,
+    "bends_90_count": 2,
+    "bends_acute_foldback_count": 0,
+    "t_junction_node_count": 1,
+    "noise_vertex_count": 7,
+    "non_gnd_via_count": 0,
+    "return_via_le_1mm_count": 0,
+    "return_via_le_1mm_pct": 100,
+    "agnd_segment_count": 0,
+    "pgnd_segment_count": 0,
+    "via_in_pad_count": 0,
+    "via_in_pad_declared_count": 0,
+    "sw_pour_unverified_count": 0,
+    "dangling_stub_count": 0,
+    "sw_pour_oversize_count": 0,
+    "parallel_redundant_count": 0
+  },
+  "cost": 5044.69
+}

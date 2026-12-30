@@ -9,6 +9,7 @@ const work=mkdtempSync(resolve('local-data/blank15-'))
 const build=(...args)=>execFileSync(process.execPath,[resolve("resources/easyeda/skills/easyeda-eprj3-skill/scripts/build.js"),...args],{encoding:'utf8',maxBuffer:10000000})
 const read=f=>JSON.parse(readFileSync(join(work,f),'utf8'))
 const skeleton=JSON.parse(readFileSync(join(src,'skeleton.json'),'utf8'))
+if(process.argv.includes('--reverse'))skeleton.pcb.place.J2[2]=180
 if(process.argv.includes('--mirror')){
   for(const pos of Object.values(skeleton.pcb.place)){
     pos[0]=skeleton.board.width-pos[0]
@@ -26,6 +27,8 @@ const route=await routeBlank(design,geometry,work,signal)
 console.log(work,route.report,route.reason)
 assert.equal(route.complete,true)
 design.pcb.tracks=route.tracks
+design.pcb.vias=route.vias
+console.log('vias',route.vias.length)
 const score=await scoreLayout(design,geometry,work,signal)
 assert.equal(score.status,'scored',score.reason)
 console.log(score.cost,score.metrics.bends_acute_foldback_count)
@@ -35,6 +38,12 @@ writeFileSync(join(work,'design.json'),JSON.stringify(design))
 build('--design',join(work,'design.json'),'--dir',join(work,'ThermoCarrier.eprj3'),'--report',join(work,'build-report.json'),'--quiet')
 const r=read('build-report.json')
 console.log(r.drc.errors,r.drc.warnings,r.pcb.rats,r.netcheck.match)
+const pads=JSON.parse(execFileSync(process.execPath,[
+  resolve("resources/easyeda/skills/easyeda-eprj3-skill/scripts/padcheck.js"),
+  "--dir",join(work,"ThermoCarrier.eprj3"),"--json"],{encoding:"utf8"}))
+assert.equal(pads.errors.length,0)
+assert.equal(pads.counts.vias,route.vias.length)
+assert.equal(r.drc.counts.vias,route.vias.length)
 assert.equal(r.pcb.rats,0)
 assert.equal(r.drc.errors,0)
 assert.equal(r.netcheck.match,true)

@@ -60,6 +60,7 @@ export async function buildCarrier(service,spec,cadWorker){
     route=await routeBlank(resolved,geometry,work,signal);
     if(route.complete){
       resolved.pcb.tracks=route.tracks;
+      resolved.pcb.vias=route.vias;
     }else{
       const headers=spec.ports.map(p=>geometry.footprints.find(f=>f.ref===p.id));
       resolved.pcb.tracks=headers[0].pads.map(({net})=>({
@@ -74,7 +75,7 @@ export async function buildCarrier(service,spec,cadWorker){
   const firmware=emitCarrierFirmware(work,spec);
   const shell=await emitCarrierShell(work,design,cadWorker,service.nodeExecutable);
   const notes=[
-    route.complete?"按焊盘网络自动布线 · "+route.tracks.length+" 条连接，详见 routing-result.json":
+    route.complete?"按焊盘网络自动布线 · "+route.tracks.length+" 条路径，"+route.vias.length+" 个过孔，详见 routing-result.json":
       "自动布线未完成，使用转接板原有布线方案 · "+(route.reason||"详见 routing-result.json"),
     shell.generated?"enclosure 目录已生成底壳、上盖 STL 与 STEP，装配待核实。":"未生成外壳，请检查 CAD 运行环境。",
     ...shell.assumptions,

@@ -171,7 +171,7 @@ def repair(board, pair=None):
         obstacles = [o for o in geometry(board) if o["net"] != net and 1 in o["layers"]]
         radius = width * 0.0254 / 2
         bounds = board.get("bounds_mm")
-        boundary = box(*bounds).buffer(-radius-0.254) if bounds else None
+        boundary = box(*bounds).buffer(-radius-0.3048) if bounds else None
         # Penalize acute junctions with copper already leaving either pad.
         def rank(path):
             acute = 0
@@ -219,12 +219,80 @@ def repair(board, pair=None):
     return dict(attempts=attempts, tracks=tracks)
 
 
-def route_all(board):
+def underpass(board, net, start, goal):
+    """Fan out to two through vias and cross on the bottom. All dimensions in mm."""
+    objects = geometry(board)
+    width = 20 if net in ("3V3", "GND") else 10
+    radius = width * 0.0127
+    outline = box(*board["bounds_mm"])
+    boundary = outline.buffer(-0.3048-radius)
+    via_area = outline.buffer(-0.6096)
+    top, bottom = [
+        STRtree([o["shape"] for o in objects if o["net"] != net and layer in o["layers"]])
+        for layer in (1, 2)]
+    holes = STRtree([o["shape"] for o in objects if o["kind"] != "track" or o["net"] != net])
+
+    def clear(tree, path):
+        line = LineString(path)
+        return boundary.covers(line) and not len(tree.query(
+            line, predicate="dwithin", distance=radius+0.254001))
+
+    def exits(origin):
+        for dx, dy in [(1,0),(0,1),(-1,0),(0,-1),(1,1),(-1,1),(-1,-1),(1,-1)]:
+            for pitch in (50,60,80,100,120):
+                pt = [round(v + d*pitch*0.0254, 6) for v,d in zip(origin,(dx,dy))]
+                if not clear(top, [origin,pt]):
+                    break
+                if via_area.covers(Point(pt)) and not len(holes.query(
+                        Point(pt), predicate="dwithin", distance=0.558801)):
+                    yield pt
+                    break
+
+    def mil(pt):
+        return [round(c/0.0254,6) for c in pt]
+
+    candidates = []
+    for a in exits(start):
+        for b in exits(goal):
+            if math.dist(a,b) < 0.864:
+                continue
+            for path in bridges(a,b):
+                if clear(bottom, path):
+                    length = math.dist(start,a)+LineString(path).length+math.dist(b,goal)
+                    candidates.append((length, path))
+    if not candidates:
+        return None
+    _, path = min(candidates)
+    a,b = path[0],path[-1]
+    tracks = [dict(net=net, layer=layer, width=width, points=list(map(mil,pts)))
+              for layer,pts in [(1,[start,a]),(2,path),(1,[b,goal])]]
+    vias = [dict(net=net,at=mil(pt),diameter=24,drill=12) for pt in (a,b)]
+    return tracks, vias
+
+
+def apply_copper(board, tracks, vias):
+    lines = list(board["lines"])
+    holes = list(board["vias"])
+    for track in tracks:
+        path = [[round(v*0.0254,6) for v in pt] for pt in track["points"]]
+        for a,b in zip(path,path[1:]):
+            lines.append(dict(id=f"route-{len(lines)}", net=track["net"], layer_id=track["layer"],
+                              start_mm=a, end_mm=b, width_mm=track["width"]*0.0254))
+    for via in vias:
+        x,y = [round(c*0.0254,6) for c in via["at"]]
+        holes.append(dict(id=f"via-{len(holes)}", net=via["net"], x_mm=x,y_mm=y,
+                          diameter_mm=via["diameter"]*0.0254, hole_mm=via["drill"]*0.0254))
+    return dict(board,lines=lines,vias=holes)
+
+
+def route_all(board, allow_vias=True):
     """Connect nearest disconnected terminals, recomputing copper islands after each edge."""
+    if any(p["layer_id"] != 1 for p in board["pads"]):
+        raise ValueError("Only top-side placement supported")
     if board["lines"] or board["vias"] or not board.get("bounds_mm"):
         raise ValueError("Expected a blank rectangular board")
     points = {p["id"]: (p["x_mm"], p["y_mm"]) for p in board["pads"]}
-    tracks, history, rejected = [], [], set()
+    tracks, vias, history, rejected = [], [], [], set()
     while True:
         report = check(board)
         if report["shorts"] or not report["opens"]:
@@ -232,27 +300,45 @@ def route_all(board):
         pairs = sorted((math.dist(points[a], points[b]), net, a, b)
                        for net, groups in report["opens"].items()
                        for i, group in enumerate(groups) for other in groups[i+1:]
-                       for a in group for b in other if tuple(sorted((a,b))) not in rejected)
-        if not pairs or len(rejected) >= 12:
-            break
-        _, net, a, b = pairs[0]
-        result = repair(board, (net, [[a], [b]]))
-        history.append(dict(net=net, pads=[a,b], attempts=result["attempts"]))
-        if not result["tracks"]:
-            rejected.add(tuple(sorted((a,b))))
+                       for a in group for b in other)
+        available = [p for p in pairs if tuple(sorted(p[2:])) not in rejected]
+        if available and len(rejected) < 12:
+            _, net, a, b = available[0]
+            result = repair(board, (net, [[a], [b]]))
+            history.append(dict(net=net, pads=[a,b], attempts=result["attempts"]))
+            if not result["tracks"]:
+                rejected.add(tuple(sorted((a,b))))
+                continue
+            tracks.extend(result["tracks"])
+            board = apply_copper(board,result["tracks"],[])
+            rejected.clear()
             continue
-        track = result["tracks"][0]
-        tracks.append(track)
-        path = [[round(v*0.0254, 6) for v in pt] for pt in track["points"]]
-        lines = [dict(id=f"route-{len(tracks)}-{i}", net=net, layer_id=1,
-                      start_mm=x, end_mm=y, width_mm=track["width"]*0.0254)
-                 for i,(x,y) in enumerate(zip(path,path[1:]))]
-        board = dict(board, lines=board["lines"] + lines)
+        if not allow_vias:
+            break
+        for _,net,a,b in pairs[:12]:
+            bridge = underpass(board,net,points[a],points[b])
+            event = dict(net=net,pads=[a,b],strategy="underpass",accepted=False)
+            history.append(event)
+            if not bridge:
+                continue
+            trial = apply_copper(board,*bridge)
+            after = check(trial)
+            if after["shorts"] or len(after["opens"].get(net,[])) >= len(report["opens"][net]):
+                continue
+            event.update(accepted=True,vias=bridge[1])
+            board = trial
+            tracks.extend(bridge[0])
+            vias.extend(bridge[1])
+            rejected.clear()
+            break
+        else:
+            break
     complete = not report["shorts"] and not report["opens"]
-    return dict(complete=complete, tracks=tracks if complete else [], history=history, report=report)
+    return dict(complete=complete, tracks=tracks if complete else [], vias=vias if complete else [],
+                history=history, report=report)
 
 
 if __name__ == "__main__":
     with open(sys.argv[1], encoding="utf8") as source:
         board = json.load(source)
-    print(json.dumps(route_all(board) if "--route" in sys.argv else repair(board) if "--repair" in sys.argv else check(board)))
+    print(json.dumps(route_all(board, "--top-only" not in sys.argv) if "--route" in sys.argv else repair(board) if "--repair" in sys.argv else check(board)))

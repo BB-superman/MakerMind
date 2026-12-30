@@ -1,6 +1,6 @@
 import {candidateManifest,onlineStageCode} from "./online-write.mjs";
 import {definitionKey,saveDefinition,bindDefinition} from "./product-definition.mjs";
-import {handlePlanMessage} from './plan-chat.mjs';
+import {prepareChat} from './chat-prepare.mjs';
 import { app, ipcMain, dialog, safeStorage, shell, webContents } from "electron";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
@@ -32,7 +32,7 @@ import { inspectSkill, listSkills } from "./skills.mjs";
 import { Conversations } from "./conversations.mjs";
 import { RequirementsStore, requirementProjectId, draftRequirements } from "./requirements.mjs";
 import { develop } from "./development.mjs";
-import { RequirementWorkflow, requirementOperations } from "./requirement-workflow.mjs";
+import { RequirementWorkflow } from "./requirement-workflow.mjs";
 import { generateOnline, recoverOnline } from "./online-generation.mjs";
 import { lookupOnlineParts } from "./online-parts.mjs";
 import { WishService } from "./wish.mjs";
@@ -772,34 +772,7 @@ export async function startMakerMind() {
         delete s.requirementDraft;
       return s;
     }
-    if(op==='chat-prepare'){
-      const id=conversations.prepare(args.scope,args.text);
-      const turn=conversations.requests.get(id);
-      if (turn.kind !== "existing") return id;
-      const s=conversations.state(args.scope);
-      const projectId=metadataKey(s);
-      const before=requirements.get(projectId);
-      turn.requirementsVersion=before.version;
-      const reply=handlePlanMessage({text:args.text,mode:turn.mode,plans,record:before,version:requirementFlow.context().projectVersion});
-      if(reply){
-        turn.type="control";
-        turn.planReply=reply;
-        return id;
-      }
-      const operations=requirementOperations(args.text,before);
-      if (operations.length || /查看需求|产品需求|需求历史|需求清单|哪些需求/.test(args.text)) {
-        turn.type="requirements";
-        if (operations.length && turn.mode==="auto") {
-          const draft=requirementFlow.propose({scope:s.scope,projectId,baseVersion:before.version,operations});
-          if (s.requirementDraft) requirementFlow.pending.delete(s.requirementDraft.id);
-          s.requirementDraft=draft;
-          conversations.save(s);
-          turn.hasProposal=true;
-        }
-        turn.requirementContext=JSON.stringify(before.items.map(({text,confirmed,source})=>({text,confirmed,source})));
-      }
-      return id;
-    }
+    if(op==='chat-prepare')return prepareChat(args,{conversations,metadataKey,requirements,requirementFlow,plans});
     if (op === "rail-status") {
       const { project, uuid, path, selected, running } = edaStatus();
       const changes = await mutations.railTransactions(path);

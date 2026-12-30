@@ -962,7 +962,7 @@ async function runCadWorker({
   };
 }
 
-function firmwareHeaders(bindings) {
+export function firmwareHeaders(bindings) {
   const bySignal = new Map(bindings.map((binding) => [binding.signal, binding]));
   const lines = [
     "#pragma once",
@@ -982,7 +982,7 @@ function firmwareHeaders(bindings) {
   return lines.join("\n") + "\n";
 }
 
-const UNIT_SWITCH_HEADER = `#pragma once
+export const UNIT_SWITCH_HEADER = `#pragma once
 
 namespace mm {
 enum class TemperatureUnit { Celsius, Fahrenheit };

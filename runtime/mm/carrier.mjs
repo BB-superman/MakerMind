@@ -1,3 +1,4 @@
+import {emitCarrierFirmware} from "./carrier-firmware.mjs";
 import {scoreLayout} from "./layout-score.mjs";
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {join} from "node:path";
@@ -64,7 +65,9 @@ export async function buildCarrier(service,spec){
     if(spec.key)routeButton(resolved.pcb.tracks,geometry,left,design.board.width);
     score=await scoreLayout(resolved,geometry,work,signal);
   });
+  const firmware=emitCarrierFirmware(work,spec);
   const notes=[
+    "firmware 目录已生成 PlatformIO 源码，未编译、烧录或实测。",
     "模块转接板候选，外部模块通过跳线连接，不按模块原生排针顺序直插。",
     "J1 由 QT Py USB 供电后的 3V3 输出供电。各四针接口依次为 3V3、SDA、SCL、GND。",
     ...spec.ports.map(p=>p.id+" "+p.module+" "+(p.role==="host"?"SDA GPIO"+p.sda+" / SCL GPIO"+p.scl:"目标地址 0x"+p.address.toString(16))),
@@ -74,7 +77,7 @@ export async function buildCarrier(service,spec){
   ];
   writeFileSync(join(work,"interfaces.json"),JSON.stringify({spec,notes,parts:design.parts.map(({id,pins})=>({id,pins}))},null,2));
   writeFileSync(join(work,"接线说明.txt"),notes.join("\r\n"));
-  return {candidatePath,notes};
+  return {candidatePath,notes,firmware};
 }
 
 // Route from the official pad centers. Reflect the module group for a left-side key.

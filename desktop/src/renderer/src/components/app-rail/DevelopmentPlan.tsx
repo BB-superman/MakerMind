@@ -105,7 +105,7 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
         } finally {
           setBuilding(false)
         }
-      }}>{building ? '正在构建…' : '按已保存的 V' + plan.requirementsVersion + ' 生成本地转接板原理图'}</Button>
+      }}>{building ? '正在构建…' : '按已保存的 V' + plan.requirementsVersion + ' 生成转接板工程和固件'}</Button>
       {result && <p role="status" className="break-all">{result}</p>}
     </div> }
     {plan.impact.map((line, i) => <p key={i}>{line}</p>)}

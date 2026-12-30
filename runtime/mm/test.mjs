@@ -2629,3 +2629,29 @@ test('requirements locks are reread at execution and roll back unexpected change
  locks=[lock('interface','USB')]
  await assert.rejects(move(),/无法唯一识别/)
 })
+test('online creation reuses automatic boards and refuses uncertain writes',async()=>{
+ const board={name:'Board1',schematic:{name:'SCH'},pcb:{name:'PCB'}}
+ for(const initial of [[board],[],null,[{name:'partial'}],'switched']){
+  let writes=0,uuid='new'
+  const eda={
+   dmt_Project:{createProject:async()=>uuid,waitForReady:async()=>true,openProject:async()=>true,getCurrentProjectInfo:async()=>({uuid})},
+   dmt_Board:{
+    getAllBoardsInfo:async()=>{
+     if(initial==='switched'){uuid='other';return []}
+     return writes?[board]:initial
+    },
+    createBoard:async()=>{writes++;return board}
+   }
+  }
+  const adapter=new EasyEdaCliAdapter('unused',async(_,args)=>{
+   if(args[0]==='open')return {sessionId:'isolated'}
+   return new (async()=>{}).constructor('eda',args[args.indexOf('--code')+1])(eda)
+  })
+  const result=adapter.createCloudProject('RC')
+  if(initial===null)await assert.rejects(result,/MM_BOARD_LIST_UNAVAILABLE/)
+  else if(initial==='switched')await assert.rejects(result,/MM_PROJECT_NOT_READY/)
+  else if(initial[0]?.name==='partial')await assert.rejects(result,/缺少原理图或 PCB/)
+  else assert.equal((await result).boards.length,1)
+  assert.equal(writes,Array.isArray(initial)&&!initial.length?1:0)
+ }
+})

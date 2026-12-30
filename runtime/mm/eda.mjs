@@ -885,7 +885,15 @@ export class EasyEdaCliAdapter{
  const id=session.sessionId
  this.windows=[...new Set([...this.windows,id])]
  this.labels={...this.labels,[id]:'新建嘉立创工程 · '+id.slice(0,6)}
- const code=`const uuid=await eda.dmt_Project.createProject(${JSON.stringify(friendlyName)});if(!uuid)throw Error('MM_CREATE_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');if((await eda.dmt_Project.getCurrentProjectInfo())?.uuid!==uuid)throw Error('MM_PROJECT_NOT_READY');const board=await eda.dmt_Board.createBoard();if(!board)throw Error('MM_BOARD_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const p=await eda.dmt_Project.getCurrentProjectInfo();if(p?.uuid!==uuid)throw Error('MM_PROJECT_NOT_READY');const boards=await eda.dmt_Board.getAllBoardsInfo();return {uuid,name:p?.friendlyName||p?.name||${JSON.stringify(friendlyName)},boards:boards.map(x=>({name:x.name,schematic:x.schematic?.name,pcb:x.pcb?.name}))}`
+ const code=`const uuid=await eda.dmt_Project.createProject(${JSON.stringify(friendlyName)});if(!uuid)throw Error('MM_CREATE_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');if((await eda.dmt_Project.getCurrentProjectInfo())?.uuid!==uuid)throw Error('MM_PROJECT_NOT_READY');
+ const initialBoards=await eda.dmt_Board.getAllBoardsInfo();
+ if(!Array.isArray(initialBoards))throw Error('MM_BOARD_LIST_UNAVAILABLE');
+ if(initialBoards.length===0){
+   if((await eda.dmt_Project.getCurrentProjectInfo())?.uuid!==uuid)throw Error('MM_PROJECT_NOT_READY');
+   const board=await eda.dmt_Board.createBoard();
+   if(!board)throw Error('MM_BOARD_FAILED');
+ }
+ if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');const p=await eda.dmt_Project.getCurrentProjectInfo();if(p?.uuid!==uuid)throw Error('MM_PROJECT_NOT_READY');const boards=await eda.dmt_Board.getAllBoardsInfo();return {uuid,name:p?.friendlyName||p?.name||${JSON.stringify(friendlyName)},boards:boards.map(x=>({name:x.name,schematic:x.schematic?.name,pcb:x.pcb?.name}))}`
  const project=await this.run(this.exe,['invoke','--session',id,'--timeout','210000','--code',code],225000)
  if(!project?.uuid)throw Error('未能回读新建工程')
  if(!project.boards?.some(board=>board.schematic&&board.pcb))throw Error('新建工程缺少原理图或 PCB，请在工作区核对，避免重复创建')

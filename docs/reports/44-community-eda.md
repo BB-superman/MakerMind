@@ -1,0 +1,43 @@
+# M13.1 社区实现对照与云端建板回归
+
+按提交固定来源，仅静态阅读所列文件。未运行第三方代码，未复制实现或新增依赖。前五项根许可证为 MIT。所查文件均不足以证明全在线重启后仍能恢复完整 PCB。
+
+## v0id-byte/lceda-pcb-automation · 8edf100a2a
+
+[js/import_changes.js](https://github.com/v0id-byte/lceda-pcb-automation/blob/8edf100a2abbc4928f33e6a9d5257c7d7bd1c307/js/import_changes.js) · [js/save_all.js](https://github.com/v0id-byte/lceda-pcb-automation/blob/8edf100a2abbc4928f33e6a9d5257c7d7bd1c307/js/save_all.js) · [js/netlist_pcb.js](https://github.com/v0id-byte/lceda-pcb-automation/blob/8edf100a2abbc4928f33e6a9d5257c7d7bd1c307/js/netlist_pcb.js) · [LICENSE](https://github.com/v0id-byte/lceda-pcb-automation/blob/8edf100a2abbc4928f33e6a9d5257c7d7bd1c307/LICENSE)
+
+作者提醒保存返回成功仍可能未落盘，并建议重复导入后比较网表。采用网表对比思路。云端依靠独立重开验证，导入超时先核对状态，不盲目重放。
+
+## VLab-Software/easyeda_mcp · 474b83b3a0
+
+[projectStructureHandlers.ts](https://github.com/VLab-Software/easyeda_mcp/blob/474b83b3a0c848ae81e3a2a930fd75d71048d7d8/extension/src/handlers/projectStructureHandlers.ts) · [pcbDrcNormalizer.test.ts](https://github.com/VLab-Software/easyeda_mcp/blob/474b83b3a0c848ae81e3a2a930fd75d71048d7d8/extension/src/handlers/pcbDrcNormalizer.test.ts) · [LICENSE](https://github.com/VLab-Software/easyeda_mcp/blob/474b83b3a0c848ae81e3a2a930fd75d71048d7d8/LICENSE)
+
+分别读取工程、板卡、当前文档和编辑器能力，按错误类别测试 DRC。已用于改进建板前的状态核对。
+
+## biosshot/easyeda-copilot · 86a3d434b9
+
+[pcb-assemble.ts](https://github.com/biosshot/easyeda-copilot/blob/86a3d434b981427174e0ef5d7b6eb68ad2961a98/extension/src/eda/pcb-assemble.ts) · [LICENSE](https://github.com/biosshot/easyeda-copilot/blob/86a3d434b981427174e0ef5d7b6eb68ad2961a98/LICENSE)
+
+PCB 组装前创建检查点，无有效编号则停止。后续写入已有设计时先验证可恢复性。
+
+## XiangyuYue/boardwise · 4f1dba48d0
+
+[project-cbb-placement.ts](https://github.com/XiangyuYue/boardwise/blob/4f1dba48d000dd8a6c25a9df8f2a713a023b3c4b/connector/src/project-cbb-placement.ts) · [LICENSE](https://github.com/XiangyuYue/boardwise/blob/4f1dba48d000dd8a6c25a9df8f2a713a023b3c4b/LICENSE)
+
+按宿主回读名称在工程库查找唯一符号，结果可能被截断时停止。可用于处理同名歧义。
+
+## GarinGao/HardwareDesign-skills · 86bee3a286
+
+[skills/schematic-draw.md](https://github.com/GarinGao/HardwareDesign-skills/blob/86bee3a28674933e4146037847c865d0a4e2d54a/skills/schematic-draw.md) · [LICENSE](https://github.com/GarinGao/HardwareDesign-skills/blob/86bee3a28674933e4146037847c865d0a4e2d54a/LICENSE)
+
+流程文档要求放置后查询真实引脚坐标。保留原生回读，未验证其脚本。
+
+## zhuangzard/pcbpilot · a1137f25a7
+
+[pin-map-acceptance.md](https://github.com/zhuangzard/pcbpilot/blob/a1137f25a72ce19aec57d375f7f34b5a486dc656/.agents/skills/pcbpilot-library/references/pin-map-acceptance.md) · [LICENSE](https://github.com/zhuangzard/pcbpilot/blob/a1137f25a72ce19aec57d375f7f34b5a486dc656/.agents/skills/pcbpilot/LICENSE)
+
+验收文档逐脚核对符号、焊盘和手册。建议为后续选型保留证据。根许可主体 MIT，另列 beautify 的 Apache-2.0 例外。
+
+## 本轮验证
+
+云端新建流程在打开后读取板卡，已有板卡则复用，只有列表明确为空且再次核对工程 UUID 一致才补建。三项定向测试通过，使用替代 EDA 接口执行生成的调用代码。未新建第二个云端工程，修改后的建板逻辑仍待真实新建验证。复核报告 43 的两份 RC 快照，四个器件和八个焊盘匹配，PCB 仍有八条未连接。

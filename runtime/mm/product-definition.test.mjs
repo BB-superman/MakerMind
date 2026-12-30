@@ -35,3 +35,10 @@ test("temperature product planning survives restart and keeps existing constrain
   save();
   assert.equal(confirmedBench(new RequirementsStore(root).get(id).items).vin,5);
 });
+import {circuitReferences,referencePrompt} from "./circuit-references.mjs";
+test("reference facts stay scoped to matching modules and outside user requirements",()=>{
+  assert.equal(circuitReferences("做一个桌面温湿度计").length,3);
+  assert.deepEqual(circuitReferences("STM32 温湿度计，SHT40，无屏"),[]);
+  assert.match(referencePrompt("SHT30"),/0x44.*0x45/);
+  assert.equal(referencePrompt("做一个分压器"),"");
+});

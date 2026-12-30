@@ -1,3 +1,4 @@
+import {circuitReferences} from "./circuit-references.mjs";
 import {basis} from "./functional-wish.mjs";
 import {createHash,randomUUID} from "node:crypto";
 export const digest = data => createHash("sha256").update(JSON.stringify(data)).digest("hex");
@@ -44,6 +45,7 @@ export function develop(record,projectVersion,previous) {
     name:record.name,status:"等待确认",tasks:[],executionHistory:[],acceptance:previous?.acceptance||"",
     lockBaselines:structuredClone(lockBaselines),
     omitted:(previous?.omitted||[]).filter(id=>id!=="enclosure"||!enclosureRequired),impact:items.filter(i=>i.lock).map(i=>i.text+"，保持不变")};
+  if(projectVersion==="draft")plan.impact.push(...circuitReferences(text).map(ref=>"可选电路参考 · "+ref));
   if(button && /传感器|温湿度计|SHT\d+/i.test(text)){
     const sensor=text.match(/SHT\d+\w*/i)?.[0];
     plan.impact.push(sensor ? "保留传感器 "+sensor : "保留已有传感器");

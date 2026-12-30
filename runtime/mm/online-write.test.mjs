@@ -53,3 +53,49 @@ test('project or document changes and wrong readback stop generation',async()=>{
  c.eda.sch_Netlist.getNetlist=async()=>({components:[]})
  await assert.rejects(c.run('schematic'),/网表/)
 })
+
+import {readFileSync} from 'node:fs'
+import {previewOnlineParts} from './online-parts.mjs'
+import {compareAssembly} from './online-assembly.mjs'
+test('divider uses one verified non-purchased test pad and rejects wrong pad or pin data',async()=>{
+ const {eda,writes}=fixture()
+ const template=path=>JSON.parse(readFileSync(new URL('../../resources/easyeda/skills/easyeda-eprj3-skill/templates/library/'+path+'.json',import.meta.url)))
+ const fp=template('footprint/TP0.5').footprintDoc.join('\n')
+ const sym=template('symbol/TEST_POINT').symbolDoc.join('\n')
+ const source=doc=>JSON.parse(doc.split('\n')[1].split('||')[1].slice(0,-1)).source.split('|')[0]
+ eda.lib_Device.get=async(uuid,libraryUuid)=>({uuid,libraryUuid,name:'Test-Point',association:{
+   symbolUuid:source(sym),footprintUuid:source(fp),symbol:{libraryUuid},footprint:{libraryUuid}
+ }})
+ eda.lib_Device.getByLcscIds=()=>assert.fail('test pads have no supplier ID')
+ eda.lib_Footprint={getDocumentSource:async()=>fp}
+ eda.lib_Symbol={getDocumentSource:async()=>sym}
+ const parts=[{id:'TP1',symbol:'TEST_POINT',footprint:'TP0.5',pins:{1:'MID'}}]
+ const lookup=()=>previewOnlineParts(parts,code=>new (async()=>{}).constructor('eda',code)(eda))
+ const preview=await lookup()
+ assert.deepEqual(preview.unresolved,[])
+ const placement={place:{TP1:[150,100,0]}}
+ const items=onlineManifest({approved:true,parts,items:preview.items.map(row=>({...row,choice:row.candidates[0].code})),
+   schematic:placement,plan:{pcb:placement}})
+ const create=eda.sch_PrimitiveComponent.create
+ eda.sch_PrimitiveComponent.create=async(...args)=>{
+   assert.deepEqual(args.slice(-2),[false,true])
+   const c=await create(...args)
+   c.getAllPins=async()=>[{getState_PinNumber:()=>1,getState_X:()=>150,getState_Y:()=>100}]
+   return c
+ }
+ eda.sch_Netlist.getNetlist=async()=>({components:[{props:{Designator:'TP1',FootprintName:'Test-Point-0.5mm'},pinInfoMap:[{number:1,net:'MID'}]}]})
+ await call(eda,{args:{stage:'schematic',uuid:'p',items}})
+ assert.deepEqual(writes,[{line:[150,100,150,70],net:'MID'}])
+ const common={ref:'TP1',boardId:'a',uniqueId:'1',footprint:'Test-Point-0.5mm'}
+ const pins=[{number:1,net:'MID'}]
+ const graph={components:[{...common,pins,addIntoBom:false}],pcbBoards:[{boardId:'a',components:[{...common,pads:pins,x:150,y:100,rotation:0}]}]}
+ const check=()=>compareAssembly(graph,parts,{TP1:items[0]})
+ assert.equal(check().matched,true)
+ graph.components[0].addIntoBom=true
+ assert.equal(check().matched,false)
+ eda.lib_Footprint.getDocumentSource=async()=>fp.replaceAll('19.685','29.685')
+ await assert.rejects(lookup(),/焊盘/)
+ eda.lib_Footprint.getDocumentSource=async()=>fp
+ eda.lib_Symbol.getDocumentSource=async()=>sym.replaceAll('"value":"1"','"value":"2"')
+ await assert.rejects(lookup(),/引脚/)
+})

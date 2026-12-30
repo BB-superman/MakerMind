@@ -1,3 +1,4 @@
+import {readTestPoint} from './online-testpoint.mjs'
 // Only the main process supplies this manifest, from a confirmed persisted preview.
 export function onlineManifest(list){
   if(!list?.approved || !list.parts?.length || list.parts.length!==list.items?.length)
@@ -10,28 +11,35 @@ export function onlineManifest(list){
     const row=list.items.find(x=>x.id===ref)
     const matches=row?.candidates?.filter(d=>d.code===row.choice)
     const d=matches?.[0]
-    if(matches?.length!==1||row.reason||!/^C\d+$/.test(d.code)||!d.symbol||!d.footprint||!d.uuid||!d.packageName)
+    const testPoint=d?.testPoint===true&&p.symbol==='TEST_POINT'&&p.footprint==='TP0.5'&&d.code==='系统测试点'
+    if(matches?.length!==1||row.reason||(!testPoint&&!/^C\d+$/.test(d.code))||!d.symbol||!d.footprint||!d.uuid||!d.packageName)
       throw Error(ref+' 缺少唯一器件')
     const sch=list.schematic?.place?.[ref],pcb=list.plan?.pcb?.place?.[ref]
     for(const pos of [sch,pcb]){
       if(pos?.length!==3||!pos.every(Number.isFinite)||![0,90,180,270].includes(pos[2]))throw Error(ref+' 坐标异常')
     }
-    if(Object.keys(p.pins||{}).length!==2||!p.pins[1]||!p.pins[2])throw Error(ref+' 暂不支持该引脚映射')
-    return {ref,sch,pcb,pins:p.pins,code:d.code,uuid:d.uuid,symbol:d.symbol,footprint:d.footprint,packageName:d.packageName}
+    if(Object.keys(p.pins||{}).length!==(testPoint?1:2)||!p.pins[1]||(!testPoint&&!p.pins[2]))throw Error(ref+' 暂不支持该引脚映射')
+    return {ref,sch,pcb,testPoint,pins:p.pins,code:d.code,uuid:d.uuid,symbol:d.symbol,footprint:d.footprint,packageName:d.packageName}
   })
 }
 
 // Serialized for the isolated CLI host. No free variables or interpolated user code.
-export async function writeOnlineStage(eda,{uuid,items,stage}){
+export async function writeOnlineStage(eda,{uuid,items,stage},getPoint){
   const devices=async()=>{
-    const ds=await eda.lib_Device.getByLcscIds([...new Set(items.map(x=>x.code))])
-    for(const code of new Set(items.map(x=>x.code))){
+    const codes=[...new Set(items.filter(x=>!x.testPoint).map(x=>x.code))]
+    const ds=codes.length?await eda.lib_Device.getByLcscIds(codes):[]
+    const point=items.some(x=>x.testPoint)?await getPoint(eda):null
+    for(const code of codes){
       if(!ds.some(d=>d.otherProperty?.['Supplier Part']===code)){
         const extra=await eda.lib_Device.getByLcscIds([code])
         ds.push(...extra.filter(d=>d.otherProperty?.['Supplier Part']===code))
       }
     }
     return items.map(x=>{
+      if(x.testPoint){
+        if(!['uuid','symbol','footprint','packageName'].every(k=>point.candidate[k]===x[k]))throw Error('测试点已变化')
+        return point.device
+      }
       const matches=ds.filter(d=>d.otherProperty?.['Supplier Part']===x.code)
       const d=matches[0]
       if(matches.length!==1||d.uuid!==x.uuid||d.otherProperty.Symbol!==x.symbol||
@@ -68,7 +76,7 @@ export async function writeOnlineStage(eda,{uuid,items,stage}){
     for(const [i,x] of items.entries()){
       await guard()
       const [px,py,r]=x.sch
-      const c=await components.create(ds[i],px,py,undefined,r,false,true,true)
+      const c=await components.create(ds[i],px,py,undefined,r,false,!x.testPoint,true)
       await guard()
       if(!c||!await components.modify(c,{designator:x.ref}))throw Error(x.ref+' 放置失败')
     }
@@ -77,15 +85,15 @@ export async function writeOnlineStage(eda,{uuid,items,stage}){
     for(const x of items){
       const c=placed.find(v=>v.getState_Designator()===x.ref)
       const pins=await c?.getAllPins()
-      if(pins?.length!==2)throw Error(x.ref+' 引脚数量不符')
+      if(pins?.length!==(x.testPoint?1:2))throw Error(x.ref+' 引脚数量不符')
       for(const [num,net] of Object.entries(x.pins)){
         const pin=pins.find(p=>String(p.getState_PinNumber())===num)
         if(!pin)throw Error(x.ref+' 缺少引脚 '+num)
         const px=pin.getState_X(),py=pin.getState_Y()
         const dx=px-c.getState_X(),dy=py-c.getState_Y()
-        if(![px,py,dx,dy].every(Number.isFinite)||(!dx&&!dy))throw Error('引脚坐标不明确')
+        if(![px,py,dx,dy].every(Number.isFinite)||(!dx&&!dy&&!x.testPoint))throw Error('引脚坐标不明确')
         const horizontal=Math.abs(dx)>=Math.abs(dy)
-        const line=[px,py,px+(horizontal?Math.sign(dx)*30:0),py+(horizontal?0:Math.sign(dy)*30)]
+        const line=x.testPoint?[px,py,px,py-30]:[px,py,px+(horizontal?Math.sign(dx)*30:0),py+(horizontal?0:Math.sign(dy)*30)]
         await guard()
         if(!await wires.create(line,net))throw Error('网络写入失败 '+net)
       }
@@ -98,9 +106,9 @@ export async function writeOnlineStage(eda,{uuid,items,stage}){
     if(rows.length!==items.length)throw Error('网表器件数量不符')
     for(const x of items){
       const row=rows.find(r=>r.props.Designator===x.ref)
-      if(row?.props['Supplier Part']!==x.code)throw Error(x.ref+' 料号不符')
+      if(!row||(x.testPoint ? row.props.FootprintName!==x.packageName : row.props['Supplier Part']!==x.code))throw Error(x.ref+' 料号不符')
       const pins=Object.values(row.pinInfoMap)
-      if(pins.length!==2||!Object.entries(x.pins).every(([n,net])=>pins.some(p=>String(p.number)===n&&p.net===net)))
+      if(pins.length!==(x.testPoint?1:2)||!Object.entries(x.pins).every(([n,net])=>pins.some(p=>String(p.number)===n&&p.net===net)))
         throw Error(x.ref+' 网络回读不符，停止 PCB 导入')
     }
     return {count:rows.length}
@@ -125,4 +133,4 @@ export async function writeOnlineStage(eda,{uuid,items,stage}){
   return {count:placed.length,pending:status==='pending'}
 }
 
-export const onlineStageCode='return await ('+writeOnlineStage.toString()+')(eda,__CLI__.args)'
+export const onlineStageCode='return await ('+writeOnlineStage.toString()+')(eda,__CLI__.args,('+readTestPoint.toString()+'))'

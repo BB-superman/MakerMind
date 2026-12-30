@@ -1,5 +1,8 @@
+import {readTestPoint} from './online-testpoint.mjs'
 function specification(part) {
   const {symbol,footprint,value,pins}=part
+  if(symbol==='TEST_POINT'&&footprint==='TP0.5'&&Object.keys(pins||{}).length===1&&pins[1])
+    return {testPoint:true}
   const two=Object.keys(pins||{}).length===2 && pins[1] && pins[2]
   if(two && symbol==='RES' && footprint==='R0603' && /^\d+(?:\.\d+)?[kM]?Ω?$/.test(value)){
     const expected=value.replace(/Ω$/,'')+'Ω'
@@ -34,12 +37,18 @@ export async function previewOnlineParts(parts,invoke,signal){
   signal?.throwIfAborted()
   if(!Array.isArray(parts)||!parts.length)throw Error('缺少配方器件')
   const specs=parts.map(specification)
-  const keywords=[...new Set(specs.filter(Boolean).map(s=>s.keyword))]
+  const keywords=[...new Set(specs.filter(s=>s?.keyword).map(s=>s.keyword))]
   const groups=keywords.length?await invoke('return await ('+queryCandidates.toString()+')(eda,__CLI__.args.keywords)',{keywords}):[]
   signal?.throwIfAborted()
   if(!Array.isArray(groups)||groups.length!==keywords.length)throw Error('在线库回读不完整')
+  let point
+  if(specs.some(s=>s?.testPoint)){
+    point=await invoke('return (await ('+readTestPoint.toString()+')(eda)).candidate',{})
+    signal?.throwIfAborted()
+  }
   const items=parts.map((part,i)=>{
     const spec=specs[i]
+    if(spec?.testPoint)return {id:part.id,candidates:[point]}
     if(!spec)return {id:part.id,reason:'缺少封装或引脚核对规则 '+(part.footprint?.name||part.footprint)}
     const candidates=groups[keywords.indexOf(spec.keyword)].filter(d=>{
       if(d.packageName!==spec.packageName)return false

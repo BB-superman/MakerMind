@@ -23,8 +23,10 @@ export function compareAssembly({components,pcbBoards},parts,selected){
     const [symbol]=a,[layout]=b
     if(!symbol.uniqueId||symbol.uniqueId!==layout.uniqueId||symbol.boardId!==board.boardId)
       issues.push(ref+' 实例标识或板卡不一致')
-    if(!device?.code||!device.packageName||[symbol,layout].some(c=>c.supplierId!==device.code||c.footprint!==device.packageName))
+    if(!device?.code||!device.packageName||[symbol,layout].some(c=>(!device.testPoint&&c.supplierId!==device.code)||c.footprint!==device.packageName))
       issues.push(ref+' 商城料号或封装不符')
+    if(device?.testPoint && (part.symbol!=='TEST_POINT'||part.footprint!=='TP0.5'||symbol.addIntoBom!==false))
+      issues.push(ref+' 测试点类型或采购属性不符')
     if(device?.pcb){
       const [x,y,angle]=device.pcb
       if(!Number.isFinite(layout.x)||!Number.isFinite(layout.y)||!Number.isFinite(layout.rotation)||

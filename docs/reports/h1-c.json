@@ -4,7 +4,7 @@
     "repo": "laz119/pcb-design-rules",
     "decision": "relevant",
     "reason": "量化SI和PI约束附适用条件",
-    "url": "https://raw.githubusercontent.com/laz119/pcb-design-rules/HEAD/README.md",
+    "url": "https://github.com/laz119/pcb-design-rules/blob/28b687c3788d2f2c2d67ada39e835481a345ba00/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -17,7 +17,7 @@
     "repo": "lbaoyu567/lceda-embedded-board-ai-skill",
     "decision": "relevant",
     "reason": "CLI生成小型嵌入式板",
-    "url": "https://raw.githubusercontent.com/lbaoyu567/lceda-embedded-board-ai-skill/HEAD/SKILL.md",
+    "url": "https://github.com/lbaoyu567/lceda-embedded-board-ai-skill/blob/be0d4208a9edcf240854770509a0766bda746d31/SKILL.md#L4-L9",
     "lines": [
       4,
       9
@@ -30,7 +30,7 @@
     "repo": "leiyingsheng/vibe-hardware",
     "decision": "relevant",
     "reason": "自然语言到电路板的需求转换",
-    "url": "https://raw.githubusercontent.com/leiyingsheng/vibe-hardware/HEAD/README.md",
+    "url": "https://github.com/leiyingsheng/vibe-hardware/blob/8ddf975743c48af1fff1747b92701be77d12dd0c/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -43,7 +43,7 @@
     "repo": "lengoctuong2005/pcb-design-to-product",
     "decision": "relevant",
     "reason": "以证据组织需求至制造交接",
-    "url": "https://raw.githubusercontent.com/lengoctuong2005/pcb-design-to-product/HEAD/README.md",
+    "url": "https://github.com/lengoctuong2005/pcb-design-to-product/blob/0145628d2bc6bbe558d173cbbd5e3c33bff95e36/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -64,7 +64,7 @@
     "repo": "lilinhan24-lab/han-easyeda-design",
     "decision": "relevant",
     "reason": "双层与四层板生成及逐项复核",
-    "url": "https://cdn.jsdelivr.net/gh/lilinhan24-lab/han-easyeda-design@main/README.md",
+    "url": "https://github.com/lilinhan24-lab/han-easyeda-design/blob/d30236531c0712050431a465c0f84ad22cda6cef/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -77,7 +77,7 @@
     "repo": "lingeasy886/easyeda-pro-skills",
     "decision": "relevant",
     "reason": "V4原理图和布局流程",
-    "url": "https://cdn.jsdelivr.net/gh/lingeasy886/easyeda-pro-skills@main/README.md",
+    "url": "https://github.com/lingeasy886/easyeda-pro-skills/blob/b4a1fc88294ed95c218bb722ef8bb4dc9cd473dc/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -90,7 +90,7 @@
     "repo": "liubihaha05/dsh-pcb-industrial-design",
     "decision": "relevant",
     "reason": "工业审查技能宿主封装，与 pcb-industrial-design 同族",
-    "url": "https://cdn.jsdelivr.net/gh/liubihaha05/dsh-pcb-industrial-design@main/README.md",
+    "url": "https://github.com/liubihaha05/dsh-pcb-industrial-design/blob/6603b045f6a5f9934fe1b358b33bb92a39fed70f/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -103,7 +103,7 @@
     "repo": "liubihaha05/pcb-industrial-design",
     "decision": "relevant",
     "reason": "差分回流和DFM检查",
-    "url": "https://raw.githubusercontent.com/liubihaha05/pcb-industrial-design/HEAD/SKILL.md",
+    "url": "https://github.com/liubihaha05/pcb-industrial-design/blob/3d3ebd22e4304acac4ffdffc0a8460d07753597b/SKILL.md#L3-L8",
     "lines": [
       3,
       8
@@ -116,7 +116,7 @@
     "repo": "liunian171/lceda-cli_skills",
     "decision": "relevant",
     "reason": "选型到原理图的验收链",
-    "url": "https://raw.githubusercontent.com/liunian171/lceda-cli_skills/HEAD/README.md",
+    "url": "https://github.com/liunian171/lceda-cli_skills/blob/a65f0a4dc8246ad50d97b9f2e0ac5af55935f14a/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -129,7 +129,7 @@
     "repo": "loker11q/codex-jlc-eda-mcp",
     "decision": "relevant",
     "reason": "MCP只读检查与自动化",
-    "url": "https://raw.githubusercontent.com/loker11q/codex-jlc-eda-mcp/HEAD/README.md",
+    "url": "https://github.com/loker11q/codex-jlc-eda-mcp/blob/9d583682a73809da374c11f810f1fc95b67622d1/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -142,7 +142,7 @@
     "repo": "lovely-him/easyeda-schematic-layout",
     "decision": "relevant",
     "reason": "多部件符号重构和逐脚网表复核",
-    "url": "https://raw.githubusercontent.com/lovely-him/easyeda-schematic-layout/HEAD/SKILL.md",
+    "url": "https://github.com/lovely-him/easyeda-schematic-layout/blob/de9ee58000bb56aa02ff6950843c1f350477a498/SKILL.md#L3-L8",
     "lines": [
       3,
       8
@@ -155,7 +155,7 @@
     "repo": "lsjosdv/esp32-sch-guard",
     "decision": "relevant",
     "reason": "ESP32启动及外围电路审查",
-    "url": "https://raw.githubusercontent.com/lsjosdv/esp32-sch-guard/HEAD/README.md",
+    "url": "https://github.com/lsjosdv/esp32-sch-guard/blob/983160ed6faed8a9a3048f85f4174c9beae2f387/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -168,7 +168,7 @@
     "repo": "lucvt001/PCB_Skills_Claude_Plugin",
     "decision": "relevant",
     "reason": "PCBA设计和工作流组织",
-    "url": "https://raw.githubusercontent.com/lucvt001/PCB_Skills_Claude_Plugin/HEAD/README.md",
+    "url": "https://github.com/lucvt001/PCB_Skills_Claude_Plugin/blob/6d8c63f7a39dd84849349a840475031abf81d9a6/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -181,7 +181,7 @@
     "repo": "lyrics0097/stem-circuit-notes-skill",
     "decision": "exclude",
     "reason": "面向备考笔记和矢量图绘制",
-    "url": "https://raw.githubusercontent.com/lyrics0097/stem-circuit-notes-skill/HEAD/README.md",
+    "url": "https://github.com/lyrics0097/stem-circuit-notes-skill/blob/42437310db4b1a75ef81ba2ad23aec5e080bddbd/README.md#L14-L19",
     "lines": [
       14,
       19
@@ -194,7 +194,7 @@
     "repo": "machomochi/embedded-claude-skills",
     "decision": "relevant",
     "reason": "Arduino与ESP32固件开发",
-    "url": "https://raw.githubusercontent.com/machomochi/embedded-claude-skills/HEAD/README.md",
+    "url": "https://github.com/machomochi/embedded-claude-skills/blob/6959725fde10001e3007ea3779d4be1204ba6289/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -207,7 +207,7 @@
     "repo": "maker114/PCB-Render-Kit",
     "decision": "relevant",
     "reason": "专业版PCB三维渲染可供成果页参考",
-    "url": "https://raw.githubusercontent.com/maker114/PCB-Render-Kit/HEAD/README.md",
+    "url": "https://github.com/maker114/PCB-Render-Kit/blob/6cdc8c95d2e70582c8600df301e850a3dae1db05/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -229,7 +229,7 @@
     "repo": "mickzhuz/orcad-schematic-review-skill",
     "decision": "relevant",
     "reason": "按端点复核电源和启动并区分事实与推断",
-    "url": "https://raw.githubusercontent.com/mickzhuz/orcad-schematic-review-skill/HEAD/README.md",
+    "url": "https://github.com/mickzhuz/orcad-schematic-review-skill/blob/0582c44ee19ac0be2e70d8e9d7579c84a19ff64f/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -242,7 +242,7 @@
     "repo": "milo598/milo-eda",
     "decision": "relevant",
     "reason": "定位走线过孔疑点",
-    "url": "https://raw.githubusercontent.com/milo598/milo-eda/HEAD/README.md",
+    "url": "https://github.com/milo598/milo-eda/blob/acf124721a7deb7b4ed3bfa4ccad8111ee3746f9/README.md#L7-L12",
     "lines": [
       7,
       12
@@ -255,7 +255,7 @@
     "repo": "mintandkiwi/precision-afe-review",
     "decision": "relevant",
     "reason": "网表与四层阻抗及载流审查",
-    "url": "https://raw.githubusercontent.com/mintandkiwi/precision-afe-review/HEAD/SKILL.md",
+    "url": "https://github.com/mintandkiwi/precision-afe-review/blob/4816524c30ea3ea0a8e2e5ffe3c174a545f4ef75/SKILL.md#L3-L8",
     "lines": [
       3,
       8
@@ -268,7 +268,7 @@
     "repo": "mkz0930/lceda-pitfall-guard",
     "decision": "relevant",
     "reason": "将嘉立创常见问题转为断言",
-    "url": "https://raw.githubusercontent.com/mkz0930/lceda-pitfall-guard/HEAD/README.md",
+    "url": "https://github.com/mkz0930/lceda-pitfall-guard/blob/cbe6a4bbb7dbf634ecde8e8c7d11168d7b4f1d66/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -281,7 +281,7 @@
     "repo": "mmc-cube/pcb-art-design",
     "decision": "exclude",
     "reason": "图案生成明确不含电子电路",
-    "url": "https://raw.githubusercontent.com/mmc-cube/pcb-art-design/HEAD/SKILL.md",
+    "url": "https://github.com/mmc-cube/pcb-art-design/blob/1cc1d94bdf6339ab502dd7fa375c16b00a943790/SKILL.md#L3-L8",
     "lines": [
       3,
       8
@@ -294,7 +294,7 @@
     "repo": "moltrus/skill-script",
     "decision": "relevant",
     "reason": "丝印文本自动摆放",
-    "url": "https://raw.githubusercontent.com/moltrus/skill-script/HEAD/README.md",
+    "url": "https://github.com/moltrus/skill-script/blob/4172524175ef42c3ab8cfd5c1ea046db7af67585/README.md#L2-L3",
     "lines": [
       2,
       3
@@ -307,7 +307,7 @@
     "repo": "mrgolftech/schematic-review",
     "decision": "relevant",
     "reason": "网表和物料确定性预扫",
-    "url": "https://raw.githubusercontent.com/mrgolftech/schematic-review/HEAD/README.md",
+    "url": "https://github.com/mrgolftech/schematic-review/blob/b2e61894d20b9379f6e38551de3724e4329ff6c5/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -320,7 +320,7 @@
     "repo": "multigram/dsh-hardware-lite",
     "decision": "relevant",
     "reason": "硬件设计与验证工作流",
-    "url": "https://raw.githubusercontent.com/multigram/dsh-hardware-lite/HEAD/README.md",
+    "url": "https://github.com/multigram/dsh-hardware-lite/blob/420eb2e2a40e68e9020d569a7affd9d2117f7d57/README.md#L9-L14",
     "lines": [
       9,
       14
@@ -342,7 +342,7 @@
     "repo": "naspaw/kicad-schematic-skill",
     "decision": "relevant",
     "reason": "系统图评审流程",
-    "url": "https://raw.githubusercontent.com/naspaw/kicad-schematic-skill/HEAD/README.md",
+    "url": "https://github.com/naspaw/kicad-schematic-skill/blob/47a492826b71386bb1ac8ccb5abeddbba710f64e/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -355,7 +355,7 @@
     "repo": "ndsl95/EasyEDA-Mipi-Signal-differential-Skill",
     "decision": "relevant",
     "reason": "MIPI显示转接板设计约束",
-    "url": "https://cdn.jsdelivr.net/gh/ndsl95/EasyEDA-Mipi-Signal-differential-Skill@main/README.md",
+    "url": "https://github.com/ndsl95/EasyEDA-Mipi-Signal-differential-Skill/blob/b08858f3cc2abf2bedf5e5fcb543b08faf91ce66/README.md#L7-L12",
     "lines": [
       7,
       12
@@ -368,7 +368,7 @@
     "repo": "nicolas-rabault/pcb-routing-skill",
     "decision": "relevant",
     "reason": "布局布线后追加DRC以外检查",
-    "url": "https://raw.githubusercontent.com/nicolas-rabault/pcb-routing-skill/HEAD/README.md",
+    "url": "https://github.com/nicolas-rabault/pcb-routing-skill/blob/bc1d7f041f0d57da0b8065b4b53dc89fcbc539da/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -381,7 +381,7 @@
     "repo": "ntupel/kicad-schematic-toolkit",
     "decision": "relevant",
     "reason": "带复核案例的原理图工具集",
-    "url": "https://raw.githubusercontent.com/ntupel/kicad-schematic-toolkit/HEAD/README.md",
+    "url": "https://github.com/ntupel/kicad-schematic-toolkit/blob/4cdc76b86c1848f662a978bcd83e951ffddaa1d3/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -394,7 +394,7 @@
     "repo": "ohmai-pcb/ohmai",
     "decision": "relevant",
     "reason": "从需求到数据手册验证和规则检查",
-    "url": "https://cdn.jsdelivr.net/gh/ohmai-pcb/ohmai@main/README.md",
+    "url": "https://github.com/ohmai-pcb/ohmai/blob/d01b003b75af83b383a8bad03dc7e20da0c95f9f/README.md#L9-L14",
     "lines": [
       9,
       14
@@ -407,7 +407,7 @@
     "repo": "omarfarukbadhon/Complete-Electronics-Hardware-Design-Course-2022---EsteemPCB",
     "decision": "relevant",
     "reason": "多层板选型布局教学参考",
-    "url": "https://raw.githubusercontent.com/omarfarukbadhon/Complete-Electronics-Hardware-Design-Course-2022---EsteemPCB/HEAD/README.md",
+    "url": "https://github.com/omarfarukbadhon/Complete-Electronics-Hardware-Design-Course-2022---EsteemPCB/blob/12f7d9ed43915b7126c629a3dbf913a6cd83694f/README.md#L6-L11",
     "lines": [
       6,
       11
@@ -420,7 +420,7 @@
     "repo": "orange227hub/eprj-guard",
     "decision": "relevant",
     "reason": "沙盒修复及版图反查",
-    "url": "https://raw.githubusercontent.com/orange227hub/eprj-guard/HEAD/README.md",
+    "url": "https://github.com/orange227hub/eprj-guard/blob/36255361ec2c4646941e585c31b4d2de9fbb9e20/README.md#L7-L12",
     "lines": [
       7,
       12
@@ -442,7 +442,7 @@
     "repo": "patizidexiaopingtou/ai-jlceda",
     "decision": "relevant",
     "reason": "方案计算及原理图评审",
-    "url": "https://raw.githubusercontent.com/patizidexiaopingtou/ai-jlceda/HEAD/README.md",
+    "url": "https://github.com/patizidexiaopingtou/ai-jlceda/blob/8e35617a635b0aac56a7f7da10fade6025cd3876/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -455,7 +455,7 @@
     "repo": "paulkos-hw-lecture-notes/hardware-lecture-skills",
     "decision": "relevant",
     "reason": "工程调试讲义和技能",
-    "url": "https://raw.githubusercontent.com/paulkos-hw-lecture-notes/hardware-lecture-skills/HEAD/README.md",
+    "url": "https://github.com/paulkos-hw-lecture-notes/hardware-lecture-skills/blob/4618314820ae88a9d7f819e7dbbfbc61af188415/README.md#L17-L21",
     "lines": [
       17,
       21
@@ -477,7 +477,7 @@
     "repo": "pierrejay/pcb-review-skills",
     "decision": "relevant",
     "reason": "制造前设计审查",
-    "url": "https://raw.githubusercontent.com/pierrejay/pcb-review-skills/HEAD/README.md",
+    "url": "https://github.com/pierrejay/pcb-review-skills/blob/a9b79c38c2c1e04addac44ac3612499727e044a0/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -490,7 +490,7 @@
     "repo": "pjx202/eda-preflight",
     "decision": "relevant",
     "reason": "专业版工程物理量预检",
-    "url": "https://raw.githubusercontent.com/pjx202/eda-preflight/HEAD/SKILL.md",
+    "url": "https://github.com/pjx202/eda-preflight/blob/c1d5d046b91a7a7ac8b38bcda88ba05e6efd2d87/SKILL.md#L3-L8",
     "lines": [
       3,
       8
@@ -503,7 +503,7 @@
     "repo": "pranavmali2005/pranavmali2005",
     "decision": "exclude",
     "reason": "个人学习经历介绍",
-    "url": "https://raw.githubusercontent.com/pranavmali2005/pranavmali2005/HEAD/README.md",
+    "url": "https://github.com/pranavmali2005/pranavmali2005/blob/b344c0987638880f567de04d489eda2d2ca4951c/README.md#L6-L11",
     "lines": [
       6,
       11
@@ -516,7 +516,7 @@
     "repo": "praveenkumar-30726/PCB-Design",
     "decision": "relevant",
     "reason": "原理图和PCB示例可作样本候选",
-    "url": "https://raw.githubusercontent.com/praveenkumar-30726/PCB-Design/HEAD/README.md",
+    "url": "https://github.com/praveenkumar-30726/PCB-Design/blob/f422484f6faf43665c335b0d65094c85004c511c/README.md#L2-L3",
     "lines": [
       2,
       3
@@ -529,7 +529,7 @@
     "repo": "punkfab/circuit-skills",
     "decision": "relevant",
     "reason": "拓扑至制造和渲染流程",
-    "url": "https://raw.githubusercontent.com/punkfab/circuit-skills/HEAD/README.md",
+    "url": "https://github.com/punkfab/circuit-skills/blob/d6f1ae46915f3bd223dbdf44cb58d965cdbfb0c3/README.md#L4-L9",
     "lines": [
       4,
       9
@@ -542,7 +542,7 @@
     "repo": "qbwww/pdf-sch-converter",
     "decision": "relevant",
     "reason": "矢量PDF转可编辑原理图",
-    "url": "https://raw.githubusercontent.com/qbwww/pdf-sch-converter/HEAD/README.md",
+    "url": "https://github.com/qbwww/pdf-sch-converter/blob/fab4dcfeb7ebebb73addbc39f3c86279ce04961c/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -555,7 +555,7 @@
     "repo": "qiao37f-design/PCB-Mentor",
     "decision": "relevant",
     "reason": "双层补线和副本重开验证",
-    "url": "https://raw.githubusercontent.com/qiao37f-design/PCB-Mentor/HEAD/README.md",
+    "url": "https://github.com/qiao37f-design/PCB-Mentor/blob/5bfc9f0e12bece3e926b05ecb3ab8a607f80bc2c/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -568,7 +568,7 @@
     "repo": "qtfyzzl/jlceda-pro-skill",
     "decision": "relevant",
     "reason": "电源架构与只读回归",
-    "url": "https://raw.githubusercontent.com/qtfyzzl/jlceda-pro-skill/HEAD/README.md",
+    "url": "https://github.com/qtfyzzl/jlceda-pro-skill/blob/473eeb858f8f435b0606aa7222f8d8d670956d39/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -581,7 +581,7 @@
     "repo": "quanhengwen/easyeda-codex-toolkit",
     "decision": "relevant",
     "reason": "BOM网表和客户端检查",
-    "url": "https://raw.githubusercontent.com/quanhengwen/easyeda-codex-toolkit/HEAD/README.md",
+    "url": "https://github.com/quanhengwen/easyeda-codex-toolkit/blob/824a901dd347f10cd93910b9136f9c67e4a7b0cb/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -594,7 +594,7 @@
     "repo": "quhuii-lgtm/easyeda-aicommand-skill",
     "decision": "relevant",
     "reason": "区域覆铜规则绑定",
-    "url": "https://raw.githubusercontent.com/quhuii-lgtm/easyeda-aicommand-skill/HEAD/README.md",
+    "url": "https://github.com/quhuii-lgtm/easyeda-aicommand-skill/blob/f86813e06f27686fd924ab47f88469ec222c3f51/README.md#L7-L12",
     "lines": [
       7,
       12
@@ -607,7 +607,7 @@
     "repo": "radiolok/pcb-layout-skill",
     "decision": "relevant",
     "reason": "布局布线规划及审查",
-    "url": "https://raw.githubusercontent.com/radiolok/pcb-layout-skill/HEAD/README.md",
+    "url": "https://github.com/radiolok/pcb-layout-skill/blob/888af32b043d18fd61047b15ada94ffa74866aa7/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -620,7 +620,7 @@
     "repo": "raghavendran10/Raghvendran-Project-Portfolio",
     "decision": "exclude",
     "reason": "项目作品索引，缺具体工具说明",
-    "url": "https://raw.githubusercontent.com/raghavendran10/Raghvendran-Project-Portfolio/HEAD/README.md",
+    "url": "https://github.com/raghavendran10/Raghvendran-Project-Portfolio/blob/22b50165cbabe5371697e856fba087a590dfed01/README.md#L2-L3",
     "lines": [
       2,
       3
@@ -633,7 +633,7 @@
     "repo": "rainnnnning/eda-hardware-skills",
     "decision": "relevant",
     "reason": "四层嵌入式板经验及专业版CLI",
-    "url": "https://raw.githubusercontent.com/rainnnnning/eda-hardware-skills/HEAD/README.md",
+    "url": "https://github.com/rainnnnning/eda-hardware-skills/blob/c294cc72045b466fac78c083d86e7ec0277952e2/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -646,7 +646,7 @@
     "repo": "raman-kumar-kheti/KiCad_Pcb_Skill",
     "decision": "relevant",
     "reason": "按运行环境探测工具能力",
-    "url": "https://raw.githubusercontent.com/raman-kumar-kheti/KiCad_Pcb_Skill/HEAD/README.md",
+    "url": "https://github.com/raman-kumar-kheti/KiCad_Pcb_Skill/blob/5abab30620781c4640ab24b7a21e68422d5a6b50/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -659,7 +659,7 @@
     "repo": "recepuysal/claude-pcb-design-skill",
     "decision": "relevant",
     "reason": "硬件设计步骤约束",
-    "url": "https://raw.githubusercontent.com/recepuysal/claude-pcb-design-skill/HEAD/README.md",
+    "url": "https://github.com/recepuysal/claude-pcb-design-skill/blob/dfcd4c58172d8b01c587653e30c7481ac2b1e792/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -672,7 +672,7 @@
     "repo": "rgdsgz/eda-gateway",
     "decision": "relevant",
     "reason": "嘉立创本地网关连接方法",
-    "url": "https://raw.githubusercontent.com/rgdsgz/eda-gateway/HEAD/README.md",
+    "url": "https://github.com/rgdsgz/eda-gateway/blob/b874a085bc1dbfad5374431cb30878fbed98ee15/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -685,7 +685,7 @@
     "repo": "rivercraftReflectEdition/board-review",
     "decision": "relevant",
     "reason": "引脚与网络之外的板级检查",
-    "url": "https://raw.githubusercontent.com/rivercraftReflectEdition/board-review/HEAD/README.md",
+    "url": "https://github.com/rivercraftReflectEdition/board-review/blob/493a6e31c3f997037df08189acac3da5bd4a82ce/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -698,7 +698,7 @@
     "repo": "ron2015schmitt/PCBLayoutReviewForOrCADCadence",
     "decision": "relevant",
     "reason": "布局审查可视化",
-    "url": "https://raw.githubusercontent.com/ron2015schmitt/PCBLayoutReviewForOrCADCadence/master/README.md",
+    "url": "https://github.com/ron2015schmitt/PCBLayoutReviewForOrCADCadence/blob/05f5bc9d3411f9187acb1146529e80fa61208823/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -711,7 +711,7 @@
     "repo": "roshaninoida2233-cloud/JLCEDA-AI-Designer",
     "decision": "relevant",
     "reason": "多层板规划与飞线排查",
-    "url": "https://raw.githubusercontent.com/roshaninoida2233-cloud/JLCEDA-AI-Designer/HEAD/SKILL.md",
+    "url": "https://github.com/roshaninoida2233-cloud/JLCEDA-AI-Designer/blob/ecf85654e00e80580eca91b960ce75a4514bf73a/SKILL.md#L3-L8",
     "lines": [
       3,
       8
@@ -724,7 +724,7 @@
     "repo": "roshaninoida2233-cloud/jlc-pilot",
     "decision": "relevant",
     "reason": "制造前识别表面零错误的错接",
-    "url": "https://raw.githubusercontent.com/roshaninoida2233-cloud/jlc-pilot/HEAD/README.md",
+    "url": "https://github.com/roshaninoida2233-cloud/jlc-pilot/blob/c109d7567476271e267e34618b61617c4e7b22c6/README.md#L13-L18",
     "lines": [
       13,
       18
@@ -737,7 +737,7 @@
     "repo": "ruochuawa/lceda-skill",
     "decision": "relevant",
     "reason": "网表核验与DRC流程",
-    "url": "https://raw.githubusercontent.com/ruochuawa/lceda-skill/HEAD/README.md",
+    "url": "https://github.com/ruochuawa/lceda-skill/blob/63b56729e782f9b8591e78bbd2b8b20159b2a926/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -750,7 +750,7 @@
     "repo": "saifubhatti/altium_design_challenge_board",
     "decision": "relevant",
     "reason": "布局竞赛案例可作样本候选",
-    "url": "https://raw.githubusercontent.com/saifubhatti/altium_design_challenge_board/HEAD/README.md",
+    "url": "https://github.com/saifubhatti/altium_design_challenge_board/blob/4f0f92ca0d104c1e66ccca74c1b7f6eee8f5902a/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -763,7 +763,7 @@
     "repo": "sanityARO/pcb-pr-skill",
     "decision": "relevant",
     "reason": "按布通情况回调布局并复核实铜",
-    "url": "https://raw.githubusercontent.com/sanityARO/pcb-pr-skill/HEAD/README.md",
+    "url": "https://github.com/sanityARO/pcb-pr-skill/blob/eec2a3e189b7874a6d4a40f134074edd84f7531d/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -776,7 +776,7 @@
     "repo": "sebasdv/estudio-ergonomico-handheld",
     "decision": "relevant",
     "reason": "手持产品结构测量方法",
-    "url": "https://raw.githubusercontent.com/sebasdv/estudio-ergonomico-handheld/HEAD/README.md",
+    "url": "https://github.com/sebasdv/estudio-ergonomico-handheld/blob/33cb7c595ea7895b13a975411adf773d18f09dc9/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -789,7 +789,7 @@
     "repo": "sequoia-hope/boardroom",
     "decision": "relevant",
     "reason": "设计模板和板例",
-    "url": "https://cdn.jsdelivr.net/gh/sequoia-hope/boardroom@main/README.md",
+    "url": "https://github.com/sequoia-hope/boardroom/blob/abd3434b0a365e9e87b2de52084202b20e6ad6d7/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -810,7 +810,7 @@
     "repo": "settchan2003-design/kicad-schematic-review-skill",
     "decision": "relevant",
     "reason": "结构化原理图与手册关联",
-    "url": "https://raw.githubusercontent.com/settchan2003-design/kicad-schematic-review-skill/HEAD/SKILL.md",
+    "url": "https://github.com/settchan2003-design/kicad-schematic-review-skill/blob/a25c34fe55bd9ce5f2218f833430b58f32b0d082/SKILL.md#L3-L8",
     "lines": [
       3,
       8
@@ -823,7 +823,7 @@
     "repo": "shan-eda/aipcb",
     "decision": "relevant",
     "reason": "嘉立创技能组合和提示生成",
-    "url": "https://raw.githubusercontent.com/shan-eda/aipcb/HEAD/README.md",
+    "url": "https://github.com/shan-eda/aipcb/blob/cb35e9d5576753c1b43b47ec5f17c1183aa3f12f/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -836,7 +836,7 @@
     "repo": "shan-eda/eda-flow-agent",
     "decision": "relevant",
     "reason": "官方CLI工作流",
-    "url": "https://raw.githubusercontent.com/shan-eda/eda-flow-agent/HEAD/README.md",
+    "url": "https://github.com/shan-eda/eda-flow-agent/blob/b7935e193b7b397a74259e6a7eed01b05d351d9b/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -849,7 +849,7 @@
     "repo": "shan-eda/pcb-art-design",
     "decision": "exclude",
     "reason": "装饰画工艺及预览为主",
-    "url": "https://raw.githubusercontent.com/shan-eda/pcb-art-design/HEAD/README.md",
+    "url": "https://github.com/shan-eda/pcb-art-design/blob/39d4f7eff9604f6669cc864f026eebeed4021051/README.md#L8-L13",
     "lines": [
       8,
       13
@@ -862,7 +862,7 @@
     "repo": "shaunchokshi/kicad-happy",
     "decision": "relevant",
     "reason": "原理图版图和Gerber联审，需同族去重",
-    "url": "https://raw.githubusercontent.com/shaunchokshi/kicad-happy/HEAD/README.md",
+    "url": "https://github.com/shaunchokshi/kicad-happy/blob/a6732bfb2d8c12e2526d98dc2a19a68b9ecb4bcb/README.md#L8-L13",
     "lines": [
       8,
       13
@@ -875,7 +875,7 @@
     "repo": "shlyne/hardware-design",
     "decision": "relevant",
     "reason": "实铜与仿真联合复核",
-    "url": "https://raw.githubusercontent.com/shlyne/hardware-design/HEAD/README.md",
+    "url": "https://github.com/shlyne/hardware-design/blob/469c2113e790575d9b6d6c129cc927e9ddc0cb49/README.md#L7-L12",
     "lines": [
       7,
       12
@@ -888,7 +888,7 @@
     "repo": "shoufa56/PowerEDA-Skill",
     "decision": "relevant",
     "reason": "电源选型仿真和增量改版",
-    "url": "https://raw.githubusercontent.com/shoufa56/PowerEDA-Skill/HEAD/README.md",
+    "url": "https://github.com/shoufa56/PowerEDA-Skill/blob/afe2f1885ea83a2ff0979ca0b5ed95c11a33f34b/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -901,7 +901,7 @@
     "repo": "sj1547139223/smart-hardware-engineer",
     "decision": "relevant",
     "reason": "硬件需求到制造文件，注明上游需去重",
-    "url": "https://raw.githubusercontent.com/sj1547139223/smart-hardware-engineer/HEAD/README.md",
+    "url": "https://github.com/sj1547139223/smart-hardware-engineer/blob/eae1aa575a18680e561bc66b24db8f5e6686ddee/README.md#L7-L12",
     "lines": [
       7,
       12
@@ -914,7 +914,7 @@
     "repo": "skylucao/codex-pcb-toolkit",
     "decision": "relevant",
     "reason": "逐针核对与电源预算",
-    "url": "https://raw.githubusercontent.com/skylucao/codex-pcb-toolkit/HEAD/README.md",
+    "url": "https://github.com/skylucao/codex-pcb-toolkit/blob/001737fd5f72d1906a4ad54e0b35e0973db5fcf2/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -927,7 +927,7 @@
     "repo": "skytide-chen/dsh-easyEDA-design-helper",
     "decision": "relevant",
     "reason": "元件应用和布局审查",
-    "url": "https://raw.githubusercontent.com/skytide-chen/dsh-easyEDA-design-helper/HEAD/README.md",
+    "url": "https://github.com/skytide-chen/dsh-easyEDA-design-helper/blob/7c3ce3d1e2052b279002bbeda40cff505a427f62/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -940,7 +940,7 @@
     "repo": "snsididjdjsjsj/lceda-art2pcb",
     "decision": "exclude",
     "reason": "仅以电路板艺术画为目标",
-    "url": "https://raw.githubusercontent.com/snsididjdjsjsj/lceda-art2pcb/HEAD/README.md",
+    "url": "https://github.com/snsididjdjsjsj/lceda-art2pcb/blob/0cff678d37fc50f15ae4f1c56d6bed967795f0f7/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -953,7 +953,7 @@
     "repo": "spnirmal/guitar-pedal",
     "decision": "relevant",
     "reason": "模拟失真电路的双工具仿真案例",
-    "url": "https://raw.githubusercontent.com/spnirmal/guitar-pedal/HEAD/README.md",
+    "url": "https://github.com/spnirmal/guitar-pedal/blob/c5cc9abcf0271d83d664e7dba222d048dcbcaa3c/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -966,7 +966,7 @@
     "repo": "stefanskotte/pcb-routing",
     "decision": "relevant",
     "reason": "布线检查和转角修整",
-    "url": "https://raw.githubusercontent.com/stefanskotte/pcb-routing/HEAD/README.md",
+    "url": "https://github.com/stefanskotte/pcb-routing/blob/1728abfb727720e3d44bd562d0ab6f116aca81e9/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -979,7 +979,7 @@
     "repo": "studio-edul/pcb-layout-skill",
     "decision": "relevant",
     "reason": "布局后自检查",
-    "url": "https://raw.githubusercontent.com/studio-edul/pcb-layout-skill/HEAD/README.md",
+    "url": "https://github.com/studio-edul/pcb-layout-skill/blob/62921624db3dffdb0afa097f6b270f68acde3c4d/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1001,7 +1001,7 @@
     "repo": "sunzhejian/hardware-design-to-manufacturing-skill",
     "decision": "relevant",
     "reason": "固件结构及交付证据校验",
-    "url": "https://raw.githubusercontent.com/sunzhejian/hardware-design-to-manufacturing-skill/HEAD/README.md",
+    "url": "https://github.com/sunzhejian/hardware-design-to-manufacturing-skill/blob/78a2eb72f349f41315cd40989daa429095522410/README.md#L13-L18",
     "lines": [
       13,
       18
@@ -1014,7 +1014,7 @@
     "repo": "sutony1/windows-ai-eda-workflow",
     "decision": "relevant",
     "reason": "SPICE至PCB案例",
-    "url": "https://raw.githubusercontent.com/sutony1/windows-ai-eda-workflow/HEAD/README.md",
+    "url": "https://github.com/sutony1/windows-ai-eda-workflow/blob/8cb9c2919e67d8f09d413f1ff014b91238ae232c/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1027,7 +1027,7 @@
     "repo": "syednahm/pcb-layout",
     "decision": "relevant",
     "reason": "自动布局及复审",
-    "url": "https://raw.githubusercontent.com/syednahm/pcb-layout/HEAD/README.md",
+    "url": "https://github.com/syednahm/pcb-layout/blob/dbb4be1328cf8a4445cb0fbd61347fb2ee85229c/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1040,7 +1040,7 @@
     "repo": "tangtzh/easyeda-api-skill",
     "decision": "relevant",
     "reason": "专业版API调用参考",
-    "url": "https://raw.githubusercontent.com/tangtzh/easyeda-api-skill/HEAD/README.md",
+    "url": "https://github.com/tangtzh/easyeda-api-skill/blob/36158848849402b99e5dca41e9e951bb163654f2/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -1053,7 +1053,7 @@
     "repo": "taozai886/pcb-design-skill",
     "decision": "relevant",
     "reason": "规则附例外与反例",
-    "url": "https://raw.githubusercontent.com/taozai886/pcb-design-skill/HEAD/README.md",
+    "url": "https://github.com/taozai886/pcb-design-skill/blob/4eae50efc260ffd106b578babe58be263d957fb6/README.md#L6-L11",
     "lines": [
       6,
       11
@@ -1066,7 +1066,7 @@
     "repo": "teklabsdigital/hw-skills",
     "decision": "relevant",
     "reason": "需求到选型及电路设计",
-    "url": "https://raw.githubusercontent.com/teklabsdigital/hw-skills/HEAD/README.md",
+    "url": "https://github.com/teklabsdigital/hw-skills/blob/12f767e7367dfbef3ebb6cc5f9c3ec7d8061de9a/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1079,7 +1079,7 @@
     "repo": "teklabsdigital/hw-skills-examples",
     "decision": "relevant",
     "reason": "配套板级样本，和前项同族",
-    "url": "https://raw.githubusercontent.com/teklabsdigital/hw-skills-examples/HEAD/README.md",
+    "url": "https://github.com/teklabsdigital/hw-skills-examples/blob/d528d926928a882c48a36a127122f5584e5a220a/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1101,7 +1101,7 @@
     "repo": "utkarshsethi/STM32-Development-Board-for-Teaching",
     "decision": "relevant",
     "reason": "I2C和SPI分离引出教学板",
-    "url": "https://raw.githubusercontent.com/utkarshsethi/STM32-Development-Board-for-Teaching/HEAD/README.md",
+    "url": "https://github.com/utkarshsethi/STM32-Development-Board-for-Teaching/blob/e9183560b73d1614f36efbca1c9888fa5a8421a9/README.md#L3-L7",
     "lines": [
       3,
       7
@@ -1114,7 +1114,7 @@
     "repo": "v0id-byte/easyeda-pro-claude-skill",
     "decision": "relevant",
     "reason": "专业版原理图编辑",
-    "url": "https://raw.githubusercontent.com/v0id-byte/easyeda-pro-claude-skill/HEAD/README.md",
+    "url": "https://github.com/v0id-byte/easyeda-pro-claude-skill/blob/78c6e986d951a530f70321d14f3c1c667cbe7534/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1127,7 +1127,7 @@
     "repo": "vedh-sonawane/nfc-preview",
     "decision": "exclude",
     "reason": "NFC个人主页",
-    "url": "https://raw.githubusercontent.com/vedh-sonawane/nfc-preview/HEAD/README.md",
+    "url": "https://github.com/vedh-sonawane/nfc-preview/blob/72d97b4afc3cf070261673879cdfabadb6ae7be8/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1140,7 +1140,7 @@
     "repo": "violetlily/image-to-pcb-art",
     "decision": "exclude",
     "reason": "明确排除电路设计和审查",
-    "url": "https://raw.githubusercontent.com/violetlily/image-to-pcb-art/HEAD/README.md",
+    "url": "https://github.com/violetlily/image-to-pcb-art/blob/fd8e171277eae2e9b16d1aa49206f2afeafae4a0/README.md#L7-L12",
     "lines": [
       7,
       12
@@ -1153,7 +1153,7 @@
     "repo": "vv96ll/hardware-pcb-engineering",
     "decision": "relevant",
     "reason": "分阶段硬件质量控制",
-    "url": "https://raw.githubusercontent.com/vv96ll/hardware-pcb-engineering/HEAD/README.md",
+    "url": "https://github.com/vv96ll/hardware-pcb-engineering/blob/c59ab819940b911a7e4a3e3eb90bb3be3727b9d9/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1166,7 +1166,7 @@
     "repo": "waahai/thermolens",
     "decision": "relevant",
     "reason": "有限体积热仿真和场数据追溯",
-    "url": "https://raw.githubusercontent.com/waahai/thermolens/HEAD/README.md",
+    "url": "https://github.com/waahai/thermolens/blob/d0576240331a5c985ea61a54625f98d191ca6eb5/README.md#L6-L11",
     "lines": [
       6,
       11
@@ -1179,7 +1179,7 @@
     "repo": "wafchg/MyEDA-Skill",
     "decision": "relevant",
     "reason": "专业版驱动技能",
-    "url": "https://raw.githubusercontent.com/wafchg/MyEDA-Skill/HEAD/README.md",
+    "url": "https://github.com/wafchg/MyEDA-Skill/blob/e70e23a81df4a6b0abbcb791b5297aa15e5c3332/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -1192,7 +1192,7 @@
     "repo": "wangkj123/usb-ir-core-agent",
     "decision": "relevant",
     "reason": "跨工程错接与缺失配置核验",
-    "url": "https://raw.githubusercontent.com/wangkj123/usb-ir-core-agent/HEAD/README.md",
+    "url": "https://github.com/wangkj123/usb-ir-core-agent/blob/15db64f9107d3ee6031cc401a13fb2ebf6d33b2a/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -1205,7 +1205,7 @@
     "repo": "weijia6767-lang/easyeda-sch-doctor",
     "decision": "relevant",
     "reason": "解析原理图后审计和修复",
-    "url": "https://raw.githubusercontent.com/weijia6767-lang/easyeda-sch-doctor/HEAD/SKILL.md",
+    "url": "https://github.com/weijia6767-lang/easyeda-sch-doctor/blob/dbf7aca95b7c5eadb25c4ad9c655b95e1298e6c7/SKILL.md#L4-L9",
     "lines": [
       4,
       9
@@ -1218,7 +1218,7 @@
     "repo": "wenqiiizwq-creator/PCB-Layout",
     "decision": "relevant",
     "reason": "布局修复与交付",
-    "url": "https://raw.githubusercontent.com/wenqiiizwq-creator/PCB-Layout/HEAD/README.md",
+    "url": "https://github.com/wenqiiizwq-creator/PCB-Layout/blob/6a33001fc802e32a4ff0c1cfe31bb0864857af26/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1231,7 +1231,7 @@
     "repo": "wenqiiizwq-creator/schematic-review",
     "decision": "relevant",
     "reason": "历史评审意见闭环",
-    "url": "https://raw.githubusercontent.com/wenqiiizwq-creator/schematic-review/HEAD/README.md",
+    "url": "https://github.com/wenqiiizwq-creator/schematic-review/blob/a484106f82106869d008e8ee75b351b3aeca49f2/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1244,7 +1244,7 @@
     "repo": "wensedong/codex-lceda-pcb",
     "decision": "relevant",
     "reason": "需求驱动到客户端复核",
-    "url": "https://raw.githubusercontent.com/wensedong/codex-lceda-pcb/HEAD/README.md",
+    "url": "https://github.com/wensedong/codex-lceda-pcb/blob/b37a53e8593235bbda4a7aec5c7fe57c76b8ed84/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1257,7 +1257,7 @@
     "repo": "worynim/easyeda-circuit-workflow",
     "decision": "relevant",
     "reason": "通用板设计流程与人工审查经验",
-    "url": "https://raw.githubusercontent.com/worynim/easyeda-circuit-workflow/HEAD/README.md",
+    "url": "https://github.com/worynim/easyeda-circuit-workflow/blob/92437af97c10769541e62e7e635bdb5b48509948/README.md#L4-L9",
     "lines": [
       4,
       9
@@ -1270,7 +1270,7 @@
     "repo": "wrenchInTheWorks/kicad-project-kit",
     "decision": "relevant",
     "reason": "工程模板和审查流程",
-    "url": "https://raw.githubusercontent.com/wrenchInTheWorks/kicad-project-kit/HEAD/README.md",
+    "url": "https://github.com/wrenchInTheWorks/kicad-project-kit/blob/ae877b0bfe8611dd8cc687c9dd5ef8b2c4a55758/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1283,7 +1283,7 @@
     "repo": "wusezhiren/lceda-skill",
     "decision": "relevant",
     "reason": "功能需求至制造资料准备",
-    "url": "https://raw.githubusercontent.com/wusezhiren/lceda-skill/HEAD/README.md",
+    "url": "https://github.com/wusezhiren/lceda-skill/blob/d21fd66d2e115e37bfc152d248c2930924dfb0d8/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1296,7 +1296,7 @@
     "repo": "x404962/Iceda-audit-modify-skill",
     "decision": "relevant",
     "reason": "无头审计和受控变更报告",
-    "url": "https://raw.githubusercontent.com/x404962/Iceda-audit-modify-skill/HEAD/README.md",
+    "url": "https://github.com/x404962/Iceda-audit-modify-skill/blob/5ac8431a8feb23b5b1553bfdb28b0c30e2423498/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -1317,7 +1317,7 @@
     "repo": "xiaogusi2/jlc-eda-guard",
     "decision": "relevant",
     "reason": "确认后局部修复及复查",
-    "url": "https://raw.githubusercontent.com/xiaogusi2/jlc-eda-guard/HEAD/README.md",
+    "url": "https://github.com/xiaogusi2/jlc-eda-guard/blob/06ca7f0eeb0b79772458db325811ec81610c7750/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1330,7 +1330,7 @@
     "repo": "xiaoyangjun24450/xyj-hardware-product-workflow",
     "decision": "relevant",
     "reason": "选型与结构装配联审",
-    "url": "https://raw.githubusercontent.com/xiaoyangjun24450/xyj-hardware-product-workflow/HEAD/README.md",
+    "url": "https://github.com/xiaoyangjun24450/xyj-hardware-product-workflow/blob/d3bf3c06b8f0f36bfb06ca12bdb27e869bf35569/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1343,7 +1343,7 @@
     "repo": "xilingx/schematic-design-spec",
     "decision": "relevant",
     "reason": "分阶段原理图约束与审计",
-    "url": "https://raw.githubusercontent.com/xilingx/schematic-design-spec/HEAD/README.md",
+    "url": "https://github.com/xilingx/schematic-design-spec/blob/8e6b9285d1966052784e6922728816e9c4c82984/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1356,7 +1356,7 @@
     "repo": "xingkongtianxia/gewu-pcb-skills",
     "decision": "relevant",
     "reason": "差分对和丝印疑点定位至图元",
-    "url": "https://raw.githubusercontent.com/xingkongtianxia/gewu-pcb-skills/HEAD/README.md",
+    "url": "https://github.com/xingkongtianxia/gewu-pcb-skills/blob/32b7fc0e41114052716a6065efb8ff9fca301a27/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1369,7 +1369,7 @@
     "repo": "xoxyuxu/easyeda-api-skill",
     "decision": "relevant",
     "reason": "专业版API调用，同类需去重",
-    "url": "https://raw.githubusercontent.com/xoxyuxu/easyeda-api-skill/HEAD/README.md",
+    "url": "https://github.com/xoxyuxu/easyeda-api-skill/blob/72d3ce97b6bf3ece54b75806933df12980e83b7d/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -1382,7 +1382,7 @@
     "repo": "xuanyushen707-max/pcb-design-engineering",
     "decision": "relevant",
     "reason": "仿真及DFM阶段审查，仅非商业许可，限观察",
-    "url": "https://raw.githubusercontent.com/xuanyushen707-max/pcb-design-engineering/HEAD/README.md",
+    "url": "https://github.com/xuanyushen707-max/pcb-design-engineering/blob/bac036f76cb02e774fd6aee0fe902e49b6838254/README.md#L7-L12",
     "lines": [
       7,
       12
@@ -1404,7 +1404,7 @@
     "repo": "xutianq999/pcb-design-skill",
     "decision": "relevant",
     "reason": "全流程PCB设计审查",
-    "url": "https://raw.githubusercontent.com/xutianq999/pcb-design-skill/HEAD/README.md",
+    "url": "https://github.com/xutianq999/pcb-design-skill/blob/ad75f9d8e7291fd31ecb5c3b90a0f05f9037a456/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1417,7 +1417,7 @@
     "repo": "xxhhwtxx/pcb-art-keychain-skill",
     "decision": "relevant",
     "reason": "装饰板沉金面积与制造几何核算",
-    "url": "https://raw.githubusercontent.com/xxhhwtxx/pcb-art-keychain-skill/HEAD/README.md",
+    "url": "https://github.com/xxhhwtxx/pcb-art-keychain-skill/blob/117c8061144f57fe9254c6260e471bed2b116a05/README.md#L6-L11",
     "lines": [
       6,
       11
@@ -1430,7 +1430,7 @@
     "repo": "xysx90301-code/lceda-ai-pcb-studio",
     "decision": "relevant",
     "reason": "多层板爆炸视图与交互物料表",
-    "url": "https://raw.githubusercontent.com/xysx90301-code/lceda-ai-pcb-studio/HEAD/README.md",
+    "url": "https://github.com/xysx90301-code/lceda-ai-pcb-studio/blob/21bf8ad8851a7cf7fa53c598d934acfb57f23bce/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -1443,7 +1443,7 @@
     "repo": "yangdongwei193/idea-to-hardware",
     "decision": "relevant",
     "reason": "主控与结构工具协同",
-    "url": "https://raw.githubusercontent.com/yangdongwei193/idea-to-hardware/HEAD/README.md",
+    "url": "https://github.com/yangdongwei193/idea-to-hardware/blob/e49ea612e1b49de88a3137787fcba0ee16b76ecc/README.md#L7-L12",
     "lines": [
       7,
       12
@@ -1456,7 +1456,7 @@
     "repo": "yangweishi223/pinbridge",
     "decision": "relevant",
     "reason": "MCU软硬件引脚协同及工艺关联",
-    "url": "https://raw.githubusercontent.com/yangweishi223/pinbridge/HEAD/README.md",
+    "url": "https://github.com/yangweishi223/pinbridge/blob/affceac7ee75f2c49677bace1989428a9d1c83f7/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1469,7 +1469,7 @@
     "repo": "yangzhaoxu411/chip-netlist-skill",
     "decision": "relevant",
     "reason": "芯片结论依赖解析证据",
-    "url": "https://raw.githubusercontent.com/yangzhaoxu411/chip-netlist-skill/HEAD/README.md",
+    "url": "https://github.com/yangzhaoxu411/chip-netlist-skill/blob/e0b658849f39824c1e9c47956c70e67d1262b4a1/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -1482,7 +1482,7 @@
     "repo": "ybq755/easyeda-api-service",
     "decision": "exclude",
     "reason": "只提供桥接服务自启和守护",
-    "url": "https://raw.githubusercontent.com/ybq755/easyeda-api-service/HEAD/README.md",
+    "url": "https://github.com/ybq755/easyeda-api-service/blob/fd2bcbc2cd4e0885d74012fce590c3f75469b3d0/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1495,7 +1495,7 @@
     "repo": "yhl886468-lgtm/AI-easyeda",
     "decision": "relevant",
     "reason": "工程算法与通信分离",
-    "url": "https://raw.githubusercontent.com/yhl886468-lgtm/AI-easyeda/HEAD/README.md",
+    "url": "https://github.com/yhl886468-lgtm/AI-easyeda/blob/6ebc5cdb6735d33d938d84695b54cc560581a1a2/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1508,7 +1508,7 @@
     "repo": "yi178/easyeda-design-agent",
     "decision": "relevant",
     "reason": "结构化理解原理图与PCB",
-    "url": "https://raw.githubusercontent.com/yi178/easyeda-design-agent/HEAD/README.md",
+    "url": "https://github.com/yi178/easyeda-design-agent/blob/ad7be36d34d65b5a4904ff9ad6d80c9baa3ba78e/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1521,7 +1521,7 @@
     "repo": "youoshin0614/easyeda-pro-hw-review",
     "decision": "relevant",
     "reason": "模块化原理图及硬件报告",
-    "url": "https://raw.githubusercontent.com/youoshin0614/easyeda-pro-hw-review/HEAD/README.md",
+    "url": "https://github.com/youoshin0614/easyeda-pro-hw-review/blob/f7315e03f4aed54c3a2074cb3c390c6c1f62fdd4/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1534,7 +1534,7 @@
     "repo": "yuan666-yuan/jlcda-craftsman",
     "decision": "relevant",
     "reason": "布局布线至DRC导出",
-    "url": "https://raw.githubusercontent.com/yuan666-yuan/jlcda-craftsman/HEAD/README.md",
+    "url": "https://github.com/yuan666-yuan/jlcda-craftsman/blob/bac325cc67d3329b4ea8fa45d1ca5da7e0ef4a3a/README.md#L2-L3",
     "lines": [
       2,
       3
@@ -1547,7 +1547,7 @@
     "repo": "yuan666-yuan/lceda-pro-skill",
     "decision": "relevant",
     "reason": "官方CLI驱动板框及叠层处理",
-    "url": "https://raw.githubusercontent.com/yuan666-yuan/lceda-pro-skill/HEAD/README.md",
+    "url": "https://github.com/yuan666-yuan/lceda-pro-skill/blob/a82bfc188c8ebc3f35132e95b68b7a09bd329ae1/README.md#L10-L15",
     "lines": [
       10,
       15
@@ -1569,7 +1569,7 @@
     "repo": "yufeiyufei888/electronic-design-skills-toolkit",
     "decision": "relevant",
     "reason": "架构到工程质量验收",
-    "url": "https://raw.githubusercontent.com/yufeiyufei888/electronic-design-skills-toolkit/HEAD/README.md",
+    "url": "https://github.com/yufeiyufei888/electronic-design-skills-toolkit/blob/34718a9ef6c15079fe15d34166a4dd47717696b9/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1582,7 +1582,7 @@
     "repo": "zealllot/jlc-fab",
     "decision": "exclude",
     "reason": "家具机柜加工资料，超出电路范围",
-    "url": "https://raw.githubusercontent.com/zealllot/jlc-fab/HEAD/README.md",
+    "url": "https://github.com/zealllot/jlc-fab/blob/5a15cab74f7ec9f47e488090559918fbc9f3dbd3/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1595,7 +1595,7 @@
     "repo": "zhangjiangbo3-maker/pcb-project-assistant",
     "decision": "relevant",
     "reason": "模块排针底板装配复核",
-    "url": "https://raw.githubusercontent.com/zhangjiangbo3-maker/pcb-project-assistant/HEAD/README.md",
+    "url": "https://github.com/zhangjiangbo3-maker/pcb-project-assistant/blob/651c5176027a3d13e75dd1e2db836dc9d7ebeec5/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1608,7 +1608,7 @@
     "repo": "zhangyvchen99-art/engineering-autonomy",
     "decision": "exclude",
     "reason": "通用任务自主推进提示",
-    "url": "https://raw.githubusercontent.com/zhangyvchen99-art/engineering-autonomy/HEAD/README.md",
+    "url": "https://github.com/zhangyvchen99-art/engineering-autonomy/blob/8cbe7e372873ff4113f5f7e4b7c7d8d0911a6cac/README.md#L5-L10",
     "lines": [
       5,
       10
@@ -1621,7 +1621,7 @@
     "repo": "zhbi98/pcb-layout-design",
     "decision": "relevant",
     "reason": "铺铜与布线后复核",
-    "url": "https://raw.githubusercontent.com/zhbi98/pcb-layout-design/HEAD/README.md",
+    "url": "https://github.com/zhbi98/pcb-layout-design/blob/f316a68016443b4a43d8813d4ab1062eeff29243/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1634,7 +1634,7 @@
     "repo": "zhenboyeye-dotcom/dsh-easyeda-official",
     "decision": "relevant",
     "reason": "原生CLI连接及工程操作",
-    "url": "https://raw.githubusercontent.com/zhenboyeye-dotcom/dsh-easyeda-official/HEAD/README.md",
+    "url": "https://github.com/zhenboyeye-dotcom/dsh-easyeda-official/blob/cea2c03586dcf869b26bf57b297dae26a3fa6802/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1647,7 +1647,7 @@
     "repo": "zhou294/boardpact",
     "decision": "relevant",
     "reason": "固件和电路一致性校验",
-    "url": "https://raw.githubusercontent.com/zhou294/boardpact/HEAD/README.md",
+    "url": "https://github.com/zhou294/boardpact/blob/238fec416687d9fd144e47956c90632dd7056c1c/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1660,7 +1660,7 @@
     "repo": "zhoushoujianwork/easyeda-agent",
     "decision": "relevant",
     "reason": "专业版逐步回读核对",
-    "url": "https://raw.githubusercontent.com/zhoushoujianwork/easyeda-agent/HEAD/README.md",
+    "url": "https://github.com/zhoushoujianwork/easyeda-agent/blob/568b54373ee99efe3813911213ef2f5a879b81ef/README.md#L9-L14",
     "lines": [
       9,
       14
@@ -1673,7 +1673,7 @@
     "repo": "zhr1008/hardware-design-skills",
     "decision": "relevant",
     "reason": "按实测结果检查设计",
-    "url": "https://raw.githubusercontent.com/zhr1008/hardware-design-skills/HEAD/README.md",
+    "url": "https://github.com/zhr1008/hardware-design-skills/blob/19a0e96885e11376e235b7c9009e2ebbb03c8697/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1686,7 +1686,7 @@
     "repo": "zhuangzard/pcbpilot",
     "decision": "relevant",
     "reason": "手册驱动布局和丝印整理",
-    "url": "https://raw.githubusercontent.com/zhuangzard/pcbpilot/HEAD/README.md",
+    "url": "https://github.com/zhuangzard/pcbpilot/blob/a1137f25a72ce19aec57d375f7f34b5a486dc656/README.md#L8-L13",
     "lines": [
       8,
       13
@@ -1699,7 +1699,7 @@
     "repo": "ziqidennisliu/lceda-hardware-skill",
     "decision": "relevant",
     "reason": "专业版硬件设计审查工具",
-    "url": "https://raw.githubusercontent.com/ziqidennisliu/lceda-hardware-skill/HEAD/README.md",
+    "url": "https://github.com/ziqidennisliu/lceda-hardware-skill/blob/1dc7cbadb7fb67e7d7357f3a82a49200c3b9fc17/README.md#L3-L8",
     "lines": [
       3,
       8
@@ -1712,7 +1712,7 @@
     "repo": "zqlzuishuai/jlc-dfm-doctor",
     "decision": "relevant",
     "reason": "贴片前返工风险预检",
-    "url": "https://raw.githubusercontent.com/zqlzuishuai/jlc-dfm-doctor/HEAD/README.md",
+    "url": "https://github.com/zqlzuishuai/jlc-dfm-doctor/blob/2a7d2b9b49917cc112fb160d219f120df5fe1fca/README.md#L11-L16",
     "lines": [
       11,
       16
@@ -1725,7 +1725,7 @@
     "repo": "zyua678/eda-schematic-workflow",
     "decision": "relevant",
     "reason": "需求到A3原理图接线",
-    "url": "https://raw.githubusercontent.com/zyua678/eda-schematic-workflow/HEAD/README.md",
+    "url": "https://github.com/zyua678/eda-schematic-workflow/blob/64fad4d1edb88839d6e6fe56c07cd56b522a7be6/README.md#L3-L8",
     "lines": [
       3,
       8

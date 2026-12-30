@@ -1,0 +1,1053 @@
+[
+  {
+    "repo": "LJ951/jlc-easyeda-pcb-routing",
+    "grade": "B",
+    "reason": "关键去耦与信号换层分别定义补孔位置",
+    "unique": "按接口屏蔽、射频边界和系统地策略分开选择缝合点",
+    "decision": "合并地孔规划，禁止默认短接屏蔽域",
+    "url": "https://github.com/LJ951/jlc-easyeda-pcb-routing/blob/7ba193bd087f1a789f3f6aa1623b98387c4f3fb5/references/layout-ground-pour-rules.md#L40-L44",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "luoleiyong/jlc-pcb-design-skill",
+    "grade": "C",
+    "reason": "模板列出回流、阻抗和结构净空",
+    "unique": "无新增几何检验方法",
+    "decision": "合并现有清单",
+    "url": "https://github.com/luoleiyong/jlc-pcb-design-skill/blob/5e0429825405fa4a13cf88b81565f00fec7fc239/templates/review-checklist.md#L27-L39",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "Jerry-LI-2026/dcdc-pcb-skill",
+    "grade": "A",
+    "reason": "可从同层线段投影直接复核平行耦合",
+    "unique": "保留超间距阈值的最近排除项解释空结果，参考孔距离独立列示",
+    "decision": "采用诊断思路，孔距不能证明地铜连通",
+    "url": "https://github.com/Jerry-LI-2026/dcdc-pcb-skill/blob/58def91586bc6e6063315b1414db5bb2a192f8e2/review.py#L155-L179",
+    "evidence": [
+      "https://github.com/Jerry-LI-2026/dcdc-pcb-skill/blob/58def91586bc6e6063315b1414db5bb2a192f8e2/parallel.py#L85-L101"
+    ],
+    "scope": "固定文档与实现静态核查"
+  },
+  {
+    "repo": "qiao-1f/easyeda-pcb-layout",
+    "grade": "B",
+    "reason": "能区分单网求解和全局收敛失败",
+    "unique": "将拥堵归因标为待验证并回查连接器与扇出通道",
+    "decision": "合并改摆反馈，暂缓外部路由接入",
+    "url": "https://github.com/qiao-1f/easyeda-pcb-layout/blob/1c8cb4e9822e84bb309f058ff28136c3c2d7d4ca/references/routing-failure-and-freerouting.md#L16-L17",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "wujian47/easyeda-pcb-layout-skill",
+    "grade": "A",
+    "reason": "提供对实际参考铜缺口的几何计算",
+    "unique": "分开统计中心线未覆盖长度与完整线宽未覆盖面积",
+    "decision": "采用双指标，缺线宽记未知",
+    "url": "https://github.com/wujian47/easyeda-pcb-layout-skill/blob/fcd646fb5e664d7e623cd62cfedd64f94ebf4599/scripts/return_path.py#L93-L117",
+    "evidence": [],
+    "scope": "固定文档与实现静态核查"
+  },
+  {
+    "repo": "orangeburger-wang/new-layout-skill",
+    "grade": "A",
+    "reason": "规划阶段即可检查预留地孔和短接入线",
+    "unique": "对已占位孔、焊盘、导线、边界、禁区分别验距并核实地脚清单",
+    "decision": "采用预留孔位检查，仍须重铺复核",
+    "url": "https://github.com/orangeburger-wang/new-layout-skill/blob/fa444a7439b95c1ab1fe010702320c4b5741f17f/scripts/plane-reserve.cjs#L5-L41",
+    "evidence": [],
+    "scope": "固定文档与实现静态核查"
+  },
+  {
+    "repo": "tangspoon66/lceda-pro-pcb-design",
+    "grade": "B",
+    "reason": "突出重铺和严格DRC的执行顺序",
+    "unique": "天线禁区与零飞线均纳入重铺后的验收",
+    "decision": "合并原生回读步骤，不接自动路由",
+    "url": "https://github.com/tangspoon66/lceda-pro-pcb-design/blob/9f22ede0bf7b7893494434ebca322d70af2e9c39/SKILL.md#L133-L136",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "maigdgs/easyeda-pcb-rules",
+    "grade": "B",
+    "reason": "适合澄清过孔载流证据缺口",
+    "unique": "区分成品孔和钻孔，结合环宽、层间连接与工差复核",
+    "decision": "合并制造参数定义，拒绝仅凭孔径承诺电流",
+    "url": "https://github.com/maigdgs/easyeda-pcb-rules/blob/d280bbe8b5fc6742630f6d72e266b538f165eb4c/references/constraint-checklist.md#L11-L27",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "sjxbbdb/easyeda-pcb-design",
+    "grade": "A",
+    "reason": "能排除绕出局部窗口才连回来的伪近邻",
+    "unique": "先裁剪到换层孔周围搜索圆盘再按半通道宽度腐蚀，保留唯一含探针的局部连通分量",
+    "decision": "采用局部通道验证，四层通孔示例不能直接外推",
+    "url": "https://github.com/sjxbbdb/easyeda-pcb-design/blob/1f47118541d3808e44e05e1397f766bc5932139a/scripts/return_corridor.py#L65-L74",
+    "evidence": [
+      "https://github.com/sjxbbdb/easyeda-pcb-design/blob/1f47118541d3808e44e05e1397f766bc5932139a/references/return-corridor.md#L3-L8",
+      "https://github.com/sjxbbdb/easyeda-pcb-design/blob/1f47118541d3808e44e05e1397f766bc5932139a/tests/test_return_corridor.py#L108-L125"
+    ],
+    "scope": "固定文档与实现静态核查"
+  },
+  {
+    "repo": "lylyyy-111/easyeda-pcb-review",
+    "grade": "A",
+    "reason": "将信号过孔各支臂分别映射到实际参考铜分区",
+    "unique": "同一参考层投影落在不同分区时记录分离，映射不唯一或缺近端投影则记未知",
+    "decision": "合并局部通道算法，保留独立缺证状态",
+    "url": "https://github.com/lylyyy-111/easyeda-pcb-review/blob/e795eb288d35ab342d655f678523100d1dbaa368/scripts/return_paths.py#L172-L193",
+    "evidence": [
+      "https://github.com/lylyyy-111/easyeda-pcb-review/blob/e795eb288d35ab342d655f678523100d1dbaa368/scripts/return_paths.py#L64-L90"
+    ],
+    "scope": "固定文档与实现静态核查"
+  },
+  {
+    "repo": "stelliakkk/easyeda-pcb-skill",
+    "grade": "C",
+    "reason": "第三方声明显示引入了两套已列入研究的规范",
+    "unique": "无新增独立布线规则依据",
+    "decision": "合并到LJ951和nengjiazhi-stack，不重复计票",
+    "url": "https://github.com/stelliakkk/easyeda-pcb-skill/blob/9c45f68655966f1ecd5b77e2068b69fb14ca122c/skills/easyeda-pcb/THIRD_PARTY_NOTICES.md#L7-L8",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "xiaolimao0610/pcb-layout-routing-skill",
+    "grade": "A",
+    "reason": "可识别投影完整却只有狭窄铜桥相连的反例",
+    "unique": "对腐蚀后的铜核按连通分量检查两岸，避免重新膨胀掩盖短瓶颈",
+    "decision": "采用窄桥反例，临界宽度保留人工复查",
+    "url": "https://github.com/xiaolimao0610/pcb-layout-routing-skill/blob/216bbb8b58d6ead2b1c0e0f951c994c234f495d9/pcb_return_path.py#L216-L228",
+    "evidence": [
+      "https://github.com/xiaolimao0610/pcb-layout-routing-skill/blob/216bbb8b58d6ead2b1c0e0f951c994c234f495d9/tests/test_pcb_return_neck.py#L39-L51"
+    ],
+    "scope": "固定文档与实现静态核查"
+  },
+  {
+    "repo": "spiderman991/easyeda-pcb-craft",
+    "grade": "B",
+    "reason": "明确局部修复与重新布局的分界",
+    "unique": "连续两孔快速回原层时追踪各层铜与支路，先试原层投影再移动阻挡物",
+    "decision": "合并修复候选排序，禁止直接删孔",
+    "url": "https://github.com/spiderman991/easyeda-pcb-craft/blob/1d9ac97873409c71a5340164cab31485761d0669/references/route-feedback.md#L7-L15",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "zsy-smu/easyeda-pcb-design",
+    "grade": "A",
+    "reason": "有地铜构造、连通性回归和独立板清单，以源码检验为主",
+    "unique": "用真实目标网焊盘作种子，扣钻孔后剔除无锚孤岛，孤立地孔不得自举",
+    "decision": "采用地铜候选生成思路，入选网子集不作整板成绩",
+    "url": "https://github.com/zsy-smu/easyeda-pcb-design/blob/1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c/scripts/build_ground_plane.py#L153-L196",
+    "evidence": [
+      "https://github.com/zsy-smu/easyeda-pcb-design/blob/1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c/tests/test_ground_plane.py#L33-L69",
+      "https://github.com/zsy-smu/easyeda-pcb-design/blob/1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c/assets/board-corpus.json#L2-L12"
+    ],
+    "scope": "固定文档与实现静态核查"
+  },
+  {
+    "repo": "zhangenzhi233/easyeda-pcb-workflow",
+    "grade": "A",
+    "reason": "从制造图形识别孔壁与铜岛的有效接触",
+    "unique": "镀孔仅连接具有足够边界接触的层，钻心探针通过镀孔恢复所属分量",
+    "decision": "采用成像交叉检查，仅限支持的正片和圆形孔",
+    "url": "https://github.com/zhangenzhi233/easyeda-pcb-workflow/blob/3fb668e4717700838b12c05e397803d2045e1fe4/skills/easyeda-pcb-workflow/scripts/check_reference_copper.py#L152-L189",
+    "evidence": [
+      "https://github.com/zhangenzhi233/easyeda-pcb-workflow/blob/3fb668e4717700838b12c05e397803d2045e1fe4/docs/blind-tests.md#L3-L11"
+    ],
+    "scope": "固定文档与实现静态核查"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "grade": "S",
+    "reason": "同一固定提交包含评分代码、双路FOC工程快照、指标断言和CLI日志",
+    "unique": "按网络及层建图分开统计二度折点、三通和未拆段分支，独立保存原生检查结果",
+    "decision": "采用现有外置评分作基线，许可未证实不打包，未复现实测不声称领先",
+    "url": "https://github.com/staystrongluo-eng/lceda-layout-skill/blob/624599a7b3f3783799d01cf60315669afdef4db7/tools/route_score.py#L287-L321",
+    "evidence": [
+      "https://github.com/staystrongluo-eng/lceda-layout-skill/blob/624599a7b3f3783799d01cf60315669afdef4db7/tools/route_score.py#L204-L224",
+      "https://github.com/staystrongluo-eng/lceda-layout-skill/blob/624599a7b3f3783799d01cf60315669afdef4db7/tests/test_tools.py#L40-L51",
+      "https://github.com/staystrongluo-eng/lceda-layout-skill/blob/624599a7b3f3783799d01cf60315669afdef4db7/cases/case1_dual_foc_6layer/expected/audit.json#L1-L19",
+      "https://github.com/staystrongluo-eng/lceda-layout-skill/blob/624599a7b3f3783799d01cf60315669afdef4db7/benchmarks/logs/cli_case1_drc.json#L1-L1"
+    ],
+    "scope": "固定文档与实现静态核查"
+  },
+  {
+    "repo": "StephMonjaraz/STEPHs-Revenge-Lab",
+    "grade": "C",
+    "reason": "教程只说明重填后做DRC",
+    "unique": "无新增铺铜算法",
+    "decision": "合并重铺次序",
+    "url": "https://github.com/StephMonjaraz/STEPHs-Revenge-Lab/blob/0f5a233ca1dbf8f6e569fe442860787d4be9a904/phase-0_fundamentals/01_schematic_and_board/README.md#L17",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "Tail-BackShape/KiCAD-PCB-Layout-SKILL",
+    "grade": "B",
+    "reason": "试摆前先核已有铜和长度约束",
+    "unique": "保留已布铜区与锁定封装的联合约束",
+    "decision": "合并增量改版检查",
+    "url": "https://github.com/Tail-BackShape/KiCAD-PCB-Layout-SKILL/blob/94786a4d09f94db93cf30810e33082fc1538f049/kicad-pcb-layout-skill/SKILL.md#L32",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "Talyorpan/jlceda-sch-pcb-automation",
+    "grade": "A",
+    "reason": "指出原理图导入后仍可能遗留旧过孔网络",
+    "unique": "把自动编号漂移、孔网遗漏与检查索引陈旧分开排查",
+    "decision": "采用导入后逐孔复核，需用副本验证",
+    "url": "https://github.com/Talyorpan/jlceda-sch-pcb-automation/blob/208b39dab9fe1d879b1a5d4eb09c2f05d314f42b/README.md#L60",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "TechRandom/autoeda-skills",
+    "grade": "B",
+    "reason": "布局后直接要求审核实际铜层",
+    "unique": "设计流程把落线与铜层审核放在同一阶段",
+    "decision": "合并回读环节",
+    "url": "https://github.com/TechRandom/autoeda-skills/blob/8c1c8679070a6a347e589a764b9f5788d8a90ff5/README.md#L32",
+    "evidence": [
+      "https://github.com/TechRandom/autoeda-skills/blob/8c1c8679070a6a347e589a764b9f5788d8a90ff5/README.md#L32-L34"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "Tsaiguohua/mcu-hw-workflow-skills",
+    "grade": "B",
+    "reason": "双层和四层按不同平面条件规划",
+    "unique": "四层预留整地层，双层重点避免碎地",
+    "decision": "合并层叠方案，不套用示例板尺寸",
+    "url": "https://github.com/Tsaiguohua/mcu-hw-workflow-skills/blob/8d67c9bf9aeb859a9e24aa9675a04cb3bf1f963e/README.md#L23",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "VictorAntonioCayupil/AGENT-DESIGN-PCB",
+    "grade": "B",
+    "reason": "同一手册处理地平面连续与传输线核算",
+    "unique": "将微带截面条件和参考面放在一起评审",
+    "decision": "合并高速约束",
+    "url": "https://github.com/VictorAntonioCayupil/AGENT-DESIGN-PCB/blob/283dca19f11f58d22121749c7462142e45f73a3d/README.md#L37",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "WANG-ctrl-beep/pcb-design-review",
+    "grade": "B",
+    "reason": "聚焦原生几何之外的缺陷",
+    "unique": "将终端、去耦和回流并列复核",
+    "decision": "合并专家清单",
+    "url": "https://github.com/WANG-ctrl-beep/pcb-design-review/blob/061841f5d254f56fa931658c66034baff667af95/README.md#L5",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "WHFocus/WHFocus-EDA",
+    "grade": "C",
+    "reason": "只提出按手册布局及规划铜区",
+    "unique": "无新增量化实现依据",
+    "decision": "暂缓",
+    "url": "https://github.com/WHFocus/WHFocus-EDA/blob/5490e7a67254d7622e63d3851e993b056da8ee6d/README.md#L41",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "WZY-boop/BeyondDRC",
+    "grade": "A",
+    "reason": "对孤岛与晶振下方走线等缺陷给出专门审查方向",
+    "unique": "结合前置孔径阻抗核算和布后孤铜检查",
+    "decision": "采用为候选检查项，待核实实现覆盖",
+    "url": "https://github.com/WZY-boop/BeyondDRC/blob/34969d77c8f7a685161e2eb5087af72bd4029705/README.md#L13",
+    "evidence": [
+      "https://github.com/WZY-boop/BeyondDRC/blob/34969d77c8f7a685161e2eb5087af72bd4029705/README.md#L62-L62"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "Wang1988Dev/hw-wish-planner",
+    "grade": "C",
+    "reason": "输出人工核对用布局建议",
+    "unique": "无新增射频差分计算依据",
+    "decision": "合并规划模板",
+    "url": "https://github.com/Wang1988Dev/hw-wish-planner/blob/f68e4f02ab900c4e032682c7535e07779f858469/README.md#L96",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "WindyPro-rourou/pcb-design",
+    "grade": "C",
+    "reason": "综合方法论入口未给专门算法证据",
+    "unique": "无新增可执行判据",
+    "decision": "暂缓重复汇编",
+    "url": "https://github.com/WindyPro-rourou/pcb-design/blob/7230049be8a9b4e41b720a0f9eeea79599ff9840/README.md#L3",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "XianYin69/EasyEDAssistant",
+    "grade": "A",
+    "reason": "以向量落笔前的干涉计算控制写入",
+    "unique": "将异网线孔盘和禁布区统一纳入手工候选预演",
+    "decision": "采用写前几何检查，不套固定档位",
+    "url": "https://github.com/XianYin69/EasyEDAssistant/blob/60df517f53abb9cd75fe14b3a1e0836b2dae4ed1/README.md#L40",
+    "evidence": [
+      "https://github.com/XianYin69/EasyEDAssistant/blob/60df517f53abb9cd75fe14b3a1e0836b2dae4ed1/README.md#L125-L126"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "XtangUser/hardware-design-mentor",
+    "grade": "C",
+    "reason": "默认由用户操作EDA",
+    "unique": "无新增路由实现",
+    "decision": "暂缓",
+    "url": "https://github.com/XtangUser/hardware-design-mentor/blob/eb8fff2aa59c8dc40642dc3488978a126c93fde1/README.md#L3",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "YNYang2004/tang-laoshi-skill",
+    "grade": "B",
+    "reason": "用功率回路、分割和去耦作EMI诊断入口",
+    "unique": "先测几何与去耦再把问题归因于芯片",
+    "decision": "合并排障提示",
+    "url": "https://github.com/YNYang2004/tang-laoshi-skill/blob/f8a2924136a938da16d11c6bbf4c4d991ac6badb/README.md#L83",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "YS-makera/zhuomo",
+    "grade": "A",
+    "reason": "提供直距与实线路径差异的可定位案例",
+    "unique": "将器件到引脚的两种长度并排呈现，识别近摆远接",
+    "decision": "采用去耦绕行复核，补测地侧",
+    "url": "https://github.com/YS-makera/zhuomo/blob/1e24dc1b504e04e1a73398d000c4aa0bebd8604c/README.md#L30",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "Yvainekuozyx-la/lceda-pro-skills",
+    "grade": "B",
+    "reason": "审查报告具备对象级定位能力",
+    "unique": "在焊盘与走线视图中保留复核进度并导出",
+    "decision": "合并审图交互",
+    "url": "https://github.com/Yvainekuozyx-la/lceda-pro-skills/blob/3954622816e10310086e307baad61d51e7b5396a/README.md#L35",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "Yvonne-OH/pcb-copilot",
+    "grade": "A",
+    "reason": "从双层候选到逐脚文件和Gerber回读形成可对照路径",
+    "unique": "分开审查双层A星输出与制造图形的连通关系",
+    "decision": "采用交叉检查设计，模板焊盘不作真实封装证据",
+    "url": "https://github.com/Yvonne-OH/pcb-copilot/blob/ac378762beea68081956f4c48f2d9e5b18a31479/README.md#L29",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "ZJUZhiyuCai/kicad-routing-review",
+    "grade": "A",
+    "reason": "把路由可读性和几何规则分开审计",
+    "unique": "用历史同板轴向走线长度比例对照角度合格但形态不佳的问题",
+    "decision": "采用形态辅助指标，不能压过连通",
+    "url": "https://github.com/ZJUZhiyuCai/kicad-routing-review/blob/d157b369c75b6907347601fed899dc9d95646787/README.md#L3",
+    "evidence": [
+      "https://github.com/ZJUZhiyuCai/kicad-routing-review/blob/d157b369c75b6907347601fed899dc9d95646787/README.md#L90-L91"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "ZZZZZZYKBear/Bears-skill",
+    "grade": "B",
+    "reason": "关注小尺寸电机驱动器的空间和供电竞争",
+    "unique": "有明确20毫米级应用边界",
+    "decision": "合并电机案例，不推广到任意板",
+    "url": "https://github.com/ZZZZZZYKBear/Bears-skill/blob/0055c990580f70d21485632ea4f85919915b1768/README.md#L3",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "Zero1683/PCB-Design-Skill",
+    "grade": "C",
+    "reason": "通用分阶段工作流",
+    "unique": "无新增铜层检查依据",
+    "decision": "合并进度说明",
+    "url": "https://github.com/Zero1683/PCB-Design-Skill/blob/b8e5dd76ae1666e0e459246bba98dc2617d6839b/README.md#L33",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "ZhangStudyLife/easyeda-hardware-skill",
+    "grade": "A",
+    "reason": "将可布性试验从正式板中隔离",
+    "unique": "布局任务逐轮在独立副本试布，原板保留走线",
+    "decision": "采用布局候选比较，明确只布局权限",
+    "url": "https://github.com/ZhangStudyLife/easyeda-hardware-skill/blob/679346dac826947a1f2b82bbb86c9830c3050b0b/README.md#L29",
+    "evidence": [
+      "https://github.com/ZhangStudyLife/easyeda-hardware-skill/blob/679346dac826947a1f2b82bbb86c9830c3050b0b/README.md#L29-L30"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "ZhuRan3/WishPCB",
+    "grade": "B",
+    "reason": "隔离工程有焊盘和走线重开验证",
+    "unique": "区分隔离样例成功与目标板完成",
+    "decision": "合并回读样例",
+    "url": "https://github.com/ZhuRan3/WishPCB/blob/ea7bf870e988805bff4946572536699c4227ff4d/README.md#L29",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "ahmadherdiansyah/boardsmith",
+    "grade": "B",
+    "reason": "明确逐线人工规划",
+    "unique": "适合作为人工布线干预计数对照",
+    "decision": "暂缓作为自动算法",
+    "url": "https://github.com/ahmadherdiansyah/boardsmith/blob/a47cafff0f452267191c5f4367ea9f6ee461f830/README.md#L14",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "alinvarat/skill-emc-precompliance",
+    "grade": "B",
+    "reason": "EMC预检关注地平面和去耦",
+    "unique": "从EMC角度组织平面检查",
+    "decision": "合并回流清单",
+    "url": "https://github.com/alinvarat/skill-emc-precompliance/blob/e971e854257af78c22339b8761348463f8aa0cb2/README.md#L3",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "alinvarat/skill-kicad-analyzer",
+    "grade": "B",
+    "reason": "可按多个制品追踪网络",
+    "unique": "原理图、PCB和制造图相互核查",
+    "decision": "合并跨制品取证",
+    "url": "https://github.com/alinvarat/skill-kicad-analyzer/blob/01253374bc2bf24fe008099bac3825f34e590e69/README.md#L3",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "alinvarat/skill-kicad-board-design",
+    "grade": "C",
+    "reason": "通用工程计算与SI概述",
+    "unique": "无新增板级算法依据",
+    "decision": "暂缓",
+    "url": "https://github.com/alinvarat/skill-kicad-board-design/blob/a71268d8643c26e0738934d989323f5350941492/README.md#L3",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "anderswb/AB-Consult_PCB_Editor_Tools",
+    "grade": "B",
+    "reason": "预检将未布线和形状状态分别处理",
+    "unique": "适合将形状待更新和未通连接分开计数",
+    "decision": "合并到状态展示，不依赖Allegro",
+    "url": "https://github.com/anderswb/AB-Consult_PCB_Editor_Tools/blob/d85f39e16654e164ff583ee085c1bf3a3d1631d2/README.md#L41",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "andre17-hsx/kicad-scripted-pcb",
+    "grade": "B",
+    "reason": "生成后再运行几何检查",
+    "unique": "独立路由几何核验环节",
+    "decision": "合并自动化检查",
+    "url": "https://github.com/andre17-hsx/kicad-scripted-pcb/blob/31db824e19e04b8a8327d8f57c2c7f961ee88813/README.md#L6",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "ashishmgupta1005-blip/ProtoForge",
+    "grade": "B",
+    "reason": "外部布线后补地铜",
+    "unique": "按路由和地铜收尾分段记录",
+    "decision": "合并流程，不引入外部运行时",
+    "url": "https://github.com/ashishmgupta1005-blip/ProtoForge/blob/f94bfe54f07eec5bdd38e0562402d6287cc5ec07/README.md#L15",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "ashllll/lceda-skills",
+    "grade": "B",
+    "reason": "整合外部SES增量回导和已有布局规范",
+    "unique": "增量导入可作为局部变更边界参考",
+    "decision": "合并上游同源方法，不独立排名",
+    "url": "https://github.com/ashllll/lceda-skills/blob/173ba2f7fd0f705fc36856efc6381c961022c9a7/README.md#L12",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "auvorix/cupraxis",
+    "grade": "C",
+    "reason": "仅工具组合清单",
+    "unique": "无新增路由机制",
+    "decision": "暂缓",
+    "url": "https://github.com/auvorix/cupraxis/blob/69f2de2817370fd7b67b68647a4949f7b438321d/README.md#L7",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "biosshot/easyeda-copilot",
+    "grade": "B",
+    "reason": "RF案例把原理图与信号路径串联",
+    "unique": "按真实射频端口的位置选择布局方向",
+    "decision": "合并射频案例",
+    "url": "https://github.com/biosshot/easyeda-copilot/blob/86a3d434b981427174e0ef5d7b6eb68ad2961a98/README.md#L36",
+    "evidence": [
+      "https://github.com/biosshot/easyeda-copilot/blob/86a3d434b981427174e0ef5d7b6eb68ad2961a98/README.md#L36-L38"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "bitranox/kicad-skill",
+    "grade": "A",
+    "reason": "明确支持器件移动后的局部重新布线",
+    "unique": "局部选网并按新规则重走，保留其他网",
+    "decision": "采用局部修改范围设计，KiCad执行端另计",
+    "url": "https://github.com/bitranox/kicad-skill/blob/79782075cb4618a01756b6b3bc7bce9486524d56/README.md#L9",
+    "evidence": [
+      "https://github.com/bitranox/kicad-skill/blob/79782075cb4618a01756b6b3bc7bce9486524d56/README.md#L28-L31"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "bluzername/specs-to-pcb",
+    "grade": "C",
+    "reason": "简述自动布线和图像交付",
+    "unique": "无新增路径判定依据",
+    "decision": "暂缓",
+    "url": "https://github.com/bluzername/specs-to-pcb/blob/b924144d1a96bf42a0492be8b6df5d6fcba99337/README.md#L8",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "c123178/easyeda-pro-production-skills",
+    "grade": "A",
+    "reason": "专门处理程序落孔线后的假零错误",
+    "unique": "以保存、重开、重铺受影响铜区、再检查的顺序刷新连通数据",
+    "decision": "采用版本化原生复核，拒用旧缓存",
+    "url": "https://github.com/c123178/easyeda-pro-production-skills/blob/fe7581d68f579c6315aeb578912035f920501c1a/README.md#L56",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "c123178/jlc-forge-agent",
+    "grade": "B",
+    "reason": "提供限定电路类型和器件资源",
+    "unique": "以Type-C稳压与传感器等小板作为对照",
+    "decision": "暂缓泛化到整板引擎",
+    "url": "https://github.com/c123178/jlc-forge-agent/blob/984b6fc69be2a8a4afc6126654f49aaadd1c4e51/SKILL.md#L20",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "calligraphysystems/calligraphy-pcb-foundry-skill",
+    "grade": "A",
+    "reason": "把散热盘无连接孔设为明确检查对象",
+    "unique": "按裸露地盘的同网过孔数查零孔异常",
+    "decision": "采用复核候选，按封装与工艺判定",
+    "url": "https://github.com/calligraphysystems/calligraphy-pcb-foundry-skill/blob/16e10b2d79ca5a0a43e5b6e4d6caa23a0d8b0616/README.md#L1",
+    "evidence": [
+      "https://github.com/calligraphysystems/calligraphy-pcb-foundry-skill/blob/16e10b2d79ca5a0a43e5b6e4d6caa23a0d8b0616/README.md#L61-L61"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "camura-io/lceda-agent-toolbox",
+    "grade": "B",
+    "reason": "把过孔工艺与去耦和晶振走线联查",
+    "unique": "将板级异常和电路侧供电核对组合",
+    "decision": "合并元件级复核",
+    "url": "https://github.com/camura-io/lceda-agent-toolbox/blob/9c4b822339970d5116a338ca175233b44cf5959b/README.md#L10",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "chaccine/hardware-design-skill",
+    "grade": "C",
+    "reason": "仅体现阶段确认",
+    "unique": "无新增布线判据",
+    "decision": "合并现有流程",
+    "url": "https://github.com/chaccine/hardware-design-skill/blob/0ae7c27f4f98a76944dbc5f932c241cd7b0678cd/README.md#L39",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "chaser-star/dsh-eda-review",
+    "grade": "B",
+    "reason": "原生文件可按几何对象审板",
+    "unique": "分层盘点线宽、过孔和铺铜",
+    "decision": "合并离线盘点",
+    "url": "https://github.com/chaser-star/dsh-eda-review/blob/9e0f0caaa04d51b54c36c18ea832ec173244dca2/README.md#L14",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "chenyapingxyz-hub/jlc-preflight-guard",
+    "grade": "B",
+    "reason": "对去耦和网络断裂分别告警",
+    "unique": "按供电去耦和分网设独立规则",
+    "decision": "合并供电预检",
+    "url": "https://github.com/chenyapingxyz-hub/jlc-preflight-guard/blob/8fbf11f4bc037ad56aaedd6db8fe5280462d5aee/README.md#L8",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "chinsymbol/easyeda-impedance-diffrouting",
+    "grade": "B",
+    "reason": "主题明确涉及差分阻抗",
+    "unique": "仅有差分专项入口，未确认求解能力",
+    "decision": "暂缓算法引入",
+    "url": "https://github.com/chinsymbol/easyeda-impedance-diffrouting/blob/f3896b6c0c52b8f32d9b658782b024a4d7914f71/README.md#L2",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "ctresb/hardware-design-toolkit",
+    "grade": "C",
+    "reason": "外部路由依赖说明",
+    "unique": "无新增求解方法",
+    "decision": "合并Freerouting来源",
+    "url": "https://github.com/ctresb/hardware-design-toolkit/blob/a7f2aa860bbf696152cead9d5dd34c566836f752/README.md#L79",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "d4sync/EasyEDA_Agent",
+    "grade": "C",
+    "reason": "仅描述手工45度走线",
+    "unique": "无新增形态指标",
+    "decision": "暂缓",
+    "url": "https://github.com/d4sync/EasyEDA_Agent/blob/bdbd90e79e66a0394ec2a2b98ea02ad5041dda96/README.md#L11",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "daibs/easyeda-agent-skills",
+    "grade": "B",
+    "reason": "新增过孔未接通有专门排错记录",
+    "unique": "把创建孔与实际网络连通分开核实",
+    "decision": "合并孔网排查",
+    "url": "https://github.com/daibs/easyeda-agent-skills/blob/d099228188cfd7ec4f49475234a62ecdfa5f0f85/README.md#L96",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "daishuge/pcb-skill",
+    "grade": "C",
+    "reason": "全流程介绍",
+    "unique": "无新增布线判据",
+    "decision": "暂缓",
+    "url": "https://github.com/daishuge/pcb-skill/blob/f94a2e9453aee1442a2965805b3e8f33a91c6a04/README.md#L4",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "daxiang18/jlcbuju.skill",
+    "grade": "A",
+    "reason": "多层分批走线与内层分割修改分开处理",
+    "unique": "改电源分区后单独补回流孔并重核高速层",
+    "decision": "采用多层改版检查项，需核回读效果",
+    "url": "https://github.com/daxiang18/jlcbuju.skill/blob/3be33d002d5f74296ec3992b240d5cfc7a8af1c7/README.md#L7",
+    "evidence": [
+      "https://github.com/daxiang18/jlcbuju.skill/blob/3be33d002d5f74296ec3992b240d5cfc7a8af1c7/README.md#L29-L29"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "dbrouste/SKILL-PCB-EASYEDA",
+    "grade": "B",
+    "reason": "将布通程度与拥堵绕行一起估计",
+    "unique": "同一次评审输出覆盖、线长、绕行和孔需求",
+    "decision": "合并候选报告",
+    "url": "https://github.com/dbrouste/SKILL-PCB-EASYEDA/blob/b7be3c1d6367e05e9eaafeb18a2b9c1e703ddde1/README.md#L15",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "deenqtt/hardware-pcb-design",
+    "grade": "C",
+    "reason": "仅描述整体硬件设计流程",
+    "unique": "无新增路由依据",
+    "decision": "暂缓",
+    "url": "https://github.com/deenqtt/hardware-pcb-design/blob/da6d39db15775d3a0b24d4fba2fa7f584cc563bc/README.md#L6",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "denjhang/easyeda-standard-skill",
+    "grade": "B",
+    "reason": "面向标准版双层板",
+    "unique": "标准版将布线、地铜与装配复核串联",
+    "decision": "暂缓直接移植，保留格式对照",
+    "url": "https://github.com/denjhang/easyeda-standard-skill/blob/695eb11bb95173790362f7339f75d19e1a4385d9/README.md#L3",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "dh118713-oss/pcb-routing-knowledge",
+    "grade": "B",
+    "reason": "强调从电路意图产生布线约束",
+    "unique": "将原理图语义和EDA操作解耦",
+    "decision": "合并需求到约束转换",
+    "url": "https://github.com/dh118713-oss/pcb-routing-knowledge/blob/13a9cee427fd5f247e0ebfde1cbc3524ac9e634c/README.md#L9",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "does-iot/smart-hardware-engineer",
+    "grade": "B",
+    "reason": "写入后独立查询",
+    "unique": "多种读回接口验证同一次改动",
+    "decision": "合并写入验收",
+    "url": "https://github.com/does-iot/smart-hardware-engineer/blob/1db6c91927173aa04849e46d8e9766afd2d1f05b/SKILL.md#L13",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "dungnotnull/pcb-design-assistant-agent-skill",
+    "grade": "B",
+    "reason": "分项评价布线供电和信号完整性",
+    "unique": "区分布局分和电气分",
+    "decision": "合并评分维度",
+    "url": "https://github.com/dungnotnull/pcb-design-assistant-agent-skill/blob/c3540d07f889789dc1ad3eb8386c8877694a3d21/README.md#L14",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "easyeda/easyeda-eprj3-skill",
+    "grade": "A",
+    "reason": "把显式走线和格式执行分离",
+    "unique": "由模型声明宽度、折点和过孔，工具独立核对网表",
+    "decision": "采用原生工程输入合同，同源工具不重复引入",
+    "url": "https://github.com/easyeda/easyeda-eprj3-skill/blob/594be6ebd1febc3001fd3aa3787eba7ffbd37b47/README.md#L5",
+    "evidence": [
+      "https://github.com/easyeda/easyeda-eprj3-skill/blob/594be6ebd1febc3001fd3aa3787eba7ffbd37b47/README.md#L8-L9"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "easyeda/easyeda-format-skill",
+    "grade": "B",
+    "reason": "文件级过孔与焊盘生成规则",
+    "unique": "适合核查写入字段与格式差异",
+    "decision": "合并格式适配",
+    "url": "https://github.com/easyeda/easyeda-format-skill/blob/c0ffeb4bcc03047bb32d88db9faed24e5ebcad30/README.md#L56",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "easypaper-top/pcb-style-transfer",
+    "grade": "A",
+    "reason": "同板复盘说明局部缩短可能只把绕行转移到另一端",
+    "unique": "比较晶体支路与四网总长，避免只报最优局部",
+    "decision": "采用全组代价对照，起振仍须实测",
+    "url": "https://github.com/easypaper-top/pcb-style-transfer/blob/424ce536ff89b9ca888f88d7ad814d5605032d63/README.md#L15",
+    "evidence": [
+      "https://github.com/easypaper-top/pcb-style-transfer/blob/424ce536ff89b9ca888f88d7ad814d5605032d63/README.md#L17-L17"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "fahmiwael/Design-PCB",
+    "grade": "C",
+    "reason": "项目概述提及布线",
+    "unique": "无新增可操作证据",
+    "decision": "暂缓",
+    "url": "https://github.com/fahmiwael/Design-PCB/blob/a1629ae6df71f21d73e9a7ce2446f2765cbc6f81/README.md#L2",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "far-north-tech/hardware-skills",
+    "grade": "B",
+    "reason": "同时复核采样、过流路径和去耦",
+    "unique": "从脚网与供电路径交叉检查",
+    "decision": "合并电气审查",
+    "url": "https://github.com/far-north-tech/hardware-skills/blob/5a25eb1e15afe3cf93d126eb5144bf6aa1f43fb00504d3bd0afb1967160d87c5/README.md#L10",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "fatjiao/pcba-supplier-review",
+    "grade": "B",
+    "reason": "从供应商资料审核功率换层与热距",
+    "unique": "以整板和异常局部图对照电流路径",
+    "decision": "合并制造资料清单",
+    "url": "https://github.com/fatjiao/pcba-supplier-review/blob/a32d50221ade192d1aef9a30bd1fc1a4a4688a4f/README.md#L169",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "flitfancy/flitrealize",
+    "grade": "C",
+    "reason": "分阶段产品设计说明",
+    "unique": "无新增走线实现",
+    "decision": "暂缓",
+    "url": "https://github.com/flitfancy/flitrealize/blob/ca86a92f5ea74d35394593888a78b881d9d629d4/README.md#L26",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "full-aigc-skills/easyeda-skills",
+    "grade": "B",
+    "reason": "提供内置自动路由参数说明",
+    "unique": "网络范围和启用层可用作输入约束核查",
+    "decision": "暂缓执行，禁止将内置结果计作自研成绩",
+    "url": "https://github.com/full-aigc-skills/easyeda-skills/blob/ad45a665857063cbc519c81246a17f3f23b424ae/README.md#L41",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "gemma0816/jlc-circuit-skills",
+    "grade": "C",
+    "reason": "泛化的布线及DRC能力介绍",
+    "unique": "无新增方法证据",
+    "decision": "暂缓",
+    "url": "https://github.com/gemma0816/jlc-circuit-skills/blob/73fa3c654139b702e0d0ae2091360aa137c25e31/README.md#L3",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "gobyhsu/automotive-pcb-review",
+    "grade": "B",
+    "reason": "明确车载保护板环境",
+    "unique": "将Kelvin采样及回流与启动安全工作区联查",
+    "decision": "合并车载检查，限相应场景",
+    "url": "https://github.com/gobyhsu/automotive-pcb-review/blob/3ee4acb18a6ceebfef338e71acdcc5863d481673/README.md#L3",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "googolplex1/kicad-design-skills",
+    "grade": "C",
+    "reason": "只索引了布局和清线技能",
+    "unique": "无新增策略证据",
+    "decision": "暂缓",
+    "url": "https://github.com/googolplex1/kicad-design-skills/blob/a3e79c19d1eb3b8779af214d7052a40130936308/README.md#L9",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "guzi171/my-agent-skills",
+    "grade": "B",
+    "reason": "有线宽和过孔统一体检入口",
+    "unique": "按全板几何项目组织一次检查",
+    "decision": "合并盘点",
+    "url": "https://github.com/guzi171/my-agent-skills/blob/25ad4170f63dc1bfa10623a57edbcb9808e723a6/README.md#L17",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "haohao-0725/PCB_Layout_with_AGENT_in_KiCAD",
+    "grade": "B",
+    "reason": "在落线前先验证布局",
+    "unique": "将预检查放在实际路由之前",
+    "decision": "合并可布性预判",
+    "url": "https://github.com/haohao-0725/PCB_Layout_with_AGENT_in_KiCAD/blob/5096ac03dda7cc4438d9ad5e9a3d2481e923d11f/README.md#L10",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "hgy043/ai-pcb-workflow",
+    "grade": "C",
+    "reason": "常规自动布线和调优流程",
+    "unique": "无新增算法证据",
+    "decision": "暂缓",
+    "url": "https://github.com/hgy043/ai-pcb-workflow/blob/1d0799c7a76a84039f0488a53f5dce07ac8bac8d/README.md#L4",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "hminhphi/kicad-pcb-workflow",
+    "grade": "B",
+    "reason": "有改摆前后的实际板对照",
+    "unique": "将人工规划和孔数变化同时记录",
+    "decision": "合并人工基线，不当算法成绩",
+    "url": "https://github.com/hminhphi/kicad-pcb-workflow/blob/7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d/README.md#L10",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "hohoanganh/hw-agent-skills",
+    "grade": "B",
+    "reason": "提供DDR独立审查入口",
+    "unique": "将DRAM从普通布局中分出专门评审",
+    "decision": "合并高速任务分派",
+    "url": "https://github.com/hohoanganh/hw-agent-skills/blob/115d26b994fbeb9a24c633d1507bec12f265338f/README.md#L11",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "hornej/hw-skills",
+    "grade": "C",
+    "reason": "通用接地接口检查",
+    "unique": "无新增量化证据",
+    "decision": "合并清单",
+    "url": "https://github.com/hornej/hw-skills/blob/63385863cc28ca94658282262a2c3a9404511bdd/README.md#L18",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "hubosmart/hubo-backpack-skill",
+    "grade": "C",
+    "reason": "仅说明Freerouting安装",
+    "unique": "无新增算法证据",
+    "decision": "合并同源工具",
+    "url": "https://github.com/hubosmart/hubo-backpack-skill/blob/0e94d7082ee37c202e21c183fe7383cf93b12327/README.md#L18",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "hyl64/jlcmcp",
+    "grade": "B",
+    "reason": "MCP原子写入和删除接口可供执行映射",
+    "unique": "分开处理线与孔的增删",
+    "decision": "合并接口能力，不视作规划器",
+    "url": "https://github.com/hyl64/jlcmcp/blob/5e53ddaa07e1763de6c1b17a82aafa2cb1476d4b/README.md#L88",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "hyuhang822-blip/kicad-sch-to-pcb",
+    "grade": "C",
+    "reason": "自动布线并追求低DRC",
+    "unique": "无新增策略",
+    "decision": "暂缓",
+    "url": "https://github.com/hyuhang822-blip/kicad-sch-to-pcb/blob/3e99216f7682820ea4192ee9db5d8f27b557753b/README.md#L43",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "hyxyy666/revguard",
+    "grade": "A",
+    "reason": "能把改版新增违规与存量问题区分开",
+    "unique": "对照Import前后PCB网表与DRC差异",
+    "decision": "采用基线差分，保留原错误",
+    "url": "https://github.com/hyxyy666/revguard/blob/ac768ab0787f30a9e314b7f2fceb3f5c0e468cdd/README.md#L18",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "jan-guenter/easyeda-pro-agent-plugin",
+    "grade": "B",
+    "reason": "只读插件暴露层与铜图元观察值",
+    "unique": "区分铜区记录数和真实填充几何",
+    "decision": "合并工具覆盖标识",
+    "url": "https://github.com/jan-guenter/easyeda-pro-agent-plugin/blob/8c85189ae6a88dfb245f6f89d3ad3719527d69d2/README.md#L238",
+    "evidence": [
+      "https://github.com/jan-guenter/easyeda-pro-agent-plugin/blob/8c85189ae6a88dfb245f6f89d3ad3719527d69d2/README.md#L25-L27"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "jarvisluk/pcb-design",
+    "grade": "B",
+    "reason": "不依赖特定CAD描述返回路径",
+    "unique": "按物理几何表达约束",
+    "decision": "合并工具无关检查",
+    "url": "https://github.com/jarvisluk/pcb-design/blob/273c5bc1c0bec12d4b9ec8c5c1a32ff9abc88eb9/README.md#L13",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "jiachuhao3-byte/birthday-star-pcb",
+    "grade": "B",
+    "reason": "异形灯板有背面空间约束案例",
+    "unique": "将电池和接线占位放在灯珠铜线复核之前",
+    "decision": "合并案例，避免预置答案",
+    "url": "https://github.com/jiachuhao3-byte/birthday-star-pcb/blob/4424aee89b119adc75fe7af6c1b3b55c362b08dd/README.md#L54",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "jvanderberg/kicad-skills",
+    "grade": "B",
+    "reason": "电源评审同时关注铜容量和热",
+    "unique": "载流和返回路径合并评审",
+    "decision": "合并电源清单",
+    "url": "https://github.com/jvanderberg/kicad-skills/blob/7837f97c91f2444a5dc067e3811e9762ac91b7db/README.md#L12",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "kabidey/PCB-Superpower",
+    "grade": "A",
+    "reason": "路由前先把板约束编成搜索输入",
+    "unique": "先按网络类、平面、禁区与锁定关系探测可布性",
+    "decision": "采用前置探测思路，不直接接入外部路由",
+    "url": "https://github.com/kabidey/PCB-Superpower/blob/edfa671dceaf057da84905ab654174e3da38212f/README.md#L40",
+    "evidence": [
+      "https://github.com/kabidey/PCB-Superpower/blob/edfa671dceaf057da84905ab654174e3da38212f/README.md#L46-L46"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "kamaljavvadi16-alt/pcb-design-skill",
+    "grade": "B",
+    "reason": "制造侧给出钻孔到焊盘铜的专门检查",
+    "unique": "分开核对孔间与钻孔到异网盘的间距",
+    "decision": "合并制造检查",
+    "url": "https://github.com/kamaljavvadi16-alt/pcb-design-skill/blob/75e96ace227ca32ac953b224a0db0c86e485bdb0/README.md#L4",
+    "evidence": [
+      "https://github.com/kamaljavvadi16-alt/pcb-design-skill/blob/75e96ace227ca32ac953b224a0db0c86e485bdb0/README.md#L34-L34"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "karimf1/buck-converter",
+    "grade": "A",
+    "reason": "仅改变铜路的两版同步降压设计",
+    "unique": "对照输入环路、反馈邻近开关节点和散热孔不足，固定器件与封装",
+    "decision": "采用同料不同铜对照，作为一个项目族",
+    "url": "https://github.com/karimf1/buck-converter/blob/18d1bf308c9a557ec301ed585d3766230a9cbffd/README.md#L19",
+    "evidence": [
+      "https://github.com/karimf1/buck-converter/blob/18d1bf308c9a557ec301ed585d3766230a9cbffd/README.md#L16-L20"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "kianwa/EasyEDA_SuperBuddy",
+    "grade": "A",
+    "reason": "多层大电流审核包含回流和接点故障敏感性",
+    "unique": "少一个导通孔时重算分段电阻、峰值压降和损耗",
+    "decision": "采用供电裕量试算，需真实孔径和铜厚",
+    "url": "https://github.com/kianwa/EasyEDA_SuperBuddy/blob/5328c580124e3f22a7394889c315da2bba7aafb5/README.md#L31",
+    "evidence": [
+      "https://github.com/kianwa/EasyEDA_SuperBuddy/blob/5328c580124e3f22a7394889c315da2bba7aafb5/README.md#L46-L46"
+    ],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "korilla-w/hardware-design-skill",
+    "grade": "C",
+    "reason": "通用板级设计流程",
+    "unique": "无新增路由机制",
+    "decision": "暂缓",
+    "url": "https://github.com/korilla-w/hardware-design-skill/blob/e95df83c34959ad9e862892c7029b3a4695694f4/README.md#L9",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  },
+  {
+    "repo": "l34rn3d/pcb-design-toolkit",
+    "grade": "B",
+    "reason": "将电源回流与机械约束列为并行参考",
+    "unique": "约束索引适合针对性检索",
+    "decision": "合并参考入口",
+    "url": "https://github.com/l34rn3d/pcb-design-toolkit/blob/2b6dcc9b06127b810854cd54f72820faa302d37a/README.md#L12",
+    "evidence": [],
+    "scope": "固定文档初筛"
+  }
+]

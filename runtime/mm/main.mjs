@@ -443,6 +443,7 @@ export async function startMakerMind() {
     return requirementProjectId(project,projectLibrary);
   }
   const conversations = new Conversations({
+    simulate: request => simulations.run(request),
     file: join(folder, "mm-conversations.json"),
     wish, audit,
     onlineRecover: (write,signal) => recoverOnline(eda,write,signal),

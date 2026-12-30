@@ -17,6 +17,7 @@ type Conversation = {
     stale?: boolean
     approved?: boolean
     plan?: { proposal?: { text: string } }
+    simulation?: { id?: string; verified: boolean; summary: string }
     items: Array<{
       id: string
       reason?: string
@@ -232,6 +233,11 @@ export function ConversationCard({
           <strong>确认产品需求</strong>
           {parts?.plan?.proposal && !parts.stale && (
             <p className="text-xs">{parts.approved ? '已采用建议' : 'AI 推荐（待确认）'} · {parts.plan.proposal.text}</p>
+          )}
+          {parts?.simulation && !parts.stale && (
+            <p className="text-xs" title={parts.simulation.id}>
+              ngspice 理想电路仿真 · {parts.simulation.verified ? '与手算一致' : '未通过'} · {parts.simulation.summary}
+            </p>
           )}
           <DraftPlan key={parts?.approved && !parts.stale ? 'approved' : 'draft'} scope={scope} text={state.text} />
           {state.kind === 'none' && (

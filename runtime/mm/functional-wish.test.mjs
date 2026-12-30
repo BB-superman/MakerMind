@@ -50,3 +50,17 @@ test("draft preview uses only the approved, current engineering proposal",()=>{
   assert.ok(plan.tasks.some(t=>t.taskId==="simulation"));
   assert.ok(!plan.tasks.some(t=>t.taskId==="firmware"));
 });
+import {previewSimulation} from "./conversations.mjs";
+import {SimulationService,discoverNgspice} from "./simulation.mjs";
+test("preview displays real ngspice values before creating a project",{skip:!discoverNgspice().available},async t=>{
+  const directory=mkdtempSync(join(tmpdir(),"mm-preview-"));
+  t.after(()=>rmSync(directory,{recursive:true,force:true}));
+  const service=new SimulationService({directory});
+  const run=request=>service.run(request);
+  const dc=await previewSimulation(run,recommendBench("divider",parts,wish,5).request);
+  assert.equal(dc.summary,"输出 2.5 V");
+  assert.equal((await service.get(dc.id)).verified,true);
+  const ac=await previewSimulation(run,recommendBench("rc-lowpass",[parts[0],{id:"C1",value:"100nF"}],"滤波").request);
+  assert.match(ac.summary,/159.15 Hz，增益 0.7071，相位 -45.00°/);
+  assert.ok(ac.verified);
+});

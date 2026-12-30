@@ -13,8 +13,8 @@ export function intent(text) {
 }
 
 export class Conversations {
-  constructor({ file, current, wish, models, audit, notify, ready, onlineLookup, onlineGenerate, onlineRecover, onGenerated }) {
-    Object.assign(this, { file, current, wish, models, audit, notify, ready, onlineLookup, onlineGenerate, onlineRecover, onGenerated });
+  constructor({ file, current, wish, models, audit, notify, ready, onlineLookup, onlineGenerate, onlineRecover, simulate, onGenerated }) {
+    Object.assign(this, { file, current, wish, models, audit, notify, ready, onlineLookup, onlineGenerate, onlineRecover, simulate, onGenerated });
     this.sessions = new Map();
     if (existsSync(file)) {
       try {
@@ -290,7 +290,15 @@ export class Conversations {
             },
           });
           controller.signal.throwIfAborted();
+          let simulation;
+          if (plan.proposal?.request && this.simulate) {
+            s.message = "正用 ngspice 核对推荐方案";
+            this.save(s);
+            simulation = await previewSimulation(this.simulate, plan.proposal.request);
+            controller.signal.throwIfAborted();
+          }
           s.onlineParts = {
+            simulation,
             name: name?.trim() || "在线预检", taskId:s.taskId, modelId, text:s.text, plan,
             parts:prepared?.skeleton?.parts, schematic:prepared?.skeleton?.sch,
             items: preview.items.map(row => {
@@ -370,5 +378,17 @@ export class Conversations {
       this.save(s);
     }
     return s;
+  }
+}
+
+export async function previewSimulation(simulate, request) {
+  try {
+    const {id, verified, measured, error, status} = await simulate(request);
+    const summary = !measured ? error?.message || status :
+      request.analysis === "divider-dc" ? "输出 "+measured.vout+" V" :
+      request.frequency.toFixed(2)+" Hz，增益 "+measured.magnitude.toFixed(4)+"，相位 "+measured.phaseDegrees.toFixed(2)+"°";
+    return {id, verified, summary};
+  } catch (error) {
+    return {verified:false, summary:error.message};
   }
 }

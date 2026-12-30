@@ -1,0 +1,82 @@
+[
+  {
+    "repo": "Jerry-LI-2026/dcdc-pcb-skill",
+    "url": "https://github.com/Jerry-LI-2026/dcdc-pcb-skill/blob/58def91586bc6e6063315b1414db5bb2a192f8e2/review.py#L155-L179",
+    "action": "按间隙与重叠长度筛选平行段，保留负间隙或接触短段。无命中时展示满足长度但间隙最近的排除项。",
+    "trigger": "开关网与采样网复核，尤其是结果为空时。",
+    "limit": "线段笛卡尔积超过 200 万或匹配超过 2 万时中止。近地孔不能证明回流。",
+    "verify": "设置超距长段、短接触段和空组，核对 outside 仅在无命中时出现，越限应报错。"
+  },
+  {
+    "repo": "wujian47/easyeda-pcb-layout-skill",
+    "url": "https://github.com/wujian47/easyeda-pcb-layout-skill/blob/fcd646fb5e664d7e623cd62cfedd64f94ebf4599/scripts/return_path.py#L93-L117",
+    "action": "合并中心线投影缺口并按长度排序，同时按半线宽缓冲、求并集再减参考铜，输出缺铜面积和覆盖率。",
+    "trigger": "参考面有槽或线宽变化，中心线可能仍完全覆盖时。",
+    "limit": "缺线宽时面积和比例未知。备选参考层不能与信号层或主参考层相同。",
+    "verify": "让槽仅切入走线边缘，核对中心缺口为零但面积告警，再删线宽确认不报满覆盖。"
+  },
+  {
+    "repo": "orangeburger-wang/new-layout-skill",
+    "url": "https://github.com/orangeburger-wang/new-layout-skill/blob/fa444a7439b95c1ab1fe010702320c4b5741f17f/scripts/plane-reserve.cjs#L5-L41",
+    "action": "对每个 GND 焊盘预留孔和引线，分别计算孔壁外缘、引线外缘到焊盘、走线、孔、板边和禁区的最小净距，保留限制对象。",
+    "trigger": "冻结地孔尺寸、引线宽度和最大接入长度后，信号占位前及改线后。",
+    "limit": "留位只描述几何可行性。seen 按焊盘去重，不能独立证明每盘只有一个预约。",
+    "verify": "构造缺盘、重复预约、跨禁区和两孔相撞，逐项核对 missing、最小净距与失败对象，另查重复键。"
+  },
+  {
+    "repo": "sjxbbdb/easyeda-pcb-design",
+    "url": "https://github.com/sjxbbdb/easyeda-pcb-design/blob/1f47118541d3808e44e05e1397f766bc5932139a/scripts/return_corridor.py#L65-L74",
+    "action": "先用探测圆裁剪参考铜，再按最小通道半宽向内收缩，只取严格包含探针的唯一分量。",
+    "trigger": "换层点附近需要检查局部回流宽度时。",
+    "limit": "圆外绕行不可算作局部通路。探针落在收缩边界也无法证明有余量。",
+    "verify": "用只在圆外相连的双岸测试，并区分铜外探针 probe_outside_reference 和余量不足 probe_without_margin。"
+  },
+  {
+    "repo": "lylyyy-111/easyeda-pcb-review",
+    "url": "https://github.com/lylyyy-111/easyeda-pcb-review/blob/e795eb288d35ab342d655f678523100d1dbaa368/scripts/return_paths.py#L172-L193",
+    "action": "按信号层映射参考层，在换层两侧寻找半径内的铜锚点，比较同参考层连通组后再寻找跨层候选。",
+    "trigger": "信号过孔两侧都有可追踪的直线段时。",
+    "limit": "参考映射缺失、锚点过远，或分裂涉及异网接触孔的不确定分组时返回 unknown。",
+    "verify": "同层同岛应 continuous，分岛应 split，给分岛增加不确定接触后应 unknown。"
+  },
+  {
+    "repo": "xiaolimao0610/pcb-layout-routing-skill",
+    "url": "https://github.com/xiaolimao0610/pcb-layout-routing-skill/blob/216bbb8b58d6ead2b1c0e0f951c994c234f495d9/pcb_return_path.py#L216-L228",
+    "action": "按最小颈宽的一半腐蚀参考面，缓存各核的空间索引和重新膨胀的铜面，分别检查投影缺失与跨岸分裂。",
+    "trigger": "启用最小颈宽检查且原铜看似连通时。",
+    "limit": "膨胀会掩盖短窄桥。恰好等宽的通道腐蚀后可能退化为线，须复核边界距离。",
+    "verify": "固定两岸，分别设置小于、等于、大于下限的短桥，比较核连通性与投影面积并复核等宽情况。"
+  },
+  {
+    "repo": "zsy-smu/easyeda-pcb-design",
+    "url": "https://github.com/zsy-smu/easyeda-pcb-design/blob/1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c/scripts/build_ground_plane.py#L153-L196",
+    "action": "同层相交铜及同网金属化孔接触的节点用并查集合并，仅保留达到最小面积且可达锚盘的候选面。拆分孔洞后复核对称差面积。",
+    "trigger": "生成地平面候选并准备转换成无孔多边形时。",
+    "limit": "依赖完整标称几何，不能证明实际导出铜、载流能力或原生 DRC 通过。",
+    "verify": "比较浮岛、小岛、金属化与非金属化孔，核对剔除原因。拆分对称差大于 1e-7 平方毫米应中止。"
+  },
+  {
+    "repo": "zhangenzhi233/easyeda-pcb-workflow",
+    "url": "https://github.com/zhangenzhi233/easyeda-pcb-workflow/blob/3fb668e4717700838b12c05e397803d2045e1fe4/skills/easyeda-pcb-workflow/scripts/check_reference_copper.py#L152-L189",
+    "action": "金属化孔跨层合并前，同时检查铜边与孔壁接触长度及孔壁外支撑环的实铜面积。钻孔中心探针通过该层接触节点解析。",
+    "trigger": "从实铜轮廓还原跨层连通，尤其是圆弧离散误差或 DIP 孔中心无铜时。",
+    "limit": "非金属化孔不合并。锚点无根或多根时报错，微小弧片不能直接作为连接。",
+    "verify": "对比相切碎片、完整孔环和非金属化孔，再在钻孔中心落点，核对唯一根及歧义报错。"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "url": "https://github.com/staystrongluo-eng/lceda-layout-skill/blob/624599a7b3f3783799d01cf60315669afdef4db7/tools/route_score.py#L287-L321",
+    "action": "按网络和层构建邻接图，仅对度为 2 的折点量转向角。度至少为 3 的分支另计，超过 92° 的折返记录坐标与两侧段长。",
+    "trigger": "评价自动布线的转角及短碎段时。",
+    "limit": "不超过 1.5° 的偏转跳过，45° 和 90° 分类各有 2° 容差。分支未评分不代表分支几何合规。",
+    "verify": "让 T 节点与直角折点共存，分别测试 92° 和 93°，核对分支计数及折返明细，另跑原生 DRC。"
+  },
+  {
+    "repo": "easyeda/easyeda-eprj3-skill",
+    "url": "https://github.com/easyeda/easyeda-eprj3-skill/blob/594be6ebd1febc3001fd3aa3787eba7ffbd37b47/scripts/lib/drc.js#L178-L189",
+    "action": "解析过孔优先取 centerX、centerY、viaDiameter、holeDiameter，旧格式回退到 x、y、width、hole。铺铜记录另取网络和层。",
+    "trigger": "导入混合新旧字段的 PCB 记录并进入 DRC 前。",
+    "limit": "旧字段缺失时默认外径 24、孔径 12，不能当作实际孔尺寸证据。POUR 网络和层不证明实际填充。",
+    "verify": "以零坐标和新旧冲突字段验证优先级，删除尺寸复核默认值来源，再对照原生回读孔径和实铜。"
+  }
+]

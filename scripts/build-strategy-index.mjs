@@ -55,6 +55,15 @@ for(const c of cards){
  const status=["distilled","coded","integrated","tested","effective"].map((k,i)=>stages[i]+(c.evidence[k]?" ✓":" 待证")).join(" · ");
  add("H2 工程动作",c.repo,c.category+" "+c.domain,[c.action,c.condition,c.limit,c.id,c.group.title,...c.group.layers,c.decision,c.group.conflict,c.group.verify].join(" · "),status,source?.[5]||"待查",c.url);
 }
+const licenseOf=repo=>rows.find(r=>r[1]===repo)?.[5]||"许可待查";
+for(const k of ["a","b","c"])for(const d of h("2-depth-"+k)){
+ const s=database.sources.find(x=>x.repo===d.repo);
+ add("H2 源码复读",d.repo,s.grade+" 级",[d.trigger,d.action,d.limit,"建议验证 "+d.verify,s.proposal.id].join(" · "),"源码片段已核，效果待测",licenseOf(d.repo),d.url);
+}
+for(const d of h("2-gap-review").ledger){
+ for(const r of d.reviewed)add("H2 补读",d.repo,r.domain,r.action+" · "+r.limit,"待归并",licenseOf(d.repo),d.doc+"#L"+r.line);
+ if(d.pending.length)add("H2 待核原文",d.repo,d.pending.length+" 行","原文行号 "+d.pending.join("、"),"尚未判定",licenseOf(d.repo),d.doc+"#L"+d.pending[0]);
+}
 for(const r of screen){
  const d=discovery.repos[r.repo],t=trees.find(x=>x.repo===r.repo);
  add("H1 来源初筛",r.repo,t.commit?t.files+" 个文件":"空仓库",r.reason,r.decision==="relevant"?"保留研究":"排除",d.license||"许可待查",r.url);

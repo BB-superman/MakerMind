@@ -1,4 +1,5 @@
 import {scoreLayout} from "./layout-score.mjs";
+import {runRecipePcb,requireExplicitRoute} from "./recipe-pcb-loop.mjs";
 import {checkReferenceCircuit} from "./circuit-references.mjs";
 import {recommendBench} from "./functional-wish.mjs";
 import { previewOnlineParts } from "./online-parts.mjs";
@@ -936,6 +937,13 @@ export class WishService {
         cfg, wish, draft.marker.name, stageRoot, signal, publish,
       );
 
+      publish({stage:"building",projectName:draft.marker.name,attempt:1,
+        message:"按官方焊盘位置比较布局、布线、地铜和修复候选"});
+      const pcbLoop=await runRecipePcb({design:prepared.skeleton,geometry:prepared.geometry,
+        checkpointDir:join(this.root,".pcb-loop",transaction),signal,lockedRefs:[]});
+      const explicit=requireExplicitRoute(pcbLoop);
+      prepared.skeleton=pcbLoop.selected.design;
+      prepared.geometry=pcbLoop.selected.geometry;
       const routeMessages = [
         { role: "system", content: routePrompt(wish, prepared.skeleton, prepared.geometry) },
         { role: "user", content: "请只依据上面的真实焊盘坐标输出 PCB tracks/vias JSON。" },
@@ -954,11 +962,11 @@ export class WishService {
           projectName: draft.marker.name,
           attempt,
           message: attempt === 1
-            ? `官方 ${plan.recipe} 拓扑已生成，模型正在按真实焊盘几何布线`
+            ? `官方 ${plan.recipe} 拓扑已生成，正在复核 MakerMind 独立布线候选`
             : `模型正在按 DRC/网表反馈修正 PCB 布线（第 ${attempt} 次）`,
         });
         try {
-          lastReply = await this.complete(cfg, routeMessages, signal);
+          lastReply = attempt===1?JSON.stringify({pcb:explicit}):await this.complete(cfg, routeMessages, signal);
           const route = validateRouteResponse(parseModelJson(lastReply));
           const design = validateWishDesign({
             ...prepared.skeleton,
@@ -1035,6 +1043,7 @@ export class WishService {
           stagingProject = projectPath;
           summary = {
             ...candidateSummary,
+            pcbLoop:{...pcbLoop.info,selected:attempt===1},
             layoutScore,
             attempts: planAttempts + routeAttempts,
             planAttempts,

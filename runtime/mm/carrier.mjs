@@ -2,7 +2,8 @@ import {finishCarrier} from "./carrier-native.mjs";
 import {emitCarrierShell} from "./carrier-shell.mjs";
 import {emitCarrierFirmware} from "./carrier-firmware.mjs";
 import {routeBlank,scoreLayout} from "./layout-score.mjs";
-import {localCandidate,improves} from "./placement.mjs";
+import {runRecipePcb,requireExplicitRoute} from "./recipe-pcb-loop.mjs";
+import {improves} from "./placement.mjs";
 import {copyFileSync,readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {join} from "node:path";
 
@@ -57,39 +58,21 @@ export async function buildCarrier(service,spec,cadWorker){
     C1:at(1050,320,180),R2:at(1050,160),J4:at(1350,160)});
   design.pcb={place};
   const options={carrier:true,locked:Object.fromEntries((spec.locks??[]).map(ref=>[ref,place[ref]]))};
-  let score,route,placementNote;
+  let score,route,pcbLoop;
   const signal=AbortSignal.timeout(90000);
   let candidatePath=await service.buildSchematic(design,design.name,work,work,signal,async (resolved,geometry)=>{
-    route=await routeBlank(resolved,geometry,work,signal);
-    if(route.complete){
-      resolved.pcb.tracks=route.tracks;
-      resolved.pcb.vias=route.vias;
-    }else{
-      const headers=spec.ports.map(p=>geometry.footprints.find(f=>f.ref===p.id));
-      resolved.pcb.tracks=headers[0].pads.map(({net})=>({
-        net,layer:1,width:["3V3","GND"].includes(net)?20:10,
-        points:headers.map(h=>h.pads.find(p=>p.net===net).boardAt)
-      }));
-      if(spec.key)routeButton(resolved.pcb.tracks,geometry,left,design.board.width);
-    }
+    pcbLoop=await runRecipePcb({design:resolved,geometry,checkpointDir:join(work,"pcb-loop"),
+      signal,host:spec.ports.find(p=>p.role==="host")?.id,carrier:true,lockedRefs:spec.locks??[]});
+    route=requireExplicitRoute(pcbLoop);
+    resolved.pcb.place=pcbLoop.selected.design.pcb.place;
+    design.pcb.place=resolved.pcb.place;
+    geometry=pcbLoop.selected.geometry;
+    resolved.pcb.tracks=route.tracks;
+    resolved.pcb.vias=route.vias;
     score=await scoreLayout(resolved,geometry,work,signal,undefined,options);
     if(score.evaluation?.feedback)throw Error("转接板补线后仍未通过："+score.evaluation.feedback);
     if(score.evaluation?.checks.locks===false)throw Error("转接板器件锁定位置无效");
-    if(route.complete && score.status==="scored" && score.copper?.status==="checked"){
-      const candidate=localCandidate(resolved,geometry,spec.locks);
-      if(candidate){
-        const choice=await comparePlacement(service,resolved,work,signal,candidate,score,options);
-        placementNote=choice
-          ?"布局优化 · "+candidate.moved.join("、")+" 位置已调整，评分 "+score.cost+" → "+choice.score.cost
-          :"保留初始布局，候选未获采用，详见 placement.json";
-        if(choice){
-          resolved.pcb=choice.design.pcb;
-          design.pcb.place=resolved.pcb.place;
-          route=choice.route;
-          score=choice.score;
-        }
-      }
-    }
+    if(score.evaluation?.blockers?.length)throw Error("转接板铺铜前检查未通过 "+score.evaluation.blockers.join("、"));
   });
   const native=await finishCarrier(service,work);
   if(native.status==="verified")candidatePath=join(work,"candidate.eprj3");
@@ -97,9 +80,8 @@ export async function buildCarrier(service,spec,cadWorker){
   const firmware=emitCarrierFirmware(work,spec);
   const shell=await emitCarrierShell(work,design,cadWorker,service.nodeExecutable);
   const notes=[
-    ...(placementNote?[placementNote]:[]),
-    route.complete?"按焊盘网络自动布线 · "+route.tracks.length+" 条路径，"+route.vias.length+" 个过孔，详见 routing-result.json":
-      "自动布线未完成，使用转接板原有布线方案 · "+(route.reason||"详见 routing-result.json"),
+    "MakerMind 独立布线 · "+route.tracks.length+" 条路径，"+route.vias.length+" 个过孔，详见 pcb-loop/recipe-pcb.json",
+    ...pcbLoop.info.pending,
     shell.generated?"enclosure 目录已生成底壳、上盖 STL 与 STEP，装配待核实。":"未生成外壳，请检查 CAD 运行环境。",
     ...shell.assumptions,
     "firmware 目录已生成 PlatformIO 源码，未编译、烧录或实测。",
@@ -116,10 +98,10 @@ export async function buildCarrier(service,spec,cadWorker){
   ];
   writeFileSync(join(work,"interfaces.json"),JSON.stringify({spec,notes,parts:design.parts.map(({id,pins})=>({id,pins}))},null,2));
   writeFileSync(join(work,"接线说明.txt"),notes.join("\r\n"));
-  return {candidatePath,notes,firmware,shell,native};
+  return {candidatePath,notes,firmware,shell,native,pcbLoop:pcbLoop.info};
 }
 
-// Route from the official pad centers. Reflect the module group for a left-side key.
+// Historical preview helpers only. H7 never invokes the point-wired fallback.
 function routeButton(tracks,geometry,left,width){
   const point=(x,y)=>[left?width-x:x,y];
   const pads=(ref,net)=>geometry.footprints.find(f=>f.ref===ref).pads

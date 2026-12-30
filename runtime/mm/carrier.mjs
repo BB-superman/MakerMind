@@ -26,6 +26,22 @@ export function composeCarrier(spec,recipe){
   return {name:"ThermoCarrier",board:{width:1600,height:1100,layers:2},sheet:bus.sheet,powers:bus.powers,parts,blocks};
 }
 
+export async function checkBuiltPads(service,path,dir,signal){
+  let report;
+  try{
+    const {stdout}=await service.runOfficialScript("padcheck.js",["--dir",path,"--json"],signal,true);
+    const data=JSON.parse(stdout);
+    if(!data.counts?.pads||!Array.isArray(data.errors)||!Array.isArray(data.warnings))throw Error("没有可核实的焊盘数据");
+    report={...data,file:"pcb/PCB1.epcb2",status:data.errors.length?"failed":"checked",
+      summary:data.counts.pads+" 个焊盘 · "+data.errors.length+" 错误 / "+data.warnings.length+" 警告"};
+  }catch(error){
+    if(signal?.aborted)throw error;
+    report={status:"unavailable",summary:"焊盘未完成复核",reason:error.message};
+  }
+  writeFileSync(join(dir,"pad-check.json"),JSON.stringify(report,null,2));
+  return report;
+}
+
 export async function buildCarrier(service,spec,cadWorker){
   const read=name=>JSON.parse(readFileSync(join(service.skillRoot(),"recipe",name+".json"),"utf8"));
   const design=composeCarrier(spec,read);
@@ -49,6 +65,7 @@ export async function buildCarrier(service,spec,cadWorker){
     if(spec.key)routeButton(resolved.pcb.tracks,geometry,left,design.board.width);
     score=await scoreLayout(resolved,geometry,work,signal);
   });
+  const pads=await checkBuiltPads(service,candidatePath,work,signal);
   const firmware=emitCarrierFirmware(work,spec);
   const shell=await emitCarrierShell(work,design,cadWorker,service.nodeExecutable);
   const notes=[
@@ -60,6 +77,7 @@ export async function buildCarrier(service,spec,cadWorker){
     ...spec.ports.map(p=>p.id+" "+p.module+" "+(p.role==="host"?"SDA GPIO"+p.sda+" / SCL GPIO"+p.scl:"目标地址 0x"+p.address.toString(16))),
     ...(spec.key?["J4.1 接 A1/GPIO3，J4.2 接地，低电平有效。"]:[]),
     "已生成 PCB 走线，未铺铜。需核实跳线、上拉、供电余量、封装和方向，未通过制造检查。",
+    "焊盘回读 · "+pads.summary,
     score.copper?.summary??"铜箔几何预检未执行",
     score.status==="scored"?"lceda-layout-skill 走线候选评分 · "+score.metrics.total_lines+" 段，穿器件 "+score.metrics.component_passthrough_count+"，锐角折返 "+score.metrics.bends_acute_foldback_count:"未评分："+score.reason
   ];

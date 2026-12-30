@@ -17,6 +17,7 @@ export function carrierReport(revision,text){
     ["原理图 ERC",r.erc?.errors?.length===0?"通过":"待复核","build-report.json"],
     ["原理图与 PCB 网表",r.netcheck?.match?"一致":"待复核","build-report.json"],
     ["本地布线检查",r.drc.errors+" 错误 / "+r.drc.warnings+" 警告，飞线 "+r.pcb.rats,"build-report.json"],
+    ["焊盘与器件重叠",read("pad-check.json")?.summary??"未执行","pad-check.json"],
     ["铜箔几何预检",read("copper-check.json")?.summary??"未执行","copper-check.json"],
     ...(read("repair.json")?[["断网自动修复",read("repair.json").summary,"repair.json"]]:[]),
     ["布线评分",read("layout-score.json")?.cost_score?.total??"未执行","layout-score.json"],

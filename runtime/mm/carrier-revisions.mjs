@@ -22,6 +22,11 @@ export function createRevision(result,spec,definition,text,previous){
   const report=JSON.parse(readFileSync(join(dir,"build-report.json"),"utf8"));
   if(report.drc?.errors>0||report.pcb?.rats>0)conflicts.push("本地 PCB 存在错误或飞线");
   if(report.netcheck?.match===false||report.erc?.errors?.length)conflicts.push("原理图或网表检查异常");
+  const padPath=join(dir,"pad-check.json");
+  if(existsSync(padPath)){
+    const pads=JSON.parse(readFileSync(padPath,"utf8"));
+    if(pads.status==="failed")conflicts.push("焊盘回读："+pads.summary);
+  }
   const copperPath=join(dir,"copper-check.json");
   if(existsSync(copperPath)){
     const check=JSON.parse(readFileSync(copperPath,"utf8"));

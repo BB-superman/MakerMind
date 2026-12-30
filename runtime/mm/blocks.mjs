@@ -361,7 +361,7 @@ export class BlockService {
     return resolve(this.registry.skillsRoot, "easyeda-eprj3-skill");
   }
 
-  async runOfficialScript(name, args, signal) {
+  async runOfficialScript(name, args, signal, allowFindings=false) {
     const script = resolve(this.skillRoot(), "scripts", name);
     if (!existsSync(script)) throw Error(`官方脚本不可用：${name}`);
     try {
@@ -375,6 +375,7 @@ export class BlockService {
       });
       return { stdout: String(result.stdout || ""), stderr: String(result.stderr || "") };
     } catch (error) {
+      if(allowFindings && error.code===1 && error.stdout)return {stdout:String(error.stdout),stderr:String(error.stderr||"")};
       const detail = cleanText(`${error?.stderr || ""}\n${error?.stdout || ""}`).slice(-1200);
       throw Error(detail || error?.message || `官方脚本 ${name} 失败`);
     }

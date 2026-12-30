@@ -6,7 +6,7 @@ import {createHash} from "node:crypto";
 export function routeScope(design,geometry,placement,source){
   const pins=design.parts.flatMap(p=>Object.values(p.pins));
   const nets=[...new Set(pins.filter(n=>n&&n!=="NC"))].sort();
-  const rules={trackGapMil:6,clearanceMil:10,antenna:placement.antennaKeepoutMil};
+  const rules={trackGapMil:placement.offlineRoute?10:6,clearanceMil:10,antenna:placement.antennaKeepoutMil};
   const fingerprint=createHash("sha256").update(JSON.stringify([design,geometry,placement,rules])).update(source).digest("hex");
   return {fingerprint,nets,pins:pins.length,parts:design.parts.length,
     pads:geometry.footprints.flatMap(f=>f.pads).length,rules};
@@ -43,7 +43,11 @@ export function assessRoute(r){
   if(!r.quality)failures.push("quality.missing");
   else failures.push(...r.quality.blockers.map(id=>"quality."+id));
   if(!r.inputRecorded)failures.push("unrecordedInput");
-  if(r.counts.pours!==0)failures.push("requiresPostPourReview");
+  const plane=r.counts.pours===2&&r.planeReview?.verified===true&&
+    r.planeReview.measured?.groups?.GND?.length===1&&r.planeReview.measured.groups.GND[0].includes(r.planeReview.anchor)&&
+    r.planeReview.measured.issues?.length===0&&[1,2].every(layer=>
+      r.planeReview.measured.coverage?.some(p=>p.net==="GND"&&p.layer===layer&&p.area>0));
+  if((r.counts.pours!==0||r.planeReview)&&!plane)failures.push("requiresPostPourReview");
   if(!t?.success||t.failedNets?.length!==0||!s.nets.length||t.totalNetsCount!==s.nets.length||
     t.successNetsCount!==s.nets.length)failures.push("routing");
   if(!p.placementMatches||p.components!==s.parts||p.pads!==s.pads||r.counts.pads!==s.pads)failures.push("placement");
@@ -55,7 +59,8 @@ export function assessRoute(r){
   if(r.drcErrors!==0)failures.push("clearance");
   failures.push(...Object.keys(r.padErrors));
   if(!Number.isFinite(c.mm)||c.mm<=0||c.tracks!==r.counts.tracks||c.vias!==r.counts.vias||
-    s.nets.some(net=>!c.byNet[net]?.tracks)||Object.keys(c.byNet).some(net=>!s.nets.includes(net)))failures.push("copperCoverage");
+    s.nets.some(net=>net==="GND"&&plane?!!c.byNet[net]?.tracks:!c.byNet[net]?.tracks)||
+    Object.keys(c.byNet).some(net=>!s.nets.includes(net)))failures.push("copperCoverage");
   return failures;
 }
 

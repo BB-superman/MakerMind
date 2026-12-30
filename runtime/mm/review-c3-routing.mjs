@@ -9,6 +9,7 @@ import {fileURLToPath} from "node:url";
 import {spawnSync} from "node:child_process";
 import {placementReview} from "./c3-placement.mjs";
 import {compareNative} from "./native-netdiff.mjs";
+import {checkSavedCopper} from "./c3-saved-copper.mjs";
 
 function intersects([left,bottom,right,top],x,y,u,v,r){
   let lo=0,hi=1;
@@ -53,7 +54,7 @@ export function reviewRouting(work,base,geometryRoot=base){
   const snapshot=read(work,"native-placement");
   const native=compareNative(snapshot.sch,snapshot.pcb,snapshot.check);
   const placement=placementReview(read(base,"design"),read(geometryRoot,"geometry"),snapshot);
-  const zone=read(base,"placement").antennaKeepoutMil;
+  const poses=read(base,"placement"),zone=poses.antennaKeepoutMil;
   const text=readFileSync(join(project,"pcb","PCB1.epcb2"),"utf8");
   const hits=antennaConflicts(text,zone);
   const scope=routeScope(read(base,"design"),read(geometryRoot,"geometry"),read(base,"placement"),
@@ -68,11 +69,22 @@ export function reviewRouting(work,base,geometryRoot=base){
     nativeDrc:snapshot.check.state,counts:drc.counts,drcErrors:drc.errors,drcWarnings:drc.warnings,
     findings:count(drc.findings,"code"),padErrors:count(pads.errors,"kind"),padWarnings:pads.warnings.length,
     padReview:nativePadReview(read(base,"design"),board.pads,scope.rules.clearanceMil),
-    quality:qualityC3(board,read(base,"placement").place),
+    quality:qualityC3(board,poses.place,!!poses.offlineRoute),
     endpointClearance:endpointConflicts(board,snapshot,scope.rules.clearanceMil),
     copperReview:reviewCopper(text,snapshot,pads.errors,scope.rules.trackGapMil),
     trackClearance:pads.errors.filter(x=>x.kind==="TRACK_CLEAR"),
     antennaKeepoutMil:zone,antennaConflicts:hits,productionEligible:false};
+  if(poses.offlineRoute){
+    const proof=existsSync(join(work,"pcb-loop-ground.json"))?read(work,"pcb-loop-ground"):null;
+    result.planeReview=checkSavedCopper({design:read(base,"design"),geometry:read(geometryRoot,"geometry"),
+      placement:poses,preview:proof,text,native:board});
+    if(result.planeReview.verified&&placement.placementMatches&&net.match&&snapshot.check.state==="passed"&&
+      snapshot.check.violations?.length===0&&snapshot.check.totalCount===0&&native.matchedPins===scope.pins&&
+      !native.pins.length&&!native.parts.length){
+      result.router={...result.router,success:true,failedNets:[],successNetsCount:scope.nets.length,
+        reason:"原生重开、网表及实际铜形连通通过"};
+    }
+  }
   result.usbPair=climateUsb(result.copper);
   result.failures=assessRoute(result);
   writeFileSync(join(work,"route-review.json"),JSON.stringify(result,null,2));

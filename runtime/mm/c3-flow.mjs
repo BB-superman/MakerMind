@@ -72,6 +72,13 @@ export async function routeClimate(service,base,bin,geometry=base){
   const groundNote=ground?.adopted?"地线断连已在独立副本修复，基线记录 "+groundFile+"。":
     ground?.error?"地线修复中断 "+ground.error+"。":"";
   const r=JSON.parse(readFileSync(join(work,"route-review.json"),"utf8"));
+  if(r.planeReview){
+    const ground=r.planeReview.verified?"入口地脚与双面地铜连通已核对":"双面地铜连通未通过";
+    return {candidatePath:join(work,"C3Climate.eprj3"),evidence:join(work,"route-review.json"),
+      failures:r.failures,productionEligible:false,
+      summary:ground+"，原生 DRC "+r.nativeDrc+"，独立检查 "+r.drcErrors+" 项错误。"+
+        (r.failures.length?"待复核 "+r.failures.join("、")+"。":"")+"未获制造资格。"};
+  }
   const spacingFile=join(work,"spacing-candidates.json");
   const spacing=existsSync(spacingFile)?JSON.parse(readFileSync(spacingFile,"utf8")):null;
   const trial=spacing?.runs.at(-1)?.report;
@@ -111,6 +118,8 @@ export function checkpoint(work,stage){
     if(existsSync(join(work,name)))files.push(name);
   }
   const project="C3Climate.eprj3";
+  for(const file of stage==="placement"?["pcb-loop-winner.json","pcb-loop.json"]:stage==="route"?["pcb-loop-ground.json"]:[])
+    if(existsSync(join(work,file)))files.push(file);
   for(const name of readdirSync(join(work,project),{recursive:true}).sort()){
     if(/\.(esch2|epcb2|eprj3|ecfg|evar)$/i.test(name)&&!name.startsWith(".tmp"))
       files.push(join(project,name));

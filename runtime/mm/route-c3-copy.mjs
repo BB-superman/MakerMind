@@ -1,7 +1,8 @@
 import {copyFileSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,writeFileSync} from "node:fs";
 import {join,resolve} from "node:path";
 import {routeIndependent} from "./c3-independent-route.mjs";
-import {pourCopy} from "./c3-pour.mjs";
+import {pourCopy,previewGround} from "./c3-pour.mjs";
+import {checkedC3Route} from "./c3-mm-adapter.mjs";
 import {repairCandidates,improvesSpacing} from "./c3-bend-repair.mjs";
 import {checkPlacement} from "./check-c3-placement.mjs";
 import {reviewRouting} from "./review-c3-routing.mjs";
@@ -27,6 +28,7 @@ const geometryRoot=process.argv[4]||base;
 copyFileSync(join(geometryRoot,"geometry.json"),join(work,"geometry.json"));
 copyFileSync(join(base,"design.json"),join(work,"design.json"));
 const placement=JSON.parse(readFileSync(join(base,"placement.json"),"utf8"));
+if(placement.offlineDiagnostics)throw Error("离线候选未通过，保留诊断并停止布线");
 const zone=placement.antennaKeepoutMil;
 const input=name=>JSON.parse(readFileSync(join(work,name+".json"),"utf8"));
 const scope=routeScope(input("design"),input("geometry"),placement,readFileSync(join(project,"pcb","PCB1.epcb2")));
@@ -36,13 +38,21 @@ function verify(create){
   const text=readFileSync(join(project,"pcb","PCB1.epcb2"),"utf8");
   if(!verifyRegions(text,zone,regions))throw Error("Antenna regions missing or changed");
 }
+const offline=placement.offlineRoute?checkedC3Route(
+  JSON.parse(readFileSync(join(base,"pcb-loop-winner.json"),"utf8")),
+  input("design"),input("geometry"),placement):undefined;
 verify(true);
-await routeIndependent(work,zone);
+await routeIndependent(work,zone,offline);
+if(offline){
+  const preview=await previewGround(project,bin,input("design").board,zone);
+  writeFileSync(join(work,"pcb-loop-ground.json"),JSON.stringify(preview,null,2));
+  if(!preview.fillsVerified)throw Error("GND 原生填充未通过重开核对");
+}
 verify(false);
 checkPlacement(work,bin);
 let result=reviewRouting(work,base,work);
 let pourSource=work,remainingAttempts=3;
-if(result.nativeDrc==="failed"&&result.netMatch&&result.regionsVerified&&result.placement.placementMatches){
+if(!offline&&result.nativeDrc==="failed"&&result.netMatch&&result.regionsVerified&&result.placement.placementMatches){
   const log={runs:[],adopted:false};
   try{
     log.runs=repairCandidates(work,base,bin,work,"ground",1);
@@ -65,7 +75,7 @@ if(result.nativeDrc==="failed"&&result.netMatch&&result.regionsVerified&&result.
   writeFileSync(join(work,"ground-candidates.json"),JSON.stringify(log,null,2));
 }
 const routed=pourSource;
-if(result.copperReview.conflicts.length&&result.nativeDrc==="passed"){
+if(!offline&&result.copperReview.conflicts.length&&result.nativeDrc==="passed"){
   const log={runs:[],adopted:false};
   try{
     log.runs=repairCandidates(routed,base,bin,routed,false,remainingAttempts);
@@ -76,7 +86,7 @@ if(result.copperReview.conflicts.length&&result.nativeDrc==="passed"){
   }catch(error){log.error=error.message}
   writeFileSync(join(routed,"bend-candidates.json"),JSON.stringify(log,null,2));
 }
-if(result.nativeDrc==="passed"&&result.netMatch&&result.regionsVerified&&!result.counts.pours&&
+if(!offline&&result.nativeDrc==="passed"&&result.netMatch&&result.regionsVerified&&!result.counts.pours&&
    (!result.copperReview.conflicts.length||pourSource!==routed)){
   if(result.findings.D001&&remainingAttempts>0){
     const spacing={runs:[],selectedForPour:false,adopted:false};

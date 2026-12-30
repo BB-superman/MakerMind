@@ -48,23 +48,26 @@ function writeCopper(file,result){
   pcb.appendLines(file,rows);
 }
 
-export async function routeIndependent(work,zone){
+export async function routeIndependent(work,zone,offline){
   const file=join(work,"C3Climate.eprj3","pcb","PCB1.epcb2");
   const board=pcbGeometry(file);
-  const input=placedInput(file,zone,board);
+  const input={...placedInput(file,zone,board),ground_plane:"GND"};
   const design=join(work,"design.json");
   const padReview=nativePadReview(existsSync(design)?JSON.parse(readFileSync(design,"utf8")):{parts:[]},board.pads);
-  const result=await routeInput(input,work,undefined,180000);
+  const result=offline??await routeInput(input,work,undefined,180000);
   const totalNetsCount=new Set(input.pads.map(p=>p.net).filter(Boolean)).size;
-  const failedNets=result.report?.opens?Object.keys(result.report.opens):null;
+  const failedNets=offline?["GND"]:result.report?.opens?Object.keys(result.report.opens):null;
   const success=result.complete===true&&failedNets?.length===0&&result.report.shorts.length===0&&result.tracks.length>0;
   const geometry=join(work,"geometry.json");
   const review=existsSync(geometry)?escapeReview(JSON.parse(readFileSync(geometry,"utf8"))):undefined;
-  writeFileSync(join(work,"router.json"),JSON.stringify({engine:"makermind-shapely",padReview,escapeReview:review,value:{result:{
-    success,totalNetsCount,successNetsCount:success?totalNetsCount:null,failedNets,reason:result.reason
+  writeFileSync(join(work,"router.json"),JSON.stringify({engine:offline?"makermind-pcb-loop":"makermind-shapely",
+    candidate:offline?.id,padReview,escapeReview:review,value:{result:{
+    success,totalNetsCount,successNetsCount:success?totalNetsCount:null,failedNets,
+    reason:offline?"GND 待原生铺铜和逐脚复核":result.reason
   }}},null,2));
-  appendRoute(file,result);
-  const score=await scoreNativeC3(pcbGeometry(file),work);
+  if(offline)writeCopper(file,result);
+  else appendRoute(file,result);
+  const score=await scoreNativeC3(pcbGeometry(file),work,{},true);
   writeFileSync(join(work,"community-score.json"),JSON.stringify(score,null,2));
   if(score.metrics?.long_diagonal_gt_3mm_count>0)
     throw Error("RT-11B 复核未通过，存在超过 3 mm 的长斜线。详见 layout-score.json");

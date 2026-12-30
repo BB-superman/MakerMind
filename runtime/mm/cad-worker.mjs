@@ -345,6 +345,24 @@ async function run(job) {
     checks.frontPort={...port,blockedMm3,expectedRemovalMm3,volumeErrorMm3,passed:blockedMm3<0.001&&volumeErrorMm3<0.05};
   }
   if(board){
+    const usb=job.parameters.usbAccess;
+    if(usb){
+      const {xMm,zMm,widthMm,heightMm,faceYMm,faceToleranceMm,axisAllowanceMm}=usb;
+      // Sweep the moulding from outside to flush with the deepest socket face.
+      // Keep plug engagement and mating force outside this geometric check.
+      const endY=faceYMm+faceToleranceMm,startY=-halfD-1;
+      const depth=endY-startY;
+      const gauge=makeBaseBox(widthMm+2*axisAllowanceMm,depth,heightMm+2*axisAllowanceMm)
+        .translate(xMm,(startY+endY)/2,zMm-heightMm/2-axisAllowanceMm);
+      const intersect=shape=>Math.abs(measureVolume(gauge.clone().intersect(shape.clone())));
+      const wallMm3=intersect(reopenedLower),pcbMm3=intersect(board);
+      const lidMm3=intersect(reopenedLid.clone().translate(0,0,lowerHeightMm));
+      const boardGapMm=Number((-data.board.depthMm/2-endY).toFixed(4));
+      const nominalFaceOverhangMm=Number((-data.board.depthMm/2-faceYMm).toFixed(4));
+      checks.usbAccess={cable:usb.cable,wallMm3,pcbMm3,lidMm3,boardGapMm,nominalFaceOverhangMm,
+        edgeDistanceMm:usb.edgeDistanceMm,edgeErrorMm:usb.edgeErrorMm,
+        passed:wallMm3<.001&&pcbMm3<.001&&lidMm3<.001&&boardGapMm>0&&Math.abs(usb.edgeErrorMm)<=.1};
+    }
     const lowerMm3=Math.abs(measureVolume(reopenedLower.clone().intersect(board.clone())));
     const lidMm3=Math.abs(measureVolume(reopenedLid.clone().translate(0,0,lowerHeightMm).intersect(board.clone())));
     checks.boardEnvelope={lowerMm3,lidMm3,passed:lowerMm3<0.001&&lidMm3<0.001};

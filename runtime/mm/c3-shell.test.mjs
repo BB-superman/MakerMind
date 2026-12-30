@@ -96,3 +96,28 @@ test("STEP readback checks upper stop, guide interference and worst case key tra
   assert.equal(bad.passed,false);
   assert.deepEqual(bad.readback.keycaps.items.map(k=>k.passed),[false,false,false]);
 });
+test("USB cable sweep distinguishes a recessed socket from a narrow wall aperture",async()=>{
+  const n=snapshot(),j=n.placement.find(p=>p.ref==="J2");
+  n.pcb.components.push({props:{Designator:"J2",Footprint:"test","Supplier Part":"C165948",
+    "Manufacturer Part":"TYPE-C-31-M-12"}});
+  const pcb=[text,'{"type":"DOCHEAD"}||{"docType":"FOOTPRINT","uuid":"test"}|',
+    ...[-114.17,114.17].map(x=>'{"type":"FILL"}||{"layerId":12,"path":[["CIRCLE",'+x+',47.465,11.811]]}|')].join("\n");
+  assert.throws(()=>climateShellJob(text,n),/定位孔/);
+  async function run(y,narrow=false){
+    j.at[1]=y;
+    const outDir=mkdtempSync(join(tmpdir(),"mm-usb-"));
+    const jobPath=join(outDir,"job.json"),job=climateShellJob(pcb,n,outDir);
+    if(narrow)Object.assign(job.parameters.frontPort,{widthMm:12,heightMm:5.4});
+    writeFileSync(jobPath,JSON.stringify(job));
+    const {result}=await runCadWorker({jobPath,outDir,nodeExecutable:process.execPath,
+      workerScript:fileURLToPath(new URL("./cad-worker.mjs",import.meta.url))});
+    assert.ok(result?.ok,result?.error?.message);
+    assert.equal(result.passed,!narrow&&y===180.5);
+    return result.readback.usbAccess;
+  }
+  const old=await run(206),fixed=await run(180.5),narrow=await run(180.5,true);
+  assert.equal(old.edgeErrorMm,.648);
+  assert.ok(old.pcbMm3>5&&old.wallMm3<.001);
+  assert.equal(fixed.boardGapMm,.3897);
+  assert.ok(narrow.wallMm3>41&&narrow.pcbMm3<.001);
+});

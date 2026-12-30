@@ -40,6 +40,34 @@ export function keycapSpec(actuator,hole,freeHeightMm,lidThicknessMm){
     barrelMm:hole.diameterMm-.5,outerMm:hole.diameterMm+1.6,flangeDiameterMm:hole.diameterMm+1.2,
     tipMm:1.2,topMm:lidThicknessMm+protrusionMm};
 }
+// The receptacle seating datum is the centreline of the two locating holes.
+// Shell tabs and the model origin are not the mating face. See report 115.
+export function usbAccessSpec(text,props,center,board,surfaceMm){
+  if(props?.["Supplier Part"]!=="C165948"||props["Manufacturer Part"]!=="TYPE-C-31-M-12")return;
+  const holes=[];
+  let active=false;
+  for(const line of text.split(/\r?\n/)){
+    if(!line.startsWith('{"type":"DOCHEAD"')&&!(active&&line.startsWith('{"type":"FILL"')))continue;
+    const body=JSON.parse(line.split("||")[1].replace(/\|$/,""));
+    if(line.startsWith('{"type":"DOCHEAD"')){
+      active=body.docType==="FOOTPRINT"&&body.uuid===props.Footprint;
+    }else if(body.layerId===12){
+      for(const [kind,x,y,r] of body.path)if(kind==="CIRCLE"&&Math.abs(mm(2*r)-.6)<.01)holes.push([mm(x),mm(y)]);
+    }
+  }
+  if(holes.length!==2||Math.abs(holes[0][1]-holes[1][1])>.01||Math.abs(Math.abs(holes[0][0]-holes[1][0])-5.78)>.1)
+    throw Error("J2 定位孔与 TYPE-C-31-M-12 图纸不符");
+  const xMm=center.xMm+(holes[0][0]+holes[1][0])/2;
+  const locatorY=center.yMm+holes[0][1];
+  const edgeDistanceMm=Number((locatorY+board.depthMm/2).toFixed(4));
+  const faceY=locatorY-6.28;
+  return {ref:"J2",sku:"C165948",holes,edgeDistanceMm,recommendedMm:5.79,
+    edgeErrorMm:Number((edgeDistanceMm-5.79).toFixed(4)),xMm,zMm:surfaceMm+1.6,
+    faceYMm:faceY,faceToleranceMm:.1,axisAllowanceMm:.2,
+    cable:"Same Sky CBL-40-UC-UC-1",widthMm:12.35,heightMm:6.5,
+    // 8.94 x 7.35 body, ±0.10 on both dimensions and the locating datum.
+    body:{ref:"J2",xMm,yMm:faceY+7.45/2,widthMm:9.04,depthMm:7.65,heightMm:3.36,angle:0}};
+}
 export function climateShellJob(text,snapshot,outDir){
   const outlines=text.split(/\r?\n/).filter(line=>line.startsWith('{"type":"POLY"')&&line.includes('"polyType":"BOARD_OUTLINE"'));
   if(outlines.length!==1)throw Error("需要单一板框");
@@ -52,8 +80,11 @@ export function climateShellJob(text,snapshot,outDir){
   if(usb.at[2]!==0||usb.layer!==1||Math.abs(centers.J2.yMm+board.depthMm/2)>6)
     throw Error("USB-C 未面向前壁或离边过远");
   const wallMm=1.8,baseThicknessMm=1.8,standoffHeightMm=2.5;
-  const frontPort={xMm:centers.J2.xMm,zMm:baseThicknessMm+standoffHeightMm+board.thicknessMm+1.6,
-    widthMm:12,heightMm:5.4};
+  const props=Object.values(snapshot.pcb.components).map(c=>c.props);
+  const surfaceMm=baseThicknessMm+standoffHeightMm+board.thicknessMm;
+  const usbAccess=usbAccessSpec(text,props.find(p=>p.Designator==="J2"),centers.J2,board,surfaceMm);
+  const frontPort={xMm:usbAccess?.xMm??centers.J2.xMm,zMm:surfaceMm+1.6,
+    widthMm:usbAccess?usbAccess.widthMm+1:12,heightMm:usbAccess?usbAccess.heightMm+1:5.4};
   const cutouts=["SW1","SW2",...(centers.SW3?["SW3"]:[]),"J1"].map(ref=>({
     id:ref,targetRef:ref,...centers[ref],diameterMm:ref==="J1"?10.8:6.4
   }));
@@ -72,9 +103,9 @@ export function climateShellJob(text,snapshot,outDir){
     if(!chosen)throw Error("板角托台与焊盘冲突");
     standoffs.push(chosen);
   }
-  const props=Object.values(snapshot.pcb.components).map(c=>c.props);
   const heights=props.map(componentSize);
   const envelopes=[],pinTails=[],actuators=[];
+  if(usbAccess)envelopes.push(usbAccess.body);
   for(const [index,{ref,widthMm,depthMm,heightMm,sku}] of heights.entries()){
     const pose=snapshot.placement.find(c=>c.ref===ref);
     if(pose?.layer!==1||!(widthMm>0&&depthMm>0&&heightMm>0))continue;
@@ -102,10 +133,11 @@ export function climateShellJob(text,snapshot,outDir){
     innerHeightMm-standoffHeightMm-board.thicknessMm,lidThicknessMm));
   const parameters={outerWidthMm:board.widthMm+2*(wallMm+clearanceMm),outerDepthMm:board.depthMm+2*(wallMm+clearanceMm),
     board,wallMm,baseThicknessMm,standoffHeightMm,lidThicknessMm,innerHeightMm,
-    frontPort,cutouts,standoffs,envelopes,pinTails,actuators,keycaps};
+    frontPort,usbAccess,cutouts,standoffs,envelopes,pinTails,actuators,keycaps};
   return {schemaVersion:1,outDir,parameters,heights,centers,
     assumptions:["板厚按 1.6 mm，板角为无孔实心托台，仅按焊盘中心避让，固定方式待定。",
-      "USB-C 开口按 12 × 5.4 mm，中心高出板面 1.6 mm。插头可达性待核对。",
+      usbAccess?"USB-C 开口按 Same Sky CBL-40-UC-UC-1 包胶上界各边预留 0.5 mm。中心高出板面 1.6 mm，按 ±0.2 mm 偏移检查。未核验触点啮合。":
+        "USB-C 开口按 12 × 5.4 mm，中心高出板面 1.6 mm。插头可达性待核对。",
       "外接屏通过 J1 走线孔连接。高度按型号和料号匹配尺寸图上界，其余读取模型标题，缺失值未推断。",
       "检查顶面包络及已匹配金航标排针的板下针脚。焊料、其他底面引脚和插拔空间未验证。",
       ...(keycaps.length?["键帽从上盖内侧装入，模型位于法兰上止点。斜压、摩擦、回弹和工艺公差未验证。"]:[])]};
@@ -124,6 +156,7 @@ export async function emitClimateShell(work,snapshot,workerScript,nodeExecutable
     .map(p=>({ref:p.ref,clearanceMm:Number((freeHeightMm-p.heightMm).toFixed(3))})),generated:true,stepReadback:result.passed,assembly:"unverified",dimensions:result.dimensions,
     openings:result.openings,frontPort:result.readback.frontPort,boardEnvelope:result.readback.boardEnvelope,
     componentEnvelopes:result.readback.componentEnvelopes,pinTails:result.readback.pinTails,
+    usbAccess:result.readback.usbAccess,
     keycaps:result.readback.keycaps,
     keyAccess:job.parameters.actuators.map(a=>({...a,
       recessMm:[a.maxHeightMm,a.minHeightMm].map(h=>Number((freeHeightMm+job.parameters.lidThicknessMm-h).toFixed(3))),

@@ -96,3 +96,38 @@ test("edited acceptance, independent task order and optional omissions survive r
   }
  }
 });
+
+test("divider plan derives the DC bench from confirmed Chinese requirements and reuses evidence after restart",
+ {skip:!discoverNgspice().available,timeout:30000},async t=>{
+ const root=mkdtempSync(join(tmpdir(),"mm-divider-"))
+ t.after(()=>rmSync(root,{recursive:true,force:true}))
+ const requirements=new RequirementsStore(join(root,"records"))
+ const record=requirements.initialize("divider","二分压","设计一个无主控分压器，5V 输入，两颗 10kΩ 电阻串联，输出 2.5V，中点加测试点","v1")
+ const engine=new SimulationService({directory:join(root,"sim")})
+ let calls=0
+ const open=()=>new PlanRunner({root,requirements,current:()=>({projectId:"divider",projectVersion:"v1",uuid:"v1",path:""}),
+   simulate:async request=>{
+     calls++
+     assert.deepEqual(request,{analysis:"divider-dc",vin:5,r1:10000,r2:10000})
+     const report=await engine.run(request)
+     assert.equal(report.measured.vout,2.5)
+     assert.ok(report.verified)
+     return report
+   },
+   graph:async()=>{throw Error("未连接目标 EDA 工程")}
+ })
+ const p=open().make(record,"v1")
+ assert.ok(!p.tasks.some(t=>t.taskId==="firmware"))
+ async function execute(){
+  const runner=open()
+  runner.command("divider",{planId:p.planId,action:"start"})
+  while(runner.running.size)await wait(10)
+  const tasks=open().get("divider").tasks
+  assert.equal(tasks.find(t=>t.taskId==="calculate").message,"输出 2.5 V")
+  assert.equal(tasks.find(t=>t.taskId==="simulation").status,"已完成")
+  assert.equal(tasks.find(t=>t.taskId==="schematic").status,"已失败")
+  return tasks.find(t=>t.taskId==="simulation").artifacts
+ }
+ assert.deepEqual(await execute(),await execute())
+ assert.equal(calls,1)
+})

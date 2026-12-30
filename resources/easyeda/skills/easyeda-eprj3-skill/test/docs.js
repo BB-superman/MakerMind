@@ -99,6 +99,13 @@ function snippet(file, flags, expected = 0) {
 }
 
 async function checkRun() {
+  const usage = run([path.join(root, 'scripts/eda.js')], 2).stderr;
+  assert.doesNotMatch(usage, /\broute\b/);
+  assert.match(usage, /pour\|run/);
+  for (const method of ['autoRouting', 'startAutoRouting']) {
+    fs.writeFileSync(path.join(tmp, 'legacy.js'), `return eda.pcb_Document['${method}']();`);
+    assert.match(snippet('legacy.js', [], 1).error.message, /explicit PCB tracks/);
+  }
   const source = cli.match(/```js\s+(\/\/ route\.js[\s\S]*?)```/)[1];
   fs.writeFileSync(path.join(tmp, 'route.js'), source);
   const sample = JSON.parse(cli.match(/--args '([^']+)'\s*\r?\n\s*```/)[1]);

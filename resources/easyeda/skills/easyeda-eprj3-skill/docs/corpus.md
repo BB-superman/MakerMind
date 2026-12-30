@@ -67,7 +67,7 @@ copper variants (POUR geometry in `format.json`, the erased/retagged tracks in
 (D001/D004 and the POUR validate rules) non-vacuous, the corpus runner injects
 copper through its built-in `copper_prep` step: before the mutation is applied,
 a deterministic set of LINE/VIA/POUR records is written into the *copy*, exactly
-as a client-routed project would have them. `copper_prep` is test tooling, not a
+as an explicitly routed project would have them. `copper_prep` is test tooling, not a
 skill capability — the shipped product still has no routing or pouring.
 
 ## Illegal variant shape

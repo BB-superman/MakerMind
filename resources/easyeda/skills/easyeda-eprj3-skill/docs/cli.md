@@ -44,8 +44,7 @@ All commands print one JSON envelope (`{ ok, value, error }`).
 | `node scripts/eda.js sch-drc --dir <project>` | run the client's schematic DRC; print counts and every violation (rule, net, designator/pin) | `sch_Drc.check` |
 | `node scripts/eda.js screenshot --dir <project> --out <dir> [--doc sch\|pcb] [--page N]` | write PNGs of every schematic page, or the PCB canvas | `sch_ManufactureData.getPngFile`, `dmt_EditorControl.getCurrentRenderedAreaImage` |
 | `node scripts/eda.js pour --dir <project> --net GND --outline x1,y1,x2,y2 --layers 1,2` | create copper pour borders **and rebuild their fill**; `--outline` is in PCB data units (mil; the board rectangle is the board-outline path in the `.epcb2`) | `pcb_PrimitivePour.create` + `rebuildCopperRegion` |
-| `node scripts/eda.js route --dir <project> [--no-save]` | run the client's **auto-router** on the PCB (`pcb_Document.autoRouting`) and save | `pcb_Document.autoRouting` |
-| `node scripts/eda.js run --dir <project> --file <script.js> [--args '{"width":10}'] [--pcb] [--save]` | execute an **AI-authored script** inside the headless client session (routing, bespoke placement, bulk edits). The file is the body of an async function: top-level `await` works, `return` sets the JSON result, `__args` holds the parsed `--args` JSON (default `{}`), `eda` is the API root, `waitReady`/`pagesOf`/`pcbsOf` helpers are pre-defined; `--pcb` opens the PCB document first, `--save` saves PCB + schematic afterwards | everything (`pcb_PrimitiveLine.create`, `pcb_PrimitiveVia.create`, `pcb_PrimitivePad.getAll`, …) |
+| `node scripts/eda.js run --dir <project> --file <script.js> [--args '{"width":10}'] [--pcb] [--save]` | execute an **AI-authored script** inside the headless client session (explicit copper, bespoke placement, bulk edits). The file is the body of an async function: top-level `await` works, `return` sets the JSON result, `__args` holds the parsed `--args` JSON (default `{}`), `eda` is the API root, `waitReady`/`pagesOf`/`pcbsOf` helpers are pre-defined; `--pcb` opens the PCB document first, `--save` saves PCB + schematic afterwards | explicit geometry (`pcb_PrimitiveLine.create`, `pcb_PrimitiveVia.create`, `pcb_PrimitivePad.getAll`, …) |
 
 `--keep` keeps the session open (debugging); by default every command closes
 and destroys its headless session so batch runs do not leak editor windows.
@@ -165,17 +164,15 @@ Client-side limitations (4.1.94):
 
 ## Routing paths
 
-Three ways to put copper on the board — all of them end in the same local
+MakerMind accepts explicit PCB copper only. Never start a built-in PCB routing job,
+including from a script or as a fallback. If geometry is missing, retain the failed
+candidate and report the open nets. Both write methods require the same local
 re-check (`node scripts/drc.js --dir <p> --routed`, `netcheck.js`):
 
 1. **Authored tracks (declarative).** `pcb.tracks` / `pcb.vias` in
    `design.json` — the build writes them as records. Deterministic and
    re-reviewable; the default for AI-authored boards.
-2. **Client auto-routing.** `node scripts/eda.js route --dir <p>` runs
-   `pcb_Document.autoRouting()` headless and saves. The routed copper is NOT
-   in `design.json` — a `build.js --force` rebuild loses it, so keep a client
-   copy or re-run the router afterwards.
-3. **AI-authored routing script.** The AI reads the board detail it needs
+2. **Explicit incremental writes.** The AI reads the board detail it needs
    (pad positions, nets, outline — e.g. `pcb_PrimitivePad.getAll()`,
    `pcb_PrimitiveComponent.getAll()`), computes the routes itself, and draws
    them through `pcb_PrimitiveLine.create(net, layer, x1, y1, x2, y2, width)`
@@ -206,8 +203,8 @@ re-check (`node scripts/drc.js --dir <p> --routed`, `netcheck.js`):
    return { created, pads: [a.getState_PadNumber(), b.getState_PadNumber()] };
    ```
 
-After `eda.js route` or `eda.js run`, save and run the local checks explicitly.
-Neither command runs the local DRC for you. Check actual copper for D001
+After `eda.js run`, save the copy and run the local checks explicitly.
+Rebuilding from design.json can discard incremental edits. Check actual copper for D001
 spacing, D004 connectivity and other findings before accepting the result.
 
 ## Version check

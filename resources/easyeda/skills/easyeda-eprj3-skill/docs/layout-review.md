@@ -57,7 +57,7 @@ findings** — existing projects behave exactly as before.
   centre distances.
 - **Equal length is not a qualification.** `R102`/`R104` compare authored copper
   length only; they say nothing about differential coupling, impedance,
-  reference planes or return paths, and client-routed copper is invisible to
+  reference planes or return paths, and copper outside the design file is invisible to
   this check.
 - **No auto-layout.** Nothing here writes `pcb.place`; the fix is always an edit
   to the design file.

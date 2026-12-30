@@ -6,7 +6,7 @@ AI authors the circuit and PCB geometry; the opt-in JavaScript PCB tools compare
 
 - **原理图**：AI 以资深电子工程师的角色设计符号位置、旋转、导线、电源符号及端口。
 - **PCB**：AI 以资深 PCB Layout 工程师的角色决定板框、封装位置、铜层、走线宽度、拐点和过孔。
-- **工具职责**：读取库几何、写入声明、校验格式、检查 ERC/DRC 和比对网表。不运行项目级自动布局。PCB 布线三选一：AI 显式声明 `pcb.tracks/vias`、EDA 客户端自动布线（`eda.js route`）、或 AI 生成布线脚本经 `eda.js run` 在客户端执行。可选 EasyEDA 客户端支持官方器件库、导入、截图、检查和已指定区域的铺铜填充。
+- **工具职责**：读取库几何、写入声明、校验格式、检查 ERC/DRC 和比对网表。不运行项目级自动布局。MakerMind 只允许写入明确的 PCB 走线和过孔，优先使用 `pcb.tracks` 和 `pcb.vias`，禁止回退到客户端内置布线器。可选 EasyEDA 客户端支持官方器件库、导入、截图、检查和已指定区域的铺铜填充。
 
 ## 快速开始
 

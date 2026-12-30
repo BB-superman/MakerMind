@@ -2205,7 +2205,6 @@ class PCB_Document
 ```
 
 - **autolayout**: `function autoLayout(): Promise<IPCB_AutoLayoutResult>;`
-- **autorouting**: `function autoRouting(props?: IPCB_AutoRoutingProps): Promise<IPCB_AutoRoutingResult>;`
 - **begincommandgroup**: `function beginCommandGroup(name?: string): Promise<IPCB_CommandGroupResult>;`
 - **cancelautojob**: `function cancelAutoJob(jobId: string): Promise<boolean>;`
 - **clearrouting**: `function clearRouting(type?: 'all' | 'net' | 'connection'): Promise<boolean>;`
@@ -2233,7 +2232,6 @@ class PCB_Document
 - **save**: `function save(): Promise<boolean>;`
 - **setcanvasorigin**: `function setCanvasOrigin(offsetX: number, offsetY: number): Promise<boolean>;`
 - **startautolayout**: `function startAutoLayout(): Promise<ISYS_JobHandle>;`
-- **startautorouting**: `function startAutoRouting(props?: IPCB_AutoRoutingProps): Promise<ISYS_JobHandle>;`
 - **startcalculatingratline**: `function startCalculatingRatline(): Promise<boolean>;`
 - **startcanvasupdatecalculation**: `function startCanvasUpdateCalculation(): Promise<boolean>;`
 - **stopcalculatingratline**: `function stopCalculatingRatline(): Promise<boolean>;`

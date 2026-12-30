@@ -487,7 +487,7 @@ function renderPlan(plan) {
   }
   L.push(`  规模  ${plan.parts} parts · ${plan.nets.length} nets`);
   if (plan.rules || plan.railWidth) {
-    L.push(`  注记  电源轨 ${plan.railWidth} mil（供客户端布线参考的电流注记）${plan.rules ? ` · DRC 规则 ${Object.entries(plan.rules).map(([k, v]) => `${k}=${v}`).join(' / ')}` : ''}`);
+    L.push(`  注记  电源轨 ${plan.railWidth} mil（供显式走线设计参考的电流注记）${plan.rules ? ` · DRC 规则 ${Object.entries(plan.rules).map(([k, v]) => `${k}=${v}`).join(' / ')}` : ''}`);
   }
   L.push(`  网络  ${plan.nets.slice(0, 14).join(' ')}${plan.nets.length > 14 ? ' …' : ''}`);
   if (plan.defaults.length) {

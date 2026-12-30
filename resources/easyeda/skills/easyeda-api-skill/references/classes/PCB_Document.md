@@ -40,17 +40,6 @@ Description
 </td></tr>
 <tr><td>
 
-[autoRouting(props)](./PCB_Document.md)
-
-</td><td>
-
-</td><td>
-
-**_(BETA)_** Auto routing
-
-</td></tr>
-<tr><td>
-
 [beginCommandGroup(name)](./PCB_Document.md)
 
 </td><td>
@@ -348,17 +337,6 @@ Set the offset coordinate of the canvas origin relative to the data origin
 </td></tr>
 <tr><td>
 
-[startAutoRouting(props)](./PCB_Document.md)
-
-</td><td>
-
-</td><td>
-
-**_(BETA)_** 以作业模型启动自动布线
-
-</td></tr>
-<tr><td>
-
 [startCalculatingRatline()](./PCB_Document.md)
 
 </td><td>
@@ -467,85 +445,6 @@ ADD since EDA v3.2.150 本接口会一直阻塞到布局结束，期间拿不到
 本接口预期将会执行较长时间，可以尝试异步处理或增加超时时限
 
 / EDA v4.1.66
-
-### autorouting
-
-# PCB\_Document.autoRouting() method
-
-> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
-Auto routing
-
-## Signature
-
-```typescript
-function autoRouting(props?: IPCB_AutoRoutingProps): Promise<IPCB_AutoRoutingResult>;
-```
-
-## Parameters
-
-<table><thead><tr><th>
-
-Parameter
-
-</th><th>
-
-Type
-
-</th><th>
-
-Description
-
-</th></tr></thead>
-<tbody><tr><td>
-
-props
-
-</td><td>
-
-[IPCB\_AutoRoutingProps](../interfaces/IPCB_AutoRoutingProps.md)
-
-</td><td>
-
-_(Optional)_ Auto routing parameter
-
-</td></tr>
-</tbody></table>
-
-## Returns
-
-Promise&lt;[IPCB\_AutoRoutingResult](../interfaces/IPCB_AutoRoutingResult.md)<!-- -->&gt;
-
-Auto routing result  cli - 阻塞到布线结束且有 900 秒硬上限，CLI 请改用 [startAutoRouting](./PCB_Document.md) 作业模型
-
-## Remarks
-
-ADD since EDA v3.2.150 If no parameters are passed in, auto routing will be performed for all unrouted nets
-
-本接口会一直阻塞到布线结束，且内部存在 900 秒硬上限（CLI 的 `--timeout` 无法覆盖），中途超时或取消都不会保留已算出的几何；需要进度与可控中断时请改用作业模型 [startAutoRouting](./PCB_Document.md)
-
-注意事项： - 本接口内部存在固定的 900 秒（15 分钟）硬上限，CLI 的 `--timeout` 参数无法覆盖该上限； - 超时或失败后，中间几何结果不会提交（超时后调用 `save()` 图元可能仍为 0/0）；作业模型同样只在作业结束、状态变为 `completed` 时提交，取消作业（[cancelAutoJob](./PCB_Document.md)<!-- -->）也会丢弃已算出的几何。需要保留结果时请让作业跑完，或用 `RoutingNets` 按网络分批布线； - `props.layers` 必须传入启用层（`layerStatus !== NOT_USED`<!-- -->），传停用层会被静默忽略 - 本接口不支持 [EPCB\_AutoRoutingOptimization.ULTRA\_FAST](../enums/EPCB_AutoRoutingOptimization.md)<!-- -->（极速引擎只能走作业模型），传入会抛 `INVALID_PARAM`
-
-/ EDA v4.1.66
-
-## Example
-
-```javascript
-// 对所有未布线的网络进行自动布线
-const result = await eda.pcb_Document.autoRouting();
-console.log('是否走完布线流程：', result.success);
-console.log(`布通网络：${result.successNetsCount}/${result.totalNetsCount}`);
-console.log('未布通网络：', result.failedNets.join('、'));
-console.log('耗时（毫秒）：', result.duration);
-
-// 指定网络进行自动布线，并忽略部分网络
-const result2 = await eda.pcb_Document.autoRouting({
-	RoutingNets: ['VCC', 'GND', 'SDA', 'SCL'],
-	ignoreNets: ['NC'],
-	cornerStyle: EPCB_AutoRoutingCornerStyle.DEGREE_45,
-	optimization: EPCB_AutoRoutingOptimization.COMPLETION,
-});
-```
 
 ### begincommandgroup
 
@@ -665,7 +564,7 @@ Promise&lt;boolean&gt;
 
 ## Remarks
 
-终止失控的自动布线 / 自动布局作业，无需等待内部截止时间； 仅适用于 [startAutoRouting](./PCB_Document.md) 与 [startAutoLayout](./PCB_Document.md) 启动的作业 ADD since EDA v4.1.79
+终止失控的自动布线 / 自动布局作业，无需等待内部截止时间； 仅适用于 [startAutoLayout](./PCB_Document.md) 启动的作业 ADD since EDA v4.1.79
 
 ### clearrouting
 
@@ -1047,7 +946,7 @@ Promise&lt;[IPCB\_AutoJobSnapshot](../interfaces/IPCB_AutoJobSnapshot.md)<!-- --
 
 被调用时立刻返回，数据取自编辑器主线程缓存，不等待布线进程、布线进行中亦可调用： - `logs`<!-- -->：布线引擎基础日志（随布线过程持续累积） - `result`<!-- -->：引擎当前迭代阶段的最优解格式化数据（每次迭代替换为最新最优解） - `progress`<!-- -->：当前进度、布通率等统计数据
 
-仅适用于 [startAutoRouting](./PCB_Document.md) 与 [startAutoLayout](./PCB_Document.md) 启动的作业； 作业不存在（含编辑器页面刷新后旧 jobId 失效）时返回空快照（`logs` 为空数组、`result` / `progress` 为 `null`<!-- -->） ADD since EDA v4.1.79
+仅适用于 [startAutoLayout](./PCB_Document.md) 启动的作业； 作业不存在（含编辑器页面刷新后旧 jobId 失效）时返回空快照（`logs` 为空数组、`result` / `progress` 为 `null`<!-- -->） ADD since EDA v4.1.79
 
 ### getautojobstatus
 
@@ -1101,7 +1000,7 @@ Promise&lt;[ISYS\_JobStatus](../interfaces/ISYS_JobStatus.md) \| undefined&gt;
 
 ## Remarks
 
-返回指定作业的进度、结构化错误与中间结果是否已提交，无需靠超时猜测状态； 仅适用于 [startAutoRouting](./PCB_Document.md) 与 [startAutoLayout](./PCB_Document.md) 启动的作业 ADD since EDA v4.1.79
+返回指定作业的进度、结构化错误与中间结果是否已提交，无需靠超时猜测状态； 仅适用于 [startAutoLayout](./PCB_Document.md) 启动的作业 ADD since EDA v4.1.79
 
 ### getcalculatingratlinestatus
 
@@ -2206,150 +2105,6 @@ Promise&lt;[ISYS\_JobHandle](../interfaces/ISYS_JobHandle.md)<!-- -->&gt;
 ## Remarks
 
 立即返回作业句柄（`jobId`<!-- -->），布局过程可用 [getAutoJobStatus](./PCB_Document.md) 查询、 [cancelAutoJob](./PCB_Document.md) 取消 ADD since EDA v4.1.79
-
-### startautorouting
-
-# PCB\_Document.startAutoRouting() method
-
-> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
-以作业模型启动自动布线
-
-## Signature
-
-```typescript
-function startAutoRouting(props?: IPCB_AutoRoutingProps): Promise<ISYS_JobHandle>;
-```
-
-## Parameters
-
-<table><thead><tr><th>
-
-Parameter
-
-</th><th>
-
-Type
-
-</th><th>
-
-Description
-
-</th></tr></thead>
-<tbody><tr><td>
-
-props
-
-</td><td>
-
-[IPCB\_AutoRoutingProps](../interfaces/IPCB_AutoRoutingProps.md)
-
-</td><td>
-
-_(Optional)_ 自动布线参数
-
-</td></tr>
-</tbody></table>
-
-## Returns
-
-Promise&lt;[ISYS\_JobHandle](../interfaces/ISYS_JobHandle.md)<!-- -->&gt;
-
-自动布线作业句柄
-
-## Exceptions
-
-{<!-- -->SYS\_ApiError<!-- -->} `code === ESYS_ApiErrorCode.INVALID_PARAM`<!-- -->：极速引擎的图层相关入参结构非法，`details.field` 指向出错字段  cli - 立即返回 jobId、不阻塞；用 [getAutoJobStatus](./PCB_Document.md) 轮询进度，用 [cancelAutoJob](./PCB_Document.md) 收尾
-
-## Remarks
-
-立即返回作业句柄（`jobId`<!-- -->），任务寿命与本次调用寿命解耦；后续用 [getAutoJobStatus](./PCB_Document.md) 查询进度、[cancelAutoJob](./PCB_Document.md) 取消作业、[getAutoJobLog](./PCB_Document.md) 读取日志
-
-入参语义与 [autoRouting](./PCB_Document.md) 一致
-
-前置条件：自动布线作用于当前激活的 PCB 文档。未先打开并激活目标 PCB 时，作业可能停在 fan-out 阶段不再推进；新内核会在启动前直接抛 `DOCUMENT_NOT_ACTIVE`<!-- -->，本接口会把该错误补成带修复步骤的提示，错误码仍为 `SYS_ApiError.code === DOCUMENT_NOT_ACTIVE`
-
-提交语义：几何只在作业正常结束时提交。取消作业（[cancelAutoJob](./PCB_Document.md)<!-- -->）或外部超时导致作业中断时，已算出的走线/过孔会被丢弃；需要保住结果时请轮询到 `completed`<!-- -->，或用 `RoutingNets` 按网络分批布线
-
-入参校验：极速引擎会在启动前校验图层相关字段的结构，不合法时立即抛 [ESYS\_ApiErrorCode.INVALID\_PARAM](../enums/ESYS_ApiErrorCode.md)<!-- -->， 不会先返回 `jobId` 再在后台静默失败。覆盖 `engineConfig` 整体类型、`engineConfig.layers` 的数组形态与元素字段、 `engineConfig.classes[].layers` 与 `engineConfig.pairClasses[].layers` 的数字数组形态。 作业句柄已返回后才发现的参数问题不再抛错，只体现在 `getAutoJobStatus` 的失败状态里
-
-使用 [EPCB\_AutoRoutingOptimization.ULTRA\_FAST](../enums/EPCB_AutoRoutingOptimization.md) 时，布线配置由 `engineConfig` 提供，其它优化目标仍使用常规引擎。 两种引擎均可用 [PCB\_Document.getAutoJobStatus()](./PCB_Document.md) 查询状态。 ADD since EDA v4.1.79
-
-## Example 1
-
-```javascript
-// 从真实板况读取源数据，再填入 engineConfig
-// 1. 叠层：只取启用中的信号层，停用内层必须排除
-const layers = await eda.pcb_Layer.getAllLayers();
-const signalLayers = layers.filter(l => l.type === 'SIGNAL' && l.layerStatus === 1);
-
-// 2. 网络类：现有类可直接搬成 classes，nets 就是网络名数组
-const netClasses = await eda.pcb_Drc.getAllNetClasses();
-
-// 3. 差分对：pairs 用 name 或 positiveNet 都能匹配
-const diffPairs = await eda.pcb_Drc.getAllDifferentialPairs();
-const pairList = Array.isArray(diffPairs) ? diffPairs : Object.values(diffPairs);
-
-// 4. 规则配置：线宽 / 间距 / 过孔的实际数值都在这里
-const ruleCfg = await eda.pcb_Drc.getCurrentRuleConfiguration();
-const cfg = ruleCfg?.config ?? {};
-
-// 5. getNetRules 的 Track 存的是「规则名」，要拿这个名回 config 里查实际数值
-const netRules = await eda.pcb_Drc.getNetRules();
-const trackRuleName = (netRules.find(r => r.type === 'net' && r.name === 'VCC') ?? {}).Track;
-const trackRules = trackRuleName && trackRuleName !== 'default' ? cfg.Physics?.Track?.[trackRuleName] : undefined;
-
-// 6. 默认线宽是「按层 ID 分组」的，取首层的 defaultValue
-const firstLayerData = trackRules ? Object.values(trackRules.form?.data ?? {})[0] : undefined;
-const width = firstLayerData?.defaultValue;
-
-const job = await eda.pcb_Document.startAutoRouting({
-	optimization: EPCB_AutoRoutingOptimization.ULTRA_FAST,
-	engineConfig: {
-		layers: signalLayers.map(l => ({ id: l.id })),
-		classes: netClasses.map(c => ({ name: c.name, nets: c.nets, width })),
-		pairClasses: pairList.map(p => ({ pairs: [p.name], layers: signalLayers.map(l => l.id) })),
-	},
-});
-```
-
-## Example 2
-
-```javascript
-// 从真实板况读取源数据，再填入 engineConfig
-// 1. 叠层：只取启用中的信号层，停用内层必须排除
-const layers = await eda.pcb_Layer.getAllLayers();
-const signalLayers = layers.filter(l => l.type === 'SIGNAL' && l.layerStatus === 1);
-
-// 2. 网络类：现有类可直接搬成 classes，nets 就是网络名数组
-const netClasses = await eda.pcb_Drc.getAllNetClasses();
-
-// 3. 差分对：pairs 用 name 或 positiveNet 都能匹配
-const diffPairs = await eda.pcb_Drc.getAllDifferentialPairs();
-const pairList = Array.isArray(diffPairs) ? diffPairs : Object.values(diffPairs);
-
-// 4. 规则配置：线宽 / 间距 / 过孔的实际数值都在这里
-const ruleCfg = await eda.pcb_Drc.getCurrentRuleConfiguration();
-const cfg = ruleCfg?.config ?? {};
-
-// 5. getNetRules 的 Track 存的是「规则名」，要拿这个名回 config 里查实际数值
-const netRules = await eda.pcb_Drc.getNetRules();
-const trackRuleName = (netRules.find(r => r.type === 'net' && r.name === 'VCC') ?? {}).Track;
-const trackRules = trackRuleName && trackRuleName !== 'default' ? cfg.Physics?.Track?.[trackRuleName] : undefined;
-
-// 6. 默认线宽是「按层 ID 分组」的，取首层的 defaultValue
-const firstLayerData = trackRules ? Object.values(trackRules.form?.data ?? {})[0] : undefined;
-const width = firstLayerData?.defaultValue;
-
-const job = await eda.pcb_Document.startAutoRouting({
-	optimization: EPCB_AutoRoutingOptimization.ULTRA_FAST,
-	engineConfig: {
-		layers: signalLayers.map(l => ({ id: l.id })),
-		classes: netClasses.map(c => ({ name: c.name, nets: c.nets, width })),
-		pairClasses: pairList.map(p => ({ pairs: [p.name], layers: signalLayers.map(l => l.id) })),
-	},
-});
-```
 
 ### startcalculatingratline
 

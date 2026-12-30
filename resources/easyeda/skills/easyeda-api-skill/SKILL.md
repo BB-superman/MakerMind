@@ -22,6 +22,8 @@ metadata:
 
 # EasyEDA API Skill
 
+MakerMind PCB workflows use explicit tracks and vias. Do not start the client's built-in routing engine through any command, API or fallback. Use the editor for geometry, explicit writes, import, readback and checks. Report unresolved nets when no suitable path is available.
+
 API reference and extension-development knowledge for EasyEDA (嘉立创EDA专业版), aimed at extension developers. Use this skill when:
 
 - **Writing or reviewing an EasyEDA extension** — manifest, menus, commands, i18n, packaging

@@ -1,5 +1,9 @@
 # Changelog
 
+## MakerMind 集成修订 · 2026-12-30
+
+基于上游 2.2.13。移除客户端内置 PCB 布线入口及其回退示例，保留明确走线、过孔写入、网表回读、铺铜和检查。下方为上游版本历史。
+
 ## [2.2.13] - 2026-12-16
 
 **预置封装绑定官方 3D 模型（issue #11）：`templates/library/footprint/*.json` 新增 `model3D`（官方库同封装器件的 `3D Model` / `3D Model Title` / `3D Model Transform`），`build.js` / `add-symbol.js` / `add-footprint.js` 合成 DEVICE 文档时写入；`R0402` `R0603` `C0402` `C0603` `L0402` `L0603` `LED0603` `SMA` 在客户端可导出 3D 实体，`TP0.5` 官方库无模型。**
@@ -10,7 +14,7 @@
 
 ## [2.2.11] - 2026-11-22
 
-**布线恢复两条客户端路径：`eda.js route` 调客户端自动布线；`eda.js run` 执行 AI 自写的布线脚本（读焊盘/网络详情，`pcb_PrimitiveLine/Via.create` 画铜）。与 `pcb.tracks` 显式声明三选一，写完均过本地 routed DRC 复核。**
+上游恢复了客户端布线和脚本写入。MakerMind 仅保留脚本显式写入与 `pcb.tracks` 声明，写完均需本地 routed DRC 复核。
 
 ## [2.2.10] - 2026-11-22
 

@@ -2,10 +2,9 @@
 /**
  * cli.js — thin bridge to the LCEDA Pro / EasyEDA Pro command-line interface.
  *
- * 2.x runs the EDA client as the authority for everything it can do itself:
- * library search, component placement, auto layout / auto route, copper pour,
- * netlist export and canvas screenshots. The skill keeps only the scripts
- * that drive this bridge; the client executes the actual source operations.
+ * MakerMind uses the client to resolve parts, apply explicit geometry,
+ * fill specified copper regions, read netlists and capture screenshots.
+ * The client never chooses PCB routes.
  *
  * CLI shape (4.1.94+):
  *   lceda-pro open --path <project> --headless   -> { sessionId }

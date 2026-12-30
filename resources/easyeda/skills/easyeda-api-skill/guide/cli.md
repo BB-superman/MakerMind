@@ -322,7 +322,7 @@ easyeda-pro open --path "C:\Users\username\Documents\EasyEDA-Pro\projects\MyBoar
 easyeda-pro open --headless true
 ```
 
-Opening a project does not open its pages. Before operating document-layer primitives or starting autorouting, open the target schematic page or PCB with [`DMT_EditorControl.openDocument()`](../reference/pro-api.dmt_editorcontrol.opendocument) and wait for `waitForDocumentReady()`; the document-layer APIs act on the open document.
+Opening a project does not open its pages. Before operating document-layer primitives, open the target schematic page or PCB with [`DMT_EditorControl.openDocument()`](../reference/pro-api.dmt_editorcontrol.opendocument) and wait for `waitForDocumentReady()`; the document-layer APIs act on the open document.
 
 Use `session list` to see all currently existing sessions:
 
@@ -471,7 +471,7 @@ easyeda-pro invoke --session $S --code-file probe.js
 | --- | --- |
 | `--ext-uuid <id>` | Extension id. Defaults to `eda`, the editor's built-in extension, which grants full external-interaction permissions (reading and writing local files, accessing system interfaces). Only set it when invoking a function registered by another extension |
 | `--code-file <file>` | Read the source from a file instead of `--code`; `-` reads stdin. Use it for any large or generated source |
-| `--timeout <ms>` | Timeout of a single invocation. Defaults to `60000`, maximum `86400000`. Increase it appropriately for time-consuming tasks such as batch operations and autorouting. On expiry the CLI returns `REQUEST_TIMEOUT`: it stops waiting but does not interrupt the running code, whose late result is discarded |
+| `--timeout <ms>` | Timeout of a single invocation. Defaults to `60000`, maximum `86400000`. Increase it appropriately for time-consuming tasks such as batch operations. On expiry the CLI returns `REQUEST_TIMEOUT`: it stops waiting but does not interrupt the running code, whose late result is discarded |
 | `--args <json>` | Arguments passed to the code as `__CLI__.args`. Must be a JSON object; omit it to leave `__CLI__.args` undefined |
 
 ::: tip
@@ -1122,11 +1122,13 @@ await eda.pcb_Document.save(); // PCB
 
 ### XII. Designing the PCB
 
-The PCB side follows a flow similar to the schematic: draw the board outline, import changes from the schematic, place the components, and autoroute.
+The PCB side follows a flow similar to the schematic: draw the board outline, import changes from the schematic, place the components, and write explicit tracks and vias.
 
 Component placement is the caller's job: compute the coordinates yourself (for example a grid inside the outline, or groups by functional block) and place or move parts with the document-layer APIs (`PCB_PrimitiveComponent.create()` / `modify()`). The schematic side works the same way -- choose component coordinates and wire vertices yourself (`SCH_SourcePrimitiveComponent.add` / `SCH_SourcePrimitiveWire.add`); wire endpoints must match pin coordinates exactly.
 
-Autoroute with the ultra-fast engine: pass `optimization: 2` (`EPCB_AutoRoutingOptimization.ULTRA_FAST`), which is markedly faster than the other optimization targets. `engineConfig` controls layer directions, net-class widths and differential-pair rules; on the ultra-fast engine `RoutingNets` / `cornerStyle` / `layers` / `ignoreNets` are ignored.
+MakerMind requires explicit PCB paths. If a candidate cannot be completed,
+keep the copy and report unresolved nets. Never start a built-in routing job
+as a fallback. Check actual copper, not just the imported netlist.
 
 <!-- eslint-skip -->
 ```javascript
@@ -1147,26 +1149,8 @@ const outline = await eda.pcb_PrimitivePolyline.create('', 11, poly, 10, false);
 //    force = true skips the confirmation dialogs and waits for the import to finish
 await eda.pcb_Document.importChanges(undefined, true);
 
-// 4. Autoroute: ULTRA_FAST (optimization: 2) is the recommended engine;
-//    the job returns immediately, then poll until it ends
-async function runAutoJob(start) {
-	const { jobId } = await start();
-	for (;;) {
-		const status = await eda.pcb_Document.getAutoJobStatus(jobId);
-		if (!status)
-			throw new Error(`auto job ${jobId} not found`);
-		if (status.state === 'completed' || status.state === 'failed' || status.state === 'canceled')
-			return { jobId, status, snapshot: await eda.pcb_Document.getAutoJobLog(jobId) };
-		await new Promise((resolve, reject) => {
-			if (!eda.sys_Timer.setTimeoutTimer(`poll-${jobId}`, 1000, resolve))
-				reject(new Error('failed to schedule the next poll'));
-		});
-	}
-}
-
-const route = await runAutoJob(() => eda.pcb_Document.startAutoRouting({ optimization: 2 }));
-if (route.status.state !== 'completed')
-	return { outline: outline.getState_PrimitiveId(), route };
+// 4. Save the imported copy. Placement and explicit copper are separate steps.
+//    An import alone does not establish routed connectivity.
 
 // 5. Zoom to the board outline and take a screenshot
 await eda.pcb_Document.zoomToBoardOutline();
@@ -1174,7 +1158,7 @@ const img = await eda.dmt_EditorControl.getCurrentRenderedAreaImage(pcbTabId);
 await eda.sys_FileSystem.saveFileToFileSystem(DIR + 'pcb.png', img);
 
 await eda.pcb_Document.save();
-return { outline: outline.getState_PrimitiveId(), route, imgSize: img.size };
+return { outline: outline.getState_PrimitiveId(), imgSize: img.size };
 ```
 
 ```json
@@ -1182,17 +1166,10 @@ return { outline: outline.getState_PrimitiveId(), route, imgSize: img.size };
 	"ok": true,
 	"value": {
 		"outline": "24275a39b9fc526f",
-		"route": {
-			"jobId": "6b2f9a71",
-			"status": { "jobId": "6b2f9a71", "state": "completed", "progress": 100, "partial": false },
-			"snapshot": { "logs": [], "result": null, "progress": null }
-		},
 		"imgSize": 124914
 	}
 }
 ```
-
-A timeout, failure, or `cancelAutoJob()` discards the computed geometry; only `state: 'completed'` commits it. `getAutoJobStatus(jobId)` reports `state` (`queued` / `running` / `completed` / `canceled` / `failed`) plus `progress`, `error` and `partial`, and `getAutoJobLog(jobId)` returns `{ logs, result, progress }`.
 
 After routing, run [`PCB_Drc.check()`](../reference/pro-api.pcb_drc.check) to confirm connectivity:
 
@@ -1614,7 +1591,7 @@ create project (API) → collect library documents (API + read disk) → generat
 | Schematic checks | [SCH_Drc](../reference/pro-api.sch_drc) [SCH_Netlist](../reference/pro-api.sch_netlist) [SCH_ManufactureData](../reference/pro-api.sch_manufacturedata) | `check` `getNetlistFile` `getBomFile` `getPngFile` |
 | Schematic documents | [SCH_Document](../reference/pro-api.sch_document) | `save` `getPrimitiveAtPoint` `getPrimitivesInRegion` |
 | PCB primitives | [PCB_PrimitiveComponent](../reference/pro-api.pcb_primitivecomponent) [PCB_PrimitiveLine](../reference/pro-api.pcb_primitiveline) [PCB_PrimitivePolyline](../reference/pro-api.pcb_primitivepolyline) | `create` and others |
-| PCB documents | [PCB_Document](../reference/pro-api.pcb_document) | `save` `importChanges` `startAutoRouting` `getAutoJobStatus` `getAutoJobLog` `cancelAutoJob` `zoomToBoardOutline` |
+| PCB documents | [PCB_Document](../reference/pro-api.pcb_document) | `save` `importChanges` `getAutoJobStatus` `getAutoJobLog` `cancelAutoJob` `zoomToBoardOutline` |
 | PCB checks / exports | [PCB_Drc](../reference/pro-api.pcb_drc) [PCB_ManufactureData](../reference/pro-api.pcb_manufacturedata) [PCB_Net](../reference/pro-api.pcb_net) | `check` `getGerberFile` `get3DFile` `getAllNetsName` |
 | Files | [SYS_FileSystem](../reference/pro-api.sys_filesystem) | `saveFileToFileSystem` `readFileFromFileSystem` `listFilesOfFileSystem` |
 | Environment | [SYS_Environment](../reference/pro-api.sys_environment) | `isClient` `getEditorCurrentVersion` `getUserInfo` |

@@ -20,3 +20,28 @@ test("whole-board choice rejects shorter incomplete or unverified routes",()=>{
 test("different baselines cannot compete",()=>{
   assert.throws(()=>compareRoutes([{report},{report:{...report,scope:{fingerprint:"y"}}}]),/Different/);
 });
+
+import {edgeGap,reviewCopper} from "../../resources/easyeda/skills/makermind-hardware/scripts/copper-review.mjs";
+test("round track ends, crossings, layer filtering and six mil boundary",()=>{
+  const a={a:[0,0],b:[10,0],width:4};
+  assert.equal(edgeGap(a,{a:[5,-2],b:[5,2],width:6}),-5);
+  assert.equal(edgeGap(a,{a:[13,4],b:[20,4],width:2}),2);
+  const line=(netName,startY,layerId=1)=>'{"type":"LINE"}||'+JSON.stringify({
+    netName,startY,endY:startY,startX:0,endX:10,layerId,width:4})+"|";
+  const text=['{"type":"DOCHEAD"}||{"docType":"PCB"}|',line("A",0),line("B",10),line("A",1),line("C",0,2)].join("\n");
+  const result=reviewCopper(text,{pcb:{components:{}}},[]);
+  assert.equal(result.tracks,4);
+  assert.deepEqual(result.conflicts.map(c=>c.gapMil),[5]);
+  assert.equal(compareRoutes([{name:"gap",report:{...report,copperReview:result}}]).prePourCandidate,null);
+});
+test("embedded rect rotation explains a discrepancy without clearing the original error",()=>{
+  const pad=(num,centerY)=>'{"type":"PAD"}||'+JSON.stringify({num,centerX:0,centerY,padAngle:90,
+    defaultPad:{padType:"RECT",width:16,height:32}})+"|";
+  const text=['{"type":"DOCHEAD"}||{"docType":"FOOTPRINT","uuid":"fp"}|',pad(1,0),pad(2,32)].join("\n");
+  const native={pcb:{components:{u:{props:{Designator:"U2",Footprint:"fp"}}}}};
+  const errors=[{kind:"INTRA",a:"U2.1",b:"U2.2",gap:0}];
+  const [result]=reviewCopper(text,native,errors).intra;
+  assert.equal(result.state,"disputed");
+  assert.equal(result.originalMm,0);
+  assert.equal(result.lowerMm,16*0.0254);
+});

@@ -1,5 +1,5 @@
 import {verifyRegions} from "./c3-regions.mjs";
-import {officialScripts,routeScope,measureRoutes,assessRoute} from "./c3-tools.mjs";
+import {officialScripts,routeScope,measureRoutes,assessRoute,reviewCopper} from "./c3-tools.mjs";
 import {existsSync,readFileSync,writeFileSync} from "node:fs";
 import {join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -63,6 +63,7 @@ export function reviewRouting(work,base,geometryRoot=base){
     nativePins:native.matchedPins,pinDifferences:native.pins,missingParts:native.parts,
     nativeDrc:snapshot.check.state,counts:drc.counts,drcErrors:drc.errors,drcWarnings:drc.warnings,
     findings:count(drc.findings,"code"),padErrors:count(pads.errors,"kind"),padWarnings:pads.warnings.length,
+    copperReview:reviewCopper(text,snapshot,pads.errors,scope.rules.trackGapMil),
     trackClearance:pads.errors.filter(x=>x.kind==="TRACK_CLEAR"),
     antennaKeepoutMil:zone,antennaConflicts:hits,productionEligible:false};
   result.failures=assessRoute(result);

@@ -1,3 +1,4 @@
+export {reviewCopper} from "./copper-review.mjs";
 import {createHash} from "node:crypto";
 
 export function routeScope(design,geometry,placement,source){
@@ -45,6 +46,8 @@ export function assessRoute(r){
   if(!r.netMatch||r.nativePins!==s.pins||r.pinDifferences.length||r.missingParts.length)failures.push("netlist");
   if(r.nativeDrc!=="passed")failures.push("nativeDRC");
   if(!r.regionsVerified||r.antennaConflicts.length)failures.push("antenna");
+  if(r.copperReview&&(r.copperReview.tracks!==c.tracks||r.copperReview.conflicts.length))
+    failures.push("independentTrackGap");
   if(r.drcErrors!==0)failures.push("clearance");
   failures.push(...Object.keys(r.padErrors));
   if(!Number.isFinite(c.mm)||c.mm<=0||c.tracks!==r.counts.tracks||c.vias!==r.counts.vias||

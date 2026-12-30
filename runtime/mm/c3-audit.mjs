@@ -57,8 +57,14 @@ export function auditBoard(v,result){
     "原生 DRC "+(native?.check.state??"未知")+"，完成网络 "+(review?.router.successNetsCount??"未知"),pcb,"route-input.json","route-review.json","native-placement.json");
   add("antenna","MakerMind",status(review?.regionsVerified&&review.antennaConflicts.length===0),
     "天线预留区走线与过孔冲突 "+(review?.antennaConflicts.length??"未知"),"route-review.json");
-  add("spacing","drc.js / padcheck.js",status(review?.drcErrors===0&&!Object.keys(review.padErrors).length),
-    "独立 DRC "+(review?.drcErrors??"未知")+"，焊盘及走线 "+JSON.stringify(review?.padErrors??null),"route-review.json");
+  const copper=review?.copperReview;
+  const gapOK=copper&&copper.tracks===review.counts.tracks&&!copper.conflicts.length;
+  const worst=copper?.conflicts.reduce((a,b)=>!a||b.gapMil<a.gapMil?b:a,null);
+  const details=copper?"，走线复核 "+copper.tracks+"/"+review.counts.tracks+
+    "，封装间距争议 "+copper.intra.filter(p=>p.state==="disputed").length+
+    (worst?"，最小异网间距 "+worst.lines.map(l=>l.net).join(" / ")+" "+worst.gapMil.toFixed(3)+" mil":""):"，缺独立线距复核";
+  add("spacing","drc.js / padcheck.js / MakerMind",status(review?.drcErrors===0&&!Object.keys(review.padErrors).length&&gapOK),
+    "独立 DRC "+(review?.drcErrors??"未知")+"，焊盘及走线 "+JSON.stringify(review?.padErrors??null)+details,"route-review.json");
   add("copper","MakerMind","unverified",review?.counts.pours?"需复核铺铜及回流":"未铺铜","route-review.json");
   const simFile="interface-spice.json",sim=source(simFile);
   const inputs=["design.json","native-placement.json",pcb];

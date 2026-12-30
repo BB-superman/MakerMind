@@ -15,7 +15,8 @@ def measure(raw):
     if raw.lstrip().startswith(b"(kicad_pcb"):
         text = raw.decode("utf8")
         count = lambda tag: len(re.findall(r"\("+tag+r"\s", text))
-        layers = re.findall(r'\(\d+\s+"?[^\s"]+\.Cu"?\s+(?:signal|power|mixed|jumper)', text)
+        # Legacy KiCad boards can name inner copper GND or VCC.
+        layers = re.findall(r'\(\d+\s+(?:"(?:[^"\\]|\\.)*"|[^\s"]+)\s+(?:signal|power|mixed|jumper)\b', text)
         return [count("(?:module|footprint)"),count("pad"),count("segment"),count("via"),len(layers)]
     board = ET.fromstring(raw).find("drawing/board")
     packages = {(lib.get("name"),p.get("name")):len(p.findall("smd"))+len(p.findall("pad"))

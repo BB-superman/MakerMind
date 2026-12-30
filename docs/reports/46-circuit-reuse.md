@@ -19,3 +19,5 @@
 ## 本轮验证
 
 60ad8d0b 在 Windows、Node 24.24.0 隔离桌面使用 gpt_pro / gpt-6.3-astra。输入 USB 供电、OLED、SHT30 的桌面温湿度计并锁定屏幕及 USB，确认立项 V1。追加右侧温标按键并保存 V2。重启后通过同会话 IPC 读取相同计划 ID、九个任务、两项锁定与右侧开孔影响。日志 local-data/definition14.log、restart14.log。立项版本独立于 EDA 工程，未执行整机布板，未产生云端写入。
+
+3c805a3a 再次用桌面端从 V1 追加到 V2，计划显示三条可选电路参考和原锁定项，未自动写入器件。见 local-data/definition15.log。45 项定向测试通过。Windows 测试包 MakerMind-M13.1-Online-3c805a3a-Windows-x64.zip，385325381 字节，全量解码通过，SHA-256 F354D8589DDFAF8F490516282F3B7F97CB3AE4B683362034C8D6823DA8575E3A。

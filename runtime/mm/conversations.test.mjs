@@ -249,3 +249,38 @@ test("online creation binds the verified UUID and never replays an uncertain cre
   assert.equal(calls,1)
  }
 })
+
+test("rechecking after model loss keeps choices read-only and refuses changed device identities",async t=>{
+ const {open,wish}=await setup(t)
+ const chat=open()
+ await chat.action({scope,action:"home"})
+ chat.prepare(scope,confirm.text)
+ chat.onlineLookup=async()=>[]
+ const request={...confirm,action:"preview-online"}
+ let identity="u"
+ const preview=async()=>({plan:{recipe:"divider"},preview:{items:[
+   {id:"R1",candidates:[{code:"C1"},{code:"C2",uuid:identity}]}
+ ],unresolved:[]}})
+ wish.prepareOnlineWish=preview
+ const s=await chat.action(request)
+ await chat.action({...confirm,taskId:s.taskId,action:"choose-part",ref:"R1",code:"C2"})
+ await chat.action({...confirm,taskId:s.taskId,action:"approve-parts"})
+ wish.prepareOnlineWish=async()=>{throw Error("offline")}
+ await chat.action(request)
+ const restored=open()
+ restored.onlineLookup=chat.onlineLookup
+ const retained=restored.state(scope)
+ assert.equal(retained.onlineParts.stale,true)
+ assert.equal(retained.onlineParts.approved,false)
+ assert.equal(retained.onlineParts.items[0].choice,"C2")
+ await assert.rejects(restored.action({...confirm,taskId:retained.taskId,action:"approve-parts"}))
+ wish.prepareOnlineWish=preview
+ await restored.action(request)
+ assert.equal(retained.onlineParts.items[0].choice,"C2")
+ assert.ok(!retained.onlineParts.approved)
+ identity="other"
+ await restored.action(request)
+ assert.equal(retained.onlineParts.items[0].choice,undefined)
+ assert.equal(retained.onlineParts.items[0].priorCode,"C2")
+ await assert.rejects(restored.action({...confirm,taskId:retained.taskId,action:"approve-parts"}))
+})

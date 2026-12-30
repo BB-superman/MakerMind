@@ -864,6 +864,11 @@ export class WishService {
         );
         break;
       } catch (error) {
+        if (signal.aborted) throw signal.reason;
+        if (error?.status || error?.code === "ABORT_ERR") throw error;
+        if (error?.name === "TimeoutError" || error?.message === "fetch failed" ||
+            /^(ECONN|ENET|EAI_|ENOTFOUND|UND_ERR_)/.test(error?.cause?.code || error?.code || ""))
+          throw Error("无法连接云端模型，请检查网络和模型服务后重试。需求已保留。", { cause: error });
         const canRepair =
           attempt < 3 &&
           !signal.aborted &&

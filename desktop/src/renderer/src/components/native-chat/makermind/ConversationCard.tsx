@@ -14,11 +14,13 @@ type Conversation = {
   onlineParts?: {
     name: string
     modelId: string
+    stale?: boolean
     approved?: boolean
     items: Array<{
       id: string
       reason?: string
       choice?: string
+      priorCode?: string
       candidates?: Array<{ code: string; name: string; packageName: string; description?: string }>
     }>
   }
@@ -248,17 +250,20 @@ export function ConversationCard({
           </select>
           {parts && parts.modelId === selected && parts.name === name.trim() &&
             (text ?? state.text) === state.text && (
-              <fieldset disabled={pending || state.mode === 'discussion'} className="space-y-2">
-                <legend>{parts.approved ? '已确认器件清单' : '在线候选 · 默认推荐首项'}</legend>
+              <fieldset disabled={pending || parts.stale || state.mode === 'discussion'} className="space-y-2">
+                <legend>{parts.stale ? '上次选型 · 请重新预检' : parts.approved ? '已确认器件清单' : '在线候选 · 默认推荐首项'}</legend>
                 {parts.items.map((row) => (
                   <label key={row.id} className="block text-xs">
                     {row.id} {row.reason}
                     {row.candidates && (
                       <select
                         className="block w-full rounded border bg-background p-1"
-                        value={row.choice}
+                        value={row.choice ?? ''}
                         onChange={(e) => void action('choose-part', row.id, e.target.value)}
                       >
+                        {!row.choice && (
+                          <option value="" disabled>原选型 {row.priorCode} 未核实，请重新选择</option>
+                        )}
                         {row.candidates.map((c) => (
                           <option key={c.code} value={c.code}>
                             {c.code} · {c.name} · {c.packageName} {c.description}

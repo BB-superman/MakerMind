@@ -36,3 +36,13 @@ test('failed online authoring leaves no draft and permits another attempt',async
   assert.deepEqual(readdirSync(root),[])
  }finally{rmSync(root,{recursive:true,force:true})}
 })
+test('network loss does not send a repair request to an unreachable model',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'mm-outage-'))
+ try{
+  let calls=0
+  const service=new WishService({root,complete:async()=>{calls++;throw TypeError('fetch failed')}})
+  service.recipes=[]
+  await assert.rejects(service.prepareOnlineWish({},'分压器','RC'),/无法连接云端模型/)
+  assert.equal(calls,1)
+ }finally{rmSync(root,{recursive:true,force:true})}
+})

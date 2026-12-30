@@ -170,7 +170,7 @@ export class Conversations {
     if (s.running) throw Error("当前会话正在生成");
     if (action === "choose-part" || action === "approve-parts") {
       const list = s.onlineParts;
-      if (!list || s.kind !== "none" || s.mode !== "auto" || s.stage !== "proposal" ||
+      if (!list || list.stale || s.kind !== "none" || s.mode !== "auto" || s.stage !== "proposal" ||
           taskId !== s.taskId || list.taskId !== taskId || modelId !== list.modelId ||
           s.text !== text || list.text !== text || list.name !== name?.trim())
         throw Error("需求或预检已变化，请重新预检");
@@ -215,7 +215,7 @@ export class Conversations {
     }
     const online = action === "generate-online";
     const list = s.onlineParts;
-    if (online && (!this.onlineGenerate || !list?.approved || s.onlineWrite || s.kind !== "none" ||
+    if (online && (!this.onlineGenerate || !list?.approved || list.stale || s.onlineWrite || s.kind !== "none" ||
         s.stage !== "proposal" || taskId !== list.taskId || taskId !== s.taskId ||
         modelId !== list.modelId || s.text !== text || text !== list.text || !list.name ||
         name?.trim() !== list.name || list.name.length > 100))
@@ -232,8 +232,11 @@ export class Conversations {
     if (typeof text !== "string" || !text.trim() || text.length > 4000)
       throw Error("请填写 1 到 4000 字的需求");
     const cfg = this.models().find((m) => m.id === modelId && m.enabled !== false);
-    if (!online) delete s.onlineParts;
     const previewOnly = action === "preview-online";
+    const previous = previewOnly && list && list.modelId === modelId &&
+      list.name === (name?.trim() || "在线预检") && list.text === text.trim() ? list : null;
+    if (previous) s.onlineParts = {...previous, approved:false, stale:true};
+    else if (!online) delete s.onlineParts;
     Object.assign(s, {
       previewOnly,
       text: text.trim(),
@@ -285,7 +288,14 @@ export class Conversations {
           s.onlineParts = {
             name: name?.trim() || "在线预检", taskId:s.taskId, modelId, text:s.text, plan,
             parts:prepared?.skeleton?.parts, schematic:prepared?.skeleton?.sch,
-            items: preview.items.map(row => ({...row, choice:row.candidates?.[0]?.code})),
+            items: preview.items.map(row => {
+              const prior = previous?.items.find(item => item.id === row.id);
+              const old = prior?.candidates?.find(c => c.code === prior.choice);
+              if (!old) return {...row, choice:row.candidates?.[0]?.code};
+              const match = row.candidates?.find(c => ["code","uuid","symbol","footprint","packageName"]
+                .every(key => c[key] === old[key]));
+              return {...row, choice:match?.code, priorCode:match ? undefined : old.code};
+            }),
           };
           const rows = preview.items.map(item => item.id + " " + (item.reason ||
             item.candidates.length + " 个候选（含 " + item.candidates[0].code + "）"));

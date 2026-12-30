@@ -1,5 +1,5 @@
 import {circuitReferences} from "./circuit-references.mjs";
-import {basis} from "./functional-wish.mjs";
+import {basis,signalGoal} from "./functional-wish.mjs";
 import {createHash,randomUUID} from "node:crypto";
 export const digest = data => createHash("sha256").update(JSON.stringify(data)).digest("hex");
 export function scale(text) {
@@ -33,7 +33,8 @@ export function confirmedBench(items) {
 export function develop(record,projectVersion,previous) {
   const items=record.items.filter(i=>i.confirmed);
   const text=items.map(i=>i.text).join("，");
-  const passive=/分压|RC.*滤波|低通|无主控/i.test(text)&&!/温湿度计/.test(text);
+  const goal=signalGoal(text);
+  const passive=goal || /分压|RC.*滤波|低通|无主控/i.test(text)&&!/温湿度计/.test(text);
   const button=items.some(i=>!i.lock && /按键|按钮/.test(i.text) &&
     !/(?:不要|无需|不需要|不增加|取消|移除|删除|禁止).*(?:按键|按钮)/.test(i.text));
   const opening=button && /右侧|左侧|开孔/.test(text);
@@ -63,7 +64,7 @@ export function develop(record,projectVersion,previous) {
   };
   add("requirements","核对确认项及需求冲突",[],"requirements");
   if(passive){
-    add("calculate",/分压/.test(text)?"计算分压与阻值":"计算 RC 截止频率",["requirements"],"selection");
+    add("calculate",goal==="divider" || /分压/.test(text)?"计算分压与阻值":"计算 RC 截止频率",["requirements"],"selection");
     add("simulation","固定测试台仿真与手算对照",["calculate"],"selection");
   }else{
     add("selection",button?"复核 GPIO 和按键兼容性":"多模块选型与兼容检查",["requirements"],"selection","能力待接入 · 多模块接口和引脚验证");

@@ -38,3 +38,14 @@ test("divider reads component counts without borrowing unrelated quantities",()=
     assert.equal(bench("分压器，5V 输入，"+phrase+"，输出 2.5V"),undefined)
   }
 })
+
+test("functional signal goals preview the relevant bench without inventing component values",()=>{
+  for(const [text,title] of [["把 5V 降到 2.5V 给 ADC 采样","计算分压与阻值"],["过滤传感器信号中的高频噪声","计算 RC 截止频率"]]){
+    const tasks=develop(record(text),"draft").tasks;
+    assert.equal(tasks.find(t=>t.taskId==="calculate").title,title);
+    assert.ok(tasks.some(t=>t.taskId==="simulation"));
+    assert.ok(!tasks.some(t=>t.taskId==="firmware"));
+    assert.equal(bench(text),undefined);
+  }
+  assert.ok(develop(record("做一个温湿度计，过滤传感器信号中的高频噪声"),"draft").tasks.some(t=>t.taskId==="firmware"));
+});

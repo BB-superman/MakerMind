@@ -26,3 +26,10 @@ export function recommendBench(recipe, parts, wish, inputVoltage) {
 export function basis(items) {
   return JSON.stringify(items.filter(i=>i.confirmed && !i.benchRequest).map(i=>[i.id,i.text,i.lock]));
 }
+
+// Classify the intended analysis only. Component values come from the approved recipe.
+export function signalGoal(text) {
+  if (/温湿度计|整机|固件|ESP32|STM32|单片机|电机驱动/i.test(text)) return;
+  if (/(?:降到|降至|分压到|分压至).*ADC|ADC.*(?:分压|衰减|降到|降至)/i.test(text)) return "divider";
+  if (/(?:过滤|滤除|抑制).*高频噪声/.test(text)) return "lowpass";
+}

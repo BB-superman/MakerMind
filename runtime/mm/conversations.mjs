@@ -1,3 +1,4 @@
+import {signalGoal} from "./functional-wish.mjs";
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { normalizeProjectPath } from "./project-library.mjs";
@@ -7,7 +8,7 @@ export function intent(text) {
   if (/^(为什么|怎么|如何|能否|可以吗|解释|讨论|假如|如果)|[?？]$/.test(text)) return "discussion";
   if (/检查|审计|体检|DRC|ERC/i.test(text)) return "review";
   if (/新增|增加|更换|修改|改成|改为|移动|调整|删除/.test(text)) return "change";
-  if (/设计|生成|制作|新建|搭建|创建|做一|做个|画一|(?:降到|降至|分压到).*ADC|(?:过滤|滤除|抑制).*高频噪声|build |create |design /i.test(text))
+  if (signalGoal(text) || /设计|生成|制作|新建|搭建|创建|做一|做个|画一|build |create |design /i.test(text))
     return "create";
   return /工程|器件|电阻|引脚|网络|清单|BOM/i.test(text) ? "query" : "chat";
 }

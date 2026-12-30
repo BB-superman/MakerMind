@@ -23,7 +23,8 @@ export function boardSnapshot(result){
   const design=read("design.json"),native=read("native-placement.json"),review=read("route-review.json");
   const hash=file=>createHash("sha256").update(readFileSync(join(dir,file))).digest("hex");
   return {
-    parts:Object.fromEntries(design.parts.map(({id,ic,value,pins})=>[id,{ic,value,pins}])),
+    parts:Object.fromEntries(design.parts.map(({id,ic,lcsc,value,pins})=>
+      [id,{ic,value,pins,...(lcsc&&/^[RC]\d+$/.test(id)?{lcsc}:{})}])),
     poses:Object.fromEntries(native.placement.map(c=>[c.ref,c.at])),
     geometry:Object.fromEntries(native.placement.map(c=>[c.ref,[c.layer,c.pads.map(p=>[p.num,p.net,...p.at]).sort()]])),
     board:design.board,counts:review.counts,copper:review.copper?.byNet,

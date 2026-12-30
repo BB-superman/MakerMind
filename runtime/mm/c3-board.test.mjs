@@ -36,3 +36,12 @@ test("shared sensor and display bus plus strap and unit key connections",()=>{
   assert.equal(m[49],"GND");
   assert.equal(c3Board(read,{address:0x45}).design.parts.find(p=>p.id==="R3").pins[2],"3V3");
 });
+
+test("catalog binding keeps electrical intent and rejects mismatched package, value or duplicate",()=>{
+  const item={ref:"R5",mpn:"0603WAF1002T5E",code:"C25804",packageName:"R0603",description:"10kΩ ±1% 100mW"};
+  const build=(...passives)=>c3Board(read,{passives}).design.parts.find(p=>p.id==="R5");
+  assert.deepEqual(build(item),{id:"R5",ic:item.mpn,lcsc:item.code,value:"10k",pins:parts.R5.pins});
+  for(const changes of [{packageName:"R0402"},{description:"100kΩ"},{code:""}])
+    assert.throws(()=>build({...item,...changes}),/R5/);
+  assert.throws(()=>build(item,item),/R5/);
+});

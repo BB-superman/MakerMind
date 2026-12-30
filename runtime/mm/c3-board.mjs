@@ -29,6 +29,16 @@ export function c3Board(read,options={}){
     d.parts.push(...items);
     d.blocks.push({title,parts:items.map(p=>p.id)});
   }
+  for(const item of options.passives??[]){
+    const p=d.parts.find(p=>p.id===item.ref);
+    if(!p||!["CAP","RES"].includes(p.symbol)||p.footprint!==item.packageName||
+      !item.description.split(/\s+/).includes(p.symbol==="RES"?p.value+"Ω":p.value)||
+      !/^C\d+$/.test(item.code)||!item.mpn)throw Error("阻容建议不匹配 "+item.ref);
+    p.ic=item.mpn;
+    p.lcsc=item.code;
+    delete p.symbol;
+    delete p.footprint;
+  }
   const place={};
   let y=1600;
   for(const block of d.blocks){
@@ -73,7 +83,7 @@ export async function buildC3(service,options={}){
     verifyC3Geometry(design,g);
   },place);
   await service.runOfficialScript("eda.js",["netlist","--dir",candidatePath,"--out",join(work,"readback.json")],signal);
-  const check=verifySensorNetlist(design,read("readback"),packages);
+  const check=verifySensorNetlist(design,read("readback"),{...packages,...Object.fromEntries((options.passives??[]).map(p=>[p.ref,p.packageName]))});
   const {schDrc,erc,lint}=read("build-report");
   const verified=check.match&&schDrc?.passed===true&&erc?.errors?.length===0&&lint?.errors===0;
   save("verification",{check,verified,schDrc,erc,layout:lint.findings,productionEligible:false});

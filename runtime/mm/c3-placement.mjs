@@ -80,6 +80,30 @@ export function placeC3(design,geometry,{locked={},side="right"}={}){
     productionEligible:false};
 }
 
+export function reviewPassiveBindings(design,snapshot){
+  const rows=[];
+  for(const part of design.parts){
+    if(!part.lcsc||!/^[RC]\d+$/.test(part.id))continue;
+    const ref=part.id,issues=[],size=ref==="C1"?"0402":"0603";
+    const expectedValue=part.value+(ref.startsWith("R")?"Ω":"");
+    const pinsMatch=pins=>pins.length===2&&["1","2"].every(n=>
+      pins.some(p=>String(p.number??p.num)===n&&p.net===part.pins[n]));
+    for(const side of ["sch","pcb"]){
+      const found=Object.values(snapshot[side]?.components??{}).filter(c=>c.props.Designator===ref);
+      if(found.length!==1){issues.push(side+" count");continue}
+      const {props,pinInfoMap}=found[0];
+      for(const [key,value] of Object.entries({"Supplier Part":part.lcsc,"Manufacturer Part":part.ic,
+          "Supplier Footprint":size,Value:expectedValue})){
+        if(props[key]!==value)issues.push(side+" "+key);
+      }
+      if(!pinsMatch(Object.values(pinInfoMap??{})))issues.push(side+" pins");
+    }
+    if(!pinsMatch(snapshot.placement.find(c=>c.ref===ref)?.pads??[]))issues.push("physical pads");
+    rows.push({ref,code:part.lcsc,mpn:part.ic,size,issues});
+  }
+  return rows;
+}
+
 export function placementReview(design,geometry,snapshot){
   const issues=[],seen=new Set();
   let pads=0,maxOffsetMil=0;
@@ -108,6 +132,8 @@ export function placementReview(design,geometry,snapshot){
   if(seen.size!==snapshot.placement.length||seen.size!==design.parts.length)issues.push("component count");
   const violations={};
   for(const v of snapshot.check.violations)violations[v.errorType]=(violations[v.errorType]??0)+1;
-  return {components:seen.size,pads,maxOffsetMil,issues,placementMatches:!issues.length,
+  const bindings=reviewPassiveBindings(design,snapshot);
+  for(const row of bindings)for(const reason of row.issues)issues.push(row.ref+" "+reason);
+  return {bindings,components:seen.size,pads,maxOffsetMil,issues,placementMatches:!issues.length,
     nativeState:snapshot.check.state,violations,productionEligible:false};
 }

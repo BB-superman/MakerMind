@@ -34,3 +34,25 @@ test("both native region IDs must retain the locked boundary and all exclusions"
   assert.ok(!check(text.replace("COPPER","OTHER")));
   assert.ok(!check(text.replace("10,30","10,10")));
 });
+
+test("bound resistors must match both native documents and physical copper",()=>{
+  const part={id:"R5",value:"10k",ic:"0603WAF1002T5E",lcsc:"C25804",pins:{1:"EN",2:"3V3"}};
+  const d={parts:[part],pcb:{place:{R5:[0,0,0]}}};
+  const pads=Object.entries(part.pins).map(([num,net])=>({num,net,at:[Number(num),0]}));
+  const g={footprints:[{ref:"R5",pads}]};
+  const doc=()=>({components:[{props:{Designator:"R5","Supplier Part":part.lcsc,
+    "Manufacturer Part":part.ic,"Supplier Footprint":"0603",Value:"10kΩ"},pinInfoMap:structuredClone(pads)}]});
+  const snap={sch:doc(),pcb:doc(),placement:[{ref:"R5",layer:1,at:[0,0,0],pads:structuredClone(pads)}],
+    check:{state:"passed",violations:[]}};
+  assert.equal(placementReview(d,g,snap).placementMatches,true);
+  for(const side of ["sch","pcb"]){
+    for(const key of ["Supplier Part","Manufacturer Part","Supplier Footprint","Value"]){
+      const wrong=structuredClone(snap);
+      wrong[side].components[0].props[key]="wrong";
+      assert.ok(placementReview(d,g,wrong).issues.includes("R5 "+side+" "+key));
+    }
+  }
+  snap.sch.components[0].pinInfoMap[0].net="GND";
+  snap.placement[0].pads.pop();
+  assert.deepEqual(placementReview(d,g,snap).bindings[0].issues,["sch pins","physical pads"]);
+});

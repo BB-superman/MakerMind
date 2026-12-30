@@ -1,0 +1,515 @@
+[
+  {
+    "repo": "Jerry-LI-2026/dcdc-pcb-skill",
+    "files": [
+      {
+        "path": "review.py",
+        "blob": "9f085af7d75248d4eb7e109f205518046286e6bc",
+        "lines": "L101-L179"
+      },
+      {
+        "path": "review.py",
+        "blob": "9f085af7d75248d4eb7e109f205518046286e6bc",
+        "lines": "L206-L253"
+      },
+      {
+        "path": "parallel.py",
+        "blob": "fabb9043c0015a0dfc4d2561e95adc9b07bf47f0",
+        "lines": "L85-L101"
+      },
+      {
+        "path": "test_review.py",
+        "blob": "4b29e8fac396004b70acbd69b65cc3fd4d1ade5b",
+        "lines": "L67-L72"
+      },
+      {
+        "path": "test_parallel.py",
+        "blob": "7d2ba6cc6b3d463abcbcb3c39a6fbc939e55bc57",
+        "lines": "L47-L55"
+      },
+      {
+        "path": "test_parallel.py",
+        "blob": "7d2ba6cc6b3d463abcbcb3c39a6fbc939e55bc57",
+        "lines": "L78-L84"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "cad38be089be24535c3d7450bda5c7a68b38c1c1",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "单CANVAS、mil工程，指定板名和成对目标网，另可指定改版。",
+    "chain": "review.main→read_project/select→analyse→traces→parallel.measure，proximity独立计算参考孔距离。",
+    "parameters": "CLI默认GND，最短3 mm、最大间隙0.5 mm。mil换算为毫米。",
+    "algorithm": "仅同层平行段投影，取交叠长度，法向距离减两半线宽。间隙非正时免最短长度，无命中保留最近超距长段。",
+    "limits": "超过200万候选组合或2万匹配中止，中心距不能证明参考铜连续。",
+    "tests": "test_parallel覆盖斜线与异层、端点相接及负隙；test_review断言示例5.08与1.143 mm，缺AGND时为空。",
+    "output": "JSON或HTML，含groups、outside、via_rows及跳过项。",
+    "gaps": "MakerMind铜核的岛数和短路不能衡量并行暴露长度，需要独立记录网对和被排除项。",
+    "reuse": "MIT，移植保留声明。优先复用阈值边界测试思路。",
+    "unverified": [
+      "仅静态审读，未执行上游测试或原生EDA验证",
+      "未以实际转换器板校准间隙阈值"
+    ]
+  },
+  {
+    "repo": "wujian47/easyeda-pcb-layout-skill",
+    "files": [
+      {
+        "path": "scripts/return_path.py",
+        "blob": "a24700e1e3ee2cc0630f75efa302dd22ed231ad6",
+        "lines": "L30-L137"
+      },
+      {
+        "path": "scripts/return_path.py",
+        "blob": "a24700e1e3ee2cc0630f75efa302dd22ed231ad6",
+        "lines": "L152-L224"
+      },
+      {
+        "path": "scripts/pcb_common.py",
+        "blob": "58f817dc3f49386505f8222bbbad6756de71c3cf",
+        "lines": "L12-L12"
+      },
+      {
+        "path": "scripts/pcb_common.py",
+        "blob": "58f817dc3f49386505f8222bbbad6756de71c3cf",
+        "lines": "L34-L36"
+      },
+      {
+        "path": "scripts/pcb_common.py",
+        "blob": "58f817dc3f49386505f8222bbbad6756de71c3cf",
+        "lines": "L155-L183"
+      },
+      {
+        "path": "tests/test_tools.py",
+        "blob": "7d1c9172a74e7ffefa90c0551a096781849d5306",
+        "lines": "L178-L203"
+      }
+    ],
+    "input": "显式mm或mil的线段、层映射、参考面、过孔与换层记录，参考铜可由毫米WKB提供。",
+    "chain": "pcb_common.main分派analyze→copper缓存参考铜→pieces及linemerge汇总缺口→逐换层查缝合孔。",
+    "parameters": "pcb_common.EPS为1e-8，mil乘0.0254。alternate默认空，max_stitch_distance未给不做超距判定。",
+    "algorithm": "中心线差集测长度，按各自半线宽缓冲并联合后测缺铜面积，记录备用铜覆盖长度。",
+    "limits": "缺线宽不计算面积，备用层不得与信号层或主参考层重合。仅检查投影与已知换层。",
+    "tests": "test_tools要求2 mm缺口被备用层覆盖2 mm，改孔层后为unverified。槽仅碰边时缺长0而缺面积大于0。",
+    "output": "segments、transitions、alerts、missing及平面散列，告警优先review，否则缺证unknown。",
+    "gaps": "MakerMind地面预览标记groundPending，待接原生实铜、线宽与参考面映射后才能算覆盖率。",
+    "reuse": "固定树未见独立许可文件，仅参考指标，不复制源码。",
+    "unverified": [
+      "仅静态审读，未执行上游测试或原生EDA验证",
+      "许可未确认",
+      "未验证原生铜到WKB转换"
+    ]
+  },
+  {
+    "repo": "orangeburger-wang/new-layout-skill",
+    "files": [
+      {
+        "path": "scripts/audit.cjs",
+        "blob": "c23e87f171e40ec34e498a4d979684fc0830f9f4",
+        "lines": "L110-L114"
+      },
+      {
+        "path": "scripts/audit.cjs",
+        "blob": "c23e87f171e40ec34e498a4d979684fc0830f9f4",
+        "lines": "L203-L206"
+      },
+      {
+        "path": "scripts/plane-reserve.cjs",
+        "blob": "506bbd415ca7f3d51d35f134e236c4ba8294e28c",
+        "lines": "L5-L41"
+      },
+      {
+        "path": "scripts/guard.cjs",
+        "blob": "4285139481a66cdd1f0280b0f5df669bf7389c9f",
+        "lines": "L36-L36"
+      }
+    ],
+    "input": "毫米制预检计划、地焊盘、已筛线、已有和提议孔、板边、禁区及冻结limits.json。",
+    "chain": "audit检测groundReservations→freeze.read→reserve→qc.ground，失败stop，guard拒绝留孔预演写板。",
+    "parameters": "预检要求正的via-gap、pad-gap、clearanceMM及edgeGapMM。地孔外径、钻径及最大距离来自groundPlane，线宽取网络覆盖值或minWidthMM。",
+    "algorithm": "逐盘验证留孔和接入线，把线半宽与孔半径从中心几何距离扣除，记录每类最小值及限制对象，包含早先预留孔。",
+    "limits": "assumed必须为布尔值，并不证明平面存在。seen按焊盘键去重，不能排除同盘两个合法位置。",
+    "tests": "建议反例：同盘两个远距预约、同一位置双孔、跨禁区引线及缺失地盘，分别核对重复、净距和missing。",
+    "output": "返回ok、assumed、sites、missing及failures，只有全部目标覆盖且无失败才合格。",
+    "gaps": "MakerMind地平面模式跳过主动布地，仍应在信号占位前同时保留孔和接入路径。",
+    "reuse": "固定树未见独立许可文件，仅借鉴离线预留与写入隔离。",
+    "unverified": [
+      "仅静态审读，未执行上游测试或原生EDA验证",
+      "未定位专项断言",
+      "许可未确认"
+    ]
+  },
+  {
+    "repo": "sjxbbdb/easyeda-pcb-design",
+    "files": [
+      {
+        "path": "scripts/return_corridor.py",
+        "blob": "908ebbd5c9609140e97395b3cf8168eb9213563d",
+        "lines": "L30-L45"
+      },
+      {
+        "path": "scripts/return_corridor.py",
+        "blob": "908ebbd5c9609140e97395b3cf8168eb9213563d",
+        "lines": "L65-L143"
+      },
+      {
+        "path": "scripts/return_corridor.py",
+        "blob": "908ebbd5c9609140e97395b3cf8168eb9213563d",
+        "lines": "L145-L221"
+      },
+      {
+        "path": "tests/test_return_corridor.py",
+        "blob": "839ba37e64a922c46415fdd0b6cd30d20f15d4df",
+        "lines": "L89-L90"
+      },
+      {
+        "path": "tests/test_return_corridor.py",
+        "blob": "839ba37e64a922c46415fdd0b6cd30d20f15d4df",
+        "lines": "L108-L139"
+      },
+      {
+        "path": "tests/test_return_corridor.py",
+        "blob": "839ba37e64a922c46415fdd0b6cd30d20f15d4df",
+        "lines": "L149-L159"
+      },
+      {
+        "path": "tests/test_return_corridor.py",
+        "blob": "839ba37e64a922c46415fdd0b6cd30d20f15d4df",
+        "lines": "L197-L212"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "6272f15459993980e9bcff4fd4a636d8230da346",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "板快照、CAM、回执与配置四文件，外层信号和L2/L3参考网种子。",
+    "chain": "main→audit→group_copper与consistent→island提取参考面→inspect→entry和window。",
+    "parameters": "radius_mm、probe_mm、min_width_mm显式传入，探距加半宽小于半径。1.6、0.75、0.06 mm仅合成测试。",
+    "algorithm": "裁剪搜索圆后腐蚀半通道宽度，探针须在唯一内核。分别查内层候选，取共同孔交集。",
+    "limits": "仅支持该四层外层信号场景。缺网、分裂、重复ID或输入变化拒绝。仅档案回执需复核。",
+    "tests": "test_return_corridor中槽外绕行不算局部通路，放大半径到2.8才找到a。窄颈降至0.02才可达，双侧不同孔失败。",
+    "output": "含sha256、逐孔rows与review_required；命令退出0、待复查1、输入无效2。",
+    "gaps": "MakerMind现双层预览不具备两内层及同次CAM回执，不能直接套用四层通过结论。",
+    "reuse": "MIT，保留许可，复用裁剪顺序与反例设计，依赖另核。",
+    "unverified": [
+      "仅静态审读，未执行上游测试或原生EDA验证",
+      "未验证嘉立创四层实际导出与回执适配"
+    ]
+  },
+  {
+    "repo": "lylyyy-111/easyeda-pcb-review",
+    "files": [
+      {
+        "path": "scripts/audit.py",
+        "blob": "e7f4a19a7b6446be77af56be053bf4931d4b0605",
+        "lines": "L35-L38"
+      },
+      {
+        "path": "scripts/audit.py",
+        "blob": "e7f4a19a7b6446be77af56be053bf4931d4b0605",
+        "lines": "L205-L210"
+      },
+      {
+        "path": "scripts/return_paths.py",
+        "blob": "b478d96cb177aeafbc9a6ed8bb8e9604aaf6fab9",
+        "lines": "L150-L225"
+      },
+      {
+        "path": "scripts/return_paths.py",
+        "blob": "b478d96cb177aeafbc9a6ed8bb8e9604aaf6fab9",
+        "lines": "L289-L295"
+      },
+      {
+        "path": "scripts/return_paths.py",
+        "blob": "b478d96cb177aeafbc9a6ed8bb8e9604aaf6fab9",
+        "lines": "L330-L373"
+      },
+      {
+        "path": "scripts/test_v80.py",
+        "blob": "3dc3ba7559a9f3a342331b3fbe8c3cad3346b7dc",
+        "lines": "L68-L77"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+        "lines": "L1-L5"
+      }
+    ],
+    "input": "铜图、接触关系、层上下文、目标信号及参考层覆盖配置，坐标mil。",
+    "chain": "audit构造return_context→attach→analyze→classify→anchor及candidate，按参考面可达签名找孔。",
+    "parameters": "audit.DEFAULT指定reference_net为GND、reference_layers为空、return_mil为100。独立max_return_mil为50，不能混用。",
+    "algorithm": "换层两臂按半径找锚点，在同一参考层比较分量。多层时按分量组合选孔，距离严格超限才far。",
+    "limits": "映射不唯一、锚点过远或异网接触不确定的分裂返回unknown，附近有孔不足以判可达。",
+    "tests": "test_v80在距离等于hypot(22,18)时reachable，28 mil为far，5 mil为unknown，无可用候选为unserved。",
+    "output": "rows记录anchors、候选及状态，汇总counts、参考网、半径和说明。",
+    "gaps": "MakerMind走线过孔用于信号换层，不能直接作为跨参考层的接地回流证据。",
+    "reuse": "Apache-2.0，若移植须保留许可、适用声明并标注修改。优先采用状态分级。",
+    "unverified": [
+      "仅静态审读，未执行上游测试或原生EDA验证",
+      "未核验实板回流阻抗"
+    ]
+  },
+  {
+    "repo": "xiaolimao0610/pcb-layout-routing-skill",
+    "files": [
+      {
+        "path": "pcb_pipeline.py",
+        "blob": "eb97e9bde122320ce9babf49bd0a5f88ceb4283f",
+        "lines": "L589-L597"
+      },
+      {
+        "path": "pcb_return_path.py",
+        "blob": "f30941e275f284856302e091c27da892952ec616",
+        "lines": "L23-L51"
+      },
+      {
+        "path": "pcb_return_path.py",
+        "blob": "f30941e275f284856302e091c27da892952ec616",
+        "lines": "L109-L117"
+      },
+      {
+        "path": "pcb_return_path.py",
+        "blob": "f30941e275f284856302e091c27da892952ec616",
+        "lines": "L134-L157"
+      },
+      {
+        "path": "pcb_return_path.py",
+        "blob": "f30941e275f284856302e091c27da892952ec616",
+        "lines": "L216-L237"
+      },
+      {
+        "path": "pcb_return_path.py",
+        "blob": "f30941e275f284856302e091c27da892952ec616",
+        "lines": "L298-L305"
+      },
+      {
+        "path": "tests/test_pcb_return_neck.py",
+        "blob": "6044ae1c8c9cda5e60c7ca6d0fdb005b41ff0ca2",
+        "lines": "L34-L54"
+      },
+      {
+        "path": "LICENSE.md",
+        "blob": "9a49ddc991e67703dfc934a90bd108a7203ef778",
+        "lines": "L1-L15"
+      }
+    ],
+    "input": "当前板、原始板及return_path选项，线宽、保护带及颈宽用mil。",
+    "chain": "pcb_pipeline启用return_path→check_return_paths→参考面投影、同面连通和_neck_component_split，passed非真阻止后续阶段。",
+    "parameters": "validate_options默认保护带10、最小颈宽0即不检查颈宽，最多10000次及30秒。",
+    "algorithm": "腐蚀半颈宽，缓存分量索引及重新膨胀铜。检查细区和跨岸分裂，临界情况用整根轴线到原铜边界距离复核。",
+    "limits": "短桥可被膨胀掩盖，等宽可退化为线。超预算标unknown，不能把检查完整等同于合格。",
+    "tests": "test_pcb_return_neck断言跨20 mil桥投影完整仍失败，40通过、39.999失败，同岸及禁用颈宽另测。",
+    "output": "guard_band_missing含REFERENCE_NECK_BELOW_LIMIT，另报reference_disconnections、complete与passed。",
+    "gaps": "MakerMind的10 mil异网距离和3 mm斜段限制都不能约束同网铜颈，需单独定义参考面最小宽度。",
+    "reuse": "自定义非商业协作许可1.0，商业使用须事先书面许可。只记录判据与风险，不纳入内置代码。",
+    "unverified": [
+      "仅静态审读，未执行上游测试或原生EDA验证",
+      "未取得商业授权",
+      "未复核跨版本几何误差"
+    ]
+  },
+  {
+    "repo": "zsy-smu/easyeda-pcb-design",
+    "files": [
+      {
+        "path": "scripts/build_ground_plane.py",
+        "blob": "8a734fa9757406d0774a8991afc74f0b96c28a4b",
+        "lines": "L72-L118"
+      },
+      {
+        "path": "scripts/build_ground_plane.py",
+        "blob": "8a734fa9757406d0774a8991afc74f0b96c28a4b",
+        "lines": "L153-L196"
+      },
+      {
+        "path": "scripts/build_ground_plane.py",
+        "blob": "8a734fa9757406d0774a8991afc74f0b96c28a4b",
+        "lines": "L200-L212"
+      },
+      {
+        "path": "tests/test_ground_plane.py",
+        "blob": "b60b8510d4c0bca5b1e5dabcd72e8b4e2d9b8570",
+        "lines": "L33-L106"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "08ac34f6f5af002528d095eb7b93995df66af6f7",
+        "lines": "L1-L10"
+      }
+    ],
+    "input": "easyeda-ground-input/v1毫米快照，含版本、板框、铜、孔、禁区和锚盘。",
+    "chain": "main读取JSON→build→扣除障碍并分片→root/join→holefree→结果序列化。",
+    "parameters": "edgeClearance、minBridgeWidth、minIslandArea和clearanceByNet由输入给出，面积平方毫米。分片对称差容限1e-7。",
+    "algorithm": "同层相交节点并集，同网金属化孔按孔壁接触合并，仅保留与锚盘同根且达到面积下限的面。",
+    "limits": "基于标称铜，窄缝处理不能保证全部颈宽、回流或生产合格，浮地孔不能充当锚盘。",
+    "tests": "test_ground_plane含浮地孔、仅同网镀孔可跨层、拆孔面积一致、非镀槽割断地线及缺净距拒绝。",
+    "output": "CANDIDATE携带sourceRevision、fills、discarded原因及areaMm2ByLayer。",
+    "gaps": "MakerMind预览尚需原生灌铜回读，候选分片只能用于前后面积和锚盘可达性比较。",
+    "reuse": "MIT，保留声明后可评估几何分片和浮岛反例复用。",
+    "unverified": [
+      "仅静态审读，未执行上游测试或原生EDA验证",
+      "未比对原生重铺后的实际面积"
+    ]
+  },
+  {
+    "repo": "zhangenzhi233/easyeda-pcb-workflow",
+    "files": [
+      {
+        "path": "skills/easyeda-pcb-workflow/scripts/check_reference_copper.py",
+        "blob": "b23c69fee0e781e4b689ddc9752e68af3a6919c1",
+        "lines": "L26-L27"
+      },
+      {
+        "path": "skills/easyeda-pcb-workflow/scripts/check_reference_copper.py",
+        "blob": "b23c69fee0e781e4b689ddc9752e68af3a6919c1",
+        "lines": "L120-L191"
+      },
+      {
+        "path": "skills/easyeda-pcb-workflow/scripts/check_reference_copper.py",
+        "blob": "b23c69fee0e781e4b689ddc9752e68af3a6919c1",
+        "lines": "L334-L354"
+      },
+      {
+        "path": "skills/easyeda-pcb-workflow/scripts/check_reference_copper.py",
+        "blob": "b23c69fee0e781e4b689ddc9752e68af3a6919c1",
+        "lines": "L382-L394"
+      },
+      {
+        "path": "skills/easyeda-pcb-workflow/scripts/check_reference_copper.py",
+        "blob": "b23c69fee0e781e4b689ddc9752e68af3a6919c1",
+        "lines": "L407-L462"
+      }
+    ],
+    "input": "工程、Gerber、目标网、物理路由层至参考层映射及可选独立地端。",
+    "chain": "main→measure→copper_connectivity→孔壁接触并查集→seed_root及roots_for→clip_net_axes。",
+    "parameters": "CLI默认GND，reference列表初始空但需覆盖实际走线层。对齐容差0.002 mm，轮廓误差0.0001 mm。",
+    "algorithm": "只对镀孔处理，检查孔壁接触长度及外侧3至6倍轮廓误差区的实铜支撑，面积须大于1e-8平方毫米。孔中心可沿接触节点定位。",
+    "limits": "多个地根须指定已核实地端，单探针命中零根或多根拒绝。投影覆盖不能保证整条回流通道质量。",
+    "tests": "建议反例：非镀孔、离散圆弧碎片、DIP中心探针及相邻分裂地岛，检查支撑、唯一根和review退出码。",
+    "output": "每层outside_reference_mm，有缺口或异常为review并退出2，否则projected退出0。",
+    "gaps": "MakerMind铜核使用设计几何，需额外匹配制造铜膜、钻孔、探针与物理层，不能用孔中心距离代替孔壁接触。",
+    "reuse": "固定树未见独立许可文件，仅参考证据链。",
+    "unverified": [
+      "仅静态审读，未执行上游测试或原生EDA验证",
+      "未定位专项测试",
+      "许可未确认",
+      "未运行CAM解析"
+    ]
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "files": [
+      {
+        "path": "tools/route_score.py",
+        "blob": "5334b69372a810fcd7ae202381607310cde4ccc4",
+        "lines": "L52-L65"
+      },
+      {
+        "path": "tools/route_score.py",
+        "blob": "5334b69372a810fcd7ae202381607310cde4ccc4",
+        "lines": "L227-L235"
+      },
+      {
+        "path": "tools/route_score.py",
+        "blob": "5334b69372a810fcd7ae202381607310cde4ccc4",
+        "lines": "L259-L321"
+      },
+      {
+        "path": "tools/route_score.py",
+        "blob": "5334b69372a810fcd7ae202381607310cde4ccc4",
+        "lines": "L561-L563"
+      },
+      {
+        "path": "tools/route_score.py",
+        "blob": "5334b69372a810fcd7ae202381607310cde4ccc4",
+        "lines": "L598-L605"
+      },
+      {
+        "path": "tools/route_score.py",
+        "blob": "5334b69372a810fcd7ae202381607310cde4ccc4",
+        "lines": "L653-L669"
+      },
+      {
+        "path": "tests/test_tools.py",
+        "blob": "1b61ecd227770a7f0a996bd921eef0163d319a73",
+        "lines": "L39-L53"
+      }
+    ],
+    "input": "board.json的逐段网名、层、角度、毫米端点和长度，另传规则YAML及审计输出路径。",
+    "chain": "main→load_rules_yaml→evaluate_board→按网层构建邻接图→_turn_angle_deg→汇总metrics与成本。",
+    "parameters": "规则缺项时RT-11角容差1°、RT-11B长斜线3 mm、RT-26碎段0.5 mm、RT-25噪声2 mm。折点分类另用固定角容差。",
+    "algorithm": "度至少3单计分支，度2才判转角。忽略不超过1.5°，45°及90°各容差2°，大于92°计折返并保留段长。",
+    "limits": "分支跳过折点评分不代表几何合规。非标准线段角与折点角分属不同统计，不能替代原生DRC。",
+    "tests": "test_tools的Case1断言1834段、725个小于0.5 mm碎段、1条长斜线及8处穿件。建议另测T形、92°和93°边界。",
+    "output": "audit.json含折点统计、非标准段、折返细节及cost_score，非官方DRC结论。",
+    "gaps": "MakerMind生成器限制连续斜段，但仅检查每根路径不能识别多路径拼合后的T分支和折返。",
+    "reuse": "固定树未见独立许可证，未据介绍推断MIT授权。仅参考拓扑指标，暂不复制代码。",
+    "unverified": [
+      "仅静态审读，未执行上游测试或原生EDA验证",
+      "许可未确认",
+      "未定位92°专项断言",
+      "未重跑案例"
+    ]
+  },
+  {
+    "repo": "easyeda/easyeda-eprj3-skill",
+    "files": [
+      {
+        "path": "scripts/lib/drc.js",
+        "blob": "6da049ce658b64959cd213b0e1030251d876235e",
+        "lines": "L35-L55"
+      },
+      {
+        "path": "scripts/lib/drc.js",
+        "blob": "6da049ce658b64959cd213b0e1030251d876235e",
+        "lines": "L74-L80"
+      },
+      {
+        "path": "scripts/lib/drc.js",
+        "blob": "6da049ce658b64959cd213b0e1030251d876235e",
+        "lines": "L178-L189"
+      },
+      {
+        "path": "scripts/lib/drc.js",
+        "blob": "6da049ce658b64959cd213b0e1030251d876235e",
+        "lines": "L309-L328"
+      },
+      {
+        "path": "scripts/lib/drc.js",
+        "blob": "6da049ce658b64959cd213b0e1030251d876235e",
+        "lines": "L568-L604"
+      },
+      {
+        "path": "scripts/lib/drc.js",
+        "blob": "6da049ce658b64959cd213b0e1030251d876235e",
+        "lines": "L668-L684"
+      },
+      {
+        "path": "test/dfm.js",
+        "blob": "970d320fd2b38094b3df8fc6740c6f1eabf94346",
+        "lines": "L85-L108"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "e563db33fc46eb0062466852682d7fb1e8a94394",
+        "lines": "L1-L5"
+      }
+    ],
+    "input": "eprj3工程记录与可选rules，坐标、外径和钻径以mil计。",
+    "chain": "test/dfm.js调用runDrc→pcbGeometry→docSplit解析VIA和POUR→checkGeometry→D009及D010。",
+    "parameters": "新字段优先，旧字段回退x、y、width、hole，旧尺寸缺失默认24/12。DEFAULTS最小钻径12、最小环宽4，opts.rules可覆盖。",
+    "algorithm": "新坐标用undefined判缺以保留零。环宽为外径减钻径后除二，钻孔过小报错，环宽不足警告。",
+    "limits": "默认尺寸不是实测。POUR只取层与网，placed-only跳过D004和D006，不能证明整板连通。",
+    "tests": "dfm.js核对D009为error和12 mil默认值。24外径配8钻径只触发D009而不触发D010。建议另测零坐标与新旧字段冲突。",
+    "output": "mode、skipped、findings、errors、warnings、score及图元计数。",
+    "gaps": "MakerMind下穿采用24/12 mil候选，应区分实际回读与解析器补值，按工艺单独核验孔环。",
+    "reuse": "MIT，移植保留许可。建议复用输入兼容性测试及规则分级。",
+    "unverified": [
+      "仅静态审读，未执行上游测试或原生EDA验证",
+      "未核实外层命令行参数转发",
+      "未以真实工程执行DRC"
+    ]
+  }
+]

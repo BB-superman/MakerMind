@@ -1,0 +1,51 @@
+{
+  "generated": true,
+  "board": "esp32-c3-devkitm-1",
+  "platform": "espressif32@6.13.0",
+  "pins": [
+    {
+      "signal": "i2c-sda",
+      "gpio": 5,
+      "net": "SDA"
+    },
+    {
+      "signal": "i2c-scl",
+      "gpio": 6,
+      "net": "SCL"
+    },
+    {
+      "signal": "unit-toggle",
+      "gpio": 3,
+      "net": "UNIT"
+    }
+  ],
+  "compile": "passed",
+  "flash": "not_run",
+  "hardwareTest": "not_run",
+  "interfaces": {
+    "ports": [
+      {
+        "sda": 5,
+        "scl": 6
+      },
+      {
+        "address": 68
+      },
+      {
+        "address": 60
+      }
+    ],
+    "key": {
+      "gpio": 3,
+      "net": "UNIT"
+    }
+  },
+  "displaySource": "外接 OLED 方案值，未实测",
+  "artifact": {
+    "file": "firmware.bin",
+    "bytes": 313920,
+    "sha256": "3ac3a359ceb00b52e1eef51098a4e3033550ea5607239c2b62d36b6106bf78e7"
+  },
+  "durationMs": 42485,
+  "log": "compile.log"
+}

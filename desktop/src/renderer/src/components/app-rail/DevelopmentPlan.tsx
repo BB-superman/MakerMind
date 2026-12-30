@@ -15,7 +15,7 @@ type Step = {
 }
 type Evidence = { planId?: string; checks: [string, string][]; report: boolean }
 type Climate = {
-  option?: { address: number; side: string }
+  option?: { address: number; side: string; displayAddress: number }
   run?: { id: string; canCancel?: boolean; canResume?: boolean; stage: string; finished: boolean; summary?: string; candidatePath?: string }
 }
 type Plan = {
@@ -165,7 +165,7 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
         void window.makerMind?.('c3-show', { scope, planId }).catch(e => setResult(String(e)))}>查看工程副本</Button>}
     </div>}
     {option && !pending && <div className="space-y-1 py-1">
-      <p>本地双层组合板 · ESP32-C3-MINI-1、板载 SHT30（0x{option.address.toString(16)}）、外接 OLED、USB-C 供电、启动和复位键、{option.side === 'left' ? '左' : '右'}侧温标键。独立副本，未铺铜。</p>
+      <p>本地双层组合板 · ESP32-C3-MINI-1、板载 SHT30（0x{option.address.toString(16)}）、外接 OLED（方案地址 0x{option.displayAddress.toString(16)}）、USB-C 供电、启动和复位键、{option.side === 'left' ? '左' : '右'}侧温标键。独立副本，未铺铜。</p>
       <Button size="sm" disabled={tracking} onClick={async () => {
         setBuilding(true)
         setResult('')
@@ -177,7 +177,7 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
         } finally {
           setBuilding(false)
         }
-      }}>{run ? '重新生成组合板副本' : '确认生成组合板并布线'}</Button>
+      }}>{run ? '重新生成组合板副本' : '确认生成组合板并编译固件'}</Button>
     </div>}
     {plan.carrier && !pending && <div className="space-y-1 py-1">
       <p>转接板建议 · {plan.carrier.ports.map(p => p.module).join(' + ')}{plan.carrier.key && ' + 消抖按键'}</p>

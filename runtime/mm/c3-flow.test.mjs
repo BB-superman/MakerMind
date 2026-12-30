@@ -16,7 +16,7 @@ function fixture(build,root=mkdtempSync(join(tmpdir(),"mm-c3-task-")),restored){
   return {s,events,saved,tasks,root,...actions};
 }
 test("C3 creation keeps alternatives explicit",()=>{
-  assert.deepEqual(c3Option("桌面温湿度计，左侧按键，0x45"),{side:"left",address:69});
+  assert.deepEqual(c3Option("桌面温湿度计，左侧按键，0x45"),{side:"left",address:69,displayAddress:60});
   for(const text of ["无主控分压器","RC 滤波器","温湿度计无屏","温湿度计不要按键","锁定温湿度计","温湿度计裸片"])
     assert.equal(c3Option(text),undefined);
 });
@@ -70,6 +70,7 @@ test("cancel after placement, restore from disk and finish without duplicate wri
       calls.push("pcb");entered.resolve();await release.promise;
       return stageFiles(root,"pcb");
     },
+    firmware:async()=>{calls.push("fw");return {compile:"passed"}},
     routing:async()=>{
       calls.push("route");
       const {work}=stageFiles(root,"route");
@@ -90,10 +91,10 @@ test("cancel after placement, restore from disk and finish without duplicate wri
   await restored.tasks.resume(id);
   const task=await restored.tasks.waitForCompletion(id);
   assert.equal(task.state,"completed");
-  assert.equal(task.progress.message,"待复核");
+  assert.equal(task.progress.message,"待复核 固件已编译，未烧录或实测。");
   assert.equal(task.attempts,2);
   assert.equal((await restored.tasks.resume(id)).status,"already_completed");
-  assert.deepEqual(calls,["sch","pcb","route"]);
+  assert.deepEqual(calls,["sch","pcb","route","fw"]);
   assert.equal(restored.preview(restored.s).run.candidatePath,"candidate");
 });
 
@@ -112,4 +113,30 @@ test("restart marks unfinished task interrupted, changed geometry prevents reuse
   writeFileSync(join(f.root,"sch","geometry.json"),"changed");
   await restored.tasks.retry(id);
   assert.match((await restored.tasks.waitForCompletion(id)).error.message,/已变更/);
+});
+
+test("firmware retry uses the saved full-board result",async()=>{
+  const calls=[];
+  const tools={
+    schematic:async()=>stageFiles(f.root,"sch"),
+    placement:async()=>stageFiles(f.root,"pcb"),
+    routing:async()=>{
+      calls.push("route");
+      const {work}=stageFiles(f.root,"routed");
+      for(const file of ["route-review.json","route-input.json","native-placement.json"])writeFileSync(join(work,file),"{}");
+      return {failures:["clearance"],candidatePath:"pcb-copy",evidence:join(work,"route-review.json"),summary:"待复核"};
+    },
+    firmware:async()=>{
+      calls.push("compile");
+      return calls.length===2?{compile:"failed",reason:"tool unavailable"}:{compile:"passed"};
+    }
+  };
+  const f=fixture((a,b,c,d,ctx)=>buildClimate(a,b,c,d,{...ctx,tools}));
+  const {id}=await f.handle("c3-build",args);
+  assert.equal((await f.tasks.waitForCompletion(id)).state,"failed");
+  assert.equal(f.preview(f.s).run.candidatePath,"pcb-copy");
+  await f.tasks.retry(id);
+  assert.equal((await f.tasks.waitForCompletion(id)).state,"completed");
+  assert.deepEqual(calls,["route","compile","compile"]);
+  assert.equal(f.preview(f.s).run.stage,"待复核");
 });

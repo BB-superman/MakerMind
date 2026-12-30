@@ -155,7 +155,7 @@ export class TaskManager {
     const now=this.now();
     const task={id,transactionId:id,kind:"climate-build",scope,planId,projectName,
       title:"C3 组合板生成与复核",state:"queued",stage:"queued",attempts:0,
-      progress:{completed:0,total:3,percent:0,message:"等待生成",updatedAt:now},
+      progress:{completed:0,total:4,percent:0,message:"等待生成",updatedAt:now},
       createdAt:now,updatedAt:now};
     await this.persist(task);
     await this.recordAudit("task.created",task);

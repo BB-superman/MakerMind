@@ -4,6 +4,7 @@ import {promisify} from "node:util";
 import {fileURLToPath} from "node:url";
 import {join,dirname} from "node:path";
 import {readdirSync,readFileSync,mkdtempSync,writeFileSync} from "node:fs";
+import {compileClimate} from "./c3-firmware.mjs";
 import {carrierSpec} from "./carrier-spec.mjs";
 import {buildC3} from "./c3-board.mjs";
 import {buildC3Placement} from "./c3-build-pcb.mjs";
@@ -11,7 +12,7 @@ import {buildC3Placement} from "./c3-build-pcb.mjs";
 export function c3Option(text){
   const spec=carrierSpec(text);
   if(spec?.ports.length!==3||/锁定|不要按键|无按键|取消按键|不要按钮|无按钮|不要USB|电池供电|转接板|板载屏|外接传感器/i.test(text))return;
-  return {address:spec.ports[1].address,side:spec.key?.side||"right"};
+  return {address:spec.ports[1].address,side:spec.key?.side||"right",displayAddress:spec.ports[2].address};
 }
 
 export async function routeClimate(service,base,bin,geometry=base){
@@ -52,7 +53,7 @@ export function checkpoint(work,stage){
 }
 
 export async function buildClimate(service,options,bin,stage,{saved={},signal,tools={}}={}){
-  const {schematic=buildC3,placement=buildC3Placement,routing=routeClimate}=tools;
+  const {schematic=buildC3,placement=buildC3Placement,routing=routeClimate,firmware=compileClimate}=tools;
   const reuse=name=>{
     const item=saved[name];
     if(!item)return;
@@ -77,13 +78,23 @@ export async function buildClimate(service,options,bin,stage,{saved={},signal,to
     placed=(await placement(service,sch,options)).work;
     saved.placement=checkpoint(placed,"placement");
   }
-  await step("routing",placed);
   if(saved.route)reuse("route");
+  else await step("routing",placed);
   const result=saved.route?.result??await routing(service,placed,bin);
   saved.route={...checkpoint(dirname(result.evidence),"route"),result};
-  const record={...result,options,schematic:sch,placement:placed};
+  const work=dirname(result.evidence);
+  await step("firmware",work);
+  if(saved.firmware?.artifact){
+    const hash=createHash("sha256").update(readFileSync(join(work,"firmware","firmware.bin"))).digest("hex");
+    if(hash!==saved.firmware.artifact.sha256)throw Error("已编译固件已变更，请重新生成独立副本");
+  }
+  const fw=saved.firmware??await firmware(work,JSON.parse(readFileSync(join(work,"native-placement.json"),"utf8")),options.displayAddress);
+  if(fw.compile==="passed")saved.firmware=fw;
+  const summary=result.summary+(fw.compile==="passed"?" 固件已编译，未烧录或实测。":" 固件未编译通过，详见 firmware/compile.log。");
+  const record={...result,summary,options,schematic:sch,placement:placed,firmware:fw};
   writeFileSync(join(dirname(result.evidence),"climate.json"),JSON.stringify(record,null,2));
   signal?.throwIfAborted();
+  if(fw.compile!=="passed")throw Error("固件编译未完成，PCB 已保留，可继续任务。"+work+" · "+fw.reason);
   return record;
 }
 
@@ -96,7 +107,7 @@ export function climateActions({tasks,conversations,audit,service,bin,key,build=
     const task=tasks.tasks.get(run.id);
     if(!task)return {option,run:run.finished?run:{...run,stage:"已中断，可重新生成",finished:true}};
     const t=tasks.publicTask(task);
-    return {option,run:{...run,canCancel:t.canCancel,canResume:t.canResume,finished:!t.canCancel,
+    return {option,run:{...run,candidatePath:run.candidatePath??run.checkpoints?.route?.result?.candidatePath,canCancel:t.canCancel,canResume:t.canResume,finished:!t.canCancel,
       stage:t.canCancel?t.progress.message:t.canResume?({cancelled:"已取消",interrupted:"已中断",failed:"生成失败"}[t.state]):run.stage,
       summary:t.error?.message??run.summary}};
   };
@@ -128,14 +139,14 @@ export function climateActions({tasks,conversations,audit,service,bin,key,build=
         conversations.save(s);
         signal.throwIfAborted();
         check();
-        record.stage={schematic:"生成原理图并回读",placement:"布局与导入网络",routing:"整板布线与重开复核"}[stage];
+        record.stage={schematic:"生成原理图并回读",placement:"布局与导入网络",routing:"整板布线与重开复核",firmware:"按网表生成并编译固件"}[stage];
         if(source)record.source=source;
-        const completed=["schematic","placement","routing"].indexOf(stage);
-        await onProgress({stage,completed,total:3,percent:completed*100/3,message:record.stage});
+        const completed=["schematic","placement","routing","firmware"].indexOf(stage);
+        await onProgress({stage,completed,total:4,percent:completed*25,message:record.stage});
         await log(stage,{source});
       },{signal,saved:record.checkpoints??={}});
       Object.assign(record,result,{finished:true,stage:result.failures.length?"待复核":"已完成铺铜前检查"});
-      await log("review",{evidence:result.evidence,failures:result.failures});
+      await log("review",{evidence:result.evidence,failures:result.failures,compile:result.firmware?.compile,artifact:result.firmware?.artifact});
       return output();
     }catch(error){
       Object.assign(record,{finished:true,stage:"生成中断",summary:error.message});

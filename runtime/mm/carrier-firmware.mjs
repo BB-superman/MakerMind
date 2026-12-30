@@ -2,16 +2,16 @@ import {mkdirSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {firmwareHeaders,UNIT_SWITCH_HEADER} from "./cross-domain.mjs";
 
-export function emitCarrierFirmware(work,spec){
+export function emitCarrierFirmware(work,spec,{board="adafruit_qtpy_esp32c3",platform="espressif32"}={}){
   const [host,sensor,screen]=spec.ports;
   const pins=[{signal:"i2c-sda",gpio:host.sda,net:"SDA"},{signal:"i2c-scl",gpio:host.scl,net:"SCL"}];
-  if(spec.key)pins.push({signal:"unit-toggle",gpio:spec.key.gpio,net:"BTN_OUT"});
+  if(spec.key)pins.push({signal:"unit-toggle",gpio:spec.key.gpio,net:spec.key.net??"BTN_OUT"});
   const root=join(work,"firmware");
   for(const dir of ["src","include"])mkdirSync(join(root,dir),{recursive:true});
   const save=(file,value)=>writeFileSync(join(root,file),value);
   save("platformio.ini",`[env:thermometer]
-platform = espressif32
-board = adafruit_qtpy_esp32c3
+platform = ${platform}
+board = ${board}
 framework = arduino
 monitor_speed = 115200
 lib_deps =
@@ -87,7 +87,7 @@ void loop(){
 #endif
 }
 `);
-  const state={generated:true,board:"adafruit_qtpy_esp32c3",pins,compile:"not_run",flash:"not_run",hardwareTest:"not_run"};
+  const state={generated:true,board,platform,pins,compile:"not_run",flash:"not_run",hardwareTest:"not_run"};
   save("status.json",JSON.stringify(state,null,2));
   return state;
 }

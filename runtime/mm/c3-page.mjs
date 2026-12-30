@@ -113,7 +113,7 @@ function viewer(data,dimensions,scene){
 }
 
 const escape=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-export function productPage(root,v,report,rows){
+export function productPage(root,v,report,rows,cost){
   const cad=JSON.parse(readFileSync(join(root,"cad-job.json"))),job=cad.parameters;
   const scene=boardScene(readFileSync(join(root,"C3Climate.eprj3/pcb/PCB1.epcb2"),"utf8"),
     JSON.parse(readFileSync(join(root,"native-placement.json"))),cad);
@@ -147,7 +147,10 @@ a{color:#006d66;text-decoration:underline;text-underline-offset:4px}em,.failed{c
 <section><h2>版本概览</h2><p>${dims[0]} × ${dims[1]} mm · 双层板</p><p>${escape(v.summary)}</p>
 <h2>变更与锁定</h2><p>锁定 ${escape(v.locks.join("、")||"无")}</p><ul>${list([...v.diff,...v.conflicts])||"<li>初始开发版本</li>"}</ul></section></div>
 <section><h2>检查记录 · ${report.counts.passed||0} / ${report.checks.length} 通过</h2><table>${report.checks.map(c=>`<tr><td class="${c.state}">${labels[c.state]}</td><td>${escape(c.tool)}</td><td>${escape(c.message)}<small>${escape(c.evidence.join(" · "))}</small></td></tr>`).join("")}</table></section>
-<section><h2>物料 · 总价未知</h2><table>${rows.map((row,i)=>"<tr>"+row.map(value=>i?"<td>"+escape(value)+"</td>":"<th>"+escape(value)+"</th>").join("")+"</tr>").join("")}</table></section>
+<section><h2>物料 · ${cost.total===null?"总价未知":"合计 USD "+cost.total}</h2>
+<p>${cost.subtotal===null?"暂无可核实报价":"已报价小计 USD "+cost.subtotal} · 已报价 ${cost.priced} 行 · 待核价 ${cost.unpriced.length} 行</p>
+<small>${escape(cost.basis)} · <a href="cost.json">查看报价依据和缺失原因</a></small>
+<table>${rows.map((row,i)=>"<tr>"+row.map(value=>i?"<td>"+escape(value)+"</td>":"<th>"+escape(value)+"</th>").join("")+"</tr>").join("")}</table></section>
 <script>(${viewer.toString()})(${JSON.stringify(meshes)},${JSON.stringify(dims)},${JSON.stringify(scene)})</script></html>`;
 }
 

@@ -249,14 +249,15 @@ export function climateActions({sliceConfig,openPage,saveRevision=saveBoard,cadW
         }catch(error){await log("failed");throw error}
         finally{active.delete(scope)}
       }
-      if(action==="export"||action==="page"||action==="archive"){
-        if(action==="export"){
+      const exporting=action==="export"||action==="export-priced";
+      if(exporting||action==="page"||action==="archive"){
+        if(exporting){
           if(s.mode!=="auto"||busy||s.running||s.onlineWrite)throw Error("请在空闲自动模式下导出开发包");
           const record=s.climateRuns.find(r=>r.id===id);
           if(!record)throw Error("缺少版本构建记录");
           active.add(scope);
           try{
-            const delivery=await exportClimate(version,record);
+            const delivery=await exportClimate(version,record,undefined,action==="export-priced");
             version.delivery=delivery;
             conversations.save(s);
             await audit.append({type:"climate.export",transactionId:id,state:"development",

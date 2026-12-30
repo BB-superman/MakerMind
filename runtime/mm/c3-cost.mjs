@@ -1,0 +1,66 @@
+import {createHash} from "node:crypto";
+
+export function readTier(html,sku,mpn,quantity){
+  const products=Array.from(html.matchAll(/<script type="application\/ld\+json">(.+?)<\/script>/gs),m=>JSON.parse(m[1]));
+  const product=products.find(x=>x["@type"]==="Product"&&x.sku===sku);
+  if(!product||product.mpn?.trim().toUpperCase()!==mpn.trim().toUpperCase())throw Error("料号或型号不匹配");
+  if(product.offers?.priceCurrency!=="USD")throw Error("币种未核实");
+  const stream=Array.from(html.matchAll(/<script[^>]*>self\.__next_f\.push\((\[1,".*?"\])\)<\/script>/gs),
+    m=>JSON.parse(m[1])[1]).join("");
+  const prices=new Map();
+  for(const m of stream.matchAll(/\{[^{}]*"componentCode":"C\d+"[^{}]*"productPrice":[^{}]*\}/g)){
+    const p=JSON.parse(m[0]);
+    if(p.componentCode!==sku||p.deleted!==false||!Number.isInteger(p.startNumber)||p.startNumber<1||
+      p.startNumber>quantity||!Number.isInteger(p.endNumber)||quantity>p.endNumber||
+      !Number.isFinite(p.productPrice)||p.productPrice<=0)continue;
+    prices.set(p.productPrice,{unit:p.productPrice,from:p.startNumber,to:p.endNumber});
+  }
+  if(prices.size!==1)throw Error("无唯一匹配的数量阶梯");
+  return {...prices.values().next().value,availability:product.offers.availability??null};
+}
+
+// Reuse only successful, identical public quantity tiers during consecutive exports.
+const recent=new Map();
+export async function quoteBom(rows,request=fetch){
+  const groups=new Map(),unpriced=[];
+  for(const [ref,mpn,,,sku,qty] of rows.slice(1)){
+    if(!/^C\d+$/.test(sku)){unpriced.push({ref,reason:"缺少商城料号"});continue}
+    const group=groups.get(sku)??{sku,mpn,quantity:0,refs:[]};
+    group.refs.push(ref);
+    group.quantity+=qty;
+    if(group.mpn!==mpn)group.conflict=true;
+    groups.set(sku,group);
+  }
+  const signal=AbortSignal.timeout(12000);
+  const quotes=await Promise.all([...groups.values()].map(async group=>{
+    const {sku,mpn,quantity}=group;
+    if(!request)return {...group,reason:"未启用在线询价"};
+    const url="https://jlcpcb.com/partdetail/"+sku;
+    try{
+      if(group.conflict)throw Error("相同料号对应多个型号");
+      const key=JSON.stringify([sku,mpn,quantity]);
+      const cached=request===fetch&&recent.get(key);
+      if(cached&&Date.now()-Date.parse(cached.at)<300000)return {...group,...cached};
+      const res=await request(url,{signal});
+      if(!res.ok)throw Error("HTTP "+res.status);
+      const html=await res.text();
+      const tier=readTier(html,sku,mpn,quantity);
+      const quote={url,...tier,at:new Date().toISOString(),
+        sourceSha256:createHash("sha256").update(html).digest("hex")};
+      if(request===fetch)recent.set(key,quote);
+      return {...group,...quote};
+    }catch(e){return {...group,url,reason:e.message}}
+  }));
+  const units=new Map();
+  let micros=0;
+  for(const q of quotes){
+    if(q.reason){for(const ref of q.refs)unpriced.push({ref,reason:q.reason});continue}
+    units.set(q.sku,q.unit);
+    micros+=Math.round(q.unit*1e6)*q.quantity;
+  }
+  const subtotal=units.size?micros/1e6:null;
+  const cost={currency:"USD",basis:"单板用量，按商城料号合并，不含运费、加工、结构和辅料",
+    subtotal,total:unpriced.length?null:subtotal,priced:rows.length-1-unpriced.length,unpriced,quotes};
+  const pricedRows=rows.map((r,i)=>i&&units.has(r[4])?[...r.slice(0,-1),"USD "+units.get(r[4])]:r);
+  return {cost,pricedRows};
+}

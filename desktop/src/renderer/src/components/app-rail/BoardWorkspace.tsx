@@ -6,6 +6,7 @@ import './board-workspace.css'
 export type BoardAudit = { checks: { id: string; state: string; message: string; tool: string; evidence: string[] }[] }
 type Version = {
   id: string; version: number; status: string; locks: string[]; diff: string[]
+  cost?: { subtotal: number | null; total: number | null; priced: number; unknown: number }
   conflicts: string[]; summary: string; exported?: boolean; audit?: BoardAudit
 }
 export type BoardHistory = { current: string; versions: Version[] }
@@ -19,7 +20,7 @@ const priority = Object.keys(states)
 const topics: Record<string,string> = {
   requirements: '需求匹配', locks: '锁定约束', schematic: '原理图', parts: '器件选型',
   netlist: '网表一致性', pcb: '板级回读', antenna: '天线区域', spacing: '间距检查',
-  copper: '铺铜与回流', simulation: '电路仿真', shell: '外壳尺寸', assembly: '整机装配',
+  usbPair: 'USB 差分走线', copper: '铺铜与回流', simulation: '电路仿真', shell: '外壳尺寸', assembly: '整机装配',
   mapping: '引脚映射', firmware: '固件编译', delivery: '交付条件'
 }
 function explain(c: BoardAudit['checks'][number]) {
@@ -125,9 +126,14 @@ export function BoardWorkspace({ boards, reviews, editable, tracking, change, re
           {view === 2 && <>
             <h3>开发交付包</h3>
             <p>包含工程、物料表、结构、固件与检查记录，不含制造文件。</p>
+            {v.cost && <p>{v.cost.subtotal === null ? '暂无报价' : '已报价小计 USD ' + v.cost.subtotal}
+              {' · 已报价 ' + v.cost.priced + ' 行 · 待核价 ' + v.cost.unknown + ' 行'}
+              {v.cost.total === null && ' · 总价未知'}</p>}
+            {editable && <p>在线询价仅向 JLCPCB 查询公开商城料号，不上传工程或提交订单。</p>}
             <div className="mm-actions">
               {v.exported && button('page','打开三维成果页',true)}
               {v.exported && button('archive','定位 ZIP')}
+              {editable && button('export-priced','在线询价并导出',false,busy)}
               {editable && button('export',v.exported ? '重新导出开发包' : '导出成果页和开发包',!v.exported,busy)}
             </div>
             <h3>专业工具</h3>

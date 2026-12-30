@@ -4,6 +4,7 @@ import {promisify} from "node:util";
 import {join,dirname,relative,resolve} from "node:path";
 import {mkdirSync,readFileSync,writeFileSync,copyFileSync,readdirSync,mkdtempSync,existsSync} from "node:fs";
 import {auditBoard} from "./c3-audit.mjs";
+import {quoteBom} from "./c3-cost.mjs";
 import {productPage} from "./c3-page.mjs";
 
 const hash=f=>createHash("sha256").update(readFileSync(f)).digest("hex");
@@ -19,7 +20,7 @@ export function verifyBundle(dir){
   const manifest=read(join(dir,"manifest.json"));
   return manifest.files.filter(f=>!existsSync(join(dir,f.path))||hash(join(dir,f.path))!==f.sha256).map(f=>f.path);
 }
-export async function exportClimate(v,result,outputRoot){
+export async function exportClimate(v,result,outputRoot,online=false){
   const src=dirname(v.candidatePath);
   const report=auditBoard(v,result);
   const base=resolve(outputRoot??join(src,"deliveries"));
@@ -59,7 +60,9 @@ export async function exportClimate(v,result,outputRoot){
   const job=read(join(src,"cad-job.json"));
   save("cad-job.json",{...job,outDir:"enclosure"});
   save("version-audit.json",report);
-  const rows=bomRows(read(join(dir,"design.json")),read(join(dir,"native-placement.json")));
+  const rawRows=bomRows(read(join(dir,"design.json")),read(join(dir,"native-placement.json")));
+  const {cost,pricedRows:rows}=await quoteBom(rawRows,online?fetch:null);
+  save("cost.json",cost);
   save("BOM.csv","\uFEFF"+rows.map(r=>r.map(csv).join(",")).join("\r\n"));
   save("revision.json",{version:v.version,id:v.id,base:v.base,options:v.option,changes:v.diff,conflicts:v.conflicts,locks:v.locks});
   save("README.txt",["MakerMind 桌面温湿度计 V"+v.version+" · 内部开发副本，禁止生产发布",
@@ -68,13 +71,13 @@ export async function exportClimate(v,result,outputRoot){
     "J1 外接屏引脚顺序为 3V3、SDA、SCL、GND，核对模块实际排针与地址后再连接。",
     "在 firmware 目录用 PlatformIO 执行 pio run -e thermometer。编译所需依赖由 PlatformIO 管理。",
     image?"附带应用镜像，未烧录、未实测，不含引导程序和分区表。":"仅含固件源码，镜像校验或依赖许可不完整。",
-    ...missing.map(x=>"缺少许可文件 "+x),"价格未知，外接屏、安装辅料及结构成本待核实。",...job.assumptions,
+    ...missing.map(x=>"缺少许可文件 "+x),"报价来源、数量区间和缺失项见 cost.json。未报价物料、安装辅料及结构成本不能按零计算。",...job.assumptions,
     "未提供制造文件。外部分发前还需复核所有依赖及器件库许可。"].join("\r\n"));
-  save("index.html",productPage(dir,v,report,rows));
+  save("index.html",productPage(dir,v,report,rows,cost));
   const manifest={versionId:v.id,version:v.version,productionEligible:false,firmwareImage:image,missingLicenses:missing,
     files:files.sort().map(path=>({path,sha256:hash(join(dir,path))}))};
   save("manifest.json",manifest);
   const archive=join(root,"MakerMind-C3-V"+v.version+".zip");
   await promisify(execFile)(process.platform==="win32"?"tar.exe":"bsdtar",["-a","-cf",archive,"MakerMind-C3"],{cwd:root,windowsHide:true});
-  return {archive,dir,page:join(dir,"index.html"),sha256:hash(archive),files:files.length,firmwareImage:image,productionEligible:false};
+  return {cost:{subtotal:cost.subtotal,priced:cost.priced,unknown:cost.unpriced.length,total:cost.total},archive,dir,page:join(dir,"index.html"),sha256:hash(archive),files:files.length,firmwareImage:image,productionEligible:false};
 }

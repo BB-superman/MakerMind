@@ -1,0 +1,4709 @@
+[
+ {
+  "repo": "jackwang988/jlceda-pcb-ai-workflow",
+  "commit": "4d7068f242749087e3c1ace6b6d3469946756026",
+  "truncated": false,
+  "files": 68,
+  "bytes": 584373,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Mouren-Lee/jlceda-board-design",
+  "commit": "a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9",
+  "truncated": false,
+  "files": 71,
+  "bytes": 1892868,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "guo87g9/jlceda-project-design",
+  "commit": "5e0c731ebdb3eff0110886c301d3fa64db34f89d",
+  "truncated": false,
+  "files": 72,
+  "bytes": 505987,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "LuweiLiao/jlceda-skill",
+  "commit": "7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+  "truncated": false,
+  "files": 27,
+  "bytes": 113363,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "MaNiaFans/jlceda-preflight",
+  "commit": "f694e41d1fe29afb8ab52d609e10639f8b1c7bee",
+  "truncated": false,
+  "files": 7,
+  "bytes": 5200,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Lorin1470/jlceda-pcb-agent-skill",
+  "commit": "663c7d88bc761623eef458908ba1c14ccb483531",
+  "truncated": false,
+  "files": 12,
+  "bytes": 593031,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Xulijun180/jlceda-pcb-workflow",
+  "commit": "1103ece67f49d1befd19247793eb85c0777fcec8",
+  "truncated": false,
+  "files": 93,
+  "bytes": 365186,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "WuXiaoMuer/pcb-craft",
+  "commit": "ac5b94190b9559aedaa2b84f5207db276ae46038",
+  "truncated": false,
+  "files": 35,
+  "bytes": 1793696,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "sang556/dvlceda-pcb-ai-workflow",
+  "commit": "6cb81a09e8b60b4a478b31c4e6b54e86c36917e3",
+  "truncated": false,
+  "files": 93,
+  "bytes": 1717892,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "lalala-code/pcb-eye",
+  "commit": "c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff",
+  "truncated": false,
+  "files": 66,
+  "bytes": 1762902,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "jinge-oss/jlc-tapeout-guard",
+  "commit": "db34b88f9a1f371af6b235c75b8875f1492302c8",
+  "truncated": false,
+  "files": 57,
+  "bytes": 2556388,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "FrostyT0216/pcb-beginner-coach",
+  "commit": "f3ab90afc7dfb3572566422435202349f4cf491f",
+  "truncated": false,
+  "files": 25,
+  "bytes": 2277657,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "v0id-byte/lceda-pcb-automation",
+  "commit": "8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+  "truncated": false,
+  "files": 80,
+  "bytes": 2192414,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "nengjiazhi-stack/jlc-pcb-layout-skill",
+  "commit": "b633962856c870414288d87383fccd080e18ee28",
+  "truncated": false,
+  "files": 55,
+  "bytes": 585929,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "easyeda/easyeda-enhanced-pcb-skill",
+  "commit": "2b890f45198f82c07c5e8ae7408d6e978fb16f31",
+  "truncated": false,
+  "files": 125,
+  "bytes": 1127731,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "LJ951/jlc-easyeda-pcb-routing",
+  "commit": "7ba193bd087f1a789f3f6aa1623b98387c4f3fb5",
+  "truncated": false,
+  "files": 9,
+  "bytes": 25457,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "luoleiyong/jlc-pcb-design-skill",
+  "commit": "5e0429825405fa4a13cf88b81565f00fec7fc239",
+  "truncated": false,
+  "files": 9,
+  "bytes": 117398,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Jerry-LI-2026/dcdc-pcb-skill",
+  "commit": "58def91586bc6e6063315b1414db5bb2a192f8e2",
+  "truncated": false,
+  "files": 20,
+  "bytes": 223695,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "qiao-1f/easyeda-pcb-layout",
+  "commit": "1c8cb4e9822e84bb309f058ff28136c3c2d7d4ca",
+  "truncated": false,
+  "files": 14,
+  "bytes": 292295,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "wujian47/easyeda-pcb-layout-skill",
+  "commit": "fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+  "truncated": false,
+  "files": 30,
+  "bytes": 1486526,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "orangeburger-wang/new-layout-skill",
+  "commit": "fa444a7439b95c1ab1fe010702320c4b5741f17f",
+  "truncated": false,
+  "files": 47,
+  "bytes": 311438,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "tangspoon66/lceda-pro-pcb-design",
+  "commit": "9f22ede0bf7b7893494434ebca322d70af2e9c39",
+  "truncated": false,
+  "files": 5,
+  "bytes": 97077,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "maigdgs/easyeda-pcb-rules",
+  "commit": "d280bbe8b5fc6742630f6d72e266b538f165eb4c",
+  "truncated": false,
+  "files": 7,
+  "bytes": 22177,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "sjxbbdb/easyeda-pcb-design",
+  "commit": "1f47118541d3808e44e05e1397f766bc5932139a",
+  "truncated": false,
+  "files": 242,
+  "bytes": 1304361,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "lylyyy-111/easyeda-pcb-review",
+  "commit": "e795eb288d35ab342d655f678523100d1dbaa368",
+  "truncated": false,
+  "files": 136,
+  "bytes": 920626,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "stelliakkk/easyeda-pcb-skill",
+  "commit": "9c45f68655966f1ecd5b77e2068b69fb14ca122c",
+  "truncated": false,
+  "files": 104,
+  "bytes": 699239,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "xiaolimao0610/pcb-layout-routing-skill",
+  "commit": "216bbb8b58d6ead2b1c0e0f951c994c234f495d9",
+  "truncated": false,
+  "files": 161,
+  "bytes": 3853213,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE.md"
+  ]
+ },
+ {
+  "repo": "spiderman991/easyeda-pcb-craft",
+  "commit": "1d9ac97873409c71a5340164cab31485761d0669",
+  "truncated": false,
+  "files": 73,
+  "bytes": 8424537,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "zsy-smu/easyeda-pcb-design",
+  "commit": "1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+  "truncated": false,
+  "files": 181,
+  "bytes": 1566147,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "zhangenzhi233/easyeda-pcb-workflow",
+  "commit": "3fb668e4717700838b12c05e397803d2045e1fe4",
+  "truncated": false,
+  "files": 111,
+  "bytes": 7762575,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "tsukimori-dev/kicad-pcba-engineering-skills",
+  "commit": "53d4c42365646e48b96a729562f9aaf83b39c94d",
+  "truncated": false,
+  "files": 42,
+  "bytes": 124913,
+  "skills": 11,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ChengminLi/AI-PCB-layout",
+  "commit": "e1b9a64ac9ac306647fa30094932fb792d17e373",
+  "truncated": false,
+  "files": 92,
+  "bytes": 12463936,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Seahan1/hardware-agency-agents",
+  "commit": "1883924e40e0a99287718e801dade88027b71a7c",
+  "truncated": false,
+  "files": 146,
+  "bytes": 769490,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Toaster496/PCB-design",
+  "commit": "0a57782db10982912b87c9e7631dd033f53bdea4",
+  "truncated": false,
+  "files": 58,
+  "bytes": 407324,
+  "skills": 9,
+  "licenseFiles": []
+ },
+ {
+  "repo": "davlug3/pcb-design-skill",
+  "commit": "6bf06bed9b9b7ac08f757f4c929a06708fce0596",
+  "truncated": false,
+  "files": 57,
+  "bytes": 702517,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "SPREsxm/claude-pcb-designer",
+  "commit": "d808009800f78fa37bc13c009cf6070301d34c23",
+  "truncated": false,
+  "files": 77,
+  "bytes": 348138,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "cforcomputer/build-hardware-with-ai",
+  "commit": "0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55",
+  "truncated": false,
+  "files": 74,
+  "bytes": 348759,
+  "skills": 7,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "fl4p/kicad-design",
+  "commit": "aaab6d0e4008450f4cfdd27e3d8293463d97fdc4",
+  "truncated": false,
+  "files": 122,
+  "bytes": 2578382,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "aklofas/kicad-happy",
+  "commit": "84dd153ff6bb4f9489d8d2d1876bdc94b338bda1",
+  "truncated": false,
+  "files": 1068,
+  "bytes": 10795300,
+  "skills": 11,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Dropio12/Cherry-Hardware-Agent",
+  "commit": "879167e04bb4e49dadde2045a88cb0dddab77354",
+  "truncated": false,
+  "files": 212,
+  "bytes": 4510058,
+  "skills": 12,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Zane456/PCB-Agent-Teams",
+  "commit": "299d0d5a8764e3a2344a8757542844811ea391bb",
+  "truncated": false,
+  "files": 965,
+  "bytes": 23046943,
+  "skills": 11,
+  "licenseFiles": [
+   "LICENSE.md"
+  ]
+ },
+ {
+  "repo": "staystrongluo-eng/lceda-layout-skill",
+  "commit": "624599a7b3f3783799d01cf60315669afdef4db7",
+  "truncated": false,
+  "files": 210,
+  "bytes": 18034276,
+  "skills": 2,
+  "licenseFiles": []
+ },
+ {
+  "repo": "easyeda/easyeda-schematic-review-skill",
+  "commit": "e025efc9dae1bd7018b4184426a0ee234ba2f811",
+  "truncated": false,
+  "files": 34,
+  "bytes": 779178,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "easyeda/easyeda-enhanced-schematic-skill",
+  "commit": "0c4b9a0ad94d532923dee5c828a6efa7444f4506",
+  "truncated": false,
+  "files": 3,
+  "bytes": 23539,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "easyeda/easyeda-api-skill",
+  "commit": "1f841b5c931da104c0428385c14e9ec7c2f28b8d",
+  "truncated": false,
+  "files": 902,
+  "bytes": 4659357,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "zhoushoujianwork/easyeda-agent",
+  "commit": "568b54373ee99efe3813911213ef2f5a879b81ef",
+  "truncated": false,
+  "files": 2008,
+  "bytes": 41590583,
+  "skills": 3,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "biosshot/easyeda-copilot",
+  "commit": "86a3d434b981427174e0ef5d7b6eb68ad2961a98",
+  "truncated": false,
+  "files": 885,
+  "bytes": 32718133,
+  "skills": 4,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "easyeda/easyeda-cli-skill",
+  "commit": "0bbcd31e0903db6b4ca2db35129d8a68fea27bb0",
+  "truncated": false,
+  "files": 7,
+  "bytes": 114737,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "easyeda/easyeda-eprj3-skill",
+  "commit": "594be6ebd1febc3001fd3aa3787eba7ffbd37b47",
+  "truncated": false,
+  "files": 163,
+  "bytes": 2069965,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "daishuge/pcb-skill",
+  "commit": "f94a2e9453aee1442a2965805b3e8f33a91c6a04",
+  "truncated": false,
+  "files": 45,
+  "bytes": 693863,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "easyeda/extension-dev-skill",
+  "commit": "d9148cba524149d17afcbfd196fab3226a8df5da",
+  "truncated": false,
+  "files": 69,
+  "bytes": 328295,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "easyeda/easyeda-format-skill",
+  "commit": "c0ffeb4bcc03047bb32d88db9faed24e5ebcad30",
+  "truncated": false,
+  "files": 1512,
+  "bytes": 4657027,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "hyl64/jlcmcp",
+  "commit": "5e53ddaa07e1763de6c1b17a82aafa2cb1476d4b",
+  "truncated": false,
+  "files": 33,
+  "bytes": 429102,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Zero1683/PCB-Design-Skill",
+  "commit": "b8e5dd76ae1666e0e459246bba98dc2617d6839b",
+  "truncated": false,
+  "files": 1896,
+  "bytes": 7199128,
+  "skills": 4,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Artree021/kicad-easyeda-pcb",
+  "commit": "23143de112a917a98358e75bb3a5ff3316e7ec73",
+  "truncated": false,
+  "files": 26,
+  "bytes": 1750182,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "shan-eda/aipcb",
+  "commit": "cb35e9d5576753c1b43b47ec5f17c1183aa3f12f",
+  "truncated": false,
+  "files": 5,
+  "bytes": 35705,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "DaCapo7/easyeda-agent-toolkit",
+  "commit": "25136e5fabc73d39c0d071aa4baad050cc30583b",
+  "truncated": false,
+  "files": 42,
+  "bytes": 262566,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "quhuii-lgtm/easyeda-aicommand-skill",
+  "commit": "f86813e06f27686fd924ab47f88469ec222c3f51",
+  "truncated": false,
+  "files": 177,
+  "bytes": 1885033,
+  "skills": 3,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "shan-eda/eda-flow-agent",
+  "commit": "b7935e193b7b397a74259e6a7eed01b05d351d9b",
+  "truncated": false,
+  "files": 14,
+  "bytes": 145999,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "lingeasy886/easyeda-pro-skills",
+  "commit": "b4a1fc88294ed95c218bb722ef8bb4dc9cd473dc",
+  "truncated": false,
+  "files": 75,
+  "bytes": 2715736,
+  "skills": 3,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "yufeiyufei888/electronic-design-skills-toolkit",
+  "commit": "34718a9ef6c15079fe15d34166a4dd47717696b9",
+  "truncated": false,
+  "files": 944,
+  "bytes": 6615550,
+  "skills": 12,
+  "licenseFiles": []
+ },
+ {
+  "repo": "worynim/easyeda-circuit-workflow",
+  "commit": "92437af97c10769541e62e7e635bdb5b48509948",
+  "truncated": false,
+  "files": 60,
+  "bytes": 588522,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "eggfly/easyeda-agent-skills",
+  "commit": "67ab3ad40d0387b6cafaabd8c5585f353b315ebe",
+  "truncated": false,
+  "files": 14,
+  "bytes": 140701,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "studio-edul/pcb-layout-skill",
+  "commit": "62921624db3dffdb0afa097f6b270f68acde3c4d",
+  "truncated": false,
+  "files": 78,
+  "bytes": 433891,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "c123178/easyeda-pro-production-skills",
+  "commit": "fe7581d68f579c6315aeb578912035f920501c1a",
+  "truncated": false,
+  "files": 564,
+  "bytes": 4702961,
+  "skills": 4,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "v0id-byte/easyeda-pro-claude-skill",
+  "commit": "78c6e986d951a530f70321d14f3c1c667cbe7534",
+  "truncated": false,
+  "files": 4,
+  "bytes": 36207,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "LnYo-Cly/eda-to-easyeda-skill",
+  "commit": "3bffb68882e797b8b9fa9f034b120d5688f95c3e",
+  "truncated": false,
+  "files": 10,
+  "bytes": 278923,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Ibook000/jlc-easyeda-design",
+  "commit": "0110d68aabc7d4bb60fd62a894b48c765ee2b59d",
+  "truncated": false,
+  "files": 90,
+  "bytes": 10194993,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "rgdsgz/eda-gateway",
+  "commit": "b874a085bc1dbfad5374431cb30878fbed98ee15",
+  "truncated": false,
+  "files": 43,
+  "bytes": 2449603,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "yhl886468-lgtm/AI-easyeda",
+  "commit": "6ebc5cdb6735d33d938d84695b54cc560581a1a2",
+  "truncated": false,
+  "files": 1023,
+  "bytes": 5305029,
+  "skills": 23,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "d4sync/EasyEDA_Agent",
+  "commit": "bdbd90e79e66a0394ec2a2b98ea02ad5041dda96",
+  "truncated": false,
+  "files": 170,
+  "bytes": 5221995,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "2044260170/easyeda",
+  "commit": "b9bffca2075590dca36dbe423961c580b96a971d",
+  "truncated": false,
+  "files": 29,
+  "bytes": 244425,
+  "skills": 3,
+  "licenseFiles": []
+ },
+ {
+  "repo": "xoxyuxu/easyeda-api-skill",
+  "commit": "72d3ce97b6bf3ece54b75806933df12980e83b7d",
+  "truncated": false,
+  "files": 351,
+  "bytes": 1835287,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "full-aigc-skills/easyeda-skills",
+  "commit": "ad45a665857063cbc519c81246a17f3f23b424ae",
+  "truncated": false,
+  "files": 158,
+  "bytes": 592966,
+  "skills": 33,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "yuan666-yuan/lceda-pro-skill",
+  "commit": "a82bfc188c8ebc3f35132e95b68b7a09bd329ae1",
+  "truncated": false,
+  "files": 298,
+  "bytes": 20524172,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Lostsory/easyeda-pro-skill",
+  "commit": "e1f6b4cf0fb41584ae8ba0c8ef3241bf0aa1e091",
+  "truncated": false,
+  "files": 114,
+  "bytes": 1456911,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "EdgarJOJOP/easyeda-api-skill",
+  "commit": "368b89721d60953dcd230301e94b0f256cf03a48",
+  "truncated": false,
+  "files": 497,
+  "bytes": 3628367,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "dbrouste/SKILL-PCB-EASYEDA",
+  "commit": "b7be3c1d6367e05e9eaafeb18a2b9c1e703ddde1",
+  "truncated": false,
+  "files": 40,
+  "bytes": 415048,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "dh118713-oss/easyeda-execution-skill",
+  "commit": "a34bc743ac3d6d664a17dafad63a55e704f4a218",
+  "truncated": false,
+  "files": 10,
+  "bytes": 36541,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "RicardoZXXX/easyeda-designer-skill",
+  "commit": "84ca849a7a2e32e13da5418a55c0fe49b4c5097d",
+  "truncated": false,
+  "files": 25,
+  "bytes": 112433,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "daibs/easyeda-agent-skills",
+  "commit": "d099228188cfd7ec4f49475234a62ecdfa5f0f85",
+  "truncated": false,
+  "files": 16,
+  "bytes": 121332,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ShigeruWakida/easyeda-agent-skills",
+  "commit": "ce1589bdf8341b536b811dbac7cc1fb64735fcc2",
+  "truncated": false,
+  "files": 14,
+  "bytes": 46549,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "XianYin69/EasyEDAssistant",
+  "commit": "60df517f53abb9cd75fe14b3a1e0836b2dae4ed1",
+  "truncated": false,
+  "files": 272,
+  "bytes": 2328246,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "denjhang/easyeda-standard-skill",
+  "commit": "695eb11bb95173790362f7339f75d19e1a4385d9",
+  "truncated": false,
+  "files": 22,
+  "bytes": 127728,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "tangtzh/easyeda-api-skill",
+  "commit": "36158848849402b99e5dca41e9e951bb163654f2",
+  "truncated": false,
+  "files": 726,
+  "bytes": 4064205,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "ZhangStudyLife/easyeda-hardware-skill",
+  "commit": "679346dac826947a1f2b82bbb86c9830c3050b0b",
+  "truncated": false,
+  "files": 10,
+  "bytes": 124238,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "flitfancy/flitrealize",
+  "commit": "ca86a92f5ea74d35394593888a78b881d9d629d4",
+  "truncated": false,
+  "files": 425,
+  "bytes": 7026106,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "JMVoid/easyeda-api-skill",
+  "commit": "7fc56163b6765af92e9b50712e965d3285c4f173",
+  "truncated": false,
+  "files": 404,
+  "bytes": 3108949,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Yvainekuozyx-la/lceda-pro-skills",
+  "commit": "3954622816e10310086e307baad61d51e7b5396a",
+  "truncated": false,
+  "files": 43,
+  "bytes": 738913,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Aki-Autumn/jlc-easyeda-pro-skill",
+  "commit": "c1f37cf801cd56a0ae954df4192bce07a4f2abed",
+  "truncated": false,
+  "files": 33,
+  "bytes": 1661773,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Xylonzzz/easyeda-schematic-edit-skill",
+  "commit": "b050c3beba6e86663c29e2785d200160eb18b750",
+  "truncated": false,
+  "files": 4,
+  "bytes": 5798,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "LightningFlashEvE/light-easyeda-circuit-skill",
+  "commit": "9a5a16067c4fcbd2ac462c5fdcc9ca41937e074b",
+  "truncated": false,
+  "files": 2,
+  "bytes": 5569,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "yangzhaoxu411/chip-netlist-skill",
+  "commit": "e0b658849f39824c1e9c47956c70e67d1262b4a1",
+  "truncated": false,
+  "files": 45,
+  "bytes": 323617,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "chinsymbol/easyeda-impedance-diffrouting",
+  "commit": "f3896b6c0c52b8f32d9b658782b024a4d7914f71",
+  "truncated": false,
+  "files": 8,
+  "bytes": 35365,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Jean-Valjean-dev/lceda-review",
+  "commit": "9ee8f778af246a5ad8a18f445ca2fb7f47dbc2d2",
+  "truncated": false,
+  "files": 12,
+  "bytes": 68303,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "JustBricker/easyeda-pro",
+  "commit": "88f86a0f6fc2e1281831782fc253d648e6263ccf",
+  "truncated": false,
+  "files": 6,
+  "bytes": 79334,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "asdffr12/easyeda-api",
+  "commit": "f6f9a87ff54cecac129e687ccc26b4d0d6cb53bb",
+  "truncated": false,
+  "files": 421,
+  "bytes": 3545515,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "jan-guenter/easyeda-pro-agent-plugin",
+  "commit": "8c85189ae6a88dfb245f6f89d3ad3719527d69d2",
+  "truncated": false,
+  "files": 6974,
+  "bytes": 143556029,
+  "skills": 7,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ndsl95/EasyEDA-Mipi-Signal-differential-Skill",
+  "commit": "b08858f3cc2abf2bedf5e5fcb543b08faf91ce66",
+  "truncated": false,
+  "files": 8,
+  "bytes": 2476056,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "youoshin0614/easyeda-pro-hw-review",
+  "commit": "f7315e03f4aed54c3a2074cb3c390c6c1f62fdd4",
+  "truncated": false,
+  "files": 22,
+  "bytes": 301654,
+  "skills": 3,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill",
+  "commit": "4277a53d8a23950ee234a9cbb6519590c690aa00",
+  "truncated": false,
+  "files": 88,
+  "bytes": 1393151,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Oweik/pcb-art-easyeda",
+  "commit": "e5f1999fd304ad23dcab6e4cd51ddb244ca87ac1",
+  "truncated": false,
+  "files": 21,
+  "bytes": 80878,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "yi178/easyeda-design-agent",
+  "commit": "ad7be36d34d65b5a4904ff9ad6d80c9baa3ba78e",
+  "truncated": false,
+  "files": 49,
+  "bytes": 201540,
+  "skills": 4,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Ausanx/modular-schematic-layout",
+  "commit": "932e73cfd34d6ed25be62defc2454067d819fb2f",
+  "truncated": false,
+  "files": 34,
+  "bytes": 939844,
+  "skills": 2,
+  "licenseFiles": []
+ },
+ {
+  "repo": "FaijulMesbha/easyeda-control",
+  "commit": "48892b4f12751cfb4aa46f238d6474d579be3f59",
+  "truncated": false,
+  "files": 8,
+  "bytes": 59537,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "skytide-chen/dsh-easyEDA-design-helper",
+  "commit": "7c3ce3d1e2052b279002bbeda40cff505a427f62",
+  "truncated": false,
+  "files": 14,
+  "bytes": 126001,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ashllll/lceda-skills",
+  "commit": "173ba2f7fd0f705fc36856efc6381c961022c9a7",
+  "truncated": false,
+  "files": 234,
+  "bytes": 18321115,
+  "skills": 4,
+  "licenseFiles": []
+ },
+ {
+  "repo": "weijia6767-lang/easyeda-sch-doctor",
+  "commit": "dbf7aca95b7c5eadb25c4ad9c655b95e1298e6c7",
+  "truncated": false,
+  "files": 45,
+  "bytes": 5851042,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "MDSIXONE/OpenEDA-Skill",
+  "commit": "1c69ee0d2be8b650298caa0e54402cdadcc74c7a",
+  "truncated": false,
+  "files": 7,
+  "bytes": 30003,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Keegankei/easyeda-schematic-style",
+  "commit": "b18604763c45dd82d8994d5433f65afc4863424a",
+  "truncated": false,
+  "files": 11,
+  "bytes": 44414,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ybq755/easyeda-api-service",
+  "commit": "fd2bcbc2cd4e0885d74012fce590c3f75469b3d0",
+  "truncated": false,
+  "files": 10,
+  "bytes": 14063,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "LeonhardtHUST/leonskill-easyeda-project-analysis",
+  "commit": "f84bb1ca7e30208a7630218b8de53249b2938739",
+  "truncated": false,
+  "files": 22,
+  "bytes": 244583,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Lgun-code/easyeda-to-kicad-zero-drc",
+  "commit": "442b05ca9986b87fcfe0bd2566d950c117d7a8a2",
+  "truncated": false,
+  "files": 17,
+  "bytes": 88293,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "quanhengwen/easyeda-codex-toolkit",
+  "commit": "824a901dd347f10cd93910b9136f9c67e4a7b0cb",
+  "truncated": false,
+  "files": 405,
+  "bytes": 2297786,
+  "skills": 6,
+  "licenseFiles": []
+ },
+ {
+  "repo": "zhenboyeye-dotcom/dsh-easyeda-official",
+  "commit": "cea2c03586dcf869b26bf57b297dae26a3fa6802",
+  "truncated": false,
+  "files": 1948,
+  "bytes": 10532906,
+  "skills": 25,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ai-sherry-dev/guada-plugin-easyeda-pro",
+  "commit": "766291d7d117e939d3971c2e3af34493edb3cbc3",
+  "truncated": false,
+  "files": 24,
+  "bytes": 195677,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "lovely-him/easyeda-schematic-layout",
+  "commit": "de9ee58000bb56aa02ff6950843c1f350477a498",
+  "truncated": false,
+  "files": 14,
+  "bytes": 55659,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "MeteorCodes/easyeda-pro-cli",
+  "commit": "afaafdc03166b1a8faef134d6fce209b0019e17f",
+  "truncated": false,
+  "files": 11,
+  "bytes": 87735,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Ye9137/easyeda-fast-dev",
+  "commit": "84765eb09e48619581dc2445d643c43509a7ef25",
+  "truncated": false,
+  "files": 13,
+  "bytes": 41441,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Fukochann/EasyEDA-Guard",
+  "commit": "625ee766aa0cb820ded61ab6aafcb670c9842027",
+  "truncated": false,
+  "files": 7,
+  "bytes": 19917,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "recepuysal/claude-pcb-design-skill",
+  "commit": "dfcd4c58172d8b01c587653e30c7481ac2b1e792",
+  "truncated": false,
+  "files": 25,
+  "bytes": 114054,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "x404962/Iceda-audit-modify-skill",
+  "commit": "5ac8431a8feb23b5b1553bfdb28b0c30e2423498",
+  "truncated": false,
+  "files": 25,
+  "bytes": 3075838,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Floatw007/hardware-review-skills",
+  "commit": "46c413037e531a53f083805440417098f6ffad89",
+  "truncated": false,
+  "files": 268,
+  "bytes": 4941035,
+  "skills": 7,
+  "licenseFiles": []
+ },
+ {
+  "repo": "lilinhan24-lab/han-easyeda-design",
+  "commit": "d30236531c0712050431a465c0f84ad22cda6cef",
+  "truncated": false,
+  "files": 200,
+  "bytes": 5488409,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "YHLLXY/pcb-art-skill",
+  "commit": "cd4de26cd2580e7c6c1bdd719eadde0b065870de",
+  "truncated": false,
+  "files": 84,
+  "bytes": 3304420,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "korilla-w/hardware-design-skill",
+  "commit": "e95df83c34959ad9e862892c7029b3a4695694f4",
+  "truncated": false,
+  "files": 42,
+  "bytes": 259564,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Chensl2007/easyeda-schematic-review",
+  "commit": "f60f0ce1b9c51ef227a0641e42340ecb34fe5fc8",
+  "truncated": false,
+  "files": 43,
+  "bytes": 17607221,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "jasper-zsh/hardware-skills",
+  "commit": "a44bd3e8ae5819237012b6463e979ea1c128adf2",
+  "truncated": false,
+  "files": 20,
+  "bytes": 130587,
+  "skills": 4,
+  "licenseFiles": []
+ },
+ {
+  "repo": "SUNWEBOKO/lceda-pcb-skill",
+  "commit": "14e209bcbd354a268c424a22a37c86c1965fb73b",
+  "truncated": false,
+  "files": 16,
+  "bytes": 70513,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "wusezhiren/lceda-skill",
+  "commit": "d21fd66d2e115e37bfc152d248c2930924dfb0d8",
+  "truncated": false,
+  "files": 37,
+  "bytes": 201477,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "ruochuawa/lceda-skill",
+  "commit": "63b56729e782f9b8591e78bbd2b8b20159b2a926",
+  "truncated": false,
+  "files": 25,
+  "bytes": 146369,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Chr0mium24/lceda-schematic-skill",
+  "commit": "d300017d14e7e42e106a270f44e55e4cd19922ab",
+  "truncated": false,
+  "files": 13,
+  "bytes": 55040,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ziqidennisliu/lceda-hardware-skill",
+  "commit": "1dc7cbadb7fb67e7d7357f3a82a49200c3b9fc17",
+  "truncated": false,
+  "files": 24,
+  "bytes": 102916,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "HoaXQuill/lceda-layout-skill",
+  "commit": "ac919066462cb6e32692c0d3d21dbbdc22c76353",
+  "truncated": false,
+  "files": 70,
+  "bytes": 4000062,
+  "skills": 2,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Arctic2520/lceda-antenna-design",
+  "commit": "b28607a21442f02f11d868dfd56e65c5367527ca",
+  "truncated": false,
+  "files": 458,
+  "bytes": 6613493,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "liunian171/lceda-cli_skills",
+  "commit": "a65f0a4dc8246ad50d97b9f2e0ac5af55935f14a",
+  "truncated": false,
+  "files": 2805,
+  "bytes": 178033846,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "XHR666/lceda-workbench",
+  "commit": "494f3d6c19e6c016205127cf732e7fc13d7bb80f",
+  "truncated": false,
+  "files": 48,
+  "bytes": 192181,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Gongqibin/lceda-ai-hardware-skill",
+  "commit": "86f2683d6adf1ce85cb136344b01fe5746ba4877",
+  "truncated": false,
+  "files": 382,
+  "bytes": 158665745,
+  "skills": 5,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "lbaoyu567/lceda-embedded-board-ai-skill",
+  "commit": "be0d4208a9edcf240854770509a0766bda746d31",
+  "truncated": false,
+  "files": 41,
+  "bytes": 147486,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Refrayn/lceda-power-review-skill",
+  "commit": "5fcc7b795487d7b716b7324efb37a27d3a1dfd0e",
+  "truncated": false,
+  "files": 66,
+  "bytes": 1354778,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "god567-max76/lceda-design-audit-skill",
+  "commit": "f4ad3c65071a8d98d8143582e67d65e0a55c24d2",
+  "truncated": false,
+  "files": 29,
+  "bytes": 167965,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Chenzhouhui/lceda-pro-design",
+  "commit": "44bbe8e5125d84c1eabf281b2ca4e92cb8c6e620",
+  "truncated": false,
+  "files": 12,
+  "bytes": 117839,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "CreasarVictory0626/lceda-native-flow",
+  "commit": "8be2409d61354e8b62c10edfcc8960e3cd0925d7",
+  "truncated": false,
+  "files": 74,
+  "bytes": 1568634,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "xysx90301-code/lceda-ai-pcb-studio",
+  "commit": "21bf8ad8851a7cf7fa53c598d934acfb57f23bce",
+  "truncated": false,
+  "files": 104,
+  "bytes": 36271234,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "mkz0930/lceda-pitfall-guard",
+  "commit": "cbe6a4bbb7dbf634ecde8e8c7d11168d7b4f1d66",
+  "truncated": false,
+  "files": 31,
+  "bytes": 949331,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "furina2233/lceda-image-2-pcb",
+  "commit": "05837cf1bbd182b94ce4a132fdbfa30d85769379",
+  "truncated": false,
+  "files": 5,
+  "bytes": 22437,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "wensedong/codex-lceda-pcb",
+  "commit": "b37a53e8593235bbda4a7aec5c7fe57c76b8ed84",
+  "truncated": false,
+  "files": 86,
+  "bytes": 1053722,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "snsididjdjsjsj/lceda-art2pcb",
+  "commit": "0cff678d37fc50f15ae4f1c56d6bed967795f0f7",
+  "truncated": false,
+  "files": 174,
+  "bytes": 24578868,
+  "skills": 3,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Just4Chen/lceda-design-review-agent",
+  "commit": "214962a592e26c06cf582c90cdd44c89c4cbbb86",
+  "truncated": false,
+  "files": 50,
+  "bytes": 311876,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "12549298/lceda-cadence-library-converter",
+  "commit": "34b027943ff9251aff669b6182580ada3ccdf663",
+  "truncated": false,
+  "files": 12,
+  "bytes": 77080,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "exsheeper11-rgb/lceda-schematic-assistant",
+  "commit": "a48cc067e57c4a94b550677f605e97de792f1ef5",
+  "truncated": false,
+  "files": 32,
+  "bytes": 176394,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "camura-io/lceda-agent-toolbox",
+  "commit": "9c4b822339970d5116a338ca175233b44cf5959b",
+  "truncated": false,
+  "files": 64,
+  "bytes": 9430639,
+  "skills": 5,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "milo598/milo-eda",
+  "commit": "acf124721a7deb7b4ed3bfa4ccad8111ee3746f9",
+  "truncated": false,
+  "files": 23,
+  "bytes": 108131,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "gyfisavailable/SchemJenny",
+  "commit": "73347ad84349fd1203f339522ee6a2be60884647",
+  "truncated": false,
+  "files": 155,
+  "bytes": 3435389,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "dfggg121/eda-schematic",
+  "commit": "3f4b00c0a13e83e6c928a1f5f304292298cb9b7e",
+  "truncated": false,
+  "files": 41,
+  "bytes": 1402210,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "rainnnnning/eda-hardware-skills",
+  "commit": "c294cc72045b466fac78c083d86e7ec0277952e2",
+  "truncated": false,
+  "files": 17,
+  "bytes": 115112,
+  "skills": 4,
+  "licenseFiles": []
+ },
+ {
+  "repo": "alchaincyf/huashu-hardware",
+  "commit": "efb28c811b350b143c9d9b496f2477fa71f2ffce",
+  "truncated": false,
+  "files": 81,
+  "bytes": 11525030,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "WANG-ctrl-beep/pcb-design-review",
+  "commit": "061841f5d254f56fa931658c66034baff667af95",
+  "truncated": false,
+  "files": 44,
+  "bytes": 276143,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Kayden-Lee-2025/kayden-embedded-agent-skills",
+  "commit": "9421d001a26151428822f82b34112f2c04e62099",
+  "truncated": false,
+  "files": 44,
+  "bytes": 509348,
+  "skills": 5,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "WindyPro-rourou/pcb-design",
+  "commit": "7230049be8a9b4e41b720a0f9eeea79599ff9840",
+  "truncated": false,
+  "files": 25,
+  "bytes": 243742,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "YS-makera/zhuomo",
+  "commit": "1e24dc1b504e04e1a73398d000c4aa0bebd8604c",
+  "truncated": false,
+  "files": 99,
+  "bytes": 1358032,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "chaser-star/dsh-eda-review",
+  "commit": "9e0f0caaa04d51b54c36c18ea832ec173244dca2",
+  "truncated": false,
+  "files": 37,
+  "bytes": 189432,
+  "skills": 5,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "c123178/jlc-forge-agent",
+  "commit": "984b6fc69be2a8a4afc6126654f49aaadd1c4e51",
+  "truncated": false,
+  "files": 49,
+  "bytes": 3610278,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "shlyne/hardware-design",
+  "commit": "469c2113e790575d9b6d6c129cc927e9ddc0cb49",
+  "truncated": false,
+  "files": 76,
+  "bytes": 461376,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "yuan666-yuan/jlcda-craftsman",
+  "commit": "bac325cc67d3329b4ea8fa45d1ca5da7e0ef4a3a",
+  "truncated": false,
+  "files": 44,
+  "bytes": 891497,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "zhuangzard/pcbpilot",
+  "commit": "a1137f25a72ce19aec57d375f7f34b5a486dc656",
+  "truncated": false,
+  "files": 2878,
+  "bytes": 73559385,
+  "skills": 9,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "orange227hub/eprj-guard",
+  "commit": "36255361ec2c4646941e585c31b4d2de9fbb9e20",
+  "truncated": false,
+  "files": 194,
+  "bytes": 34657827,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "laz119/pcb-design-rules",
+  "commit": "28b687c3788d2f2c2d67ada39e835481a345ba00",
+  "truncated": false,
+  "files": 18,
+  "bytes": 342554,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "hminhphi/kicad-pcb-workflow",
+  "commit": "7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d",
+  "truncated": false,
+  "files": 81,
+  "bytes": 1472658,
+  "skills": 8,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Novin3dp/claude-KiCad-pcb-designer-skill",
+  "commit": "90ca2236794b77c56a2f0f5b7b517bb24d737465",
+  "truncated": false,
+  "files": 98,
+  "bytes": 1252626,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "kabidey/PCB-Superpower",
+  "commit": "edfa671dceaf057da84905ab654174e3da38212f",
+  "truncated": false,
+  "files": 107,
+  "bytes": 1361049,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "TechRandom/autoeda-skills",
+  "commit": "8c1c8679070a6a347e589a764b9f5788d8a90ff5",
+  "truncated": false,
+  "files": 318,
+  "bytes": 10175781,
+  "skills": 6,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ctresb/hardware-design-toolkit",
+  "commit": "a7f2aa860bbf696152cead9d5dd34c566836f752",
+  "truncated": false,
+  "files": 505,
+  "bytes": 51159131,
+  "skills": 17,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "haohao-0725/PCB_Layout_with_AGENT_in_KiCAD",
+  "commit": "5096ac03dda7cc4438d9ad5e9a3d2481e923d11f",
+  "truncated": false,
+  "files": 112,
+  "bytes": 2732566,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "punkfab/circuit-skills",
+  "commit": "d6f1ae46915f3bd223dbdf44cb58d965cdbfb0c3",
+  "truncated": false,
+  "files": 298,
+  "bytes": 7794867,
+  "skills": 10,
+  "licenseFiles": []
+ },
+ {
+  "repo": "xutianq999/pcb-design-skill",
+  "commit": "ad75f9d8e7291fd31ecb5c3b90a0f05f9037a456",
+  "truncated": false,
+  "files": 51,
+  "bytes": 2621023,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "raman-kumar-kheti/KiCad_Pcb_Skill",
+  "commit": "5abab30620781c4640ab24b7a21e68422d5a6b50",
+  "truncated": false,
+  "files": 143,
+  "bytes": 1498947,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "dungnotnull/pcb-design-assistant-agent-skill",
+  "commit": "c3540d07f889789dc1ad3eb8386c8877694a3d21",
+  "truncated": false,
+  "files": 14,
+  "bytes": 133547,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "dh118713-oss/pcb-routing-knowledge",
+  "commit": "13a9cee427fd5f247e0ebfde1cbc3524ac9e634c",
+  "truncated": false,
+  "files": 61,
+  "bytes": 508463,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "nicolas-rabault/pcb-routing-skill",
+  "commit": "bc1d7f041f0d57da0b8065b4b53dc89fcbc539da",
+  "truncated": false,
+  "files": 19,
+  "bytes": 165772,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Maxpeng59/Claude-pcb-design-skill",
+  "commit": "edd28767ea7f902ebdb95de989f9031aa0338952",
+  "truncated": false,
+  "files": 67,
+  "bytes": 5190459,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Molinzzj/general-pcb-routing-skills",
+  "commit": "12ab8277b802232bef92dd38312647c6a09c0e2a",
+  "truncated": false,
+  "files": 34,
+  "bytes": 216753,
+  "skills": 4,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "sanityARO/pcb-pr-skill",
+  "commit": "eec2a3e189b7874a6d4a40f134074edd84f7531d",
+  "truncated": false,
+  "files": 12,
+  "bytes": 540717,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "stefanskotte/pcb-routing",
+  "commit": "1728abfb727720e3d44bd562d0ab6f116aca81e9",
+  "truncated": false,
+  "files": 28,
+  "bytes": 634628,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "radiolok/pcb-layout-skill",
+  "commit": "888af32b043d18fd61047b15ada94ffa74866aa7",
+  "truncated": false,
+  "files": 10,
+  "bytes": 29276,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Mini-Touch/pcb-layout",
+  "commit": "fd42dbc0f0b3719a50ec4e448043b0c4fa6ab1a6",
+  "truncated": false,
+  "files": 34,
+  "bytes": 108602,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "anderswb/AB-Consult_PCB_Editor_Tools",
+  "commit": "d85f39e16654e164ff583ee085c1bf3a3d1631d2",
+  "truncated": false,
+  "files": 44,
+  "bytes": 1039449,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "LuweiLiao/pcb-design",
+  "commit": "ac4bf7dc8641b6aec1816f0c7da99f75ee3b964c",
+  "truncated": false,
+  "files": 21,
+  "bytes": 80700,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Archangel1101/OpenPCB-Skill",
+  "commit": "823253e180838db265eac3afa06757ca5c9b5e19",
+  "truncated": false,
+  "files": 21,
+  "bytes": 695438,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "l34rn3d/pcb-design-toolkit",
+  "commit": "2b6dcc9b06127b810854cd54f72820faa302d37a",
+  "truncated": false,
+  "files": 29,
+  "bytes": 97072,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "calligraphysystems/calligraphy-pcb-foundry-skill",
+  "commit": "16e10b2d79ca5a0a43e5b6e4d6caa23a0d8b0616",
+  "truncated": false,
+  "files": 14,
+  "bytes": 76723,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "apws/261029-codex-kicad-pcb",
+  "commit": "b341ee06362254747e177455912b2d7658c299ae",
+  "truncated": false,
+  "files": 143,
+  "bytes": 3117496,
+  "skills": 4,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "QiuYi111/PCB-Bot",
+  "commit": "a5d3ae7f51a8682283a26677916ac004700d23cf",
+  "truncated": false,
+  "files": 44,
+  "bytes": 396613,
+  "skills": 4,
+  "licenseFiles": []
+ },
+ {
+  "repo": "andre17-hsx/kicad-scripted-pcb",
+  "commit": "31db824e19e04b8a8327d8f57c2c7f961ee88813",
+  "truncated": false,
+  "files": 22,
+  "bytes": 1229801,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "vv96ll/hardware-pcb-engineering",
+  "commit": "c59ab819940b911a7e4a3e3eb90bb3be3727b9d9",
+  "truncated": false,
+  "files": 24,
+  "bytes": 288646,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ZJUZhiyuCai/kicad-routing-review",
+  "commit": "d157b369c75b6907347601fed899dc9d95646787",
+  "truncated": false,
+  "files": 40,
+  "bytes": 144393,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "BhavyaMunnam/PCB-DESIGNING",
+  "commit": "b1f2f3eccd1d1a4b0d790e1a282c6e0817cef437",
+  "truncated": false,
+  "files": 8,
+  "bytes": 1529491,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "xuanyushen707-max/pcb-design-engineering",
+  "commit": "bac036f76cb02e774fd6aee0fe902e49b6838254",
+  "truncated": false,
+  "files": 51,
+  "bytes": 861720,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "FaijulMesbha/diylc-control",
+  "commit": "ec1b49ad9f3b42a84139614ea86635fe71d493dc",
+  "truncated": false,
+  "files": 11,
+  "bytes": 188514,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Sepehr-dev632/pcb-agent-playbook",
+  "commit": "29992d71f11a17d67a652dabaf8c4088fb4063fc",
+  "truncated": false,
+  "files": 23,
+  "bytes": 254783,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "fahmiwael/Design-PCB",
+  "commit": "a1629ae6df71f21d73e9a7ce2446f2765cbc6f81",
+  "truncated": false,
+  "files": 7,
+  "bytes": 542466,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Kononenko-K/KiCad-Engineering",
+  "commit": "1508d79c82da75a3312f97f4fe61fa6569b899ce",
+  "truncated": false,
+  "files": 96,
+  "bytes": 3967759,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "praveenkumar-30726/PCB-Design",
+  "commit": "f422484f6faf43665c335b0d65094c85004c511c",
+  "truncated": false,
+  "files": 142,
+  "bytes": 16897210,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "pahanmanodya/Audio-Amplifier-PCB",
+  "commit": "b7fed6ec1985b0424953fe51b2fc065de0f61640",
+  "truncated": false,
+  "files": 1,
+  "bytes": 231989,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "bitranox/kicad-skill",
+  "commit": "79782075cb4618a01756b6b3bc7bce9486524d56",
+  "truncated": false,
+  "files": 519,
+  "bytes": 8852407,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "SamHengg/THUPCBskill",
+  "commit": "41fcf41cb03c00e24420b046205c99c0a9b8da16",
+  "truncated": false,
+  "files": 10,
+  "bytes": 31825,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Muhtashim489/Custom-based-Arduino-Uno-R3",
+  "commit": "b3cc58da8cb357121e081d83a3495fc68cccaf9c",
+  "truncated": false,
+  "files": 4,
+  "bytes": 652699,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "NAVEENKUMARGUDE333/AC-to-DC-5V-Power-Supply-PCB",
+  "commit": "021531f9504009c52a1f49e01ac9eab5801dc1ae",
+  "truncated": false,
+  "files": 8,
+  "bytes": 212574,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "patizidexiaopingtou/ai-jlceda",
+  "commit": "8e35617a635b0aac56a7f7da10fade6025cd3876",
+  "truncated": false,
+  "files": 77,
+  "bytes": 1698166,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "NAVEENKUMARGUDE333/12V-to-5V-DC-Power-Supply-Converter-PCB",
+  "commit": "b4d30a7ca8e8d1f8e2f47462db64f64ecc9e4b83",
+  "truncated": false,
+  "files": 7,
+  "bytes": 352865,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "alinvarat/skill-emc-precompliance",
+  "commit": "e971e854257af78c22339b8761348463f8aa0cb2",
+  "truncated": false,
+  "files": 19,
+  "bytes": 668821,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Hassan-Hameed-786/Torch-Circuit-",
+  "commit": "b3f1adc320769346314be54417aec68a0b22cde2",
+  "truncated": false,
+  "files": 6,
+  "bytes": 65563,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "karlsonrwa/NcprCutouts",
+  "commit": "32960e0194711a4a2d9d405e02ba948452a96b59",
+  "truncated": false,
+  "files": 3,
+  "bytes": 36436,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "jackwang988/schematic-review-expert",
+  "commit": "4e7755465c5662faf48ec1e9b5f31257e7c343e6",
+  "truncated": false,
+  "files": 27,
+  "bytes": 59424,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Keitark/pcba-design-skills",
+  "commit": "d41e9996f052016727403236cf0f7476f8f23a1b",
+  "truncated": false,
+  "files": 110,
+  "bytes": 3396065,
+  "skills": 8,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "AvatarSD/KiSkill",
+  "commit": "b27ce9e0f7bee10ef6dd606baabcbaf0c3c1eecc",
+  "truncated": false,
+  "files": 74,
+  "bytes": 576975,
+  "skills": 9,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "IntelligentElectron/universal-netlist",
+  "commit": "a02ddfd04ec3ffceaf08cbfc6d0b8622b3265b1d",
+  "truncated": false,
+  "files": 1058,
+  "bytes": 22241953,
+  "skills": 3,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Matthew-Laplace/schematic-readability",
+  "commit": "ef6fd7d7c3c86a2ae9d0eaeb4640cc4f61a9ea51",
+  "truncated": false,
+  "files": 28,
+  "bytes": 361420,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ScottJeong/altium-claude-skills",
+  "commit": "586ca3db7a9ee3dc5935c38a0a89c7704b6b6b1f",
+  "truncated": false,
+  "files": 50,
+  "bytes": 466446,
+  "skills": 4,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "settchan2003-design/kicad-schematic-review-skill",
+  "commit": "a25c34fe55bd9ce5f2218f833430b58f32b0d082",
+  "truncated": false,
+  "files": 26,
+  "bytes": 130026,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ugeugeHigh/codex-skills-for-kicad",
+  "commit": "c23e336f01d05261ccf2f542e3492727c9d8c27b",
+  "truncated": false,
+  "files": 9,
+  "bytes": 26557,
+  "skills": 2,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Seahan1/kicad-agent",
+  "commit": "f1798ab69ead04c71d36209e785a5d2aef12d365",
+  "truncated": false,
+  "files": 6,
+  "bytes": 66412,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "wenqiiizwq-creator/schematic-review",
+  "commit": "a484106f82106869d008e8ee75b351b3aeca49f2",
+  "truncated": false,
+  "files": 133,
+  "bytes": 2625105,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "chen66663/schematic-reviewer",
+  "commit": "4a78bdc86700e23487e53077be59cbd1cc2f5f63",
+  "truncated": false,
+  "files": 67,
+  "bytes": 2224019,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "naspaw/kicad-schematic-skill",
+  "commit": "47a492826b71386bb1ac8ccb5abeddbba710f64e",
+  "truncated": false,
+  "files": 41,
+  "bytes": 844414,
+  "skills": 6,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "mrgolftech/schematic-review",
+  "commit": "b2e61894d20b9379f6e38551de3724e4329ff6c5",
+  "truncated": false,
+  "files": 77,
+  "bytes": 991920,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "mickzhuz/orcad-schematic-review-skill",
+  "commit": "0582c44ee19ac0be2e70d8e9d7579c84a19ff64f",
+  "truncated": false,
+  "files": 10,
+  "bytes": 12128,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "settchan2003-design/AD-schematic-review-skill",
+  "error": "HTTP 409"
+ },
+ {
+  "repo": "abrar-nazib/kicad-clean-schematics-skill",
+  "commit": "49447349a5b15001c9e2880d232bde355bca64da",
+  "truncated": false,
+  "files": 12,
+  "bytes": 973931,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Daiwei191413/schematic-trace-review",
+  "commit": "cab7090cb84ad23ff6d34fb0a068d22b13775ed8",
+  "truncated": false,
+  "files": 14,
+  "bytes": 74842,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "foxsheep1214/schematic-review",
+  "commit": "963d61dc0d9670a45508b00db6036483ff318115",
+  "truncated": false,
+  "files": 62,
+  "bytes": 994748,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ntupel/kicad-schematic-toolkit",
+  "commit": "4cdc76b86c1848f662a978bcd83e951ffddaa1d3",
+  "truncated": false,
+  "files": 477,
+  "bytes": 7937886,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "rivercraftReflectEdition/board-review",
+  "commit": "493a6e31c3f997037df08189acac3da5bd4a82ce",
+  "truncated": false,
+  "files": 251,
+  "bytes": 2157806,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "mintandkiwi/precision-afe-review",
+  "commit": "4816524c30ea3ea0a8e2e5ffe3c174a545f4ef75",
+  "truncated": false,
+  "files": 23,
+  "bytes": 135126,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "DickChen1992/cl-review-hw",
+  "commit": "eb92422d1c57aba8d32943fc069c9a941c0b882f",
+  "truncated": false,
+  "files": 30,
+  "bytes": 765404,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "sequoia-hope/boardroom",
+  "commit": "abd3434b0a365e9e87b2de52084202b20e6ad6d7",
+  "truncated": false,
+  "files": 865,
+  "bytes": 54355154,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "SUTD-SPACE-BAR/Claude-PCBReview",
+  "commit": "82bff416e60f57bb1906ae1cdfc79b09ec335617",
+  "truncated": false,
+  "files": 155,
+  "bytes": 4525228,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "GeneKong/kicad-skills",
+  "commit": "37714019658db9c188c0ebe42d5cd5dab95f9e2b",
+  "truncated": false,
+  "files": 54,
+  "bytes": 284342,
+  "skills": 3,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "alinvarat/skill-kicad-analyzer",
+  "commit": "01253374bc2bf24fe008099bac3825f34e590e69",
+  "truncated": false,
+  "files": 150,
+  "bytes": 3587256,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "alinvarat/skill-kicad-board-design",
+  "commit": "a71268d8643c26e0738934d989323f5350941492",
+  "truncated": false,
+  "files": 9,
+  "bytes": 55958,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "chenyinheng/hardware-skills",
+  "commit": "0af715063fac13795273fdeb5d1b0a0c12fc3ac0",
+  "truncated": false,
+  "files": 20,
+  "bytes": 45626,
+  "skills": 5,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "leiyingsheng/vibe-hardware",
+  "commit": "8ddf975743c48af1fff1747b92701be77d12dd0c",
+  "truncated": false,
+  "files": 183,
+  "bytes": 4122199,
+  "skills": 15,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Lway-ai/circuit-draw",
+  "commit": "28a3c6d2f428d236d0ddb49d5e1d014639a6ed58",
+  "truncated": false,
+  "files": 42,
+  "bytes": 315149,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "esc5221/claude-kit",
+  "commit": "6ecf90bfd97ecb5ea470dd3ddbc6c9965402e363",
+  "truncated": false,
+  "files": 55,
+  "bytes": 263265,
+  "skills": 6,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "wrenchInTheWorks/kicad-project-kit",
+  "commit": "ae877b0bfe8611dd8cc687c9dd5ef8b2c4a55758",
+  "truncated": false,
+  "files": 64,
+  "bytes": 3294303,
+  "skills": 4,
+  "licenseFiles": []
+ },
+ {
+  "repo": "lyrics0097/stem-circuit-notes-skill",
+  "commit": "42437310db4b1a75ef81ba2ad23aec5e080bddbd",
+  "truncated": false,
+  "files": 17,
+  "bytes": 623960,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "huayangcai27/konium-hardware-analysis",
+  "commit": "3093695c8c964fe71ec30359de40d553e8ed8bf4",
+  "truncated": false,
+  "files": 14,
+  "bytes": 31850,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Natchpai/Hardware-Copilot",
+  "commit": "087ffb1b07d2cc2126c595f549f746343a04d9b1",
+  "truncated": false,
+  "files": 84,
+  "bytes": 830027,
+  "skills": 9,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "OHNope/AutoKiCad",
+  "commit": "238c270794f6e047caf599c6986dae62a042a9fc",
+  "truncated": false,
+  "files": 842,
+  "bytes": 17685642,
+  "skills": 11,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "HaoyangPing0324/drawio-research-skill",
+  "commit": "caf700bf783bc88e0f797202dd3c0354546c6c61",
+  "truncated": false,
+  "files": 55,
+  "bytes": 970230,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ahmadherdiansyah/boardsmith",
+  "commit": "a47cafff0f452267191c5f4367ea9f6ee461f830",
+  "truncated": false,
+  "files": 180,
+  "bytes": 1592505,
+  "skills": 24,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "RoodsBurger/eagle-pcb-studio",
+  "commit": "8114363fb620118ed53aa69e55e4d7ce314608bf",
+  "truncated": false,
+  "files": 71,
+  "bytes": 472118,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "1837620622/ad-psim-pcb",
+  "commit": "4f98276bfd93a4a8ffd1d12922f92e8aca29efe8",
+  "truncated": false,
+  "files": 177,
+  "bytes": 3514144,
+  "skills": 3,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "CK-Consulting/kicad-happy",
+  "commit": "e19683d1b5696fb720baacc89627186900fb5875",
+  "truncated": false,
+  "files": 248,
+  "bytes": 5072527,
+  "skills": 11,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "shaunchokshi/kicad-happy",
+  "commit": "a6732bfb2d8c12e2526d98dc2a19a68b9ecb4bcb",
+  "truncated": false,
+  "files": 232,
+  "bytes": 4866682,
+  "skills": 11,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ericshang98/hw-review",
+  "commit": "e8178341b6d0f299aa939886a18cdfe3bb845a59",
+  "truncated": false,
+  "files": 9,
+  "bytes": 33305,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "xunhuwei-beep/all",
+  "commit": "3d23e8a3c0118b7fc62fc8fd7c0704c47a00f514",
+  "truncated": false,
+  "files": 2,
+  "bytes": 40336,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "xiao-gaga/xiangwu-jlceda-skill",
+  "error": "HTTP 409"
+ },
+ {
+  "repo": "qtfyzzl/jlceda-pro-skill",
+  "commit": "473eeb858f8f435b0606aa7222f8d8d670956d39",
+  "truncated": false,
+  "files": 23,
+  "bytes": 313761,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "fuzzy0306/jlceda-pcb-skill",
+  "commit": "603af982502ac65ce2956cbf026ceb872f71c7eb",
+  "truncated": false,
+  "files": 6,
+  "bytes": 15877,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "guzi171/my-agent-skills",
+  "commit": "25ad4170f63dc1bfa10623a57edbcb9808e723a6",
+  "truncated": false,
+  "files": 12,
+  "bytes": 58824,
+  "skills": 4,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Kendery/suny-jlceda-pro",
+  "commit": "33cdcf92f1662e083b9db8a1ae4bb8c988ab234b",
+  "truncated": false,
+  "files": 59,
+  "bytes": 1232226,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "NingZiXi/jlceda-art-pcb",
+  "commit": "39029a328ff70e5b59e9c8a3fa8318e2b87165be",
+  "truncated": false,
+  "files": 51,
+  "bytes": 3442205,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Talyorpan/jlceda-sch-pcb-automation",
+  "commit": "208b39dab9fe1d879b1a5d4eb09c2f05d314f42b",
+  "truncated": false,
+  "files": 40,
+  "bytes": 81896,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "roshaninoida2233-cloud/JLCEDA-AI-Designer",
+  "commit": "ecf85654e00e80580eca91b960ce75a4514bf73a",
+  "truncated": false,
+  "files": 18,
+  "bytes": 231332,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Arclight262/operating-jlceda-pro",
+  "commit": "f404d21a120384743e5daca46f0e8a9fc5d2cda5",
+  "truncated": false,
+  "files": 37,
+  "bytes": 316273,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "NingZiXi/jlceda-board-flow",
+  "commit": "1dfbfb431693a6e14fec8cef0e67e8f5dd8d552f",
+  "truncated": false,
+  "files": 17,
+  "bytes": 91966,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "herouu/chenke-nl2jlceda",
+  "commit": "e7d06abbd5f732d5e3f307590c05c16ea80d4f85",
+  "truncated": false,
+  "files": 27,
+  "bytes": 266528,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "JIANG-JIAZHENG/opencode-jlceda-drawbot-CN-",
+  "commit": "4dc17c0b51a935b6f0291ad5280d6981f8848869",
+  "truncated": false,
+  "files": 3,
+  "bytes": 87226,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "LIHONGTAO-design/lab-research-skills",
+  "commit": "22c3d9cd931dfff38a47b1e2e0c68a9b1fc38bc0",
+  "truncated": false,
+  "files": 5,
+  "bytes": 175208,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Riven-Huang/hardware-design-review-skill",
+  "commit": "8fc936e0cfc89545f1614a984462b858c9b58cb7",
+  "truncated": false,
+  "files": 11,
+  "bytes": 66555,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "LonelyQAQ/bom-sourcing",
+  "commit": "c901dedd5ef166098df1cd55007b0db159612761",
+  "truncated": false,
+  "files": 9,
+  "bytes": 50419,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "daxiang18/jlcbuju.skill",
+  "commit": "3be33d002d5f74296ec3992b240d5cfc7a8af1c7",
+  "truncated": false,
+  "files": 73,
+  "bytes": 3040521,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "sj1547139223/smart-hardware-engineer",
+  "commit": "eae1aa575a18680e561bc66b24db8f5e6686ddee",
+  "truncated": false,
+  "files": 99,
+  "bytes": 845120,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "maker114/PCB-Render-Kit",
+  "commit": "6cdc8c95d2e70582c8600df301e850a3dae1db05",
+  "truncated": false,
+  "files": 65,
+  "bytes": 1411718,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "LDO75/Moy_EDA",
+  "commit": "b81d8381fdc1a5986af4d77632ff34e922d2e66a42e52709fd6ae982ebd25264",
+  "truncated": false,
+  "files": 110,
+  "bytes": 791720,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "89745123/AIPCB",
+  "commit": "52ef393ad6f8decbb56c9bbc615b50ce1f226627",
+  "truncated": false,
+  "files": 348,
+  "bytes": 14229632,
+  "skills": 3,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "zhbi98/pcb-layout-design",
+  "commit": "f316a68016443b4a43d8813d4ab1062eeff29243",
+  "truncated": false,
+  "files": 14,
+  "bytes": 1401218,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "ezrover/ESP32-AI-Agent-Skill",
+  "commit": "2ac9564cb7851535e43c26535dc279b1e33f12c0",
+  "truncated": false,
+  "files": 96,
+  "bytes": 1417624,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ron2015schmitt/PCBLayoutReviewForOrCADCadence",
+  "commit": "05f5bc9d3411f9187acb1146529e80fa61208823",
+  "truncated": false,
+  "files": 10,
+  "bytes": 624314,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "hohoanganh/hw-agent-skills",
+  "commit": "115d26b994fbeb9a24c633d1507bec12f265338f",
+  "truncated": false,
+  "files": 88,
+  "bytes": 634609,
+  "skills": 9,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Battingchart300/ai-pcb-design-skill",
+  "commit": "f6b2bdccbc89f9e3c682c8bcf0d9d27be92cb3f3",
+  "truncated": false,
+  "files": 54,
+  "bytes": 5927856,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "moltrus/skill-script",
+  "commit": "4172524175ef42c3ab8cfd5c1ea046db7af67585",
+  "truncated": false,
+  "files": 2,
+  "bytes": 18637,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "syednahm/pcb-layout",
+  "commit": "dbb4be1328cf8a4445cb0fbd61347fb2ee85229c",
+  "truncated": false,
+  "files": 29,
+  "bytes": 215570,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "BryndellTorio/Sample-Layout",
+  "commit": "c2ebe3cc313a655de02199481260ff5db65f48da",
+  "truncated": false,
+  "files": 1,
+  "bytes": 1160637,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Tail-BackShape/KiCAD-PCB-Layout-SKILL",
+  "commit": "94786a4d09f94db93cf30810e33082fc1538f049",
+  "truncated": false,
+  "files": 3,
+  "bytes": 6575,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "2411824-boop/skill_create_PCB-",
+  "commit": "0bcdb1f4707320028fc299ef21ad1ee1d0430a8c",
+  "truncated": false,
+  "files": 25,
+  "bytes": 138996,
+  "skills": 3,
+  "licenseFiles": []
+ },
+ {
+  "repo": "googolplex1/kicad-design-skills",
+  "commit": "a3e79c19d1eb3b8779af214d7052a40130936308",
+  "truncated": false,
+  "files": 117,
+  "bytes": 1974559,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "taozai886/pcb-design-skill",
+  "commit": "4eae50efc260ffd106b578babe58be263d957fb6",
+  "truncated": false,
+  "files": 90,
+  "bytes": 4162424,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "wenqiiizwq-creator/PCB-Layout",
+  "commit": "6a33001fc802e32a4ff0c1cfe31bb0864857af26",
+  "truncated": false,
+  "files": 6,
+  "bytes": 268054,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "lucvt001/PCB_Skills_Claude_Plugin",
+  "commit": "6d8c63f7a39dd84849349a840475031abf81d9a6",
+  "truncated": false,
+  "files": 100,
+  "bytes": 305943,
+  "skills": 10,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Daiwei191413/heypcb-circuit-skills",
+  "commit": "7aa7a26ab0a2321caa310a2ee13dd4f98600c380",
+  "truncated": false,
+  "files": 254,
+  "bytes": 29933274,
+  "skills": 17,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Ani579/OP-AMP-MOTOR-DRIVER-SCH",
+  "commit": "5732f006f62d536a20bfba6a92e1bdfb369a80ea",
+  "truncated": false,
+  "files": 8,
+  "bytes": 784940,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "SPNithya/Pcb-design-with-kicad",
+  "commit": "b07eb65ade394138f3a21ec1828876cb6c80744b",
+  "truncated": false,
+  "files": 5,
+  "bytes": 611106,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "lengoctuong2005/pcb-design-to-product",
+  "commit": "0145628d2bc6bbe558d173cbbd5e3c33bff95e36",
+  "truncated": false,
+  "files": 29,
+  "bytes": 648335,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "deenqtt/hardware-pcb-design",
+  "commit": "da6d39db15775d3a0b24d4fba2fa7f584cc563bc",
+  "truncated": false,
+  "files": 36,
+  "bytes": 513198,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "732857315/skill_circuit-board-design",
+  "commit": "71ee36d39cae9c92db14b6620e55f2f9b76e187c",
+  "truncated": false,
+  "files": 8,
+  "bytes": 65990,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "itsmemohitjagtap/audio-amplifier-pcb-altium",
+  "commit": "80c041e1d6db7ff044fed19e4d64393d6f4c6ada",
+  "truncated": false,
+  "files": 6,
+  "bytes": 766929,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "jarvisluk/pcb-design",
+  "commit": "273c5bc1c0bec12d4b9ec8c5c1a32ff9abc88eb9",
+  "truncated": false,
+  "files": 66,
+  "bytes": 1854836,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Jigyasa14122004/KiCAD-555-timer-PCB",
+  "commit": "64229f61426aa28748dfc7d3026777b72f0be0e5",
+  "truncated": false,
+  "files": 4,
+  "bytes": 54459,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "YNYang2004/tang-laoshi-skill",
+  "commit": "f8a2924136a938da16d11c6bbf4c4d991ac6badb",
+  "truncated": false,
+  "files": 22,
+  "bytes": 261193,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Saadbel37/pcb-design-workflow",
+  "commit": "f14cf626c08d54d40c694d8fc7882c0eb2593607",
+  "truncated": false,
+  "files": 41,
+  "bytes": 588245,
+  "skills": 14,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Lakshmi-priya938/PCB-FABRICATION",
+  "commit": "c6a9e050f7326e292a485ba90bdbfb88425ae5dc",
+  "truncated": false,
+  "files": 5,
+  "bytes": 1135586,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "ashishmgupta1005-blip/ProtoForge",
+  "commit": "f94bfe54f07eec5bdd38e0562402d6287cc5ec07",
+  "truncated": false,
+  "files": 11,
+  "bytes": 5333042,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Helan-Princess14/Servo-Tester-PCB",
+  "commit": "5efbe09d7365fad3ab90881b0823022d9589486e",
+  "truncated": false,
+  "files": 1,
+  "bytes": 823,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "HariHaran445/PCB-Designing-projects-using-Altium",
+  "commit": "21ad3212a9033131ce24bf4efb6d96dee0a46d20",
+  "truncated": false,
+  "files": 7,
+  "bytes": 195124,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Ruthvik-reddy-A/PCB-design-projects",
+  "commit": "42f8a82b630917b6c51023677a687ff63e737272",
+  "truncated": false,
+  "files": 154,
+  "bytes": 30426378,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "pawan3890/Mastery-PCB-DESIGNING",
+  "commit": "a8cd4a8b28ab2e3889e6d17eb77ef2156d21c41c",
+  "truncated": false,
+  "files": 54,
+  "bytes": 1884023,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "X-zhoushujia/hardware-ai-skills",
+  "commit": "fdb3603975f804f4c0c0bedcaf4b6b5e5db3edc4",
+  "truncated": false,
+  "files": 60,
+  "bytes": 1461050,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "justinfederico/STM32testPCB",
+  "commit": "ca7c0e43bcf4de8b5d89bc8de19c535842534875",
+  "truncated": false,
+  "files": 45,
+  "bytes": 7891006,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Ash-P-T/PCB-BUSINESS-CARD",
+  "commit": "f19f179b3474a0cd867cabcd33e98653f64c1914",
+  "truncated": false,
+  "files": 4,
+  "bytes": 430813,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "teklabsdigital/hw-skills",
+  "commit": "12f767e7367dfbef3ebb6cc5f9c3ec7d8061de9a",
+  "truncated": false,
+  "files": 60,
+  "bytes": 2457679,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ahslater-cloud/agent-bringup",
+  "commit": "e1362cd2ee182ad205480c8a9a49f661eaa4590b",
+  "truncated": false,
+  "files": 60,
+  "bytes": 683655,
+  "skills": 3,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "teklabsdigital/hw-skills-examples",
+  "commit": "d528d926928a882c48a36a127122f5584e5a220a",
+  "truncated": false,
+  "files": 334,
+  "bytes": 70369683,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "DRayen10/AC-to-DC-converter-PCB-Design-with-KiCad",
+  "commit": "93980c5e4e9c09f0fda3265ef284d63980890a14",
+  "truncated": false,
+  "files": 60,
+  "bytes": 6035618,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "DevanandhiniB/SpO-Sensor-PCB-Design-using-KiCad",
+  "commit": "5db680673df74a66c3b9ece0a0e260c3ca98ff75",
+  "truncated": false,
+  "files": 5,
+  "bytes": 520528,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "saifubhatti/altium_design_challenge_board",
+  "commit": "4f0f92ca0d104c1e66ccca74c1b7f6eee8f5902a",
+  "truncated": false,
+  "files": 59,
+  "bytes": 30389974,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "sebasdv/estudio-ergonomico-handheld",
+  "commit": "33cb7c595ea7895b13a975411adf773d18f09dc9",
+  "truncated": false,
+  "files": 3,
+  "bytes": 9406,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "suhayllah/asurtv_shell_motorcontrol",
+  "commit": "c8e9709ac5b2e6420e1d865a07b4ca91277da459",
+  "truncated": false,
+  "files": 1,
+  "bytes": 186,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "xiaoyangjun24450/xyj-hardware-product-workflow",
+  "commit": "d3bf3c06b8f0f36bfb06ca12bdb27e869bf35569",
+  "truncated": false,
+  "files": 44,
+  "bytes": 118887,
+  "skills": 8,
+  "licenseFiles": []
+ },
+ {
+  "repo": "StephMonjaraz/STEPHs-Revenge-Lab",
+  "commit": "0f5a233ca1dbf8f6e569fe442860787d4be9a904",
+  "truncated": false,
+  "files": 15,
+  "bytes": 478100,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "karimf1/buck-converter",
+  "commit": "18d1bf308c9a557ec301ed585d3766230a9cbffd",
+  "truncated": false,
+  "files": 34,
+  "bytes": 2438025,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Satrajit17/Tiny-Solar-Power-Supply",
+  "commit": "16afd8d2d790281580b3c4a0471829eaac4f26fe",
+  "truncated": false,
+  "files": 5,
+  "bytes": 529026,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "mayurbobde486-sys/PORTFOLIO",
+  "commit": "64be2853e50d13e2034dfdf3fd7c684298e7ba40",
+  "truncated": false,
+  "files": 1,
+  "bytes": 16186,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "calebpromoore-creator/Benchtop-Power-Supply",
+  "commit": "218340f27b08382062dc132a9840f1b9af19c290",
+  "truncated": false,
+  "files": 26,
+  "bytes": 89510579,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Abdul-Hakim88/ESP32-With-2-USB-C-s",
+  "commit": "3fa5bf6856373455b09332bef605f59f4b3aa79a",
+  "truncated": false,
+  "files": 12,
+  "bytes": 5314196,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "kianwa/EasyEDA_SuperBuddy",
+  "commit": "5328c580124e3f22a7394889c315da2bba7aafb5",
+  "truncated": false,
+  "files": 125,
+  "bytes": 3802323,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "sutony1/windows-ai-eda-workflow",
+  "commit": "8cb9c2919e67d8f09d413f1ff014b91238ae232c",
+  "truncated": false,
+  "files": 51,
+  "bytes": 869349,
+  "skills": 3,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Yu-xiao404/Groove46-Skill",
+  "commit": "e27eb4789f6788bcac53d3ab0f8be381117e5525",
+  "truncated": false,
+  "files": 24,
+  "bytes": 3041898,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "PaiJiang153/pcb-smt-viewer",
+  "commit": "8054f9819eea49fd63d31483da125effaee24a91",
+  "truncated": false,
+  "files": 49,
+  "bytes": 1200342,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "zyua678/eda-schematic-workflow",
+  "commit": "64fad4d1edb88839d6e6fe56c07cd56b522a7be6",
+  "truncated": false,
+  "files": 5,
+  "bytes": 10662,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "xingkongtianxia/gewu-pcb-skills",
+  "commit": "32b7fc0e41114052716a6065efb8ff9fca301a27",
+  "truncated": false,
+  "files": 21,
+  "bytes": 169324,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "chaccine/hardware-design-skill",
+  "commit": "0ae7c27f4f98a76944dbc5f932c241cd7b0678cd",
+  "truncated": false,
+  "files": 160,
+  "bytes": 1663138,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "cursorhu/pcb-mcu-board",
+  "commit": "84e8f508df92644542a0892c535b17abe8205b53",
+  "truncated": false,
+  "files": 6859,
+  "bytes": 1303930902,
+  "skills": 2,
+  "licenseFiles": []
+ },
+ {
+  "repo": "pjx202/eda-preflight",
+  "commit": "c1d5d046b91a7a7ac8b38bcda88ba05e6efd2d87",
+  "truncated": false,
+  "files": 185,
+  "bytes": 4401299,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "edeliris/lcsc2kicad-skill",
+  "commit": "d620e4f8da191d3cd068c8cd847d2be1ff11d065",
+  "truncated": false,
+  "files": 15,
+  "bytes": 145261,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Tsaiguohua/mcu-hw-workflow-skills",
+  "commit": "8d67c9bf9aeb859a9e24aa9675a04cb3bf1f963e",
+  "truncated": false,
+  "files": 19,
+  "bytes": 129584,
+  "skills": 4,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "hubosmart/hubo-backpack-skill",
+  "commit": "0e94d7082ee37c202e21c183fe7383cf93b12327",
+  "truncated": false,
+  "files": 59,
+  "bytes": 886731,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Lihuaderek/nfc-campus-card-pcb-skill",
+  "commit": "19a0dea70454f8891aa6eebabb462d5c7dbc6abc",
+  "truncated": false,
+  "files": 9,
+  "bytes": 42389,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "yangweishi223/pinbridge",
+  "commit": "affceac7ee75f2c49677bace1989428a9d1c83f7",
+  "truncated": false,
+  "files": 70,
+  "bytes": 1159839,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Davidzw211/pcb-assembly-map",
+  "commit": "ac07505dd4815a02b5bf966d2257f09f95c78480",
+  "truncated": false,
+  "files": 24,
+  "bytes": 886472,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Wang1988Dev/hw-wish-planner",
+  "commit": "f68e4f02ab900c4e032682c7535e07779f858469",
+  "truncated": false,
+  "files": 75,
+  "bytes": 18276064,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "banxia0222/kicad-bom-basic-optimizer",
+  "commit": "9b4906d4589d7ed8d329db7041b8de3dce3b2e70",
+  "truncated": false,
+  "files": 12,
+  "bytes": 134736,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "alinvarat/skill-maker-showcase-site",
+  "commit": "c5e37f2001fb677f47d2954583457644d82c1632",
+  "truncated": false,
+  "files": 6,
+  "bytes": 12450,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "682012/jlc-eprj3-doctor",
+  "commit": "7938b94ebbfcb32e4cc4777b2207eef10444013b",
+  "truncated": false,
+  "files": 49,
+  "bytes": 2466825,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "mmc-cube/pcb-art-design",
+  "commit": "1cc1d94bdf6339ab502dd7fa375c16b00a943790",
+  "truncated": false,
+  "files": 30,
+  "bytes": 3686294,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "shan-eda/pcb-art-design",
+  "commit": "39d4f7eff9604f6669cc864f026eebeed4021051",
+  "truncated": false,
+  "files": 30,
+  "bytes": 3688487,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "SPIDER-zl/coppertwin",
+  "commit": "341409f217e24acc2313114f692ebd2cd4b84875",
+  "truncated": false,
+  "files": 4,
+  "bytes": 14686,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "xilingx/schematic-design-spec",
+  "commit": "8e6b9285d1966052784e6922728816e9c4c82984",
+  "truncated": false,
+  "files": 8,
+  "bytes": 116507,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "liubihaha05/dsh-pcb-industrial-design",
+  "commit": "6603b045f6a5f9934fe1b358b33bb92a39fed70f",
+  "truncated": false,
+  "files": 48,
+  "bytes": 508616,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "waahai/thermolens",
+  "commit": "d0576240331a5c985ea61a54625f98d191ca6eb5",
+  "truncated": false,
+  "files": 55,
+  "bytes": 7936395,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Devon202507/allegro-netlist-docs",
+  "commit": "002697106a511578acdea054bd9b1a273f4cafa6",
+  "truncated": false,
+  "files": 15,
+  "bytes": 127652,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "384799250-create/controller-board-codesign-agent",
+  "commit": "57bd0ff16beae90a7f4f7d2dc06ac45319c688ff",
+  "truncated": false,
+  "files": 5470,
+  "bytes": 159778468,
+  "skills": 2,
+  "licenseFiles": []
+ },
+ {
+  "repo": "VictorAntonioCayupil/AGENT-DESIGN-PCB",
+  "commit": "283dca19f11f58d22121749c7462142e45f73a3d",
+  "truncated": false,
+  "files": 37,
+  "bytes": 692104,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "WieHeistDu119/silksight-agent",
+  "commit": "6c793f8e1499df2530a215c3c1d29ab8cfb6e7ec",
+  "truncated": false,
+  "files": 74,
+  "bytes": 25305007,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "LuweiLiao/pcb-agent-kit",
+  "commit": "f32c614849ac8173a02b5f73784e9d7b9cc66ef5",
+  "truncated": false,
+  "files": 1135,
+  "bytes": 18804964,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "hgy043/ai-pcb-workflow",
+  "commit": "1d0799c7a76a84039f0488a53f5dce07ac8bac8d",
+  "truncated": false,
+  "files": 269,
+  "bytes": 3778537,
+  "skills": 5,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "liubihaha05/pcb-industrial-design",
+  "commit": "3d3ebd22e4304acac4ffdffc0a8460d07753597b",
+  "truncated": false,
+  "files": 93,
+  "bytes": 4017650,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "jvanderberg/kicad-skills",
+  "commit": "7837f97c91f2444a5dc067e3811e9762ac91b7db",
+  "truncated": false,
+  "files": 171,
+  "bytes": 1866521,
+  "skills": 6,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "pierrejay/pcb-review-skills",
+  "commit": "a9b79c38c2c1e04addac44ac3612499727e044a0",
+  "truncated": false,
+  "files": 140,
+  "bytes": 1260472,
+  "skills": 22,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ObitoLambo/pcb-design-review-skill",
+  "commit": "035702b348ff96b87a9422299a6c1bcae406353e",
+  "truncated": false,
+  "files": 3,
+  "bytes": 29590,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "gobyhsu/automotive-pcb-review",
+  "commit": "3ee4acb18a6ceebfef338e71acdcc5863d481673",
+  "truncated": false,
+  "files": 4,
+  "bytes": 5841,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "bluzername/specs-to-pcb",
+  "commit": "b924144d1a96bf42a0492be8b6df5d6fcba99337",
+  "truncated": false,
+  "files": 14,
+  "bytes": 128416,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "fatjiao/pcba-supplier-review",
+  "commit": "a32d50221ade192d1aef9a30bd1fc1a4a4688a4f",
+  "truncated": false,
+  "files": 59,
+  "bytes": 1373253,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "aaonhub/pcb-agent-kit",
+  "commit": "168ca51c18583d1c519925583e64bb04a9fb9057",
+  "truncated": false,
+  "files": 84,
+  "bytes": 2118218,
+  "skills": 4,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Fubaiiiii/pcb-design-skill",
+  "commit": "7e4395eabca30a00e464181d04893ad32786ca16",
+  "truncated": false,
+  "files": 3,
+  "bytes": 11344,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "sunzhejian/hardware-design-to-manufacturing-skill",
+  "commit": "78a2eb72f349f41315cd40989daa429095522410",
+  "truncated": false,
+  "files": 32,
+  "bytes": 105804,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "FlashLukas/AaltoPCBskill",
+  "commit": "f7e528c4272a2a44e11ee7b1dd838464db0693ac",
+  "truncated": false,
+  "files": 152,
+  "bytes": 6195173,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "hornej/hw-skills",
+  "commit": "63385863cc28ca94658282262a2c3a9404511bdd",
+  "truncated": false,
+  "files": 148,
+  "bytes": 16238733,
+  "skills": 4,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "AKARSH-SAHAYA/eda-review",
+  "commit": "813e7b5a5186f66b8c299faaedc41ca79d79256f",
+  "truncated": false,
+  "files": 253,
+  "bytes": 7662448,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "far-north-tech/hardware-skills",
+  "commit": "5a25eb1e15afe3cf93d126eb5144bf6aa1f43fb00504d3bd0afb1967160d87c5",
+  "truncated": false,
+  "files": 32,
+  "bytes": 219960,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "machomochi/embedded-claude-skills",
+  "commit": "6959725fde10001e3007ea3779d4be1204ba6289",
+  "truncated": false,
+  "files": 9,
+  "bytes": 44740,
+  "skills": 7,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Haddad974/engineering-council-skill",
+  "commit": "05cc4083bfb772810c1d81d7fb39885bd8e8b413",
+  "truncated": false,
+  "files": 4,
+  "bytes": 36484,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Seobuk/pcb-step-slim",
+  "commit": "f9edd63e718b83c2f3b72a3f51acc803c7019741",
+  "truncated": false,
+  "files": 8,
+  "bytes": 38236,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "yangdongwei193/idea-to-hardware",
+  "commit": "e49ea612e1b49de88a3137787fcba0ee16b76ecc",
+  "truncated": false,
+  "files": 20,
+  "bytes": 209994,
+  "skills": 2,
+  "licenseFiles": []
+ },
+ {
+  "repo": "xxhhwtxx/pcb-art-keychain-skill",
+  "commit": "117c8061144f57fe9254c6260e471bed2b116a05",
+  "truncated": false,
+  "files": 71,
+  "bytes": 26198815,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Cerwor/jlc-k230-lushan-pi",
+  "commit": "3974ec84f27d5778d90c9d6e45035e576bdca65a",
+  "truncated": false,
+  "files": 67,
+  "bytes": 492312,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Annmlo/JLC_CLI_SKILL",
+  "commit": "3f506859660c2749620db336941ffb276c8dcacc",
+  "truncated": false,
+  "files": 4,
+  "bytes": 4347,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "gemma0816/jlc-circuit-skills",
+  "commit": "73fa3c654139b702e0d0ae2091360aa137c25e31",
+  "truncated": false,
+  "files": 8,
+  "bytes": 19267,
+  "skills": 2,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "wafchg/MyEDA-Skill",
+  "commit": "e70e23a81df4a6b0abbcb791b5297aa15e5c3332",
+  "truncated": false,
+  "files": 31,
+  "bytes": 795481,
+  "skills": 3,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "does-iot/smart-hardware-engineer",
+  "commit": "1db6c91927173aa04849e46d8e9766afd2d1f05b",
+  "truncated": false,
+  "files": 84,
+  "bytes": 592764,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "shoufa56/PowerEDA-Skill",
+  "commit": "afe2f1885ea83a2ff0979ca0b5ed95c11a33f34b",
+  "truncated": false,
+  "files": 157,
+  "bytes": 19440088,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "SeaHi-Mo/jlc-hw-skills",
+  "commit": "db517e123da38661a39e418a8c8d49731ef9308c",
+  "truncated": false,
+  "files": 64,
+  "bytes": 649446,
+  "skills": 11,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "zqlzuishuai/jlc-dfm-doctor",
+  "commit": "2a7d2b9b49917cc112fb160d219f120df5fe1fca",
+  "truncated": false,
+  "files": 43,
+  "bytes": 476298,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "CaryLover/schematic-style",
+  "commit": "3534624c3983d9708b926af02e6ecbcc612fbe7b",
+  "truncated": false,
+  "files": 17,
+  "bytes": 378157,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "chenyapingxyz-hub/jlc-preflight-guard",
+  "commit": "8fbf11f4bc037ad56aaedd6db8fe5280462d5aee",
+  "truncated": false,
+  "files": 21,
+  "bytes": 161699,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "violetlily/image-to-pcb-art",
+  "commit": "fd8e171277eae2e9b16d1aa49206f2afeafae4a0",
+  "truncated": false,
+  "files": 2,
+  "bytes": 6900,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "HUPOWANGLAOSHIBAN/jlc-preflight",
+  "commit": "61dc1398b14ee767ac8d352b153fb0bbaf011d5e",
+  "truncated": false,
+  "files": 28,
+  "bytes": 206443,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Cao150702/sentence2pcb",
+  "commit": "6691f074d269972c056ef713a2ceb505ac10b017",
+  "truncated": false,
+  "files": 152,
+  "bytes": 11028722,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "La-pluma0829/jlc-map-pcb-skill",
+  "commit": "55d7556b2081216a7b2e864adff8d057e0ef0e8c",
+  "truncated": false,
+  "files": 6,
+  "bytes": 8995144,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "roshaninoida2233-cloud/jlc-pilot",
+  "commit": "c109d7567476271e267e34618b61617c4e7b22c6",
+  "truncated": false,
+  "files": 30,
+  "bytes": 2597282,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "lsjosdv/esp32-sch-guard",
+  "commit": "983160ed6faed8a9a3048f85f4174c9beae2f387",
+  "truncated": false,
+  "files": 43,
+  "bytes": 9716537,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "HDHh666/WireProof",
+  "commit": "2b024df43db22e083eb947292104b2fbe75f02f9",
+  "truncated": false,
+  "files": 325,
+  "bytes": 25615916,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "qbwww/pdf-sch-converter",
+  "commit": "fab4dcfeb7ebebb73addbc39f3c86279ce04961c",
+  "truncated": false,
+  "files": 195,
+  "bytes": 956686,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "evilchan64/EasyPCBCase",
+  "commit": "76d43393b608e1a62c166de28b6ec9708d30dc6e",
+  "truncated": false,
+  "files": 8,
+  "bytes": 47641,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "HQU-AIot/skill-lcsc-component-selection",
+  "commit": "6fed42a60ec41b72dcb07a47ad3c6a160a9a8912",
+  "truncated": false,
+  "files": 9,
+  "bytes": 30238,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "395819927/flyback-aux-power-agent-skill",
+  "commit": "97bf9970e177f795630a5d4db334fc1770150ae1",
+  "truncated": false,
+  "files": 14,
+  "bytes": 50294,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ServolessWaveRider/circuit-ir-skill",
+  "commit": "de14ac4753ecb799151975f75487fb8e3d822e27",
+  "truncated": false,
+  "files": 1,
+  "bytes": 9048,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "zealllot/jlc-fab",
+  "commit": "5a15cab74f7ec9f47e488090559918fbc9f3dbd3",
+  "truncated": false,
+  "files": 11,
+  "bytes": 104866,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ZZZZZZYKBear/Bears-skill",
+  "commit": "0055c990580f70d21485632ea4f85919915b1768",
+  "truncated": false,
+  "files": 3,
+  "bytes": 9983,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "AAAclc/SchFirm",
+  "commit": "60829307d4b850364d74ed4abdc248be4dd033cc",
+  "truncated": false,
+  "files": 249,
+  "bytes": 8858781,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "levitation-well/jlc-hw-verify-skills",
+  "error": "HTTP 409"
+ },
+ {
+  "repo": "REX97496/lingshu-pcb-agent-toolkit",
+  "commit": "276cbd439c17c747ee7026b8150ec687d2caf574",
+  "truncated": false,
+  "files": 29,
+  "bytes": 340918,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "FelixxGou/WishBoard",
+  "commit": "2eac263218839247acec65e8f6f2827c1e6e716f",
+  "truncated": false,
+  "files": 65,
+  "bytes": 744785,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Ju11u5/acquisition-verify",
+  "commit": "4b2db0a38cc5b752c84c4edf8d4e87eb785c91ac",
+  "truncated": false,
+  "files": 67,
+  "bytes": 408337,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "6bzd6/esp32-min-system-ai-skill",
+  "commit": "f675ef9bc620b5a77969802ea7eadf7f152c3741",
+  "truncated": false,
+  "files": 37,
+  "bytes": 3458859,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "zhou294/boardpact",
+  "commit": "238fec416687d9fd144e47956c90632dd7056c1c",
+  "truncated": false,
+  "files": 60,
+  "bytes": 17025485,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "yuanfeng5721/hardware-design-skill",
+  "commit": "e21b0bd05ae527aac1e350b3697990bdf92ceaa8",
+  "truncated": false,
+  "files": 1,
+  "bytes": 11357,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "YoakeLee/pinfit-eda",
+  "commit": "e0393454f9b6527b8ce81208d65aa23b16600b2b",
+  "truncated": false,
+  "files": 1,
+  "bytes": 107,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "TecAlfred/pcb-tricolor-forge",
+  "commit": "821a5a7c3c98f9617fa2ad370bc37010f6f603ae",
+  "truncated": false,
+  "files": 89,
+  "bytes": 3344800,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "1999AZZAR/pcb-skill",
+  "commit": "40c9df3edaf5628849118c9f28803c3537364fe9",
+  "truncated": false,
+  "files": 313,
+  "bytes": 9635405,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Satianpong-Ded/Hydroponic_PCB",
+  "commit": "356f57164ff7cd6f9b3a0d82ede83f458fffed27",
+  "truncated": false,
+  "files": 11,
+  "bytes": 1002504,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "kamaljavvadi16-alt/pcb-design-skill",
+  "commit": "75e96ace227ca32ac953b224a0db0c86e485bdb0",
+  "truncated": false,
+  "files": 66,
+  "bytes": 527316,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "zhr1008/hardware-design-skills",
+  "commit": "19a0e96885e11376e235b7c9009e2ebbb03c8697",
+  "truncated": false,
+  "files": 705,
+  "bytes": 7648596,
+  "skills": 48,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "omarfarukbadhon/Complete-Electronics-Hardware-Design-Course-2022---EsteemPCB",
+  "commit": "12f7d9ed43915b7126c629a3dbf913a6cd83694f",
+  "truncated": false,
+  "files": 69,
+  "bytes": 31552043,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "paulkos-hw-lecture-notes/hardware-lecture-skills",
+  "commit": "4618314820ae88a9d7f819e7dbbfbc61af188415",
+  "truncated": false,
+  "files": 8,
+  "bytes": 46614814,
+  "skills": 3,
+  "licenseFiles": []
+ },
+ {
+  "repo": "bartpleiter/FPGC5",
+  "commit": "997e6c76d0a7cc3baccf58df9134d76f9d4c71e4",
+  "truncated": false,
+  "files": 729,
+  "bytes": 120736908,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE.txt"
+  ]
+ },
+ {
+  "repo": "hyuhang822-blip/kicad-sch-to-pcb",
+  "commit": "3e99216f7682820ea4192ee9db5d8f27b557753b",
+  "truncated": false,
+  "files": 14,
+  "bytes": 84840,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "XtangUser/hardware-design-mentor",
+  "commit": "eb8fff2aa59c8dc40642dc3488978a126c93fde1",
+  "truncated": false,
+  "files": 38,
+  "bytes": 170241,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "multigram/dsh-hardware-lite",
+  "commit": "420eb2e2a40e68e9020d569a7affd9d2117f7d57",
+  "truncated": false,
+  "files": 12,
+  "bytes": 54509,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ohmai-pcb/ohmai",
+  "commit": "d01b003b75af83b383a8bad03dc7e20da0c95f9f",
+  "truncated": false,
+  "files": 364,
+  "bytes": 3211105,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "zhangyvchen99-art/engineering-autonomy",
+  "commit": "8cbe7e372873ff4113f5f7e4b7c7d8d0911a6cac",
+  "truncated": false,
+  "files": 5,
+  "bytes": 21581,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "dipanr705-12/my-portfolio",
+  "commit": "f06c976afdd35505d1e1c75aa18bd11ed0055850",
+  "truncated": false,
+  "files": 50,
+  "bytes": 738617,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "pranavmali2005/pranavmali2005",
+  "commit": "b344c0987638880f567de04d489eda2d2ca4951c",
+  "truncated": false,
+  "files": 1,
+  "bytes": 1370,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "nareshvarma1416/portfolio",
+  "commit": "d38edaed184c672ab590726419ff1363592f1c4c",
+  "truncated": false,
+  "files": 4,
+  "bytes": 18625,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "raghavendran10/Raghvendran-Project-Portfolio",
+  "commit": "22b50165cbabe5371697e856fba087a590dfed01",
+  "truncated": false,
+  "files": 1,
+  "bytes": 285,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "LakshBhilawe/Potfolio",
+  "commit": "e45cd0a36d50806e82b111247811a26313ed3615",
+  "truncated": false,
+  "files": 1,
+  "bytes": 15310,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "auvorix/cupraxis",
+  "commit": "69f2de2817370fd7b67b68647a4949f7b438321d",
+  "truncated": false,
+  "files": 143,
+  "bytes": 1487715,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "spnirmal/guitar-pedal",
+  "commit": "c5cc9abcf0271d83d664e7dba222d048dcbcaa3c",
+  "truncated": false,
+  "files": 4,
+  "bytes": 71200,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "Gitclonein/Embedded-Projects-in-PECSA-robotics",
+  "commit": "8f40c6fb59609c9447301f07cca3bd3657ddd9a4",
+  "truncated": false,
+  "files": 26,
+  "bytes": 3790244,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "electro-sc/Workshops-Season-2023",
+  "commit": "9add1fb6505b8e3726e1e4feb82946742c57b886",
+  "truncated": false,
+  "files": 14,
+  "bytes": 29340150,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Shagun-Balutia/Pixel-Puzzle",
+  "commit": "c9817302b2bcea068a3ee739488a80078421ee12",
+  "truncated": false,
+  "files": 4,
+  "bytes": 345363,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "SuruceanuIvan/MSP430Uploader",
+  "commit": "1499654b007a87ae1f17783a1eb4d68cc042cd08",
+  "truncated": false,
+  "files": 3,
+  "bytes": 376210,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "vedh-sonawane/nfc-preview",
+  "commit": "72d97b4afc3cf070261673879cdfabadb6ae7be8",
+  "truncated": false,
+  "files": 9,
+  "bytes": 415968,
+  "skills": 0,
+  "licenseFiles": []
+ },
+ {
+  "repo": "utkarshsethi/STM32-Development-Board-for-Teaching",
+  "commit": "e9183560b73d1614f36efbca1c9888fa5a8421a9",
+  "truncated": false,
+  "files": 84,
+  "bytes": 15650944,
+  "skills": 0,
+  "licenseFiles": [
+   "LICENSE",
+   "LICENSE.md"
+  ]
+ },
+ {
+  "repo": "C29999/pcb-jlc-design.2.0",
+  "commit": "a2593558b42ec54337fa9f43dc6c36a527c90f4f",
+  "truncated": false,
+  "files": 352,
+  "bytes": 11599517,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Joho6666/schematic-replication",
+  "commit": "e883e76ca19c1a447d581e52d05bb159d12625db",
+  "truncated": false,
+  "files": 12,
+  "bytes": 36081,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "wangkj123/usb-ir-core-agent",
+  "commit": "15db64f9107d3ee6031cc401a13fb2ebf6d33b2a",
+  "truncated": false,
+  "files": 76,
+  "bytes": 5530025,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE.md"
+  ]
+ },
+ {
+  "repo": "xiaogusi2/jlc-eda-guard",
+  "commit": "06ca7f0eeb0b79772458db325811ec81610c7750",
+  "truncated": false,
+  "files": 99,
+  "bytes": 877361,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "cocokiss/autolight-eda",
+  "commit": "26eac6230875d31fce09231b0d69aa18e4a347df",
+  "truncated": false,
+  "files": 33,
+  "bytes": 129683,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Hongjun1-RGB/jlcpcb-schematic-ai-generator",
+  "commit": "6ca41f815fead93dc4304eb82ab0dc2a9b98eae5",
+  "truncated": false,
+  "files": 7,
+  "bytes": 24873,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "hyxyy666/revguard",
+  "commit": "ac768ab0787f30a9e314b7f2fceb3f5c0e468cdd",
+  "truncated": false,
+  "files": 75,
+  "bytes": 10545794,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "huaian1124/yf-eda",
+  "commit": "a5be069ee4a93a9463f61b7be75ca12ac7627db8",
+  "truncated": false,
+  "files": 80,
+  "bytes": 388101,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "WZY-boop/BeyondDRC",
+  "commit": "34969d77c8f7a685161e2eb5087af72bd4029705",
+  "truncated": false,
+  "files": 63,
+  "bytes": 1483724,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "ZhuRan3/WishPCB",
+  "commit": "ea7bf870e988805bff4946572536699c4227ff4d",
+  "truncated": false,
+  "files": 194,
+  "bytes": 1651089,
+  "skills": 15,
+  "licenseFiles": []
+ },
+ {
+  "repo": "jianghulun123/embedded_dev_flow",
+  "commit": "eda9e415307812c9b791c1670f9b63d1e4d50971",
+  "truncated": false,
+  "files": 51,
+  "bytes": 206871,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "WHFocus/WHFocus-EDA",
+  "commit": "5490e7a67254d7622e63d3851e993b056da8ee6d",
+  "truncated": false,
+  "files": 23,
+  "bytes": 4081061,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "jiachuhao3-byte/birthday-star-pcb",
+  "commit": "4424aee89b119adc75fe7af6c1b3b55c362b08dd",
+  "truncated": false,
+  "files": 36,
+  "bytes": 4636885,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE.md"
+  ]
+ },
+ {
+  "repo": "qiao37f-design/PCB-Mentor",
+  "commit": "5bfc9f0e12bece3e926b05ecb3ab8a607f80bc2c",
+  "truncated": false,
+  "files": 459,
+  "bytes": 26768686,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "easypaper-top/pcb-style-transfer",
+  "commit": "424ce536ff89b9ca888f88d7ad814d5605032d63",
+  "truncated": false,
+  "files": 127,
+  "bytes": 1271426,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "dodid/jlc-selector",
+  "commit": "dcfffe48c63392abe38bcba5297584863cdd8537",
+  "truncated": false,
+  "files": 21,
+  "bytes": 112123,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Jiemanosh/cardpcb-anime-brutalist",
+  "commit": "8d3cc22ee1e901fb4e5cc12f25d0d6073dd22a5f",
+  "truncated": false,
+  "files": 15,
+  "bytes": 1412661,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "Yvonne-OH/pcb-copilot",
+  "commit": "ac378762beea68081956f4c48f2d9e5b18a31479",
+  "truncated": false,
+  "files": 105,
+  "bytes": 42044302,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "C29999/pcb-jlc-design",
+  "commit": "4edad07cd6373760203b91ffe635fb96b2980971",
+  "truncated": false,
+  "files": 225,
+  "bytes": 10748975,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "loker11q/codex-jlc-eda-mcp",
+  "commit": "9d583682a73809da374c11f810f1fc95b67622d1",
+  "truncated": false,
+  "files": 5,
+  "bytes": 18270,
+  "skills": 1,
+  "licenseFiles": [
+   "LICENSE"
+  ]
+ },
+ {
+  "repo": "zhangjiangbo3-maker/pcb-project-assistant",
+  "commit": "651c5176027a3d13e75dd1e2db836dc9d7ebeec5",
+  "truncated": false,
+  "files": 6,
+  "bytes": 9867,
+  "skills": 1,
+  "licenseFiles": []
+ },
+ {
+  "repo": "skylucao/codex-pcb-toolkit",
+  "commit": "001737fd5f72d1906a4ad54e0b35e0973db5fcf2",
+  "truncated": false,
+  "files": 16,
+  "bytes": 2679730,
+  "skills": 0,
+  "licenseFiles": []
+ }
+]

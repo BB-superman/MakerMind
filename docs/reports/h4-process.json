@@ -1,0 +1,114 @@
+[
+  {
+    "rule": "minEdge",
+    "normal": "process minima have positive margins on populated board",
+    "violation": "process minimum violations isolated by one micrometre",
+    "boundary": "all six process minima allow equality",
+    "missing": "missing process minima do not default to zero",
+    "gaming": "invalid dimensions and hidden geometry cannot remove a process limit"
+  },
+  {
+    "rule": "minClearance",
+    "normal": "process minima have positive margins on populated board",
+    "violation": "process minimum violations isolated by one micrometre",
+    "boundary": "all six process minima allow equality",
+    "missing": "missing process minima do not default to zero",
+    "gaming": "invalid dimensions and hidden geometry cannot remove a process limit"
+  },
+  {
+    "rule": "minWidth",
+    "normal": "process minima have positive margins on populated board",
+    "violation": "process minimum violations isolated by one micrometre",
+    "boundary": "all six process minima allow equality",
+    "missing": "missing process minima do not default to zero",
+    "gaming": "invalid dimensions and hidden geometry cannot remove a process limit"
+  },
+  {
+    "rule": "minDrill",
+    "normal": "process minima have positive margins on populated board",
+    "violation": "process minimum violations isolated by one micrometre",
+    "boundary": "all six process minima allow equality",
+    "missing": "missing process minima do not default to zero",
+    "gaming": "invalid dimensions and hidden geometry cannot remove a process limit"
+  },
+  {
+    "rule": "minAnnular",
+    "normal": "process minima have positive margins on populated board",
+    "violation": "process minimum violations isolated by one micrometre",
+    "boundary": "all six process minima allow equality",
+    "missing": "missing process minima do not default to zero",
+    "gaming": "invalid dimensions and hidden geometry cannot remove a process limit"
+  },
+  {
+    "rule": "minAssembly",
+    "normal": "process minima have positive margins on populated board",
+    "violation": "process minimum violations isolated by one micrometre",
+    "boundary": "all six process minima allow equality",
+    "missing": "missing process minima do not default to zero",
+    "gaming": "invalid dimensions and hidden geometry cannot remove a process limit"
+  },
+  {
+    "rule": "loopMm",
+    "normal": "dedicated two-conductor supply, DC units, no mutation or manufacturing authorization",
+    "violation": "power estimates are advisory, severity and penalty use the worst limit",
+    "boundary": "current density drop length and loss admit exact limits",
+    "missing": "missing rail inputs block each estimate independently",
+    "gaming": "reversing and splitting supply tracks cannot improve any estimate"
+  },
+  {
+    "rule": "dropV",
+    "normal": "dedicated two-conductor supply, DC units, no mutation or manufacturing authorization",
+    "violation": "power estimates are advisory, severity and penalty use the worst limit",
+    "boundary": "current density drop length and loss admit exact limits",
+    "missing": "missing rail inputs block each estimate independently",
+    "gaming": "reversing and splitting supply tracks cannot improve any estimate"
+  },
+  {
+    "rule": "lossW",
+    "normal": "dedicated two-conductor supply, DC units, no mutation or manufacturing authorization",
+    "violation": "power estimates are advisory, severity and penalty use the worst limit",
+    "boundary": "current density drop length and loss admit exact limits",
+    "missing": "missing rail inputs block each estimate independently",
+    "gaming": "reversing and splitting supply tracks cannot improve any estimate"
+  },
+  {
+    "rule": "currentDensityAmm2",
+    "normal": "dedicated two-conductor supply, DC units, no mutation or manufacturing authorization",
+    "violation": "power estimates are advisory, severity and penalty use the worst limit",
+    "boundary": "current density drop length and loss admit exact limits",
+    "missing": "missing rail inputs block each estimate independently",
+    "gaming": "reversing and splitting supply tracks cannot improve any estimate"
+  },
+  {
+    "rule": "supplyPath",
+    "normal": "dedicated two-conductor supply, DC units, no mutation or manufacturing authorization",
+    "violation": "broken return leaves dedicated rail unverified",
+    "boundary": "tangent feed contact connects and a small air gap does not",
+    "missing": "omitting a supply return network keeps connectivity unknown",
+    "gaming": "cannot inflate score with disconnected stubs, missing returns or duplicate supplies"
+  },
+  {
+    "rule": "viaBarrel",
+    "normal": "process minima have positive margins on populated board",
+    "violation": "barrel bottleneck contributes density and length even without layer change",
+    "boundary": "barrel current density equality uses the annulus of plated metal",
+    "missing": "missing rail inputs block each estimate independently",
+    "gaming": "zero plating and unsupported blind vias cannot hide barrel losses"
+  },
+  {
+    "rule": "planeNeck",
+    "normal": "plane evidence above minimum and at exact neck both accepted",
+    "violation": "measured neck failure is distinct from advisory loss estimates",
+    "boundary": "exact plane minimum is accepted and one micrometre below is not",
+    "missing": "missing plane neck or source cannot be replaced by residual tracks",
+    "gaming": "plane declaration or unbound data cannot supply missing resistance"
+  },
+  {
+    "rule": "planeReturnEvidence",
+    "normal": "plane return evidence replaces visible stubs and preserves feed checks",
+    "violation": "measured return outside declared plane layers rejected",
+    "boundary": "plane path cannot be shorter than its terminal separation",
+    "missing": "missing plane neck or source cannot be replaced by residual tracks",
+    "gaming": "plane declaration or unbound data cannot supply missing resistance"
+  }
+]

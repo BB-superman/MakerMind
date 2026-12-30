@@ -18,7 +18,7 @@ type BoardAudit = { checks: { id: string; state: string; message: string; tool: 
 type Climate = {
   editable?: boolean
   history?: { current: string; versions: {
-    id: string; version: number; status: string; locks: string[]; diff: string[]; conflicts: string[]; summary: string; audit?: BoardAudit
+    id: string; version: number; status: string; locks: string[]; diff: string[]; conflicts: string[]; summary: string; exported?: boolean; audit?: BoardAudit
   }[] }
   option?: { address: number; side: string; unitKey: boolean; displayAddress: number }
   run?: { id: string; canCancel?: boolean; canResume?: boolean; stage: string; finished: boolean; summary?: string; candidatePath?: string }
@@ -203,6 +203,11 @@ export function DraftPlan({ scope, text }: { scope: string; text: string }) {
           </div>)}
         </details>
         <Button size="sm" variant="outline" onClick={() => void changeBoard(v.id,'show')}>查看副本</Button>
+        {editable && <Button size="sm" variant="outline" disabled={tracking} onClick={() => void changeBoard(v.id,'export')}>{v.exported ? '重新导出开发包' : '导出成果页和开发包'}</Button>}
+        {v.exported && <>
+          <Button size="sm" onClick={() => void changeBoard(v.id,'page')}>打开三维成果页</Button>
+          <Button size="sm" variant="outline" onClick={() => void changeBoard(v.id,'archive')}>定位 ZIP</Button>
+        </>}
         {editable && v.status === 'candidate' && <>
           <Button size="sm" disabled={tracking || !!v.conflicts.length} onClick={() => void changeBoard(v.id,'accept')}>接受为开发版本</Button>
           <Button size="sm" disabled={tracking} variant="outline" onClick={() => void changeBoard(v.id,'discard')}>放弃</Button>

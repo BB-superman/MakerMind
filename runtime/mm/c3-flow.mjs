@@ -1,3 +1,4 @@
+import {exportClimate} from "./c3-delivery.mjs";
 import {auditBoard,recordAudit,repairImage} from "./c3-audit.mjs";
 import {currentBoard,pendingBoard,boardView,boardLocks,saveBoard,decideBoard} from "./c3-revisions.mjs";
 import {createHash,randomUUID} from "node:crypto";
@@ -117,7 +118,7 @@ export async function buildClimate(service,options,bin,stage,{saved={},signal,ca
   return record;
 }
 
-export function climateActions({saveRevision=saveBoard,cadWorker,tasks,conversations,audit,service,bin,key,build=buildClimate,show}){
+export function climateActions({openPage,saveRevision=saveBoard,cadWorker,tasks,conversations,audit,service,bin,key,build=buildClimate,show}){
   const active=new Set();
   const preview=s=>{
     const run=s.climateRuns?.findLast(r=>r.planId===s.definition?.planId);
@@ -184,6 +185,27 @@ export function climateActions({saveRevision=saveBoard,cadWorker,tasks,conversat
     if(op==="c3-version"){
       const version=s.climateHistory?.versions.find(v=>v.id===id);
       if(!version)throw Error("组合板版本不存在");
+      if(action==="export"||action==="page"||action==="archive"){
+        if(action==="export"){
+          if(s.mode!=="auto"||busy||s.running||s.onlineWrite)throw Error("请在空闲自动模式下导出开发包");
+          const record=s.climateRuns.find(r=>r.id===id);
+          if(!record)throw Error("缺少版本构建记录");
+          active.add(scope);
+          try{
+            const delivery=await exportClimate(version,record);
+            version.delivery=delivery;
+            conversations.save(s);
+            await audit.append({type:"climate.export",transactionId:id,state:"development",
+              details:{projectId:version.planId,versionId:id,checkpointId:delivery.sha256,total:delivery.files}});
+          }finally{active.delete(scope)}
+        }
+        if(!version.delivery)throw Error("请先导出开发包");
+        if(action==="page"){
+          const error=await openPage(version.delivery.page);
+          if(error)throw Error(error);
+        }else show(version.delivery.archive);
+        return preview(s);
+      }
       if(action==="audit"||action==="repair"){
         const record=s.climateRuns.find(r=>r.id===id);
         if(!record)throw Error("缺少生成记录");

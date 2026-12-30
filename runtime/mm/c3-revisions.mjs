@@ -91,6 +91,6 @@ export function decideBoard(s,id,action){
 export function boardView(s){
   const h=s.climateHistory;
   if(!h)return;
-  return {current:h.current,versions:h.versions.map(({id,version,status,locks,diff,conflicts,summary,audit})=>
-    ({id,version,status,locks,diff,conflicts,summary,audit}))};
+  return {current:h.current,versions:h.versions.map(({id,version,status,locks,diff,conflicts,summary,audit,delivery})=>
+    ({id,version,status,locks,diff,conflicts,summary,audit,exported:!!delivery}))};
 }

@@ -1,7 +1,8 @@
 import {emitCarrierShell} from "./carrier-shell.mjs";
 import {emitCarrierFirmware} from "./carrier-firmware.mjs";
 import {routeBlank,scoreLayout} from "./layout-score.mjs";
-import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
+import {localCandidate,improves} from "./placement.mjs";
+import {copyFileSync,readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {join} from "node:path";
 
 import {checkCarrierInterfaces} from "./carrier-spec.mjs";
@@ -54,7 +55,7 @@ export async function buildCarrier(service,spec,cadWorker){
   if(spec.key)Object.assign(place,{SW1:at(1350,550,180),R1:at(850,160),
     C1:at(1050,320,180),R2:at(1050,160),J4:at(1350,160)});
   design.pcb={place};
-  let score,route;
+  let score,route,placementNote;
   const signal=AbortSignal.timeout(90000);
   const candidatePath=await service.buildSchematic(design,design.name,work,work,signal,async (resolved,geometry)=>{
     route=await routeBlank(resolved,geometry,work,signal);
@@ -70,11 +71,27 @@ export async function buildCarrier(service,spec,cadWorker){
       if(spec.key)routeButton(resolved.pcb.tracks,geometry,left,design.board.width);
     }
     score=await scoreLayout(resolved,geometry,work,signal);
+    if(route.complete && score.status==="scored" && score.copper?.status==="checked"){
+      const candidate=localCandidate(resolved,geometry,spec.locks);
+      if(candidate){
+        const choice=await comparePlacement(service,resolved,work,signal,candidate,score);
+        placementNote=choice
+          ?"布局优化 · "+candidate.moved.join("、")+" 位置已调整，评分 "+score.cost+" → "+choice.score.cost
+          :"保留初始布局，候选未获采用，详见 placement.json";
+        if(choice){
+          resolved.pcb=choice.design.pcb;
+          design.pcb.place=resolved.pcb.place;
+          route=choice.route;
+          score=choice.score;
+        }
+      }
+    }
   });
   const pads=await checkBuiltPads(service,candidatePath,work,signal);
   const firmware=emitCarrierFirmware(work,spec);
   const shell=await emitCarrierShell(work,design,cadWorker,service.nodeExecutable);
   const notes=[
+    ...(placementNote?[placementNote]:[]),
     route.complete?"按焊盘网络自动布线 · "+route.tracks.length+" 条路径，"+route.vias.length+" 个过孔，详见 routing-result.json":
       "自动布线未完成，使用转接板原有布线方案 · "+(route.reason||"详见 routing-result.json"),
     shell.generated?"enclosure 目录已生成底壳、上盖 STL 与 STEP，装配待核实。":"未生成外壳，请检查 CAD 运行环境。",
@@ -111,4 +128,56 @@ function routeButton(tracks,geometry,left,width){
   trace("GND",pad("J1","GND"),point(750,220),point(850,320),pad("C1","GND"),
     point(1031,680),point(1091,740),point(1390,740),point(1450,680),groundBottom,groundTop,
     point(1450,260),point(1400,210),pad("J4","GND"));
+}
+
+async function comparePlacement(service,baseline,work,signal,candidate,original){
+  const dir=join(work,"placement-trial");
+  mkdirSync(dir);
+  const record={candidate,original:{cost:original.cost,vias:baseline.pcb.vias.length},selected:false};
+  const save=()=>writeFileSync(join(work,"placement.json"),JSON.stringify(record,null,2));
+  const design=structuredClone(baseline);
+  design.pcb={...design.pcb,place:candidate.place,tracks:[],vias:[]};
+  let score,route;
+  try{
+    const skeleton=join(dir,"skeleton.json");
+    writeFileSync(skeleton,JSON.stringify(design));
+    const {stdout}=await service.runOfficialScript("build.js",
+      ["--design",skeleton,"--dir",join(dir,"geometry-only"),"--geometry"],signal);
+    const geometry=JSON.parse(stdout);
+    route=await routeBlank(design,geometry,dir,signal);
+    if(!route.complete){
+      record.reason=route.reason||"unrouted";
+      save();
+      return;
+    }
+    design.pcb.tracks=route.tracks;
+    design.pcb.vias=route.vias;
+    score=await scoreLayout(design,geometry,dir,signal);
+    record.trial={cost:score.cost,vias:route.vias.length,status:score.status};
+    if(!improves({...original,vias:baseline.pcb.vias.length},{...score,vias:route.vias.length})){
+      save();
+      return;
+    }
+    const input=join(dir,"design.json"),out=join(dir,"trial.eprj3"),report=join(dir,"build-report.json");
+    writeFileSync(input,JSON.stringify(design));
+    await service.runOfficialScript("build.js",["--design",input,"--dir",out,"--report",report,"--quiet"],signal);
+    const built=JSON.parse(readFileSync(report,"utf8"));
+    const pads=await checkBuiltPads(service,out,dir,signal);
+    record.verified={errors:built.drc.errors,rats:built.pcb.rats,match:built.netcheck.match,pads:pads.summary};
+    if(built.drc.errors!==0||built.pcb.rats!==0||!built.netcheck.match||pads.status!=="checked"){
+      save();
+      return;
+    }
+  }catch(error){
+    if(signal.aborted)throw error;
+    record.reason=error.message;
+    save();
+    return;
+  }
+  for(const name of ["skeleton.json","routing-input.json","routing-result.json","layout-board.json","layout-score.json","copper-check.json"]){
+    copyFileSync(join(dir,name),join(work,name));
+  }
+  record.selected=true;
+  save();
+  return {design,route,score:{...score,report:join(work,"layout-score.json")}};
 }

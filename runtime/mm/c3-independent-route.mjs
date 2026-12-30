@@ -1,0 +1,49 @@
+import {createRequire} from "node:module";
+import {join} from "node:path";
+import {writeFileSync} from "node:fs";
+import {officialScripts} from "./c3-tools.mjs";
+import {routeInput} from "./layout-score.mjs";
+const require=createRequire(import.meta.url);
+const {pcbGeometry}=require(join(officialScripts,"lib","drc.js"));
+const pcb=require(join(officialScripts,"lib","eprj3.js"));
+const mm=x=>x*0.0254;
+
+export function placedInput(file,zone){
+  const {outline:o,pads,tracks,vias,pours}=pcbGeometry(file);
+  if(tracks.length||vias.length||pours.length)throw Error("独立布线需要无走线、无过孔、无铺铜的布局副本");
+  return {source_file:file,bounds_mm:[o.x1,o.y1,o.x2,o.y2].map(mm),keepouts_mm:[zone.map(mm)],
+    lines:[],vias:[],pads:pads.map((p,i)=>({
+      id:p.ref+"."+p.num+"#"+i,designator:p.ref,pad_num:p.num,net:p.net||"",layer_id:p.layer,
+      pad_type:p.hole?"TH":"SMD",pad_shape:"RECT",angle_deg:0,
+      width_mm:mm(p.w),height_mm:mm(p.h),x_mm:mm(p.x),y_mm:mm(p.y)
+    }))};
+}
+
+export function appendRoute(file,result){
+  if(!result.complete||!result.tracks?.length||result.report?.shorts?.length!==0||
+     Object.keys(result.report.opens).length)throw Error("独立布线未完成，保留布局副本。"+(result.reason||"请查看 routing-result.json"));
+  let ticket=pcb.maxTicketOfLines(pcb.readLines(file));
+  const rows=[];
+  for(const {net,layer,width,points} of result.tracks){
+    for(let i=1;i<points.length;i++){
+      const [startX,startY]=points[i-1],[endX,endY]=points[i];
+      rows.push(pcb.pcbTrackLine({netName:net,layerId:layer,width,startX,startY,endX,endY,ticketBase:++ticket}));
+    }
+  }
+  for(const {net,at:[x,y],diameter,drill} of result.vias)
+    rows.push(pcb.pcbViaLine({netName:net,x,y,viaDiameter:diameter,holeDiameter:drill,ticketBase:++ticket}));
+  pcb.appendLines(file,rows);
+}
+
+export async function routeIndependent(work,zone){
+  const file=join(work,"C3Climate.eprj3","pcb","PCB1.epcb2");
+  const input=placedInput(file,zone);
+  const result=await routeInput(input,work,undefined,180000);
+  const totalNetsCount=new Set(input.pads.map(p=>p.net).filter(Boolean)).size;
+  const failedNets=result.report?.opens?Object.keys(result.report.opens):null;
+  const success=result.complete===true&&failedNets?.length===0&&result.report.shorts.length===0&&result.tracks.length>0;
+  writeFileSync(join(work,"router.json"),JSON.stringify({engine:"makermind-shapely",value:{result:{
+    success,totalNetsCount,successNetsCount:success?totalNetsCount:null,failedNets,reason:result.reason
+  }}},null,2));
+  appendRoute(file,result);
+}

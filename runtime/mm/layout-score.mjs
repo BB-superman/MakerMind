@@ -87,7 +87,10 @@ function pythonPath(){
 }
 
 export async function routeBlank(design,geometry,dir,signal){
-  const input=scoreInput(design,geometry);
+  return routeInput(scoreInput(design,geometry),dir,signal);
+}
+
+export async function routeInput(input,dir,signal,timeout=20000){
   if(input.lines.length||input.vias.length)throw new Error("Expected blank copper");
   const source=join(dir,"routing-input.json");
   writeFileSync(source,JSON.stringify(input));
@@ -95,7 +98,7 @@ export async function routeBlank(design,geometry,dir,signal){
   let result;
   try{
     const {stdout}=await promisify(execFile)(pythonPath(),["-I","-X","utf8",script,source,"--route"],
-      {windowsHide:true,timeout:20000,signal,maxBuffer:8*1024*1024});
+      {windowsHide:true,timeout,signal,maxBuffer:8*1024*1024});
     result=JSON.parse(stdout);
   }catch(error){
     if(signal?.aborted)throw error;

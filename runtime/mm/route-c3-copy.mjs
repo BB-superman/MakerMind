@@ -1,12 +1,12 @@
 import {copyFileSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,writeFileSync} from "node:fs";
 import {join,resolve} from "node:path";
-import {execFileSync} from "node:child_process";
+import {routeIndependent} from "./c3-independent-route.mjs";
 import {pourCopy} from "./c3-pour.mjs";
 import {repairCandidates,improvesSpacing} from "./c3-bend-repair.mjs";
 import {checkPlacement} from "./check-c3-placement.mjs";
 import {reviewRouting} from "./review-c3-routing.mjs";
 import {antennaRegions,verifyRegions} from "./c3-regions.mjs";
-import {officialScripts,routeScope} from "./c3-tools.mjs";
+import {routeScope} from "./c3-tools.mjs";
 const base=resolve(process.argv[2]),bin=process.argv[3];
 const report=JSON.parse(readFileSync(join(base,"build-report.json"),"utf8"));
 if(report.pcb.mode!=="placed-only"||report.pcb.tracks||!report.netcheck.match)throw Error("Expected placed-only PCB");
@@ -37,10 +37,7 @@ function verify(create){
   if(!verifyRegions(text,zone,regions))throw Error("Antenna regions missing or changed");
 }
 verify(true);
-const args=[join(officialScripts,"eda.js"),"route","--dir",project];
-if(bin)args.push("--cli",bin);
-const output=execFileSync(process.execPath,args,{encoding:"utf8",windowsHide:true,timeout:1000000});
-writeFileSync(join(work,"router.json"),output);
+await routeIndependent(work,zone);
 verify(false);
 checkPlacement(work,bin);
 let result=reviewRouting(work,base,work);

@@ -60,7 +60,7 @@ test("plan questions use bound local gateway while RC bench executes",{skip:!dis
  }})
  await ask("制定开发计划")
  const p=plans.get("p")
- plans.command("p",{planId:p.planId,action:"start"})
+ assert.match(await ask("确认并开始"),/执行中/)
  while(plans.running.size)await wait(10)
  assert.match(status,/已完成 2 \/ 6 项/)
  assert.match(status,/正在执行「固定测试台仿真/)
@@ -77,4 +77,14 @@ test("plan questions use bound local gateway while RC bench executes",{skip:!dis
  while(plans.running.size)await wait(10)
  assert.equal(p.tasks[2].artifacts.length,1)
  assert.equal(p.tasks[2].verificationEvidence.length,1)
+})
+test("impact inquiry and discussion never start a pending plan",()=>{
+ const record={projectId:"p",version:2}
+ const p={projectVersion:"v",requirementsVersion:2,status:"等待确认",tasks:[],impact:["锁定屏幕，保持不变"],changes:{added:["按键开孔"],retained:["传感器"]}}
+ const plans={get:()=>p,command:()=>assert.fail("unexpected start")}
+ const ask=(text,mode)=>handlePlanMessage({text,mode,plans,record,version:"v"})
+ assert.match(ask("查看需求影响","auto"),/锁定屏幕.*\n新增 · 按键开孔\n沿用证据，执行时复核 · 传感器/)
+ assert.match(ask("确认并开始","discussion"),/未执行/)
+ record.version++
+ assert.match(ask("确认并开始","auto"),/重新制定/)
 })

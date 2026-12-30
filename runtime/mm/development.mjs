@@ -87,5 +87,26 @@ export function develop(record,projectVersion,previous) {
     ends.push("integration");
   }
   add("delivery","复核成果与交付",ends,"delivery","请在交付面板核查证据并确认导出");
+  if(previous?.projectId===record.projectId){
+    const old=new Map(previous.tasks.map((t,i)=>[t.taskId,{...t,index:i}]));
+    // Keep the previous order where dependencies allow it.
+    const pending=[...plan.tasks];
+    const ordered=[];
+    while(pending.length){
+      const ready=pending.filter(t=>t.dependencies.every(id=>ordered.some(x=>x.taskId===id)));
+      if(!ready.length)throw Error("开发计划存在无效依赖");
+      const rank=t=>old.get(t.taskId)?.index??previous.tasks.length;
+      const next=ready.sort((a,b)=>rank(a)-rank(b))[0];
+      ordered.push(next);
+      pending.splice(pending.indexOf(next),1);
+    }
+    plan.tasks=ordered;
+    plan.changes={
+      added:ordered.filter(t=>!old.has(t.taskId)).map(t=>t.title),
+      changed:ordered.filter(t=>old.has(t.taskId)&&old.get(t.taskId).inputFingerprint!==t.inputFingerprint).map(t=>t.title),
+      retained:ordered.filter(t=>t.status==="已完成").map(t=>t.title),
+      removed:previous.tasks.filter(t=>!ordered.some(x=>x.taskId===t.taskId)).map(t=>t.title)
+    };
+  }
   return plan;
 }

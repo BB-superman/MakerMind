@@ -49,3 +49,18 @@ test("functional signal goals preview the relevant bench without inventing compo
   }
   assert.ok(develop(record("做一个温湿度计，过滤传感器信号中的高频噪声"),"draft").tasks.some(t=>t.taskId==="firmware"));
 });
+test("replanning preserves custom order and distinguishes retained evidence from new work",()=>{
+  const r=record("RC 低通滤波器，10kΩ，100nF");
+  const old=develop(r,"v");
+  const tasks=old.tasks;
+  const sim=tasks.findIndex(t=>t.taskId==="simulation");
+  tasks[sim].status="已完成";
+  [tasks[sim],tasks[sim+1]]=[tasks[sim+1],tasks[sim]];
+  const next=develop({...r,version:2,items:[...r.items,...parseRequirements("外壳增加安装柱")]},"v",old);
+  const ids=next.tasks.map(t=>t.taskId);
+  assert.ok(ids.indexOf("schematic")<ids.indexOf("simulation"));
+  assert.ok(next.changes.retained.some(s=>s.includes("仿真")));
+  assert.ok(next.changes.added.some(s=>s.includes("结构")));
+  assert.ok(!ids.includes("firmware"));
+  for(const task of next.tasks)for(const id of task.dependencies)assert.ok(ids.indexOf(id)<ids.indexOf(task.taskId));
+});

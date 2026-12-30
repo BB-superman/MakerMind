@@ -3,7 +3,7 @@ import {existsSync,readFileSync,writeFileSync,renameSync,mkdirSync} from "node:f
 import {randomUUID} from "node:crypto";
 import {develop,digest,bench} from "./development.mjs";
 import {manifestDirectory,normalizeSnapshot} from "./mutation.mjs";
-import {enforceLocks} from "./requirement-locks.mjs";
+import {verifyPlanLocks} from "./requirement-locks.mjs";
 
 export class PlanRunner {
   constructor({root,current,requirements,audit,simulate,graph,review,notify,inspect}) {
@@ -143,7 +143,8 @@ export class PlanRunner {
           const raw=await this.inspect(ctx.path);
           verifyIdentity(raw.uuid);
           const snapshot=normalizeSnapshot(raw);
-          try{enforceLocks(items,[],snapshot)}catch(error){return block(error.message)}
+          this.check(p);
+          try{p.lockBaselines=verifyPlanLocks(items,snapshot,p.lockBaselines)}catch(error){return block(error.message)}
           return {...ok("已核对确认项及 "+issues.locks.length+" 个工程锁定对象",{record,snapshot}),projectHash:digest(snapshot)};
         }
         return ok("已核对 "+items.length+" 条确认项",record);

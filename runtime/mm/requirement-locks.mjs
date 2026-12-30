@@ -88,3 +88,13 @@ export function enforceLocks(items, operations, before, after) {
       conflict(lock, "回读与基线不一致");
   }
 }
+
+export function verifyPlanLocks(items, snapshot, baselines = []) {
+  return items.filter(item => item.confirmed && item.lock).map(({ id, lock }) => {
+    const { ref, value } = read(snapshot, lock);
+    const prior = baselines.find(b => b.id === id && b.kind === lock.kind && b.target === lock.target);
+    if (prior && (prior.ref !== ref || JSON.stringify(prior.value) !== JSON.stringify(value)))
+      conflict(lock, "与上次核对的工程基线不一致，请恢复原值");
+    return { id, kind: lock.kind, target: lock.target, ref, value };
+  });
+}

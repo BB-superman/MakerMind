@@ -25,12 +25,23 @@ export function develop(record,projectVersion,previous) {
   const items=record.items.filter(i=>i.confirmed);
   const text=items.map(i=>i.text).join("，");
   const passive=/分压|RC.*滤波|低通|无主控/i.test(text)&&!/温湿度计/.test(text);
-  const button=/按键|按钮/.test(text);
+  const button=items.some(i=>!i.lock && /按键|按钮/.test(i.text) &&
+    !/(?:不要|无需|不需要|不增加|取消|移除|删除|禁止).*(?:按键|按钮)/.test(i.text));
+  const opening=button && /右侧|左侧|开孔/.test(text);
+  const enclosureRequired=opening || /外壳|开孔|结构/.test(text);
+  const priorLocks=previous?.projectId===record.projectId ? previous.lockBaselines || [] : [];
+  const lockBaselines=priorLocks.filter(b=>items.some(i=>i.id===b.id && i.lock &&
+    i.lock.kind===b.kind && i.lock.target===b.target));
   const plan={planId:randomUUID(),projectId:record.projectId,projectVersion,requirementsVersion:record.version,
     name:record.name,status:"等待确认",tasks:[],executionHistory:[],acceptance:previous?.acceptance||"",
-    omitted:previous?.omitted||[],impact:items.filter(i=>i.lock).map(i=>i.text+"，保持不变")};
-  if(button) plan.impact.push("保留已有传感器","复核 GPIO","原理图增加按键电路","PCB 增加按键和走线",
-    /右侧/.test(text)?"外壳右侧开孔":"复核外壳开孔",/华氏|温标/.test(text)?"固件检测按键并切换温标":"增加按键检测","复核受影响检查");
+    lockBaselines:structuredClone(lockBaselines),
+    omitted:(previous?.omitted||[]).filter(id=>id!=="enclosure"||!enclosureRequired),impact:items.filter(i=>i.lock).map(i=>i.text+"，保持不变")};
+  if(button && /传感器|温湿度计|SHT\d+/i.test(text)){
+    const sensor=text.match(/SHT\d+\w*/i)?.[0];
+    plan.impact.push(sensor ? "保留传感器 "+sensor : "保留已有传感器");
+  }
+  if(button) plan.impact.push("复核 GPIO","原理图增加按键电路","PCB 增加按键和走线",
+    /右侧/.test(text)?"外壳右侧开孔":/左侧/.test(text)?"外壳左侧开孔":"复核外壳开孔",/华氏|温标/.test(text)?"固件检测按键并切换温标":"增加按键检测","复核受影响检查");
   const add=(taskId,title,dependencies,domain,reason="",optional=false)=>{
     if(optional && plan.omitted.includes(taskId)) return;
     const inputs=items.filter(i=>i.domains.includes(domain)).map(i=>[i.id,i.text,i.lock,i.method]);
@@ -56,7 +67,7 @@ export function develop(record,projectVersion,previous) {
     ends.push("pcb");
   }
   if(!passive){
-    add("enclosure","结构开孔与装配",["pcb"],"enclosure","能力待接入 · 实板坐标联动",!/外壳|开孔|结构/.test(text));
+    add("enclosure","结构开孔与装配",["pcb"],"enclosure","能力待接入 · 实板坐标联动",!enclosureRequired);
     if(!/无主控|无需固件|不需要固件/.test(text))
       add("firmware","固件与引脚同步",["pcb"],"firmware","能力待接入 · 实板引脚映射");
     add("integration","整机协同验证",plan.tasks.filter(t=>["pcb","enclosure","firmware"].includes(t.taskId)).map(t=>t.taskId),"verification","能力待接入 · 装配和实板验证");

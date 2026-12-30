@@ -1,0 +1,522 @@
+[
+  {
+    "repo": "lsjosdv/esp32-sch-guard",
+    "files": [
+      {
+        "path": "scripts/check_esp32.mjs",
+        "blob": "9859bdc5fd6cf69b1a0a60bc4549168704d08797",
+        "lines": "L79-L89"
+      },
+      {
+        "path": "scripts/check_esp32.mjs",
+        "blob": "9859bdc5fd6cf69b1a0a60bc4549168704d08797",
+        "lines": "L144-L161"
+      },
+      {
+        "path": "scripts/check_esp32.mjs",
+        "blob": "9859bdc5fd6cf69b1a0a60bc4549168704d08797",
+        "lines": "L334-L344"
+      },
+      {
+        "path": "scripts/selftest.mjs",
+        "blob": "f7f5643edcda6fa21e1b96860ff6045ae3ee1415",
+        "lines": "L35-L37"
+      },
+      {
+        "path": "scripts/selftest.mjs",
+        "blob": "f7f5643edcda6fa21e1b96860ff6045ae3ee1415",
+        "lines": "L58-L58"
+      }
+    ],
+    "input": "工程目录、ESP32 符号及其引脚网络，无尺寸量。",
+    "chain": "runCheck → locateProject → buildDesign → checkDesign，EN 分支调用 throughTwoPin。",
+    "parameters": "由源码正则识别 EN、3.3 V、5 V、地及阻容，器件限定两脚。",
+    "algorithm": "排除主器件，找同网电阻另一端。直接接 3.3 V 略过，只有 5 V 上拉则提示。",
+    "limits": "非地非 5 V 的未知网可能误作上拉，不能证明满足电压或阻值要求。",
+    "tests": "静态阅读，未执行。selftest 定义无上拉、直接接地、悬空三例，悬空预期仅报网络类问题。",
+    "output": "ESP32-BOOT-01 等告警和按严重度汇总。",
+    "gaps": "native-netdiff 按脚号比对网络，不等于沿电阻追溯另一端。",
+    "reuse": "仅参考一跳拓扑思路，固定树未见许可。",
+    "unverified": [
+      "许可未确认",
+      "未知网名误判待测"
+    ]
+  },
+  {
+    "repo": "shoufa56/PowerEDA-Skill",
+    "files": [
+      {
+        "path": "lib/calc/buck.js",
+        "blob": "7936fc93a6c1633fdf8503d18121d938de7f3fea",
+        "lines": "L52-L66"
+      },
+      {
+        "path": "lib/calc/buck.js",
+        "blob": "7936fc93a6c1633fdf8503d18121d938de7f3fea",
+        "lines": "L82-L105"
+      },
+      {
+        "path": "lib/calc/buck.js",
+        "blob": "7936fc93a6c1633fdf8503d18121d938de7f3fea",
+        "lines": "L224-L233"
+      },
+      {
+        "path": "lib/calc/index.js",
+        "blob": "dbb01fc0ef8fd791637939bd04a9af508c23311d",
+        "lines": "L44-L54"
+      },
+      {
+        "path": "lib/calc/standard-values.js",
+        "blob": "483ee013dcd2203fb7d58e04b8af53315dc68a82",
+        "lines": "L101-L106"
+      },
+      {
+        "path": "test/calc.test.js",
+        "blob": "ad715d59eb457d0cc2f111f38f8b16c9a2569f58",
+        "lines": "L28-L40"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "d5b4750c65b4a2ba45e9003f6947b37fcd3d94f7",
+        "lines": "L1-L5"
+      }
+    ],
+    "input": "降压规格，电压 V、电流 A、频率 kHz、电感 μH。",
+    "chain": "calculatePowerDesign 按拓扑调用 calcBuck → snapInductorUp → 回算电流。",
+    "parameters": "calcBuck 缺省 12 V、上下浮动 15%、5 V/2 A、400 kHz、纹波比 0.30；频率乘千转 Hz。",
+    "algorithm": "在输入上限计算理想电感，目标纹波不低于 0.2 A。取首个不小于理想值 92% 的表值，回算峰值和均方根，分别乘 1.35 和 1.25。",
+    "limits": "函数名虽含 Up，取值仍可能偏小；超表上限返回末项。铜损按 35 或 55 mΩ 估算。",
+    "tests": "静态阅读，未执行。calc.test 用 10.5 至 15 V 输入、5 V/2 A，断言电感 10 至 22 μH、饱和电流至少 3 A 等。",
+    "output": "inductor 对象含标准值、纹波、峰值和额定下限。",
+    "gaps": "wish 的生成门禁不提供该计算链的电感选型证据。",
+    "reuse": "MIT，借鉴标准值回算，替换估计电阻并注明来源。",
+    "unverified": [
+      "超表和偏置降感未实测"
+    ]
+  },
+  {
+    "repo": "waahai/thermolens",
+    "files": [
+      {
+        "path": "src/model/solve.ts",
+        "blob": "ec22343b42cbcf2903ece1d954cec0b6727a0ece",
+        "lines": "L44-L87"
+      },
+      {
+        "path": "src/cli.ts",
+        "blob": "766c69e5e7198726c53113f154a284e47b9f4761",
+        "lines": "L296-L304"
+      },
+      {
+        "path": "src/cli.ts",
+        "blob": "766c69e5e7198726c53113f154a284e47b9f4761",
+        "lines": "L420-L425"
+      },
+      {
+        "path": "test/solve.test.ts",
+        "blob": "5fe609693736297885a42f894bc69f67d20b81bf",
+        "lines": "L18-L40"
+      },
+      {
+        "path": "src/model/scenario.ts",
+        "blob": "621c702b68f16202e2abfbbb3723ae3182333e17",
+        "lines": "L48-L55"
+      },
+      {
+        "path": "README.md",
+        "blob": "04b5a83431b866b423290afc0a90a37688560126",
+        "lines": "L370-L372"
+      }
+    ],
+    "input": "PCB 文件、热场景及网格间距 mm。",
+    "chain": "CLI 读取步长 → solveBoard → buildPcbModel → rasterizeCopper → buildThermalInput → solveSteady2D → findHotspots。",
+    "parameters": "CLI 默认 0.5 mm；DEFAULT_SCENARIO 环境 25 ℃，厚度模型 lumped。",
+    "algorithm": "统计网格温度极值、均值和超过 85 ℃ 的格数，热点提取传入 6。",
+    "limits": "二维稳态不能给出瞬态结温，改变步长时格数不可直接对比。",
+    "tests": "静态阅读，未执行。solve.test 用 0.4 mm，检查能量相对残差小于 0.005，峰温超过环境和均温各 5 ℃，存在热点。",
+    "output": "温度统计、热点和求解结果。",
+    "gaps": "c3-audit 的输入摘要检查不等于验证热模型收敛。",
+    "reuse": "README 声明 MIT，未见根许可原文，暂只借鉴热网格校准。",
+    "unverified": [
+      "材料参数及实测温度未核",
+      "再分发许可待核"
+    ]
+  },
+  {
+    "repo": "yangweishi223/pinbridge",
+    "files": [
+      {
+        "path": "pinbridge/audit_engine.py",
+        "blob": "42aeea330c8b5262d2349b0b102aa57dd4538f8d",
+        "lines": "L68-L86"
+      },
+      {
+        "path": "pinbridge/audit_engine.py",
+        "blob": "42aeea330c8b5262d2349b0b102aa57dd4538f8d",
+        "lines": "L216-L256"
+      },
+      {
+        "path": "pinbridge/audit_engine.py",
+        "blob": "42aeea330c8b5262d2349b0b102aa57dd4538f8d",
+        "lines": "L681-L686"
+      },
+      {
+        "path": "pinbridge/cli.py",
+        "blob": "17b729ea34f13b998ccd3f9e93d45e769bce1d61",
+        "lines": "L95-L102"
+      },
+      {
+        "path": "tests/test_audit_and_rules.py",
+        "blob": "2419fcf8dcc7e596dea773d6c4b30969811dd84f",
+        "lines": "L28-L35"
+      }
+    ],
+    "input": "工程对象与可选 MCU 配置，按引脚名匹配。",
+    "chain": "CLI → run_audit → find_primary_mcu → normalize_mcu_pin_name → 匹配固件配置。",
+    "parameters": "mcu 和 rule_packs 默认 None；未匹配时主控查找可按管脚数回退。",
+    "algorithm": "建立符号脚名索引，有配置和器件才逐脚查找。找不到时定位到器件及图页。",
+    "limits": "同名归一化可能覆盖，多 MCU 工程可能选错主控；无输入不能判通过。",
+    "tests": "静态阅读，未执行。现有用例断言 PIN_NET_MISMATCH、BOOT0 悬空、I2C 缺上拉，不能证明缺脚分支覆盖。",
+    "output": "AuditReport 含 PIN_NOT_IN_SYMBOL 中等级别发现、预期网和原始坐标。",
+    "gaps": "carrier-firmware 从接口配置导出映射，仍需反查实际符号。",
+    "reuse": "固定树未见许可，仅参考缺脚定位。",
+    "unverified": [
+      "坐标单位未明确",
+      "缺脚专项测试和许可未确认"
+    ]
+  },
+  {
+    "repo": "zhou294/boardpact",
+    "files": [
+      {
+        "path": "boardpact/diff.py",
+        "blob": "1d0c8cdc7de34b196e007bcb998ba495e2933d1d",
+        "lines": "L43-L50"
+      },
+      {
+        "path": "boardpact/diff.py",
+        "blob": "1d0c8cdc7de34b196e007bcb998ba495e2933d1d",
+        "lines": "L61-L84"
+      },
+      {
+        "path": "boardpact/diff.py",
+        "blob": "1d0c8cdc7de34b196e007bcb998ba495e2933d1d",
+        "lines": "L106-L123"
+      },
+      {
+        "path": "boardpact/cli.py",
+        "blob": "53822416e7b55641a01f2da7f0222c8eeb2ca620",
+        "lines": "L187-L193"
+      },
+      {
+        "path": "tests/test_diff.py",
+        "blob": "717158cbf443c2239acb4f00fffe28f16c57d54a",
+        "lines": "L38-L43"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "b5b2e0a34216629af6d146af469af659f37faf9d",
+        "lines": "L1-L5"
+      }
+    ],
+    "input": "新旧硬件契约与可选固件目录，网络名按字符串比较。",
+    "chain": "CLI → diff_contracts → _pins_by_name，若给出目录则调用 scan_firmware。",
+    "parameters": "firmware_dir 默认为 None，脚名转大写，缺网回退空串。",
+    "algorithm": "按两版脚名并集遍历，旧网和新网不同则记录变更。",
+    "limits": "缺脚和空网可混淆，重复脚名在字典内覆盖。",
+    "tests": "静态阅读，未执行。test_diff 覆盖 PA5 从 LED1 到 KEY1 的单脚变更。",
+    "output": "ContractDiff 保存 MCU 型号及 PinChange。",
+    "gaps": "carrier-revisions 整体比较固件映射，未按脚列出各自旧网与新网。",
+    "reuse": "MIT，可借鉴逐脚差异并另记存在性。",
+    "unverified": [
+      "空网脚删除场景待核"
+    ]
+  },
+  {
+    "repo": "zqlzuishuai/jlc-dfm-doctor",
+    "files": [
+      {
+        "path": "src/jlc_dfm_doctor/rules/bom_rules.py",
+        "blob": "aee5aed6217f6f484d5dc71535be7c7c9d089dac",
+        "lines": "L10-L54"
+      },
+      {
+        "path": "src/jlc_dfm_doctor/main.py",
+        "blob": "25b41134ff5edb0f824d10cc1a5442a478e78ea8",
+        "lines": "L32-L40"
+      },
+      {
+        "path": "tests/test_rules.py",
+        "blob": "8d4f5b0570f59a807289ada7448bbccd03b91599",
+        "lines": "L134-L149"
+      },
+      {
+        "path": "src/jlc_dfm_doctor/rules/__init__.py",
+        "blob": "4a1d38fda35888694bc02da6c0d8e55118425fc7",
+        "lines": "L112-L116"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "4490e6dc07bafdb411e742d408ee1fda65e6f111",
+        "lines": "L1-L5"
+      }
+    ],
+    "input": "ProjectModel 中参与 BOM 的符号位号与唯一 ID。",
+    "chain": "main → evaluate_project → check_bom_rules。",
+    "parameters": "跳过 add_into_bom 为假的元件，位号去首尾空格转大写，含问号按未编号处理。",
+    "algorithm": "同位号组只在所有成员具有同一非空 ID 时放行，其他多成员组列出页名和元件 ID。",
+    "limits": "误复制同一唯一 ID 可能被豁免，不能替代实体封装核实。",
+    "tests": "静态阅读，未执行。test_rules 构造不同 ID 的 R1 重号并要求返回 BOM-002。",
+    "output": "Finding 列表，跨页重号严重度 ERROR。",
+    "gaps": "native-netdiff 核对器件元数据和重复脚号，不能代替跨页多单元判断。",
+    "reuse": "MIT，可借鉴按物理身份合并的规则。",
+    "unverified": [
+      "相同 ID 误复制的反例未核"
+    ]
+  },
+  {
+    "repo": "davlug3/pcb-design-skill",
+    "files": [
+      {
+        "path": "scripts/routing_feedback.py",
+        "blob": "142c94cbdf43ec1ca80f5e5a2569903035874b97",
+        "lines": "L65-L73"
+      },
+      {
+        "path": "scripts/pcb_route.py",
+        "blob": "7aa38e113bde1581142c43285f19483617229d29",
+        "lines": "L344-L352"
+      },
+      {
+        "path": "scripts/pcb_route.py",
+        "blob": "7aa38e113bde1581142c43285f19483617229d29",
+        "lines": "L380-L390"
+      },
+      {
+        "path": "tests/test_routing_feedback.py",
+        "blob": "ce6f5ed703950daa18e5fc97b3df544e313adf66",
+        "lines": "L42-L49"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "43c50fc0516a08308a946989c17f396df38e13fd",
+        "lines": "L1-L5"
+      }
+    ],
+    "input": "未连接项数、按网线长 mm、过孔数及关键网名。",
+    "chain": "pcb_route 自动布局反馈阶段分别调用两次 quality_key，比对前后元组。",
+    "parameters": "允许反馈且轮数非零才运行；默认轮数 0、重点网 3、权重 1。",
+    "algorithm": "按未连接数、关键网总长、过孔数升序，严格变好才接受。",
+    "limits": "负或缺失未连接数按十亿惩罚，但缺线长按零计，缺失可能误优。",
+    "tests": "静态阅读，未执行。测试分别以连接更完整、缩短 VCC、减少过孔对比基线。",
+    "output": "返回三元组并记录各轮 accepted。",
+    "gaps": "evaluator-v2 先核阶段门槛和分值完整性，不宜用此元组替代。",
+    "reuse": "MIT，仅在证据齐全时作为同分参考。",
+    "unverified": [
+      "缺关键网数据的反例待测"
+    ]
+  },
+  {
+    "repo": "SPREsxm/claude-pcb-designer",
+    "files": [
+      {
+        "path": "scripts/audit_release.py",
+        "blob": "c5a3c8202de3669442b39c8681c5161f8644dac7",
+        "lines": "L102-L110"
+      },
+      {
+        "path": "scripts/audit_release.py",
+        "blob": "c5a3c8202de3669442b39c8681c5161f8644dac7",
+        "lines": "L276-L295"
+      },
+      {
+        "path": "scripts/audit_release.py",
+        "blob": "c5a3c8202de3669442b39c8681c5161f8644dac7",
+        "lines": "L318-L319"
+      },
+      {
+        "path": "scripts/audit_release.py",
+        "blob": "c5a3c8202de3669442b39c8681c5161f8644dac7",
+        "lines": "L379-L384"
+      },
+      {
+        "path": "scripts/audit_release.py",
+        "blob": "c5a3c8202de3669442b39c8681c5161f8644dac7",
+        "lines": "L422-L423"
+      },
+      {
+        "path": "scripts/audit_release.py",
+        "blob": "c5a3c8202de3669442b39c8681c5161f8644dac7",
+        "lines": "L455-L459"
+      },
+      {
+        "path": "tests/test_audit_release.py",
+        "blob": "5d349beb99397336021ca0f1b4ea4c1f46fef5a5",
+        "lines": "L58-L65"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "f33f0961123013d2404821797387f1525a53ea02",
+        "lines": "L1-L5"
+      }
+    ],
+    "input": "BOM 或位置表中按分隔符组织的位号字符串。",
+    "chain": "audit_bom 与 audit_cpl 共用 split_designators。",
+    "parameters": "支持逗号、分号与空白；同前缀正向范围端点差上限 500。",
+    "algorithm": "以大写前缀和十进制数字展开闭区间，异前缀或超限保留原记号。",
+    "limits": "最多展开 501 个，前导零丢失，集合会消除重复。",
+    "tests": "静态阅读，未执行。测试核对双层样例的 R1 和 C1 集合，未见此段覆盖区间边界。",
+    "output": "位号集合及两表差集。",
+    "gaps": "bom.mjs 的型号归一化不等同于压缩位号解析。",
+    "reuse": "MIT，建议另存原字符串供追查。",
+    "unverified": [
+      "R1-501 与 R1-502 边界待核"
+    ]
+  },
+  {
+    "repo": "cforcomputer/build-hardware-with-ai",
+    "files": [
+      {
+        "path": "src/hwkit/bomcheck.py",
+        "blob": "9c501cfe9bdb4d00ed3f4b5c26faf9dfeed38d77",
+        "lines": "L32-L57"
+      },
+      {
+        "path": "src/hwkit/bomcheck.py",
+        "blob": "9c501cfe9bdb4d00ed3f4b5c26faf9dfeed38d77",
+        "lines": "L75-L118"
+      },
+      {
+        "path": "src/hwkit/cli.py",
+        "blob": "082dccdd2ed13b64444f857f50b834f83ffb3670",
+        "lines": "L299-L305"
+      },
+      {
+        "path": "tests/test_boards2.py",
+        "blob": "ac10e40ded772fa8bedf08c3296ad87d15df540f",
+        "lines": "L50-L59"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "bdee58d3a4fbf8e70869bb0038d92adc36812d59",
+        "lines": "L1-L5"
+      }
+    ],
+    "input": "板文件、物料和贴片表路径，可加网表。坐标 mm，旋转角度 °。",
+    "chain": "CLI 的 bom 命令 → bomcheck.check → read_bom、read_cpl 及可选 parse_netlist。",
+    "parameters": "check 默认 0.01 mm、0.6°，网表默认 None。",
+    "algorithm": "索引位号并标出重复，过滤无焊盘、禁装及排除项，对比物料、位置表与板上应装集合。",
+    "limits": "排除贴片表的手插件仍可能要采购，不能复用同一集合推算成本。",
+    "tests": "静态阅读，未执行。test_boards2 修改值和位置分别断言 values 与 positions 失败。",
+    "output": "Report 包含重号、两表差异和板上缺件。",
+    "gaps": "bom.mjs 的禁装标识处理须与坐标表参与范围分开解释。",
+    "reuse": "MIT，复用三方比对方法，工艺容差需重新指定。",
+    "unverified": [
+      "人工装配例外待核"
+    ]
+  },
+  {
+    "repo": "aklofas/kicad-happy",
+    "files": [
+      {
+        "path": "skills/kicad/scripts/pcb/routing.py",
+        "blob": "64cc5006b720925dfa07ed74efcaf6fce7030581",
+        "lines": "L357-L375"
+      },
+      {
+        "path": "skills/kicad/scripts/pcb/routing.py",
+        "blob": "64cc5006b720925dfa07ed74efcaf6fce7030581",
+        "lines": "L443-L444"
+      },
+      {
+        "path": "skills/kicad/scripts/pcb/routing.py",
+        "blob": "64cc5006b720925dfa07ed74efcaf6fce7030581",
+        "lines": "L493-L514"
+      },
+      {
+        "path": "skills/kicad/scripts/pcb/routing.py",
+        "blob": "64cc5006b720925dfa07ed74efcaf6fce7030581",
+        "lines": "L541-L553"
+      },
+      {
+        "path": "skills/kicad/scripts/pcb/pipeline.py",
+        "blob": "02642ac7b409f0e34f3a9f4cbcbba7d173c04d46",
+        "lines": "L303-L304"
+      },
+      {
+        "path": "skills/kicad/scripts/pcb/pipeline.py",
+        "blob": "02642ac7b409f0e34f3a9f4cbcbba7d173c04d46",
+        "lines": "L444-L455"
+      },
+      {
+        "path": "tools/tests/test_pcb_return_path_reference.py",
+        "blob": "34fe273d97b4fbc670f77982f7d36d968140027e",
+        "lines": "L80-L94"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "97d226e65276914f2e7e83a06a34c2c478336040",
+        "lines": "L1-L5"
+      }
+    ],
+    "input": "走线、参考层映射、铜区及已填充多边形，坐标 mm。",
+    "chain": "pipeline.run_facts 在包含走线且填充有效时调用 analyze_return_path_continuity。",
+    "parameters": "函数默认半径 0.5 mm，管线显式传入；内部采样参数 2 mm，跳过短于 0.1 mm 的段。",
+    "algorithm": "采样点数取 2 与长度除以 2 后截断加一的较大者，含端点。仅查指定参考层填充，并排除过孔反焊盘。",
+    "limits": "实际间隔可能大于 2 mm，邻域可掩盖窄缝；无填充数据不能推断通过。",
+    "tests": "静态阅读，未执行。参考层测试覆盖地及电源填充、信号填充、地走线和非金属化孔对照。",
+    "output": "记录参考缺口数、覆盖比例及调试点。",
+    "gaps": "board-quality 的 returnVia 检查近邻过孔距离，无法证明全路径参考铜连续。",
+    "reuse": "MIT，可引入辅助筛查，仍需精确几何复核。",
+    "unverified": [
+      "实际工艺半径与回流阻抗未核"
+    ]
+  },
+  {
+    "repo": "easyeda/easyeda-schematic-review-skill",
+    "files": [
+      {
+        "path": "scripts/merge-findings.mjs",
+        "blob": "badb6a147b8b620e78d3b5548bff5ab8ae3dcf5a",
+        "lines": "L62-L83"
+      },
+      {
+        "path": "scripts/merge-findings.mjs",
+        "blob": "badb6a147b8b620e78d3b5548bff5ab8ae3dcf5a",
+        "lines": "L159-L166"
+      },
+      {
+        "path": "scripts/merge-findings.mjs",
+        "blob": "badb6a147b8b620e78d3b5548bff5ab8ae3dcf5a",
+        "lines": "L220-L225"
+      },
+      {
+        "path": "scripts/review.mjs",
+        "blob": "0953f029fb259c0bc47360380ec25f28535ff7e7",
+        "lines": "L300-L308"
+      },
+      {
+        "path": "tests/rules.test.mjs",
+        "blob": "0649f9cf35759a69c4879569eedb6209bd41bfd9",
+        "lines": "L201-L218"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "lines": "L1-L5"
+      }
+    ],
+    "input": "AI 发现、器件 UID、脚号、网络名和 DRC 图元标识，无长度单位。",
+    "chain": "review → mergeFindings → readAiFindings → validateEvidence。",
+    "parameters": "每条要求非空 evidence 数组，脚号和网络字段有值时才核对。",
+    "algorithm": "由当前模型建立器件和网络集合，回查脚号及图元，累积错误并记录拒绝原因。",
+    "limits": "各自存在不证明该引脚连接目标网，未识别类型缺少兜底分支。",
+    "tests": "静态阅读，未执行。rules.test 构造 UID 为 nope 的引脚意见，断言拒绝一条且无合并发现。",
+    "output": "accepted、rejected 与覆盖信息。",
+    "gaps": "c3-audit 以文件摘要识别过期，仍需在模型级验证对象和端点关系。",
+    "reuse": "Apache-2.0，参考证据反查，移植前核对声明与署名要求。",
+    "unverified": [
+      "存在但配错网络的反例待测"
+    ]
+  }
+]

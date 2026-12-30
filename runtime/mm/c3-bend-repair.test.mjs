@@ -54,3 +54,25 @@ test("via movement preserves anchors on both layers and refuses locked and branc
   assert.deepEqual([a.startX,b.startX,a.endX,b.endX,via.holeDiameter,via.viaDiameter],[via.centerX,via.centerX,40,160,8,16]);
   for(const src of [input.replace("false","true"),input+"\n"+line(1,170)])assert.equal(run(src).text,src);
 });
+
+import {endpointConflicts} from "../../resources/easyeda/skills/makermind-hardware/scripts/whole-board.mjs";
+test("swap diagonal and straight escapes without changing outer endpoints",()=>{
+  const row=(id,x,y,u,v)=>JSON.stringify({type:"LINE",id})+"||"+JSON.stringify({
+    netName:"A",layerId:1,width:4,startX:x,startY:y,endX:u,endY:v})+"|";
+  const input=['{"type":"DOCHEAD"}||{"docType":"PCB"}|',row("first",50,50,80,50),row("second",100,70,80,50)].join("\n");
+  const geometry={outline:{x1:0,y1:0,x2:200,y2:200},vias:[],pads:[{layer:1,x:80,y:42,w:6,h:6,net:"B"}]};
+  const run=blocked=>repairBends(input,native,{limit:10,fanout:true,geometry,blocked});
+  assert.equal(run(["first"]).text,input);
+  const result=run([]);
+  assert.equal(result.edits.length,1);
+  const [,a,b]=result.text.split("\n").map(x=>JSON.parse(x.split("||")[1].slice(0,-1)));
+  assert.deepEqual([a.startX,a.startY,b.startX,b.startY],[50,50,100,70]);
+  assert.deepEqual([a.endX,a.endY,b.endX,b.endY],[70,70,70,70]);
+});
+test("only net-matched pad centre conflicts count as anchored",()=>{
+  const geometry={tracks:[{net:"A",x1:20,y1:25,x2:90,y2:25,width:10,layer:1}],
+    vias:[],pads:[{ref:"J",num:2,net:"B",layer:1,x:20,y:41,w:6,h:6}]};
+  const inspect=net=>endpointConflicts(geometry,{placement:[{ref:"J",pads:[{at:[20,25],net,num:1}]}]});
+  assert.equal(inspect("A").anchored[0].matches[0].gapMil,8);
+  assert.equal(inspect("X").anchored.length,0);
+});

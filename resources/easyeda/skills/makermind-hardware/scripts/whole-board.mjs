@@ -1,4 +1,4 @@
-export {repairBends} from "./repair-bends.mjs";
+export {repairBends,endpointConflicts} from "./repair-bends.mjs";
 export {reviewCopper} from "./copper-review.mjs";
 import {createHash} from "node:crypto";
 

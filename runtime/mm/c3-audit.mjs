@@ -64,7 +64,8 @@ export function auditBoard(v,result){
     "，封装间距争议 "+copper.intra.filter(p=>p.state==="disputed").length+
     (worst?"，最小异网间距 "+worst.lines.map(l=>l.net).join(" / ")+" "+worst.gapMil.toFixed(3)+" mil":""):"，缺独立线距复核";
   add("spacing","drc.js / padcheck.js / MakerMind",status(review?.drcErrors===0&&!Object.keys(review.padErrors).length&&gapOK),
-    "独立 DRC "+(review?.drcErrors??"未知")+"，焊盘及走线 "+JSON.stringify(review?.padErrors??null)+details,"route-review.json");
+    "独立 DRC "+(review?.drcErrors??"未知")+"，焊盘及走线 "+JSON.stringify(review?.padErrors??null)+details+
+    (review?.endpointClearance?"，固定焊盘中心受限 "+review.endpointClearance.anchored.length+"/"+review.endpointClearance.pairs+" 对":""),"route-review.json");
   const pour=source("pour-candidate.json");
   const copperMessage=pour?.report?.fillsVerified?"独立副本已重开核对双层 GND，未采用，回流未验证":
     pour?.error|| (review?.counts.pours?"需复核铺铜及回流":"基线未铺铜");

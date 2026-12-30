@@ -57,7 +57,7 @@ function losses(lines,obstacles,limit){
 }
 
 // Allow a sliding T only when both arms remain collinear and attached. All external endpoints, nets, layers and widths stay fixed.
-export function repairBends(text,native,{limit=6,attempts=3,blocked=[],geometry,viaMode=false}={}){
+export function repairBends(text,native,{limit=6,attempts=3,blocked=[],geometry,fanout=false,viaMode=false}={}){
   const rows=text.split(/(?<=\n)/),tracks=[],vias=[],fixed=native.placement.flatMap(c=>c.pads.map(p=>p.at));
   let pcb=false;
   rows.forEach((row,index)=>{
@@ -103,7 +103,8 @@ export function repairBends(text,native,{limit=6,attempts=3,blocked=[],geometry,
       rows[via.index]=via.h+"||"+JSON.stringify({...via.p,centerX,centerY})+rows[via.index].slice(rows[via.index].lastIndexOf("}")+1);
     }
   }
-  for(let pass=0;!viaMode&&pass<Math.min(attempts,3);pass++){
+  if(fanout&&geometry)reroute(tracks,fixedCopper,blocked,limit,geometry.outline,apply);
+  for(let pass=0;!fanout&&!viaMode&&pass<Math.min(attempts,3);pass++){
     const bad=geometry?tracks.map(l=>[l]):conflicts(tracks,tracks);
     if(!bad.length)break;
     let best;
@@ -216,4 +217,102 @@ function relocate(via,vias,tracks,pads,board,limit,blocked,edits){
     if(!best||removed>best.removed||removed===best.removed&&cost<best.cost)best={point,old,trial,removed,cost};
   }
   return best;
+}
+
+const directions=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+function* paths(a,b,count){
+  for(let i=0;i<8;i++)for(const turn of [-1,1]){
+    const d=directions[i],e=directions[(i+turn+8)%8];
+    if(count===2){
+      const t=cross(minus(b,a),e)/cross(d,e),u=cross(d,minus(b,a))/cross(d,e);
+      if(t>=1&&u>=1)yield [a,move(a,d,t),b];
+      continue;
+    }
+    for(const next of [-1,1]){
+      const f=directions[(i+turn+next+8)%8];
+      const span=minus(b,a);
+      const max=Math.min(160,Math.max(...span.map(Math.abs)));
+      for(let t=1;t<=max;t+=2){
+        const p=move(a,d,t),remaining=minus(b,p);
+        const u=cross(remaining,f)/cross(e,f),v=cross(e,remaining)/cross(e,f);
+        if(u>=1&&v>=1)yield [a,p,move(p,e,u),b];
+      }
+    }
+  }
+}
+function reroute(tracks,fixed,blocked,limit,board,apply){
+  const used=new Set(blocked);
+  const frozen=l=>used.has(l.id)||l.p.locked||l.p.groupId;
+  for(const first of tracks){
+    if(frozen(first))continue;
+    for(const start of [first.a,first.b]){
+      if(frozen(first))break;
+      const old=[first],points=[start,other(first,start)];
+      let best;
+      while(old.length<3){
+        const tip=points.at(-1),last=old.at(-1);
+        const pin={a:tip,b:tip,width:0};
+        if(fixed.some(o=>o.net===first.net&&obstacleGap(pin,o)<=0))break;
+        const links=tracks.filter(l=>l!==last&&l.layer===first.layer&&touches(l,tip));
+        const l=links[0];
+        if(links.length!==1||old.includes(l)||frozen(l)||l.net!==first.net||l.width!==first.width||
+          !(same(l.a,tip)||same(l.b,tip)))break;
+        old.push(l);
+        const end=other(l,tip);
+        points.push(end);
+        const rest=tracks.filter(t=>!old.includes(t));
+        const near=rest.filter(t=>t.layer===first.layer&&t.net===first.net);
+        if(old.some(t=>near.some(q=>[q.a,q.b].some(p=>!same(p,start)&&!same(p,end)&&touches(t,p)))))break;
+        const obstacles=[...fixed,...rest];
+        const baseline=losses(old,obstacles,limit);
+        if(!baseline.size)continue;
+        const anchors=[start,end].map(p=>near.filter(q=>same(q.a,p)||same(q.b,p)).map(q=>minus(other(q,p),p)));
+        const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+        for(const path of paths(start,end,old.length)){
+          const delta=Math.max(...path.map((p,i)=>len(minus(p,points[i]))));
+          if(delta<0.01||delta>45)continue;
+          if(path.some(([x,y])=>Math.min(x-board.x1,board.x2-x,y-board.y1,board.y2-y)<12+first.width/2))continue;
+          if(anchors[0].some(v=>dot(v,minus(path[1],start))>1e-5)||
+             anchors[1].some(v=>dot(v,minus(path.at(-2),end))>1e-5))continue;
+          const trial=old.map((t,i)=>({...t,...(same(t.a,points[i])?
+            {a:path[i],b:path[i+1]}:{b:path[i],a:path[i+1]})}));
+          const extra=trial.reduce((n,t,i)=>n+size(t)-size(old[i]),0);
+          if(extra>15)continue;
+          const gaps=losses(trial,obstacles,limit);
+          const removed=baseline.size-gaps.size;
+          if(removed<=0||[...gaps].some(([id,g])=>!baseline.has(id)||g<baseline.get(id)-1e-5))continue;
+          const cost=delta+extra;
+          if(!best||removed>best.removed||removed===best.removed&&cost<best.cost)
+            best={old:[...old],trial,removed,delta,cost};
+        }
+      }
+      if(best){
+        apply(best);
+        best.old.forEach(l=>used.add(l.id));
+      }
+    }
+  }
+}
+
+// A fixed pad centre already inside the clearance envelope cannot be fixed by moving bends alone.
+export function endpointConflicts(geometry,native,limit=10){
+  const anchors=native.placement.flatMap(c=>c.pads.map(p=>({...p,ref:c.ref})));
+  const fixed=clearanceObstacles(geometry).slice(0,geometry.pads.length);
+  const findings=[];
+  for(const t of geometry.tracks){
+    const line={a:[t.x1,t.y1],b:[t.x2,t.y2],width:t.width};
+    for(const [index,pad] of fixed.entries()){
+      if(pad.net===t.net||pad.layer!==12&&pad.layer!==t.layer||obstacleGap(line,pad)>=limit-0.001)continue;
+      const matches=[];
+      for(const p of [line.a,line.b]){
+        const gap=obstacleGap({a:p,b:p,width:t.width},pad);
+        if(gap>=limit-0.001)continue;
+        const anchor=anchors.find(q=>q.net===t.net&&len(minus(p,q.at))<=0.1);
+        if(anchor)matches.push({ref:anchor.ref+"."+anchor.num,at:p,gapMil:gap});
+      }
+      const target=geometry.pads[index];
+      findings.push({net:t.net,pad:target.ref+"."+target.num,layer:t.layer,matches});
+    }
+  }
+  return {pairs:findings.length,anchored:findings.filter(f=>f.matches.length)};
 }

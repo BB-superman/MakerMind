@@ -1,5 +1,6 @@
 import {verifyRegions} from "./c3-regions.mjs";
-import {officialScripts,routeScope,measureRoutes,assessRoute,reviewCopper} from "./c3-tools.mjs";
+import {createRequire} from "node:module";
+import {endpointConflicts,officialScripts,routeScope,measureRoutes,assessRoute,reviewCopper} from "./c3-tools.mjs";
 import {existsSync,readFileSync,writeFileSync} from "node:fs";
 import {join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -63,6 +64,8 @@ export function reviewRouting(work,base,geometryRoot=base){
     nativePins:native.matchedPins,pinDifferences:native.pins,missingParts:native.parts,
     nativeDrc:snapshot.check.state,counts:drc.counts,drcErrors:drc.errors,drcWarnings:drc.warnings,
     findings:count(drc.findings,"code"),padErrors:count(pads.errors,"kind"),padWarnings:pads.warnings.length,
+    endpointClearance:endpointConflicts(createRequire(import.meta.url)(join(officialScripts,"lib","drc.js")).pcbGeometry(
+      join(project,"pcb","PCB1.epcb2")),snapshot,scope.rules.clearanceMil),
     copperReview:reviewCopper(text,snapshot,pads.errors,scope.rules.trackGapMil),
     trackClearance:pads.errors.filter(x=>x.kind==="TRACK_CLEAR"),
     antennaKeepoutMil:zone,antennaConflicts:hits,productionEligible:false};

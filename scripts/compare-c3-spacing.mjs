@@ -4,9 +4,12 @@ import {createHash} from "node:crypto";
 import assert from "node:assert/strict";
 import {assessPour,spacingGroups} from "../runtime/mm/c3-pour.mjs";
 import {improvesSpacing,verifyMovedVias} from "../runtime/mm/c3-bend-repair.mjs";
+import {createRequire} from "node:module";
+import {officialScripts,endpointConflicts} from "../runtime/mm/c3-tools.mjs";
 const paths=process.argv.slice(2);
 const viaMode=paths[0]==="--via";
-if(viaMode)paths.shift();
+const fanout=paths[0]==="--fanout";
+if(viaMode||fanout)paths.shift();
 assert.ok(paths.length&&paths.length%3===0);
 const read=(dir,name)=>JSON.parse(readFileSync(join(dir,name+".json"),"utf8"));
 const hash=dir=>createHash("sha256").update(readFileSync(join(dir,"C3Climate.eprj3","pcb","PCB1.epcb2"))).digest("hex");
@@ -32,8 +35,15 @@ while(paths.length){
     assert.equal(r.verifiedVias.length,r.edits.length);
     assert.deepEqual(verifyMovedVias(copper(base),copper(pour),r.edits),r.verifiedVias);
   }
+  if(fanout){
+    const geo=createRequire(import.meta.url)(join(officialScripts,"lib","drc.js")).pcbGeometry(join(pour,"C3Climate.eprj3","pcb","PCB1.epcb2"));
+    poured.endpointClearance=endpointConflicts(geo,read(pour,"native-placement"),r.limit);
+    assert.equal(poured.endpointClearance.pairs,poured.spacing["pad-track"]);
+    assert.deepEqual(poured.spacing,r.after.groups);
+    console.log("anchored",poured.endpointClearance.anchored.length);
+  }
   const selected=improvesSpacing(r);
   console.log(selected,r.before.groups,r.after.groups,poured.spacing,poured.fillsVerified);
   results.push({selectedForPourReplay:selected,repair:r,poured});
 }
-writeFileSync(viaMode?"docs/reports/82-vias.json":"docs/reports/81-spacing.json",JSON.stringify(results,null,2)+"\n");
+writeFileSync(fanout?"docs/reports/83-fanout.json":viaMode?"docs/reports/82-vias.json":"docs/reports/81-spacing.json",JSON.stringify(results,null,2)+"\n");

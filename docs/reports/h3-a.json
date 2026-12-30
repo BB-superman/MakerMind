@@ -2,18 +2,18 @@
   {
     "repo": "jackwang988/jlceda-pcb-ai-workflow",
     "grade": "A",
-    "reason": "实测几何预检",
+    "reason": "实测几何预检。按层核禁区，方向未知单列缺证，接口朝内则阻断",
     "unique": "区分缺失证据与硬违规，检查导线穿体",
     "decision": "采用预检语义",
-    "url": "https://github.com/jackwang988/jlceda-pcb-ai-workflow/blob/4d7068f242749087e3c1ace6b6d3469946756026/scripts/geometry_audit.py#L2"
+    "url": "https://github.com/jackwang988/jlceda-pcb-ai-workflow/blob/4d7068f242749087e3c1ace6b6d3469946756026/scripts/geometry_audit.py#L185-L218"
   },
   {
     "repo": "Mouren-Lee/jlceda-board-design",
     "grade": "A",
-    "reason": "多层寻路",
+    "reason": "多层寻路。根据层号与层名分别设外层、普通内层、平面代价为38、55、75，仅对比排序",
     "unique": "内层加价，电源面额外加价，隔离晶振和差分网",
     "decision": "采用代价对照，暂缓半离线工作流",
-    "url": "https://github.com/Mouren-Lee/jlceda-board-design/blob/a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9/scripts/pcb_multilayer_router.py#L16"
+    "url": "https://github.com/Mouren-Lee/jlceda-board-design/blob/a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9/scripts/pcb_multilayer_router.py#L182-L193"
   },
   {
     "repo": "guo87g9/jlceda-project-design",
@@ -26,10 +26,10 @@
   {
     "repo": "LuweiLiao/jlceda-skill",
     "grade": "A",
-    "reason": "增量布局权限",
+    "reason": "增量布局权限。逐项检查删除对象的保护状态、网络和几何摘要，限删除计划",
     "unique": "可编辑与保护集合必须互斥",
     "decision": "采用改版范围核对",
-    "url": "https://github.com/LuweiLiao/jlceda-skill/blob/7c3bf1b428ad28224d98bc971328ec8eb66d39a4/skills/jlceda-pcb/scripts/check_edit_scope.py#L11"
+    "url": "https://github.com/LuweiLiao/jlceda-skill/blob/7c3bf1b428ad28224d98bc971328ec8eb66d39a4/skills/jlceda-pcb/scripts/check_edit_scope.py#L19-L41"
   },
   {
     "repo": "MaNiaFans/jlceda-preflight",
@@ -50,41 +50,41 @@
   {
     "repo": "Xulijun180/jlceda-pcb-workflow",
     "grade": "A",
-    "reason": "候选摆位几何筛选",
+    "reason": "候选摆位几何筛选。以器件原点投影四角再重算边界，不等同任意角精确碰撞",
     "unique": "按封装原点旋转包围盒，拒绝锁定件移动与换面，仅支持相对直角旋转",
     "decision": "采用为候选预检对照",
-    "url": "https://github.com/Xulijun180/jlceda-pcb-workflow/blob/1103ece67f49d1befd19247793eb85c0777fcec8/scripts/placement.py#L20"
+    "url": "https://github.com/Xulijun180/jlceda-pcb-workflow/blob/1103ece67f49d1befd19247793eb85c0777fcec8/scripts/placement.py#L24-L41"
   },
   {
     "repo": "WuXiaoMuer/pcb-craft",
-    "grade": "A",
+    "grade": "B",
     "reason": "多方案布局流程",
     "unique": "冻结相同输入，四案分块试布再整板比较，局部修改复核邻网",
-    "decision": "采用试验设计，四案不计四个算法",
+    "decision": "暂缓采用，四案流程仅核到方法文档，缺同条件评分实现",
     "url": "https://github.com/WuXiaoMuer/pcb-craft/blob/ac5b94190b9559aedaa2b84f5207db276ae46038/skills/pcb-craft/references/multi-candidate-layout.md#L20"
   },
   {
     "repo": "sang556/dvlceda-pcb-ai-workflow",
-    "grade": "A",
+    "grade": "B",
     "reason": "射频扩展",
     "unique": "按信号脚地脚散热盘对齐源板，逐端口核对参考层与地铜",
-    "decision": "合并共用流程，采用射频补充",
+    "decision": "暂缓采用，射频对齐仅核到审查文档，缺端口与铜形匹配实现",
     "url": "https://github.com/sang556/dvlceda-pcb-ai-workflow/blob/6cb81a09e8b60b4a478b31c4e6b54e86c36917e3/references/rf-evb-review.md#L6"
   },
   {
     "repo": "lalala-code/pcb-eye",
     "grade": "A",
-    "reason": "空间索引",
+    "reason": "空间索引。为焊盘、走线、过孔、丝印、器件分别建立空间索引",
     "unique": "统一焊盘、线、孔、铜、丝印与区域的空间对象",
     "decision": "采用几何审查对照",
-    "url": "https://github.com/lalala-code/pcb-eye/blob/c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff/src/pcb_eye/geometry/spatial_ir.py#L50"
+    "url": "https://github.com/lalala-code/pcb-eye/blob/c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff/src/pcb_eye/geometry/spatial_ir.py#L224-L232"
   },
   {
     "repo": "jinge-oss/jlc-tapeout-guard",
-    "grade": "A",
+    "grade": "B",
     "reason": "装配反例",
     "unique": "同网焊盘重叠与连接器塑胶体干涉分开检查",
-    "decision": "采用正反例思路",
+    "decision": "暂缓采用，目前依据为反例说明，未核验相应碰撞算法和实物数据",
     "url": "https://github.com/jinge-oss/jlc-tapeout-guard/blob/db34b88f9a1f371af6b235c75b8875f1492302c8/README.md#L19"
   },
   {
@@ -98,26 +98,26 @@
   {
     "repo": "v0id-byte/lceda-pcb-automation",
     "grade": "A",
-    "reason": "布线可行性",
+    "reason": "布线可行性。分别栅格化走线与过孔障碍，过孔按铜网净距扩张",
     "unique": "按对侧铜所属网络类别确定净距，保留已有铜岛信息",
     "decision": "采用试布约束参考",
-    "url": "https://github.com/v0id-byte/lceda-pcb-automation/blob/8edf100a2abbc4928f33e6a9d5257c7d7bd1c307/lib/router.py#L16"
+    "url": "https://github.com/v0id-byte/lceda-pcb-automation/blob/8edf100a2abbc4928f33e6a9d5257c7d7bd1c307/lib/router.py#L83-L90"
   },
   {
     "repo": "nengjiazhi-stack/jlc-pcb-layout-skill",
-    "grade": "A",
+    "grade": "B",
     "reason": "芯片层约束",
     "unique": "具体型号真实脚号关联功能块和可检查布局条件",
-    "decision": "采用器件约束映射",
+    "decision": "暂缓采用，仅核到芯片与规则目录，未追踪到摆位执行代码",
     "url": "https://github.com/nengjiazhi-stack/jlc-pcb-layout-skill/blob/b633962856c870414288d87383fccd080e18ee28/README.md#L45"
   },
   {
     "repo": "easyeda/easyeda-enhanced-pcb-skill",
     "grade": "A",
-    "reason": "布线质量审查",
+    "reason": "布线质量审查。双向采样并统计分位值，不能据此断言阻抗达标",
     "unique": "差分双向采样避免短段邻近夸大全程耦合，另计折弯",
     "decision": "采用试布后审查对照",
-    "url": "https://github.com/easyeda/easyeda-enhanced-pcb-skill/blob/2b890f45198f82c07c5e8ae7408d6e978fb16f31/scripts/audit_routes.py#L84"
+    "url": "https://github.com/easyeda/easyeda-enhanced-pcb-skill/blob/2b890f45198f82c07c5e8ae7408d6e978fb16f31/scripts/audit_routes.py#L98-L120"
   },
   {
     "repo": "2044260170/easyeda",
@@ -146,10 +146,10 @@
   },
   {
     "repo": "682012/jlc-eprj3-doctor",
-    "grade": "A",
+    "grade": "B",
     "reason": "工程差异检查",
     "unique": "对比前后网络和焊盘，定位移动后的意外变化",
-    "decision": "采用改版复核思路",
+    "decision": "暂缓采用，未核对网络和焊盘差分的匹配实现",
     "url": "https://github.com/682012/jlc-eprj3-doctor/blob/7938b94ebbfcb32e4cc4777b2207eef10444013b/README.md#L17"
   },
   {
@@ -163,10 +163,10 @@
   {
     "repo": "89745123/AIPCB",
     "grade": "A",
-    "reason": "固定工程的路由集成",
+    "reason": "固定工程的路由集成。提取旧电源线孔，地线补段含硬编码坐标，限保留已有铜的专项策略",
     "unique": "保留旧电源干线作障碍，信号线绕行，地铜另核",
     "decision": "采用保留既有铜的策略，暂缓固定坐标",
-    "url": "https://github.com/89745123/AIPCB/blob/52ef393ad6f8decbb56c9bbc615b50ce1f226627/skills/jlc-pcb-route/examples/esp32s3-led-board/plan/integrate-routing.js#L12",
+    "url": "https://github.com/89745123/AIPCB/blob/52ef393ad6f8decbb56c9bbc615b50ce1f226627/skills/jlc-pcb-route/examples/esp32s3-led-board/plan/integrate-routing.js#L38-L54",
     "source": "https://github.com/89745123/AIPCB/blob/52ef393ad6f8decbb56c9bbc615b50ce1f226627/README.md#L5"
   },
   {
@@ -190,10 +190,10 @@
   {
     "repo": "Arctic2520/lceda-antenna-design",
     "grade": "A",
-    "reason": "天线几何审查",
+    "reason": "天线几何审查。以板边局部坐标投影障碍，按所需深度建立搜索带",
     "unique": "统一毫米与纵轴方向，轮廓与实际铜形分开建模",
     "decision": "采用天线净空分析参考",
-    "url": "https://github.com/Arctic2520/lceda-antenna-design/blob/b28607a21442f02f11d868dfd56e65c5367527ca/scripts/board_geometry.py#L1",
+    "url": "https://github.com/Arctic2520/lceda-antenna-design/blob/b28607a21442f02f11d868dfd56e65c5367527ca/scripts/board_geometry.py#L571-L602",
     "source": "https://github.com/Arctic2520/lceda-antenna-design/blob/b28607a21442f02f11d868dfd56e65c5367527ca/README.md#L6"
   },
   {
@@ -222,10 +222,10 @@
   },
   {
     "repo": "C29999/pcb-jlc-design.2.0",
-    "grade": "A",
+    "grade": "B",
     "reason": "FOC 选版复盘",
     "unique": "区分历史报告与重新实测，指出仅核对待移动件的不足",
-    "decision": "采用全板上下文复核",
+    "decision": "暂缓采用，复盘引用历史结果，未核对新版实际摆位实现",
     "url": "https://github.com/C29999/pcb-jlc-design.2.0/blob/a2593558b42ec54337fa9f43dc6c36a527c90f4f/references/cases/2026-12-10-foc-layout-selection.md#L9",
     "source": "https://github.com/C29999/pcb-jlc-design.2.0/blob/a2593558b42ec54337fa9f43dc6c36a527c90f4f/README.md#L31"
   },
@@ -248,20 +248,20 @@
   },
   {
     "repo": "Chenzhouhui/lceda-pro-design",
-    "grade": "A",
+    "grade": "B",
     "reason": "功能分组",
     "unique": "允许网络跨类别，按实际用途拆分地回流、参考和泄放检查",
-    "decision": "采用多标签约束",
+    "decision": "暂缓采用，仅见网络分组规范，缺自动分类或求解实现",
     "url": "https://github.com/Chenzhouhui/lceda-pro-design/blob/44bbe8e5125d84c1eabf281b2ca4e92cb8c6e620/references/layout-and-mechanics.md#L43",
     "source": "https://github.com/Chenzhouhui/lceda-pro-design/blob/44bbe8e5125d84c1eabf281b2ca4e92cb8c6e620/README.md#L20"
   },
   {
     "repo": "CreasarVictory0626/lceda-native-flow",
     "grade": "A",
-    "reason": "多层试布实现",
+    "reason": "多层试布实现。按网络焊盘生成最小生成树配对，另在第668行查精确冲突",
     "unique": "按网读取线宽净距，最小生成树配对后独立查几何冲突",
     "decision": "采用作布通性对照",
-    "url": "https://github.com/CreasarVictory0626/lceda-native-flow/blob/8be2409d61354e8b62c10edfcc8960e3cd0925d7/lceda_flow/router.py#L75",
+    "url": "https://github.com/CreasarVictory0626/lceda-native-flow/blob/8be2409d61354e8b62c10edfcc8960e3cd0925d7/lceda_flow/router.py#L531-L540",
     "source": "https://github.com/CreasarVictory0626/lceda-native-flow/blob/8be2409d61354e8b62c10edfcc8960e3cd0925d7/README.md#L29"
   },
   {
@@ -275,10 +275,10 @@
   {
     "repo": "EdgarJOJOP/easyeda-api-skill",
     "grade": "A",
-    "reason": "布局阻塞诊断",
+    "reason": "布局阻塞诊断。先判原通道不可达，再逐个忽略候选器件重判，无法证明多件联合挪动效果",
     "unique": "几何并查集核电连通，栅格泛洪判通道，反事实移件定位阻塞者",
     "decision": "采用局部重摆候选诊断",
-    "url": "https://github.com/EdgarJOJOP/easyeda-api-skill/blob/368b89721d60953dcd230301e94b0f256cf03a48/easyeda_mcp/layout_advisor.py#L5",
+    "url": "https://github.com/EdgarJOJOP/easyeda-api-skill/blob/368b89721d60953dcd230301e94b0f256cf03a48/easyeda_mcp/layout_advisor.py#L355-L367",
     "source": "https://github.com/EdgarJOJOP/easyeda-api-skill/blob/368b89721d60953dcd230301e94b0f256cf03a48/README.md#L38"
   },
   {
@@ -292,10 +292,10 @@
   {
     "repo": "FelixxGou/WishBoard",
     "grade": "A",
-    "reason": "连接器与异形板",
+    "reason": "连接器与异形板。从封装局部轮廓求内嵌锚点并拼板框，第482行再次核对",
     "unique": "从封装边界提取嵌入轮廓并对齐拼接板框",
     "decision": "采用结构约束专项对照",
-    "url": "https://github.com/FelixxGou/WishBoard/blob/2eac263218839247acec65e8f6f2827c1e6e716f/skills/eda-hardware-design/scripts/pcb_layout.py#L144",
+    "url": "https://github.com/FelixxGou/WishBoard/blob/2eac263218839247acec65e8f6f2827c1e6e716f/skills/eda-hardware-design/scripts/pcb_layout.py#L448-L452",
     "source": "https://github.com/FelixxGou/WishBoard/blob/2eac263218839247acec65e8f6f2827c1e6e716f/README.md#L41"
   },
   {
@@ -308,10 +308,10 @@
   },
   {
     "repo": "Fukochann/EasyEDA-Guard",
-    "grade": "A",
+    "grade": "B",
     "reason": "内层误用检查",
     "unique": "把指定层用途转成独立线路违规项",
-    "decision": "采用层规则复核",
+    "decision": "暂缓采用，仅核到内层误用说明，未追踪判层实现",
     "url": "https://github.com/Fukochann/EasyEDA-Guard/blob/625ee766aa0cb820ded61ab6aafcb670c9842027/README.md#L15"
   },
   {
@@ -350,10 +350,10 @@
   {
     "repo": "JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill",
     "grade": "A",
-    "reason": "弱信号板摆位审计",
+    "reason": "弱信号板摆位审计。按矩形交叠量、固定间隔和板界分项统计，阈值需转换",
     "unique": "重叠量、紧邻和越界分项报告",
     "decision": "采用案例复核，暂缓外推全部封装",
-    "url": "https://github.com/JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill/blob/4277a53d8a23950ee234a9cbb6519590c690aa00/scripts/audit_layout.js#L29",
+    "url": "https://github.com/JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill/blob/4277a53d8a23950ee234a9cbb6519590c690aa00/scripts/audit_layout.js#L29-L49",
     "source": "https://github.com/JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill/blob/4277a53d8a23950ee234a9cbb6519590c690aa00/README.md#L25"
   },
   {
@@ -383,10 +383,10 @@
   {
     "repo": "Kendery/suny-jlceda-pro",
     "grade": "A",
-    "reason": "预布局落板",
+    "reason": "预布局落板。修改后回读坐标朝向及层。第217行把 DRC 异常转空数组，禁止沿用其通过判定",
     "unique": "同一份布局数据驱动预览与原生写入，覆盖板框、禁区、孔位和位号朝向",
     "decision": "采用预览与回读一致性对照",
-    "url": "https://github.com/Kendery/suny-jlceda-pro/blob/33cdcf92f1662e083b9db8a1ae4bb8c988ab234b/scripts/pcb_apply_prelayout.js#L4",
+    "url": "https://github.com/Kendery/suny-jlceda-pro/blob/33cdcf92f1662e083b9db8a1ae4bb8c988ab234b/scripts/pcb_apply_prelayout.js#L195-L219",
     "source": "https://github.com/Kendery/suny-jlceda-pro/blob/33cdcf92f1662e083b9db8a1ae4bb8c988ab234b/README.md#L15"
   },
   {
@@ -450,18 +450,18 @@
   {
     "repo": "LuweiLiao/pcb-agent-kit",
     "grade": "A",
-    "reason": "连接图初始排序",
+    "reason": "连接图初始排序。按度数降序选起点，逐层遍历邻居。未处理板框几何",
     "unique": "以高连接度节点开始遍历，共网部件相邻，需另查大公共网影响",
     "decision": "采用初排基线，保留原始来源归属",
-    "url": "https://github.com/LuweiLiao/pcb-agent-kit/blob/f32c614849ac8173a02b5f73784e9d7b9cc66ef5/mcps/altium/src/eda_agent/core/placement_order.py#L17",
+    "url": "https://github.com/LuweiLiao/pcb-agent-kit/blob/f32c614849ac8173a02b5f73784e9d7b9cc66ef5/mcps/altium/src/eda_agent/core/placement_order.py#L36-L49",
     "source": "https://github.com/LuweiLiao/pcb-agent-kit/blob/f32c614849ac8173a02b5f73784e9d7b9cc66ef5/README.md#L16"
   },
   {
     "repo": "LuweiLiao/pcb-design",
-    "grade": "A",
+    "grade": "B",
     "reason": "物理端点布局",
     "unique": "区分同网不同服务端点，按反馈与去耦实际用途摆放",
-    "decision": "合并 LuweiLiao 同族并采用端点规则",
+    "decision": "暂缓采用，物理端点仅见设计方法，未见自动分配实现",
     "url": "https://github.com/LuweiLiao/pcb-design/blob/ac4bf7dc8641b6aec1816f0c7da99f75ee3b964c/references/placement.md#L15",
     "source": "https://github.com/LuweiLiao/pcb-design/blob/ac4bf7dc8641b6aec1816f0c7da99f75ee3b964c/README.md#L11"
   },
@@ -501,10 +501,10 @@
   {
     "repo": "REX97496/lingshu-pcb-agent-toolkit",
     "grade": "A",
-    "reason": "通道试布",
+    "reason": "通道试布。启发式和实际换层均考虑过孔代价，仍需另验实际铜形",
     "unique": "栅格 A 星提高换层代价，按净距膨胀障碍",
     "decision": "采用局部路径对照，不能替代整板结果",
-    "url": "https://github.com/REX97496/lingshu-pcb-agent-toolkit/blob/276cbd439c17c747ee7026b8150ec687d2caf574/lib/route-path.js#L5",
+    "url": "https://github.com/REX97496/lingshu-pcb-agent-toolkit/blob/276cbd439c17c747ee7026b8150ec687d2caf574/lib/route-path.js#L335-L387",
     "source": "https://github.com/REX97496/lingshu-pcb-agent-toolkit/blob/276cbd439c17c747ee7026b8150ec687d2caf574/README.md#L6"
   },
   {
@@ -544,10 +544,10 @@
   {
     "repo": "SUNWEBOKO/lceda-pcb-skill",
     "grade": "A",
-    "reason": "量化发布复核",
+    "reason": "量化发布复核。核板框闭合、铜岛报告与器件包络间距，依赖输入报告真实性",
     "unique": "区分必须满足项与复核项，另有弧形和网络对照",
     "decision": "采用分级验收思路",
-    "url": "https://github.com/SUNWEBOKO/lceda-pcb-skill/blob/14e209bcbd354a268c424a22a37c86c1965fb73b/lceda-pcb/scripts/release_audit.py#L111",
+    "url": "https://github.com/SUNWEBOKO/lceda-pcb-skill/blob/14e209bcbd354a268c424a22a37c86c1965fb73b/lceda-pcb/scripts/release_audit.py#L384-L431",
     "source": "https://github.com/SUNWEBOKO/lceda-pcb-skill/blob/14e209bcbd354a268c424a22a37c86c1965fb73b/lceda-pcb/SKILL.md#L3"
   },
   {
@@ -571,10 +571,10 @@
   {
     "repo": "Sepehr-dev632/pcb-agent-playbook",
     "grade": "A",
-    "reason": "多脚器件净空",
+    "reason": "多脚器件净空。同面器件分别测焊盘框与本体净距",
     "unique": "焊盘外接框定义同面净区，要求显式分类多脚器件",
     "decision": "采用初筛，另核器件本体",
-    "url": "https://github.com/Sepehr-dev632/pcb-agent-playbook/blob/29992d71f11a17d67a652dabaf8c4088fb4063fc/scripts/placement_check.py#L28",
+    "url": "https://github.com/Sepehr-dev632/pcb-agent-playbook/blob/29992d71f11a17d67a652dabaf8c4088fb4063fc/scripts/placement_check.py#L38-L47",
     "source": "https://github.com/Sepehr-dev632/pcb-agent-playbook/blob/29992d71f11a17d67a652dabaf8c4088fb4063fc/README.md#L5"
   }
 ]

@@ -1,0 +1,27 @@
+[
+ {
+  "topic":"需求假设分栏",
+  "code":["resources/easyeda/skills/makermind-hardware/SKILL.md#L10-L11","resources/easyeda/skills/makermind-hardware/references/strategy.md#L7-L7"],
+  "entry":["runtime/mm/tools.mjs#L184-L190","runtime/mm/skills.mjs#L131-L146"],
+  "tests":[],
+  "finding":"知识指令区分要求、建议与待确认，工具提供显式读取入口。单次读取不证明许愿自动执行或持久化。",
+  "decision":"保留知识指令，待 H8 核对立项结果。",
+  "ids":["MM-A-2d819061ac59"]
+ },
+ {
+  "topic":"实际叠层与工艺依据",
+  "code":["resources/easyeda/skills/makermind-hardware/references/strategy.md#L9-L14"],
+  "entry":["runtime/mm/tools.mjs#L184-L190","runtime/mm/skills.mjs#L131-L146"],
+  "tests":[],
+  "finding":"参考文档明确要求真实叠层与工艺分审，尚不能证明已求解阻抗。",
+  "decision":"保留知识要求，缺失叠层不能自动通过。",
+  "ids":["MM-R-0befd5a60f474cbd"]
+ },
+ {
+  "topic":"候选输入摘要与回读",
+  "code":["runtime/mm/design-loop.mjs#L16-L19","runtime/mm/design-loop.mjs#L34-L41"],
+  "entry":[],"tests":[],"ids":[],
+  "finding":"摘要直接序列化整个输入，调用方传入的可优化位置及键顺序都会影响结果。原生回读写死 PCB1，摘要相同及非空位置不能独立证明关闭重开过程。",
+  "decision":"H7 按固定约束规范化，另存候选几何指纹，原生重开取实际文档标识及会话事件。"
+ }
+]

@@ -1,6 +1,6 @@
 {
-  "stage": "H3",
-  "state": "策略融合与预览审计",
+  "stage": "H4",
+  "state": "离线评分开发",
   "sequence": [
     "H2",
     "H3",
@@ -54,6 +54,28 @@
       "策略来源及限制": {
         "file": "docs/reports/h2-register.json",
         "sha256": "1082305295bf722e4979b80dbb1b0841020290a8b2005cc0b75169f923f5416b"
+      }
+    },
+    "H3": {
+      "策略归一化": {
+        "file": "docs/reports/h3-family-review.json",
+        "sha256": "d87468f116e4044cefa8c3c00514d6c92755842e90793ccafc17bad1743f9db0"
+      },
+      "冲突与实施矩阵": {
+        "file": "docs/reports/h3-matrix.json",
+        "sha256": "53412f77f51b8f2d1975c7717a0b55fe6ae02b292c4e5c6d7d47d8dd57d4be16"
+      },
+      "预览代码审计": {
+        "file": "docs/reports/h3-matrix.json",
+        "sha256": "53412f77f51b8f2d1975c7717a0b55fe6ae02b292c4e5c6d7d47d8dd57d4be16"
+      },
+      "五维证据": {
+        "file": "docs/reports/h3-matrix.json",
+        "sha256": "53412f77f51b8f2d1975c7717a0b55fe6ae02b292c4e5c6d7d47d8dd57d4be16"
+      },
+      "索引和联合报告": {
+        "file": "docs/reports/h3-review.md",
+        "sha256": "842b438e5ba8b979b26ab6219fe45032e95a11216aaab7c9dc6bf37a8887e2db"
       }
     }
   },

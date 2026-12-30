@@ -81,11 +81,29 @@ for(const r of register.records){
  const desc=[r.id,r.name,r.trigger,r.action,r.parameters,r.limit,"建议验证 "+r.verify,path+" "+lines].join(" · ");
  add("H2 来源记录",repo,r.kind+" / "+[...r.domains].map(k=>register.labels[k]).join("、"),desc,"研究建议 · "+r.decision,pinnedLicenses.get(repo)?.license??"分发许可待核",url);
 }
+
+const matrix=h("3-matrix");
+const lookup=new Map(register.records.map(r=>[r.id,r]));
+for(const u of matrix.units){
+ const methods=u.ids.map(id=>lookup.get(id));
+ const links=methods.map(r=>[r.source.repo,r.source.url]);
+ const proof=matrix.evidence.filter(e=>u.ids.includes(e.id));
+ const details=proof.flatMap(e=>[...(e.coded??[]),...e.entryReferences,...e.testReferences]);
+ const complete=proof.every(e=>e.coded);
+ const status=complete?"已关联编码位置":details.length?"部分编码依据":"编码待证";
+ const desc=[u.name,u.id,u.target,u.layer,u.mode,"冲突处理 "+u.conflict,...u.exceptions,...methods.map(m=>[m.id,m.trigger,m.action,m.limit,m.verify].join(" · ")),"已蒸馏",status,"接入、测试、实测有效待证（代码关联可能仅覆盖部分场景）"].join(" · ");
+ add("H3 策略单元",methods[0].source.repo,u.title+" / "+u.domains,desc,status,"逐来源核许可",links[0][1]);
+ rows.at(-1).push([...links.slice(1),...new Set(details)].map(ref=>Array.isArray(ref)?ref:[ref,"../../"+ref]));
+}
+for(const a of matrix.audit){
+ const refs=[...a.code,...a.entry,...a.tests];
+ rows.push(["H3 历史审计","MakerMind",a.topic,[a.finding,a.decision,...a.ids].join(" · "),"静态审计","历史预览","../../"+refs[0],refs.slice(1).map(r=>[r,"../../"+r])]);
+}
 for(const r of screen){
  const d=discovery.repos[r.repo],t=trees.find(x=>x.repo===r.repo);
  add("H1 来源初筛",r.repo,t.commit?t.files+" 个文件":"空仓库",r.reason,r.decision==="relevant"?"保留研究":"排除",d.license||"许可待查",r.url);
 }
 writeFileSync("docs/reports/120-pending.md",["# 第一批 413 个候选的初筛结果","","保留仅指相关，尚未证明实现效果。","",...screen.map(x=>"- ["+x.repo+"]("+x.url+") "+(x.decision==="relevant"?"保留":"排除")+" · "+x.reason),""].join("\n"));
 const markup=readFileSync("scripts/strategy-index.template.html","utf8");
-writeFileSync("docs/reports/120-index.html",markup.replace("/*ROWS*/",()=>JSON.stringify(rows).replaceAll("<","\\u003c")));
-console.log(rows.length,new Set(rows.map(r=>r[1])).size);
+writeFileSync("docs/reports/120-index.html",markup.replace("/*COVERAGE*/",()=>JSON.stringify(matrix.coverage)).replace("/*ROWS*/",()=>JSON.stringify(rows).replaceAll("<","\\u003c")));
+console.log(rows.length,new Set(rows.map(r=>r[1]).filter(x=>x!=="MakerMind")).size);

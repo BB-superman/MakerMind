@@ -1,0 +1,768 @@
+[
+  {
+    "target": "H4",
+    "layer": "评分器",
+    "title": "分层净距与轮廓",
+    "conflict": "包络预警须以实际轮廓和作用层确认",
+    "ids": [
+      "MM-D-07ee4f0ff403",
+      "MM-D-b242b1f0d736",
+      "MM-D-567d3a495863",
+      "MM-D-0b17267e3c35",
+      "MM-R-5d03340b1265b700",
+      "MM-R-86dc6a5cbf006ed7",
+      "MM-R-abb3c47110b5de11",
+      "MM-E-b0d377c5089d",
+      "MM-E-314065d87ba6",
+      "MM-E-0be613737197"
+    ]
+  },
+  {
+    "target": "H4",
+    "layer": "评分器",
+    "title": "走线折点与分支",
+    "conflict": "分支不得按二度折点惩罚",
+    "ids": [
+      "MM-D-c150b4c63e74",
+      "MM-R-135b3218f31cbfe7",
+      "MM-I-a34ffcfa9d24",
+      "MM-I-3f051b1e3220",
+      "MM-I-99b309a981ec",
+      "MM-I-62737fe5bbd6",
+      "MM-I-f4e677205a4a"
+    ],
+    "combine": [
+      {
+        "name": "分支与二度折点分类",
+        "ids": [
+          "MM-I-99b309a981ec",
+          "MM-D-c150b4c63e74"
+        ]
+      }
+    ]
+  },
+  {
+    "target": "H4",
+    "layer": "评分器",
+    "title": "线形与端点",
+    "conflict": "偏心和穿越须排除合法扇出与引脚入口",
+    "ids": [
+      "MM-R-e2a6d9840e447f4b",
+      "MM-G-d60d496275df66ee",
+      "MM-I-3a89ef78ef65",
+      "MM-I-b942df748643",
+      "MM-I-521f5e2348d3",
+      "MM-I-90b7f4e8b8d4",
+      "MM-I-5ade71d01f8c"
+    ]
+  },
+  {
+    "target": "H4",
+    "layer": "评分器",
+    "title": "规则与证据分级",
+    "conflict": "缺失必检项阻断入选且禁止用默认零值抵消",
+    "ids": [
+      "MM-R-a4252186cab846df",
+      "MM-R-7bd16ae65f9442cf",
+      "MM-R-04968c3edcd1cf53",
+      "MM-R-b82555465bdb68b8",
+      "MM-R-4601ea19e81dc3a3",
+      "MM-R-517e09c570984b24",
+      "MM-R-5f2edd60542c7929",
+      "MM-R-11cbb39c5c01f512",
+      "MM-R-145e75d4d2725ba8",
+      "MM-R-c15baec505cc1a0e",
+      "H2-L-87308c023527ac29",
+      "H2-L-de87b9e0c04a22e6",
+      "H2-L-f514e44f861d42e7",
+      "H2-L-93f58db4cf3e981b",
+      "H2-L-45f4969ab109ac8b",
+      "H2-L-9b9827a7091a78d9",
+      "H2-L-ced7ba121ab8ba9a",
+      "H2-L-63361819d782e7ef",
+      "H2-L-7069d6e20dc6819b",
+      "H2-L-53ed3974916fa0e6",
+      "H2-L-8a059bcd9c780810",
+      "MM-V-2976084ab414",
+      "MM-V-02e68d4d38dc",
+      "MM-Y-f9e9cd900277",
+      "MM-Y-4108382dd597",
+      "MM-V-5ed26236bd4c",
+      "MM-V-5b03da76d831",
+      "H2-L-d2062a068a549b79"
+    ]
+  },
+  {
+    "target": "H4",
+    "layer": "评分器",
+    "title": "差分与并行段",
+    "conflict": "匹配与参考连续性优先于视觉平行",
+    "ids": [
+      "MM-D-cf1b1c303353",
+      "MM-D-c7c84fd6aa96",
+      "MM-R-0f2063e6235a42e1",
+      "MM-R-0befd5a60f474cbd",
+      "MM-R-1f8138ae23be9d31",
+      "MM-R-e36806af97c10ada",
+      "MM-K-4a953cf8386f",
+      "MM-L-857d54f7390e",
+      "MM-L-0f6d5046b80d"
+    ],
+    "combine": [
+      {
+        "name": "平行段纳入与最近排除项",
+        "ids": [
+          "MM-L-0f6d5046b80d",
+          "MM-D-c7c84fd6aa96"
+        ]
+      }
+    ]
+  },
+  {
+    "target": "H4",
+    "layer": "评分器",
+    "title": "独立连通重建",
+    "conflict": "意图来自原理图且不能从成板反推后自证",
+    "ids": [
+      "MM-R-1013f43fd36287c6",
+      "MM-R-9c0d5041ada0f5ba",
+      "MM-R-a3628c83beeb19eb",
+      "MM-R-bd3919b71076db95",
+      "MM-R-dab8d018e57d4076",
+      "MM-R-74d495621ffee776",
+      "MM-R-afc2cac3f102ee78",
+      "MM-R-05a0651d52bd7d3b",
+      "MM-R-77c307c214c7ec30",
+      "MM-R-6408d9f41363e6f2",
+      "MM-V-1de752c41390",
+      "MM-V-c9b1b732017f",
+      "MM-V-1c87fd01eb95",
+      "MM-V-7d4df80528b9"
+    ]
+  },
+  {
+    "target": "H4",
+    "layer": "评分器",
+    "title": "电源与热回路",
+    "conflict": "缺少材料与工况仅报告风险",
+    "ids": [
+      "MM-R-cd2cef7122d1b623",
+      "MM-R-0d68e99ebd82bda5",
+      "MM-R-9ffaa7b2e98464ab",
+      "MM-R-7fcf364c6cbba9a7",
+      "MM-R-5e334a6767ad8b40",
+      "MM-R-879f3f7155c153da",
+      "MM-R-5106d9d4bf2aa017",
+      "MM-R-db21c735d22a1842",
+      "MM-R-c51507c66a0b14d2",
+      "MM-R-36f7584fda68a334",
+      "MM-R-c71dfc417b47c028",
+      "MM-R-a199db49b81cb160",
+      "MM-J-6a3b78d11b6b",
+      "MM-J-a60187a4914b"
+    ]
+  },
+  {
+    "target": "H5",
+    "layer": "生成器",
+    "title": "机械锚点",
+    "conflict": "结构和插接空间优先于板框收缩",
+    "ids": [
+      "MM-D-0f384dbe5f94",
+      "MM-R-d3199cce4dcca8f6",
+      "MM-R-28354594098cc237",
+      "MM-R-db656c1b006cf0cf",
+      "MM-R-01b263d85426e7c3",
+      "MM-R-aeba31db97e3d0f8",
+      "MM-R-0dffa8a6a03283d1",
+      "MM-R-8adb3736d87c1897",
+      "MM-R-aa811fbf76a44834",
+      "H2-L-6859841d02313826",
+      "MM-G-55197910a9180ed7",
+      "H2-L-c33a76c5a0dab61a",
+      "MM-F-cc4370a6c072",
+      "MM-F-a54787b20609"
+    ]
+  },
+  {
+    "target": "H5",
+    "layer": "生成器",
+    "title": "功能分区",
+    "conflict": "公共网不应覆盖真实服务关系",
+    "ids": [
+      "MM-D-b0f64db6eca9",
+      "MM-R-d309810600acbf36",
+      "MM-R-ea18fd9568b8b9d6",
+      "MM-R-9ffb241945693b52",
+      "H2-L-f69aa4bfe814ef03",
+      "H2-L-100ce333c5597519",
+      "MM-G-77e89f1fd92ee739",
+      "MM-G-1ee1240a729ec3ef",
+      "MM-H-562e7e9d0045",
+      "MM-G-51c43229fe15"
+    ],
+    "combine": [
+      {
+        "name": "拓扑分区与实测包络预审",
+        "ids": [
+          "H2-L-f69aa4bfe814ef03",
+          "H2-L-100ce333c5597519"
+        ]
+      }
+    ]
+  },
+  {
+    "target": "H5",
+    "layer": "生成器",
+    "title": "方向与阵列",
+    "conflict": "方向统一服从引脚及装配限制",
+    "ids": [
+      "MM-D-bc0295f05596",
+      "MM-D-eb0f9f0a1214",
+      "MM-R-ce2cba7113a77dcc",
+      "MM-R-f0549aff0be849a7",
+      "MM-R-c5b87e37fec45c43",
+      "MM-R-7c357d57842a7bba",
+      "MM-E-4ef4c52f6d1e",
+      "MM-H-d2bd9ec27fad",
+      "MM-H-b0c1c4cd5e6f",
+      "MM-H-ac4b2e227282",
+      "MM-H-585aadda34d9",
+      "H2-L-5b170077b1e67bd8"
+    ]
+  },
+  {
+    "target": "H5",
+    "layer": "生成器",
+    "title": "试摆和拥堵反馈",
+    "conflict": "公平预算且不移动锁定对象",
+    "ids": [
+      "MM-D-6d85c726fd30",
+      "MM-R-8ba388f2408f855a",
+      "MM-R-7d7e3e5e39ec9fe9",
+      "MM-R-8c1ae128bcacbc5b",
+      "MM-R-029d11b76a99c8ed",
+      "MM-R-8c5a382d39402629",
+      "MM-R-ecebec17ed645d87",
+      "H2-L-71cfbde54c55acbc",
+      "MM-V-8fc89f03a005",
+      "MM-H-786f7f14aaac",
+      "MM-V-24ee49b6c991",
+      "MM-H-071d0cbcdd8a",
+      "MM-H-65d2ad6a2eb7",
+      "MM-V-8f2220838d50",
+      "MM-H-bbc0a4a2a02b"
+    ]
+  },
+  {
+    "target": "H5",
+    "layer": "生成器",
+    "title": "去耦服务路径",
+    "conflict": "最小供电回路优先于阻容对齐",
+    "ids": [
+      "MM-H-c79129c442a8",
+      "MM-J-43bd42941b03",
+      "MM-J-18d6f298e570",
+      "MM-J-e5e780859741",
+      "MM-J-44042c2ca036",
+      "MM-H-e71cd53bd3bf",
+      "MM-J-d741f6be0980"
+    ]
+  },
+  {
+    "target": "H5",
+    "layer": "约束生成",
+    "title": "敏感区与热隔离",
+    "conflict": "热隔离不得切断必要回流",
+    "ids": [
+      "MM-D-b04142ea80fe",
+      "MM-R-fc097c08852b6364",
+      "MM-R-6cf164e77802b870",
+      "MM-R-f2bb898801fff4c2",
+      "MM-R-044d65e8e562cda4",
+      "MM-T-395c208c00c8"
+    ],
+    "combine": [
+      {
+        "name": "环境传感器热路径隔离",
+        "ids": [
+          "MM-T-395c208c00c8",
+          "MM-R-044d65e8e562cda4"
+        ]
+      }
+    ]
+  },
+  {
+    "target": "H6",
+    "layer": "生成器",
+    "title": "路径与换层",
+    "conflict": "连通与回流优先于减少过孔",
+    "ids": [
+      "MM-D-bf6bd8be97f4",
+      "MM-D-e70416d6e716",
+      "MM-D-d42c52743ba1",
+      "MM-D-0e1f6b4086d1",
+      "MM-D-ce67255396d0",
+      "MM-R-1dd61bb0418fce48",
+      "MM-R-506948d47cd38e8e",
+      "MM-R-6ae35e3c39a3540a",
+      "MM-R-098c8f9fc63f193b",
+      "H2-L-c4ef67ebfa349e34",
+      "MM-G-bdaa6da244cb2943",
+      "H2-L-9ec09627f8ccc0e4",
+      "MM-I-272aff07c9f6",
+      "MM-I-c30b6f551f77",
+      "MM-I-ade4531c1f18",
+      "MM-I-929220208f43",
+      "MM-I-f2dc9bf6c2a7",
+      "MM-I-74283394149f",
+      "MM-I-9d50a3942c2f"
+    ]
+  },
+  {
+    "target": "H6",
+    "layer": "生成器",
+    "title": "实铜与锚点",
+    "conflict": "分地按电气结构隔离且禁止逐脚拉地代替铺铜",
+    "ids": [
+      "MM-D-724246a8f605",
+      "MM-D-3fd5c9d0885d",
+      "MM-D-b819859105ad",
+      "MM-R-38e5658b56498f8a",
+      "MM-R-c888c31e3a8d30e1",
+      "MM-R-2a9527e777e027d5",
+      "MM-R-f327ee2ffdf5e80d",
+      "MM-R-eb09938098d86a8b",
+      "MM-K-d00e806014a4",
+      "MM-K-494dcd26362f",
+      "MM-K-76b05ccda027",
+      "MM-K-7f06ac0331d1",
+      "MM-K-d94a9161affa",
+      "MM-K-c9f75b10abe5",
+      "MM-I-00f20d8224d6",
+      "MM-W-bb1cff995957",
+      "MM-K-c34f8ccfc129",
+      "MM-K-89b6fe7be645",
+      "MM-K-b1d271be6337",
+      "MM-K-34dc9cc47571"
+    ],
+    "combine": [
+      {
+        "name": "锚盘连通与最小铜岛筛选",
+        "ids": [
+          "MM-K-b1d271be6337",
+          "MM-D-3fd5c9d0885d"
+        ]
+      }
+    ]
+  },
+  {
+    "target": "H6",
+    "layer": "评分器",
+    "title": "参考面与狭颈",
+    "conflict": "孔邻近不能替代实际铜接触",
+    "ids": [
+      "MM-D-0b78ed38d4e2",
+      "MM-D-e4cdcf56a34e",
+      "MM-D-1428107cac00",
+      "MM-D-abeec6c4e8c1",
+      "MM-D-fbd5a3320677",
+      "MM-R-05ef82e6b316d2a0",
+      "MM-G-f91d4666085bd229",
+      "MM-K-85753a6dffd2",
+      "MM-K-05c37f8ed599",
+      "MM-K-c2b50fbaf532",
+      "MM-K-cc14b2a0c7ab",
+      "MM-K-dfa4e2f635e9",
+      "MM-K-ce6792128050",
+      "MM-K-0ed7fd8e43e7"
+    ],
+    "combine": [
+      {
+        "name": "中心线与全宽铜覆盖双重测量",
+        "ids": [
+          "MM-K-05c37f8ed599",
+          "MM-D-0b78ed38d4e2"
+        ]
+      }
+    ]
+  },
+  {
+    "target": "H6",
+    "layer": "修复器",
+    "title": "清线与保护",
+    "conflict": "缺锚点不删除且保留测试引线和差分补偿",
+    "ids": [
+      "MM-G-6e87e94aee57e879",
+      "MM-G-bada478875a382f1",
+      "MM-G-f30c090a9259d100",
+      "MM-W-0fff2ccda68a",
+      "MM-K-7530965a92b8",
+      "MM-W-afb51d2b0e74",
+      "MM-W-0268bdad347d",
+      "MM-W-d4aafb6624e9",
+      "MM-W-331feb195498",
+      "MM-W-cbc86be724be",
+      "MM-W-d2fc7789da58",
+      "MM-W-ebde03a04645",
+      "MM-W-b34778473738",
+      "MM-I-60360f01da14",
+      "MM-I-5b0291a67557",
+      "MM-I-d522ef80d28c",
+      "MM-W-a2639786a854",
+      "MM-I-0151e07093ee",
+      "MM-I-f9ad148af24c"
+    ]
+  },
+  {
+    "target": "H7",
+    "layer": "修复器",
+    "title": "改版范围与保护",
+    "conflict": "只改授权对象且始终保留锁定项",
+    "ids": [
+      "MM-D-304dec1e617a",
+      "MM-R-74281beff7168c50",
+      "MM-R-c9a0982f6b3f1228",
+      "MM-R-498469f4ed1eeaeb",
+      "MM-R-75e38c44462d5d29",
+      "MM-R-4729123596431e1b",
+      "MM-R-54674b0bcf024d94",
+      "MM-R-b4ab52a671060e8b",
+      "MM-R-0a7c86f2a58174b5",
+      "H2-L-388fe3baf4882c10",
+      "H2-L-e9bcd94581602021",
+      "H2-L-088f69557bdc2050",
+      "MM-W-97d05185b0ad",
+      "MM-W-92ee1bad73ec",
+      "MM-W-7d506020b228",
+      "MM-W-37411a5a70ae"
+    ],
+    "combine": [
+      {
+        "name": "改版前确认差异并保护锁定对象",
+        "ids": [
+          "H2-L-388fe3baf4882c10",
+          "MM-R-74281beff7168c50"
+        ]
+      }
+    ]
+  },
+  {
+    "target": "H7",
+    "layer": "修复器",
+    "title": "故障诊断与回退",
+    "conflict": "新增硬违规即回退且同因三次止损",
+    "ids": [
+      "MM-R-00a16a31f65d9432",
+      "MM-R-0806f8b7060a276a",
+      "MM-R-3b0cb933ee50af33",
+      "MM-R-236403420534077c",
+      "MM-R-c476efc7f47952cf",
+      "H2-L-db014d37f0ec4cf2",
+      "MM-Z-69cc5571e2fd",
+      "MM-Z-ade92a378414",
+      "MM-W-01c7540c38aa",
+      "MM-W-13ccd80bb86b",
+      "MM-Z-02e0f84478ed",
+      "MM-Z-3186df9acb82",
+      "MM-W-666a2ee34dd4",
+      "MM-W-92d92be54ffa"
+    ]
+  },
+  {
+    "target": "H7",
+    "layer": "评分器",
+    "title": "可行候选择优",
+    "conflict": "硬约束和原生检查优先于综合评分",
+    "ids": [
+      "MM-D-6b1514a3dcb2",
+      "MM-Z-e7276a813431",
+      "MM-V-419f8c6fdcbe",
+      "MM-V-02567fbbcaf7",
+      "MM-V-87efa18e032d",
+      "MM-V-7a3340f6ad64"
+    ]
+  },
+  {
+    "target": "H7",
+    "layer": "工程审计",
+    "title": "图元与版本差异",
+    "conflict": "增删按身份核账且独立回读",
+    "ids": [
+      "MM-R-a506d647ca3e2fcc",
+      "MM-R-5ec21e204c0b4487",
+      "MM-R-041b067b33d28196",
+      "MM-R-747b3ba54207d63f",
+      "MM-R-99ebf82913f3c154",
+      "H2-L-6c5cf3a69f8ad950",
+      "MM-G-c8fd6be9677da592",
+      "MM-G-489c603cdad98199",
+      "H2-L-768dca607d90d08d",
+      "MM-X-4fef7a7ab98b",
+      "MM-V-263701a4f639",
+      "MM-V-35091732c7d0",
+      "MM-V-7edb8fa1c2e5"
+    ],
+    "combine": [
+      {
+        "name": "重布图元增删与独立回读核账",
+        "ids": [
+          "MM-V-7edb8fa1c2e5",
+          "MM-G-c8fd6be9677da592",
+          "H2-L-768dca607d90d08d"
+        ]
+      }
+    ]
+  },
+  {
+    "target": "H7",
+    "layer": "工程审计",
+    "title": "会话与副本隔离",
+    "conflict": "工具可用不能推定当前工程与在线状态",
+    "ids": [
+      "MM-R-9646463890d68cbe",
+      "MM-R-56542e01cde142a6",
+      "MM-R-88736b461c9caf96",
+      "MM-R-7e50ac61bb28dabd",
+      "MM-R-2ad09600b2b5e2c4",
+      "MM-R-1727aa066f4f8f4f",
+      "MM-R-2c34a708fe1e683b",
+      "MM-R-90d986655611e52a",
+      "MM-R-cc28c57928e9abd2",
+      "MM-R-4ccda431a987410c",
+      "MM-R-087950674edb3704",
+      "H2-L-e5ff0cc72cef8277",
+      "H2-L-720620ade89f2996",
+      "MM-Y-7d6759f86ecb",
+      "MM-Y-a90041dcab9d"
+    ],
+    "combine": [
+      {
+        "name": "本地工具版本与能力核对",
+        "ids": [
+          "H2-L-e5ff0cc72cef8277",
+          "MM-R-7e50ac61bb28dabd"
+        ]
+      }
+    ]
+  },
+  {
+    "target": "H7",
+    "layer": "Skill",
+    "title": "流程选择与授权",
+    "conflict": "用户确认边界优先于自动续接",
+    "ids": [
+      "MM-R-b637b5a73f088f1f",
+      "MM-R-b143e032977b9a9b",
+      "MM-R-b69c472d777ede38",
+      "MM-R-14bfbc282467631a",
+      "MM-R-919c12d3e810324e",
+      "MM-R-87c924798a9c47d0",
+      "MM-R-c507d3d0698fd1f4",
+      "MM-R-34e05cb1d08a9d17",
+      "MM-R-3f233048a7463ee1",
+      "MM-R-45b4d80b447a30e1",
+      "MM-R-ae450fc893d4b7d9",
+      "MM-R-f8c1689581e2c2c8",
+      "H2-L-a1268390dd0b7771",
+      "H2-L-cbc4bc6cae00629d",
+      "H2-L-d0dab7ba7f1ec05c",
+      "H2-L-9588473178ead9f3",
+      "H2-L-e0642cdcb5882bf3",
+      "H2-L-0e83e3cac3b41d00"
+    ]
+  },
+  {
+    "target": "H8",
+    "layer": "Skill",
+    "title": "产品与模块设计",
+    "conflict": "显式需求优先于推荐且待定器件不写入",
+    "ids": [
+      "MM-R-d0427cba0d0ed495",
+      "MM-R-2e1883a004f08d1e",
+      "MM-R-30a71b648e07db38",
+      "MM-R-3ee1a4f1c196d742",
+      "MM-R-df762e2936960fbd",
+      "MM-R-5b6954cf1ad89603",
+      "MM-R-91a4aa37194f366a",
+      "MM-R-e51b587bcf45fbdf",
+      "MM-R-2f0b2ca333d41cee",
+      "H2-L-f0ea0a589a8f0b7e",
+      "H2-L-89372af362df17ee",
+      "H2-L-20e0d929d02da797",
+      "H2-L-da1910f483928193",
+      "H2-L-05a6103ae7e1224c",
+      "MM-A-2d819061ac59",
+      "MM-B-fa80ed5254f8",
+      "MM-C-73a8ecd49381"
+    ]
+  },
+  {
+    "target": "H8",
+    "layer": "评分器",
+    "title": "电路与引脚确认",
+    "conflict": "手册优先于启发式且不得擅自标记无连接",
+    "ids": [
+      "MM-D-e64bea8aa517",
+      "MM-D-d093c9a95475",
+      "MM-D-479fcd14e117",
+      "MM-D-43e9335df83c",
+      "MM-R-815a7b2f5a2e82eb",
+      "MM-R-0fd4440667ff396c",
+      "MM-R-486502688f1ea065",
+      "MM-R-ff647bb1425a5ebf",
+      "MM-R-86cf837f5d873cd7",
+      "MM-R-851c6454cc893be3",
+      "MM-R-928a2d07aef8dd70",
+      "MM-R-855e8b60bcdd1f56",
+      "MM-R-ef003719496f57c2",
+      "MM-R-34e8fc738de82282",
+      "MM-R-15721eef66e7be9e",
+      "MM-R-89e24e3d7a8bb3b1",
+      "MM-R-ad84e30c23867f3e",
+      "MM-R-ee9d82c39da99f49",
+      "MM-R-a7a135abfb26bbea",
+      "MM-R-ffb35234b4ae970e",
+      "H2-L-7d74673f825c13d5",
+      "H2-L-e37114c272ee80c4",
+      "H2-L-ccd1969726bd041e",
+      "H2-L-584b6c297ff45cee",
+      "MM-D-bcfe63384788",
+      "MM-D-0eebc1c864c6",
+      "MM-V-b77daf92a2c9"
+    ]
+  },
+  {
+    "target": "H9",
+    "layer": "人工复核",
+    "title": "专项电路与功率",
+    "conflict": "额定工况和器件曲线优先于经验裕量",
+    "ids": [
+      "MM-R-1a23454e65c196ca",
+      "MM-R-a9fe720d3d21e29d",
+      "MM-R-169fb597171e236d",
+      "MM-R-2b041f97d889af35",
+      "MM-R-ccf5608ec3a27a05",
+      "MM-R-61d9401473fb4cac",
+      "MM-R-cbf1f9d1722b9d98",
+      "MM-R-473944a8f56829c0",
+      "MM-R-d10adb5502b9231b",
+      "MM-R-d6eaa1992280eb50",
+      "MM-M-d20109902c29",
+      "MM-N-59df019c3635",
+      "MM-N-43140d0bcca9",
+      "MM-J-f81bba9775db"
+    ]
+  },
+  {
+    "target": "H9",
+    "layer": "评分器",
+    "title": "仿真与热分析",
+    "conflict": "缺模型与求解记录不得标已仿真",
+    "ids": [
+      "MM-D-24b424f3ce10",
+      "MM-R-2a9673add8b97655",
+      "MM-R-a8181fe34c3a557a",
+      "MM-R-d204878c189ee019",
+      "MM-R-5eda4d471b89cb1e",
+      "MM-R-ba59feb8ff4f0122",
+      "MM-S-bff74964a796",
+      "MM-S-9b2e5e38706f",
+      "MM-O-9ca80e3cdb70",
+      "MM-S-dd4ebfccbbe2"
+    ]
+  },
+  {
+    "target": "H9",
+    "layer": "评分器",
+    "title": "固件与引脚变更",
+    "conflict": "电气与固件引脚冲突须停止自动绑定",
+    "ids": [
+      "MM-D-be0e91729dd7",
+      "MM-D-59e216de28bf",
+      "MM-R-6a6d25f68ee7e68b",
+      "MM-R-8667e6eb47352cb1",
+      "MM-R-5c3ce8ad4009a5ca",
+      "MM-U-ffc4f5b91b23",
+      "MM-U-07232679c9b6"
+    ]
+  },
+  {
+    "target": "H9",
+    "layer": "评分器",
+    "title": "工艺与装配",
+    "conflict": "实际板厂规范优先于示例阈值",
+    "ids": [
+      "MM-D-4761cb190396",
+      "MM-D-6e97e8d756ee",
+      "MM-D-9b3d07258148",
+      "MM-D-986ccc02dad0",
+      "MM-R-2297e3b29b5e6dff",
+      "MM-R-fe729f4376529aee",
+      "MM-R-d0d5e6ac5b1c0dca",
+      "MM-R-1c4003f047a693e8",
+      "MM-R-a27c0ad377ef9b69",
+      "MM-R-e0762ea6bd42761a",
+      "MM-R-c1ffa79846ec7251",
+      "MM-R-8ae45e60d0e92bc3",
+      "MM-R-f1e9ab83a69fc5e4",
+      "MM-P-6753a67884e4",
+      "MM-P-2844eec0b424",
+      "MM-P-b7c8a0854508",
+      "MM-P-b843af0b0cb3",
+      "MM-P-0cf0270a8128",
+      "MM-P-71a102ea8ed7",
+      "MM-R-cf5cc792f219",
+      "MM-Q-1f699b4fa04f"
+    ]
+  },
+  {
+    "target": "H9",
+    "layer": "工程审计",
+    "title": "交付封存",
+    "conflict": "证据同版且导出资格不等于生产授权",
+    "ids": [
+      "MM-R-e152a9bce35f65cf",
+      "MM-R-016da223f81a92f9",
+      "MM-R-3014fa02b4d2d3dc",
+      "MM-R-7ee8e7fe4fae0299",
+      "MM-R-8a1ec0444181f05a",
+      "MM-R-c1c46a54179338be",
+      "MM-R-36873045646f3af9",
+      "MM-R-dfab9122ef7da99e",
+      "MM-R-5f5ae74fe31194db",
+      "MM-R-76cef56c17140ff3",
+      "MM-R-79513fb3c75ece1a",
+      "MM-R-e5d578bb984525c4",
+      "MM-R-2d6cd28b66fb201b",
+      "H2-L-81e11e4e8ab584ca",
+      "H2-L-bcc44b892f5cc758",
+      "H2-L-f88531ecca5e1882",
+      "H2-L-e159558bc1ed6e62",
+      "H2-L-d68614a5bcec7f68",
+      "H2-L-e2824344896bceff",
+      "H2-L-ec11c198bcf6f697",
+      "H2-L-64ee22b5bde3117e",
+      "H2-L-7adf813b23755143",
+      "MM-X-82b9ce885982",
+      "MM-X-fde612e7fb43",
+      "MM-X-950d0bbae879"
+    ]
+  },
+  {
+    "target": "H10",
+    "layer": "工程审计",
+    "title": "证据与知识治理",
+    "conflict": "区分假设与实测且保留人工意见",
+    "ids": [
+      "MM-R-4ce42f45058e7f20",
+      "MM-R-005341ff73753889",
+      "MM-R-3ce2db910e878fce",
+      "MM-R-d70b07bd67898b42",
+      "MM-R-fbedb79ddf5ce6ae",
+      "MM-G-b19dc63e9bbff637",
+      "MM-V-93354a7965f2",
+      "MM-Y-ef92e2425def"
+    ]
+  }
+]

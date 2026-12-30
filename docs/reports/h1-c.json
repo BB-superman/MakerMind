@@ -1,0 +1,1717 @@
+[
+  {
+    "index": 277,
+    "repo": "laz119/pcb-design-rules",
+    "decision": "relevant",
+    "reason": "量化SI和PI约束附适用条件",
+    "url": "https://raw.githubusercontent.com/laz119/pcb-design-rules/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "225eb78b35b53b81dbf83d0ab77fde349d3df85d8c1cf3cfbc4c3b7680b71229",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 278,
+    "repo": "lbaoyu567/lceda-embedded-board-ai-skill",
+    "decision": "relevant",
+    "reason": "CLI生成小型嵌入式板",
+    "url": "https://raw.githubusercontent.com/lbaoyu567/lceda-embedded-board-ai-skill/HEAD/SKILL.md",
+    "lines": [
+      4,
+      9
+    ],
+    "sha256": "ae610ea9014581dd816790709293dee06d8626aa811701cdb1d18418037a60b1",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 279,
+    "repo": "leiyingsheng/vibe-hardware",
+    "decision": "relevant",
+    "reason": "自然语言到电路板的需求转换",
+    "url": "https://raw.githubusercontent.com/leiyingsheng/vibe-hardware/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "db5d8ecda4979953d136af8d8b08f89554397261b0c3242e830c1d7395a6fbe5",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 280,
+    "repo": "lengoctuong2005/pcb-design-to-product",
+    "decision": "relevant",
+    "reason": "以证据组织需求至制造交接",
+    "url": "https://raw.githubusercontent.com/lengoctuong2005/pcb-design-to-product/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "dca3112a1041952a2fb58d54120bb48eb17c5a0f45db86ddc3beb36a519d2f4f",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 281,
+    "repo": "levitation-well/jlc-hw-verify-skills",
+    "decision": "unknown",
+    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
+    "url": "https://github.com/levitation-well/jlc-hw-verify-skills"
+  },
+  {
+    "index": 282,
+    "repo": "lilinhan24-lab/han-easyeda-design",
+    "decision": "relevant",
+    "reason": "双层与四层板生成及逐项复核",
+    "url": "https://cdn.jsdelivr.net/gh/lilinhan24-lab/han-easyeda-design@main/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "d0db61a0a6a2c0b6c8f57d278ff7bae2a42047fb85a7b9a168dc97a92f82cec3",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 283,
+    "repo": "lingeasy886/easyeda-pro-skills",
+    "decision": "relevant",
+    "reason": "V4原理图和布局流程",
+    "url": "https://cdn.jsdelivr.net/gh/lingeasy886/easyeda-pro-skills@main/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "5db8c64f399fb9f15994c25e3b4a4051b8ccbb36c8b26a61cde803e9a06bfbd7",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 284,
+    "repo": "liubihaha05/dsh-pcb-industrial-design",
+    "decision": "relevant",
+    "reason": "工业审查技能宿主封装，与 pcb-industrial-design 同族",
+    "url": "https://cdn.jsdelivr.net/gh/liubihaha05/dsh-pcb-industrial-design@main/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "1a36caee25939cc6062781f3a4a1c796d24cbcf0fe84afab9593f9c7af8cfe35",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 285,
+    "repo": "liubihaha05/pcb-industrial-design",
+    "decision": "relevant",
+    "reason": "差分回流和DFM检查",
+    "url": "https://raw.githubusercontent.com/liubihaha05/pcb-industrial-design/HEAD/SKILL.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "1dbde9bf459163d5242b0ae5bf591a7d80ae359dbede939eea5757a5b45c9c19",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 286,
+    "repo": "liunian171/lceda-cli_skills",
+    "decision": "relevant",
+    "reason": "选型到原理图的验收链",
+    "url": "https://raw.githubusercontent.com/liunian171/lceda-cli_skills/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "45f68284773f2619596f63a4e649ebe33b5e6a8ce104d4bae956efb02f98bfa4",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 287,
+    "repo": "loker11q/codex-jlc-eda-mcp",
+    "decision": "relevant",
+    "reason": "MCP只读检查与自动化",
+    "url": "https://raw.githubusercontent.com/loker11q/codex-jlc-eda-mcp/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "15c2db609d3d388f9dd0f4a47272a073086d3e9d7a177a189b3414f85cea6f00",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 288,
+    "repo": "lovely-him/easyeda-schematic-layout",
+    "decision": "relevant",
+    "reason": "多部件符号重构和逐脚网表复核",
+    "url": "https://raw.githubusercontent.com/lovely-him/easyeda-schematic-layout/HEAD/SKILL.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "ebfd0c201546e668c43c4e44dc29ec52d0dca39f7da24668f163f2c333ac1eba",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 289,
+    "repo": "lsjosdv/esp32-sch-guard",
+    "decision": "relevant",
+    "reason": "ESP32启动及外围电路审查",
+    "url": "https://raw.githubusercontent.com/lsjosdv/esp32-sch-guard/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "7beab6adc4bc637367ae2d10124b383479db7c7079c652d8ad1b2ae45d1613ef",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 290,
+    "repo": "lucvt001/PCB_Skills_Claude_Plugin",
+    "decision": "relevant",
+    "reason": "PCBA设计和工作流组织",
+    "url": "https://raw.githubusercontent.com/lucvt001/PCB_Skills_Claude_Plugin/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "5fd9c620126c7a04bd9596dc0cc5111f1e4c1491b4cbbe447ced33c2c8934ec1",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 291,
+    "repo": "lyrics0097/stem-circuit-notes-skill",
+    "decision": "exclude",
+    "reason": "面向备考笔记和矢量图绘制",
+    "url": "https://raw.githubusercontent.com/lyrics0097/stem-circuit-notes-skill/HEAD/README.md",
+    "lines": [
+      14,
+      19
+    ],
+    "sha256": "e5b305c51addbda6fc0c81dfc773a25c158fddc53ce2fc74da6470d61b0d63ed",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 292,
+    "repo": "machomochi/embedded-claude-skills",
+    "decision": "relevant",
+    "reason": "Arduino与ESP32固件开发",
+    "url": "https://raw.githubusercontent.com/machomochi/embedded-claude-skills/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "8121489fde0e3b4ff864b1678db94c0257734d7cee8ba9d24c8dc51bf4030321",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 293,
+    "repo": "maker114/PCB-Render-Kit",
+    "decision": "relevant",
+    "reason": "专业版PCB三维渲染可供成果页参考",
+    "url": "https://raw.githubusercontent.com/maker114/PCB-Render-Kit/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "937ae04ed5b2a7e0f8a98c390e2f563ed29502116ca18430296ebcda7876e022",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 294,
+    "repo": "mayurbobde486-sys/PORTFOLIO",
+    "decision": "unknown",
+    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
+    "url": "https://github.com/mayurbobde486-sys/PORTFOLIO"
+  },
+  {
+    "index": 295,
+    "repo": "mickzhuz/orcad-schematic-review-skill",
+    "decision": "relevant",
+    "reason": "按端点复核电源和启动并区分事实与推断",
+    "url": "https://raw.githubusercontent.com/mickzhuz/orcad-schematic-review-skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "dbb5ccfe237a9961c45d82e1a2e0df09dc6fb554ef5bdaca950fc144a97128e6",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 296,
+    "repo": "milo598/milo-eda",
+    "decision": "relevant",
+    "reason": "定位走线过孔疑点",
+    "url": "https://raw.githubusercontent.com/milo598/milo-eda/HEAD/README.md",
+    "lines": [
+      7,
+      12
+    ],
+    "sha256": "58762f94b6aa3eea3ee2d87c6aaf874e84ceab7a89e16c2ab0c220493a7a81a7",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 297,
+    "repo": "mintandkiwi/precision-afe-review",
+    "decision": "relevant",
+    "reason": "网表与四层阻抗及载流审查",
+    "url": "https://raw.githubusercontent.com/mintandkiwi/precision-afe-review/HEAD/SKILL.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "6a1df76a245a64c1e6b97a91f095e4c30d2b298392027647cd57e61abafcee60",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 298,
+    "repo": "mkz0930/lceda-pitfall-guard",
+    "decision": "relevant",
+    "reason": "将嘉立创常见问题转为断言",
+    "url": "https://raw.githubusercontent.com/mkz0930/lceda-pitfall-guard/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "8944aa9548424d13a1b67964e4b159bd39db623bb57005195114b7ee4a808bb2",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 299,
+    "repo": "mmc-cube/pcb-art-design",
+    "decision": "exclude",
+    "reason": "图案生成明确不含电子电路",
+    "url": "https://raw.githubusercontent.com/mmc-cube/pcb-art-design/HEAD/SKILL.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "477db5d43a20a64444bda48864e840ce639cb8c7ef13e8938d151804d8c775b1",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 300,
+    "repo": "moltrus/skill-script",
+    "decision": "relevant",
+    "reason": "丝印文本自动摆放",
+    "url": "https://raw.githubusercontent.com/moltrus/skill-script/HEAD/README.md",
+    "lines": [
+      2,
+      3
+    ],
+    "sha256": "51d70a8ca43d7659001e003b66cf4572d22636afc87f40fd3a089a97229b9988",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 301,
+    "repo": "mrgolftech/schematic-review",
+    "decision": "relevant",
+    "reason": "网表和物料确定性预扫",
+    "url": "https://raw.githubusercontent.com/mrgolftech/schematic-review/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "892c308fff6899186ae35c608040b32e5e6d50205b7ce6636488b393e02ef258",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 302,
+    "repo": "multigram/dsh-hardware-lite",
+    "decision": "relevant",
+    "reason": "硬件设计与验证工作流",
+    "url": "https://raw.githubusercontent.com/multigram/dsh-hardware-lite/HEAD/README.md",
+    "lines": [
+      9,
+      14
+    ],
+    "sha256": "f589733e235109e08cebaa3cf7c902da5976a6e4ed04e359a5dc4bd445d3d6ff",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 303,
+    "repo": "nareshvarma1416/portfolio",
+    "decision": "unknown",
+    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
+    "url": "https://github.com/nareshvarma1416/portfolio"
+  },
+  {
+    "index": 304,
+    "repo": "naspaw/kicad-schematic-skill",
+    "decision": "relevant",
+    "reason": "系统图评审流程",
+    "url": "https://raw.githubusercontent.com/naspaw/kicad-schematic-skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "9f23eb7aafbb476536b3390c723ea1fa24ce0d8fdf1efccc36ce17cf9857f200",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 305,
+    "repo": "ndsl95/EasyEDA-Mipi-Signal-differential-Skill",
+    "decision": "relevant",
+    "reason": "MIPI显示转接板设计约束",
+    "url": "https://cdn.jsdelivr.net/gh/ndsl95/EasyEDA-Mipi-Signal-differential-Skill@main/README.md",
+    "lines": [
+      7,
+      12
+    ],
+    "sha256": "55661127a3630deaaf35ff3d9b763791e326041d5aefb638a3eb98b189a71b02",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 306,
+    "repo": "nicolas-rabault/pcb-routing-skill",
+    "decision": "relevant",
+    "reason": "布局布线后追加DRC以外检查",
+    "url": "https://raw.githubusercontent.com/nicolas-rabault/pcb-routing-skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "178fda8eebc9adf8082afe67bb189b48feaeb09f0b67d71ab9802133aa7e3f68",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 307,
+    "repo": "ntupel/kicad-schematic-toolkit",
+    "decision": "relevant",
+    "reason": "带复核案例的原理图工具集",
+    "url": "https://raw.githubusercontent.com/ntupel/kicad-schematic-toolkit/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "f5ac83b49fb1f0dc9c4c4618e76cd611c6fb3083e190ca6511d38e86e0f513ba",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 308,
+    "repo": "ohmai-pcb/ohmai",
+    "decision": "relevant",
+    "reason": "从需求到数据手册验证和规则检查",
+    "url": "https://cdn.jsdelivr.net/gh/ohmai-pcb/ohmai@main/README.md",
+    "lines": [
+      9,
+      14
+    ],
+    "sha256": "a10d6d1ab9752b7acc6b4210cd46790d84b98629c7af3c01e87c80cb1022636c",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 309,
+    "repo": "omarfarukbadhon/Complete-Electronics-Hardware-Design-Course-2022---EsteemPCB",
+    "decision": "relevant",
+    "reason": "多层板选型布局教学参考",
+    "url": "https://raw.githubusercontent.com/omarfarukbadhon/Complete-Electronics-Hardware-Design-Course-2022---EsteemPCB/HEAD/README.md",
+    "lines": [
+      6,
+      11
+    ],
+    "sha256": "5983c47d37137b8baacaf5ce8d22080af4646a9583dda4468065dcc6e77ae422",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 310,
+    "repo": "orange227hub/eprj-guard",
+    "decision": "relevant",
+    "reason": "沙盒修复及版图反查",
+    "url": "https://raw.githubusercontent.com/orange227hub/eprj-guard/HEAD/README.md",
+    "lines": [
+      7,
+      12
+    ],
+    "sha256": "f5d6c9892c1f1f96daf6147e3fe8a658666c3ca1bab9d8eec321ca6385c8df06",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 311,
+    "repo": "pahanmanodya/Audio-Amplifier-PCB",
+    "decision": "unknown",
+    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
+    "url": "https://github.com/pahanmanodya/Audio-Amplifier-PCB"
+  },
+  {
+    "index": 312,
+    "repo": "patizidexiaopingtou/ai-jlceda",
+    "decision": "relevant",
+    "reason": "方案计算及原理图评审",
+    "url": "https://raw.githubusercontent.com/patizidexiaopingtou/ai-jlceda/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "d429863c536860ff22d760a4de6093a73772d1cf620896d7f74344d7cf9559d2",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 313,
+    "repo": "paulkos-hw-lecture-notes/hardware-lecture-skills",
+    "decision": "relevant",
+    "reason": "工程调试讲义和技能",
+    "url": "https://raw.githubusercontent.com/paulkos-hw-lecture-notes/hardware-lecture-skills/HEAD/README.md",
+    "lines": [
+      17,
+      21
+    ],
+    "sha256": "00adb117b13e2e8b5151c2c0bc28a2ef8f4a242c4f9c0f1f24e3e1f4a2fc9733",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 314,
+    "repo": "pawan3890/Mastery-PCB-DESIGNING",
+    "decision": "unknown",
+    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
+    "url": "https://github.com/pawan3890/Mastery-PCB-DESIGNING"
+  },
+  {
+    "index": 315,
+    "repo": "pierrejay/pcb-review-skills",
+    "decision": "relevant",
+    "reason": "制造前设计审查",
+    "url": "https://raw.githubusercontent.com/pierrejay/pcb-review-skills/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "39067e7c8ad019bd72f44e488ba60c79d104057cc120c68e32040edc119ea7c0",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 316,
+    "repo": "pjx202/eda-preflight",
+    "decision": "relevant",
+    "reason": "专业版工程物理量预检",
+    "url": "https://raw.githubusercontent.com/pjx202/eda-preflight/HEAD/SKILL.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "69acb9ad34f5754df6723441a28c49d7718ac1c2bf1771c1652c92e3e092e6a8",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 317,
+    "repo": "pranavmali2005/pranavmali2005",
+    "decision": "exclude",
+    "reason": "个人学习经历介绍",
+    "url": "https://raw.githubusercontent.com/pranavmali2005/pranavmali2005/HEAD/README.md",
+    "lines": [
+      6,
+      11
+    ],
+    "sha256": "2009e023203dfa3a6f309496939b4f5567e1c3f6c7f06dc111b229eb3180172b",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 318,
+    "repo": "praveenkumar-30726/PCB-Design",
+    "decision": "relevant",
+    "reason": "原理图和PCB示例可作样本候选",
+    "url": "https://raw.githubusercontent.com/praveenkumar-30726/PCB-Design/HEAD/README.md",
+    "lines": [
+      2,
+      3
+    ],
+    "sha256": "c76438bb061172f3859517db6cb0e79aea5bcad04789ddad01cc14b45ef3846d",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 319,
+    "repo": "punkfab/circuit-skills",
+    "decision": "relevant",
+    "reason": "拓扑至制造和渲染流程",
+    "url": "https://raw.githubusercontent.com/punkfab/circuit-skills/HEAD/README.md",
+    "lines": [
+      4,
+      9
+    ],
+    "sha256": "4578807dc8005708ccb527f032b1198716a430bb23e5f5ddc0e066120c6f7a03",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 320,
+    "repo": "qbwww/pdf-sch-converter",
+    "decision": "relevant",
+    "reason": "矢量PDF转可编辑原理图",
+    "url": "https://raw.githubusercontent.com/qbwww/pdf-sch-converter/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "e2cdddd49e087a9e4c5fa4f3090e0486904f0975636625d8d2b935738089f082",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 321,
+    "repo": "qiao37f-design/PCB-Mentor",
+    "decision": "relevant",
+    "reason": "双层补线和副本重开验证",
+    "url": "https://raw.githubusercontent.com/qiao37f-design/PCB-Mentor/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "705a27c97567e81ae75cd6be998a15f9edc2210422a82ba2f226da57e26fa30d",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 322,
+    "repo": "qtfyzzl/jlceda-pro-skill",
+    "decision": "relevant",
+    "reason": "电源架构与只读回归",
+    "url": "https://raw.githubusercontent.com/qtfyzzl/jlceda-pro-skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "9f7425e1d192342edadce8b34d32fb012568a1a96cdd4f8d190834300fd256ea",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 323,
+    "repo": "quanhengwen/easyeda-codex-toolkit",
+    "decision": "relevant",
+    "reason": "BOM网表和客户端检查",
+    "url": "https://raw.githubusercontent.com/quanhengwen/easyeda-codex-toolkit/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "682b374816f7127ef658ebe4ea28a1c19136e4ea86079315fc6618aedd0d6933",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 324,
+    "repo": "quhuii-lgtm/easyeda-aicommand-skill",
+    "decision": "relevant",
+    "reason": "区域覆铜规则绑定",
+    "url": "https://raw.githubusercontent.com/quhuii-lgtm/easyeda-aicommand-skill/HEAD/README.md",
+    "lines": [
+      7,
+      12
+    ],
+    "sha256": "8c5eb0e54ba38970085aeeb0eb84eb827dca1afbff32853cdcde97ea8fcb7385",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 325,
+    "repo": "radiolok/pcb-layout-skill",
+    "decision": "relevant",
+    "reason": "布局布线规划及审查",
+    "url": "https://raw.githubusercontent.com/radiolok/pcb-layout-skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "81e17337829850e3ac27db2b272253b174aa7dbc565979a408a7319086270604",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 326,
+    "repo": "raghavendran10/Raghvendran-Project-Portfolio",
+    "decision": "exclude",
+    "reason": "项目作品索引，缺具体工具说明",
+    "url": "https://raw.githubusercontent.com/raghavendran10/Raghvendran-Project-Portfolio/HEAD/README.md",
+    "lines": [
+      2,
+      3
+    ],
+    "sha256": "ecfa877c67296d29006457e213e3cdf76a8205dc57ca769e898d2e431ee4175c",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 327,
+    "repo": "rainnnnning/eda-hardware-skills",
+    "decision": "relevant",
+    "reason": "四层嵌入式板经验及专业版CLI",
+    "url": "https://raw.githubusercontent.com/rainnnnning/eda-hardware-skills/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "76f78248a089f8da73be486ec3cfa515e3ee706d01b9869340059a8d9dc0cafc",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 328,
+    "repo": "raman-kumar-kheti/KiCad_Pcb_Skill",
+    "decision": "relevant",
+    "reason": "按运行环境探测工具能力",
+    "url": "https://raw.githubusercontent.com/raman-kumar-kheti/KiCad_Pcb_Skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "502e7f65ffe5f089435357b70f7a76d261747ea32eb08cab06f666272c92693c",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 329,
+    "repo": "recepuysal/claude-pcb-design-skill",
+    "decision": "relevant",
+    "reason": "硬件设计步骤约束",
+    "url": "https://raw.githubusercontent.com/recepuysal/claude-pcb-design-skill/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "b2ce0d4fa4690132fbb3d62ca370ea6675436b9a9fdb1835dd21fc74a78fde4c",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 330,
+    "repo": "rgdsgz/eda-gateway",
+    "decision": "relevant",
+    "reason": "嘉立创本地网关连接方法",
+    "url": "https://raw.githubusercontent.com/rgdsgz/eda-gateway/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "cc47431a29d8bea5f7df26cc2265388082dd28c9d6bb94ebf0481cf1bf2de7f5",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 331,
+    "repo": "rivercraftReflectEdition/board-review",
+    "decision": "relevant",
+    "reason": "引脚与网络之外的板级检查",
+    "url": "https://raw.githubusercontent.com/rivercraftReflectEdition/board-review/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "de86ff6ede8e06519b758a1bd9c1f7f5125f87f3ef043bd0830b662ec135efee",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 332,
+    "repo": "ron2015schmitt/PCBLayoutReviewForOrCADCadence",
+    "decision": "relevant",
+    "reason": "布局审查可视化",
+    "url": "https://raw.githubusercontent.com/ron2015schmitt/PCBLayoutReviewForOrCADCadence/master/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "e25cf21285530893a754d83c421b8880473510e81d91ebd3063ad9f0925d4eae",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 333,
+    "repo": "roshaninoida2233-cloud/JLCEDA-AI-Designer",
+    "decision": "relevant",
+    "reason": "多层板规划与飞线排查",
+    "url": "https://raw.githubusercontent.com/roshaninoida2233-cloud/JLCEDA-AI-Designer/HEAD/SKILL.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "b8764a9142fe84600e6062c20f73efde3581666702fd9c9c407f44111c1dc8b8",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 334,
+    "repo": "roshaninoida2233-cloud/jlc-pilot",
+    "decision": "relevant",
+    "reason": "制造前识别表面零错误的错接",
+    "url": "https://raw.githubusercontent.com/roshaninoida2233-cloud/jlc-pilot/HEAD/README.md",
+    "lines": [
+      13,
+      18
+    ],
+    "sha256": "e177c9dd4c8f31091c079a0bacd5a1fcdfe60db63f25e9419d68deefe5c2b42d",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 335,
+    "repo": "ruochuawa/lceda-skill",
+    "decision": "relevant",
+    "reason": "网表核验与DRC流程",
+    "url": "https://raw.githubusercontent.com/ruochuawa/lceda-skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "ecb4cc46fe1bca7bcbd81cc4f70e88494f3469e56d34562b1a0e67289e9253c9",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 336,
+    "repo": "saifubhatti/altium_design_challenge_board",
+    "decision": "relevant",
+    "reason": "布局竞赛案例可作样本候选",
+    "url": "https://raw.githubusercontent.com/saifubhatti/altium_design_challenge_board/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "f2db505513196b4dc5ca6eb288f541ad61f64310ee0f4d0cc37c63b95eac3d74",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 337,
+    "repo": "sanityARO/pcb-pr-skill",
+    "decision": "relevant",
+    "reason": "按布通情况回调布局并复核实铜",
+    "url": "https://raw.githubusercontent.com/sanityARO/pcb-pr-skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "4feac8cb4321084ba277ccb512489c3e9a5884ff6b285d543b38afcdf79f092b",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 338,
+    "repo": "sebasdv/estudio-ergonomico-handheld",
+    "decision": "relevant",
+    "reason": "手持产品结构测量方法",
+    "url": "https://raw.githubusercontent.com/sebasdv/estudio-ergonomico-handheld/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "20a34dad8dd444d586a8026389876881bbea0003893ad7e8324956c14f4bdc15",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 339,
+    "repo": "sequoia-hope/boardroom",
+    "decision": "relevant",
+    "reason": "设计模板和板例",
+    "url": "https://cdn.jsdelivr.net/gh/sequoia-hope/boardroom@main/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "27098d84e586271ba8d3af7273ac6f5717b039066ef468463a2f4c96e9a0c02b",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 340,
+    "repo": "settchan2003-design/AD-schematic-review-skill",
+    "decision": "unknown",
+    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
+    "url": "https://github.com/settchan2003-design/AD-schematic-review-skill"
+  },
+  {
+    "index": 341,
+    "repo": "settchan2003-design/kicad-schematic-review-skill",
+    "decision": "relevant",
+    "reason": "结构化原理图与手册关联",
+    "url": "https://raw.githubusercontent.com/settchan2003-design/kicad-schematic-review-skill/HEAD/SKILL.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "894c7adf87099da59765343eafeb558974930b5d0054b9d3a458030a36ff5b2c",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 342,
+    "repo": "shan-eda/aipcb",
+    "decision": "relevant",
+    "reason": "嘉立创技能组合和提示生成",
+    "url": "https://raw.githubusercontent.com/shan-eda/aipcb/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "e993709bbd16383553217c24ae0e4b6110d4caac15f96564161767a436683f2e",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 343,
+    "repo": "shan-eda/eda-flow-agent",
+    "decision": "relevant",
+    "reason": "官方CLI工作流",
+    "url": "https://raw.githubusercontent.com/shan-eda/eda-flow-agent/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "6924a4390a58cffcfb675090517a4fcf023848c433755bfe2bcccab9ad50196c",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 344,
+    "repo": "shan-eda/pcb-art-design",
+    "decision": "exclude",
+    "reason": "装饰画工艺及预览为主",
+    "url": "https://raw.githubusercontent.com/shan-eda/pcb-art-design/HEAD/README.md",
+    "lines": [
+      8,
+      13
+    ],
+    "sha256": "071426d8bb01252a791554980e8aa3a1044154e32e59182e494e0c3b94970078",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 345,
+    "repo": "shaunchokshi/kicad-happy",
+    "decision": "relevant",
+    "reason": "原理图版图和Gerber联审，需同族去重",
+    "url": "https://raw.githubusercontent.com/shaunchokshi/kicad-happy/HEAD/README.md",
+    "lines": [
+      8,
+      13
+    ],
+    "sha256": "21bf22e45187155739ee08978c4e0f271c4553546c61cbda5ced11594e21afd6",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 346,
+    "repo": "shlyne/hardware-design",
+    "decision": "relevant",
+    "reason": "实铜与仿真联合复核",
+    "url": "https://raw.githubusercontent.com/shlyne/hardware-design/HEAD/README.md",
+    "lines": [
+      7,
+      12
+    ],
+    "sha256": "319c34e294fa3f23ca5d9e8d492dae54cbcbb227f20e1c716d62dbbb9173b7b7",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 347,
+    "repo": "shoufa56/PowerEDA-Skill",
+    "decision": "relevant",
+    "reason": "电源选型仿真和增量改版",
+    "url": "https://raw.githubusercontent.com/shoufa56/PowerEDA-Skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "d5e91da74c6a8c638f7461011aadea8d92d92d40425cd40f68625853e66690e0",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 348,
+    "repo": "sj1547139223/smart-hardware-engineer",
+    "decision": "relevant",
+    "reason": "硬件需求到制造文件，注明上游需去重",
+    "url": "https://raw.githubusercontent.com/sj1547139223/smart-hardware-engineer/HEAD/README.md",
+    "lines": [
+      7,
+      12
+    ],
+    "sha256": "516eadb11e8794c576887a38ecdd6b94b15afe87ac33f926515f83ffe2b270a8",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 349,
+    "repo": "skylucao/codex-pcb-toolkit",
+    "decision": "relevant",
+    "reason": "逐针核对与电源预算",
+    "url": "https://raw.githubusercontent.com/skylucao/codex-pcb-toolkit/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "444de50a0e494e152896bf4298547ac7fa75390fd246f449c2a422f6b7369a75",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 350,
+    "repo": "skytide-chen/dsh-easyEDA-design-helper",
+    "decision": "relevant",
+    "reason": "元件应用和布局审查",
+    "url": "https://raw.githubusercontent.com/skytide-chen/dsh-easyEDA-design-helper/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "3abd23fe436a951078b33a0aca5f5721e24c2ea68d585bb4eaad6941af021f79",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 351,
+    "repo": "snsididjdjsjsj/lceda-art2pcb",
+    "decision": "exclude",
+    "reason": "仅以电路板艺术画为目标",
+    "url": "https://raw.githubusercontent.com/snsididjdjsjsj/lceda-art2pcb/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "776e9f41626f9d69c11b9fea08dbb7a62f85d909c64eabad1e21def1796451a0",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 352,
+    "repo": "spnirmal/guitar-pedal",
+    "decision": "relevant",
+    "reason": "模拟失真电路的双工具仿真案例",
+    "url": "https://raw.githubusercontent.com/spnirmal/guitar-pedal/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "c31e2b1c7056f5d5b4cc2faa440b9d6e6b8fe8c59e70b5b48e14f86bae61086c",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 353,
+    "repo": "stefanskotte/pcb-routing",
+    "decision": "relevant",
+    "reason": "布线检查和转角修整",
+    "url": "https://raw.githubusercontent.com/stefanskotte/pcb-routing/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "fb8cca7b97c20437c8c3a4cbaf42ff2bcd1a161885a6733cdb1100e09f6b72fb",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 354,
+    "repo": "studio-edul/pcb-layout-skill",
+    "decision": "relevant",
+    "reason": "布局后自检查",
+    "url": "https://raw.githubusercontent.com/studio-edul/pcb-layout-skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "8dd176e76e9338c96c54844bc030a27f31d465782de754788b4401ff14ea56de",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 355,
+    "repo": "suhayllah/asurtv_shell_motorcontrol",
+    "decision": "unknown",
+    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
+    "url": "https://github.com/suhayllah/asurtv_shell_motorcontrol"
+  },
+  {
+    "index": 356,
+    "repo": "sunzhejian/hardware-design-to-manufacturing-skill",
+    "decision": "relevant",
+    "reason": "固件结构及交付证据校验",
+    "url": "https://raw.githubusercontent.com/sunzhejian/hardware-design-to-manufacturing-skill/HEAD/README.md",
+    "lines": [
+      13,
+      18
+    ],
+    "sha256": "143e7721b07bc59e7bcff54ed38378c80a38cd68485edae88d8cdaa3eb4326d0",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 357,
+    "repo": "sutony1/windows-ai-eda-workflow",
+    "decision": "relevant",
+    "reason": "SPICE至PCB案例",
+    "url": "https://raw.githubusercontent.com/sutony1/windows-ai-eda-workflow/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "059f5d5159e214765df974503f982cf0d404711c6162a7d27b8ce2f69ccfab12",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 358,
+    "repo": "syednahm/pcb-layout",
+    "decision": "relevant",
+    "reason": "自动布局及复审",
+    "url": "https://raw.githubusercontent.com/syednahm/pcb-layout/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "00275d8345d2c6069753d7ba7b4f7a513a6c971c1aca7777dc4253979529ce11",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 359,
+    "repo": "tangtzh/easyeda-api-skill",
+    "decision": "relevant",
+    "reason": "专业版API调用参考",
+    "url": "https://raw.githubusercontent.com/tangtzh/easyeda-api-skill/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "aa2edd1de828a01a02d1bd3a6029f9ac3329811ce12827a6d6144602886672df",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 360,
+    "repo": "taozai886/pcb-design-skill",
+    "decision": "relevant",
+    "reason": "规则附例外与反例",
+    "url": "https://raw.githubusercontent.com/taozai886/pcb-design-skill/HEAD/README.md",
+    "lines": [
+      6,
+      11
+    ],
+    "sha256": "975c640a465efe61539f928e423158d8e6f7f35f2776e9aed7046e16b336d37a",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 361,
+    "repo": "teklabsdigital/hw-skills",
+    "decision": "relevant",
+    "reason": "需求到选型及电路设计",
+    "url": "https://raw.githubusercontent.com/teklabsdigital/hw-skills/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "dbdd2f7532e68138ce95f7b4f6f07ba18bc7679d8ac2845d5a66c5e1b050cabb",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 362,
+    "repo": "teklabsdigital/hw-skills-examples",
+    "decision": "relevant",
+    "reason": "配套板级样本，和前项同族",
+    "url": "https://raw.githubusercontent.com/teklabsdigital/hw-skills-examples/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "bb49f64eb4145fcfbcdb2cd847d4e0f3efcb8c14fc8300c616f9675144b0164b",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 363,
+    "repo": "ugeugeHigh/codex-skills-for-kicad",
+    "decision": "unknown",
+    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
+    "url": "https://github.com/ugeugeHigh/codex-skills-for-kicad"
+  },
+  {
+    "index": 364,
+    "repo": "utkarshsethi/STM32-Development-Board-for-Teaching",
+    "decision": "relevant",
+    "reason": "I2C和SPI分离引出教学板",
+    "url": "https://raw.githubusercontent.com/utkarshsethi/STM32-Development-Board-for-Teaching/HEAD/README.md",
+    "lines": [
+      3,
+      7
+    ],
+    "sha256": "d640e6677c63143889b51d063c0160bf101aae29da008f642fa89cf1615bb68b",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 365,
+    "repo": "v0id-byte/easyeda-pro-claude-skill",
+    "decision": "relevant",
+    "reason": "专业版原理图编辑",
+    "url": "https://raw.githubusercontent.com/v0id-byte/easyeda-pro-claude-skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "201d155dc9280669ee3829bab591e0d8293dc2649a3b41caf8bf07d8a13d11f7",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 366,
+    "repo": "vedh-sonawane/nfc-preview",
+    "decision": "exclude",
+    "reason": "NFC个人主页",
+    "url": "https://raw.githubusercontent.com/vedh-sonawane/nfc-preview/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "30d3df1c107e5855bf5514be0fc6cf4f5798822b398c2ae3aad2b4830ac6edfe",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 367,
+    "repo": "violetlily/image-to-pcb-art",
+    "decision": "exclude",
+    "reason": "明确排除电路设计和审查",
+    "url": "https://raw.githubusercontent.com/violetlily/image-to-pcb-art/HEAD/README.md",
+    "lines": [
+      7,
+      12
+    ],
+    "sha256": "cafe93aa446305df382f860ad2e293d5d00da2ab6c5140b3287a0bca67cb3ead",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 368,
+    "repo": "vv96ll/hardware-pcb-engineering",
+    "decision": "relevant",
+    "reason": "分阶段硬件质量控制",
+    "url": "https://raw.githubusercontent.com/vv96ll/hardware-pcb-engineering/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "737f0cb30e2f9d96fa6198e06bb94ea673c02e424e8b6dd6584f292fda8bfeb2",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 369,
+    "repo": "waahai/thermolens",
+    "decision": "relevant",
+    "reason": "有限体积热仿真和场数据追溯",
+    "url": "https://raw.githubusercontent.com/waahai/thermolens/HEAD/README.md",
+    "lines": [
+      6,
+      11
+    ],
+    "sha256": "753d09af2da1ebbec5a2acc945d28dfb0d0aabca98158d9e534b981cc863862c",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 370,
+    "repo": "wafchg/MyEDA-Skill",
+    "decision": "relevant",
+    "reason": "专业版驱动技能",
+    "url": "https://raw.githubusercontent.com/wafchg/MyEDA-Skill/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "59e055f646305cb9fb11853b437c694499bf858946605bf28d9a6841d4de9e1d",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 371,
+    "repo": "wangkj123/usb-ir-core-agent",
+    "decision": "relevant",
+    "reason": "跨工程错接与缺失配置核验",
+    "url": "https://raw.githubusercontent.com/wangkj123/usb-ir-core-agent/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "86db9f7669b11f26c174111d2352211ec67de8d5334c2d7fac88526a415a3fa9",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 372,
+    "repo": "weijia6767-lang/easyeda-sch-doctor",
+    "decision": "relevant",
+    "reason": "解析原理图后审计和修复",
+    "url": "https://raw.githubusercontent.com/weijia6767-lang/easyeda-sch-doctor/HEAD/SKILL.md",
+    "lines": [
+      4,
+      9
+    ],
+    "sha256": "d1caa17789aff6b3e6bf43b4754e963736a5d44c748029912d8e5a09dc9ed8e4",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 373,
+    "repo": "wenqiiizwq-creator/PCB-Layout",
+    "decision": "relevant",
+    "reason": "布局修复与交付",
+    "url": "https://raw.githubusercontent.com/wenqiiizwq-creator/PCB-Layout/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "366e0669a18af100f73172c2a96b916dd23d3d1912b070d168b48233ee07a037",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 374,
+    "repo": "wenqiiizwq-creator/schematic-review",
+    "decision": "relevant",
+    "reason": "历史评审意见闭环",
+    "url": "https://raw.githubusercontent.com/wenqiiizwq-creator/schematic-review/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "0ebb4e1b919d6641cc021d2d029ea759c161fe3a024e9438dbc2a839281bcfa0",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 375,
+    "repo": "wensedong/codex-lceda-pcb",
+    "decision": "relevant",
+    "reason": "需求驱动到客户端复核",
+    "url": "https://raw.githubusercontent.com/wensedong/codex-lceda-pcb/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "f3a92bd53e04d28801fa99781765ad9ad01810ea80017cf2d14b8e1b81219822",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 376,
+    "repo": "worynim/easyeda-circuit-workflow",
+    "decision": "relevant",
+    "reason": "通用板设计流程与人工审查经验",
+    "url": "https://raw.githubusercontent.com/worynim/easyeda-circuit-workflow/HEAD/README.md",
+    "lines": [
+      4,
+      9
+    ],
+    "sha256": "522ad969ca52d3c22adeeb20eee59c6132d0937eff26735b51aac6cdedda3d4b",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 377,
+    "repo": "wrenchInTheWorks/kicad-project-kit",
+    "decision": "relevant",
+    "reason": "工程模板和审查流程",
+    "url": "https://raw.githubusercontent.com/wrenchInTheWorks/kicad-project-kit/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "85f112eab2a64edb20dfc4bc95c979f120de43b85c231ac99d980314f936cf4c",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 378,
+    "repo": "wusezhiren/lceda-skill",
+    "decision": "relevant",
+    "reason": "功能需求至制造资料准备",
+    "url": "https://raw.githubusercontent.com/wusezhiren/lceda-skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "109a03c3baadfac4993e147e9a803c02b566ac54aa4fa6c9be204bb2428d2412",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 379,
+    "repo": "x404962/Iceda-audit-modify-skill",
+    "decision": "relevant",
+    "reason": "无头审计和受控变更报告",
+    "url": "https://raw.githubusercontent.com/x404962/Iceda-audit-modify-skill/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "1b24aebc4441017cc14f6a193ca4cd32d912aeba61a7b99ec3b9957e3f31f72a",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 380,
+    "repo": "xiao-gaga/xiangwu-jlceda-skill",
+    "decision": "unknown",
+    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
+    "url": "https://github.com/xiao-gaga/xiangwu-jlceda-skill"
+  },
+  {
+    "index": 381,
+    "repo": "xiaogusi2/jlc-eda-guard",
+    "decision": "relevant",
+    "reason": "确认后局部修复及复查",
+    "url": "https://raw.githubusercontent.com/xiaogusi2/jlc-eda-guard/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "69238c6cceaefcda71b3fe99a5b52eff6cd0eb63ab270b942dccf9faebe6f62d",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 382,
+    "repo": "xiaoyangjun24450/xyj-hardware-product-workflow",
+    "decision": "relevant",
+    "reason": "选型与结构装配联审",
+    "url": "https://raw.githubusercontent.com/xiaoyangjun24450/xyj-hardware-product-workflow/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "51d4946eba523782348aef92c62b69e111c3b0120c287e2f318a57103ff55311",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 383,
+    "repo": "xilingx/schematic-design-spec",
+    "decision": "relevant",
+    "reason": "分阶段原理图约束与审计",
+    "url": "https://raw.githubusercontent.com/xilingx/schematic-design-spec/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "d864532afab9b6103edcb137b18c338237630148179af0d33e519a24f889e29b",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 384,
+    "repo": "xingkongtianxia/gewu-pcb-skills",
+    "decision": "relevant",
+    "reason": "差分对和丝印疑点定位至图元",
+    "url": "https://raw.githubusercontent.com/xingkongtianxia/gewu-pcb-skills/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "1c8da01a39fb4f16f696567b32a5e4b87abd5a8549b0e73a85e0104698457fc6",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 385,
+    "repo": "xoxyuxu/easyeda-api-skill",
+    "decision": "relevant",
+    "reason": "专业版API调用，同类需去重",
+    "url": "https://raw.githubusercontent.com/xoxyuxu/easyeda-api-skill/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "61dd493c8d89542111763a7cd23b5fb1e0b9ad467862f9ab065d4aeb89f18fe9",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 386,
+    "repo": "xuanyushen707-max/pcb-design-engineering",
+    "decision": "relevant",
+    "reason": "仿真及DFM阶段审查，仅非商业许可，限观察",
+    "url": "https://raw.githubusercontent.com/xuanyushen707-max/pcb-design-engineering/HEAD/README.md",
+    "lines": [
+      7,
+      12
+    ],
+    "sha256": "ce3bfb8d37966bcfaa624012d40fe6a68a87648c0e2210d6838623c4c4e0827c",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 387,
+    "repo": "xunhuwei-beep/all",
+    "decision": "unknown",
+    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
+    "url": "https://github.com/xunhuwei-beep/all"
+  },
+  {
+    "index": 388,
+    "repo": "xutianq999/pcb-design-skill",
+    "decision": "relevant",
+    "reason": "全流程PCB设计审查",
+    "url": "https://raw.githubusercontent.com/xutianq999/pcb-design-skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "ce1e19c945fc66979ac00596a5489b0ffd5fb3b088a85511bbdfa7aadb1d8f52",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 389,
+    "repo": "xxhhwtxx/pcb-art-keychain-skill",
+    "decision": "relevant",
+    "reason": "装饰板沉金面积与制造几何核算",
+    "url": "https://raw.githubusercontent.com/xxhhwtxx/pcb-art-keychain-skill/HEAD/README.md",
+    "lines": [
+      6,
+      11
+    ],
+    "sha256": "a21c91898d992da3f48ed1a3d6d8dffa424a8af16fdb94aa24fabdba410276a7",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 390,
+    "repo": "xysx90301-code/lceda-ai-pcb-studio",
+    "decision": "relevant",
+    "reason": "多层板爆炸视图与交互物料表",
+    "url": "https://raw.githubusercontent.com/xysx90301-code/lceda-ai-pcb-studio/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "6014fd179307ad689f74d5a3ce18c83e7acde2e563df3852574ecf74307856b2",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 391,
+    "repo": "yangdongwei193/idea-to-hardware",
+    "decision": "relevant",
+    "reason": "主控与结构工具协同",
+    "url": "https://raw.githubusercontent.com/yangdongwei193/idea-to-hardware/HEAD/README.md",
+    "lines": [
+      7,
+      12
+    ],
+    "sha256": "ea508ca54200b4577d4bcbcb03a4e7ac7c2d3d98508e38a202d6df44a7c4f9d1",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 392,
+    "repo": "yangweishi223/pinbridge",
+    "decision": "relevant",
+    "reason": "MCU软硬件引脚协同及工艺关联",
+    "url": "https://raw.githubusercontent.com/yangweishi223/pinbridge/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "63e503bf86547dd1c12fbccbc141b950cd54e70454e3b4eabdd8fa50908ddb74",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 393,
+    "repo": "yangzhaoxu411/chip-netlist-skill",
+    "decision": "relevant",
+    "reason": "芯片结论依赖解析证据",
+    "url": "https://raw.githubusercontent.com/yangzhaoxu411/chip-netlist-skill/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "84e53da055bbbbb75cb4e6e437a978ee22fc9aa275cdc9070df6ca78c8070f32",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 394,
+    "repo": "ybq755/easyeda-api-service",
+    "decision": "exclude",
+    "reason": "只提供桥接服务自启和守护",
+    "url": "https://raw.githubusercontent.com/ybq755/easyeda-api-service/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "d0648b7b4656a60daf8ef53e842630c178017c9b75ef2afc441f2f55259d5eb2",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 395,
+    "repo": "yhl886468-lgtm/AI-easyeda",
+    "decision": "relevant",
+    "reason": "工程算法与通信分离",
+    "url": "https://raw.githubusercontent.com/yhl886468-lgtm/AI-easyeda/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "0ed5010d08c081090e39f11076047de5e1f7fb8eb505aab35cb55c0f772e007b",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 396,
+    "repo": "yi178/easyeda-design-agent",
+    "decision": "relevant",
+    "reason": "结构化理解原理图与PCB",
+    "url": "https://raw.githubusercontent.com/yi178/easyeda-design-agent/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "0746c0ae8ce967d14914630ad1c51b1c8950fc3ea754a2b00a8a23b771a69483",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 397,
+    "repo": "youoshin0614/easyeda-pro-hw-review",
+    "decision": "relevant",
+    "reason": "模块化原理图及硬件报告",
+    "url": "https://raw.githubusercontent.com/youoshin0614/easyeda-pro-hw-review/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "bcdcf9ae005bfbcf3e7eb6943413c401d155bb44883be4a9ed68e7bd9812b60d",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 398,
+    "repo": "yuan666-yuan/jlcda-craftsman",
+    "decision": "relevant",
+    "reason": "布局布线至DRC导出",
+    "url": "https://raw.githubusercontent.com/yuan666-yuan/jlcda-craftsman/HEAD/README.md",
+    "lines": [
+      2,
+      3
+    ],
+    "sha256": "598368cfdff4c07afc49588e7a94a03d1f93a5852893eb09446c3b7084f61774",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 399,
+    "repo": "yuan666-yuan/lceda-pro-skill",
+    "decision": "relevant",
+    "reason": "官方CLI驱动板框及叠层处理",
+    "url": "https://raw.githubusercontent.com/yuan666-yuan/lceda-pro-skill/HEAD/README.md",
+    "lines": [
+      10,
+      15
+    ],
+    "sha256": "cf4710c4db5928b5174b6ad4192385049039ce4ed76e8f3993abaf53fbfc1c97",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 400,
+    "repo": "yuanfeng5721/hardware-design-skill",
+    "decision": "unknown",
+    "reason": "多路径未取得README或SKILL正文，待查仓库目录",
+    "url": "https://github.com/yuanfeng5721/hardware-design-skill"
+  },
+  {
+    "index": 401,
+    "repo": "yufeiyufei888/electronic-design-skills-toolkit",
+    "decision": "relevant",
+    "reason": "架构到工程质量验收",
+    "url": "https://raw.githubusercontent.com/yufeiyufei888/electronic-design-skills-toolkit/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "c7975bd3550a242bb4f90f0dab22c17f8e61d626b5f55a0a1d56ee65afb9b26b",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 402,
+    "repo": "zealllot/jlc-fab",
+    "decision": "exclude",
+    "reason": "家具机柜加工资料，超出电路范围",
+    "url": "https://raw.githubusercontent.com/zealllot/jlc-fab/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "517a39dc46320affd9fe902872aaf6efe9e5ee3e01184af1fe714217d6e6d253",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 403,
+    "repo": "zhangjiangbo3-maker/pcb-project-assistant",
+    "decision": "relevant",
+    "reason": "模块排针底板装配复核",
+    "url": "https://raw.githubusercontent.com/zhangjiangbo3-maker/pcb-project-assistant/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "247370688fa1e662d2f95427e26c9fc50311d91f5ab4a580a1d0c0e1dfc3cc7e",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 404,
+    "repo": "zhangyvchen99-art/engineering-autonomy",
+    "decision": "exclude",
+    "reason": "通用任务自主推进提示",
+    "url": "https://raw.githubusercontent.com/zhangyvchen99-art/engineering-autonomy/HEAD/README.md",
+    "lines": [
+      5,
+      10
+    ],
+    "sha256": "5d4777c6ff7be996e353ebf2358f076bcf02e81f24ab558191b5f2b55f3a1775",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 405,
+    "repo": "zhbi98/pcb-layout-design",
+    "decision": "relevant",
+    "reason": "铺铜与布线后复核",
+    "url": "https://raw.githubusercontent.com/zhbi98/pcb-layout-design/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "45cebd2db5fa549ab0897c891671abdda096158d6808e24b76698b7c4df543df",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 406,
+    "repo": "zhenboyeye-dotcom/dsh-easyeda-official",
+    "decision": "relevant",
+    "reason": "原生CLI连接及工程操作",
+    "url": "https://raw.githubusercontent.com/zhenboyeye-dotcom/dsh-easyeda-official/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "7db2383180f8148e50907ba1feba43ffb19b6eaf0e8a9ce80a4de02ec2c0701d",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 407,
+    "repo": "zhou294/boardpact",
+    "decision": "relevant",
+    "reason": "固件和电路一致性校验",
+    "url": "https://raw.githubusercontent.com/zhou294/boardpact/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "03049509cd1d50cae0a244c3bd8d5193a66f88b3708c7bcdca1d00dc9446d48b",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 408,
+    "repo": "zhoushoujianwork/easyeda-agent",
+    "decision": "relevant",
+    "reason": "专业版逐步回读核对",
+    "url": "https://raw.githubusercontent.com/zhoushoujianwork/easyeda-agent/HEAD/README.md",
+    "lines": [
+      9,
+      14
+    ],
+    "sha256": "3d4484badf67b35ab51e8ef1564ccd52a5fa5e63c9e7d0b797c9393d64386689",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 409,
+    "repo": "zhr1008/hardware-design-skills",
+    "decision": "relevant",
+    "reason": "按实测结果检查设计",
+    "url": "https://raw.githubusercontent.com/zhr1008/hardware-design-skills/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "def6f73cd63da758ef17428163be9fc28c983bd73e80dface046de6c2c5c8755",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 410,
+    "repo": "zhuangzard/pcbpilot",
+    "decision": "relevant",
+    "reason": "手册驱动布局和丝印整理",
+    "url": "https://raw.githubusercontent.com/zhuangzard/pcbpilot/HEAD/README.md",
+    "lines": [
+      8,
+      13
+    ],
+    "sha256": "ecd7c7af841ba7dcebb90ac59af8c719ff7369ffe7d1642a7132398b04d8d174",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 411,
+    "repo": "ziqidennisliu/lceda-hardware-skill",
+    "decision": "relevant",
+    "reason": "专业版硬件设计审查工具",
+    "url": "https://raw.githubusercontent.com/ziqidennisliu/lceda-hardware-skill/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "2a3f50290fa0ba856292e7da369252d60dfab3ec04008afed179cc34983317c9",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 412,
+    "repo": "zqlzuishuai/jlc-dfm-doctor",
+    "decision": "relevant",
+    "reason": "贴片前返工风险预检",
+    "url": "https://raw.githubusercontent.com/zqlzuishuai/jlc-dfm-doctor/HEAD/README.md",
+    "lines": [
+      11,
+      16
+    ],
+    "sha256": "25bdbf94566b09e6f5866d0f95468c6fdee69f1c0f08af2aa42e50bde1a6554b",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  },
+  {
+    "index": 413,
+    "repo": "zyua678/eda-schematic-workflow",
+    "decision": "relevant",
+    "reason": "需求到A3原理图接线",
+    "url": "https://raw.githubusercontent.com/zyua678/eda-schematic-workflow/HEAD/README.md",
+    "lines": [
+      3,
+      8
+    ],
+    "sha256": "55d8ffbc777e97992ceaf9568b604dc918345fa4217582ac53b8366acd13be18",
+    "stage": "仅文档初筛，未验证执行或集成许可"
+  }
+]

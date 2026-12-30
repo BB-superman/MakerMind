@@ -7,7 +7,7 @@ import {join,resolve} from "node:path";
 import {createHash} from "node:crypto";
 const hash=file=>createHash("sha256").update(readFileSync(file)).digest("hex");
 const pcb="C3Climate.eprj3/pcb/PCB1.epcb2";
-function copy(a,b){
+export function copy(a,b){
   mkdirSync(b);
   for(const f of readdirSync(a,{withFileTypes:true})){
     if(f.name===".tmp")continue;

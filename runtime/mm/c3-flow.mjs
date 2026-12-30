@@ -41,6 +41,11 @@ export async function routeClimate(service,base,bin,geometry=base){
     if(e.code!==2)throw Error("布线或回读中断，副本保留于 "+work+" · "+String(e.stderr||e.message).slice(-600));
   }
   const r=JSON.parse(readFileSync(join(work,"route-review.json"),"utf8"));
+  const pourFile=join(work,"pour-candidate.json");
+  const pour=existsSync(pourFile)?JSON.parse(readFileSync(pourFile,"utf8")):null;
+  const pourNote=pour?.error?" 铺铜副本检查中断 "+pour.error:pour?.report?
+    " 双层地铜副本"+(pour.report.fillsVerified?"已重开核对填充":"未确认填充")+"，原生 DRC "+
+    pour.report.native+"，独立错误 "+pour.report.drc+" 项，回流待核查。详见 "+pourFile:"";
   const candidateFile=join(work,"bend-candidates.json");
   const repairs=existsSync(candidateFile)?JSON.parse(readFileSync(candidateFile,"utf8")):null;
   const last=repairs?.runs.at(-1);
@@ -50,7 +55,7 @@ export async function routeClimate(service,base,bin,geometry=base){
   return {candidatePath:join(work,"C3Climate.eprj3"),evidence:join(work,"route-review.json"),
     failures:r.failures,productionEligible:false,
     summary:`路由器报告 ${r.router.successNetsCount}/${r.router.totalNetsCount} 网，原生 DRC ${r.nativeDrc}，独立检查 ${r.drcErrors} 项错误，焊盘与走线检查 ${Object.values(r.padErrors).reduce((a,b)=>a+b,0)} 项错误。`+
-      (r.failures.length?"待复核 "+r.failures.join("、"):"铺铜前检查通过")+"。尚未铺铜，不可生产。"+note};
+      (r.failures.length?"待复核 "+r.failures.join("、"):"铺铜前检查通过")+"。基线未铺铜，不可生产。"+note+pourNote};
 }
 
 

@@ -1,0 +1,302 @@
+[
+  {
+    "original": "4912002ed9979c6c0d91e08fc85134d533604f9b030b8f87ebb9979421245752",
+    "rect": [
+      "R",
+      20,
+      1455,
+      2160,
+      1435,
+      0,
+      0
+    ],
+    "productionEligible": false,
+    "created": {
+      "borders": [
+        {
+          "id": "955f727fed885ef7",
+          "layer": 1
+        },
+        {
+          "id": "151ab18a9e8bd1d5",
+          "layer": 2
+        }
+      ],
+      "fills": [
+        {
+          "id": "955f727fed885ef7",
+          "layer": 1,
+          "parent": "955f727fed885ef7",
+          "count": 95
+        },
+        {
+          "id": "151ab18a9e8bd1d5",
+          "layer": 2,
+          "parent": "151ab18a9e8bd1d5",
+          "count": 17
+        }
+      ],
+      "regions": [
+        {
+          "id": "756a09b661dc0ffe",
+          "layer": 1,
+          "rules": [
+            6,
+            5,
+            7
+          ]
+        },
+        {
+          "id": "54a73d55cc2eb7ef",
+          "layer": 2,
+          "rules": [
+            6,
+            5,
+            7
+          ]
+        }
+      ]
+    },
+    "reopened": {
+      "borders": [
+        {
+          "id": "955f727fed885ef7",
+          "layer": 1
+        },
+        {
+          "id": "151ab18a9e8bd1d5",
+          "layer": 2
+        }
+      ],
+      "fills": [
+        {
+          "id": "955f727fed885ef7",
+          "layer": 1,
+          "parent": "955f727fed885ef7",
+          "count": 95
+        },
+        {
+          "id": "151ab18a9e8bd1d5",
+          "layer": 2,
+          "parent": "151ab18a9e8bd1d5",
+          "count": 17
+        }
+      ],
+      "regions": [
+        {
+          "id": "756a09b661dc0ffe",
+          "layer": 1,
+          "rules": [
+            6,
+            5,
+            7
+          ]
+        },
+        {
+          "id": "54a73d55cc2eb7ef",
+          "layer": 2,
+          "rules": [
+            6,
+            5,
+            7
+          ]
+        }
+      ]
+    },
+    "candidate": "3008599e2ac06a5cd8794d5cff181848f513cf1fcad11a73f543efbfd9d7d95c",
+    "sourceUnchanged": true,
+    "native": "passed",
+    "netMatch": true,
+    "counts": {
+      "pads": 139,
+      "tracks": 267,
+      "vias": 13,
+      "pours": 2
+    },
+    "drc": 103,
+    "padErrors": {
+      "INTRA": 20
+    },
+    "regionsVerified": true,
+    "failures": [
+      "requiresPostPourReview",
+      "clearance",
+      "INTRA"
+    ],
+    "fillsVerified": true,
+    "spacing": {
+      "pad-track": 67,
+      "track-track": 24,
+      "track-via": 11,
+      "pad-via": 1
+    },
+    "netcheck": {
+      "schematic": {
+        "pins": 105,
+        "nets": 17,
+        "parts": 25
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 139
+        }
+      ],
+      "unconnected": 0
+    },
+    "pins": 131,
+    "antennaHits": 0,
+    "fingerprint": "40ad3b37547d6b5ad5f0b39ade9baa441bc881f75a9bad928578cd613f8a2d1c",
+    "placementMatches": true
+  },
+  {
+    "original": "f4ee7b2c623dce4be620e2a5f177beabb8c3f8428d8fd098a9dc03193f9e7f63",
+    "rect": [
+      "R",
+      20,
+      1455,
+      2160,
+      1435,
+      0,
+      0
+    ],
+    "productionEligible": false,
+    "created": {
+      "borders": [
+        {
+          "id": "96fe80d52f761f9c",
+          "layer": 1
+        },
+        {
+          "id": "109dccbedeaa143f",
+          "layer": 2
+        }
+      ],
+      "fills": [
+        {
+          "id": "96fe80d52f761f9c",
+          "layer": 1,
+          "parent": "96fe80d52f761f9c",
+          "count": 100
+        },
+        {
+          "id": "109dccbedeaa143f",
+          "layer": 2,
+          "parent": "109dccbedeaa143f",
+          "count": 17
+        }
+      ],
+      "regions": [
+        {
+          "id": "ec9c3e4cac0696f6",
+          "layer": 1,
+          "rules": [
+            6,
+            5,
+            7
+          ]
+        },
+        {
+          "id": "8950642798abb12e",
+          "layer": 2,
+          "rules": [
+            6,
+            5,
+            7
+          ]
+        }
+      ]
+    },
+    "reopened": {
+      "borders": [
+        {
+          "id": "96fe80d52f761f9c",
+          "layer": 1
+        },
+        {
+          "id": "109dccbedeaa143f",
+          "layer": 2
+        }
+      ],
+      "fills": [
+        {
+          "id": "96fe80d52f761f9c",
+          "layer": 1,
+          "parent": "96fe80d52f761f9c",
+          "count": 100
+        },
+        {
+          "id": "109dccbedeaa143f",
+          "layer": 2,
+          "parent": "109dccbedeaa143f",
+          "count": 17
+        }
+      ],
+      "regions": [
+        {
+          "id": "ec9c3e4cac0696f6",
+          "layer": 1,
+          "rules": [
+            6,
+            5,
+            7
+          ]
+        },
+        {
+          "id": "8950642798abb12e",
+          "layer": 2,
+          "rules": [
+            6,
+            5,
+            7
+          ]
+        }
+      ]
+    },
+    "candidate": "b0b8e6b3536d7274736bf13edd5ecc37155f5355f4a6cb539fc45fae9f4add5f",
+    "sourceUnchanged": true,
+    "native": "passed",
+    "netMatch": true,
+    "counts": {
+      "pads": 145,
+      "tracks": 321,
+      "vias": 18,
+      "pours": 2
+    },
+    "drc": 123,
+    "padErrors": {
+      "INTRA": 20
+    },
+    "regionsVerified": true,
+    "failures": [
+      "requiresPostPourReview",
+      "clearance",
+      "INTRA"
+    ],
+    "fillsVerified": true,
+    "spacing": {
+      "pad-track": 89,
+      "track-track": 13,
+      "track-via": 16,
+      "pad-via": 5
+    },
+    "netcheck": {
+      "schematic": {
+        "pins": 112,
+        "nets": 18,
+        "parts": 27
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 145
+        }
+      ],
+      "unconnected": 0
+    },
+    "pins": 137,
+    "antennaHits": 0,
+    "fingerprint": "c2a463446627328cc0df888ae77637757b46ec0540a91c534ce4601527ab827f",
+    "placementMatches": true
+  }
+]

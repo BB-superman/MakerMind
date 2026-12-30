@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {c3Board} from "./c3-board.mjs";
+import {c3Board,verifyControlGeometry} from "./c3-board.mjs";
 const read=key=>JSON.parse(readFileSync(new URL("../../resources/easyeda/skills/easyeda-eprj3-skill/recipe/"+key+".json",import.meta.url)));
 const {design,place}=c3Board(read);
 const parts=Object.fromEntries(design.parts.map(p=>[p.id,p]));
@@ -44,4 +44,50 @@ test("catalog binding keeps electrical intent and rejects mismatched package, va
   for(const changes of [{packageName:"R0402"},{description:"100kΩ"},{code:""}])
     assert.throws(()=>build({...item,...changes}),/R5/);
   assert.throws(()=>build(item,item),/R5/);
+});
+
+const products=JSON.parse(readFileSync(new URL("../../docs/reports/100-controls.json",import.meta.url)));
+function controlGeometry(d){
+  const g={parts:[],footprints:[]};
+  for(const p of d.parts.filter(p=>/^SW\d+$|^J1$/.test(p.id))){
+    const source=products.find(x=>x.code===p.lcsc);
+    assert.equal(source.model,p.ic);
+    assert.equal(p.footprint,undefined);
+    assert.equal(p.symbol,undefined);
+    g.parts.push({ref:p.id,pins:source.pins.map(([num,name])=>({num,name,net:p.pins[num]}))});
+    g.footprints.push({ref:p.id,pads:source.pads.map(([num,x,y,width,height,drill,layer])=>({
+      num,net:p.pins[num],at:[x,y],width,height,layer:layer===11?12:layer,
+      hole:drill?{width:drill,height:drill,holeType:"ROUND"}:null
+    }))});
+  }
+  return g;
+}
+test("public header and key selection checks package data and retains both product variants",()=>{
+  for(const unitKey of [true,false]){
+    const d=c3Board(read,{catalogControls:true,unitKey}).design;
+    const rows=verifyControlGeometry(d,controlGeometry(d));
+    assert.equal(rows.length,unitKey?4:3);
+    for(const row of rows){
+      assert.equal(row.footprint,products.find(p=>p.code===row.code).packageName);
+      assert.deepEqual(row.missing,[]);
+    }
+  }
+  assert.throws(()=>c3Board(read,{catalogControls:true,locked:{J1:[350,850,0]}}),/锁定器件 J1/);
+  assert.equal(parts.J1.lcsc,undefined);
+});
+test("wrong drill, pad span, swapped bus, split pole and ambiguous model fail before PCB",()=>{
+  const d=c3Board(read,{catalogControls:true}).design;
+  const g=controlGeometry(d);
+  for(const change of [
+    x=>x.footprints[0].pads[0].hole=null,
+    x=>x.footprints[1].pads[1].at[0]=100,
+    x=>x.parts[0].pins[1].net="SCL",
+    x=>x.parts[1].pins[0].net="BOOT"
+  ]){
+    const bad=structuredClone(g);
+    change(bad);
+    assert.throws(()=>verifyControlGeometry(d,bad),/J1|SW1/);
+  }
+  d.parts.find(p=>p.id==="SW1").ic="TS-1187A";
+  assert.throws(()=>verifyControlGeometry(d,g),/型号/);
 });

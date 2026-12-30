@@ -1,7 +1,7 @@
 import {createRequire} from "node:module";
 import {join} from "node:path";
 import {existsSync,readFileSync,writeFileSync} from "node:fs";
-import {escapeReview} from "./c3-escape-review.mjs";
+import {escapeReview,nativePadReview} from "./c3-escape-review.mjs";
 import {officialScripts} from "./c3-tools.mjs";
 import {routeInput} from "./layout-score.mjs";
 const require=createRequire(import.meta.url);
@@ -9,8 +9,8 @@ const {pcbGeometry}=require(join(officialScripts,"lib","drc.js"));
 const pcb=require(join(officialScripts,"lib","eprj3.js"));
 const mm=x=>x*0.0254;
 
-export function placedInput(file,zone){
-  const {outline:o,pads,tracks,vias,pours}=pcbGeometry(file);
+export function placedInput(file,zone,board=pcbGeometry(file)){
+  const {outline:o,pads,tracks,vias,pours}=board;
   if(tracks.length||vias.length||pours.length)throw Error("独立布线需要无走线、无过孔、无铺铜的布局副本");
   return {source_file:file,bounds_mm:[o.x1,o.y1,o.x2,o.y2].map(mm),keepouts_mm:[zone.map(mm)],
     lines:[],vias:[],pads:pads.map((p,i)=>({
@@ -38,14 +38,17 @@ export function appendRoute(file,result){
 
 export async function routeIndependent(work,zone){
   const file=join(work,"C3Climate.eprj3","pcb","PCB1.epcb2");
-  const input=placedInput(file,zone);
+  const board=pcbGeometry(file);
+  const input=placedInput(file,zone,board);
+  const design=join(work,"design.json");
+  const padReview=nativePadReview(existsSync(design)?JSON.parse(readFileSync(design,"utf8")):{parts:[]},board.pads);
   const result=await routeInput(input,work,undefined,180000);
   const totalNetsCount=new Set(input.pads.map(p=>p.net).filter(Boolean)).size;
   const failedNets=result.report?.opens?Object.keys(result.report.opens):null;
   const success=result.complete===true&&failedNets?.length===0&&result.report.shorts.length===0&&result.tracks.length>0;
   const geometry=join(work,"geometry.json");
   const review=existsSync(geometry)?escapeReview(JSON.parse(readFileSync(geometry,"utf8"))):undefined;
-  writeFileSync(join(work,"router.json"),JSON.stringify({engine:"makermind-shapely",escapeReview:review,value:{result:{
+  writeFileSync(join(work,"router.json"),JSON.stringify({engine:"makermind-shapely",padReview,escapeReview:review,value:{result:{
     success,totalNetsCount,successNetsCount:success?totalNetsCount:null,failedNets,reason:result.reason
   }}},null,2));
   appendRoute(file,result);

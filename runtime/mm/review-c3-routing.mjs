@@ -1,4 +1,5 @@
 import {verifyRegions} from "./c3-regions.mjs";
+import {nativePadReview} from "./c3-escape-review.mjs";
 import {createRequire} from "node:module";
 import {endpointConflicts,officialScripts,routeScope,climateUsb,measureRoutes,assessRoute,reviewCopper} from "./c3-tools.mjs";
 import {existsSync,readFileSync,writeFileSync} from "node:fs";
@@ -60,12 +61,13 @@ export function reviewRouting(work,base,geometryRoot=base){
   const count=(items,key)=>items.reduce((out,item)=>{out[item[key]]=(out[item[key]]||0)+1;return out},{});
   const recorded=existsSync(join(work,"route-input.json"))?read(work,"route-input").fingerprint:null;
   if(recorded&&recorded!==scope.fingerprint)throw Error("Route input mismatch");
+  const board=createRequire(import.meta.url)(join(officialScripts,"lib","drc.js")).pcbGeometry(join(project,"pcb","PCB1.epcb2"));
   const result={scope,inputRecorded:!!recorded,regionsVerified,copper:measureRoutes(text),placement,router:read(work,"router").value.result,netMatch:net.match,
     nativePins:native.matchedPins,pinDifferences:native.pins,missingParts:native.parts,
     nativeDrc:snapshot.check.state,counts:drc.counts,drcErrors:drc.errors,drcWarnings:drc.warnings,
     findings:count(drc.findings,"code"),padErrors:count(pads.errors,"kind"),padWarnings:pads.warnings.length,
-    endpointClearance:endpointConflicts(createRequire(import.meta.url)(join(officialScripts,"lib","drc.js")).pcbGeometry(
-      join(project,"pcb","PCB1.epcb2")),snapshot,scope.rules.clearanceMil),
+    padReview:nativePadReview(read(base,"design"),board.pads,scope.rules.clearanceMil),
+    endpointClearance:endpointConflicts(board,snapshot,scope.rules.clearanceMil),
     copperReview:reviewCopper(text,snapshot,pads.errors,scope.rules.trackGapMil),
     trackClearance:pads.errors.filter(x=>x.kind==="TRACK_CLEAR"),
     antennaKeepoutMil:zone,antennaConflicts:hits,productionEligible:false};

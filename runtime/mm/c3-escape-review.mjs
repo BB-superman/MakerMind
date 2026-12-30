@@ -52,3 +52,19 @@ export function nativePadReview(design,pads,gapMil=10){
   }
   return {source:"嘉立创 EDA V4 PCB1.epcb2",scope:"same-footprint pad envelopes",gapMil,findings};
 }
+
+export function padSummary(review,failedNets){
+  if(!review?.findings?.length)return "";
+  const groups=new Map();
+  for(const f of review.findings){
+    const row=groups.get(f.ref)??{...f,count:0,related:false};
+    row.count++;
+    const related=f.nets.some(net=>net&&failedNets?.includes(net));
+    if((related&&!row.related)||(related===row.related&&f.envelopeGapMil<row.envelopeGapMil))
+      Object.assign(row,f,{related});
+    groups.set(f.ref,row);
+  }
+  const parts=[...groups.values()].sort((a,b)=>Number(b.related)-Number(a.related)||b.count-a.count);
+  return "封装内焊盘包络间距低于 "+review.gapMil+" mil，待复核 "+review.findings.length+" 对。"+
+    parts.map(p=>[p.ref,p.lcsc||p.model,p.count+" 对",p.pins.join("/")+" 为 "+p.envelopeGapMil+" mil"].filter(Boolean).join(" ")).join("。")+"。";
+}

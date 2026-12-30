@@ -4,6 +4,7 @@ import {createHash} from "node:crypto";
 import {climateSpec} from "./c3-firmware.mjs";
 import {compareNative,isolatedGroundPads} from "./native-netdiff.mjs";
 import {reviewPassiveBindings} from "./c3-placement.mjs";
+import {padSummary} from "./c3-escape-review.mjs";
 
 const digest=file=>createHash("sha256").update(readFileSync(file)).digest("hex");
 const json=file=>JSON.parse(readFileSync(file,"utf8"));
@@ -71,6 +72,8 @@ export function auditBoard(v,result){
   add("antenna","MakerMind",status(review?.regionsVerified&&review.antennaConflicts.length===0),
     "天线预留区走线与过孔冲突 "+(review?.antennaConflicts.length??"未知"),"route-review.json");
   const copper=review?.copperReview;
+  if(review?.padReview?.findings.length)
+    add("padEnvelope","嘉立创 V4 / MakerMind","warning",padSummary(review.padReview),pcb,"route-review.json");
   const gapOK=copper&&copper.tracks===review.counts.tracks&&!copper.conflicts.length;
   const worst=copper?.conflicts.reduce((a,b)=>!a||b.gapMil<a.gapMil?b:a,null);
   const details=copper?"，走线复核 "+copper.tracks+"/"+review.counts.tracks+

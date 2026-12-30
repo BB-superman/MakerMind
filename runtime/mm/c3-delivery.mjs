@@ -4,6 +4,7 @@ import {promisify} from "node:util";
 import {join,dirname,relative,resolve} from "node:path";
 import {mkdirSync,readFileSync,writeFileSync,copyFileSync,readdirSync,mkdtempSync,existsSync} from "node:fs";
 import {auditBoard} from "./c3-audit.mjs";
+import {passiveEstimate} from "./c3-passives.mjs";
 import {quoteBom} from "./c3-cost.mjs";
 import {productPage} from "./c3-page.mjs";
 
@@ -20,7 +21,7 @@ export function verifyBundle(dir){
   const manifest=read(join(dir,"manifest.json"));
   return manifest.files.filter(f=>!existsSync(join(dir,f.path))||hash(join(dir,f.path))!==f.sha256).map(f=>f.path);
 }
-export async function exportClimate(v,result,outputRoot,online=false){
+export async function exportClimate(v,result,outputRoot,online=false,lookup){
   const src=dirname(v.candidatePath);
   const report=auditBoard(v,result);
   const base=resolve(outputRoot??join(src,"deliveries"));
@@ -62,6 +63,7 @@ export async function exportClimate(v,result,outputRoot,online=false){
   save("version-audit.json",report);
   const rawRows=bomRows(read(join(dir,"design.json")),read(join(dir,"native-placement.json")));
   const {cost,pricedRows:rows}=await quoteBom(rawRows,online?fetch:null);
+  if(online&&lookup)cost.passives=await passiveEstimate(read(join(dir,"design.json")),lookup);
   save("cost.json",cost);
   save("BOM.csv","\uFEFF"+rows.map(r=>r.map(csv).join(",")).join("\r\n"));
   save("revision.json",{version:v.version,id:v.id,base:v.base,options:v.option,changes:v.diff,conflicts:v.conflicts,locks:v.locks});

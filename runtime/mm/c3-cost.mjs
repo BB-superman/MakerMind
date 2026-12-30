@@ -21,6 +21,16 @@ export function readTier(html,sku,mpn,quantity){
 
 // Reuse only successful, identical public quantity tiers during consecutive exports.
 const recent=new Map();
+let queue=Promise.resolve();
+function publicPage(url,signal){
+  const next=queue.then(async()=>{
+    const res=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(7000)])});
+    if(!res.ok)throw Error("HTTP "+res.status);
+    return res.text();
+  });
+  queue=next.catch(()=>{}).then(()=>new Promise(resolve=>setTimeout(resolve,650)));
+  return next;
+}
 export async function quoteBom(rows,request=fetch){
   const groups=new Map(),unpriced=[];
   for(const [ref,mpn,,,sku,qty] of rows.slice(1)){
@@ -31,7 +41,7 @@ export async function quoteBom(rows,request=fetch){
     if(group.mpn!==mpn)group.conflict=true;
     groups.set(sku,group);
   }
-  const signal=AbortSignal.timeout(12000);
+  const signal=AbortSignal.timeout(30000);
   const quotes=await Promise.all([...groups.values()].map(async group=>{
     const {sku,mpn,quantity}=group;
     if(!request)return {...group,reason:"未启用在线询价"};
@@ -41,9 +51,15 @@ export async function quoteBom(rows,request=fetch){
       const key=JSON.stringify([sku,mpn,quantity]);
       const cached=request===fetch&&recent.get(key);
       if(cached&&Date.now()-Date.parse(cached.at)<300000)return {...group,...cached};
-      const res=await request(url,{signal});
-      if(!res.ok)throw Error("HTTP "+res.status);
-      const html=await res.text();
+      let html;
+      if(request===fetch){
+        signal.throwIfAborted();
+        html=await publicPage(url,signal);
+      }else{
+        const res=await request(url,{signal});
+        if(!res.ok)throw Error("HTTP "+res.status);
+        html=await res.text();
+      }
       const tier=readTier(html,sku,mpn,quantity);
       const quote={url,...tier,at:new Date().toISOString(),
         sourceSha256:createHash("sha256").update(html).digest("hex")};

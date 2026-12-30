@@ -129,7 +129,7 @@ export function BoardWorkspace({ boards, reviews, editable, tracking, change, re
             {v.cost && <p>{v.cost.subtotal === null ? '暂无报价' : '已报价小计 USD ' + v.cost.subtotal}
               {' · 已报价 ' + v.cost.priced + ' 行 · 待核价 ' + v.cost.unknown + ' 行'}
               {v.cost.total === null && ' · 总价未知'}</p>}
-            {editable && <p>在线询价仅向 JLCPCB 查询公开商城料号，不上传工程或提交订单。</p>}
+            {editable && <p>在线询价向嘉立创在线库查询阻容规格和封装，向 JLCPCB 查询料号。建议料号单列，不更改工程或下单。</p>}
             <div className="mm-actions">
               {v.exported && button('page','打开三维成果页',true)}
               {v.exported && button('archive','定位 ZIP')}

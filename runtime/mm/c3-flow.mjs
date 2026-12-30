@@ -150,7 +150,7 @@ export async function buildClimate(service,options,bin,stage,{saved={},signal,ca
   return record;
 }
 
-export function climateActions({sliceConfig,openPage,saveRevision=saveBoard,cadWorker,tasks,conversations,audit,service,bin,key,build=buildClimate,show}){
+export function climateActions({lookup,sliceConfig,openPage,saveRevision=saveBoard,cadWorker,tasks,conversations,audit,service,bin,key,build=buildClimate,show}){
   const active=new Set();
   const preview=s=>{
     const run=s.climateRuns?.findLast(r=>r.planId===s.definition?.planId);
@@ -257,7 +257,7 @@ export function climateActions({sliceConfig,openPage,saveRevision=saveBoard,cadW
           if(!record)throw Error("缺少版本构建记录");
           active.add(scope);
           try{
-            const delivery=await exportClimate(version,record,undefined,action==="export-priced");
+            const delivery=await exportClimate(version,record,undefined,action==="export-priced",lookup);
             version.delivery=delivery;
             conversations.save(s);
             await audit.append({type:"climate.export",transactionId:id,state:"development",

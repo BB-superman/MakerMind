@@ -123,6 +123,7 @@ export function productPage(root,v,report,rows,cost){
     return bytes.toString("base64");
   });
   const dims=[job.board.widthMm,job.board.depthMm,job.board.thicknessMm,job.baseThicknessMm+job.standoffHeightMm,job.innerHeightMm+job.baseThicknessMm];
+  const passives=cost.passives;
   const labels={passed:"通过",failed:"失败",unverified:"未验证",warning:"警告"};
   const list=items=>items.map(s=>"<li>"+escape(s)+"</li>").join("");
   return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -151,6 +152,12 @@ a{color:#006d66;text-decoration:underline;text-underline-offset:4px}em,.failed{c
 <p>${cost.subtotal===null?"暂无可核实报价":"已报价小计 USD "+cost.subtotal} · 已报价 ${cost.priced} 行 · 待核价 ${cost.unpriced.length} 行</p>
 <small>${escape(cost.basis)} · <a href="cost.json">查看报价依据和缺失原因</a></small>
 <table>${rows.map((row,i)=>"<tr>"+row.map(value=>i?"<td>"+escape(value)+"</td>":"<th>"+escape(value)+"</th>").join("")+"</tr>").join("")}</table></section>
+${passives?`<section><h2>阻容选型建议 · 未绑定工程</h2>
+<p>${escape(passives.error??"仅核对标称值、封装和基本额定参数。电容直流偏压、温度特性与实际功耗仍待复核。")}</p>
+<p>建议 ${passives.suggestions.length} 行 · 未匹配 ${escape(passives.missing.join("、")||"无")} ·
+${passives.cost?.subtotal!=null?"候选已报价小计 USD "+passives.cost.subtotal+"（"+passives.cost.priced+" 行）":"暂无候选报价"}，未计入上方物料表</p>
+<table><tr><th>位号</th><th>候选型号</th><th>商城料号</th><th>规格</th><th>单价</th></tr>
+${passives.suggestions.map(s=>"<tr>"+[s.ref,s.mpn,s.code,s.packageName+" "+s.description,s.price].map(v=>"<td>"+escape(v)+"</td>").join("")+"</tr>").join("")}</table></section>`:""}
 <script>(${viewer.toString()})(${JSON.stringify(meshes)},${JSON.stringify(dims)},${JSON.stringify(scene)})</script></html>`;
 }
 

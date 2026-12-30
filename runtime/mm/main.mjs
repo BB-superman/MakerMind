@@ -705,7 +705,7 @@ export async function startMakerMind() {
   }
   void autoStartEasyEda();
   const slicer=sliceSettings(folder,dialog);
-  const climate=climateActions({sliceConfig:slicer.get,openPage:path=>shell.openPath(path),cadWorker,tasks,conversations,audit,service:blockService,bin:()=>eda.exe,
+  const climate=climateActions({lookup:(code,args)=>lookupOnlineParts(eda,code,args),sliceConfig:slicer.get,openPage:path=>shell.openPath(path),cadWorker,tasks,conversations,audit,service:blockService,bin:()=>eda.exe,
     key:definitionKey,show:path=>shell.showItemInFolder(path)});
   ipcMain.handle("mm:settings", async (event, op, args = {}) => {
     const frame = event.senderFrame;

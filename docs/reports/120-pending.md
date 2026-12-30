@@ -1,417 +1,417 @@
-# 检索命中但未列入策略索引的仓库
+# 第一批 413 个候选的初筛结果
 
-413 个候选，含可能无关的项目。链接指向默认分支，尚未确认适用范围、版本或许可。
+保留仅指相关，尚未证明实现效果。
 
-- [12549298/lceda-cadence-library-converter](https://github.com/12549298/lceda-cadence-library-converter)
-- [1837620622/ad-psim-pcb](https://github.com/1837620622/ad-psim-pcb)
-- [1999AZZAR/pcb-skill](https://github.com/1999AZZAR/pcb-skill)
-- [2044260170/easyeda](https://github.com/2044260170/easyeda)
-- [2411824-boop/skill_create_PCB-](https://github.com/2411824-boop/skill_create_PCB-)
-- [384799250-create/controller-board-codesign-agent](https://github.com/384799250-create/controller-board-codesign-agent)
-- [395819927/flyback-aux-power-agent-skill](https://github.com/395819927/flyback-aux-power-agent-skill)
-- [682012/jlc-eprj3-doctor](https://github.com/682012/jlc-eprj3-doctor)
-- [6bzd6/esp32-min-system-ai-skill](https://github.com/6bzd6/esp32-min-system-ai-skill)
-- [732857315/skill_circuit-board-design](https://github.com/732857315/skill_circuit-board-design)
-- [89745123/AIPCB](https://github.com/89745123/AIPCB)
-- [AAAclc/SchFirm](https://github.com/AAAclc/SchFirm)
-- [AKARSH-SAHAYA/eda-review](https://github.com/AKARSH-SAHAYA/eda-review)
-- [Abdul-Hakim88/ESP32-With-2-USB-C-s](https://github.com/Abdul-Hakim88/ESP32-With-2-USB-C-s)
-- [Aki-Autumn/jlc-easyeda-pro-skill](https://github.com/Aki-Autumn/jlc-easyeda-pro-skill)
-- [Ani579/OP-AMP-MOTOR-DRIVER-SCH](https://github.com/Ani579/OP-AMP-MOTOR-DRIVER-SCH)
-- [Annmlo/JLC_CLI_SKILL](https://github.com/Annmlo/JLC_CLI_SKILL)
-- [Archangel1101/OpenPCB-Skill](https://github.com/Archangel1101/OpenPCB-Skill)
-- [Arclight262/operating-jlceda-pro](https://github.com/Arclight262/operating-jlceda-pro)
-- [Arctic2520/lceda-antenna-design](https://github.com/Arctic2520/lceda-antenna-design)
-- [Artree021/kicad-easyeda-pcb](https://github.com/Artree021/kicad-easyeda-pcb)
-- [Ash-P-T/PCB-BUSINESS-CARD](https://github.com/Ash-P-T/PCB-BUSINESS-CARD)
-- [Ausanx/modular-schematic-layout](https://github.com/Ausanx/modular-schematic-layout)
-- [AvatarSD/KiSkill](https://github.com/AvatarSD/KiSkill)
-- [Battingchart300/ai-pcb-design-skill](https://github.com/Battingchart300/ai-pcb-design-skill)
-- [BhavyaMunnam/PCB-DESIGNING](https://github.com/BhavyaMunnam/PCB-DESIGNING)
-- [BryndellTorio/Sample-Layout](https://github.com/BryndellTorio/Sample-Layout)
-- [C29999/pcb-jlc-design](https://github.com/C29999/pcb-jlc-design)
-- [C29999/pcb-jlc-design.2.0](https://github.com/C29999/pcb-jlc-design.2.0)
-- [CK-Consulting/kicad-happy](https://github.com/CK-Consulting/kicad-happy)
-- [Cao150702/sentence2pcb](https://github.com/Cao150702/sentence2pcb)
-- [CaryLover/schematic-style](https://github.com/CaryLover/schematic-style)
-- [Cerwor/jlc-k230-lushan-pi](https://github.com/Cerwor/jlc-k230-lushan-pi)
-- [Chensl2007/easyeda-schematic-review](https://github.com/Chensl2007/easyeda-schematic-review)
-- [Chenzhouhui/lceda-pro-design](https://github.com/Chenzhouhui/lceda-pro-design)
-- [Chr0mium24/lceda-schematic-skill](https://github.com/Chr0mium24/lceda-schematic-skill)
-- [CreasarVictory0626/lceda-native-flow](https://github.com/CreasarVictory0626/lceda-native-flow)
-- [DRayen10/AC-to-DC-converter-PCB-Design-with-KiCad](https://github.com/DRayen10/AC-to-DC-converter-PCB-Design-with-KiCad)
-- [DaCapo7/easyeda-agent-toolkit](https://github.com/DaCapo7/easyeda-agent-toolkit)
-- [Daiwei191413/heypcb-circuit-skills](https://github.com/Daiwei191413/heypcb-circuit-skills)
-- [Daiwei191413/schematic-trace-review](https://github.com/Daiwei191413/schematic-trace-review)
-- [Davidzw211/pcb-assembly-map](https://github.com/Davidzw211/pcb-assembly-map)
-- [DevanandhiniB/SpO-Sensor-PCB-Design-using-KiCad](https://github.com/DevanandhiniB/SpO-Sensor-PCB-Design-using-KiCad)
-- [Devon202507/allegro-netlist-docs](https://github.com/Devon202507/allegro-netlist-docs)
-- [DickChen1992/cl-review-hw](https://github.com/DickChen1992/cl-review-hw)
-- [EdgarJOJOP/easyeda-api-skill](https://github.com/EdgarJOJOP/easyeda-api-skill)
-- [FaijulMesbha/diylc-control](https://github.com/FaijulMesbha/diylc-control)
-- [FaijulMesbha/easyeda-control](https://github.com/FaijulMesbha/easyeda-control)
-- [FelixxGou/WishBoard](https://github.com/FelixxGou/WishBoard)
-- [FlashLukas/AaltoPCBskill](https://github.com/FlashLukas/AaltoPCBskill)
-- [Floatw007/hardware-review-skills](https://github.com/Floatw007/hardware-review-skills)
-- [Fubaiiiii/pcb-design-skill](https://github.com/Fubaiiiii/pcb-design-skill)
-- [Fukochann/EasyEDA-Guard](https://github.com/Fukochann/EasyEDA-Guard)
-- [GeneKong/kicad-skills](https://github.com/GeneKong/kicad-skills)
-- [Gitclonein/Embedded-Projects-in-PECSA-robotics](https://github.com/Gitclonein/Embedded-Projects-in-PECSA-robotics)
-- [Gongqibin/lceda-ai-hardware-skill](https://github.com/Gongqibin/lceda-ai-hardware-skill)
-- [HDHh666/WireProof](https://github.com/HDHh666/WireProof)
-- [HQU-AIot/skill-lcsc-component-selection](https://github.com/HQU-AIot/skill-lcsc-component-selection)
-- [HUPOWANGLAOSHIBAN/jlc-preflight](https://github.com/HUPOWANGLAOSHIBAN/jlc-preflight)
-- [Haddad974/engineering-council-skill](https://github.com/Haddad974/engineering-council-skill)
-- [HaoyangPing0324/drawio-research-skill](https://github.com/HaoyangPing0324/drawio-research-skill)
-- [HariHaran445/PCB-Designing-projects-using-Altium](https://github.com/HariHaran445/PCB-Designing-projects-using-Altium)
-- [Hassan-Hameed-786/Torch-Circuit-](https://github.com/Hassan-Hameed-786/Torch-Circuit-)
-- [Helan-Princess14/Servo-Tester-PCB](https://github.com/Helan-Princess14/Servo-Tester-PCB)
-- [HoaXQuill/lceda-layout-skill](https://github.com/HoaXQuill/lceda-layout-skill)
-- [Hongjun1-RGB/jlcpcb-schematic-ai-generator](https://github.com/Hongjun1-RGB/jlcpcb-schematic-ai-generator)
-- [Ibook000/jlc-easyeda-design](https://github.com/Ibook000/jlc-easyeda-design)
-- [IntelligentElectron/universal-netlist](https://github.com/IntelligentElectron/universal-netlist)
-- [JIANG-JIAZHENG/opencode-jlceda-drawbot-CN-](https://github.com/JIANG-JIAZHENG/opencode-jlceda-drawbot-CN-)
-- [JMVoid/easyeda-api-skill](https://github.com/JMVoid/easyeda-api-skill)
-- [Jean-Valjean-dev/lceda-review](https://github.com/Jean-Valjean-dev/lceda-review)
-- [JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill](https://github.com/JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill)
-- [Jiemanosh/cardpcb-anime-brutalist](https://github.com/Jiemanosh/cardpcb-anime-brutalist)
-- [Jigyasa14122004/KiCAD-555-timer-PCB](https://github.com/Jigyasa14122004/KiCAD-555-timer-PCB)
-- [Joho6666/schematic-replication](https://github.com/Joho6666/schematic-replication)
-- [Ju11u5/acquisition-verify](https://github.com/Ju11u5/acquisition-verify)
-- [Just4Chen/lceda-design-review-agent](https://github.com/Just4Chen/lceda-design-review-agent)
-- [JustBricker/easyeda-pro](https://github.com/JustBricker/easyeda-pro)
-- [Kayden-Lee-2025/kayden-embedded-agent-skills](https://github.com/Kayden-Lee-2025/kayden-embedded-agent-skills)
-- [Keegankei/easyeda-schematic-style](https://github.com/Keegankei/easyeda-schematic-style)
-- [Keitark/pcba-design-skills](https://github.com/Keitark/pcba-design-skills)
-- [Kendery/suny-jlceda-pro](https://github.com/Kendery/suny-jlceda-pro)
-- [Kononenko-K/KiCad-Engineering](https://github.com/Kononenko-K/KiCad-Engineering)
-- [LDO75/Moy_EDA](https://github.com/LDO75/Moy_EDA)
-- [LIHONGTAO-design/lab-research-skills](https://github.com/LIHONGTAO-design/lab-research-skills)
-- [La-pluma0829/jlc-map-pcb-skill](https://github.com/La-pluma0829/jlc-map-pcb-skill)
-- [LakshBhilawe/Potfolio](https://github.com/LakshBhilawe/Potfolio)
-- [Lakshmi-priya938/PCB-FABRICATION](https://github.com/Lakshmi-priya938/PCB-FABRICATION)
-- [LeonhardtHUST/leonskill-easyeda-project-analysis](https://github.com/LeonhardtHUST/leonskill-easyeda-project-analysis)
-- [Lgun-code/easyeda-to-kicad-zero-drc](https://github.com/Lgun-code/easyeda-to-kicad-zero-drc)
-- [LightningFlashEvE/light-easyeda-circuit-skill](https://github.com/LightningFlashEvE/light-easyeda-circuit-skill)
-- [Lihuaderek/nfc-campus-card-pcb-skill](https://github.com/Lihuaderek/nfc-campus-card-pcb-skill)
-- [LnYo-Cly/eda-to-easyeda-skill](https://github.com/LnYo-Cly/eda-to-easyeda-skill)
-- [LonelyQAQ/bom-sourcing](https://github.com/LonelyQAQ/bom-sourcing)
-- [Lostsory/easyeda-pro-skill](https://github.com/Lostsory/easyeda-pro-skill)
-- [LuweiLiao/pcb-agent-kit](https://github.com/LuweiLiao/pcb-agent-kit)
-- [LuweiLiao/pcb-design](https://github.com/LuweiLiao/pcb-design)
-- [Lway-ai/circuit-draw](https://github.com/Lway-ai/circuit-draw)
-- [MDSIXONE/OpenEDA-Skill](https://github.com/MDSIXONE/OpenEDA-Skill)
-- [Matthew-Laplace/schematic-readability](https://github.com/Matthew-Laplace/schematic-readability)
-- [Maxpeng59/Claude-pcb-design-skill](https://github.com/Maxpeng59/Claude-pcb-design-skill)
-- [MeteorCodes/easyeda-pro-cli](https://github.com/MeteorCodes/easyeda-pro-cli)
-- [Mini-Touch/pcb-layout](https://github.com/Mini-Touch/pcb-layout)
-- [Molinzzj/general-pcb-routing-skills](https://github.com/Molinzzj/general-pcb-routing-skills)
-- [Muhtashim489/Custom-based-Arduino-Uno-R3](https://github.com/Muhtashim489/Custom-based-Arduino-Uno-R3)
-- [NAVEENKUMARGUDE333/12V-to-5V-DC-Power-Supply-Converter-PCB](https://github.com/NAVEENKUMARGUDE333/12V-to-5V-DC-Power-Supply-Converter-PCB)
-- [NAVEENKUMARGUDE333/AC-to-DC-5V-Power-Supply-PCB](https://github.com/NAVEENKUMARGUDE333/AC-to-DC-5V-Power-Supply-PCB)
-- [Natchpai/Hardware-Copilot](https://github.com/Natchpai/Hardware-Copilot)
-- [NingZiXi/jlceda-art-pcb](https://github.com/NingZiXi/jlceda-art-pcb)
-- [NingZiXi/jlceda-board-flow](https://github.com/NingZiXi/jlceda-board-flow)
-- [Novin3dp/claude-KiCad-pcb-designer-skill](https://github.com/Novin3dp/claude-KiCad-pcb-designer-skill)
-- [OHNope/AutoKiCad](https://github.com/OHNope/AutoKiCad)
-- [ObitoLambo/pcb-design-review-skill](https://github.com/ObitoLambo/pcb-design-review-skill)
-- [Oweik/pcb-art-easyeda](https://github.com/Oweik/pcb-art-easyeda)
-- [PaiJiang153/pcb-smt-viewer](https://github.com/PaiJiang153/pcb-smt-viewer)
-- [QiuYi111/PCB-Bot](https://github.com/QiuYi111/PCB-Bot)
-- [REX97496/lingshu-pcb-agent-toolkit](https://github.com/REX97496/lingshu-pcb-agent-toolkit)
-- [Refrayn/lceda-power-review-skill](https://github.com/Refrayn/lceda-power-review-skill)
-- [RicardoZXXX/easyeda-designer-skill](https://github.com/RicardoZXXX/easyeda-designer-skill)
-- [Riven-Huang/hardware-design-review-skill](https://github.com/Riven-Huang/hardware-design-review-skill)
-- [RoodsBurger/eagle-pcb-studio](https://github.com/RoodsBurger/eagle-pcb-studio)
-- [Ruthvik-reddy-A/PCB-design-projects](https://github.com/Ruthvik-reddy-A/PCB-design-projects)
-- [SPIDER-zl/coppertwin](https://github.com/SPIDER-zl/coppertwin)
-- [SPNithya/Pcb-design-with-kicad](https://github.com/SPNithya/Pcb-design-with-kicad)
-- [SUNWEBOKO/lceda-pcb-skill](https://github.com/SUNWEBOKO/lceda-pcb-skill)
-- [SUTD-SPACE-BAR/Claude-PCBReview](https://github.com/SUTD-SPACE-BAR/Claude-PCBReview)
-- [Saadbel37/pcb-design-workflow](https://github.com/Saadbel37/pcb-design-workflow)
-- [SamHengg/THUPCBskill](https://github.com/SamHengg/THUPCBskill)
-- [Satianpong-Ded/Hydroponic_PCB](https://github.com/Satianpong-Ded/Hydroponic_PCB)
-- [Satrajit17/Tiny-Solar-Power-Supply](https://github.com/Satrajit17/Tiny-Solar-Power-Supply)
-- [ScottJeong/altium-claude-skills](https://github.com/ScottJeong/altium-claude-skills)
-- [SeaHi-Mo/jlc-hw-skills](https://github.com/SeaHi-Mo/jlc-hw-skills)
-- [Seahan1/kicad-agent](https://github.com/Seahan1/kicad-agent)
-- [Seobuk/pcb-step-slim](https://github.com/Seobuk/pcb-step-slim)
-- [Sepehr-dev632/pcb-agent-playbook](https://github.com/Sepehr-dev632/pcb-agent-playbook)
-- [ServolessWaveRider/circuit-ir-skill](https://github.com/ServolessWaveRider/circuit-ir-skill)
-- [Shagun-Balutia/Pixel-Puzzle](https://github.com/Shagun-Balutia/Pixel-Puzzle)
-- [ShigeruWakida/easyeda-agent-skills](https://github.com/ShigeruWakida/easyeda-agent-skills)
-- [StephMonjaraz/STEPHs-Revenge-Lab](https://github.com/StephMonjaraz/STEPHs-Revenge-Lab)
-- [SuruceanuIvan/MSP430Uploader](https://github.com/SuruceanuIvan/MSP430Uploader)
-- [Tail-BackShape/KiCAD-PCB-Layout-SKILL](https://github.com/Tail-BackShape/KiCAD-PCB-Layout-SKILL)
-- [Talyorpan/jlceda-sch-pcb-automation](https://github.com/Talyorpan/jlceda-sch-pcb-automation)
-- [TecAlfred/pcb-tricolor-forge](https://github.com/TecAlfred/pcb-tricolor-forge)
-- [TechRandom/autoeda-skills](https://github.com/TechRandom/autoeda-skills)
-- [Tsaiguohua/mcu-hw-workflow-skills](https://github.com/Tsaiguohua/mcu-hw-workflow-skills)
-- [VictorAntonioCayupil/AGENT-DESIGN-PCB](https://github.com/VictorAntonioCayupil/AGENT-DESIGN-PCB)
-- [WANG-ctrl-beep/pcb-design-review](https://github.com/WANG-ctrl-beep/pcb-design-review)
-- [WHFocus/WHFocus-EDA](https://github.com/WHFocus/WHFocus-EDA)
-- [WZY-boop/BeyondDRC](https://github.com/WZY-boop/BeyondDRC)
-- [Wang1988Dev/hw-wish-planner](https://github.com/Wang1988Dev/hw-wish-planner)
-- [WieHeistDu119/silksight-agent](https://github.com/WieHeistDu119/silksight-agent)
-- [WindyPro-rourou/pcb-design](https://github.com/WindyPro-rourou/pcb-design)
-- [X-zhoushujia/hardware-ai-skills](https://github.com/X-zhoushujia/hardware-ai-skills)
-- [XHR666/lceda-workbench](https://github.com/XHR666/lceda-workbench)
-- [XianYin69/EasyEDAssistant](https://github.com/XianYin69/EasyEDAssistant)
-- [XtangUser/hardware-design-mentor](https://github.com/XtangUser/hardware-design-mentor)
-- [Xylonzzz/easyeda-schematic-edit-skill](https://github.com/Xylonzzz/easyeda-schematic-edit-skill)
-- [YHLLXY/pcb-art-skill](https://github.com/YHLLXY/pcb-art-skill)
-- [YNYang2004/tang-laoshi-skill](https://github.com/YNYang2004/tang-laoshi-skill)
-- [YS-makera/zhuomo](https://github.com/YS-makera/zhuomo)
-- [Ye9137/easyeda-fast-dev](https://github.com/Ye9137/easyeda-fast-dev)
-- [YoakeLee/pinfit-eda](https://github.com/YoakeLee/pinfit-eda)
-- [Yu-xiao404/Groove46-Skill](https://github.com/Yu-xiao404/Groove46-Skill)
-- [Yvainekuozyx-la/lceda-pro-skills](https://github.com/Yvainekuozyx-la/lceda-pro-skills)
-- [Yvonne-OH/pcb-copilot](https://github.com/Yvonne-OH/pcb-copilot)
-- [ZJUZhiyuCai/kicad-routing-review](https://github.com/ZJUZhiyuCai/kicad-routing-review)
-- [ZZZZZZYKBear/Bears-skill](https://github.com/ZZZZZZYKBear/Bears-skill)
-- [Zero1683/PCB-Design-Skill](https://github.com/Zero1683/PCB-Design-Skill)
-- [ZhangStudyLife/easyeda-hardware-skill](https://github.com/ZhangStudyLife/easyeda-hardware-skill)
-- [ZhuRan3/WishPCB](https://github.com/ZhuRan3/WishPCB)
-- [aaonhub/pcb-agent-kit](https://github.com/aaonhub/pcb-agent-kit)
-- [abrar-nazib/kicad-clean-schematics-skill](https://github.com/abrar-nazib/kicad-clean-schematics-skill)
-- [ahmadherdiansyah/boardsmith](https://github.com/ahmadherdiansyah/boardsmith)
-- [ahslater-cloud/agent-bringup](https://github.com/ahslater-cloud/agent-bringup)
-- [ai-sherry-dev/guada-plugin-easyeda-pro](https://github.com/ai-sherry-dev/guada-plugin-easyeda-pro)
-- [alchaincyf/huashu-hardware](https://github.com/alchaincyf/huashu-hardware)
-- [alinvarat/skill-emc-precompliance](https://github.com/alinvarat/skill-emc-precompliance)
-- [alinvarat/skill-kicad-analyzer](https://github.com/alinvarat/skill-kicad-analyzer)
-- [alinvarat/skill-kicad-board-design](https://github.com/alinvarat/skill-kicad-board-design)
-- [alinvarat/skill-maker-showcase-site](https://github.com/alinvarat/skill-maker-showcase-site)
-- [anderswb/AB-Consult_PCB_Editor_Tools](https://github.com/anderswb/AB-Consult_PCB_Editor_Tools)
-- [andre17-hsx/kicad-scripted-pcb](https://github.com/andre17-hsx/kicad-scripted-pcb)
-- [apws/261029-codex-kicad-pcb](https://github.com/apws/261029-codex-kicad-pcb)
-- [asdffr12/easyeda-api](https://github.com/asdffr12/easyeda-api)
-- [ashishmgupta1005-blip/ProtoForge](https://github.com/ashishmgupta1005-blip/ProtoForge)
-- [ashllll/lceda-skills](https://github.com/ashllll/lceda-skills)
-- [auvorix/cupraxis](https://github.com/auvorix/cupraxis)
-- [banxia0222/kicad-bom-basic-optimizer](https://github.com/banxia0222/kicad-bom-basic-optimizer)
-- [bartpleiter/FPGC5](https://github.com/bartpleiter/FPGC5)
-- [biosshot/easyeda-copilot](https://github.com/biosshot/easyeda-copilot)
-- [bitranox/kicad-skill](https://github.com/bitranox/kicad-skill)
-- [bluzername/specs-to-pcb](https://github.com/bluzername/specs-to-pcb)
-- [c123178/easyeda-pro-production-skills](https://github.com/c123178/easyeda-pro-production-skills)
-- [c123178/jlc-forge-agent](https://github.com/c123178/jlc-forge-agent)
-- [calebpromoore-creator/Benchtop-Power-Supply](https://github.com/calebpromoore-creator/Benchtop-Power-Supply)
-- [calligraphysystems/calligraphy-pcb-foundry-skill](https://github.com/calligraphysystems/calligraphy-pcb-foundry-skill)
-- [camura-io/lceda-agent-toolbox](https://github.com/camura-io/lceda-agent-toolbox)
-- [chaccine/hardware-design-skill](https://github.com/chaccine/hardware-design-skill)
-- [chaser-star/dsh-eda-review](https://github.com/chaser-star/dsh-eda-review)
-- [chen66663/schematic-reviewer](https://github.com/chen66663/schematic-reviewer)
-- [chenyapingxyz-hub/jlc-preflight-guard](https://github.com/chenyapingxyz-hub/jlc-preflight-guard)
-- [chenyinheng/hardware-skills](https://github.com/chenyinheng/hardware-skills)
-- [chinsymbol/easyeda-impedance-diffrouting](https://github.com/chinsymbol/easyeda-impedance-diffrouting)
-- [cocokiss/autolight-eda](https://github.com/cocokiss/autolight-eda)
-- [ctresb/hardware-design-toolkit](https://github.com/ctresb/hardware-design-toolkit)
-- [cursorhu/pcb-mcu-board](https://github.com/cursorhu/pcb-mcu-board)
-- [d4sync/EasyEDA_Agent](https://github.com/d4sync/EasyEDA_Agent)
-- [daibs/easyeda-agent-skills](https://github.com/daibs/easyeda-agent-skills)
-- [daishuge/pcb-skill](https://github.com/daishuge/pcb-skill)
-- [daxiang18/jlcbuju.skill](https://github.com/daxiang18/jlcbuju.skill)
-- [dbrouste/SKILL-PCB-EASYEDA](https://github.com/dbrouste/SKILL-PCB-EASYEDA)
-- [deenqtt/hardware-pcb-design](https://github.com/deenqtt/hardware-pcb-design)
-- [denjhang/easyeda-standard-skill](https://github.com/denjhang/easyeda-standard-skill)
-- [dfggg121/eda-schematic](https://github.com/dfggg121/eda-schematic)
-- [dh118713-oss/easyeda-execution-skill](https://github.com/dh118713-oss/easyeda-execution-skill)
-- [dh118713-oss/pcb-routing-knowledge](https://github.com/dh118713-oss/pcb-routing-knowledge)
-- [dipanr705-12/my-portfolio](https://github.com/dipanr705-12/my-portfolio)
-- [dodid/jlc-selector](https://github.com/dodid/jlc-selector)
-- [does-iot/smart-hardware-engineer](https://github.com/does-iot/smart-hardware-engineer)
-- [dungnotnull/pcb-design-assistant-agent-skill](https://github.com/dungnotnull/pcb-design-assistant-agent-skill)
-- [easyeda/easyeda-api-skill](https://github.com/easyeda/easyeda-api-skill)
-- [easyeda/easyeda-cli-skill](https://github.com/easyeda/easyeda-cli-skill)
-- [easyeda/easyeda-eprj3-skill](https://github.com/easyeda/easyeda-eprj3-skill)
-- [easyeda/easyeda-format-skill](https://github.com/easyeda/easyeda-format-skill)
-- [easyeda/extension-dev-skill](https://github.com/easyeda/extension-dev-skill)
-- [easypaper-top/pcb-style-transfer](https://github.com/easypaper-top/pcb-style-transfer)
-- [edeliris/lcsc2kicad-skill](https://github.com/edeliris/lcsc2kicad-skill)
-- [eggfly/easyeda-agent-skills](https://github.com/eggfly/easyeda-agent-skills)
-- [electro-sc/Workshops-Season-2023](https://github.com/electro-sc/Workshops-Season-2023)
-- [ericshang98/hw-review](https://github.com/ericshang98/hw-review)
-- [esc5221/claude-kit](https://github.com/esc5221/claude-kit)
-- [evilchan64/EasyPCBCase](https://github.com/evilchan64/EasyPCBCase)
-- [exsheeper11-rgb/lceda-schematic-assistant](https://github.com/exsheeper11-rgb/lceda-schematic-assistant)
-- [ezrover/ESP32-AI-Agent-Skill](https://github.com/ezrover/ESP32-AI-Agent-Skill)
-- [fahmiwael/Design-PCB](https://github.com/fahmiwael/Design-PCB)
-- [far-north-tech/hardware-skills](https://github.com/far-north-tech/hardware-skills)
-- [fatjiao/pcba-supplier-review](https://github.com/fatjiao/pcba-supplier-review)
-- [flitfancy/flitrealize](https://github.com/flitfancy/flitrealize)
-- [foxsheep1214/schematic-review](https://github.com/foxsheep1214/schematic-review)
-- [full-aigc-skills/easyeda-skills](https://github.com/full-aigc-skills/easyeda-skills)
-- [furina2233/lceda-image-2-pcb](https://github.com/furina2233/lceda-image-2-pcb)
-- [fuzzy0306/jlceda-pcb-skill](https://github.com/fuzzy0306/jlceda-pcb-skill)
-- [gemma0816/jlc-circuit-skills](https://github.com/gemma0816/jlc-circuit-skills)
-- [gobyhsu/automotive-pcb-review](https://github.com/gobyhsu/automotive-pcb-review)
-- [god567-max76/lceda-design-audit-skill](https://github.com/god567-max76/lceda-design-audit-skill)
-- [googolplex1/kicad-design-skills](https://github.com/googolplex1/kicad-design-skills)
-- [guzi171/my-agent-skills](https://github.com/guzi171/my-agent-skills)
-- [gyfisavailable/SchemJenny](https://github.com/gyfisavailable/SchemJenny)
-- [haohao-0725/PCB_Layout_with_AGENT_in_KiCAD](https://github.com/haohao-0725/PCB_Layout_with_AGENT_in_KiCAD)
-- [herouu/chenke-nl2jlceda](https://github.com/herouu/chenke-nl2jlceda)
-- [hgy043/ai-pcb-workflow](https://github.com/hgy043/ai-pcb-workflow)
-- [hminhphi/kicad-pcb-workflow](https://github.com/hminhphi/kicad-pcb-workflow)
-- [hohoanganh/hw-agent-skills](https://github.com/hohoanganh/hw-agent-skills)
-- [hornej/hw-skills](https://github.com/hornej/hw-skills)
-- [huaian1124/yf-eda](https://github.com/huaian1124/yf-eda)
-- [huayangcai27/konium-hardware-analysis](https://github.com/huayangcai27/konium-hardware-analysis)
-- [hubosmart/hubo-backpack-skill](https://github.com/hubosmart/hubo-backpack-skill)
-- [hyl64/jlcmcp](https://github.com/hyl64/jlcmcp)
-- [hyuhang822-blip/kicad-sch-to-pcb](https://github.com/hyuhang822-blip/kicad-sch-to-pcb)
-- [hyxyy666/revguard](https://github.com/hyxyy666/revguard)
-- [itsmemohitjagtap/audio-amplifier-pcb-altium](https://github.com/itsmemohitjagtap/audio-amplifier-pcb-altium)
-- [jackwang988/schematic-review-expert](https://github.com/jackwang988/schematic-review-expert)
-- [jan-guenter/easyeda-pro-agent-plugin](https://github.com/jan-guenter/easyeda-pro-agent-plugin)
-- [jarvisluk/pcb-design](https://github.com/jarvisluk/pcb-design)
-- [jasper-zsh/hardware-skills](https://github.com/jasper-zsh/hardware-skills)
-- [jiachuhao3-byte/birthday-star-pcb](https://github.com/jiachuhao3-byte/birthday-star-pcb)
-- [jianghulun123/embedded_dev_flow](https://github.com/jianghulun123/embedded_dev_flow)
-- [justinfederico/STM32testPCB](https://github.com/justinfederico/STM32testPCB)
-- [jvanderberg/kicad-skills](https://github.com/jvanderberg/kicad-skills)
-- [kabidey/PCB-Superpower](https://github.com/kabidey/PCB-Superpower)
-- [kamaljavvadi16-alt/pcb-design-skill](https://github.com/kamaljavvadi16-alt/pcb-design-skill)
-- [karimf1/buck-converter](https://github.com/karimf1/buck-converter)
-- [karlsonrwa/NcprCutouts](https://github.com/karlsonrwa/NcprCutouts)
-- [kianwa/EasyEDA_SuperBuddy](https://github.com/kianwa/EasyEDA_SuperBuddy)
-- [korilla-w/hardware-design-skill](https://github.com/korilla-w/hardware-design-skill)
-- [l34rn3d/pcb-design-toolkit](https://github.com/l34rn3d/pcb-design-toolkit)
-- [laz119/pcb-design-rules](https://github.com/laz119/pcb-design-rules)
-- [lbaoyu567/lceda-embedded-board-ai-skill](https://github.com/lbaoyu567/lceda-embedded-board-ai-skill)
-- [leiyingsheng/vibe-hardware](https://github.com/leiyingsheng/vibe-hardware)
-- [lengoctuong2005/pcb-design-to-product](https://github.com/lengoctuong2005/pcb-design-to-product)
-- [levitation-well/jlc-hw-verify-skills](https://github.com/levitation-well/jlc-hw-verify-skills)
-- [lilinhan24-lab/han-easyeda-design](https://github.com/lilinhan24-lab/han-easyeda-design)
-- [lingeasy886/easyeda-pro-skills](https://github.com/lingeasy886/easyeda-pro-skills)
-- [liubihaha05/dsh-pcb-industrial-design](https://github.com/liubihaha05/dsh-pcb-industrial-design)
-- [liubihaha05/pcb-industrial-design](https://github.com/liubihaha05/pcb-industrial-design)
-- [liunian171/lceda-cli_skills](https://github.com/liunian171/lceda-cli_skills)
-- [loker11q/codex-jlc-eda-mcp](https://github.com/loker11q/codex-jlc-eda-mcp)
-- [lovely-him/easyeda-schematic-layout](https://github.com/lovely-him/easyeda-schematic-layout)
-- [lsjosdv/esp32-sch-guard](https://github.com/lsjosdv/esp32-sch-guard)
-- [lucvt001/PCB_Skills_Claude_Plugin](https://github.com/lucvt001/PCB_Skills_Claude_Plugin)
-- [lyrics0097/stem-circuit-notes-skill](https://github.com/lyrics0097/stem-circuit-notes-skill)
-- [machomochi/embedded-claude-skills](https://github.com/machomochi/embedded-claude-skills)
-- [maker114/PCB-Render-Kit](https://github.com/maker114/PCB-Render-Kit)
-- [mayurbobde486-sys/PORTFOLIO](https://github.com/mayurbobde486-sys/PORTFOLIO)
-- [mickzhuz/orcad-schematic-review-skill](https://github.com/mickzhuz/orcad-schematic-review-skill)
-- [milo598/milo-eda](https://github.com/milo598/milo-eda)
-- [mintandkiwi/precision-afe-review](https://github.com/mintandkiwi/precision-afe-review)
-- [mkz0930/lceda-pitfall-guard](https://github.com/mkz0930/lceda-pitfall-guard)
-- [mmc-cube/pcb-art-design](https://github.com/mmc-cube/pcb-art-design)
-- [moltrus/skill-script](https://github.com/moltrus/skill-script)
-- [mrgolftech/schematic-review](https://github.com/mrgolftech/schematic-review)
-- [multigram/dsh-hardware-lite](https://github.com/multigram/dsh-hardware-lite)
-- [nareshvarma1416/portfolio](https://github.com/nareshvarma1416/portfolio)
-- [naspaw/kicad-schematic-skill](https://github.com/naspaw/kicad-schematic-skill)
-- [ndsl95/EasyEDA-Mipi-Signal-differential-Skill](https://github.com/ndsl95/EasyEDA-Mipi-Signal-differential-Skill)
-- [nicolas-rabault/pcb-routing-skill](https://github.com/nicolas-rabault/pcb-routing-skill)
-- [ntupel/kicad-schematic-toolkit](https://github.com/ntupel/kicad-schematic-toolkit)
-- [ohmai-pcb/ohmai](https://github.com/ohmai-pcb/ohmai)
-- [omarfarukbadhon/Complete-Electronics-Hardware-Design-Course-2022---EsteemPCB](https://github.com/omarfarukbadhon/Complete-Electronics-Hardware-Design-Course-2022---EsteemPCB)
-- [orange227hub/eprj-guard](https://github.com/orange227hub/eprj-guard)
-- [pahanmanodya/Audio-Amplifier-PCB](https://github.com/pahanmanodya/Audio-Amplifier-PCB)
-- [patizidexiaopingtou/ai-jlceda](https://github.com/patizidexiaopingtou/ai-jlceda)
-- [paulkos-hw-lecture-notes/hardware-lecture-skills](https://github.com/paulkos-hw-lecture-notes/hardware-lecture-skills)
-- [pawan3890/Mastery-PCB-DESIGNING](https://github.com/pawan3890/Mastery-PCB-DESIGNING)
-- [pierrejay/pcb-review-skills](https://github.com/pierrejay/pcb-review-skills)
-- [pjx202/eda-preflight](https://github.com/pjx202/eda-preflight)
-- [pranavmali2005/pranavmali2005](https://github.com/pranavmali2005/pranavmali2005)
-- [praveenkumar-30726/PCB-Design](https://github.com/praveenkumar-30726/PCB-Design)
-- [punkfab/circuit-skills](https://github.com/punkfab/circuit-skills)
-- [qbwww/pdf-sch-converter](https://github.com/qbwww/pdf-sch-converter)
-- [qiao37f-design/PCB-Mentor](https://github.com/qiao37f-design/PCB-Mentor)
-- [qtfyzzl/jlceda-pro-skill](https://github.com/qtfyzzl/jlceda-pro-skill)
-- [quanhengwen/easyeda-codex-toolkit](https://github.com/quanhengwen/easyeda-codex-toolkit)
-- [quhuii-lgtm/easyeda-aicommand-skill](https://github.com/quhuii-lgtm/easyeda-aicommand-skill)
-- [radiolok/pcb-layout-skill](https://github.com/radiolok/pcb-layout-skill)
-- [raghavendran10/Raghvendran-Project-Portfolio](https://github.com/raghavendran10/Raghvendran-Project-Portfolio)
-- [rainnnnning/eda-hardware-skills](https://github.com/rainnnnning/eda-hardware-skills)
-- [raman-kumar-kheti/KiCad_Pcb_Skill](https://github.com/raman-kumar-kheti/KiCad_Pcb_Skill)
-- [recepuysal/claude-pcb-design-skill](https://github.com/recepuysal/claude-pcb-design-skill)
-- [rgdsgz/eda-gateway](https://github.com/rgdsgz/eda-gateway)
-- [rivercraftReflectEdition/board-review](https://github.com/rivercraftReflectEdition/board-review)
-- [ron2015schmitt/PCBLayoutReviewForOrCADCadence](https://github.com/ron2015schmitt/PCBLayoutReviewForOrCADCadence)
-- [roshaninoida2233-cloud/JLCEDA-AI-Designer](https://github.com/roshaninoida2233-cloud/JLCEDA-AI-Designer)
-- [roshaninoida2233-cloud/jlc-pilot](https://github.com/roshaninoida2233-cloud/jlc-pilot)
-- [ruochuawa/lceda-skill](https://github.com/ruochuawa/lceda-skill)
-- [saifubhatti/altium_design_challenge_board](https://github.com/saifubhatti/altium_design_challenge_board)
-- [sanityARO/pcb-pr-skill](https://github.com/sanityARO/pcb-pr-skill)
-- [sebasdv/estudio-ergonomico-handheld](https://github.com/sebasdv/estudio-ergonomico-handheld)
-- [sequoia-hope/boardroom](https://github.com/sequoia-hope/boardroom)
-- [settchan2003-design/AD-schematic-review-skill](https://github.com/settchan2003-design/AD-schematic-review-skill)
-- [settchan2003-design/kicad-schematic-review-skill](https://github.com/settchan2003-design/kicad-schematic-review-skill)
-- [shan-eda/aipcb](https://github.com/shan-eda/aipcb)
-- [shan-eda/eda-flow-agent](https://github.com/shan-eda/eda-flow-agent)
-- [shan-eda/pcb-art-design](https://github.com/shan-eda/pcb-art-design)
-- [shaunchokshi/kicad-happy](https://github.com/shaunchokshi/kicad-happy)
-- [shlyne/hardware-design](https://github.com/shlyne/hardware-design)
-- [shoufa56/PowerEDA-Skill](https://github.com/shoufa56/PowerEDA-Skill)
-- [sj1547139223/smart-hardware-engineer](https://github.com/sj1547139223/smart-hardware-engineer)
-- [skylucao/codex-pcb-toolkit](https://github.com/skylucao/codex-pcb-toolkit)
-- [skytide-chen/dsh-easyEDA-design-helper](https://github.com/skytide-chen/dsh-easyEDA-design-helper)
-- [snsididjdjsjsj/lceda-art2pcb](https://github.com/snsididjdjsjsj/lceda-art2pcb)
-- [spnirmal/guitar-pedal](https://github.com/spnirmal/guitar-pedal)
-- [stefanskotte/pcb-routing](https://github.com/stefanskotte/pcb-routing)
-- [studio-edul/pcb-layout-skill](https://github.com/studio-edul/pcb-layout-skill)
-- [suhayllah/asurtv_shell_motorcontrol](https://github.com/suhayllah/asurtv_shell_motorcontrol)
-- [sunzhejian/hardware-design-to-manufacturing-skill](https://github.com/sunzhejian/hardware-design-to-manufacturing-skill)
-- [sutony1/windows-ai-eda-workflow](https://github.com/sutony1/windows-ai-eda-workflow)
-- [syednahm/pcb-layout](https://github.com/syednahm/pcb-layout)
-- [tangtzh/easyeda-api-skill](https://github.com/tangtzh/easyeda-api-skill)
-- [taozai886/pcb-design-skill](https://github.com/taozai886/pcb-design-skill)
-- [teklabsdigital/hw-skills](https://github.com/teklabsdigital/hw-skills)
-- [teklabsdigital/hw-skills-examples](https://github.com/teklabsdigital/hw-skills-examples)
-- [ugeugeHigh/codex-skills-for-kicad](https://github.com/ugeugeHigh/codex-skills-for-kicad)
-- [utkarshsethi/STM32-Development-Board-for-Teaching](https://github.com/utkarshsethi/STM32-Development-Board-for-Teaching)
-- [v0id-byte/easyeda-pro-claude-skill](https://github.com/v0id-byte/easyeda-pro-claude-skill)
-- [vedh-sonawane/nfc-preview](https://github.com/vedh-sonawane/nfc-preview)
-- [violetlily/image-to-pcb-art](https://github.com/violetlily/image-to-pcb-art)
-- [vv96ll/hardware-pcb-engineering](https://github.com/vv96ll/hardware-pcb-engineering)
-- [waahai/thermolens](https://github.com/waahai/thermolens)
-- [wafchg/MyEDA-Skill](https://github.com/wafchg/MyEDA-Skill)
-- [wangkj123/usb-ir-core-agent](https://github.com/wangkj123/usb-ir-core-agent)
-- [weijia6767-lang/easyeda-sch-doctor](https://github.com/weijia6767-lang/easyeda-sch-doctor)
-- [wenqiiizwq-creator/PCB-Layout](https://github.com/wenqiiizwq-creator/PCB-Layout)
-- [wenqiiizwq-creator/schematic-review](https://github.com/wenqiiizwq-creator/schematic-review)
-- [wensedong/codex-lceda-pcb](https://github.com/wensedong/codex-lceda-pcb)
-- [worynim/easyeda-circuit-workflow](https://github.com/worynim/easyeda-circuit-workflow)
-- [wrenchInTheWorks/kicad-project-kit](https://github.com/wrenchInTheWorks/kicad-project-kit)
-- [wusezhiren/lceda-skill](https://github.com/wusezhiren/lceda-skill)
-- [x404962/Iceda-audit-modify-skill](https://github.com/x404962/Iceda-audit-modify-skill)
-- [xiao-gaga/xiangwu-jlceda-skill](https://github.com/xiao-gaga/xiangwu-jlceda-skill)
-- [xiaogusi2/jlc-eda-guard](https://github.com/xiaogusi2/jlc-eda-guard)
-- [xiaoyangjun24450/xyj-hardware-product-workflow](https://github.com/xiaoyangjun24450/xyj-hardware-product-workflow)
-- [xilingx/schematic-design-spec](https://github.com/xilingx/schematic-design-spec)
-- [xingkongtianxia/gewu-pcb-skills](https://github.com/xingkongtianxia/gewu-pcb-skills)
-- [xoxyuxu/easyeda-api-skill](https://github.com/xoxyuxu/easyeda-api-skill)
-- [xuanyushen707-max/pcb-design-engineering](https://github.com/xuanyushen707-max/pcb-design-engineering)
-- [xunhuwei-beep/all](https://github.com/xunhuwei-beep/all)
-- [xutianq999/pcb-design-skill](https://github.com/xutianq999/pcb-design-skill)
-- [xxhhwtxx/pcb-art-keychain-skill](https://github.com/xxhhwtxx/pcb-art-keychain-skill)
-- [xysx90301-code/lceda-ai-pcb-studio](https://github.com/xysx90301-code/lceda-ai-pcb-studio)
-- [yangdongwei193/idea-to-hardware](https://github.com/yangdongwei193/idea-to-hardware)
-- [yangweishi223/pinbridge](https://github.com/yangweishi223/pinbridge)
-- [yangzhaoxu411/chip-netlist-skill](https://github.com/yangzhaoxu411/chip-netlist-skill)
-- [ybq755/easyeda-api-service](https://github.com/ybq755/easyeda-api-service)
-- [yhl886468-lgtm/AI-easyeda](https://github.com/yhl886468-lgtm/AI-easyeda)
-- [yi178/easyeda-design-agent](https://github.com/yi178/easyeda-design-agent)
-- [youoshin0614/easyeda-pro-hw-review](https://github.com/youoshin0614/easyeda-pro-hw-review)
-- [yuan666-yuan/jlcda-craftsman](https://github.com/yuan666-yuan/jlcda-craftsman)
-- [yuan666-yuan/lceda-pro-skill](https://github.com/yuan666-yuan/lceda-pro-skill)
-- [yuanfeng5721/hardware-design-skill](https://github.com/yuanfeng5721/hardware-design-skill)
-- [yufeiyufei888/electronic-design-skills-toolkit](https://github.com/yufeiyufei888/electronic-design-skills-toolkit)
-- [zealllot/jlc-fab](https://github.com/zealllot/jlc-fab)
-- [zhangjiangbo3-maker/pcb-project-assistant](https://github.com/zhangjiangbo3-maker/pcb-project-assistant)
-- [zhangyvchen99-art/engineering-autonomy](https://github.com/zhangyvchen99-art/engineering-autonomy)
-- [zhbi98/pcb-layout-design](https://github.com/zhbi98/pcb-layout-design)
-- [zhenboyeye-dotcom/dsh-easyeda-official](https://github.com/zhenboyeye-dotcom/dsh-easyeda-official)
-- [zhou294/boardpact](https://github.com/zhou294/boardpact)
-- [zhoushoujianwork/easyeda-agent](https://github.com/zhoushoujianwork/easyeda-agent)
-- [zhr1008/hardware-design-skills](https://github.com/zhr1008/hardware-design-skills)
-- [zhuangzard/pcbpilot](https://github.com/zhuangzard/pcbpilot)
-- [ziqidennisliu/lceda-hardware-skill](https://github.com/ziqidennisliu/lceda-hardware-skill)
-- [zqlzuishuai/jlc-dfm-doctor](https://github.com/zqlzuishuai/jlc-dfm-doctor)
-- [zyua678/eda-schematic-workflow](https://github.com/zyua678/eda-schematic-workflow)
+- [12549298/lceda-cadence-library-converter](https://github.com/12549298/lceda-cadence-library-converter/blob/34b027943ff9251aff669b6182580ada3ccdf663/README.md#L78) 排除 · Cadence 库提取，不迁移板级线路与约束
+- [1837620622/ad-psim-pcb](https://github.com/1837620622/ad-psim-pcb/blob/4f98276bfd93a4a8ffd1d12922f92e8aca29efe8/README.md#L14) 排除 · 面向 AD、KiCad 和 PSIM
+- [1999AZZAR/pcb-skill](https://github.com/1999AZZAR/pcb-skill/blob/40c9df3edaf5628849118c9f28803c3537364fe9/README.md#L5) 排除 · 原生驱动 KiCad 9
+- [2044260170/easyeda](https://github.com/2044260170/easyeda/blob/b9bffca2075590dca36dbe423961c580b96a971d/README.md#L10) 保留 · EasyEDA 从轮廓和弧段识别铺铜并协同放置
+- [2411824-boop/skill_create_PCB-](https://github.com/2411824-boop/skill_create_PCB-/blob/0bcdb1f4707320028fc299ef21ad1ee1d0430a8c/SKILL.md#L3) 排除 · KiCad 四层自动布线
+- [384799250-create/controller-board-codesign-agent](https://github.com/384799250-create/controller-board-codesign-agent/blob/57bd0ff16beae90a7f4f7d2dc06ac45319c688ff/README.md#L19) 保留 · 主控协同设计给出嘉立创原生 PCB2
+- [395819927/flyback-aux-power-agent-skill](https://github.com/395819927/flyback-aux-power-agent-skill/blob/97bf9970e177f795630a5d4db334fc1770150ae1/README.md#L10) 保留 · 反激电源的原生板设计及隔离审查
+- [682012/jlc-eprj3-doctor](https://github.com/682012/jlc-eprj3-doctor/blob/7938b94ebbfcb32e4cc4777b2207eef10444013b/README.md#L17) 保留 · 原生变更前后网络与焊盘差异，供布局审计
+- [6bzd6/esp32-min-system-ai-skill](https://github.com/6bzd6/esp32-min-system-ai-skill/blob/f675ef9bc620b5a77969802ea7eadf7f152c3741/README.md#L13) 保留 · ESP32 生成用例含布局与板框
+- [732857315/skill_circuit-board-design](https://github.com/732857315/skill_circuit-board-design/blob/71ee36d39cae9c92db14b6620e55f2f9b76e187c/README.md#L3) 排除 · KiCad 专用
+- [89745123/AIPCB](https://github.com/89745123/AIPCB/blob/52ef393ad6f8decbb56c9bbc615b50ce1f226627/README.md#L5) 保留 · 许愿流程接嘉立创 CLI 与原生工程，待查板级能力
+- [AAAclc/SchFirm](https://github.com/AAAclc/SchFirm/blob/60829307d4b850364d74ed4abdc248be4dd033cc/README.md#L149) 排除 · 原理图与固件脚号核对
+- [AKARSH-SAHAYA/eda-review](https://github.com/AKARSH-SAHAYA/eda-review/blob/813e7b5a5186f66b8c299faaedc41ca79d79256f/README.md#L14) 排除 · KiCad ERC、DRC 和工程审查
+- [Abdul-Hakim88/ESP32-With-2-USB-C-s](https://github.com/Abdul-Hakim88/ESP32-With-2-USB-C-s/blob/3fa5bf6856373455b09332bef605f59f4b3aa79a/README.md#L1) 排除 · 双 USB-C ESP32-S3 单板作品
+- [Aki-Autumn/jlc-easyeda-pro-skill](https://github.com/Aki-Autumn/jlc-easyeda-pro-skill/blob/c1f37cf801cd56a0ae954df4192bce07a4f2abed/README.md#L16) 保留 · 专业版 CLI 工艺规则含线宽线距和焊环
+- [Ani579/OP-AMP-MOTOR-DRIVER-SCH](https://github.com/Ani579/OP-AMP-MOTOR-DRIVER-SCH/blob/5732f006f62d536a20bfba6a92e1bdfb369a80ea/README.md#L5) 排除 · KiCad 电机驱动案例
+- [Annmlo/JLC_CLI_SKILL](https://github.com/Annmlo/JLC_CLI_SKILL/blob/3f506859660c2749620db336941ffb276c8dcacc/README.md#L3) 排除 · 仅检查工具连通
+- [Archangel1101/OpenPCB-Skill](https://github.com/Archangel1101/OpenPCB-Skill/blob/823253e180838db265eac3afa06757ca5c9b5e19/README.md#L34) 排除 · 温湿度计摆位建议未见嘉立创接口
+- [Arclight262/operating-jlceda-pro](https://github.com/Arclight262/operating-jlceda-pro/blob/f404d21a120384743e5daca46f0e8a9fc5d2cda5/README.md#L38) 保留 · 嘉立创桌面操作涵盖板图与版面一致性
+- [Arctic2520/lceda-antenna-design](https://github.com/Arctic2520/lceda-antenna-design/blob/b28607a21442f02f11d868dfd56e65c5367527ca/README.md#L6) 保留 · 天线板边净空与馈线参考地
+- [Artree021/kicad-easyeda-pcb](https://github.com/Artree021/kicad-easyeda-pcb/blob/23143de112a917a98358e75bb3a5ff3316e7ec73/README.md#L9) 保留 · KiCad 到 EasyEDA 迁移，保留目标端处理
+- [Ash-P-T/PCB-BUSINESS-CARD](https://github.com/Ash-P-T/PCB-BUSINESS-CARD/blob/f19f179b3474a0cd867cabcd33e98653f64c1914/README.md#L2) 排除 · EasyEDA 名片作品
+- [Ausanx/modular-schematic-layout](https://github.com/Ausanx/modular-schematic-layout/blob/932e73cfd34d6ed25be62defc2454067d819fb2f/README.md#L58) 保留 · PCB 施工与线宽核算接嘉立创 CLI
+- [AvatarSD/KiSkill](https://github.com/AvatarSD/KiSkill/blob/b27ce9e0f7bee10ef6dd606baabcbaf0c3c1eecc/README.md#L61) 排除 · KiCad 专用布局
+- [Battingchart300/ai-pcb-design-skill](https://github.com/Battingchart300/ai-pcb-design-skill/blob/f6b2bdccbc89f9e3c682c8bcf0d9d27be92cb3f3/README.md#L97) 排除 · KiCad 特定语法与版本
+- [BhavyaMunnam/PCB-DESIGNING](https://github.com/BhavyaMunnam/PCB-DESIGNING/blob/b1f2f3eccd1d1a4b0d790e1a282c6e0817cef437/README.md#L3) 排除 · 个人 PCB 实践作品集
+- [BryndellTorio/Sample-Layout](https://github.com/BryndellTorio/Sample-Layout/blob/c2ebe3cc313a655de02199481260ff5db65f48da/IMX6-Sample-Layout.zip) 排除 · 内层归档含 Gerber/RD0193-00597-PC_LAYER1.art 等单板制造图
+- [C29999/pcb-jlc-design](https://github.com/C29999/pcb-jlc-design/blob/4edad07cd6373760203b91ffe635fb96b2980971/README.md#L51) 保留 · PCB 布局、层叠、差分、布线与铜
+- [C29999/pcb-jlc-design.2.0](https://github.com/C29999/pcb-jlc-design.2.0/blob/a2593558b42ec54337fa9f43dc6c36a527c90f4f/README.md#L31) 保留 · 嘉立创板级原生绘制与回读
+- [CK-Consulting/kicad-happy](https://github.com/CK-Consulting/kicad-happy/blob/e19683d1b5696fb720baacc89627186900fb5875/README.md#L8) 排除 · KiCad 设计评审
+- [Cao150702/sentence2pcb](https://github.com/Cao150702/sentence2pcb/blob/6691f074d269972c056ef713a2ceb505ac10b017/README.md#L17) 保留 · CLI 覆盖原理图和 PCB，仅参考设计阶段
+- [CaryLover/schematic-style](https://github.com/CaryLover/schematic-style/blob/3534624c3983d9708b926af02e6ecbcc612fbe7b/README.md#L3) 保留 · 嘉立创原理图审查向 PCB 交接关键回路布局约束
+- [Cerwor/jlc-k230-lushan-pi](https://github.com/Cerwor/jlc-k230-lushan-pi/blob/3974ec84f27d5778d90c9d6e45035e576bdca65a/README.md#L3) 排除 · K230 视觉与屏幕开发
+- [Chensl2007/easyeda-schematic-review](https://github.com/Chensl2007/easyeda-schematic-review/blob/f60f0ce1b9c51ef227a0641e42340ecb34fe5fc8/README.md#L3) 排除 · 转板前原理审查
+- [Chenzhouhui/lceda-pro-design](https://github.com/Chenzhouhui/lceda-pro-design/blob/44bbe8e5125d84c1eabf281b2ca4e92cb8c6e620/README.md#L20) 保留 · 布局分区、机械约束与回流
+- [Chr0mium24/lceda-schematic-skill](https://github.com/Chr0mium24/lceda-schematic-skill/blob/d300017d14e7e42e106a270f44e55e4cd19922ab/README.md#L3) 排除 · 专业版原理重画审查
+- [CreasarVictory0626/lceda-native-flow](https://github.com/CreasarVictory0626/lceda-native-flow/blob/8be2409d61354e8b62c10edfcc8960e3cd0925d7/README.md#L29) 保留 · 需求编译到可编辑原生板
+- [DRayen10/AC-to-DC-converter-PCB-Design-with-KiCad](https://github.com/DRayen10/AC-to-DC-converter-PCB-Design-with-KiCad/blob/93980c5e4e9c09f0fda3265ef284d63980890a14/README.md#L2) 排除 · KiCad 电源转换板示例
+- [DaCapo7/easyeda-agent-toolkit](https://github.com/DaCapo7/easyeda-agent-toolkit/blob/25136e5fabc73d39c0d071aa4baad050cc30583b/README.md#L8) 保留 · 嘉立创 Python 与 PowerShell 工具含 PCB 同步
+- [Daiwei191413/heypcb-circuit-skills](https://github.com/Daiwei191413/heypcb-circuit-skills/blob/7aa7a26ab0a2321caa310a2ee13dd4f98600c380/README.md#L3) 排除 · 参考板布局手册未见嘉立创专用入口
+- [Daiwei191413/schematic-trace-review](https://github.com/Daiwei191413/schematic-trace-review/blob/cab7090cb84ad23ff6d34fb0a068d22b13775ed8/README.md#L3) 排除 · OrCAD 脚网复核
+- [Davidzw211/pcb-assembly-map](https://github.com/Davidzw211/pcb-assembly-map/blob/ac07505dd4815a02b5bf966d2257f09f95c78480/README.md#L19) 排除 · Gerber 和 BOM 装配图，未见摆位求解
+- [DevanandhiniB/SpO-Sensor-PCB-Design-using-KiCad](https://github.com/DevanandhiniB/SpO-Sensor-PCB-Design-using-KiCad/blob/5db680673df74a66c3b9ece0a0e260c3ca98ff75/README.md#L7) 排除 · KiCad 血氧检测实例
+- [Devon202507/allegro-netlist-docs](https://github.com/Devon202507/allegro-netlist-docs/blob/002697106a511578acdea054bd9b1a273f4cafa6/README.md#L3) 排除 · Cadence 连接器针脚文档排版
+- [DickChen1992/cl-review-hw](https://github.com/DickChen1992/cl-review-hw/blob/eb92422d1c57aba8d32943fc069c9a941c0b882f/README.md#L3) 排除 · OrCAD 原理图
+- [EdgarJOJOP/easyeda-api-skill](https://github.com/EdgarJOJOP/easyeda-api-skill/blob/368b89721d60953dcd230301e94b0f256cf03a48/README.md#L38) 保留 · EasyEDA 通道连通与阻塞诊断
+- [FaijulMesbha/diylc-control](https://github.com/FaijulMesbha/diylc-control/blob/ec1b49ad9f3b42a84139614ea86635fe71d493dc/README.md#L3) 排除 · DIY Layout Creator 平台
+- [FaijulMesbha/easyeda-control](https://github.com/FaijulMesbha/easyeda-control/blob/48892b4f12751cfb4aa46f238d6474d579be3f59/README.md#L11) 保留 · EasyEDA 标准版 PCB JSON 读写，仅作格式参考
+- [FelixxGou/WishBoard](https://github.com/FelixxGou/WishBoard/blob/2eac263218839247acec65e8f6f2827c1e6e716f/README.md#L41) 保留 · 需求摘要关联叠层、布局和布线任务
+- [FlashLukas/AaltoPCBskill](https://github.com/FlashLukas/AaltoPCBskill/blob/f7e528c4272a2a44e11ee7b1dd838464db0693ac/README.md#L8) 排除 · KiCad 工作流
+- [Floatw007/hardware-review-skills](https://github.com/Floatw007/hardware-review-skills/blob/46c413037e531a53f083805440417098f6ffad89/README.md#L7) 保留 · 嘉立创布局和 EMC 评审
+- [Fubaiiiii/pcb-design-skill](https://github.com/Fubaiiiii/pcb-design-skill/blob/7e4395eabca30a00e464181d04893ad32786ca16/README.md#L26) 排除 · 通用工艺和 JLCPCB 制造约束，未见嘉立创 EDA 实现
+- [Fukochann/EasyEDA-Guard](https://github.com/Fukochann/EasyEDA-Guard/blob/625ee766aa0cb820ded61ab6aafcb670c9842027/README.md#L15) 保留 · 检出误用内层的线路
+- [GeneKong/kicad-skills](https://github.com/GeneKong/kicad-skills/blob/37714019658db9c188c0ebe42d5cd5dab95f9e2b/README.md#L3) 排除 · KiCad 10 专用
+- [Gitclonein/Embedded-Projects-in-PECSA-robotics](https://github.com/Gitclonein/Embedded-Projects-in-PECSA-robotics/blob/8f40c6fb59609c9447301f07cca3bd3657ddd9a4/README.md#L3) 排除 · 个人嵌入式项目集
+- [Gongqibin/lceda-ai-hardware-skill](https://github.com/Gongqibin/lceda-ai-hardware-skill/blob/86f2683d6adf1ce85cb136344b01fe5746ba4877/README.md#L31) 排除 · 仅原理图摆放插件
+- [HDHh666/WireProof](https://github.com/HDHh666/WireProof/blob/2b024df43db22e083eb947292104b2fbe75f02f9/README.md#L3) 排除 · 跨板线束针孔核验
+- [HQU-AIot/skill-lcsc-component-selection](https://github.com/HQU-AIot/skill-lcsc-component-selection/blob/6fed42a60ec41b72dcb07a47ad3c6a160a9a8912/README.md#L3) 排除 · 选型和报价
+- [HUPOWANGLAOSHIBAN/jlc-preflight](https://github.com/HUPOWANGLAOSHIBAN/jlc-preflight/blob/61dc1398b14ee767ac8d352b153fb0bbaf011d5e/README.md#L5) 排除 · BOM 与电源网络命名审查，未见布局处理
+- [Haddad974/engineering-council-skill](https://github.com/Haddad974/engineering-council-skill/blob/05cc4083bfb772810c1d81d7fb39885bd8e8b413/README.md#L5) 排除 · 工程决策评议框架
+- [HaoyangPing0324/drawio-research-skill](https://github.com/HaoyangPing0324/drawio-research-skill/blob/caf700bf783bc88e0f797202dd3c0354546c6c61/README.md#L2) 排除 · Draw.io 科研插图
+- [HariHaran445/PCB-Designing-projects-using-Altium](https://github.com/HariHaran445/PCB-Designing-projects-using-Altium/blob/21ad3212a9033131ce24bf4efb6d96dee0a46d20/4_Channel_Relay/4channelrelay.PrjPcb#L1) 排除 · Altium 四路继电器单板工程
+- [Hassan-Hameed-786/Torch-Circuit-](https://github.com/Hassan-Hameed-786/Torch-Circuit-/blob/b3f1adc320769346314be54417aec68a0b22cde2/README.md#L3) 排除 · 手电单板
+- [Helan-Princess14/Servo-Tester-PCB](https://github.com/Helan-Princess14/Servo-Tester-PCB/blob/5efbe09d7365fad3ab90881b0823022d9589486e/README.md#L2) 排除 · 舵机测试板练习
+- [HoaXQuill/lceda-layout-skill](https://github.com/HoaXQuill/lceda-layout-skill/blob/ac919066462cb6e32692c0d3d21dbbdc22c76353/README.md#L7) 保留 · 嘉立创工程级设计，衍生自 staystrongluo，按同族处理
+- [Hongjun1-RGB/jlcpcb-schematic-ai-generator](https://github.com/Hongjun1-RGB/jlcpcb-schematic-ai-generator/blob/6ca41f815fead93dc4304eb82ab0dc2a9b98eae5/README.md#L41) 排除 · 原理图布局与连接
+- [Ibook000/jlc-easyeda-design](https://github.com/Ibook000/jlc-easyeda-design/blob/0110d68aabc7d4bb60fd62a894b48c765ee2b59d/README.md#L3) 保留 · 原理功能分区用于生成 PCB 布局
+- [IntelligentElectron/universal-netlist](https://github.com/IntelligentElectron/universal-netlist/blob/a02ddfd04ec3ffceaf08cbfc6d0b8622b3265b1d/README.md#L23) 排除 · 面向 Altium、Cadence 和 KiCad 网表
+- [JIANG-JIAZHENG/opencode-jlceda-drawbot-CN-](https://github.com/JIANG-JIAZHENG/opencode-jlceda-drawbot-CN-/blob/4dc17c0b51a935b6f0291ad5280d6981f8848869/instructions.md#L6) 保留 · 自然语言控制嘉立创 PCB、DRC 与覆铜
+- [JMVoid/easyeda-api-skill](https://github.com/JMVoid/easyeda-api-skill/blob/7fc56163b6765af92e9b50712e965d3285c4f173/README.md#L12) 保留 · EasyEDA Pro PCB 源文件格式，仅作接口参考
+- [Jean-Valjean-dev/lceda-review](https://github.com/Jean-Valjean-dev/lceda-review/blob/9ee8f778af246a5ad8a18f445ca2fb7f47dbc2d2/README.md#L108) 排除 · 明确仅原理图
+- [JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill](https://github.com/JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill/blob/4277a53d8a23950ee234a9cbb6519590c690aa00/README.md#L25) 保留 · 生理信号板布局、布线和 DRC
+- [Jiemanosh/cardpcb-anime-brutalist](https://github.com/Jiemanosh/cardpcb-anime-brutalist/blob/8d3cc22ee1e901fb4e5cc12f25d0d6073dd22a5f/README.md#L3) 排除 · 艺术卡视觉构图
+- [Jigyasa14122004/KiCAD-555-timer-PCB](https://github.com/Jigyasa14122004/KiCAD-555-timer-PCB/blob/64229f61426aa28748dfc7d3026777b72f0be0e5/README.md#L2) 排除 · KiCad 555 定时器个例
+- [Joho6666/schematic-replication](https://github.com/Joho6666/schematic-replication/blob/e883e76ca19c1a447d581e52d05bb159d12625db/README.md#L3) 排除 · 图片复刻原理图
+- [Ju11u5/acquisition-verify](https://github.com/Ju11u5/acquisition-verify/blob/4b2db0a38cc5b752c84c4edf8d4e87eb785c91ac/README.md#L1) 排除 · 传感器采集诊断
+- [Just4Chen/lceda-design-review-agent](https://github.com/Just4Chen/lceda-design-review-agent/blob/214962a592e26c06cf582c90cdd44c89c4cbbb86/README.md#L11) 保留 · 嘉立创板级数据与规则审查
+- [JustBricker/easyeda-pro](https://github.com/JustBricker/easyeda-pro/blob/88f86a0f6fc2e1281831782fc253d648e6263ccf/README.md#L3) 保留 · 嘉立创原生格式只读渲染，辅助布局核查
+- [Kayden-Lee-2025/kayden-embedded-agent-skills](https://github.com/Kayden-Lee-2025/kayden-embedded-agent-skills/blob/9421d001a26151428822f82b34112f2c04e62099/README.md#L23) 保留 · 包含 lceda-pcb-review
+- [Keegankei/easyeda-schematic-style](https://github.com/Keegankei/easyeda-schematic-style/blob/b18604763c45dd82d8994d5433f65afc4863424a/README.md#L4) 排除 · 原理图可读性
+- [Keitark/pcba-design-skills](https://github.com/Keitark/pcba-design-skills/blob/d41e9996f052016727403236cf0f7476f8f23a1b/README.md#L125) 排除 · 通用 PCBA 团队示例偏 KiCad，未见嘉立创入口
+- [Kendery/suny-jlceda-pro](https://github.com/Kendery/suny-jlceda-pro/blob/33cdcf92f1662e083b9db8a1ae4bb8c988ab234b/README.md#L15) 保留 · 机械与分区预布局
+- [Kononenko-K/KiCad-Engineering](https://github.com/Kononenko-K/KiCad-Engineering/blob/1508d79c82da75a3312f97f4fe61fa6569b899ce/README.md#L3) 排除 · KiCad 工作流
+- [LDO75/Moy_EDA](https://github.com/LDO75/Moy_EDA/blob/b81d8381fdc1a5986af4d77632ff34e922d2e66a42e52709fd6ae982ebd25264/README.md#L7) 保留 · 优先接口、关键回路与回流，再对齐
+- [LIHONGTAO-design/lab-research-skills](https://github.com/LIHONGTAO-design/lab-research-skills/blob/22c3d9cd931dfff38a47b1e2e0c68a9b1fc38bc0/README.md#L29) 保留 · jlc-eda-rule-automation 含 PCB 审查
+- [La-pluma0829/jlc-map-pcb-skill](https://github.com/La-pluma0829/jlc-map-pcb-skill/blob/55d7556b2081216a7b2e864adff8d057e0ef0e8c/README.md#L3) 排除 · 地图艺术
+- [LakshBhilawe/Potfolio](https://github.com/LakshBhilawe/Potfolio/blob/e45cd0a36d50806e82b111247811a26313ed3615/index.html#L6) 排除 · 电子工程师个人主页
+- [Lakshmi-priya938/PCB-FABRICATION](https://github.com/Lakshmi-priya938/PCB-FABRICATION/blob/c6a9e050f7326e292a485ba90bdbfb88425ae5dc/README.md#L4) 排除 · PCB 制造工作坊
+- [LeonhardtHUST/leonskill-easyeda-project-analysis](https://github.com/LeonhardtHUST/leonskill-easyeda-project-analysis/blob/f84bb1ca7e30208a7630218b8de53249b2938739/README.md#L14) 保留 · 提取板框、走线和过孔几何
+- [Lgun-code/easyeda-to-kicad-zero-drc](https://github.com/Lgun-code/easyeda-to-kicad-zero-drc/blob/442b05ca9986b87fcfe0bd2566d950c117d7a8a2/README.md#L15) 排除 · 向 KiCad 写入转换规则，目标平台不符
+- [LightningFlashEvE/light-easyeda-circuit-skill](https://github.com/LightningFlashEvE/light-easyeda-circuit-skill/blob/9a5a16067c4fcbd2ac462c5fdcc9ca41937e074b/SKILL.md#L3) 保留 · EasyEDA 原理与 PCB 工作流
+- [Lihuaderek/nfc-campus-card-pcb-skill](https://github.com/Lihuaderek/nfc-campus-card-pcb-skill/blob/19a0dea70454f8891aa6eebabb462d5c7dbc6abc/README.md#L13) 保留 · NFC 校园卡线圈及避让过孔布局专例
+- [LnYo-Cly/eda-to-easyeda-skill](https://github.com/LnYo-Cly/eda-to-easyeda-skill/blob/3bffb68882e797b8b9fa9f034b120d5688f95c3e/README.md#L10) 保留 · 导入原生工程修复板绑定与封装映射
+- [LonelyQAQ/bom-sourcing](https://github.com/LonelyQAQ/bom-sourcing/blob/c901dedd5ef166098df1cd55007b0db159612761/README.md#L3) 排除 · BOM 淘宝比价
+- [Lostsory/easyeda-pro-skill](https://github.com/Lostsory/easyeda-pro-skill/blob/e1f6b4cf0fb41584ae8ba0c8ef3241bf0aa1e091/README.md#L3) 保留 · 原生 PCB 规则检查
+- [LuweiLiao/pcb-agent-kit](https://github.com/LuweiLiao/pcb-agent-kit/blob/f32c614849ac8173a02b5f73784e9d7b9cc66ef5/README.md#L16) 保留 · 次选后端支持 EasyEDA Pro
+- [LuweiLiao/pcb-design](https://github.com/LuweiLiao/pcb-design/blob/ac4bf7dc8641b6aec1816f0c7da99f75ee3b964c/README.md#L11) 保留 · 比较完整路径、回流与结构，待核对 jlceda-pcb 同族
+- [Lway-ai/circuit-draw](https://github.com/Lway-ai/circuit-draw/blob/28a3c6d2f428d236d0ddb49d5e1d014639a6ed58/README.md#L5) 排除 · 绘制噪声源符号
+- [MDSIXONE/OpenEDA-Skill](https://github.com/MDSIXONE/OpenEDA-Skill/blob/1c69ee0d2be8b650298caa0e54402cdadcc74c7a/README.md#L44) 保留 · 机械协同提取孔与接口，尚属计划
+- [Matthew-Laplace/schematic-readability](https://github.com/Matthew-Laplace/schematic-readability/blob/ef6fd7d7c3c86a2ae9d0eaeb4640cc4f61a9ea51/README.md#L3) 排除 · 原理图可读性
+- [Maxpeng59/Claude-pcb-design-skill](https://github.com/Maxpeng59/Claude-pcb-design-skill/blob/edd28767ea7f902ebdb95de989f9031aa0338952/README.md#L68) 排除 · 输出渲染和网表，留给用户在 LCEDA 完成
+- [MeteorCodes/easyeda-pro-cli](https://github.com/MeteorCodes/easyeda-pro-cli/blob/afaafdc03166b1a8faef134d6fce209b0019e17f/README.md#L6) 保留 · 嘉立创 CLI 与 MCP 读写 PCB
+- [Mini-Touch/pcb-layout](https://github.com/Mini-Touch/pcb-layout/blob/fd42dbc0f0b3719a50ec4e448043b0c4fa6ab1a6/README.md#L3) 排除 · KiCad 工作流
+- [Molinzzj/general-pcb-routing-skills](https://github.com/Molinzzj/general-pcb-routing-skills/blob/12ab8277b802232bef92dd38312647c6a09c0e2a/README.md#L13) 排除 · 已移除平台特性，仅保留通用原则
+- [Muhtashim489/Custom-based-Arduino-Uno-R3](https://github.com/Muhtashim489/Custom-based-Arduino-Uno-R3/blob/b3cc58da8cb357121e081d83a3495fc68cccaf9c/README.md#L2) 排除 · Arduino 单板练习
+- [NAVEENKUMARGUDE333/12V-to-5V-DC-Power-Supply-Converter-PCB](https://github.com/NAVEENKUMARGUDE333/12V-to-5V-DC-Power-Supply-Converter-PCB/blob/b4d30a7ca8e8d1f8e2f47462db64f64ecc9e4b83/README.md#L3) 排除 · 12V 降压案例
+- [NAVEENKUMARGUDE333/AC-to-DC-5V-Power-Supply-PCB](https://github.com/NAVEENKUMARGUDE333/AC-to-DC-5V-Power-Supply-PCB/blob/021531f9504009c52a1f49e01ac9eab5801dc1ae/README.md#L7) 排除 · PCB 挑战电源板作品
+- [Natchpai/Hardware-Copilot](https://github.com/Natchpai/Hardware-Copilot/blob/087ffb1b07d2cc2126c595f549f746343a04d9b1/README.md#L3) 排除 · KiCad 10 工作流
+- [NingZiXi/jlceda-art-pcb](https://github.com/NingZiXi/jlceda-art-pcb/blob/39029a328ff70e5b59e9c8a3fa8318e2b87165be/README.md#L30) 排除 · 角色艺术板矢量装饰
+- [NingZiXi/jlceda-board-flow](https://github.com/NingZiXi/jlceda-board-flow/blob/1dfbfb431693a6e14fec8cef0e67e8f5dd8d552f/README.md#L3) 保留 · 专业版全流程手工走线
+- [Novin3dp/claude-KiCad-pcb-designer-skill](https://github.com/Novin3dp/claude-KiCad-pcb-designer-skill/blob/90ca2236794b77c56a2f0f5b7b517bb24d737465/README.md#L3) 排除 · KiCad 工作流
+- [OHNope/AutoKiCad](https://github.com/OHNope/AutoKiCad/blob/238c270794f6e047caf599c6986dae62a042a9fc/README.md#L9) 排除 · KiCad 工作流
+- [ObitoLambo/pcb-design-review-skill](https://github.com/ObitoLambo/pcb-design-review-skill/blob/035702b348ff96b87a9422299a6c1bcae406353e/README.md#L11) 排除 · KiCad 解析
+- [Oweik/pcb-art-easyeda](https://github.com/Oweik/pcb-art-easyeda/blob/e5f1999fd304ad23dcab6e4cd51ddb244ca87ac1/README.md#L5) 排除 · 分层艺术图案
+- [PaiJiang153/pcb-smt-viewer](https://github.com/PaiJiang153/pcb-smt-viewer/blob/8054f9819eea49fd63d31483da125effaee24a91/README.md#L24) 保留 · 解析专业版封装与焊盘，供摆位复核
+- [QiuYi111/PCB-Bot](https://github.com/QiuYi111/PCB-Bot/blob/a5d3ae7f51a8682283a26677916ac004700d23cf/README.md#L3) 排除 · KiCad 路由
+- [REX97496/lingshu-pcb-agent-toolkit](https://github.com/REX97496/lingshu-pcb-agent-toolkit/blob/276cbd439c17c747ee7026b8150ec687d2caf574/README.md#L6) 保留 · 嘉立创板框、布线和 DRC
+- [Refrayn/lceda-power-review-skill](https://github.com/Refrayn/lceda-power-review-skill/blob/5fcc7b795487d7b716b7324efb37a27d3a1dfd0e/README.md#L20) 保留 · 供电、USB 与布局规则
+- [RicardoZXXX/easyeda-designer-skill](https://github.com/RicardoZXXX/easyeda-designer-skill/blob/84ca849a7a2e32e13da5418a55c0fe49b4c5097d/README.md#L17) 保留 · 嘉立创布局布线操作指南
+- [Riven-Huang/hardware-design-review-skill](https://github.com/Riven-Huang/hardware-design-review-skill/blob/8fc936e0cfc89545f1614a984462b858c9b58cb7/README.md#L8) 保留 · 原生板图及审查数据
+- [RoodsBurger/eagle-pcb-studio](https://github.com/RoodsBurger/eagle-pcb-studio/blob/8114363fb620118ed53aa69e55e4d7ce314608bf/README.md#L3) 排除 · EAGLE 与 Fusion 工作流
+- [Ruthvik-reddy-A/PCB-design-projects](https://github.com/Ruthvik-reddy-A/PCB-design-projects/blob/42f8a82b630917b6c51023677a687ff63e737272/README.md#L10) 排除 · 个人 PCB 项目集
+- [SPIDER-zl/coppertwin](https://github.com/SPIDER-zl/coppertwin/blob/341409f217e24acc2313114f692ebd2cd4b84875/README.md#L26) 保留 · eprj3 实铜、过孔、走线和焊盘解析，支持 SI/PI 分析
+- [SPNithya/Pcb-design-with-kicad](https://github.com/SPNithya/Pcb-design-with-kicad/blob/b07eb65ade394138f3a21ec1828876cb6c80744b/README.md#L2) 排除 · KiCad 工作流
+- [SUNWEBOKO/lceda-pcb-skill](https://github.com/SUNWEBOKO/lceda-pcb-skill/blob/14e209bcbd354a268c424a22a37c86c1965fb73b/lceda-pcb/SKILL.md#L3) 保留 · 原生 CLI 双层与四层布局及量化验收
+- [SUTD-SPACE-BAR/Claude-PCBReview](https://github.com/SUTD-SPACE-BAR/Claude-PCBReview/blob/82bff416e60f57bb1906ae1cdfc79b09ec335617/README.md#L3) 排除 · KiCad 工作流
+- [Saadbel37/pcb-design-workflow](https://github.com/Saadbel37/pcb-design-workflow/blob/f14cf626c08d54d40c694d8fc7882c0eb2593607/README.md#L3) 排除 · KiCad 与 Altium 工作流
+- [SamHengg/THUPCBskill](https://github.com/SamHengg/THUPCBskill/blob/41fcf41cb03c00e24420b046205c99c0a9b8da16/README.md#L3) 保留 · EasyEDA Pro 刚性板设计
+- [Satianpong-Ded/Hydroponic_PCB](https://github.com/Satianpong-Ded/Hydroponic_PCB/blob/356f57164ff7cd6f9b3a0d82ede83f458fffed27/README.md#L5) 排除 · EasyEDA 水培单板案例
+- [Satrajit17/Tiny-Solar-Power-Supply](https://github.com/Satrajit17/Tiny-Solar-Power-Supply/blob/16afd8d2d790281580b3c4a0471829eaac4f26fe/README.md#L12) 排除 · KiCad 小型电源实例
+- [ScottJeong/altium-claude-skills](https://github.com/ScottJeong/altium-claude-skills/blob/586ca3db7a9ee3dc5935c38a0a89c7704b6b6b1f/README.md#L6) 排除 · Altium 专用 PCB 放置
+- [SeaHi-Mo/jlc-hw-skills](https://github.com/SeaHi-Mo/jlc-hw-skills/blob/db517e123da38661a39e418a8c8d49731ef9308c/README.md#L81) 保留 · 板框分区、电源、线路和测试点
+- [Seahan1/kicad-agent](https://github.com/Seahan1/kicad-agent/blob/f1798ab69ead04c71d36209e785a5d2aef12d365/README.md#L3) 排除 · KiCad 原理图
+- [Seobuk/pcb-step-slim](https://github.com/Seobuk/pcb-step-slim/blob/f9edd63e718b83c2f3b72a3f51acc803c7019741/README.md#L5) 排除 · STEP 装配简化
+- [Sepehr-dev632/pcb-agent-playbook](https://github.com/Sepehr-dev632/pcb-agent-playbook/blob/29992d71f11a17d67a652dabaf8c4088fb4063fc/README.md#L5) 保留 · EasyEDA Pro 四层板经验，仅作方法参考
+- [ServolessWaveRider/circuit-ir-skill](https://github.com/ServolessWaveRider/circuit-ir-skill/blob/de14ac4753ecb799151975f75487fb8e3d822e27/README.md#L157) 排除 · 明确未做 PCB 优化
+- [Shagun-Balutia/Pixel-Puzzle](https://github.com/Shagun-Balutia/Pixel-Puzzle/blob/c9817302b2bcea068a3ee739488a80078421ee12/README.md#L3) 排除 · 硬件游戏项目
+- [ShigeruWakida/easyeda-agent-skills](https://github.com/ShigeruWakida/easyeda-agent-skills/blob/ce1589bdf8341b536b811dbac7cc1fb64735fcc2/README.md#L7) 排除 · 通用桥与连接帮助，未见布局流程
+- [StephMonjaraz/STEPHs-Revenge-Lab](https://github.com/StephMonjaraz/STEPHs-Revenge-Lab/blob/0f5a233ca1dbf8f6e569fe442860787d4be9a904/phase-0_fundamentals/01_schematic_and_board/README.md#L17) 保留 · DRC前重新填充铜区，再查断网和间距
+- [SuruceanuIvan/MSP430Uploader](https://github.com/SuruceanuIvan/MSP430Uploader/blob/1499654b007a87ae1f17783a1eb4d68cc042cd08/README.md#L3) 排除 · 自定义引导加载与编程，不涉及板上铜几何
+- [Tail-BackShape/KiCAD-PCB-Layout-SKILL](https://github.com/Tail-BackShape/KiCAD-PCB-Layout-SKILL/blob/94786a4d09f94db93cf30810e33082fc1538f049/kicad-pcb-layout-skill/SKILL.md#L32) 保留 · 现有铜区、已布线和锁定封装作为布局约束
+- [Talyorpan/jlceda-sch-pcb-automation](https://github.com/Talyorpan/jlceda-sch-pcb-automation/blob/208b39dab9fe1d879b1a5d4eb09c2f05d314f42b/README.md#L60) 保留 · 原理图导入后追查过孔旧网及DRC缓存
+- [TecAlfred/pcb-tricolor-forge](https://github.com/TecAlfred/pcb-tricolor-forge/blob/821a5a7c3c98f9617fa2ad370bc37010f6f603ae/README.md#L3) 排除 · 装饰板三色分层，不处理功能网连通
+- [TechRandom/autoeda-skills](https://github.com/TechRandom/autoeda-skills/blob/8c1c8679070a6a347e589a764b9f5788d8a90ff5/README.md#L32) 保留 · 设计流程包含真实铜层走线和审计
+- [Tsaiguohua/mcu-hw-workflow-skills](https://github.com/Tsaiguohua/mcu-hw-workflow-skills/blob/8d67c9bf9aeb859a9e24aa9675a04cb3bf1f963e/README.md#L23) 保留 · 按层数防止碎地，再调用FreeRouting
+- [VictorAntonioCayupil/AGENT-DESIGN-PCB](https://github.com/VictorAntonioCayupil/AGENT-DESIGN-PCB/blob/283dca19f11f58d22121749c7462142e45f73a3d/README.md#L37) 保留 · 连续地平面及微带线计算手册
+- [WANG-ctrl-beep/pcb-design-review](https://github.com/WANG-ctrl-beep/pcb-design-review/blob/061841f5d254f56fa931658c66034baff667af95/README.md#L5) 保留 · 检查回流、去耦、端接与参考平面
+- [WHFocus/WHFocus-EDA](https://github.com/WHFocus/WHFocus-EDA/blob/5490e7a67254d7622e63d3851e993b056da8ee6d/README.md#L41) 保留 · 按芯片手册规划孔位和铺铜，属建议类
+- [WZY-boop/BeyondDRC](https://github.com/WZY-boop/BeyondDRC/blob/34969d77c8f7a685161e2eb5087af72bd4029705/README.md#L13) 保留 · 关注孤铜、晶振下方走线与异常转角
+- [Wang1988Dev/hw-wish-planner](https://github.com/Wang1988Dev/hw-wish-planner/blob/f68e4f02ab900c4e032682c7535e07779f858469/README.md#L96) 保留 · 交付差分与射频走线检查清单，需手工复核
+- [WieHeistDu119/silksight-agent](https://github.com/WieHeistDu119/silksight-agent/blob/6c793f8e1499df2530a215c3c1d29ab8cfb6e7ec/README.md#L3) 排除 · 丝印精修与视觉审查，不提供电气路由依据
+- [WindyPro-rourou/pcb-design](https://github.com/WindyPro-rourou/pcb-design/blob/7230049be8a9b4e41b720a0f9eeea79599ff9840/README.md#L3) 保留 · 包含布线方法与验收判据
+- [X-zhoushujia/hardware-ai-skills](https://github.com/X-zhoushujia/hardware-ai-skills/blob/fdb3603975f804f4c0c0bedcaf4b6b5e5db3edc4/README.md#L24) 排除 · 只做布局并交给工程师，明确排除自动布线与铺铜
+- [XHR666/lceda-workbench](https://github.com/XHR666/lceda-workbench/blob/494f3d6c19e6c016205127cf732e7fc13d7bb80f/README.md#L7) 排除 · 艺术板层掩膜和CLI验收流程，未见电气铜路策略
+- [XianYin69/EasyEDAssistant](https://github.com/XianYin69/EasyEDAssistant/blob/60df517f53abb9cd75fe14b3a1e0836b2dae4ed1/README.md#L40) 保留 · 写入人工线段前检查异网干涉
+- [XtangUser/hardware-design-mentor](https://github.com/XtangUser/hardware-design-mentor/blob/eb8fff2aa59c8dc40642dc3488978a126c93fde1/README.md#L3) 保留 · 硬件导师给出布线和打板前复核步骤，由用户执行
+- [Xylonzzz/easyeda-schematic-edit-skill](https://github.com/Xylonzzz/easyeda-schematic-edit-skill/blob/b050c3beba6e86663c29e2785d200160eb18b750/README.md#L3) 排除 · 原理图绘制与整理，无板级铜路依据
+- [YHLLXY/pcb-art-skill](https://github.com/YHLLXY/pcb-art-skill/blob/cd4de26cd2580e7c6c1bdd719eadde0b065870de/SKILL.md#L3) 排除 · 仅制作无电路美术板
+- [YNYang2004/tang-laoshi-skill](https://github.com/YNYang2004/tang-laoshi-skill/blob/f8a2924136a938da16d11c6bbf4c4d991ac6badb/README.md#L83) 保留 · 结合环路面积、地平面分割和去耦距离排查EMI
+- [YS-makera/zhuomo](https://github.com/YS-makera/zhuomo/blob/1e24dc1b504e04e1a73398d000c4aa0bebd8604c/README.md#L30) 保留 · 对照去耦两端的直线距离和实际走线长度
+- [Ye9137/easyeda-fast-dev](https://github.com/Ye9137/easyeda-fast-dev/blob/84765eb09e48619581dc2445d643c43509a7ef25/README.md#L106) 排除 · 桥接性能基准明确未测自动布线及制造验收
+- [YoakeLee/pinfit-eda](https://github.com/YoakeLee/pinfit-eda/blob/e0393454f9b6527b8ce81208d65aa23b16600b2b/README.md#L2) 排除 · 替代料与引脚兼容检查，不属板级路由
+- [Yu-xiao404/Groove46-Skill](https://github.com/Yu-xiao404/Groove46-Skill/blob/e27eb4789f6788bcac53d3ab0f8be381117e5525/README.md#L34) 排除 · 唱机配件和单面铜图案装配，无通用电气布线规则
+- [Yvainekuozyx-la/lceda-pro-skills](https://github.com/Yvainekuozyx-la/lceda-pro-skills/blob/3954622816e10310086e307baad61d51e7b5396a/README.md#L35) 保留 · 审板报告可定位具体焊盘和走线，适合复核取证
+- [Yvonne-OH/pcb-copilot](https://github.com/Yvonne-OH/pcb-copilot/blob/ac378762beea68081956f4c48f2d9e5b18a31479/README.md#L29) 保留 · 双层A星及过孔生成，按脚回读并比对Gerber
+- [ZJUZhiyuCai/kicad-routing-review](https://github.com/ZJUZhiyuCai/kicad-routing-review/blob/d157b369c75b6907347601fed899dc9d95646787/README.md#L3) 保留 · 以显式约束和可追踪证据评审走线
+- [ZZZZZZYKBear/Bears-skill](https://github.com/ZZZZZZYKBear/Bears-skill/blob/0055c990580f70d21485632ea4f85919915b1768/README.md#L3) 保留 · 小尺寸无刷驱动板的布线与供电检查，板型有限
+- [Zero1683/PCB-Design-Skill](https://github.com/Zero1683/PCB-Design-Skill/blob/b8e5dd76ae1666e0e459246bba98dc2617d6839b/README.md#L33) 保留 · 将布线纳入独立阶段及工程进度复核
+- [ZhangStudyLife/easyeda-hardware-skill](https://github.com/ZhangStudyLife/easyeda-hardware-skill/blob/679346dac826947a1f2b82bbb86c9830c3050b0b/README.md#L29) 保留 · 独立副本试布，布局任务保留正式板原走线
+- [ZhuRan3/WishPCB](https://github.com/ZhuRan3/WishPCB/blob/ea7bf870e988805bff4946572536699c4227ff4d/README.md#L29) 保留 · 隔离工程验证焊盘走线、保存和重开回读
+- [aaonhub/pcb-agent-kit](https://github.com/aaonhub/pcb-agent-kit/blob/168ca51c18583d1c519925583e64bb04a9fb9057/README.md#L16) 排除 · 明确不改板或布线，侧重检查与交付文件
+- [abrar-nazib/kicad-clean-schematics-skill](https://github.com/abrar-nazib/kicad-clean-schematics-skill/blob/49447349a5b15001c9e2880d232bde355bca64da/README.md#L1) 排除 · 文档定义为原理图清理，不含板级走线
+- [ahmadherdiansyah/boardsmith](https://github.com/ahmadherdiansyah/boardsmith/blob/a47cafff0f452267191c5f4367ea9f6ee461f830/README.md#L14) 保留 · 逐条手工规划走线，供比较非自动路由策略
+- [ahslater-cloud/agent-bringup](https://github.com/ahslater-cloud/agent-bringup/blob/e1362cd2ee182ad205480c8a9a49f661eaa4590b/README.md#L44) 排除 · 此处route是Inkscape原理图制图工作流
+- [ai-sherry-dev/guada-plugin-easyeda-pro](https://github.com/ai-sherry-dev/guada-plugin-easyeda-pro/blob/766291d7d117e939d3971c2e3af34493edb3cbc3/README.md#L7) 排除 · 重新封装官方CLI技能，未给独立走线策略
+- [alchaincyf/huashu-hardware](https://github.com/alchaincyf/huashu-hardware/blob/efb28c811b350b143c9d9b496f2477fa71f2ffce/README.md#L165) 排除 · 图片笔触追踪生成装饰线，非电气连接
+- [alinvarat/skill-emc-precompliance](https://github.com/alinvarat/skill-emc-precompliance/blob/e971e854257af78c22339b8761348463f8aa0cb2/README.md#L3) 保留 · EMC预审涉及地平面与去耦
+- [alinvarat/skill-kicad-analyzer](https://github.com/alinvarat/skill-kicad-analyzer/blob/01253374bc2bf24fe008099bac3825f34e590e69/README.md#L3) 保留 · 从板图与Gerber追踪网络并复核电气与制造检查
+- [alinvarat/skill-kicad-board-design](https://github.com/alinvarat/skill-kicad-board-design/blob/a71268d8643c26e0738934d989323f5350941492/README.md#L3) 保留 · PCB布局及信号完整性计算，作为约束参考
+- [alinvarat/skill-maker-showcase-site](https://github.com/alinvarat/skill-maker-showcase-site/blob/c5e37f2001fb677f47d2954583457644d82c1632/README.md#L3) 排除 · 个人展示网站构建与修复
+- [anderswb/AB-Consult_PCB_Editor_Tools](https://github.com/anderswb/AB-Consult_PCB_Editor_Tools/blob/d85f39e16654e164ff583ee085c1bf3a3d1631d2/README.md#L41) 保留 · Allegro形状及板前检查，可补铜区状态核查
+- [andre17-hsx/kicad-scripted-pcb](https://github.com/andre17-hsx/kicad-scripted-pcb/blob/31db824e19e04b8a8327d8f57c2c7f961ee88813/README.md#L6) 保留 · 脚本化设计提供路由几何检查器
+- [apws/261029-codex-kicad-pcb](https://github.com/apws/261029-codex-kicad-pcb/blob/b341ee06362254747e177455912b2d7658c299ae/README.adoc#L9) 排除 · 板族工作环境说明，未给具体布线和铺铜判据
+- [asdffr12/easyeda-api](https://github.com/asdffr12/easyeda-api/blob/f6f9a87ff54cecac129e687ccc26b4d0d6cb53bb/README.md#L8) 排除 · 通用EasyEDA API技能包，未定位独立布线策略
+- [ashishmgupta1005-blip/ProtoForge](https://github.com/ashishmgupta1005-blip/ProtoForge/blob/f94bfe54f07eec5bdd38e0562402d6287cc5ec07/README.md#L15) 保留 · Freerouting后补地铜的组合流程
+- [ashllll/lceda-skills](https://github.com/ashllll/lceda-skills/blob/173ba2f7fd0f705fc36856efc6381c961022c9a7/README.md#L12) 保留 · 支持SES增量回导和多类PCB布局布线，需与上游去重
+- [auvorix/cupraxis](https://github.com/auvorix/cupraxis/blob/69f2de2817370fd7b67b68647a4949f7b438321d/README.md#L7) 保留 · 列出KiCad与Freerouting工具组合，方法需查子文档
+- [banxia0222/kicad-bom-basic-optimizer](https://github.com/banxia0222/kicad-bom-basic-optimizer/blob/9b4906d4589d7ed8d329db7041b8de3dce3b2e70/README.md#L8) 排除 · 优化贴片换料与喂料器费用
+- [bartpleiter/FPGC5](https://github.com/bartpleiter/FPGC5/blob/997e6c76d0a7cc3baccf58df9134d76f9d4c71e4/README.md#L5) 排除 · FPGA计算机实例介绍，未给走线规则
+- [biosshot/easyeda-copilot](https://github.com/biosshot/easyeda-copilot/blob/86a3d434b981427174e0ef5d7b6eb68ad2961a98/README.md#L36) 保留 · RF板级信号路径工作流可供布局回读参考
+- [bitranox/kicad-skill](https://github.com/bitranox/kicad-skill/blob/79782075cb4618a01756b6b3bc7bce9486524d56/README.md#L9) 保留 · 不依赖pcbnew的板级路由和局部修改
+- [bluzername/specs-to-pcb](https://github.com/bluzername/specs-to-pcb/blob/b924144d1a96bf42a0492be8b6df5d6fcba99337/README.md#L8) 保留 · 规格文档到自动布线板和复核图
+- [c123178/easyeda-pro-production-skills](https://github.com/c123178/easyeda-pro-production-skills/blob/fe7581d68f579c6315aeb578912035f920501c1a/README.md#L56) 保留 · 程序写孔线后重开重铺，处理连通缓存假通过
+- [c123178/jlc-forge-agent](https://github.com/c123178/jlc-forge-agent/blob/984b6fc69be2a8a4afc6126654f49aaadd1c4e51/SKILL.md#L20) 保留 · 限定产品类型生成PCB，作为小板样例候选
+- [calebpromoore-creator/Benchtop-Power-Supply](https://github.com/calebpromoore-creator/Benchtop-Power-Supply/blob/218340f27b08382062dc132a9840f1b9af19c290/README.md#L12) 排除 · 台式电源机内导线选材，非PCB铜线计算
+- [calligraphysystems/calligraphy-pcb-foundry-skill](https://github.com/calligraphysystems/calligraphy-pcb-foundry-skill/blob/16e10b2d79ca5a0a43e5b6e4d6caa23a0d8b0616/README.md#L1) 保留 · 明确提供确定性KiCad路由与可执行评审
+- [camura-io/lceda-agent-toolbox](https://github.com/camura-io/lceda-agent-toolbox/blob/9c4b822339970d5116a338ca175233b44cf5959b/README.md#L10) 保留 · 检查过孔制程和去耦、晶振走线缺陷
+- [chaccine/hardware-design-skill](https://github.com/chaccine/hardware-design-skill/blob/0ae7c27f4f98a76944dbc5f932c241cd7b0678cd/README.md#L39) 保留 · 先布局评审再确认进入布线，属流程参考
+- [chaser-star/dsh-eda-review](https://github.com/chaser-star/dsh-eda-review/blob/9e0f0caaa04d51b54c36c18ea832ec173244dca2/README.md#L14) 保留 · 对工程线宽、过孔、铺铜进行几何检查
+- [chen66663/schematic-reviewer](https://github.com/chen66663/schematic-reviewer/blob/4a78bdc86700e23487e53077be59cbd1cc2f5f63/README.md#L1) 排除 · 仅原理图审查
+- [chenyapingxyz-hub/jlc-preflight-guard](https://github.com/chenyapingxyz-hub/jlc-preflight-guard/blob/8fbf11f4bc037ad56aaedd6db8fe5280462d5aee/README.md#L8) 保留 · 识别核心供电去耦与网络分裂
+- [chenyinheng/hardware-skills](https://github.com/chenyinheng/hardware-skills/blob/0af715063fac13795273fdeb5d1b0a0c12fc3ac0/README.md#L80) 排除 · PCB布局审核和EMC预检列为征集项，尚无此处实现依据
+- [chinsymbol/easyeda-impedance-diffrouting](https://github.com/chinsymbol/easyeda-impedance-diffrouting/blob/f3896b6c0c52b8f32d9b658782b024a4d7914f71/README.md#L2) 保留 · 差分布线与阻抗处理技能，需后续查看规则脚本
+- [cocokiss/autolight-eda](https://github.com/cocokiss/autolight-eda/blob/26eac6230875d31fce09231b0d69aa18e4a347df/README.md#L5) 排除 · 核心是车灯电源拓扑、器件应力与降额，PCB交给外部工作流
+- [ctresb/hardware-design-toolkit](https://github.com/ctresb/hardware-design-toolkit/blob/a7f2aa860bbf696152cead9d5dd34c566836f752/README.md#L79) 保留 · 明确使用Freerouting及Java的自动布线工具链
+- [cursorhu/pcb-mcu-board](https://github.com/cursorhu/pcb-mcu-board/blob/84e8f508df92644542a0892c535b17abe8205b53/README.md#L3) 排除 · 四层开发板接口测试实例，未给独立布线方法
+- [d4sync/EasyEDA_Agent](https://github.com/d4sync/EasyEDA_Agent/blob/bdbd90e79e66a0394ec2a2b98ea02ad5041dda96/README.md#L11) 保留 · 声明采用手工45度走线，需核查执行脚本
+- [daibs/easyeda-agent-skills](https://github.com/daibs/easyeda-agent-skills/blob/d099228188cfd7ec4f49475234a62ecdfa5f0f85/README.md#L96) 保留 · 排查新放过孔在DRC中未接通的情况
+- [daishuge/pcb-skill](https://github.com/daishuge/pcb-skill/blob/f94a2e9453aee1442a2965805b3e8f33a91c6a04/README.md#L4) 保留 · 硬件全流程含布线与验证
+- [daxiang18/jlcbuju.skill](https://github.com/daxiang18/jlcbuju.skill/blob/3be33d002d5f74296ec3992b240d5cfc7a8af1c7/README.md#L7) 保留 · 多层分批落线、内电层铺铜与地孔缝合
+- [dbrouste/SKILL-PCB-EASYEDA](https://github.com/dbrouste/SKILL-PCB-EASYEDA/blob/b7be3c1d6367e05e9eaafeb18a2b9c1e703ddde1/README.md#L15) 保留 · 估算线长、路由覆盖与局部拥堵
+- [deenqtt/hardware-pcb-design](https://github.com/deenqtt/hardware-pcb-design/blob/da6d39db15775d3a0b24d4fba2fa7f584cc563bc/README.md#L6) 保留 · 板级流程涵盖布局和走线
+- [denjhang/easyeda-standard-skill](https://github.com/denjhang/easyeda-standard-skill/blob/695eb11bb95173790362f7339f75d19e1a4385d9/README.md#L3) 保留 · 标准版双层布线与铜区处理，需区分专业版格式
+- [dfggg121/eda-schematic](https://github.com/dfggg121/eda-schematic/blob/3f4b00c0a13e83e6c928a1f5f304292298cb9b7e/README.md#L3) 排除 · SVG原理图导线渲染，非PCB铜层路径
+- [dh118713-oss/easyeda-execution-skill](https://github.com/dh118713-oss/easyeda-execution-skill/blob/a34bc743ac3d6d664a17dafad63a55e704f4a218/README.md#L33) 排除 · 声明调用成功与布线合格的区别，未给实际判据
+- [dh118713-oss/pcb-routing-knowledge](https://github.com/dh118713-oss/pcb-routing-knowledge/blob/13a9cee427fd5f247e0ebfde1cbc3524ac9e634c/README.md#L9) 保留 · 将原理图语义转换为板级执行约束及检查
+- [dipanr705-12/my-portfolio](https://github.com/dipanr705-12/my-portfolio/blob/f06c976afdd35505d1e1c75aa18bd11ed0055850/README.md#L1) 排除 · 作品展示站
+- [dodid/jlc-selector](https://github.com/dodid/jlc-selector/blob/dcfffe48c63392abe38bcba5297584863cdd8537/README.md#L1) 排除 · 器件选型与查询工具
+- [does-iot/smart-hardware-engineer](https://github.com/does-iot/smart-hardware-engineer/blob/1db6c91927173aa04849e46d8e9766afd2d1f05b/SKILL.md#L13) 保留 · 每次写入独立回读，针对网络与DRC的验收流程
+- [dungnotnull/pcb-design-assistant-agent-skill](https://github.com/dungnotnull/pcb-design-assistant-agent-skill/blob/c3540d07f889789dc1ad3eb8386c8877694a3d21/README.md#L14) 保留 · 对布线、供电和信号完整性评分
+- [easyeda/easyeda-api-skill](https://github.com/easyeda/easyeda-api-skill/blob/1f841b5c931da104c0428385c14e9ec7c2f28b8d/README.md#L5) 排除 · API开发文档包，未见专门铜区策略
+- [easyeda/easyeda-cli-skill](https://github.com/easyeda/easyeda-cli-skill/blob/0bbcd31e0903db6b4ca2db35129d8a68fea27bb0/README.md#L5) 排除 · 通用客户端CLI接入说明
+- [easyeda/easyeda-eprj3-skill](https://github.com/easyeda/easyeda-eprj3-skill/blob/594be6ebd1febc3001fd3aa3787eba7ffbd37b47/README.md#L5) 保留 · 通过显式布局布线生成并检查原生目录工程
+- [easyeda/easyeda-format-skill](https://github.com/easyeda/easyeda-format-skill/blob/c0ffeb4bcc03047bb32d88db9faed24e5ebcad30/README.md#L56) 保留 · 底层过孔与焊盘文件构造，可作为格式适配参考
+- [easyeda/extension-dev-skill](https://github.com/easyeda/extension-dev-skill/blob/d9148cba524149d17afcbfd196fab3226a8df5da/README.md#L5) 排除 · 插件开发和类型查询
+- [easypaper-top/pcb-style-transfer](https://github.com/easypaper-top/pcb-style-transfer/blob/424ce536ff89b9ca888f88d7ad814d5605032d63/README.md#L15) 保留 · 不同轮次的走线对照案例，可作风格评估参考
+- [edeliris/lcsc2kicad-skill](https://github.com/edeliris/lcsc2kicad-skill/blob/d620e4f8da191d3cd068c8cd847d2be1ff11d065/README.md#L5) 排除 · 器件库转换，侧重符号与封装
+- [eggfly/easyeda-agent-skills](https://github.com/eggfly/easyeda-agent-skills/blob/67ab3ad40d0387b6cafaabd8c5585f353b315ebe/README.md#L25) 排除 · 通过网络标签连接原理图导线
+- [electro-sc/Workshops-Season-2023](https://github.com/electro-sc/Workshops-Season-2023/blob/9add1fb6505b8e3726e1e4feb82946742c57b886/README.md#L29) 排除 · KiCad工作坊幻灯片目录，未见可执行布线方法
+- [ericshang98/hw-review](https://github.com/ericshang98/hw-review/blob/e8178341b6d0f299aa939886a18cdfe3bb845a59/README.md#L7) 排除 · 原理图至固件引脚与器件核查
+- [esc5221/claude-kit](https://github.com/esc5221/claude-kit/blob/6ecf90bfd97ecb5ea470dd3ddbc6c9965402e363/README.md#L8) 排除 · 提示协议、文档和原理图工具集合，无板级路线依据
+- [evilchan64/EasyPCBCase](https://github.com/evilchan64/EasyPCBCase/blob/76d43393b608e1a62c166de28b6ec9708d30dc6e/README.md#L3) 排除 · 依据PCB设计外壳
+- [exsheeper11-rgb/lceda-schematic-assistant](https://github.com/exsheeper11-rgb/lceda-schematic-assistant/blob/a48cc067e57c4a94b550677f605e97de792f1ef5/README.md#L12) 排除 · SVG原理图和分组指引，未确认板级铜路算法
+- [ezrover/ESP32-AI-Agent-Skill](https://github.com/ezrover/ESP32-AI-Agent-Skill/blob/2ac9564cb7851535e43c26535dc279b1e33f12c0/README.md#L3) 排除 · ESP32嵌入式开发助手，未见板级布线检查
+- [fahmiwael/Design-PCB](https://github.com/fahmiwael/Design-PCB/blob/a1629ae6df71f21d73e9a7ce2446f2765cbc6f81/README.md#L2) 保留 · 描述含布线及制造输出的PCB案例，方法需深查
+- [far-north-tech/hardware-skills](https://github.com/far-north-tech/hardware-skills/blob/5a25eb1e15afe3cf93d126eb5144bf6aa1f43fb00504d3bd0afb1967160d87c5/README.md#L10) 保留 · 复核电流路径、采样、去耦和布线
+- [fatjiao/pcba-supplier-review](https://github.com/fatjiao/pcba-supplier-review/blob/a32d50221ade192d1aef9a30bd1fc1a4a4688a4f/README.md#L169) 保留 · 供应商审查覆盖功率走线、过孔和EMI环路
+- [flitfancy/flitrealize](https://github.com/flitfancy/flitrealize/blob/ca86a92f5ea74d35394593888a78b881d9d629d4/README.md#L26) 保留 · 产品开发流程包含PCB走线和后续工程判断
+- [foxsheep1214/schematic-review](https://github.com/foxsheep1214/schematic-review/blob/963d61dc0d9670a45508b00db6036483ff318115/README.md#L25) 排除 · 明确将PCB布局布线等工作另行移交
+- [full-aigc-skills/easyeda-skills](https://github.com/full-aigc-skills/easyeda-skills/blob/ad45a665857063cbc519c81246a17f3f23b424ae/README.md#L41) 保留 · 内置路由器网络和规则设置，仅作对比，不能用作自有算法
+- [furina2233/lceda-image-2-pcb](https://github.com/furina2233/lceda-image-2-pcb/blob/05837cf1bbd182b94ce4a132fdbfa30d85769379/SKILL.md#L3) 排除 · 限无功能图片艺术板
+- [fuzzy0306/jlceda-pcb-skill](https://github.com/fuzzy0306/jlceda-pcb-skill/blob/603af982502ac65ce2956cbf026ceb872f71c7eb/README.md#L9) 排除 · MCP操作入口和人工修改计划，未看到独立路由判据
+- [gemma0816/jlc-circuit-skills](https://github.com/gemma0816/jlc-circuit-skills/blob/73fa3c654139b702e0d0ae2091360aa137c25e31/README.md#L3) 保留 · 支持PCB布局布线及DRC
+- [gobyhsu/automotive-pcb-review](https://github.com/gobyhsu/automotive-pcb-review/blob/3ee4acb18a6ceebfef338e71acdcc5863d481673/README.md#L3) 保留 · 车载保护板开尔文取样、回流和热核查
+- [god567-max76/lceda-design-audit-skill](https://github.com/god567-max76/lceda-design-audit-skill/blob/f4ad3c65071a8d98d8143582e67d65e0a55c24d2/README.md#L5) 排除 · 关注电路语义和上电故障，非几何连通处理
+- [googolplex1/kicad-design-skills](https://github.com/googolplex1/kicad-design-skills/blob/a3e79c19d1eb3b8779af214d7052a40130936308/README.md#L9) 保留 · KiCad子技能明确负责布局、走线和清理
+- [guzi171/my-agent-skills](https://github.com/guzi171/my-agent-skills/blob/25ad4170f63dc1bfa10623a57edbcb9808e723a6/README.md#L17) 保留 · 脚本复核整板线宽及过孔
+- [gyfisavailable/SchemJenny](https://github.com/gyfisavailable/SchemJenny/blob/73347ad84349fd1203f339522ee6a2be60884647/README.md#L3) 排除 · 原理图重建、搬运与修改
+- [haohao-0725/PCB_Layout_with_AGENT_in_KiCAD](https://github.com/haohao-0725/PCB_Layout_with_AGENT_in_KiCAD/blob/5096ac03dda7cc4438d9ad5e9a3d2481e923d11f/README.md#L10) 保留 · 先核布局可布性，再进入路由
+- [herouu/chenke-nl2jlceda](https://github.com/herouu/chenke-nl2jlceda/blob/e7d06abbd5f732d5e3f307590c05c16ea80d4f85/README.md#L20) 排除 · 工作流重点是tscircuit导入与DFM，未见独立走线策略
+- [hgy043/ai-pcb-workflow](https://github.com/hgy043/ai-pcb-workflow/blob/1d0799c7a76a84039f0488a53f5dce07ac8bac8d/README.md#L4) 保留 · 嘉立创BOM到自动布线及调优交付
+- [hminhphi/kicad-pcb-workflow](https://github.com/hminhphi/kicad-pcb-workflow/blob/7d457ccd2f8246f9cb9e9ef71db79e9de0bae45d/README.md#L10) 保留 · 实际案例按规划手工布线后复核DRC
+- [hohoanganh/hw-agent-skills](https://github.com/hohoanganh/hw-agent-skills/blob/115d26b994fbeb9a24c633d1507bec12f265338f/README.md#L11) 保留 · 包含DDR布局审查，适合高速约束研究
+- [hornej/hw-skills](https://github.com/hornej/hw-skills/blob/63385863cc28ca94658282262a2c3a9404511bdd/README.md#L18) 保留 · 设计复核涵盖接地和板间接口
+- [huaian1124/yf-eda](https://github.com/huaian1124/yf-eda/blob/a5be069ee4a93a9463f61b7be75ca12ac7627db8/README.md#L3) 排除 · 原理图按页和图元定位差异
+- [huayangcai27/konium-hardware-analysis](https://github.com/huayangcai27/konium-hardware-analysis/blob/3093695c8c964fe71ec30359de40d553e8ed8bf4/README.md#L3) 排除 · Altium原理图脚网与固件配置核对
+- [hubosmart/hubo-backpack-skill](https://github.com/hubosmart/hubo-backpack-skill/blob/0e94d7082ee37c202e21c183fe7383cf93b12327/README.md#L18) 保留 · Freerouting外挂与Java运行时
+- [hyl64/jlcmcp](https://github.com/hyl64/jlcmcp/blob/5e53ddaa07e1763de6c1b17a82aafa2cb1476d4b/README.md#L88) 保留 · MCP可落线、加孔和撤销，属执行适配
+- [hyuhang822-blip/kicad-sch-to-pcb](https://github.com/hyuhang822-blip/kicad-sch-to-pcb/blob/3e99216f7682820ea4192ee9db5d8f27b557753b/README.md#L43) 保留 · 生成PCB并自动布线，分别跟踪DRC与未连接
+- [hyxyy666/revguard](https://github.com/hyxyy666/revguard/blob/ac768ab0787f30a9e314b7f2fceb3f5c0e468cdd/README.md#L18) 保留 · 改版对比导入前后PCB网表和新增违规
+- [itsmemohitjagtap/audio-amplifier-pcb-altium](https://github.com/itsmemohitjagtap/audio-amplifier-pcb-altium/blob/80c041e1d6db7ff044fed19e4d64393d6f4c6ada/README.md#L35) 排除 · 提到模拟走线，但明确未上传板图，缺少可核铜层依据
+- [jackwang988/schematic-review-expert](https://github.com/jackwang988/schematic-review-expert/blob/4e7755465c5662faf48ec1e9b5f31257e7c343e6/README.md#L3) 排除 · 原理图手册证据核对
+- [jan-guenter/easyeda-pro-agent-plugin](https://github.com/jan-guenter/easyeda-pro-agent-plugin/blob/8c85189ae6a88dfb245f6f89d3ad3719527d69d2/README.md#L238) 保留 · 子技能覆盖层叠、回流、走线和DRC
+- [jarvisluk/pcb-design](https://github.com/jarvisluk/pcb-design/blob/273c5bc1c0bec12d4b9ec8c5c1a32ff9abc88eb9/README.md#L13) 保留 · 脱离特定CAD核对布局几何与回流
+- [jasper-zsh/hardware-skills](https://github.com/jasper-zsh/hardware-skills/blob/a44bd3e8ae5819237012b6463e979ea1c128adf2/README.md#L18) 排除 · 复用官方eprj3技能，避免重复计入新策略来源
+- [jiachuhao3-byte/birthday-star-pcb](https://github.com/jiachuhao3-byte/birthday-star-pcb/blob/4424aee89b119adc75fe7af6c1b3b55c362b08dd/README.md#L54) 保留 · 星图板背面电池预留与铜线、孔位检查，限案例
+- [jianghulun123/embedded_dev_flow](https://github.com/jianghulun123/embedded_dev_flow/blob/eda9e415307812c9b791c1670f9b63d1e4d50971/README.md#L14) 排除 · 通用嵌入式工作流与工具透传，未给布线专用判据
+- [justinfederico/STM32testPCB](https://github.com/justinfederico/STM32testPCB/blob/ca7c0e43bcf4de8b5d89bc8de19c535842534875/README.md#L2) 排除 · MCU原理图与布局练习项目，缺少布线策略说明
+- [jvanderberg/kicad-skills](https://github.com/jvanderberg/kicad-skills/blob/7837f97c91f2444a5dc067e3811e9762ac91b7db/README.md#L12) 保留 · 覆铜载流、发热与返回路径评审
+- [kabidey/PCB-Superpower](https://github.com/kabidey/PCB-Superpower/blob/edfa671dceaf057da84905ab654174e3da38212f/README.md#L40) 保留 · SomRoute自动布线调度
+- [kamaljavvadi16-alt/pcb-design-skill](https://github.com/kamaljavvadi16-alt/pcb-design-skill/blob/75e96ace227ca32ac953b224a0db0c86e485bdb0/README.md#L4) 保留 · 按实际层叠核算阻抗并自动布线
+- [karimf1/buck-converter](https://github.com/karimf1/buck-converter/blob/18d1bf308c9a557ec301ed585d3766230a9cbffd/README.md#L19) 保留 · 两版同步降压板对照输入回路与反馈噪声
+- [karlsonrwa/NcprCutouts](https://github.com/karlsonrwa/NcprCutouts/blob/32960e0194711a4a2d9d405e02ba948452a96b59/README.md#L3) 排除 · Allegro分板连接孔挖空工具，不处理网络路由
+- [kianwa/EasyEDA_SuperBuddy](https://github.com/kianwa/EasyEDA_SuperBuddy/blob/5328c580124e3f22a7394889c315da2bba7aafb5/README.md#L31) 保留 · 多层板电流返回路径、过孔和接点瓶颈核算
+- [korilla-w/hardware-design-skill](https://github.com/korilla-w/hardware-design-skill/blob/e95df83c34959ad9e862892c7029b3a4695694f4/README.md#L9) 保留 · 设计助手覆盖布局布线至样板调试，需深查实现
+- [l34rn3d/pcb-design-toolkit](https://github.com/l34rn3d/pcb-design-toolkit/blob/2b6dcc9b06127b810854cd54f72820faa302d37a/README.md#L12) 保留 · 独立参考文档涉及布线与电源返回路径
+- [laz119/pcb-design-rules](https://github.com/laz119/pcb-design-rules/blob/28b687c3788d2f2c2d67ada39e835481a345ba00/README.md#L5-L10) 保留 · 量化SI和PI约束附适用条件
+- [lbaoyu567/lceda-embedded-board-ai-skill](https://github.com/lbaoyu567/lceda-embedded-board-ai-skill/blob/be0d4208a9edcf240854770509a0766bda746d31/SKILL.md#L4-L9) 保留 · CLI生成小型嵌入式板
+- [leiyingsheng/vibe-hardware](https://github.com/leiyingsheng/vibe-hardware/blob/8ddf975743c48af1fff1747b92701be77d12dd0c/README.md#L3-L8) 保留 · 自然语言到电路板的需求转换
+- [lengoctuong2005/pcb-design-to-product](https://github.com/lengoctuong2005/pcb-design-to-product/blob/0145628d2bc6bbe558d173cbbd5e3c33bff95e36/README.md#L3-L8) 保留 · 以证据组织需求至制造交接
+- [levitation-well/jlc-hw-verify-skills](https://github.com/levitation-well/jlc-hw-verify-skills) 排除 · Git 树 HTTP 409，GitHub 仓库页明确显示 This repository is empty.
+- [lilinhan24-lab/han-easyeda-design](https://github.com/lilinhan24-lab/han-easyeda-design/blob/d30236531c0712050431a465c0f84ad22cda6cef/README.md#L3-L8) 保留 · 双层与四层板生成及逐项复核
+- [lingeasy886/easyeda-pro-skills](https://github.com/lingeasy886/easyeda-pro-skills/blob/b4a1fc88294ed95c218bb722ef8bb4dc9cd473dc/README.md#L5-L10) 保留 · V4原理图和布局流程
+- [liubihaha05/dsh-pcb-industrial-design](https://github.com/liubihaha05/dsh-pcb-industrial-design/blob/6603b045f6a5f9934fe1b358b33bb92a39fed70f/README.md#L3-L8) 保留 · 工业审查技能宿主封装，与 pcb-industrial-design 同族
+- [liubihaha05/pcb-industrial-design](https://github.com/liubihaha05/pcb-industrial-design/blob/3d3ebd22e4304acac4ffdffc0a8460d07753597b/SKILL.md#L3-L8) 保留 · 差分回流和DFM检查
+- [liunian171/lceda-cli_skills](https://github.com/liunian171/lceda-cli_skills/blob/a65f0a4dc8246ad50d97b9f2e0ac5af55935f14a/README.md#L3-L8) 保留 · 选型到原理图的验收链
+- [loker11q/codex-jlc-eda-mcp](https://github.com/loker11q/codex-jlc-eda-mcp/blob/9d583682a73809da374c11f810f1fc95b67622d1/README.md#L3-L8) 保留 · MCP只读检查与自动化
+- [lovely-him/easyeda-schematic-layout](https://github.com/lovely-him/easyeda-schematic-layout/blob/de9ee58000bb56aa02ff6950843c1f350477a498/SKILL.md#L3-L8) 保留 · 多部件符号重构和逐脚网表复核
+- [lsjosdv/esp32-sch-guard](https://github.com/lsjosdv/esp32-sch-guard/blob/983160ed6faed8a9a3048f85f4174c9beae2f387/README.md#L5-L10) 保留 · ESP32启动及外围电路审查
+- [lucvt001/PCB_Skills_Claude_Plugin](https://github.com/lucvt001/PCB_Skills_Claude_Plugin/blob/6d8c63f7a39dd84849349a840475031abf81d9a6/README.md#L3-L8) 保留 · PCBA设计和工作流组织
+- [lyrics0097/stem-circuit-notes-skill](https://github.com/lyrics0097/stem-circuit-notes-skill/blob/42437310db4b1a75ef81ba2ad23aec5e080bddbd/README.md#L14-L19) 排除 · 面向备考笔记和矢量图绘制
+- [machomochi/embedded-claude-skills](https://github.com/machomochi/embedded-claude-skills/blob/6959725fde10001e3007ea3779d4be1204ba6289/README.md#L3-L8) 保留 · Arduino与ESP32固件开发
+- [maker114/PCB-Render-Kit](https://github.com/maker114/PCB-Render-Kit/blob/6cdc8c95d2e70582c8600df301e850a3dae1db05/README.md#L3-L8) 保留 · 专业版PCB三维渲染可供成果页参考
+- [mayurbobde486-sys/PORTFOLIO](https://github.com/mayurbobde486-sys/PORTFOLIO/blob/64be2853e50d13e2034dfdf3fd7c684298e7ba40/index.html) 排除 · 个人介绍页，树中仅有 index.html
+- [mickzhuz/orcad-schematic-review-skill](https://github.com/mickzhuz/orcad-schematic-review-skill/blob/0582c44ee19ac0be2e70d8e9d7579c84a19ff64f/README.md#L3-L8) 保留 · 按端点复核电源和启动并区分事实与推断
+- [milo598/milo-eda](https://github.com/milo598/milo-eda/blob/acf124721a7deb7b4ed3bfa4ccad8111ee3746f9/README.md#L7-L12) 保留 · 定位走线过孔疑点
+- [mintandkiwi/precision-afe-review](https://github.com/mintandkiwi/precision-afe-review/blob/4816524c30ea3ea0a8e2e5ffe3c174a545f4ef75/SKILL.md#L3-L8) 保留 · 网表与四层阻抗及载流审查
+- [mkz0930/lceda-pitfall-guard](https://github.com/mkz0930/lceda-pitfall-guard/blob/cbe6a4bbb7dbf634ecde8e8c7d11168d7b4f1d66/README.md#L3-L8) 保留 · 将嘉立创常见问题转为断言
+- [mmc-cube/pcb-art-design](https://github.com/mmc-cube/pcb-art-design/blob/1cc1d94bdf6339ab502dd7fa375c16b00a943790/SKILL.md#L3-L8) 排除 · 图案生成明确不含电子电路
+- [moltrus/skill-script](https://github.com/moltrus/skill-script/blob/4172524175ef42c3ab8cfd5c1ea046db7af67585/README.md#L2-L3) 保留 · 丝印文本自动摆放
+- [mrgolftech/schematic-review](https://github.com/mrgolftech/schematic-review/blob/b2e61894d20b9379f6e38551de3724e4329ff6c5/README.md#L3-L8) 保留 · 网表和物料确定性预扫
+- [multigram/dsh-hardware-lite](https://github.com/multigram/dsh-hardware-lite/blob/420eb2e2a40e68e9020d569a7affd9d2117f7d57/README.md#L9-L14) 保留 · 硬件设计与验证工作流
+- [nareshvarma1416/portfolio](https://github.com/nareshvarma1416/portfolio/blob/d38edaed184c672ab590726419ff1363592f1c4c/index.html) 排除 · 个人作品网页及贷款计算器，无硬件设计源文件
+- [naspaw/kicad-schematic-skill](https://github.com/naspaw/kicad-schematic-skill/blob/47a492826b71386bb1ac8ccb5abeddbba710f64e/README.md#L3-L8) 保留 · 系统图评审流程
+- [ndsl95/EasyEDA-Mipi-Signal-differential-Skill](https://github.com/ndsl95/EasyEDA-Mipi-Signal-differential-Skill/blob/b08858f3cc2abf2bedf5e5fcb543b08faf91ce66/README.md#L7-L12) 保留 · MIPI显示转接板设计约束
+- [nicolas-rabault/pcb-routing-skill](https://github.com/nicolas-rabault/pcb-routing-skill/blob/bc1d7f041f0d57da0b8065b4b53dc89fcbc539da/README.md#L3-L8) 保留 · 布局布线后追加DRC以外检查
+- [ntupel/kicad-schematic-toolkit](https://github.com/ntupel/kicad-schematic-toolkit/blob/4cdc76b86c1848f662a978bcd83e951ffddaa1d3/README.md#L3-L8) 保留 · 带复核案例的原理图工具集
+- [ohmai-pcb/ohmai](https://github.com/ohmai-pcb/ohmai/blob/d01b003b75af83b383a8bad03dc7e20da0c95f9f/README.md#L9-L14) 保留 · 从需求到数据手册验证和规则检查
+- [omarfarukbadhon/Complete-Electronics-Hardware-Design-Course-2022---EsteemPCB](https://github.com/omarfarukbadhon/Complete-Electronics-Hardware-Design-Course-2022---EsteemPCB/blob/12f7d9ed43915b7126c629a3dbf913a6cd83694f/README.md#L6-L11) 保留 · 多层板选型布局教学参考
+- [orange227hub/eprj-guard](https://github.com/orange227hub/eprj-guard/blob/36255361ec2c4646941e585c31b4d2de9fbb9e20/README.md#L7-L12) 保留 · 沙盒修复及版图反查
+- [pahanmanodya/Audio-Amplifier-PCB](https://github.com/pahanmanodya/Audio-Amplifier-PCB/blob/b7fed6ec1985b0424953fe51b2fc065de0f61640/Audio_Amplifier_PCB_Design.docx) 保留 · 音频放大器 PCB 课程报告，DOCX 的 INTRODUCTION 说明扬声器信号放大用途，仅作需求案例，无板级源文件
+- [patizidexiaopingtou/ai-jlceda](https://github.com/patizidexiaopingtou/ai-jlceda/blob/8e35617a635b0aac56a7f7da10fade6025cd3876/README.md#L3-L8) 保留 · 方案计算及原理图评审
+- [paulkos-hw-lecture-notes/hardware-lecture-skills](https://github.com/paulkos-hw-lecture-notes/hardware-lecture-skills/blob/4618314820ae88a9d7f819e7dbbfbc61af188415/README.md#L17-L21) 保留 · 工程调试讲义和技能
+- [pawan3890/Mastery-PCB-DESIGNING](https://github.com/pawan3890/Mastery-PCB-DESIGNING/blob/a8cd4a8b28ab2e3889e6d17eb77ef2156d21c41c/IR_Module/README.md) 保留 · LM358 红外接近传感器双层板，含原理图、BOM 和制造文件，可作案例
+- [pierrejay/pcb-review-skills](https://github.com/pierrejay/pcb-review-skills/blob/a9b79c38c2c1e04addac44ac3612499727e044a0/README.md#L3-L8) 保留 · 制造前设计审查
+- [pjx202/eda-preflight](https://github.com/pjx202/eda-preflight/blob/c1d5d046b91a7a7ac8b38bcda88ba05e6efd2d87/SKILL.md#L3-L8) 保留 · 专业版工程物理量预检
+- [pranavmali2005/pranavmali2005](https://github.com/pranavmali2005/pranavmali2005/blob/b344c0987638880f567de04d489eda2d2ca4951c/README.md#L6-L11) 排除 · 个人学习经历介绍
+- [praveenkumar-30726/PCB-Design](https://github.com/praveenkumar-30726/PCB-Design/blob/f422484f6faf43665c335b0d65094c85004c511c/README.md#L2-L3) 保留 · 原理图和PCB示例可作样本候选
+- [punkfab/circuit-skills](https://github.com/punkfab/circuit-skills/blob/d6f1ae46915f3bd223dbdf44cb58d965cdbfb0c3/README.md#L4-L9) 保留 · 拓扑至制造和渲染流程
+- [qbwww/pdf-sch-converter](https://github.com/qbwww/pdf-sch-converter/blob/fab4dcfeb7ebebb73addbc39f3c86279ce04961c/README.md#L5-L10) 保留 · 矢量PDF转可编辑原理图
+- [qiao37f-design/PCB-Mentor](https://github.com/qiao37f-design/PCB-Mentor/blob/5bfc9f0e12bece3e926b05ecb3ab8a607f80bc2c/README.md#L3-L8) 保留 · 双层补线和副本重开验证
+- [qtfyzzl/jlceda-pro-skill](https://github.com/qtfyzzl/jlceda-pro-skill/blob/473eeb858f8f435b0606aa7222f8d8d670956d39/README.md#L3-L8) 保留 · 电源架构与只读回归
+- [quanhengwen/easyeda-codex-toolkit](https://github.com/quanhengwen/easyeda-codex-toolkit/blob/824a901dd347f10cd93910b9136f9c67e4a7b0cb/README.md#L3-L8) 保留 · BOM网表和客户端检查
+- [quhuii-lgtm/easyeda-aicommand-skill](https://github.com/quhuii-lgtm/easyeda-aicommand-skill/blob/f86813e06f27686fd924ab47f88469ec222c3f51/README.md#L7-L12) 保留 · 区域覆铜规则绑定
+- [radiolok/pcb-layout-skill](https://github.com/radiolok/pcb-layout-skill/blob/888af32b043d18fd61047b15ada94ffa74866aa7/README.md#L3-L8) 保留 · 布局布线规划及审查
+- [raghavendran10/Raghvendran-Project-Portfolio](https://github.com/raghavendran10/Raghvendran-Project-Portfolio/blob/22b50165cbabe5371697e856fba087a590dfed01/README.md#L2-L3) 排除 · 项目作品索引，缺具体工具说明
+- [rainnnnning/eda-hardware-skills](https://github.com/rainnnnning/eda-hardware-skills/blob/c294cc72045b466fac78c083d86e7ec0277952e2/README.md#L5-L10) 保留 · 四层嵌入式板经验及专业版CLI
+- [raman-kumar-kheti/KiCad_Pcb_Skill](https://github.com/raman-kumar-kheti/KiCad_Pcb_Skill/blob/5abab30620781c4640ab24b7a21e68422d5a6b50/README.md#L3-L8) 保留 · 按运行环境探测工具能力
+- [recepuysal/claude-pcb-design-skill](https://github.com/recepuysal/claude-pcb-design-skill/blob/dfcd4c58172d8b01c587653e30c7481ac2b1e792/README.md#L5-L10) 保留 · 硬件设计步骤约束
+- [rgdsgz/eda-gateway](https://github.com/rgdsgz/eda-gateway/blob/b874a085bc1dbfad5374431cb30878fbed98ee15/README.md#L5-L10) 保留 · 嘉立创本地网关连接方法
+- [rivercraftReflectEdition/board-review](https://github.com/rivercraftReflectEdition/board-review/blob/493a6e31c3f997037df08189acac3da5bd4a82ce/README.md#L3-L8) 保留 · 引脚与网络之外的板级检查
+- [ron2015schmitt/PCBLayoutReviewForOrCADCadence](https://github.com/ron2015schmitt/PCBLayoutReviewForOrCADCadence/blob/05f5bc9d3411f9187acb1146529e80fa61208823/README.md#L3-L8) 保留 · 布局审查可视化
+- [roshaninoida2233-cloud/JLCEDA-AI-Designer](https://github.com/roshaninoida2233-cloud/JLCEDA-AI-Designer/blob/ecf85654e00e80580eca91b960ce75a4514bf73a/SKILL.md#L3-L8) 保留 · 多层板规划与飞线排查
+- [roshaninoida2233-cloud/jlc-pilot](https://github.com/roshaninoida2233-cloud/jlc-pilot/blob/c109d7567476271e267e34618b61617c4e7b22c6/README.md#L13-L18) 保留 · 制造前识别表面零错误的错接
+- [ruochuawa/lceda-skill](https://github.com/ruochuawa/lceda-skill/blob/63b56729e782f9b8591e78bbd2b8b20159b2a926/README.md#L3-L8) 保留 · 网表核验与DRC流程
+- [saifubhatti/altium_design_challenge_board](https://github.com/saifubhatti/altium_design_challenge_board/blob/4f0f92ca0d104c1e66ccca74c1b7f6eee8f5902a/README.md#L5-L10) 保留 · 布局竞赛案例可作样本候选
+- [sanityARO/pcb-pr-skill](https://github.com/sanityARO/pcb-pr-skill/blob/eec2a3e189b7874a6d4a40f134074edd84f7531d/README.md#L3-L8) 保留 · 按布通情况回调布局并复核实铜
+- [sebasdv/estudio-ergonomico-handheld](https://github.com/sebasdv/estudio-ergonomico-handheld/blob/33cb7c595ea7895b13a975411adf773d18f09dc9/README.md#L3-L8) 保留 · 手持产品结构测量方法
+- [sequoia-hope/boardroom](https://github.com/sequoia-hope/boardroom/blob/abd3434b0a365e9e87b2de52084202b20e6ad6d7/README.md#L3-L8) 保留 · 设计模板和板例
+- [settchan2003-design/AD-schematic-review-skill](https://github.com/settchan2003-design/AD-schematic-review-skill) 排除 · Git 树 HTTP 409，GitHub 仓库页明确显示 This repository is empty.
+- [settchan2003-design/kicad-schematic-review-skill](https://github.com/settchan2003-design/kicad-schematic-review-skill/blob/a25c34fe55bd9ce5f2218f833430b58f32b0d082/SKILL.md#L3-L8) 保留 · 结构化原理图与手册关联
+- [shan-eda/aipcb](https://github.com/shan-eda/aipcb/blob/cb35e9d5576753c1b43b47ec5f17c1183aa3f12f/README.md#L3-L8) 保留 · 嘉立创技能组合和提示生成
+- [shan-eda/eda-flow-agent](https://github.com/shan-eda/eda-flow-agent/blob/b7935e193b7b397a74259e6a7eed01b05d351d9b/README.md#L5-L10) 保留 · 官方CLI工作流
+- [shan-eda/pcb-art-design](https://github.com/shan-eda/pcb-art-design/blob/39d4f7eff9604f6669cc864f026eebeed4021051/README.md#L8-L13) 排除 · 装饰画工艺及预览为主
+- [shaunchokshi/kicad-happy](https://github.com/shaunchokshi/kicad-happy/blob/a6732bfb2d8c12e2526d98dc2a19a68b9ecb4bcb/README.md#L8-L13) 保留 · 原理图版图和Gerber联审，需同族去重
+- [shlyne/hardware-design](https://github.com/shlyne/hardware-design/blob/469c2113e790575d9b6d6c129cc927e9ddc0cb49/README.md#L7-L12) 保留 · 实铜与仿真联合复核
+- [shoufa56/PowerEDA-Skill](https://github.com/shoufa56/PowerEDA-Skill/blob/afe2f1885ea83a2ff0979ca0b5ed95c11a33f34b/README.md#L3-L8) 保留 · 电源选型仿真和增量改版
+- [sj1547139223/smart-hardware-engineer](https://github.com/sj1547139223/smart-hardware-engineer/blob/eae1aa575a18680e561bc66b24db8f5e6686ddee/README.md#L7-L12) 保留 · 硬件需求到制造文件，注明上游需去重
+- [skylucao/codex-pcb-toolkit](https://github.com/skylucao/codex-pcb-toolkit/blob/001737fd5f72d1906a4ad54e0b35e0973db5fcf2/README.md#L3-L8) 保留 · 逐针核对与电源预算
+- [skytide-chen/dsh-easyEDA-design-helper](https://github.com/skytide-chen/dsh-easyEDA-design-helper/blob/7c3ce3d1e2052b279002bbeda40cff505a427f62/README.md#L3-L8) 保留 · 元件应用和布局审查
+- [snsididjdjsjsj/lceda-art2pcb](https://github.com/snsididjdjsjsj/lceda-art2pcb/blob/0cff678d37fc50f15ae4f1c56d6bed967795f0f7/README.md#L3-L8) 排除 · 仅以电路板艺术画为目标
+- [spnirmal/guitar-pedal](https://github.com/spnirmal/guitar-pedal/blob/c5cc9abcf0271d83d664e7dba222d048dcbcaa3c/README.md#L3-L8) 保留 · 模拟失真电路的双工具仿真案例
+- [stefanskotte/pcb-routing](https://github.com/stefanskotte/pcb-routing/blob/1728abfb727720e3d44bd562d0ab6f116aca81e9/README.md#L3-L8) 保留 · 布线检查和转角修整
+- [studio-edul/pcb-layout-skill](https://github.com/studio-edul/pcb-layout-skill/blob/62921624db3dffdb0afa097f6b270f68acde3c4d/README.md#L3-L8) 保留 · 布局后自检查
+- [suhayllah/asurtv_shell_motorcontrol](https://github.com/suhayllah/asurtv_shell_motorcontrol/blob/c8e9709ac5b2e6420e1d865a07b4ca91277da459/powertrain-20260213T145635Z-1-001.zip) 排除 · ZIP 中仅有 ./powertrain/ 空目录
+- [sunzhejian/hardware-design-to-manufacturing-skill](https://github.com/sunzhejian/hardware-design-to-manufacturing-skill/blob/78a2eb72f349f41315cd40989daa429095522410/README.md#L13-L18) 保留 · 固件结构及交付证据校验
+- [sutony1/windows-ai-eda-workflow](https://github.com/sutony1/windows-ai-eda-workflow/blob/8cb9c2919e67d8f09d413f1ff014b91238ae232c/README.md#L3-L8) 保留 · SPICE至PCB案例
+- [syednahm/pcb-layout](https://github.com/syednahm/pcb-layout/blob/dbb4be1328cf8a4445cb0fbd61347fb2ee85229c/README.md#L3-L8) 保留 · 自动布局及复审
+- [tangtzh/easyeda-api-skill](https://github.com/tangtzh/easyeda-api-skill/blob/36158848849402b99e5dca41e9e951bb163654f2/README.md#L5-L10) 保留 · 专业版API调用参考
+- [taozai886/pcb-design-skill](https://github.com/taozai886/pcb-design-skill/blob/4eae50efc260ffd106b578babe58be263d957fb6/README.md#L6-L11) 保留 · 规则附例外与反例
+- [teklabsdigital/hw-skills](https://github.com/teklabsdigital/hw-skills/blob/12f767e7367dfbef3ebb6cc5f9c3ec7d8061de9a/README.md#L3-L8) 保留 · 需求到选型及电路设计
+- [teklabsdigital/hw-skills-examples](https://github.com/teklabsdigital/hw-skills-examples/blob/d528d926928a882c48a36a127122f5584e5a220a/README.md#L3-L8) 保留 · 配套板级样本，和前项同族
+- [ugeugeHigh/codex-skills-for-kicad](https://github.com/ugeugeHigh/codex-skills-for-kicad/blob/c23e336f01d05261ccf2f542e3492727c9d8c27b/kicad-codex-skills-public/README.md) 保留 · 子目录收录原理图评审与 JLCPCB 两层板布局两个 Skill
+- [utkarshsethi/STM32-Development-Board-for-Teaching](https://github.com/utkarshsethi/STM32-Development-Board-for-Teaching/blob/e9183560b73d1614f36efbca1c9888fa5a8421a9/README.md#L3-L7) 保留 · I2C和SPI分离引出教学板
+- [v0id-byte/easyeda-pro-claude-skill](https://github.com/v0id-byte/easyeda-pro-claude-skill/blob/78c6e986d951a530f70321d14f3c1c667cbe7534/README.md#L3-L8) 保留 · 专业版原理图编辑
+- [vedh-sonawane/nfc-preview](https://github.com/vedh-sonawane/nfc-preview/blob/72d97b4afc3cf070261673879cdfabadb6ae7be8/README.md#L3-L8) 排除 · NFC个人主页
+- [violetlily/image-to-pcb-art](https://github.com/violetlily/image-to-pcb-art/blob/fd8e171277eae2e9b16d1aa49206f2afeafae4a0/README.md#L7-L12) 排除 · 明确排除电路设计和审查
+- [vv96ll/hardware-pcb-engineering](https://github.com/vv96ll/hardware-pcb-engineering/blob/c59ab819940b911a7e4a3e3eb90bb3be3727b9d9/README.md#L3-L8) 保留 · 分阶段硬件质量控制
+- [waahai/thermolens](https://github.com/waahai/thermolens/blob/d0576240331a5c985ea61a54625f98d191ca6eb5/README.md#L6-L11) 保留 · 有限体积热仿真和场数据追溯
+- [wafchg/MyEDA-Skill](https://github.com/wafchg/MyEDA-Skill/blob/e70e23a81df4a6b0abbcb791b5297aa15e5c3332/README.md#L5-L10) 保留 · 专业版驱动技能
+- [wangkj123/usb-ir-core-agent](https://github.com/wangkj123/usb-ir-core-agent/blob/15db64f9107d3ee6031cc401a13fb2ebf6d33b2a/README.md#L5-L10) 保留 · 跨工程错接与缺失配置核验
+- [weijia6767-lang/easyeda-sch-doctor](https://github.com/weijia6767-lang/easyeda-sch-doctor/blob/dbf7aca95b7c5eadb25c4ad9c655b95e1298e6c7/SKILL.md#L4-L9) 保留 · 解析原理图后审计和修复
+- [wenqiiizwq-creator/PCB-Layout](https://github.com/wenqiiizwq-creator/PCB-Layout/blob/6a33001fc802e32a4ff0c1cfe31bb0864857af26/README.md#L3-L8) 保留 · 布局修复与交付
+- [wenqiiizwq-creator/schematic-review](https://github.com/wenqiiizwq-creator/schematic-review/blob/a484106f82106869d008e8ee75b351b3aeca49f2/README.md#L3-L8) 保留 · 历史评审意见闭环
+- [wensedong/codex-lceda-pcb](https://github.com/wensedong/codex-lceda-pcb/blob/b37a53e8593235bbda4a7aec5c7fe57c76b8ed84/README.md#L3-L8) 保留 · 需求驱动到客户端复核
+- [worynim/easyeda-circuit-workflow](https://github.com/worynim/easyeda-circuit-workflow/blob/92437af97c10769541e62e7e635bdb5b48509948/README.md#L4-L9) 保留 · 通用板设计流程与人工审查经验
+- [wrenchInTheWorks/kicad-project-kit](https://github.com/wrenchInTheWorks/kicad-project-kit/blob/ae877b0bfe8611dd8cc687c9dd5ef8b2c4a55758/README.md#L3-L8) 保留 · 工程模板和审查流程
+- [wusezhiren/lceda-skill](https://github.com/wusezhiren/lceda-skill/blob/d21fd66d2e115e37bfc152d248c2930924dfb0d8/README.md#L3-L8) 保留 · 功能需求至制造资料准备
+- [x404962/Iceda-audit-modify-skill](https://github.com/x404962/Iceda-audit-modify-skill/blob/5ac8431a8feb23b5b1553bfdb28b0c30e2423498/README.md#L5-L10) 保留 · 无头审计和受控变更报告
+- [xiao-gaga/xiangwu-jlceda-skill](https://github.com/xiao-gaga/xiangwu-jlceda-skill) 排除 · Git 树 HTTP 409，GitHub 仓库页明确显示 This repository is empty.
+- [xiaogusi2/jlc-eda-guard](https://github.com/xiaogusi2/jlc-eda-guard/blob/06ca7f0eeb0b79772458db325811ec81610c7750/README.md#L3-L8) 保留 · 确认后局部修复及复查
+- [xiaoyangjun24450/xyj-hardware-product-workflow](https://github.com/xiaoyangjun24450/xyj-hardware-product-workflow/blob/d3bf3c06b8f0f36bfb06ca12bdb27e869bf35569/README.md#L3-L8) 保留 · 选型与结构装配联审
+- [xilingx/schematic-design-spec](https://github.com/xilingx/schematic-design-spec/blob/8e6b9285d1966052784e6922728816e9c4c82984/README.md#L3-L8) 保留 · 分阶段原理图约束与审计
+- [xingkongtianxia/gewu-pcb-skills](https://github.com/xingkongtianxia/gewu-pcb-skills/blob/32b7fc0e41114052716a6065efb8ff9fca301a27/README.md#L3-L8) 保留 · 差分对和丝印疑点定位至图元
+- [xoxyuxu/easyeda-api-skill](https://github.com/xoxyuxu/easyeda-api-skill/blob/72d3ce97b6bf3ece54b75806933df12980e83b7d/README.md#L5-L10) 保留 · 专业版API调用，同类需去重
+- [xuanyushen707-max/pcb-design-engineering](https://github.com/xuanyushen707-max/pcb-design-engineering/blob/bac036f76cb02e774fd6aee0fe902e49b6838254/README.md#L7-L12) 保留 · 仿真及DFM阶段审查，仅非商业许可，限观察
+- [xunhuwei-beep/all](https://github.com/xunhuwei-beep/all/blob/3d23e8a3c0118b7fc62fc8fd7c0704c47a00f514/jlceda-eda.zip) 保留 · 压缩包内 jlceda-eda/SKILL.md 第 3 行描述专业版 CLI 驱动布局、铺铜、DRC 和多格式导出
+- [xutianq999/pcb-design-skill](https://github.com/xutianq999/pcb-design-skill/blob/ad75f9d8e7291fd31ecb5c3b90a0f05f9037a456/README.md#L3-L8) 保留 · 全流程PCB设计审查
+- [xxhhwtxx/pcb-art-keychain-skill](https://github.com/xxhhwtxx/pcb-art-keychain-skill/blob/117c8061144f57fe9254c6260e471bed2b116a05/README.md#L6-L11) 保留 · 装饰板沉金面积与制造几何核算
+- [xysx90301-code/lceda-ai-pcb-studio](https://github.com/xysx90301-code/lceda-ai-pcb-studio/blob/21bf8ad8851a7cf7fa53c598d934acfb57f23bce/README.md#L5-L10) 保留 · 多层板爆炸视图与交互物料表
+- [yangdongwei193/idea-to-hardware](https://github.com/yangdongwei193/idea-to-hardware/blob/e49ea612e1b49de88a3137787fcba0ee16b76ecc/README.md#L7-L12) 保留 · 主控与结构工具协同
+- [yangweishi223/pinbridge](https://github.com/yangweishi223/pinbridge/blob/affceac7ee75f2c49677bace1989428a9d1c83f7/README.md#L3-L8) 保留 · MCU软硬件引脚协同及工艺关联
+- [yangzhaoxu411/chip-netlist-skill](https://github.com/yangzhaoxu411/chip-netlist-skill/blob/e0b658849f39824c1e9c47956c70e67d1262b4a1/README.md#L5-L10) 保留 · 芯片结论依赖解析证据
+- [ybq755/easyeda-api-service](https://github.com/ybq755/easyeda-api-service/blob/fd2bcbc2cd4e0885d74012fce590c3f75469b3d0/README.md#L3-L8) 排除 · 只提供桥接服务自启和守护
+- [yhl886468-lgtm/AI-easyeda](https://github.com/yhl886468-lgtm/AI-easyeda/blob/6ebc5cdb6735d33d938d84695b54cc560581a1a2/README.md#L3-L8) 保留 · 工程算法与通信分离
+- [yi178/easyeda-design-agent](https://github.com/yi178/easyeda-design-agent/blob/ad7be36d34d65b5a4904ff9ad6d80c9baa3ba78e/README.md#L3-L8) 保留 · 结构化理解原理图与PCB
+- [youoshin0614/easyeda-pro-hw-review](https://github.com/youoshin0614/easyeda-pro-hw-review/blob/f7315e03f4aed54c3a2074cb3c390c6c1f62fdd4/README.md#L3-L8) 保留 · 模块化原理图及硬件报告
+- [yuan666-yuan/jlcda-craftsman](https://github.com/yuan666-yuan/jlcda-craftsman/blob/bac325cc67d3329b4ea8fa45d1ca5da7e0ef4a3a/README.md#L2-L3) 保留 · 布局布线至DRC导出
+- [yuan666-yuan/lceda-pro-skill](https://github.com/yuan666-yuan/lceda-pro-skill/blob/a82bfc188c8ebc3f35132e95b68b7a09bd329ae1/README.md#L10-L15) 保留 · 官方CLI驱动板框及叠层处理
+- [yuanfeng5721/hardware-design-skill](https://github.com/yuanfeng5721/hardware-design-skill/blob/e21b0bd05ae527aac1e350b3697990bdf92ceaa8/LICENSE) 排除 · 固定树仅有 Apache 2.0 许可，无设计内容
+- [yufeiyufei888/electronic-design-skills-toolkit](https://github.com/yufeiyufei888/electronic-design-skills-toolkit/blob/34718a9ef6c15079fe15d34166a4dd47717696b9/README.md#L3-L8) 保留 · 架构到工程质量验收
+- [zealllot/jlc-fab](https://github.com/zealllot/jlc-fab/blob/5a15cab74f7ec9f47e488090559918fbc9f3dbd3/README.md#L3-L8) 排除 · 家具机柜加工资料，超出电路范围
+- [zhangjiangbo3-maker/pcb-project-assistant](https://github.com/zhangjiangbo3-maker/pcb-project-assistant/blob/651c5176027a3d13e75dd1e2db836dc9d7ebeec5/README.md#L3-L8) 保留 · 模块排针底板装配复核
+- [zhangyvchen99-art/engineering-autonomy](https://github.com/zhangyvchen99-art/engineering-autonomy/blob/8cbe7e372873ff4113f5f7e4b7c7d8d0911a6cac/README.md#L5-L10) 排除 · 通用任务自主推进提示
+- [zhbi98/pcb-layout-design](https://github.com/zhbi98/pcb-layout-design/blob/f316a68016443b4a43d8813d4ab1062eeff29243/README.md#L3-L8) 保留 · 铺铜与布线后复核
+- [zhenboyeye-dotcom/dsh-easyeda-official](https://github.com/zhenboyeye-dotcom/dsh-easyeda-official/blob/cea2c03586dcf869b26bf57b297dae26a3fa6802/README.md#L3-L8) 保留 · 原生CLI连接及工程操作
+- [zhou294/boardpact](https://github.com/zhou294/boardpact/blob/238fec416687d9fd144e47956c90632dd7056c1c/README.md#L3-L8) 保留 · 固件和电路一致性校验
+- [zhoushoujianwork/easyeda-agent](https://github.com/zhoushoujianwork/easyeda-agent/blob/568b54373ee99efe3813911213ef2f5a879b81ef/README.md#L9-L14) 保留 · 专业版逐步回读核对
+- [zhr1008/hardware-design-skills](https://github.com/zhr1008/hardware-design-skills/blob/19a0e96885e11376e235b7c9009e2ebbb03c8697/README.md#L3-L8) 保留 · 按实测结果检查设计
+- [zhuangzard/pcbpilot](https://github.com/zhuangzard/pcbpilot/blob/a1137f25a72ce19aec57d375f7f34b5a486dc656/README.md#L8-L13) 保留 · 手册驱动布局和丝印整理
+- [ziqidennisliu/lceda-hardware-skill](https://github.com/ziqidennisliu/lceda-hardware-skill/blob/1dc7cbadb7fb67e7d7357f3a82a49200c3b9fc17/README.md#L3-L8) 保留 · 专业版硬件设计审查工具
+- [zqlzuishuai/jlc-dfm-doctor](https://github.com/zqlzuishuai/jlc-dfm-doctor/blob/2a7d2b9b49917cc112fb160d219f120df5fe1fca/README.md#L11-L16) 保留 · 贴片前返工风险预检
+- [zyua678/eda-schematic-workflow](https://github.com/zyua678/eda-schematic-workflow/blob/64fad4d1edb88839d6e6fe56c07cd56b522a7be6/README.md#L3-L8) 保留 · 需求到A3原理图接线

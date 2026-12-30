@@ -39,13 +39,22 @@ for(const [key,label] of [["pcbQA","PCB 质检表"],["schematicRules","原理图
 }
 const indexed=new Set(rows.map(r=>r[1].toLowerCase()));
 const pending=Object.keys(get("discovery").repos).filter(repo=>!indexed.has(repo.toLowerCase())).sort();
-writeFileSync("docs/reports/120-pending.md",["# 检索命中但未列入策略索引的仓库","",pending.length+" 个候选，含可能无关的项目。链接指向默认分支，尚未确认适用范围、版本或许可。","",...pending.map(repo=>"- ["+repo+"](https://github.com/"+repo+")"),""].join("\n"));
-console.log("pending",pending.length);
+const h=k=>JSON.parse(readFileSync("docs/reports/h"+k+".json","utf8"));
+const screen=["a","b","c"].flatMap(k=>h("1-"+k)),trees=h("1-trees");
 const discovery=get("discovery");
-for(const repo of pending){
- const d=discovery.repos[repo];
- add("待核读候选",repo,"检索命中",d.queries.join(" / ")+" · 默认分支 "+d.branch,"待核读",d.license||"许可待查","https://github.com/"+repo);
+if(screen.length!==pending.length||screen.some((x,i)=>x.repo!==pending[i]))throw Error("screen order changed");
+const cards=h("2-actions").cards;
+for(const c of cards){
+ const source=rows.find(r=>r[1]===c.repo);
+ const stages=["蒸馏","编码","接入","测试","有效"];
+ const status=["distilled","coded","integrated","tested","effective"].map((k,i)=>stages[i]+(c.evidence[k]?" ✓":" 待证")).join(" · ");
+ add("H2 工程动作",c.repo,c.category+" "+c.domain,[c.action,c.condition,c.limit,c.id].join(" · "),status,source?.[5]||"待查",c.url);
 }
+for(const r of screen){
+ const d=discovery.repos[r.repo],t=trees.find(x=>x.repo===r.repo);
+ add("H1 来源初筛",r.repo,t.commit?t.files+" 个文件":"空仓库",r.reason,r.decision==="relevant"?"保留研究":"排除",d.license||"许可待查",r.url);
+}
+writeFileSync("docs/reports/120-pending.md",["# 第一批 413 个候选的初筛结果","","保留仅指相关，尚未证明实现效果。","",...screen.map(x=>"- ["+x.repo+"]("+x.url+") "+(x.decision==="relevant"?"保留":"排除")+" · "+x.reason),""].join("\n"));
 const markup=readFileSync("scripts/strategy-index.template.html","utf8");
 writeFileSync("docs/reports/120-index.html",markup.replace("/*ROWS*/",()=>JSON.stringify(rows).replaceAll("<","\\u003c")));
 console.log(rows.length,new Set(rows.map(r=>r[1])).size);

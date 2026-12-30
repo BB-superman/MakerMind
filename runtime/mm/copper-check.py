@@ -117,17 +117,40 @@ def check(board, objs=None):
 
 
 
-def bridges(a, b):
+def clean_path(points):
+    path = []
+    for pt in points:
+        if path and math.dist(pt,path[-1]) < 1e-7:
+            continue
+        if len(path)>1:
+            a,b = path[-2:]
+            if abs(math.dist(a,b)+math.dist(b,pt)-math.dist(a,pt)) < 1e-11:
+                path.pop()
+        path.append(pt)
+    return path
+
+
+def legal_diagonals(path):
+    return all(min(abs(a[0]-b[0]),abs(a[1]-b[1])) < 1e-6 or math.dist(a,b)<=3.0
+               for a,b in zip(path,path[1:]))
+
+
+def bridges(a, b, plane=False):
     x, y = a
     dx, dy = b[0]-x, b[1]-y
     length = min(abs(dx), abs(dy))
+    if plane and length > 1e-7:
+        cut = min(length,0.508)
+        u,v = math.copysign(cut,dx),math.copysign(cut,dy)
+        options = [[a,[b[0]-u,y],[b[0],y+v],b],[a,[x,b[1]-v],[x+u,b[1]],b]]
+        return [p for p in map(clean_path,options+bridges(a,b)) if legal_diagonals(p)]
     if length == 0 or abs(abs(dx)-abs(dy)) < 1e-6:
         return [[a, b]]
     u, v = length if dx > 0 else -length, length if dy > 0 else -length
     return [[a, [x+u, y+v], b], [a, [b[0]-u, b[1]-v], b]]
 
 
-def detour(start, goal, obstacles, boundary, radius, evidence, budget=5000):
+def detour(start, goal, obstacles, boundary, radius, evidence, budget=5000, plane=False):
     # Eight directions, 10 mil steps, an off-grid elbow at the destination.
     step = 0.254
     tree = STRtree([o["shape"] for o in obstacles])
@@ -154,9 +177,11 @@ def detour(start, goal, obstacles, boundary, radius, evidence, budget=5000):
         if math.dist(point, goal) < 1e-7:
             return path
         if math.dist(point, goal) <= 3*step:
-            for tail in bridges(point, goal):
+            for tail in bridges(point, goal, plane):
                 if forward(tail[1][0]-point[0], tail[1][1]-point[1]) and free(tail):
-                    return path + tail[1:]
+                    candidate = clean_path(path+tail[1:])
+                    if not plane or legal_diagonals(candidate):
+                        return candidate
         for dx, dy in [(1,0),(1,1),(0,1),(-1,1),(-1,0),(-1,-1),(0,-1),(1,-1)]:
             if not forward(dx, dy):
                 continue
@@ -164,6 +189,10 @@ def detour(start, goal, obstacles, boundary, radius, evidence, budget=5000):
             heading = (dx, dy)
             turn = incoming != heading
             score = cost + step*math.hypot(dx, dy) + (0.4 if incoming and turn else 0)
+            if plane and dx and dy:
+                if not turn and math.dist(path[-2],target)>3.0:
+                    continue
+                score += 0.16
             key = (target, heading)
             if score >= costs.get(key, math.inf) or not free([point, target]):
                 continue
@@ -180,6 +209,8 @@ def repair(board, pair=None):
     if report["shorts"]:
         return dict(attempts=[], tracks=[], stopped="short")
     for net, groups in ([pair] if pair else report["opens"].items()):
+        if net=="GND" and board.get("ground_plane")=="GND":
+            continue
         if len(groups) != 2:
             continue
         pads = {p["id"]: [p["x_mm"], p["y_mm"]] for p in board["pads"]
@@ -240,6 +271,9 @@ def repair(board, pair=None):
 
 def underpass(board, net, start, goal, objects=None, evidence=None, budget=0):
     """Fan out to two through vias and cross on the bottom. All dimensions in mm."""
+    plane = board.get("ground_plane")=="GND"
+    if plane and net=="GND":
+        return None
     if objects is None:
         objects = geometry(board) + keepouts(board)
     width = 20 if net in ("3V3", "GND") else 10
@@ -261,7 +295,7 @@ def underpass(board, net, start, goal, objects=None, evidence=None, budget=0):
         for dx, dy in [(1,0),(0,1),(-1,0),(0,-1),(1,1),(-1,1),(-1,-1),(1,-1)]:
             for pitch in (50,60,80,100,120):
                 pt = [round(v + d*pitch*0.0254, 6) for v,d in zip(origin,(dx,dy))]
-                if not clear(top, [origin,pt]):
+                if (plane and not legal_diagonals([origin,pt])) or not clear(top, [origin,pt]):
                     break
                 if via_area.covers(Point(pt)) and not len(holes.query(
                         Point(pt), predicate="dwithin", distance=0.558801)):
@@ -281,19 +315,22 @@ def underpass(board, net, start, goal, objects=None, evidence=None, budget=0):
             if math.dist(a,b) < 0.864:
                 continue
             detours.append((math.dist(start,a)+math.dist(a,b)+math.dist(b,goal),a,b))
-            for path in bridges(a,b):
+            for path in bridges(a,b,plane):
                 if clear(bottom, path):
                     length = math.dist(start,a)+LineString(path).length+math.dist(b,goal)
+                    if plane:
+                        length += sum(math.dist(p,q) for p,q in zip([start]+path,path+[goal])
+                                      if min(abs(p[0]-q[0]),abs(p[1]-q[1]))>1e-6)
                     candidates.append((length, path))
     if not candidates and detours and budget and evidence is not None:
         _,a,b = min(detours)
         obstacles = [o for o in objects if o["net"] != net and 2 in o["layers"]]
-        path = detour(a, b, obstacles, boundary, radius, evidence, budget)
+        path = detour(a, b, obstacles, boundary, radius, evidence, budget, plane)
         if path and clear(bottom,path):
             candidates.append((LineString(path).length,path))
     if not candidates:
         return None
-    _, path = min(candidates)
+    _, path = min(candidates,key=lambda item:item[0])
     a,b = path[0],path[-1]
     tracks = [dict(net=net, layer=layer, width=width, points=list(map(mil,pts)))
               for layer,pts in [(1,[start,a]),(2,path),(1,[b,goal])]]
@@ -348,11 +385,14 @@ def _route_once(board, allow_vias, rescue, ground_last):
     outline = box(*board["bounds_mm"])
     # Adding copper never frees an already blocked direct path. Reuse the
     # physical endpoint list instead of restarting every failed net each turn.
+    plane = board.get("ground_plane")=="GND"
+    pending = report["opens"].copy()
+    if plane:
+        pending.pop("GND",None)
     pairs = sorted((math.dist(points[a], points[b]), net, a, b)
-                   for net, groups in report["opens"].items()
+                   for net, groups in pending.items()
                    for i, group in enumerate(groups) for other in groups[i+1:]
                    for a in group for b in other)
-    pending = report["opens"].copy()
     rejected = []
     blocked = {}
     pad_objects = objects + zones
@@ -518,11 +558,11 @@ def _route_once(board, allow_vias, rescue, ground_last):
                     Point(p), predicate="dwithin", distance=radius+0.254001)) for p in (start,goal)):
                 event["blocked"] = ["terminal clearance or board edge"]
                 continue
-            path = next((p for p in bridges(start,goal) if clear(p)), None)
+            path = next((p for p in bridges(start,goal,plane) if clear(p)), None)
             if not path and remaining[net]:
                 event = dict(strategy="astar", layer=layer, clearance_mil=10)
                 attempts.append(event)
-                path = detour(start, goal, obstacles, boundary, radius, event, min(remaining[net],TRACE_EDGE))
+                path = detour(start, goal, obstacles, boundary, radius, event, min(remaining[net],TRACE_EDGE),plane)
                 remaining[net] -= event["expanded"]
             if not path:
                 event["blocked"] = ["no path within search budget"]
@@ -552,6 +592,8 @@ def _route_once(board, allow_vias, rescue, ground_last):
     report["unresolved"] = sorted(report["opens"])
     if report["shorts"]:
         return fail("short after routing")
+    if plane:
+        return dict(**fail("GND plane pending native pour and readback"),previewTracks=tracks,previewVias=vias)
     if report["opens"]:
         return fail("unrouted within budget: " + ", ".join(report["opens"]))
     return dict(complete=True, tracks=tracks, vias=vias, history=history, report=report)
@@ -562,8 +604,9 @@ def route_all(board, allow_vias=True, max_passes=3):
     if max_passes not in (1,2,3):
         raise ValueError("max_passes must be 1, 2 or 3")
     started = time.perf_counter()
+    plane = board.get("ground_plane")=="GND"
     fingerprint = hashlib.sha256(json.dumps(
-        {k:board.get(k,[]) for k in ("bounds_mm","keepouts_mm","pads","lines","vias")},
+        {k:board.get(k,[]) for k in ("bounds_mm","keepouts_mm","pads","lines","vias")+(("ground_plane",) if plane else ())},
         sort_keys=True,separators=(",",":")).encode()).hexdigest()
     selected, best, rescue = None, None, set()
     passes = []
@@ -576,6 +619,11 @@ def route_all(board, allow_vias=True, max_passes=3):
         run = _route_once(board, allow_vias, rescue, mode=="ground-last")
         report = run["report"]
         opens = report["opens"]
+        if plane:
+            opens = {k:v for k,v in opens.items() if k!="GND"}
+            report.update(signalOpens=opens,groundPending=True)
+            run.setdefault("previewTracks",[])
+            run.setdefault("previewVias",[])
         history = run["history"]
         trace_expanded = sum(attempt.get("expanded",0) for event in history for attempt in event.get("attempts",[]))
         via_expanded = sum(event.get("expanded",0) for event in history)
@@ -591,7 +639,7 @@ def route_all(board, allow_vias=True, max_passes=3):
         score = (not run["complete"],len(report["shorts"]),len(opens),missing,via_count)
         if best is None or score < best:
             best, selected, winner = score, run, mode
-        if run["complete"] or report["shorts"] or not history:
+        if run["complete"] or report["shorts"] or not history or not opens:
             break
         if mode == "signal-first":
             # Only move terminals with a valid exit to the front. Impossible

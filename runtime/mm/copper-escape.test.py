@@ -28,6 +28,34 @@ class Escape(unittest.TestCase):
                 if t["net"] != other["net"] and set(t["layers"]) & set(other["layers"]):
                     self.assertGreaterEqual(t["shape"].distance(other["shape"]), 0.254)
 
+    def test_ground_preview(self):
+        b = board(pad("A","S",1,4),pad("B","S",11,4),pad("G1","GND",6,4),pad("G2","GND",6,1))
+        self.assertTrue(route(dict(b,ground_plane=True))["complete"])
+        b["ground_plane"]="GND"
+        r = route(b)
+        self.assertFalse(r["complete"])
+        self.assertFalse(r["tracks"] or r["vias"])
+        self.assertTrue(r["report"]["groundPending"])
+        self.assertFalse(r["report"]["signalOpens"])
+        self.assertTrue(all(e["net"]!="GND" for e in r["history"]+r["previewTracks"]+r["previewVias"]))
+        replay = router["apply_copper"](b,r["previewTracks"],r["previewVias"])
+        self.assertEqual(set(router["check"](replay)["opens"]),{"GND"})
+        self.assertFalse(router["check"](replay)["shorts"])
+        self.assertGreater(len(r["previewTracks"][0]["points"]),2)
+
+    def test_ground_preview_failed_signal(self):
+        b = board(pad("A","S",1,4),pad("B","S",11,4),pad("G","GND",6,4,height=8,layer=12))
+        r = route(dict(b,ground_plane="GND"))
+        self.assertIn("S",r["report"]["signalOpens"])
+        self.assertFalse(r["complete"] or r["previewTracks"] or r["previewVias"])
+
+    def test_plane_chamfers(self):
+        for end in [(1,1),(9,4),(4,9),(8,8),(-8,-8)]:
+            for p in router["bridges"]((0,0),end,True):
+                self.assertEqual(p,router["clean_path"](p))
+                self.assertTrue(router["legal_diagonals"](p))
+        self.assertFalse(router["legal_diagonals"](router["clean_path"]([(0,0),(1,1),(2,2),(3,3)])))
+
     def test_through_layer_and_unconnected_obstacle(self):
         a,b = [pad(k,"SCL",x,4,layer=12,shape="OVAL") for k,x in (("A",1),("B",11))]
         barrier = pad("NC","",6,4,height=8,shape="OVAL")

@@ -73,7 +73,7 @@ export function c3Board(read,options={}){
     d.parts=d.parts.map(p=>{
       const part=controls[p.id];
       if(!part)return p;
-      if(options.locked?.[p.id])throw Error("不能替换已锁定器件 "+p.id);
+      if(options.locked?.[p.id]&&options.retainedModels?.[p.id]!==part.ic)throw Error("不能替换已锁定器件 "+p.id);
       return {id:p.id,ic:part.ic,lcsc:part.lcsc,pins:p.pins};
     });
   }

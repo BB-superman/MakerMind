@@ -242,6 +242,10 @@ function makeLibrary(project, design) {
           y: Number(p.y) || 0,
           w: Number(p.width) || 20,
           h: Number(p.height) || 20,
+          // MakerMind: retain V4 plated round holes in geometry-only output.
+          ...(p.holeType === 'ROUND' && p.holeDiameter > 0 && p.plated &&
+            p.layerIds?.includes(1) && p.layerIds.includes(2)
+            ? { hole: Number(p.holeDiameter), layer: 12 } : {}),
           angle: Number(p.padAngle ?? p.angle) || 0,
           shape: p.padType || p.shape
         }));

@@ -133,7 +133,16 @@ export function placementReview(design,geometry,snapshot){
   const violations={};
   for(const v of snapshot.check.violations)violations[v.errorType]=(violations[v.errorType]??0)+1;
   const bindings=reviewPassiveBindings(design,snapshot);
+  const catalog=design.parts.filter(p=>p.lcsc);
+  for(const side of ["sch","pcb"]){
+    const components=Object.values(snapshot[side]?.components??{});
+    for(const p of catalog){
+      const rows=components.filter(c=>c.props.Designator===p.id);
+      if(rows.length!==1||rows[0].props["Supplier Part"]!==p.lcsc||
+         rows[0].props["Manufacturer Part"]!==p.ic)issues.push(p.id+" "+side+" catalog");
+    }
+  }
   for(const row of bindings)for(const reason of row.issues)issues.push(row.ref+" "+reason);
-  return {bindings,components:seen.size,pads,maxOffsetMil,issues,placementMatches:!issues.length,
+  return {bindings,catalogCount:catalog.length,components:seen.size,pads,maxOffsetMil,issues,placementMatches:!issues.length,
     nativeState:snapshot.check.state,violations,productionEligible:false};
 }

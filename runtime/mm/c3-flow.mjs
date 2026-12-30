@@ -334,6 +334,10 @@ export function climateActions({lookup,sliceConfig,openPage,saveRevision=saveBoa
       throw Error("当前会话不可生成组合板");
     const prev=currentBoard(s);
     const locks=boardLocks(s.text,prev);
+    if(prev?.option?.catalogControls||(!prev&&lookup)){
+      option.catalogControls=true;
+      if(prev)option.retainedModels=Object.fromEntries(locks.map(ref=>[ref,prev.snapshot.parts?.[ref]?.ic]));
+    }
     if(!option.unitKey&&locks.some(ref=>ref==="SW3"||ref==="R13"))
       throw Error("温标键或上拉电阻已锁定，无法移除");
     if(lookup||prev?.option?.passives)

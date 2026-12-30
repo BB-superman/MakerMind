@@ -148,3 +148,32 @@ export class RequirementWorkflow {
     return result;
   }
 }
+
+// Revise a single unambiguous value without losing other constraints in the sentence.
+export function reviseDraft(text, message) {
+  if (!text || text.endsWith(message)) return text || message;
+  const append=()=>text+"\n"+message;
+  const change=message.replace(/^(?:请)?(?:把|将)?/,"").replace(/[。！]$/,"");
+  const match=change.match(/^(.*?)\s*(?:改成|改为|换成|调整为)\s*(.+?)(?:[，,]\s*(?:其他|其余)(?:要求)?不变)?$/);
+  if(!match)return append();
+  const [,subject,value]=match;
+  const sensor=/^(?:SHT|AHT|DHT|BME|HDC)\d+[A-Z0-9-]*$/i;
+  let pattern;
+  if(sensor.test(value) && /^(?:温湿度)?传感器$|^(?:SHT|AHT|DHT|BME|HDC)\d+[A-Z0-9-]*$|^$/i.test(subject))
+    pattern=/(?:SHT|AHT|DHT|BME|HDC)\d+[A-Z0-9-]*/gi;
+  else if (/屏|显示|OLED/i.test(subject) && /^\d+(?:\.\d+)?\s*(?:英寸|寸)$/.test(value))
+    pattern=/\d+(?:\.\d+)?\s*(?:英寸|寸)/g;
+  else if(/^(?:ADC\s*)?(?:输出|输出电压|采样电压)$/i.test(subject) && /^\d+(?:\.\d+)?\s*(?:V|伏)$/i.test(value))
+    pattern=/(?<=(?:降到|降至|分压到|分压至|输出电压|输出)\s*)\d+(?:\.\d+)?\s*(?:V|伏)/gi;
+  else return append();
+  const hits=[...text.matchAll(pattern)];
+  if(!hits.length)return append();
+  if(hits.length!==1)return null;
+  const hit=hits[0];
+  if(sensor.test(subject) && subject.toUpperCase()!==hit[0].toUpperCase())return append();
+  const clause=text.slice(0,hit.index).split(/[，。；;\n]/).at(-1);
+  if(/锁定|禁止修改|不要用|不用/.test(clause))return null;
+  if(sensor.test(value) && /锁定(?:温湿度)?传感器(?:型号)?(?!位置)/.test(text))return null;
+  if(/寸$/.test(value) && !/屏|显示|OLED/i.test(text))return append();
+  return text.slice(0,hit.index)+value+text.slice(hit.index+hit[0].length);
+}

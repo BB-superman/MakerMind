@@ -1,3 +1,4 @@
+import {reviseDraft} from "./requirement-workflow.mjs";
 import {signalGoal} from "./functional-wish.mjs";
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -87,13 +88,15 @@ export class Conversations {
       ["none", "draft"].includes(s.kind) &&
       !/^(确认|开始|立即)生成/.test(value) &&
       (type === "create" || (s.stage === "proposal" && !["control","discussion","review"].includes(type) &&
-        /使用|换成|改为|改成|不要|需要|增加|供电|显示|尺寸|预算|传感器|接口|锁定|[0-9]\s*(V|mm|寸|Ω)/i.test(value))) &&
+        /使用|换成|改为|改成|调整为|不要|需要|增加|供电|显示|尺寸|预算|传感器|接口|锁定|[0-9]\s*(V|mm|寸|Ω)/i.test(value))) &&
       s.mode === "auto"
     ) {
-      delete s.onlineParts;
-      s.text = s.stage === "proposal" && s.text ? (s.text.endsWith(value) ? s.text : s.text + "\n" + value) : value;
+      const next=s.stage==="proposal" ? reviseDraft(s.text,value) : value;
+      if(next && next!==s.text)delete s.onlineParts;
+      s.text=next ?? s.text;
       s.stage = "proposal";
       s.message =
+        next===null ? "存在锁定项或多个匹配项，已保留原需求，请在需求卡中核对" :
         s.text.length > 4000 ? "需求过长，请精简至 4000 字以内后确认" : "请核对需求，确认后才会生成";
       this.save(s);
     }

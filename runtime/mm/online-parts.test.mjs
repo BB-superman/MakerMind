@@ -46,3 +46,16 @@ test('network loss does not send a repair request to an unreachable model',async
   assert.equal(calls,1)
  }finally{rmSync(root,{recursive:true,force:true})}
 })
+test("official divider geometry uses both recommended arms for non-half ADC goals",async()=>{
+ const root=mkdtempSync(join(tmpdir(),"mm-ratio-"))
+ try {
+  const plan={recipe:"divider",inputVoltage:5,set:{upperR:"15k",lowerR:"10k"},pcb:{place:{R1:[200,200,0],R2:[450,300,0],TP1:[700,200,0]}}}
+  const service=new WishService({root,complete:async()=>JSON.stringify(plan)})
+  const result=await service.prepareOnlineWish({},"把 5V 降到 2V 给 ADC 采样","ADC")
+  assert.deepEqual(result.plan.proposal.request,{analysis:"divider-dc",vin:5,r1:15000,r2:10000})
+  const parts=result.prepared.skeleton.parts
+  assert.equal(parts.find(p=>p.id==="R1").value,"15k")
+  assert.equal(parts.find(p=>p.id==="TP1").value,"DIV_OUT")
+  assert.equal(parts.find(p=>p.id==="R1").pins[2],parts.find(p=>p.id==="R2").pins[1])
+ } finally {rmSync(root,{recursive:true,force:true})}
+})

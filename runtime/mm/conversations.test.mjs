@@ -325,3 +325,22 @@ test("an interrupted online write can recover without model access or replaying 
  assert.equal(writes,1)
  assert.equal(reads,2)
 })
+
+test("draft revisions replace unique targets, drop obsolete choices and preserve the product",async t=>{
+  const chat=(await setup(t)).open();
+  const s=await chat.action({scope,action:"home"});
+  chat.prepare(scope,"设计桌面温湿度计，使用 SHT30，0.96寸 OLED，USB 供电");
+  s.onlineParts={approved:true,simulation:{verified:true}};
+  chat.prepare(scope,"传感器换成 SHT40");
+  assert.equal(s.onlineParts,undefined);
+  chat.prepare(scope,"把显示屏改成 1.3 寸，其他要求不变");
+  assert.equal(s.text,"设计桌面温湿度计，使用 SHT40，1.3 寸 OLED，USB 供电");
+  chat.prepare(scope,"锁定传感器型号");
+  chat.prepare(scope,"传感器换成 SHT31");
+  assert.doesNotMatch(s.text,/SHT31/);
+  assert.match(s.message,/锁定/);
+  await chat.action({scope,action:"dismiss"});
+  chat.prepare(scope,"把 5V 降到 2.5V 给 ADC 采样");
+  chat.prepare(scope,"输出电压改为 2V");
+  assert.equal(s.text,"把 5V 降到 2V 给 ADC 采样");
+});

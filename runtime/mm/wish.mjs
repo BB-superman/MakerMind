@@ -338,7 +338,7 @@ ${JSON.stringify(recipes, null, 2)}
 
 规则：
 1. 只输出一个 JSON 对象，不要 Markdown、解释、命令或 JavaScript。
-2. 成功方案只允许顶层字段 recipe、set、net、board、pcb、inputVoltage。用户通常只描述功能，自行推导拓扑、数量和常用标准阻容值，保留明确约束。ADC 信号衰减可选 divider，额外用 inputVoltage 给出输入电压数字（V），禁止用分压器供电。传感器高频去噪可推荐 rc-lowpass，按信号带宽选值。不要因未指定器件或数量拒绝规划。recipe 为所选电路块的 name 字符串，绝不输出 name 字段。set 的键必须逐字复制所选电路块 params 的键（区分大小写，不能用器件位号代替）。默认值符合要求时省略 set。net 仅用于映射官方网络名。
+2. 成功方案只允许顶层字段 recipe、set、net、board、pcb、inputVoltage。用户通常只描述功能，自行推导拓扑、数量和常用标准阻容值，保留明确约束。ADC 信号衰减可选 divider，额外用 inputVoltage 给出输入电压数字（V），禁止用分压器供电。divider 的 set.upperR 为上臂 R1，set.lowerR 为下臂 R2，按 Vout=Vin×R2/(R1+R2) 选择常见标准值，如 15k、10k，保持目标分压比。传感器高频去噪可推荐 rc-lowpass，按信号带宽选值。不要因未指定器件或数量拒绝规划。recipe 为所选电路块的 name 字符串，绝不输出 name 字段。set 的键必须逐字复制所选电路块 params 的键（区分大小写，不能用器件位号代替）。默认值符合要求时省略 set。net 仅用于映射官方网络名。
 3. board 指定 width、height（mil）和 layers（2、4 或 6）；不提供时使用 recipe 默认板框。
 4. pcb.place 必须为所选 recipe 的每个器件给出顶层 [x,y,angle]。坐标必须在板框内并给连接器、焊盘和走线留空间；统一用 rotation 0 或 90/180/270。
 5. 不输出 parts、pins、封装或铜线。拓扑、器件值、封装和参数由官方 recipe.js 在本地生成，原理图由官方增强原理图 Skill 的“模块框 + 网标/端口短引线扇出”规范生成，PCB 下一阶段再依据真实焊盘几何布线。
@@ -687,8 +687,9 @@ export class WishService {
     const { stdout } = await this.runOfficialScript("recipe.js", ["list", "--json"], signal);
     const rows = JSON.parse(stdout);
     if (!Array.isArray(rows) || !rows.length) throw Error("官方 recipe 目录为空");
-    this.recipes = rows;
-    return rows;
+    this.recipes = rows.map(row=>row.name==="divider"
+      ? {...row,params:{...row.params,upperR:"10k",lowerR:"10k"}} : row);
+    return this.recipes;
   }
 
   async prepareRecipeDesign(plan, attemptRoot, projectName, signal) {
@@ -697,7 +698,7 @@ export class WishService {
     const resolvedPath = join(attemptRoot, "recipe-resolved.json");
     writeFileSync(target, "{}", "utf8");
     const args = ["apply", plan.recipe, "--to", target, "--out", resolvedPath, "--json"];
-    if (Object.keys(plan.set).length) args.push("--set", Object.entries(plan.set).map(([key, value]) => `${key}=${value}`).join(","));
+    if (plan.recipe !== "divider" && Object.keys(plan.set).length) args.push("--set", Object.entries(plan.set).map(([key, value]) => `${key}=${value}`).join(","));
     if (Object.keys(plan.net).length) args.push("--net", Object.entries(plan.net).map(([from, to]) => `${from}=${to}`).join(","));
     await this.runOfficialScript("recipe.js", args, signal);
     let resolved;
@@ -705,6 +706,21 @@ export class WishService {
       resolved = JSON.parse(readFileSync(resolvedPath, "utf8"));
     } catch {
       throw Error("官方 recipe.js 未生成有效设计数据");
+    }
+    if (plan.recipe === "divider") {
+      for (const [ref,key] of [["R1","upperR"],["R2","lowerR"]]) {
+        const part=resolved.parts.find(p=>p.id===ref && p.symbol==="RES");
+        if (!part) throw Error("分压配方缺少电阻 "+ref);
+        if (plan.set[key]!==undefined) {
+          const value=plan.set[key].replace(/(?:Ω|ohm)$/i,"").replace(/K$/,"k");
+          if (!/^\d+(?:\.\d+)?[kM]?$/.test(value) || !(parseFloat(value)>0))
+            throw Error("请使用标准阻值，例如 10k");
+          part.value=value;
+        }
+      }
+      const point=resolved.parts.find(p=>p.id==="TP1");
+      if (point && resolved.parts.find(p=>p.id==="R1").value!==resolved.parts.find(p=>p.id==="R2").value)
+        point.name=point.value="DIV_OUT";
     }
     resolved.name = projectName;
     resolved.board = { ...plan.board };

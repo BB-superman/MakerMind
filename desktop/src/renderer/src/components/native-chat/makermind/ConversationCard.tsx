@@ -93,6 +93,7 @@ export function ConversationCard({
           action: home ? 'home' : 'get'
         })
         if (!live || version !== latest) return
+        setText((draft) => draft === current.text ? undefined : draft)
         setState(current)
         const status = await api('status')
         if (live && version === latest) setModels(status.models.filter((m: Model) => m.enabled))

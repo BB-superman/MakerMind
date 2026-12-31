@@ -29,8 +29,33 @@ export function routeOffline(input,constraints,options={}){
   issues.push({code:'requiresUnroutedInput',severity:'hard'})
  if(issues.some(i=>i.severity==='hard'))return {board,rules,issues,blocked:true}
  const {legs,...routed}=routeTree(board,policy,findPath,options)
- const cleaned=cleanRoutes(routed.board,{...rules,keepouts:[...(rules.keepouts??[]),...rules.routeKeepouts,
-  ...policy.jobs.flatMap(j=>j.spec.keepouts??[])]},legs)
+ const cleanupRules={...rules,keepouts:[...(rules.keepouts??[]),...rules.routeKeepouts,
+  ...policy.jobs.flatMap(j=>j.spec.keepouts??[])]}
+ let cleaned=cleanRoutes(routed.board,cleanupRules,legs)
+ // Compaction frees channels. Retry only exhausted, ordinary nets against
+ // this fixed copper inventory. No displacement and no partial net commits.
+ const jobs=policy.jobs.filter(j=>!j.protectedNet&&!j.pair&&
+  routed.failures.some(f=>f.net===j.net&&f.reason==='SEARCH_LIMIT'))
+ if(jobs.length&&(options.ripLimit??3)>0&&options.retryAfterCleanup!==false){
+  const retryWith=scale=>routeTree(cleaned.board,{jobs,rules:{...rules,viaCost:(rules.viaCost??4)*scale,searchWeight:2}},
+   findPath,{signal:options.signal,ripLimit:0})
+  let retry=retryWith(.75)
+  let expanded=retry.expanded
+  if(retry.failures.length===jobs.length&&retry.failures.some(f=>f.reason==='SEARCH_LIMIT')){
+   retry=retryWith(.25)
+   expanded+=retry.expanded
+  }
+  routed.expanded+=expanded
+  const recovered=jobs.filter(j=>!retry.failures.some(f=>f.net===j.net)).map(j=>j.net)
+  routed.events.push({action:'retryAfterCleanup',nets:jobs.map(j=>j.net),recovered,expanded})
+  if(recovered.length){
+   const next=cleanRoutes(retry.board,{...cleanupRules,protectedNets:[...rules.protectedNets,
+    ...policy.jobs.filter(j=>!recovered.includes(j.net)).map(j=>j.net)]},retry.legs)
+   cleaned={...next,changes:cleaned.changes.concat(next.changes)}
+   routed.failures=routed.failures.filter(f=>!recovered.includes(f.net))
+  }
+ }
+ routed.lengthMm=cleaned.board.tracks.reduce((s,t)=>s+Math.hypot(t.x1-t.x2,t.y1-t.y2),0)
  const constraintsFailed=[],branches=[]
  for(const job of policy.jobs){
   const tracks=cleaned.board.tracks.filter(t=>t.net===job.net)

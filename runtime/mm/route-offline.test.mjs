@@ -35,6 +35,22 @@ test('impossible barrier retains terminal identities and skips fill',()=>{
  assert.equal(r.board.pours.length,0)
  assert.equal(r.board.tracks.length,0)
 })
+test('bounded cleanup retry escapes a top layer barrier without relaxing geometry',()=>{
+ const b=fixture()
+ b.pads=b.pads.slice(0,2)
+ b.parts=b.parts.slice(0,2)
+ const limits={...rules,maxExpanded:400,keepouts:[{x:5,y:5,width:1,height:10,layer:1}]}
+ const initial=routeOffline(b,limits,{retryAfterCleanup:false})
+ assert.equal(initial.feedback[0].reason,'SEARCH_LIMIT')
+ const r=routeOffline(b,limits)
+ assert.deepEqual(r.events.at(-1).recovered,['X'])
+ assert.equal(r.expanded,initial.expanded+r.events.at(-1).expanded)
+ assert.deepEqual(r.feedback,[])
+ assert.equal(r.board.vias.length,2)
+ assert.ok(r.board.tracks.every(t=>t.layer===2||Math.max(t.x1,t.x2)<4.5||Math.min(t.x1,t.x2)>5.5))
+ const protectedResult=routeOffline(b,{...limits,protectedNets:['X']})
+ assert.ok(!protectedResult.events.some(e=>e.action==='retryAfterCleanup'))
+})
 test('transactional displacement, restoration and protected networks',()=>{
  const b=fixture()
  b.pads[2].net='Y';b.pads[3].net='Y';b.pads.pop()

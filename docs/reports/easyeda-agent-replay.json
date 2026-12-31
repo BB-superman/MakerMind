@@ -1,0 +1,63 @@
+{
+  "moduleHash": "fcb6db94bda0c945f8928c4b2f96c5c101d8df9051f4b9d575bf5aa796297ce4",
+  "geometrySha256": "edad881171ff8a43643290ab15159db206d35f9d062dffa2dc379a4f56e01c86",
+  "original": {
+    "sheetSha256": "9779b7d14b2518aa9499640174e59383b34d9e881d42e53484c4d35b9f5ac13c",
+    "readbackSha256": "fc38e9a81aefea5f7e5789f43301045db49e5488911fac28ab82d0adaacd504f",
+    "wires": 112,
+    "segments": 112,
+    "physicalGroups": 112,
+    "groundSymbols": 48,
+    "signalMarkers": 43,
+    "visibleSignalLabels": 43,
+    "visibleGroundLabels": 48,
+    "visibleSupplyLabels": 21,
+    "groupsWithRepeatedNames": 112,
+    "conflicts": [],
+    "crosses": [],
+    "pins": 137,
+    "connected": 112,
+    "nets": 18,
+    "mismatches": []
+  },
+  "revised": {
+    "sheetSha256": "3a7db5535b91afd26eb6130b3e976ee5299d7347627cefa6ce7dcdc1e4d9f246",
+    "readbackSha256": "488d336428ca28aae131cc6ddae45897415a6b6844ca647edaf27f62fa1867bf",
+    "wires": 74,
+    "segments": 184,
+    "physicalGroups": 74,
+    "groundSymbols": 19,
+    "signalMarkers": 0,
+    "visibleSignalLabels": 40,
+    "visibleGroundLabels": 0,
+    "visibleSupplyLabels": 0,
+    "groupsWithRepeatedNames": 0,
+    "conflicts": [],
+    "crosses": [
+      {
+        "x": 140,
+        "y": 720,
+        "nets": [
+          "VBUS",
+          "GND"
+        ]
+      }
+    ],
+    "pins": 137,
+    "connected": 112,
+    "nets": 18,
+    "mismatches": [],
+    "injectedAnchorConflicts": [
+      {
+        "ids": [
+          "0b65c522329aae48",
+          "71002d195a47d604"
+        ],
+        "nets": [
+          "VBUS",
+          "GND"
+        ]
+      }
+    ]
+  }
+}

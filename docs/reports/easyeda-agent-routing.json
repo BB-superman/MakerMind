@@ -1,0 +1,401 @@
+{
+  "rev": "568b54373ee99efe3813911213ef2f5a879b81ef",
+  "rows": [
+    {
+      "adaptedExpanded": 701,
+      "automatic": {
+        "bends": 2,
+        "mil": 294.853,
+        "status": "pass",
+        "vias": 0
+      },
+      "automaticExpanded": 717,
+      "budget": 60000,
+      "case": "fixed-route-order",
+      "improved": {
+        "bends": 2,
+        "mil": 294.853,
+        "status": "pass",
+        "vias": 0
+      },
+      "makerMind": {
+        "circleGapMil": 5,
+        "reason": "witness route on net B violates clearance to pad AL.1 (A)",
+        "status": "fail"
+      },
+      "makerMindExpanded": 1346,
+      "routeBudget": 50000,
+      "upstream": {
+        "bends": 2,
+        "mil": 294.853,
+        "status": "pass",
+        "vias": 0
+      },
+      "upstreamStates": 798
+    },
+    {
+      "adaptedExpanded": 59,
+      "automatic": {
+        "circleGapMil": 5,
+        "reason": "witness route on net A violates clearance to pad BT.1 (B)",
+        "status": "fail"
+      },
+      "automaticExpanded": 1058,
+      "budget": 60000,
+      "case": "joint-channel-negative",
+      "improved": {
+        "reason": "witness demand set does not match the request",
+        "status": "fail"
+      },
+      "makerMind": {
+        "circleGapMil": 5,
+        "reason": "witness route on net B violates clearance to pad AL.1 (A)",
+        "status": "fail"
+      },
+      "makerMindExpanded": 1498,
+      "routeBudget": 50000,
+      "upstream": {
+        "reason": "no jointly routable placement in the declared finite search",
+        "status": "incomplete"
+      },
+      "upstreamStates": 65
+    },
+    {
+      "adaptedExpanded": 627,
+      "automatic": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "automaticExpanded": 2086,
+      "budget": 150000,
+      "case": "two-layer-via",
+      "improved": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "makerMind": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "makerMindExpanded": 2086,
+      "routeBudget": 100000,
+      "upstream": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "upstreamStates": 582
+    },
+    {
+      "adaptedExpanded": 675,
+      "automatic": {
+        "circleGapMil": 5,
+        "reason": "witness route on net A violates clearance to pad BB.1 (B)",
+        "status": "fail"
+      },
+      "automaticExpanded": 714,
+      "budget": 60000,
+      "case": "fixed-route-order/half-span-10",
+      "improved": {
+        "circleGapMil": 5,
+        "reason": "witness route on net A violates clearance to pad BB.1 (B)",
+        "status": "fail"
+      },
+      "makerMind": {
+        "circleGapMil": 5,
+        "reason": "witness route on net A violates clearance to pad BT.1 (B)",
+        "status": "fail"
+      },
+      "makerMindExpanded": 1709,
+      "routeBudget": 50000,
+      "upstream": {
+        "circleGapMil": 5,
+        "reason": "witness route on net A violates clearance to pad BT.1 (B)",
+        "status": "fail"
+      },
+      "upstreamStates": 599
+    },
+    {
+      "adaptedExpanded": 740,
+      "automatic": {
+        "circleGapMil": 5,
+        "reason": "witness route on net A violates clearance to pad BB.1 (B)",
+        "status": "fail"
+      },
+      "automaticExpanded": 744,
+      "budget": 60000,
+      "case": "fixed-route-order/half-span-20",
+      "improved": {
+        "circleGapMil": 5,
+        "reason": "witness route on net A violates clearance to pad BB.1 (B)",
+        "status": "fail"
+      },
+      "makerMind": {
+        "circleGapMil": 5,
+        "reason": "witness route on net B violates clearance to pad AR.1 (A)",
+        "status": "fail"
+      },
+      "makerMindExpanded": 1522,
+      "routeBudget": 50000,
+      "upstream": {
+        "circleGapMil": 5,
+        "reason": "witness route on net A violates clearance to pad BT.1 (B)",
+        "status": "fail"
+      },
+      "upstreamStates": 839
+    },
+    {
+      "adaptedExpanded": 730,
+      "automatic": {
+        "bends": 2,
+        "mil": 323.137,
+        "status": "pass",
+        "vias": 0
+      },
+      "automaticExpanded": 745,
+      "budget": 60000,
+      "case": "fixed-route-order/half-span-25",
+      "improved": {
+        "bends": 2,
+        "mil": 323.137,
+        "status": "pass",
+        "vias": 0
+      },
+      "makerMind": {
+        "circleGapMil": 5,
+        "reason": "witness route on net B violates clearance to pad AR.1 (A)",
+        "status": "fail"
+      },
+      "makerMindExpanded": 1307,
+      "routeBudget": 50000,
+      "upstream": {
+        "bends": 2,
+        "mil": 323.137,
+        "status": "pass",
+        "vias": 0
+      },
+      "upstreamStates": 927
+    },
+    {
+      "adaptedExpanded": 817,
+      "automatic": {
+        "circleGapMil": 5,
+        "reason": "witness route on net A violates clearance to pad BT.1 (B)",
+        "status": "fail"
+      },
+      "automaticExpanded": 831,
+      "budget": 60000,
+      "case": "fixed-route-order/half-span-30",
+      "improved": {
+        "circleGapMil": 5,
+        "reason": "witness route on net A violates clearance to pad BT.1 (B)",
+        "status": "fail"
+      },
+      "makerMind": {
+        "circleGapMil": 5,
+        "reason": "witness route on net B violates clearance to pad AR.1 (A)",
+        "status": "fail"
+      },
+      "makerMindExpanded": 1520,
+      "routeBudget": 50000,
+      "upstream": {
+        "circleGapMil": 5,
+        "reason": "witness route on net A violates clearance to pad BT.1 (B)",
+        "status": "fail"
+      },
+      "upstreamStates": 971
+    },
+    {
+      "adaptedExpanded": 1127,
+      "automatic": {
+        "reason": "outside detour limit",
+        "status": "fail"
+      },
+      "automaticExpanded": 830,
+      "budget": 60000,
+      "case": "fixed-route-order/half-span-35",
+      "improved": {
+        "reason": "witness demand set does not match the request",
+        "status": "fail"
+      },
+      "makerMind": {
+        "circleGapMil": 5,
+        "reason": "witness route on net B violates clearance to pad AR.1 (A)",
+        "status": "fail"
+      },
+      "makerMindExpanded": 1314,
+      "routeBudget": 50000,
+      "upstream": {
+        "reason": "no jointly routable placement in the declared finite search",
+        "status": "incomplete"
+      },
+      "upstreamStates": 3125
+    },
+    {
+      "adaptedExpanded": 1199,
+      "automatic": {
+        "circleGapMil": 5,
+        "reason": "witness route on net A violates clearance to pad BB.1 (B)",
+        "status": "fail"
+      },
+      "automaticExpanded": 902,
+      "budget": 60000,
+      "case": "fixed-route-order/half-span-40",
+      "improved": {
+        "reason": "witness demand set does not match the request",
+        "status": "fail"
+      },
+      "makerMind": {
+        "circleGapMil": 5,
+        "reason": "witness route on net B violates clearance to pad AR.1 (A)",
+        "status": "fail"
+      },
+      "makerMindExpanded": 1525,
+      "routeBudget": 50000,
+      "upstream": {
+        "reason": "no jointly routable placement in the declared finite search",
+        "status": "incomplete"
+      },
+      "upstreamStates": 3329
+    },
+    {
+      "adaptedExpanded": 985,
+      "automatic": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "automaticExpanded": 3354,
+      "budget": 150000,
+      "case": "two-layer-via/wall-65",
+      "improved": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "makerMind": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "makerMindExpanded": 3354,
+      "routeBudget": 100000,
+      "upstream": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "upstreamStates": 142
+    },
+    {
+      "adaptedExpanded": 902,
+      "automatic": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "automaticExpanded": 3054,
+      "budget": 150000,
+      "case": "two-layer-via/wall-90",
+      "improved": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "makerMind": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "makerMindExpanded": 3054,
+      "routeBudget": 100000,
+      "upstream": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "upstreamStates": 294
+    },
+    {
+      "adaptedExpanded": 451,
+      "automatic": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "automaticExpanded": 1466,
+      "budget": 150000,
+      "case": "two-layer-via/wall-190",
+      "improved": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "makerMind": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "makerMindExpanded": 1466,
+      "routeBudget": 100000,
+      "upstream": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "upstreamStates": 774
+    },
+    {
+      "adaptedExpanded": 198,
+      "automatic": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "automaticExpanded": 656,
+      "budget": 150000,
+      "case": "two-layer-via/wall-235",
+      "improved": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "makerMind": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "makerMindExpanded": 656,
+      "routeBudget": 100000,
+      "upstream": {
+        "bends": 0,
+        "mil": 240,
+        "status": "pass",
+        "vias": 2
+      },
+      "upstreamStates": 966
+    }
+  ]
+}

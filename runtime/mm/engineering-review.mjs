@@ -5,6 +5,7 @@ import {evaluateBoard,geometryDigest,fingerprintOf} from './board-evaluation.mjs
 import {renderReviewImages} from './review-images.mjs'
 import {requestEngineeringReview} from './review-provider.mjs'
 import {verifyReviewFinding} from './review-findings.mjs'
+import {agentGuidance} from './skills.mjs'
 
 const roles={
  electrical:'电气工程师，复核供电、去耦服务脚、关键回路和信号完整性',
@@ -101,7 +102,8 @@ export async function reviewEngineeringDesign({board,reference,stage='postPour',
    const extra=(requirements?' 本次审查阶段为 '+stage+'，limitations 仅记录妨碍本阶段判断的缺证。保留所有适用约束，不将后续阶段检查或不适用项列为当前缺证。':'')+
     (rating.measurements.arrays?.length?' rowOffset、pitchVariation、excessPitch、rowAsymmetry 需 refs 为整行位号，net=null。':'')+
     (rating.measurements.copper?.corridors?.length?' returnCorridor 用 refs=["via-0"] 表示 vias 中从零编号的过孔，net 指明信号网。':'')
-   const response=await consult(cfg,{system:system+extra,text,images},cacheDir,signal)
+   const checks = role === 'pcb' ? agentGuidance(['H4','H5','escape']) : ''
+   const response=await consult(cfg,{system:system+extra+(checks ? '\n只读复核，以下为检查依据。'+checks : ''),text,images},cacheDir,signal)
    const {model,usage,cached,key}=response
    calls.push({role,model,usage,cached,key})
    if(model!==target){limitations.push(role+' 实际模型不匹配');continue}

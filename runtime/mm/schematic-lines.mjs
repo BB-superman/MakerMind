@@ -1,6 +1,9 @@
+import {placeSignalLabels} from "./schematic-label.mjs";
+
 // Native library pin angles point outwards. Inline recipe symbols use the reverse convention.
 export function connectBlock(design, parts, geometry, sch) {
   const rows = [];
+  const pending = [];
   const wire = (net, ...points) => sch.wires.push({net,points,label:false});
   const flag = (net,at,kind) => sch.flags.push({net,at,kind});
   const label = () => { sch.wires.at(-1).label=true; };
@@ -9,9 +12,9 @@ export function connectBlock(design, parts, geometry, sch) {
     if (!measured) throw Error("几何阶段缺少器件 "+part.id);
     for (const pin of measured.pins || []) {
       const net = pin.net;
-      if (!net || /^(?:NC|DNC\d*)$/i.test(net)) continue;
+      if (!net || /^(?:D?NC\d*|N\/C)$/i.test(net)) continue;
       if (!Array.isArray(pin.sheetAt) || pin.sheetAt.length!==2) throw Error("无法读取真实引脚坐标 "+part.id+"."+pin.num);
-      const angle = ((Math.round(Number(pin.rotation || 0)) + (part.ic ? 0 : 180))%360+360)%360;
+      const angle = ((Math.round(Number(pin.rotation || 0)+Number(measured.place?.[2]||0)) + (part.ic ? 0 : 180))%360+360)%360;
       const dir = {0:[1,0],90:[0,1],180:[-1,0],270:[0,-1]}[angle];
       if (!dir) throw Error(part.id+"."+pin.num+" 引脚方向不支持");
       const style = design.powers?.[net];
@@ -47,8 +50,8 @@ export function connectBlock(design, parts, geometry, sch) {
       side.sort((a,b)=>a.x-b.x);
       for(let i=0;i<side.length;i++){
         const p=side[i],y=p.y+20*p.dy;
+        if(!p.kind) { pending.push(p); continue; }
         wire(p.net,p.tip,[p.x,y]);
-        if(!p.kind) { label(); continue; }
         let last=p;
         while(side[i+1]?.net===p.net && side[i+1].ref===p.ref && side[i+1].x-last.x<=35){
           const q=side[++i];
@@ -88,27 +91,7 @@ export function connectBlock(design, parts, geometry, sch) {
     for (const group of groups) {
       const a=group[0], {net,dx,kind}=a;
       if (!kind) {
-        // Fan tightly pitched signal banks out to a readable label pitch.
-        const bank=side.filter(p=>!p.kind && p.ref===a.ref);
-        const i=bank.indexOf(a);
-        let lo=i, hi=i;
-        while(lo>0 && bank[lo-1].y-bank[lo].y<15) lo--;
-        while(hi<bank.length-1 && bank[hi].y-bank[hi+1].y<15) hi++;
-        // Grow away from adjacent supply rails. If bounded on both sides
-        // retain pin pitch instead of placing a bend on another net.
-        const above=side.filter(p=>p.y>bank[lo].y).at(-1);
-        const below=side.find(p=>p.y<bank[hi].y);
-        const up=above?Math.max(0,Math.floor((above.y-bank[lo].y-10)/5)):Infinity;
-        const down=below?Math.max(0,Math.floor((bank[hi].y-below.y-10)/5)):Infinity;
-        const extra=Math.min(hi-lo,up+down);
-        const rise=Math.min(up,Math.max(Math.ceil(extra/2),extra-down));
-        const shift=5*(rise-Math.min(i-lo,extra));
-        const elbow=10+5*(shift>0?i-lo:hi-i);
-        const length=Math.max(20,Math.ceil((net.length*6+12)/5)*5);
-        const at=[a.x+dx*(shift?elbow+length:length),a.y+shift];
-        if (shift) wire(net,a.tip,[a.x+dx*elbow,a.y],[a.x+dx*elbow,at[1]],at);
-        else wire(net,a.tip,at);
-        label();
+        pending.push(a);
         continue;
       }
       const end=kind==="down"?group.at(-1):a;
@@ -135,4 +118,5 @@ export function connectBlock(design, parts, geometry, sch) {
       flag(net,at,kind);
     }
   }
+  placeSignalLabels(pending,design,geometry,sch);
 }

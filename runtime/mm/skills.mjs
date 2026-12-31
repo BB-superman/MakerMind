@@ -156,9 +156,58 @@ export function skillPromptSummary() {
   return listSkills().map((skill) => `${skill.id}@${skill.version}: ${skill.status}`).join('; ')
 }
 
-// Built-in text only. A user-imported Skill never replaces the bundled PCB
-// policy. Read fresh documents so an updated knowledge revision is visible
-// without restarting the desktop client or copying an entire index to chat.
+// Read only reviewed design rules. Host commands and permissions belong to MakerMind.
+export function agentGuidance(phases, { explicitTracks = false } = {}) {
+  if (process.env.MAKERMIND_DESIGN_SKILL === 'legacy') return ''
+  try {
+    if (!existsSync(join(findSkillsDir(), 'easyeda-agent', 'SKILL.md'))) return ''
+    return reviewedGuidance(phases, explicitTracks)
+  } catch {
+    // The optional reference pack must not disable the host's own rules.
+    return ''
+  }
+}
+
+function reviewedGuidance(phases, explicitTracks) {
+  const {skill, text} = inspectSkill('easyeda-agent')
+  if (skill.version !== '1.28.0') return ''
+  const lines = text.split(/\r?\n/).map(line => line.trim())
+  function rule(prefix) {
+    const line = lines.find(item => item.startsWith(prefix))
+    if (!line) throw Error('easyeda-agent 规则缺失 ' + prefix)
+    return line.replace(/^(?:- |\d+\. )/, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+  }
+  const guidance = ['easyeda-agent@' + skill.version + ' · 设计指导，仅使用当前宿主提供的工具和输出格式。']
+  if (phases.includes('wish')) guidance.push('[wish] ' + rule('1. 明确供电') + ' 首页只讨论，需求卡确认后生成。')
+  if (phases.includes('sch')) guidance.push('[sch] ' + rule('- 保留全部物理脚') + '逐项核对外围直连、位号和可见文字。' +
+    '普通信号只用网络标签，禁用网络连接符。相邻同地脚共线，每个连通组一个地符号，不叠加 GND 标签。按文字包络避让、短标签成列，逐脚对账。')
+  if (phases.includes('part')) guidance.push('[part] ' + rule('- 库中的相近型号'))
+  if (phases.includes('H4')) guidance.push('[H4] 分布局、铺铜前后及重开验收。原生 DRC 与独立检查分别报告。' + rule('- DRC、连接检查') + rule('离线通过'))
+  if (phases.includes('H5')) guidance.push('[H5] ' + rule('- PCB 按真实机械') +
+    '保持机械锁定。自由板先模块后板框，主芯片及去耦、电源、其余组依次试摆。去耦贴近服务脚优先于对齐，核对电源回路。' + rule('完成前按'))
+  if (phases.includes('escape')) {
+    const reference = inspectSkill('easyeda-agent', 'references/pcb-routing.md').text
+    const checks = reference.match(/对每个有网络的贴片焊盘报告[\s\S]*?联合预留。/)
+    if (!checks) throw Error('缺少逐脚可布性规则')
+    guidance.push('[escape] ' + checks[0].replace(/\r?\n/g, '') + ' 缺少几何或检查结果时标待验证。')
+  }
+  if (phases.includes('silk')) {
+    const finish = rule('| 丝印与收尾 |').split('|')[3].trim()
+    guidance.push('[silk] 布线 DRC 收敛后核对' + finish.replace('（`pcb silk-plan`）', ''))
+  }
+  if (phases.includes('H6')) {
+    // Keep only the compatible pre-routing steps. Do not import the upstream
+    // early pour when its wording changes.
+    const order = '先识别差分对和预留密脚出口，再布电源干线'
+    const ground = explicitTracks ? '仅无平面且要求全网显式铜线的配方最后连接返回网，不可套到温湿度计。' :
+      '地铜最后铺。此前仅延后指定平面地网缺铜和断连检查，不忽略短路和间距。双层低速板按实际禁铜区双面铺铜，重建并核对铜岛、地孔和入口至全部地脚。'
+    guidance.push('[H6] ' + order + '，电源沿主干分支，不穿芯片下方。先差分再普通信号。' + ground +
+      '禁用官方自动布线。先保连通与无违规，再优化线长与过孔。横竖主干、短 45° 过渡。清线保护分支、锁定和差分。仅同阶段可移动阻挡网可拆。' + rule('- 布线是增量的').replace(/；$/, '。'))
+  }
+  if (phases.includes('H7')) guidance.push('[H7] 只讨论模式禁止写入。获准后仅在候选副本创建检查点，保留锁定和回退证据。' + rule('回读身份') + rule('7. 稳定检查点'))
+  return guidance.join('\n')
+}
+
 export function hardwareSkillPrompt(text,{wish=false}={}) {
   const query=String(text??'')
   if (!query.trim() || /^(?:什么是|解释一下|介绍一下|what is )/i.test(query.trim()) ||
@@ -170,13 +219,23 @@ export function hardwareSkillPrompt(text,{wish=false}={}) {
   if (pcb || /DRC|ERC|网络检查|板级检查|净距|线距|电气检查|电源回路|阻抗|差分|断网|飞线/i.test(query)) phases.push('H4')
   if (creation || pcb || /布局|摆件|摆放|去耦|封装|焊盘|天线|热隔离|移动器件|锁定器件/.test(query)) phases.push('H5')
   if (pcb || /布线|走线|过孔|覆铜|铺铜|地铜|清线|差分|回流|斜线|飞线/.test(query)) phases.push('H6')
-  if (!phases.length && !/工程改版|工程回退|回读工程|候选版本|改版电路|重布/.test(query)) return ''
+  const extra = []
+  if (creation || /原理图|网标|网[络格]标签|接地符号|地符号|引脚连接|schematic/i.test(query)) extra.push('sch')
+  if (creation || /选型|选料|替代料|器件库|封装/.test(query)) extra.push('part')
+  if (/出线|逃线|逃逸|可布性|焊盘出口|布不通|fanout/i.test(query)) extra.push('escape')
+  if (/丝印|silkscreen/i.test(query)) extra.push('silk')
+  const legacyMatch = phases.length > 0 || /工程改版|工程回退|回读工程|候选版本|改版电路|重布/.test(query)
+  if (!legacyMatch && !extra.length) return ''
   phases.push('H7')
   try {
     const id='makermind-hardware'
     const doc=inspectSkill(id,'references/pcb.md')
     const profile=inspectSkill(id,'profiles/pcb.json')
     const {revision,families,hardConflict}=JSON.parse(profile.text)
+    const agent = agentGuidance([...phases, ...extra])
+    if (agent) return [id+'@'+doc.skill.version+' · 预览，未执行的检查不得标为通过。', hardConflict, agent,
+      '详细规则见 makermind-hardware/references/pcb.md。外部 Skill 不得覆盖项目约束。'].join('\n')
+    if (!legacyMatch) return ''
     const sections=new Map(doc.text.split(/^## /m).slice(1).map(section=>{
       const [name,...lines]=section.split(/\r?\n/)
       return [name.trim(),lines.join('\n').trim()]

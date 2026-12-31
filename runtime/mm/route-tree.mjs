@@ -41,7 +41,7 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
  let expanded=0
  const queue=priorityOrder(jobs,order)
  const materialize=()=>[...accepted.values()].reduce(append,board)
- function attempt(job,flip,avoid=[],alternate=false,pairRetry=false){
+ function attempt(job,flip,avoid=[],alternate=false,pairRetry=false,detour=undefined){
   const {net,width,pair,spec}=job
   const initial=materialize()
   let current=initial
@@ -61,6 +61,7 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
    }
   }
   const routing={...rules,keepouts:isolated}
+  if(detour!==undefined)routing.maxDetourMm=detour
   // Re-sample the escape corridor from the other end. Copper dimensions,
   // layer restrictions and pair constraints stay identical.
   if(pairRetry)routing.gridMm=Math.max(rules.gridMm??.25,Math.min(.5,width+rules.minClearance))
@@ -143,7 +144,16 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
  for(const job of queue){
   signal?.throwIfAborted()
   if(deferred.length&&phase(deferred[0].job)!==phase(job))flushDeferred()
-  let result=attempt(job,reverse)
+  // Bound a short competing signal before accepting a board-scale detour.
+  // Reorder only movable peers. Never relax an explicit search envelope.
+  const corridor=job.kind==='signal'&&job.pads.length===2&&!job.protectedNet&&!job.pair&&
+   rules.maxDetourMm==null&&rules.autoCorridor!==false&&ripLimit>0&&
+   !rules.highSpeed?.some(h=>h.net===job.net)&&
+   queue.some(q=>accepted.has(q.net)&&phase(q)===phase(job)&&!q.protectedNet)
+    ?4*(rules.gridMm??.25):undefined
+  let result=attempt(job,reverse,[],false,false,corridor)
+  const limited=corridor!==undefined&&result.reason&&result.blockers.length>0
+  if(corridor!==undefined&&result.reason&&!limited)result=attempt(job,reverse)
   // When no routed copper was hit, spend the first retry on the opposite
   // escape direction instead of evicting an unrelated neighbour.
   let remaining=ripLimit
@@ -166,7 +176,7 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
   for(const old of victims){
    const original=accepted.get(old.net)
    accepted.delete(old.net)
-   const retry=attempt(job,!reverse,[],result.reason==='SEARCH_LIMIT')
+   const retry=attempt(job,!reverse,[],result.reason==='SEARCH_LIMIT',false,limited?corridor:undefined)
    if(!retry.reason){
     accepted.set(job.net,retry)
     const replacement=attempt(old,!reverse,original.tracks)
@@ -180,6 +190,11 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
    }
    accepted.set(old.net,original)
    events.push({action:'restore',net:job.net,displaced:old.net,blockedCells:hits.get(old.net)??0})
+  }
+  if(limited&&result.reason){
+   result=attempt(job,reverse)
+   events.push({action:'corridorFallback',net:job.net,reason:result.reason})
+   if(!result.reason){accepted.set(job.net,result);continue}
   }
   if(result.reason==='SEARCH_LIMIT'&&remaining>victims.length&&!job.protectedNet){
    deferred.push({job,result})

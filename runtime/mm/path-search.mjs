@@ -209,6 +209,12 @@ export function findPath(board,rules,{net,start,end,width,signal,history,reject,
       p.layer>=1&&p.layer<=layers&&xy(p).every(Number.isFinite)))return fail("INVALID_INPUT");
   const high=rules.highSpeed?.find(h=>h.net===net);
   const allowed=high?.allowedLayers??Array.from({length:layers},(_,i)=>i+1);
+  // easyeda-agent pcbrouting.Request.MaxDetour (568b5437). A bounded
+  // corridor lets a blocked demand trigger route-order backtracking.
+  const detour=high?.maxDetourMm??rules.maxDetourMm;
+  const bounded=Number.isFinite(detour);
+  const left=Math.min(start.x,end.x),right=Math.max(start.x,end.x);
+  const bottom=Math.min(start.y,end.y),top=Math.max(start.y,end.y);
   const viaLimit=Math.min(high?.maxVias??Infinity,rules.maxVias??Infinity);
   if(!allowed.includes(start.layer)||!allowed.includes(end.layer))return fail("NO_PATH");
   const clear=geometry(board,rules,net,start,end);
@@ -277,6 +283,7 @@ export function findPath(board,rules,{net,start,end,width,signal,history,reject,
   const fallback=rules.searchWeight??(history?1.5:1);
   const switchAt=Number.isFinite(fallback)&&fallback>1?Math.min(512,Math.floor(maxExpanded/4)):Infinity;
   function offer(p){
+    if(bounded&&Math.hypot(Math.max(0,left-p.x,p.x-right),Math.max(0,bottom-p.y,p.y-top))>detour+eps)return;
     let h=Infinity;
     for(const t of targets){
       const dx=Math.abs(p.x-t.x),dy=Math.abs(p.y-t.y);

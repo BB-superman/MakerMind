@@ -2,17 +2,26 @@ import {existsSync,readdirSync,readFileSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {createRequire} from "node:module";
 import {skillsDirectory} from "./skills.mjs";
+import {auditSheetTopology} from "./schematic-topology.mjs";
+
+function generatedSheet(root,sch){
+  const dir=join(root,"sch");
+  if(!existsSync(dir) || !sch?.wires?.length) return;
+  const files=readdirSync(dir,{recursive:true}).filter(f=>f.endsWith(".esch2"));
+  if(files.length===1) return join(dir,files[0]);
+}
 
 // The client may persist visible NET attributes despite hideLabel. Only touch
 // newly authored sheets. Power flags supply the net names. Duplicate wire attributes
 // become visible again when the client joins segments, even if hidden.
 export function finishSheet(root,sch,parts=[],skillRoot=join(skillsDirectory(),"easyeda-eprj3-skill")) {
-  const dir=join(root,"sch");
-  if(!existsSync(dir) || !sch?.wires?.length) return;
-  const files=readdirSync(dir,{recursive:true}).filter(f=>f.endsWith(".esch2"));
-  if(files.length!==1) return;
+  const file=generatedSheet(root,sch);
+  if(!file) return;
+  return editSheet(file,sch,parts,skillRoot);
+}
+
+function editSheet(file,sch,parts,skillRoot){
   const E=createRequire(import.meta.url)(join(skillRoot,"scripts","lib","eprj3.js"));
-  const file=join(dir,files[0]);
   const lines=E.readLines(file);
   const entries=lines.map(line=>E.parseRecord(line));
   const updated=mergeRails(entries,sch);
@@ -34,10 +43,18 @@ export function finishSheet(root,sch,parts=[],skillRoot=join(skillsDirectory(),"
 // Re-run the official gates on the exact sheet that will be handed off.
 export async function finishSchematic(service,root,design,designPath,reportPath,signal){
   const skill=service.skillRoot?.()??join(skillsDirectory(),"easyeda-eprj3-skill");
-  const edits=finishSheet(root,design.sch,design.parts,skill);
-  if(!edits) return;
-  const lib=createRequire(join(skill,"scripts","build.js"));
+  const file=generatedSheet(root,design.sch);
+  if(!file) return;
+  const edits=editSheet(file,design.sch,design.parts,skill);
   const report=JSON.parse(readFileSync(reportPath,"utf8"));
+  const topology=auditSheetTopology(file,design.parts,skill);
+  report.schematicTopology=topology;
+  if(!edits || topology.issues.length) {
+    writeFileSync(reportPath,JSON.stringify(report,null,2),"utf8");
+    if(topology.issues.length) throw Error("原理图导线拓扑需复核 "+JSON.stringify(topology.issues[0]));
+    return;
+  }
+  const lib=createRequire(join(skill,"scripts","build.js"));
   const D=lib("./lib/design"),spec=D.readDesign(designPath);
   const pcb=!!report.pcb?.mode;
   report.validate=lib("./lib/checks").runValidate(root);

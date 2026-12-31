@@ -21,7 +21,7 @@ export function *reliefOptions(board,pin,job,rules){
    for(const i of [1,2]){
     const toe=point(line,i),bend=point(line,3-i)
     const dx=bend.x-toe.x,dy=bend.y-toe.y
-    if(Math.min(Math.abs(dx),Math.abs(dy))>1e-7||distance(toe,bend)<width)continue
+    if(Math.min(Math.abs(dx),Math.abs(dy))>1e-7||distance(toe,bend)<1e-6)continue
     const u=Math.round(dx/distance(toe,bend)),v=Math.round(dy/distance(toe,bend))
     const theta=(pad.angle??0)*Math.PI/180
     const span=Math.abs(u*Math.cos(theta)+v*Math.sin(theta))*pad.width+
@@ -31,25 +31,44 @@ export function *reliefOptions(board,pin,job,rules){
     if(!away||reach<0||reach>=width/2||distance(toe,pad)>Math.hypot(pad.width,pad.height)/2+width/2)continue
     const peers=board.tracks.filter(t=>t!==line&&t.net===net&&t.layer===line.layer&&
      [1,2].some(k=>distance(point(t,k),bend)<1e-6))
-    if(peers.length!==1||peers[0].locked||peers[0].protected||board.vias.some(z=>distance(bend,z)<1e-6))continue
+    if(peers.length!==1||peers[0].locked||peers[0].protected||peers[0].width!==width||
+      board.vias.some(z=>distance(bend,z)<1e-6||distance(toe,z)<1e-6)||
+      board.tracks.some(t=>t!==line&&t.net===net&&t.layer===line.layer&&
+       [1,2].some(n=>distance(point(t,n),toe)<1e-6)))continue
     const elbow=peers[0],k=distance(point(elbow,1),bend)<1e-6?1:2
-    const fixed=point(elbow,3-k),ax=bend.x-fixed.x,ay=bend.y-fixed.y
+    const pivot=point(elbow,3-k),ax=bend.x-pivot.x,ay=bend.y-pivot.y
     if(Math.abs(Math.abs(ax)-Math.abs(ay))>1e-6||Math.abs(ax)<1e-6)continue
-    const rest={...board,tracks:board.tracks.filter(t=>t!==line&&t!==elbow)}
+    // An unsimplified lead may have the chamfer at the pin end. Move it
+    // back to the preceding pad without disturbing branches or vias.
+    const removed=[elbow,line]
+    let fixed=pivot
+    if(distance(toe,bend)<width){
+     const leads=board.tracks.filter(t=>t!==elbow&&t.net===net&&t.layer===line.layer&&
+      [1,2].some(n=>distance(point(t,n),pivot)<1e-6))
+     if(leads.length!==1||leads[0].locked||leads[0].protected||leads[0].width!==width||
+       board.vias.some(z=>distance(pivot,z)<1e-6))continue
+     const lead=leads[0]
+     fixed=point(lead,distance(point(lead,1),pivot)<1e-6?2:1)
+     if((fixed.x-pivot.x)*u+(fixed.y-pivot.y)*v<=0||
+       Math.abs((fixed.x-pivot.x)*v-(fixed.y-pivot.y)*u)>1e-6)continue
+     removed.push(lead)
+    }
+    const rest={...board,tracks:board.tracks.filter(t=>!removed.includes(t))}
     const clear=geometry(rest,{...rules,keepouts:[...rules.keepouts??[],...rules.routeKeepouts??[],
      ...job.spec.keepouts??[]].filter(z=>!z.allowNets?.includes(net))},net,...pads.slice(0,2))
     for(const fraction of [1/32,1/16,1/8]){
      const step=width*fraction
      const shift=step*away*Math.sign(ax*v+ay*u)
-     const next={...bend,x:bend.x+shift*Math.sign(ax),y:bend.y+shift*Math.sign(ay)}
-     const tip={...toe,x:toe.x+step*(u+v*away),y:toe.y+step*(v+u*away)}
+     const next={...bend,x:fixed.x+ax+shift*Math.sign(ax),y:fixed.y+ay+shift*Math.sign(ay)}
+     // Shift sideways only. Preserve the original axial pad overlap.
+     const tip={...toe,x:toe.x+step*v*away,y:toe.y+step*u*away}
      const lateral=Math.abs((tip.x-pad.x)*v+(tip.y-pad.y)*u)
      const side=pad.width+pad.height-span
-     if(Math.hypot(reach+step,Math.max(0,lateral-side/2))>width*.375||
+     if(Math.hypot(reach,Math.max(0,lateral-side/2))>width*.375||
        distance(fixed,next)>(rules.maxDiagonalMm??Infinity)||distance(next,tip)<width||
        !clear(fixed,next,elbow.width)||!clear(next,tip,width))continue
-     const added=[move(elbow,k,next),move(move(line,i,tip),3-i,next)]
-     yield {board:attach(rest,{tracks:added,vias:[]}),net,step,removed:[elbow,line],added}
+     const added=[move(move(elbow,k,next),3-k,fixed),move(move(line,i,tip),3-i,next)]
+     yield {board:attach(rest,{tracks:added,vias:[]}),net,step,removed,added}
     }
    }
   }
@@ -57,6 +76,7 @@ export function *reliefOptions(board,pin,job,rules){
 }
 
 export function relievePin(board,reference,issue,signal){
+ signal?.throwIfAborted()
  const {jobs,rules}=routePolicy(board,reference.rules)
  const target=jobs.find(j=>j.net===issue.net)
  if(!target||target.protectedNet||target.pads.length!==2||target.pair)return null
@@ -65,13 +85,23 @@ export function relievePin(board,reference,issue,signal){
  if(!pin)return null
  const affected=jobs.filter(j=>j!==target&&!j.protectedNet&&!j.pair&&j.kind!=='power'&&
   j.pads.some(p=>p.ref===pin.ref)&&board.tracks.some(t=>t.net===j.net))
- const displaced=new Set(affected.map(j=>j.net))
- if(displaced.size>4||[...board.tracks,...board.vias].some(t=>displaced.has(t.net)&&(t.locked||t.protected)))return null
- const local={...board,tracks:board.tracks.filter(t=>!displaced.has(t.net)),vias:board.vias.filter(t=>!displaced.has(t.net))}
+ // Existing signal routes may be irreplaceable. Try the local supply edit
+ // first, sharing a single repair budget with the broader fallback.
+ function *options(){
+  for(const pending of [[],affected]){
+   const displaced=new Set(pending.map(j=>j.net))
+   if(pending===affected&&(!displaced.size||displaced.size>4||
+     [...board.tracks,...board.vias].some(t=>displaced.has(t.net)&&(t.locked||t.protected))))return
+   const local=displaced.size?{...board,tracks:board.tracks.filter(t=>!displaced.has(t.net)),
+    vias:board.vias.filter(t=>!displaced.has(t.net))}:board
+   for(const supply of jobs)for(const edit of reliefOptions(local,pin,supply,rules))yield {edit,pending}
+  }
+ }
  const evaluate=b=>evaluateBoard({stage:'prePour',reference,board:b}).issues
  const before=evaluate(board)
+ if(before.some(i=>i.code==='copperEvidence'))return null
  let attempts=0,expanded=0
- for(const supply of jobs)for(const edit of reliefOptions(local,pin,supply,rules)){
+ for(const {edit,pending:reroute} of options()){
   signal?.throwIfAborted()
   if(++attempts>3)return null
   const opts={...rules,viaCost:(rules.viaCost??4)/4,searchWeight:2}
@@ -79,8 +109,8 @@ export function relievePin(board,reference,issue,signal){
    reverse:spanningTree(target.pads)[0].start!==pin})
   expanded+=first.expanded
   if(first.failures.length)continue
-  let current=first.board,pending=affected
-  for(const reverse of [false,true]){
+  let current=first.board,pending=reroute
+  for(const reverse of [true,false]){
    if(!pending.length)break
    const trial=routeTree(current,{jobs:pending,rules:{...opts,gridMm:Math.max(rules.gridMm??.25,
     Math.min(.5,target.width+rules.minClearance)),maxExpanded:rules.budget?.escapeBudget??rules.maxExpanded}},
@@ -91,10 +121,10 @@ export function relievePin(board,reference,issue,signal){
   }
   if(pending.length)continue
   const after=evaluate(current)
-  if(after.some(i=>i.code==='open'&&i.net===target.net)||
+  if(after.some(i=>i.code==='copperEvidence'||i.code==='open'&&(i.net===target.net||i.net===edit.net))||
    issueDelta(before,after).added.some(i=>['hard','unknown'].includes(i.severity)))continue
-  return {board:current,expanded,edit:{net:issue.net,ref:pin.ref,pin:pin.pin,supply:edit.net,
-   step:edit.step,removed:edit.removed,added:edit.added,rerouted:[...displaced]}}
+  return {board:current,legs:first.legs,expanded,edit:{net:issue.net,ref:pin.ref,pin:pin.pin,supply:edit.net,
+   step:edit.step,removed:edit.removed,added:edit.added,rerouted:reroute.map(j=>j.net)}}
  }
  return null
 }
@@ -145,12 +175,19 @@ export function slidePullup(board,reference,issue,signal){
   const knee=shift(tap,-delta,-delta)
   const elbow={...shift(anchor,-Math.abs(anchor[side]-tap[side])),[side]:tap[side]}
   if(dir*(elbow[axis]-tap[axis])<=0||distance(anchor,elbow)>rules.maxDiagonalMm)continue
-  const added=[line(stub,foot,knee),line(stub,knee,tap),line(rail,tap,elbow),line(chamfer,elbow,anchor)]
+  let added=[line(stub,foot,knee),line(stub,knee,tap),line(rail,tap,elbow),line(chamfer,elbow,anchor)]
   const shifted={...board,parts:board.parts.map(moved),pads:board.pads.map(moved),
    tracks:board.tracks.filter(t=>!removed.includes(t)),vias:board.vias.filter(v=>v!==via)}
   const clear=geometry(shifted,{...rules,keepouts:[...rules.keepouts??[],...rules.routeKeepouts??[],
    ...supply.spec.keepouts??[]].filter(z=>!z.allowNets?.includes(net))},net,...shifted.pads.filter(p=>p.net===net).slice(0,2))
-  if(!clear(tap,tap,via.diameter,true)||added.some(t=>!clear(point(t,1),point(t,2),t.width)))continue
+  const legal=t=>clear(point(t,1),point(t,2),t.width)
+  if(!clear(tap,tap,via.diameter,true)||!added.slice(0,2).every(legal))continue
+  if(!added.slice(2).every(legal)){
+   const start=shift(tap,4*pitch),end=shift(start,delta,-delta)
+   if(dir*(turn[axis]-end[axis])<pitch)continue
+   added=[...added.slice(0,2),line(rail,tap,start),line(rail,start,end),line(rail,end,turn),chamfer]
+   if(!added.slice(2).every(legal))continue
+  }
   const next=attach(shifted,{tracks:added,vias:[{...via,x:tap.x,y:tap.y}]})
   const base={...next,tracks:[],vias:[],pours:[]}
   if(!evaluateBoard({stage:'placement',reference,board:base}).passed)continue

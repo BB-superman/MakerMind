@@ -83,7 +83,7 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
  // It still has to pass the same placement and copper checks as every trial.
  if(moduleLayout&&!['tracks','vias','pours'].some(k=>board[k]?.length)&&
     evaluateBoard({id:'moduleSeed',board,reference,stage:'placement'}).passed)
-  placements.unshift({id:'moduleSeed',board,placementVariant:moduleLayout.variant,
+  placements.unshift({id:'moduleSeed',board,placementVariant:moduleLayout.variant,preRoutes:moduleLayout.preRoutes,
    pools:{selected:'moduleSeed',modules:moduleLayout.modules}})
  const rejected=layouts.filter(p=>!p.feasible)
  const cache=new Map()
@@ -91,6 +91,7 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
   const base=layout.board
   const r={...reference.rules}
   const route={ripLimit:limits.ripLimit,escapeBudget:limits.escapeBudget,signal}
+  if(!action)route.preRoutes=layout.preRoutes
   if(action==='changeOrder')route.order=[issue.net]
   if(action==='reroute')route.reverse=true
   if(action==='changeChannel')r.gridMm=(r.gridMm??.25)*.75
@@ -98,7 +99,7 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
   if(action==='changeLayer')r.viaCost=(r.viaCost??4)*2
   if(action==='stitch')r.stitchMode='interior'
   if(action==='adjustPour')r.pourMarginMm=r.minClearance*.15
-  const key=geometryDigest({base,action,net:issue?.net})
+  const key=geometryDigest({base,action,net:issue?.net,preRoutes:route.preRoutes})
   const placementEvidence={placementVariant:layout.placementVariant,pools:layout.pools,visual:layout.visual,symmetry:layout.symmetry,servicePaths:layout.servicePaths,serviceEdits:layout.serviceEdits,escapeEdit:layout.escapeEdit}
   if(cache.has(key)){
    const saved=structuredClone(cache.get(key))

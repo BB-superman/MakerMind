@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { edgeGap } from '../../resources/easyeda/skills/makermind-hardware/scripts/copper-review.mjs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { skillsDirectory } from './skills.mjs';
+const { edgeGap } = await import(pathToFileURL(join(skillsDirectory(), 'makermind-hardware', 'scripts', 'copper-review.mjs')));
 
 // Coordinates in footprint-local mil, before applying the component pose.
 function transform([x,y],degrees) {

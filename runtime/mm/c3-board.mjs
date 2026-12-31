@@ -87,12 +87,7 @@ export function c3Board(read,options={}){
     delete p.symbol;
     delete p.footprint;
   }
-  const place={};
-  let y=1600;
-  for(const block of d.blocks){
-    block.parts.forEach((id,i)=>{place[id]=[170+i*200,y,0]});
-    y-=block.title==="ESP32-C3"?340:block.title==="I2C"?330:230;
-  }
+  const place=c3Sheet(d);
   return {design:d,place};
 }
 
@@ -141,4 +136,18 @@ export async function buildC3(service,options={}){
   const verified=check.match&&schDrc?.passed===true&&erc?.errors?.length===0&&lint?.errors===0;
   save("verification",{check,controlBindings,verified,schDrc,erc,layout:lint.findings,productionEligible:false});
   return {work,candidatePath,check,verified};
+}
+
+export function c3Sheet(design){
+  // Group by function, with shared rail columns and matched USB series resistors.
+  const centers={
+    J2:[210,840],R9:[420,930],R10:[420,875],R11:[420,815],R12:[420,760],
+    U3:[210,590],C5:[420,620],C6:[420,560],
+    U1:[210,350],C1:[470,415],R3:[470,295],R4:[470,235],
+    U2:[830,760],C2:[1070,935],C3:[1070,880],C4:[1070,825],
+    R5:[1070,770],R6:[1070,715],R7:[1070,660],R8:[1070,605],
+    J1:[210,30],R1:[420,60],R2:[420,0],
+    SW1:[830,365],SW2:[1040,365],SW3:[830,185],R13:[1040,185]
+  };
+  return Object.fromEntries(design.parts.map(p=>[p.id,[centers[p.id][0],Math.round(centers[p.id][1]/10)*10+130,0]]));
 }

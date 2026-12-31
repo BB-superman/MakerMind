@@ -382,6 +382,15 @@ export function generatePlacements(board,input={},options={}){
     else{
      const x0=edge-Math.min(...poses.map(i=>i.box.left)),x1=f.width-edge-Math.max(...poses.map(i=>i.box.right))
      const y0=edge-Math.min(...poses.map(i=>i.box.top)),y1=f.height-edge-Math.max(...poses.map(i=>i.box.bottom))
+     // Make room for a via outside a fine-pitch pad row, even when
+     // a centre-aligned grid would only sample the edge itself.
+     const reserve=(rules.viaDiameter??0)+minClearance+Math.max(0,(rules.minViaEdgeMm??edge)-edge)
+     const external=poses.flatMap(i=>i.pads).filter(p=>p.net&&!rules.planes?.[p.net]&&
+      !/^NC[_-]/i.test(p.net)&&board.pads.some(q=>q.net===p.net&&q.ref!==p.ref))
+     const exits=external.map(p=>placementBounds(p))
+     const xs=[x0,x1,edge+reserve-Math.min(...exits.map(b=>b.left)),f.width-edge-reserve-Math.max(...exits.map(b=>b.right))]
+     const ys=[y0,y1,edge+reserve-Math.min(...exits.map(b=>b.top)),f.height-edge-reserve-Math.max(...exits.map(b=>b.bottom))]
+     if(exits.length)for(const x of xs)for(const y of ys)sites.push([x,y])
      for(let u=0;u<=grid;u++)for(let v=0;v<=grid;v++)sites.push([x0+(x1-x0)*u/grid,y0+(y1-y0)*v/grid])
      for(const q of [...placed,...zones]){
       const d=zones.includes(q)?0:clearance
@@ -389,6 +398,12 @@ export function generatePlacements(board,input={},options={}){
       const ys=[q.box.top-d+y1-f.height+edge,q.box.bottom+d+y0-edge]
       for(const x of xs)for(const y of [y0,y1,q.part.y])sites.push([x,y])
       for(const y of ys)for(const x of [x0,x1,q.part.x])sites.push([x,y])
+     }
+     if(exits.length){
+      for(const [x,y] of sites.slice()){
+       if(x===x0||x===x1)sites.push([xs[x===x0?2:3],y])
+       if(y===y0||y===y1)sites.push([x,ys[y===y0?2:3]])
+      }
      }
     }
     for(const [x,y] of sites){
@@ -401,6 +416,13 @@ export function generatePlacements(board,input={},options={}){
       const i=entry(t.part,t.pads)
       if(!valid(i,[...placed,...items],f))break
       cost+=local(i,placed,w)
+      if(!lock&&i.pads.length>=4)for(const pad of i.pads){
+       if(!pad.net||rules.planes?.[pad.net]||/^NC[_-]/i.test(pad.net))continue
+       const b=placementBounds(pad)
+       const margin=Math.min(b.left,b.top,f.width-b.right,f.height-b.bottom)
+       const needed=(rules.minViaEdgeMm??edge)+(rules.viaDiameter??0)+minClearance
+       cost+=Math.max(0,needed-margin)*100
+      }
       items.push(i)
      }
      if(items.length===poses.length&&cost<min){best=items;min=cost}
@@ -607,6 +629,7 @@ export function generatePlacements(board,input={},options={}){
    result={...result,board:best.board,cost:best.cost,pressure:placementPressure(best.board,rules),
     pools:{...result.pools,selected:'initial',reason:'service-path-regression'}}
   return {id,feasible:true,budget,rejected,...result,graph,rules,placementVariant:best.variant,
+   preRoutes:(options.modulePlan??plans[0])?.preRoutes,
    visual:arrayReview(result.board,rules),symmetry:measureSymmetry(result.board,rules),
    serviceEdits:best.edits,servicePaths:probe(result.board),placement:measurePlacement(result.board,rules)}
  })

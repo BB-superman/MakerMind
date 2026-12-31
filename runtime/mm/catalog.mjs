@@ -10,7 +10,7 @@ export function catalog(home, list, g) {
       api: "openai-completions",
       baseUrl: g.url + "/" + c.id + "/v1",
       apiKey: g.token,
-      models: [{ id: c.model, name: c.name + " · " + c.model, input: ["text"], reasoning: false }],
+      models: [{ id: c.model, name: c.name + " · " + c.model, input: ["text"], reasoning: true, thinkingLevelMap: { minimal: null, xhigh: "xhigh" } }],
     };
   const settings = join(home, "settings.json");
   const old = existsSync(settings) ? JSON.parse(readFileSync(settings, "utf8")) : {};
@@ -18,6 +18,7 @@ export function catalog(home, list, g) {
   writeFileSync(
     settings,
     JSON.stringify({
+      defaultThinkingLevel: "off",
       ...old,
       defaultProvider: active[0]?.id,
       defaultModel: active[0]?.model,

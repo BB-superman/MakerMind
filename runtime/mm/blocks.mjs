@@ -1,3 +1,4 @@
+import {finishSchematic} from "./schematic-display.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -457,6 +458,7 @@ export class BlockService {
       signal,
     );
     if (!existsSync(candidatePath)) throw Error("官方模块构建未生成候选工程");
+    await finishSchematic(this,candidatePath,design,designPath,reportPath,signal);
     return candidatePath;
   }
 

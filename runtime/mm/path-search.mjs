@@ -229,7 +229,12 @@ export function findPath(board,rules,{net,start,end,width,signal,history,reject,
             const d=span/2+offset*width/2;
             const q={x:round(p.x+d*u-shift*v),y:round(p.y+d*v+shift*u),layer:p.layer,landing:true,u,v};
             if(!clear(q,q,width))continue;
-            if(!clear(q,{...q,x:q.x+step*u,y:q.y+step*v},width))continue;
+            // A locating hole can obstruct a straight launch even while the
+            // pad centre is accessible. Keep a legal outward 45 degree exit.
+            if(!clear(q,{...q,x:q.x+step*u,y:q.y+step*v},width)){
+              if(!rules.keepouts?.some(z=>z.kind==='locator'&&z.owner===p.ref)||
+                ![-1,1].some(k=>clear(q,{...q,x:q.x+step*(u-k*v),y:q.y+step*(v+k*u)},width)))continue;
+            }
             options.push(q);
             return true;
           }

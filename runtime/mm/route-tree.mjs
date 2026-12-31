@@ -104,12 +104,24 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
    }
    const request={net,width,start,end,history,signal,connected,reject:feedback.reject}
    let leg=alternate?routeTreeLeg(findPath,current,routing,request,tracks):findPath(current,routing,request)
+   // Retry the requested pad pair before moving either endpoint to a tap.
+   // Keep width, clearance, via and keepout policy unchanged.
+   const coarse=Math.min(.4,pitch)
+   if(job.kind==='power'&&leg.reason==='SEARCH_LIMIT'&&step<coarse&&ripLimit>0){
+    expanded+=leg.expanded??0
+    leg=findPath(current,{...routing,gridMm:coarse},request)
+    events.push({action:'powerResample',net,gridMm:coarse,start:start.ref,end:end.ref,
+     expanded:leg.expanded,reason:leg.reason})
+   }
    if(leg.reason&&job.kind==='power'&&tracks.length){
     const dist=p=>Math.hypot(p.x-end.x,p.y-end.y)
     const taps=tracks.flatMap(t=>[1,2].map(i=>({x:t['x'+i],y:t['y'+i],net,layer:t.layer})))
-    for(const tap of taps.sort((a,b)=>dist(a)-dist(b)).slice(0,6)){
+    const unique=[...new Map(taps.map(t=>[[t.layer,t.x,t.y].join(),t])).values()]
+    const locator=isolated.some(z=>z.kind==='locator'&&z.owner===end.ref)
+    for(const tap of unique.sort((a,b)=>dist(a)-dist(b)).slice(0,6)){
      expanded+=leg.expanded??0
-     leg=findPath(current,routing,{...request,start:tap,connected:[]})
+     leg=locator?findPath(current,{...routing,gridMm:Math.max(step,Math.min(.4,pitch))},
+      {...request,start:end,end:tap,connected:[]}):findPath(current,routing,{...request,start:tap,connected:[]})
      if(!leg.reason)break
     }
    }

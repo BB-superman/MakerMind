@@ -1,5 +1,6 @@
 import {transformPart,placementBounds} from './placement-transform.mjs'
 import {placementGraph} from './placement-graph.mjs'
+import {planModuleRoutes} from './module-routes.mjs'
 
 const union=items=>({
  left:Math.min(...items.map(i=>i.box.left)),right:Math.max(...items.map(i=>i.box.right)),
@@ -23,6 +24,38 @@ const roleRank=r=>['mcu','processor','controller'].includes(r)?0:r==='ic'?1:
  ['power','regulator','driver'].includes(r)?2:
  ['sensor','display','usb','header','connector','button','switch'].includes(r)?3:4
 const contact=(item,pin)=>item.pads.find(p=>String(p.pin)===String(pin))
+
+// Place a bank of keys as one ordered row. Independent nearest-site choices
+// can put the first key in the middle, making a later rigid fit impossible.
+function keyBank(board,parts,graph,rules,gap){
+ const keys=parts.filter(p=>['button','switch'].includes(graph.roles[p.ref]))
+ if(keys.length<2||keys.some(p=>p.layer!==keys[0].layer))return []
+ const refs=new Set(keys.map(p=>p.ref))
+ const group=rules.alignmentGroups?.find(g=>g.refs.length===keys.length&&g.refs.every(ref=>refs.has(ref)))
+ const ports=(rules.access??[]).filter(a=>refs.has(a.ref))
+ const side=ports[0]?.side
+ if(ports.some(a=>a.side!==side))return []
+ keys.sort(group?(a,b)=>group.refs.indexOf(a.ref)-group.refs.indexOf(b.ref):
+  (a,b)=>a.ref.localeCompare(b.ref,'en',{numeric:true}))
+ const preferred=group?.angle??ports[0]?.angle
+ const angle=(preferred==null?[keys[0].angle??0,0,90,180,270]:[preferred]).find(a=>
+  keys.every(p=>!p.allowedAngles||p.allowedAngles.includes(a))&&ports.every(p=>p.angle==null||p.angle===a))
+ if(angle==null)return null
+ const items=keys.map(p=>{
+  const pose=transformPart(board,p.ref,0,0,angle)
+  return {...pose,box:placementBounds(pose.part,pose.pads)}
+ })
+ const minimum=(lo,hi)=>Math.max(...items.slice(1).map((item,i)=>items[i].box[hi]-item.box[lo]+gap))
+ const dx=minimum('left','right'),dy=minimum('top','bottom')
+ const along=side?(['top','bottom'].includes(side)?'x':'y'):null
+ const axis=group&&!group.autoAxis&&group.axis||along||(dy<dx?'y':'x')
+ if(along&&along!==axis)return null
+ const required=axis==='x'?dx:dy
+ // Match mechanical anchors rounded outward to the next hundredth of a mm.
+ const pitch=group?.pitch??Math.ceil(required*100-1e-8)/100
+ if(!Number.isFinite(pitch)||pitch<required-1e-7)return null
+ return items.map((item,i)=>shift(item,axis==='x'?i*pitch:0,axis==='y'?i*pitch:0))
+}
 
 // All intermediate coordinates are local. The input outline plays no role in
 // grouping, placing peripherals, or joining the rigid blocks.
@@ -66,10 +99,12 @@ export function moduleFloorplans(board,rules={},options={}){
  }
  for(const [name,parts] of groups){
   signal?.throwIfAborted()
-  const items=[]
   parts.sort((a,b)=>rank(a)-rank(b)||Number(filters.has(b.ref))-Number(filters.has(a.ref))||
    b.width*b.height-a.width*a.height)
+  const items=rank(parts[0])===3?keyBank(board,parts,graph,rules,gap):[]
+  if(!items)return []
   for(const p of parts){
+   if(items.some(i=>i.part.ref===p.ref))continue
    const port=ports.find(a=>a.ref===p.ref)
    let best,min=Infinity
    const angles=port?[port.angle]:p.allowedAngles??(items.length?[0,90,180,270]:[p.angle??0])
@@ -105,6 +140,7 @@ export function moduleFloorplans(board,rules={},options={}){
   blocks.push({name,items,rank:rank(parts[0]),box:union(items)})
  }
  blocks.sort((a,b)=>a.rank-b.rank||b.items.length-a.items.length)
+ const preRoutes=planModuleRoutes(blocks,rules,signal)
  let pool=[{items:[],wire:0}]
  for(const block of blocks){
   signal?.throwIfAborted()
@@ -135,6 +171,6 @@ export function moduleFloorplans(board,rules={},options={}){
   const result={...board,width:width(box)+2*edge,height:height(box)+2*edge,
    parts:board.parts.map(p=>lookup.get(p.ref).part),
    pads:board.pads.map(p=>{const i=lookup.get(p.ref);return i.pads[i.index++]})}
-  return {board:result,wire,modules:blocks.map(b=>({name:b.name,refs:b.items.map(i=>i.part.ref)}))}
+  return {board:result,wire,preRoutes,modules:blocks.map(b=>({name:b.name,refs:b.items.map(i=>i.part.ref)}))}
  })
 }

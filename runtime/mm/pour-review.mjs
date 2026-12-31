@@ -1,7 +1,7 @@
 import {existsSync,readFileSync} from "node:fs";
 import {join} from "node:path";
 import {spawnSync} from "node:child_process";
-import {fileURLToPath} from "node:url";
+import {skillsDirectory} from "./skills.mjs";
 
 export function savedGround(text,id){
   let border=false,faces=0;
@@ -26,7 +26,7 @@ export function reviewPour(work,scripts){
   const native=read("native.json"),drc=read("native-drc.json");
   const fill=savedGround(readFileSync(join(project,"pcb","PCB1.epcb2"),"utf8"),native.id);
   function check(tool){
-    const path=scripts?join(scripts,tool+'.js'):fileURLToPath(new URL("../../resources/easyeda/skills/easyeda-eprj3-skill/scripts/"+tool+".js",import.meta.url));
+    const path=join(scripts || join(skillsDirectory(),'easyeda-eprj3-skill','scripts'),tool+'.js');
     const proc=spawnSync(process.execPath,[path,"--dir",project,"--json"],{encoding:"utf8",windowsHide:true});
     if(!proc.stdout)throw Error(proc.stderr||tool);
     return JSON.parse(proc.stdout);

@@ -1,3 +1,5 @@
+import {finishSchematic} from "./schematic-display.mjs";
+import {connectBlock} from "./schematic-lines.mjs";
 import {scoreLayout} from "./layout-score.mjs";
 import {runRecipePcb,requireExplicitRoute,reviewRecipeRoute} from "./recipe-pcb-loop.mjs";
 import {checkReferenceCircuit} from "./circuit-references.mjs";
@@ -460,36 +462,8 @@ export function canonicalSchematic(design, geometry, explicitPlace) {
   const wires = [];
   const flags = [];
   const ports = [];
-  const pointByNet = new Map();
-  const direction = { 0: [-1, 0], 90: [0, -1], 180: [1, 0], 270: [0, 1] };
-  for (const part of parts) {
-    const measured = geometryParts.get(part.id);
-    if (!measured) throw Error(`几何阶段缺少器件 ${part.id}`);
-    for (const pin of measured.pins || []) {
-      if (!pin.net || /^(?:NC|DNC\d*)$/i.test(pin.net)) continue;
-      if (!Array.isArray(pin.sheetAt) || pin.sheetAt.length !== 2) throw Error(`无法读取 ${part.id}.${pin.num} 的真实引脚坐标`);
-      const rotation = ((Math.round(Number(pin.rotation || 0)) % 360) + 360) % 360;
-      // Native library pin rotation points outwards, opposite to inline recipe pins.
-      const dir = direction[part.ic ? (rotation + 180) % 360 : rotation];
-      if (!dir) throw Error(`${part.id}.${pin.num} 引脚方向不支持`);
-      const [x, y] = pin.sheetAt.map(Number);
-      const tip = [x, y];
-      const stub = [x + dir[0] * 20, y + dir[1] * 20];
-      wires.push({ net: pin.net, points: [tip, stub], label: false });
-      const style = design.powers?.[pin.net];
-      const powerKind = style === "up" || style === "down"
-        ? style
-        : /(?:GND|VSS|0V)$/i.test(pin.net)
-          ? "down"
-          : /^(?:\+|[0-9]+V[0-9]*$|3V3$|5V$|VCC|VDD|VBUS|VIN)/i.test(pin.net)
-            ? "up"
-            : null;
-      if (powerKind) flags.push({ net: pin.net, at: stub, kind: powerKind });
-      else ports.push({ net: pin.net, at: stub, kind: "BI" });
-      if (!pointByNet.has(pin.net)) pointByNet.set(pin.net, []);
-      pointByNet.get(pin.net).push(stub);
-    }
-  }
+  const byId=new Map(parts.map(p=>[p.id,p]));
+  for (const block of blocks) connectBlock(design,block.parts.map(ref=>byId.get(ref)),geometryParts,{wires,flags,ports});
   for (let index = 0; index < blocks.length; index++) {
     const block = blocks[index];
     let minX = Infinity;
@@ -505,7 +479,7 @@ export function canonicalSchematic(design, geometry, explicitPlace) {
       maxX = Math.max(maxX, px + Number(bbox.x2));
       maxY = Math.max(maxY, py + Number(bbox.y2));
     }
-    blockFrames[String(index + 1)] = [minX - 50, minY - 45, maxX + 50, maxY + 55];
+    blockFrames[String(index + 1)] = [minX - 105, minY - 50, maxX + 105, maxY + 55];
   }
   return { place, wires, flags, ports, frames: blockFrames };
 }
@@ -993,12 +967,14 @@ export class WishService {
           if (!existsSync(reportPath) || !existsSync(projectPath)) {
             throw Error("官方 Skill 未返回完整构建结果");
           }
+          await finishSchematic(this,projectPath,design,designPath,reportPath,signal);
           let report;
           try {
             report = JSON.parse(readFileSync(reportPath, "utf8"));
           } catch {
             throw Error("官方 Skill 构建报告无效");
           }
+
           const candidateSummary = reportSummary(report);
           if (
             !candidateSummary.routed ||

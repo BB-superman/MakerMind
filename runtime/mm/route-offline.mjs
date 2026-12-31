@@ -1,6 +1,7 @@
 import {routePolicy} from './route-policy.mjs'
 import {routeTree} from './route-tree.mjs'
 import {findPath} from './path-search.mjs'
+import {modulePathFinder} from './module-routes.mjs'
 import {cleanRoutes} from './route-cleanup.mjs'
 import {measureBranches} from './route-branches.mjs'
 import {existsSync} from 'node:fs'
@@ -28,7 +29,9 @@ export function routeOffline(input,constraints,options={}){
  if(board.tracks.length||board.vias.length||board.pours.length)
   issues.push({code:'requiresUnroutedInput',severity:'hard'})
  if(issues.some(i=>i.severity==='hard'))return {board,rules,issues,blocked:true}
- const {legs,...routed}=routeTree(board,policy,findPath,options)
+ const hints=[],search=options.preRoutes?.length?modulePathFinder(options.preRoutes,hints):findPath
+ const {legs,...routed}=routeTree(board,policy,search,options)
+ if(hints.length)routed.events.push(...hints)
  const cleanupRules={...rules,keepouts:[...(rules.keepouts??[]),...rules.routeKeepouts,
   ...policy.jobs.flatMap(j=>j.spec.keepouts??[])]}
  let cleaned=cleanRoutes(routed.board,cleanupRules,legs)
@@ -42,7 +45,7 @@ export function routeOffline(input,constraints,options={}){
  // Optional final escape budget applies only to unresolved signal trees.
  // Try both tree origins against already accepted copper, never rip it up.
  if(options.escapeBudget>0)for(const reverse of [false,true])
-  passes.push({gridMm:coarse,reverse,maxExpanded:options.escapeBudget})
+  passes.push({gridMm:reverse?grid:coarse,reverse,maxExpanded:options.escapeBudget})
  for(const {gridMm,reverse,maxExpanded=rules.maxExpanded} of passes){
   if(!jobs.length||(options.ripLimit??3)<=0||options.retryAfterCleanup===false)break
   const retry=routeTree(cleaned.board,{jobs,rules:{...rules,gridMm,maxExpanded,viaCost:(rules.viaCost??4)*.25,searchWeight:2}},
@@ -50,8 +53,14 @@ export function routeOffline(input,constraints,options={}){
   const expanded=retry.expanded
   routed.expanded+=expanded
   const recovered=jobs.filter(j=>!retry.failures.some(f=>f.net===j.net)).map(j=>j.net)
-  routed.events.push({action:'retryAfterCleanup',gridMm,reverse,maxExpanded,nets:jobs.map(j=>j.net),recovered,expanded})
-  jobs=jobs.filter(j=>retry.failures.some(f=>f.net===j.net&&f.reason==='SEARCH_LIMIT'))
+  // No path on one lattice does not rule out a path on another. Keep the
+  // initial exhaustion and every retry visible, including the final blocker.
+  const pending=new Map(retry.failures.map(f=>[f.net,f]))
+  routed.events.push({action:'retryAfterCleanup',gridMm,reverse,maxExpanded,nets:jobs.map(j=>j.net),recovered,expanded,
+   failures:retry.failures.map(({net,reason,expanded,refs})=>({net,reason,expanded,refs}))})
+  routed.failures=routed.failures.map(f=>pending.has(f.net)?
+   {...pending.get(f.net),initialReason:f.initialReason??f.reason}:f)
+  jobs=jobs.filter(j=>['SEARCH_LIMIT','NO_PATH'].includes(pending.get(j.net)?.reason))
   if(recovered.length){
    const next=cleanRoutes(retry.board,{...cleanupRules,protectedNets:[...rules.protectedNets,
     ...policy.jobs.filter(j=>!recovered.includes(j.net)).map(j=>j.net)]},retry.legs)
@@ -59,6 +68,9 @@ export function routeOffline(input,constraints,options={}){
    routed.failures=routed.failures.filter(f=>!recovered.includes(f.net))
   }
  }
+ for(const hint of hints)if(hint.tracks)
+  hint.retained=hint.tracks.every(t=>cleaned.board.tracks.some(q=>q.net===t.net&&q.layer===t.layer&&
+   q.width===t.width&&['x1','x2','y1','y2'].every(k=>Math.abs(q[k]-t[k])<1e-7)))
  return finishOfflineRoute(policy,routed,cleaned,options)
 }
 

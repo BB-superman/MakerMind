@@ -29,7 +29,9 @@ test("native symbol stubs point away from body and missing EPAD fails",()=>{
   assert.throws(()=>verifySensorGeometry(g));
   Object.assign(pins[0],{rotation:180,sheetAt:[100,670],net:"SDA"});
   const sch=canonicalSchematic({parts:[{id:"U1",ic:"SHT30-DIS-B2.5KS"}]},g);
-  assert.deepEqual(sch.wires[0].points,[[100,670],[80,670]]);
+  // Allow the SDA text to fit above the outward wire without a connector.
+  assert.deepEqual(sch.wires[0],{net:"SDA",points:[[100,670],[70,670]],label:true});
+  assert.deepEqual(sch.ports,[]);
 });
 
 test("reject changed addresses and mistakenly wired ALERT on readback",()=>{

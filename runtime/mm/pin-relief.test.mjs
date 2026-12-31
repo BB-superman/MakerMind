@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {actionsFor} from './pcb-repair.mjs'
-import {reliefOptions} from './pin-relief.mjs'
+import {reliefOptions,relievePin} from './pin-relief.mjs'
+import {scoringReference,evaluateBoard} from './board-evaluation.mjs'
 import {routeZoneIssues} from './path-search.mjs'
 import {reevaluateRepair} from './route-offline.mjs'
 
@@ -20,10 +21,47 @@ test('supply elbow adjustment retains copper width, rejects the standoff and pre
  assert.equal(edits.length,1)
  const [edit]=edits
  assert.equal(edit.step,.508/32)
+ assert.equal(edit.added[1].x2,board.tracks[1].x2)
  assert.ok(edit.added.every(t=>t.width===job.width))
  assert.deepEqual(routeZoneIssues(edit.board,rules),[])
  assert.deepEqual(board,original)
  assert.deepEqual([...reliefOptions(board,pin,{...job,protectedNet:true},rules)],[])
+})
+test('do not shift a branched, via-terminated, locked or tapered supply',()=>{
+ const [bend,leg]=board.tracks
+ const end={x:leg.x2,y:leg.y2}
+ for(const change of [
+  {vias:[{...end,net:job.net,diameter:.6,drill:.3}]},
+  {tracks:[bend,leg,{...leg,x1:end.x,y1:end.y,x2:end.x,y2:4.9}]},
+  {tracks:[{...bend,locked:true},leg]},
+  {tracks:[bend,{...leg,protected:true}]},
+  {tracks:[{...bend,width:.254},leg]}
+ ])assert.deepEqual([...reliefOptions({...board,...change},pin,job,rules)],[])
+})
+test('trapped signal recovers locally while an adjacent locked route remains untouched',()=>{
+ const parts=[['U9',4,6],['C9',6,5.15],['R1',8,5.65],['R2',8,7]].map(([ref,x,y])=>
+  ({ref,x,y,width:1,height:ref==='U9'?2:1,angle:0,layer:1,footprint:'fixture'}))
+ const fixed={net:'AUX',layer:1,width:.254,x1:4,y1:7,x2:8,y2:7,locked:true}
+ const b={...board,revision:'test',parts,pours:[],tracks:[...board.tracks,fixed],
+  pads:[{...pin,width:.24},...board.pads.slice(1),{...pin,ref:'R1',x:8},{...pin,net:'AUX',pin:3,y:7},
+   {...pin,ref:'R2',net:'AUX',x:8,y:7}]}
+ const r={...rules,minWidthByNet:{VDD:.508},minEdge:.2,minEdgeMm:.2,minAssembly:.2,
+  thermalPairs:[],alignmentGroups:[],access:[],highSpeed:[],differentialPairs:[],supplies:[]}
+ const issue={net:pin.net,code:'routeFailed',blockedTerminals:[{...pin,code:'NO_LEGAL_PAD_EXIT'}]}
+ const reference=scoringReference(b,r)
+ const before=structuredClone(b)
+ const result=relievePin(b,reference,issue)
+ assert.ok(result)
+ assert.deepEqual(result.edit.rerouted,[])
+ assert.ok(result.legs.length)
+ assert.deepEqual(result.board.tracks.filter(t=>t.net===fixed.net),[fixed])
+ assert.deepEqual(b,before)
+ const {issues}=evaluateBoard({board:result.board,reference,stage:'prePour'})
+ assert.deepEqual(issues.filter(i=>['open','short','copperEvidence','clearance'].includes(i.code)),[])
+ for(const net of [pin.net,power.net]){
+  assert.equal(relievePin(b,scoringReference(b,{...r,protectedNets:[net]}),issue),null)
+ }
+ assert.throws(()=>relievePin(b,reference,issue,AbortSignal.abort()),{name:'AbortError'})
 })
 test('mechanical keepout detects copper edge and through vias on opposite face',()=>{
  const zone={...rules.keepouts[0],layer:1}

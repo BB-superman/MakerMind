@@ -45,17 +45,32 @@ export function endpoint(base) {
     throw Error("请使用 HTTPS 或本机 HTTP 地址");
   return url.href.replace(/\/+$/, "") + "/chat/completions";
 }
+function requestEffort(effort) {
+  return ["low", "medium", "high", "xhigh"].includes(effort)
+    ? effort
+    : undefined;
+}
+
 export async function chat(cfg, body, signal) {
   const res = await fetch(endpoint(cfg.base), {
     method: "POST",
     redirect: "error",
     signal,
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + cfg.key },
-    body: JSON.stringify({ model: cfg.model, tools:body.tools, messages: body.messages, stream: !!body.stream }),
+    body: JSON.stringify({
+      model: cfg.model,
+      tools: body.tools,
+      messages: body.messages,
+      stream: !!body.stream,
+      reasoning_effort: requestEffort(body.reasoning_effort),
+    }),
   });
   if(body.tools&&[400,422].includes(res.status)&&/tool|function.call/i.test((await res.clone().text()).slice(0,2000)))throw Error('工具调用不受支持')
   if (!res.ok) {
     const detail = (await res.clone().text()).slice(0, 4000)
+    if (requestEffort(body.reasoning_effort) && [400, 422].includes(res.status) && /reasoning[ _-]?effort/i.test(detail)) {
+      throw Error("当前接口不接受所选思考强度，请换档或关闭思考强度后重试");
+    }
     const limited = /quota|rate.?limit|insufficient.?credit|billing|余额|额度|限流|限额/i.test(detail)
     const error = Error(
       {
@@ -262,4 +277,3 @@ export async function gateway(config, eda, confirm, options = {}) {
   );
   return { server, token, url: "http://127.0.0.1:" + server.address().port };
 }
-

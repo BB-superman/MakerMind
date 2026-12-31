@@ -4,7 +4,7 @@ const eps=1e-7
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const length=ps=>ps.slice(1).reduce((s,p,i)=>s+distance(ps[i],p),0)
 const direction=(a,b)=>Math.round(Math.atan2(b.y-a.y,b.x-a.x)*4/Math.PI)
-function candidates(a,b,r,width){
+export function candidates(a,b,r,width){
  const x=b.x-a.x,y=b.y-a.y,dx=Math.abs(x),dy=Math.abs(y)
  if(Math.min(dx,dy)<eps)return [[a,b]]
  const cap=Math.min(dx,dy,r.maxDiagonalMm/Math.SQRT2)
@@ -18,7 +18,7 @@ function candidates(a,b,r,width){
  }
  return result
 }
-function legal(ps,r,clear,width,layer){
+export function legal(ps,r,clear,width,layer){
  let prev
  for(let i=1;i<ps.length;i++){
   const a=ps[i-1],b=ps[i],d=distance(a,b),dir=direction(a,b)

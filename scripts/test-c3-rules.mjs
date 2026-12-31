@@ -1,0 +1,12 @@
+import {alignRules} from "../runtime/mm/c3-rules.mjs";
+import {routeClimate} from "../runtime/mm/c3-flow.mjs";
+import {mkdtempSync,cpSync,readFileSync,writeFileSync} from "node:fs";
+import {resolve,join} from "node:path";
+const root=resolve("local-data"),base=mkdtempSync(join(root,"c3-rules-"));
+cpSync(resolve(process.argv[2]),base,{recursive:true});
+const file=join(base,"C3Climate.eprj3/pcb/PCB1.epcb2");
+const {output,...report}=alignRules(readFileSync(file,"utf8"));
+writeFileSync(file,output);
+writeFileSync(join(base,"rules.json"),JSON.stringify(report,null,2));
+console.log(base,report);
+console.log(await routeClimate({root,nodeExecutable:process.execPath,skillRoot:()=>resolve("resources/easyeda/skills/easyeda-eprj3-skill")},base,process.argv[3]));

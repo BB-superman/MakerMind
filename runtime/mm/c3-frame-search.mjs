@@ -169,7 +169,7 @@ export function selectClimateFrame(design,geometry,seed,options={}){
    const index=best?rank.findIndex((n,i)=>Math.abs(n-best.rank[i])>1e-6):-1
    if(!best||index>=0&&rank[index]<best.rank[index]){
     best={rank,board,row,placement:{...trial,place:c3MilOutput(l.board,geometry).place,board,
-      moduleLayout:plans.length?{variant:l.placementVariant,modules:plans[0].modules}:undefined,
+      moduleLayout:plans.length?{variant:l.placementVariant,modules:plans[0].modules,preRoutes:plans[0].preRoutes}:undefined,
       trace:[],thermalDistancesMm:undefined,productionEligible:false}}
    }
   }

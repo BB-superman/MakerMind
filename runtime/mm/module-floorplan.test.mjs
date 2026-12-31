@@ -38,3 +38,43 @@ test('fixed outline and absolute lock remain authoritative',()=>{
   assert.equal(board.parts.find(p=>p.ref==='U2').x,5)
  }
 })
+
+function keys(){
+ const board=sample()
+ for(const ref of ['SW10','SW2','SW1']){
+  board.parts.push({ref,role:'button',module:'inputs',width:7.112,height:5.08,angle:0,x:0,y:0,layer:1})
+  board.pads.push({ref,pin:'1',net:ref,x:1,y:0,width:.3,height:.3,layer:1})
+ }
+ return board
+}
+test('button row preserves numerical order and rounds the mechanical pitch outwards',()=>{
+ const b=keys(),before=structuredClone(b)
+ const plans=moduleFloorplans(b,{...rules,minAssembly:.635})
+ assert.ok(plans.length)
+ for(const {board} of plans){
+  const row=['SW1','SW2','SW10'].map(ref=>board.parts.find(p=>p.ref===ref))
+  for(const [i,p] of row.entries()){
+   assert.equal(p.angle,0)
+   assert.equal(p.x,row[0].x)
+   assert.ok(Math.abs(p.y-row[0].y-i*5.72)<1e-7)
+  }
+ }
+ assert.deepEqual(b,before)
+})
+test('explicit control order, port angle and pitch override compact row defaults',()=>{
+ const b=keys(),refs=['SW2','SW10','SW1']
+ const access=refs.map(ref=>({ref,side:'bottom',angle:90}))
+ const group={refs,axis:'x',pitch:6.421}
+ const opts={...rules,access,alignmentGroups:[group]}
+ const [{board}]=moduleFloorplans(b,opts)
+ const row=refs.map(ref=>board.parts.find(p=>p.ref===ref))
+ for(const [i,p] of row.entries()){
+  assert.equal(p.angle,90)
+  assert.equal(p.y,row[0].y)
+  assert.ok(Math.abs(p.x-row[0].x-i*group.pitch)<1e-7)
+  assert.ok(Math.abs(board.pads.find(q=>q.ref===p.ref).y-p.y-1)<1e-7)
+ }
+ // A protruding pad makes this otherwise valid pitch impossible.
+ b.pads.find(q=>q.ref==='SW2').y=-4
+ assert.deepEqual(moduleFloorplans(b,opts),[])
+})

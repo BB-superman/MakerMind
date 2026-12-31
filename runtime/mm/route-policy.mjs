@@ -54,8 +54,8 @@ export function routePolicy(board,input={}){
   const pair=input.differentialPairs?.find(p=>p.p===net||p.n===net)
   const high=input.highSpeed?.find(h=>h.net===net)
   const supply=input.supplies?.find(s=>s.net===net)
-  const [kind,,rank,requirements]=types.find(([k,re])=>spec.kind?k===spec.kind:
-   k==='power'&&(supply||input.powerNets?.includes(net))||re.test(net))??['signal',null,30,[]]
+  const declared=spec.kind??(supply||input.powerNets?.includes(net)?'power':null)
+  const [kind,,rank,requirements]=types.find(([k,re])=>declared?k===declared:re.test(net))??['signal',null,30,[]]
   const width=Math.max(input.minWidth,input.minWidthByNet?.[net]??0,spec.minWidth??0)
   if(!Number.isFinite(width)||width<=0)report(net,'width','有效线宽','hard')
   const data={...supply,...high,minWidth:input.minWidthByNet?.[net],reference:high?.referenceNet,

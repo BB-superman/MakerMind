@@ -21,6 +21,20 @@ const basicProfiles={
  balanced:{area:1,pin:2,channel:1,align:4}
 }
 const eps=1e-7
+// Keep the established anchor and service order inside each functional block.
+// An anchored block gets first choice of nearby space for its peripherals.
+export function moduleOrder(order,modules,priority){
+ const groups=new Map()
+ for(const p of order){
+  const key=modules[p.ref]??p.ref
+  if(!groups.has(key))groups.set(key,[])
+  groups.get(key).push(p)
+ }
+ const anchors=order.filter(p=>priority(p)<2).sort((a,b)=>priority(a)-priority(b))
+ const anchored=new Set(anchors.map(p=>modules[p.ref]??p.ref))
+ const blocks=[...groups].sort(([a],[b])=>Number(anchored.has(b))-Number(anchored.has(a)))
+ return anchors.concat(blocks.flatMap(([,parts])=>parts.filter(p=>priority(p)>=2)))
+}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const gap=(a,b)=>Math.max(a.left-b.right,b.left-a.right,a.top-b.bottom,b.top-a.bottom)
 const same=(a,b)=>a.layer==null||b.layer==null||a.layer===b.layer||a.throughHole||b.throughHole
@@ -325,7 +339,9 @@ export function generatePlacements(board,input={},options={}){
   const placed=[]
   const priority=p=>locked.has(p.ref)||ports.has(p.ref)?0:
    criticalPairs.some(s=>s.kind==='filter'&&s.a.ref===p.ref&&locked.has(s.b.ref))?1:2
-  for(const p of clustered?[...order].sort((a,b)=>priority(a)-priority(b)):order){
+  const sequence=clustered==='module'?moduleOrder(order,graph.modules,priority):
+   clustered?[...order].sort((a,b)=>priority(a)-priority(b)):order
+  for(const p of sequence){
    signal?.throwIfAborted()
    if(placed.some(i=>i.part.ref===p.ref))continue
    const lock=locked.get(p.ref),port=ports.get(p.ref),group=groups.get(p.ref)
@@ -335,7 +351,7 @@ export function generatePlacements(board,input={},options={}){
     if(p.allowedAngles&&!p.allowedAngles.includes(angle))continue
     const origin=transformPart(board,p.ref,0,0,angle)
     const box=placementBounds(origin.part,origin.pads)
-    const caps=clustered?filterCluster({...origin,box},clustered!=='nearest'):null
+    const caps=clustered&&criticalPairs.some(s=>s.kind==='filter')?filterCluster({...origin,box},clustered!=='nearest'):null
     const mateRef=clustered==='array'&&group?.adjacent&&group.refs.length===2&&
      !lock&&!port&&!caps&&group.refs.find(r=>r!==p.ref)
     const mate=mateRef&&board.parts.find(q=>q.ref===mateRef&&!placed.some(i=>i.part.ref===mateRef)&&
@@ -476,6 +492,8 @@ export function generatePlacements(board,input={},options={}){
   const paired=criticalPairs.some(s=>s.kind==='filter'&&[1,2,3].includes(criticalPairs.filter(t=>t.kind==='filter'&&t.b.ref===s.b.ref).length))
   const variants=paired?['compact','nearest',false]:[false]
   if(paired&&alignmentGroups.some(g=>g.adjacent))variants.unshift('array')
+  const modules=new Set(Object.values(graph.modules))
+  if(modules.size>1&&modules.size<order.length)variants.unshift('module')
   for(const frame of frames)for(const clustered of variants){
    let {board:b,failed}=place(frame,w,clustered)
    if(!b||!acceptable(b)){
@@ -488,7 +506,7 @@ export function generatePlacements(board,input={},options={}){
    const risk=paired?serviceRisk(b):0
    const dominates=(a,b)=>preservesFilterDistances(b,a,criticalPairs)&&!preservesFilterDistances(a,b,criticalPairs)
    if(!best||risk<best.risk||risk===best.risk&&
-     (dominates(b,best.board)||(!dominates(best.board,b)&&cost<best.cost)))best={board:b,cost,risk,edits:correction?.edits}
+     (dominates(b,best.board)||(!dominates(best.board,b)&&cost<best.cost)))best={board:b,cost,risk,edits:correction?.edits,variant:clustered||'individual'}
   }
   if(!best)return {id,feasible:false,budget,rejected,reason:'search_exhausted',board:null}
   let result=guardedRefinement(best.board,rules,{move,score,limit,signal,
@@ -496,7 +514,7 @@ export function generatePlacements(board,input={},options={}){
   if(paired&&serviceRisk(result.board)>best.risk)
    result={...result,board:best.board,cost:best.cost,pressure:placementPressure(best.board,rules),
     pools:{...result.pools,selected:'initial',reason:'service-path-regression'}}
-  return {id,feasible:true,budget,rejected,...result,graph,rules,
+  return {id,feasible:true,budget,rejected,...result,graph,rules,placementVariant:best.variant,
    visual:arrayReview(result.board,rules),symmetry:measureSymmetry(result.board,rules),
    serviceEdits:best.edits,servicePaths:probe(result.board),placement:measurePlacement(result.board,rules)}
  })

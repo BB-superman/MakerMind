@@ -105,7 +105,7 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
   signal?.throwIfAborted()
   const {prePour,rating,issues,deferredPlanes}=evaluateRouteResult({id,reference,placement,result})
   const record={id,layout:layout.id,base,board:result.board,rating,issues,placement,prePour,deferredPlanes,
-   algorithms:{...placementEvidence,congestion:result.congestion,corridors:result.copper?.corridors,branches:result.branches},
+   algorithms:{...placementEvidence,placementVariant:layout.placementVariant,congestion:result.congestion,corridors:result.copper?.corridors,branches:result.branches},
    expanded:result.expanded??0,feedback:result.feedback,changes:result.changes,events:result.events,
    diagnosis:diagnoseFailures({issues}),productionEligible:false}
   cache.set(key,structuredClone(record))

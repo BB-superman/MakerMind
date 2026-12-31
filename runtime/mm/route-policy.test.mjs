@@ -1,6 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {routePolicy} from './route-policy.mjs'
+import {priorityOrder} from './route-tree.mjs'
+import {moduleOrder} from './placement-search.mjs'
+test('mechanical anchors precede cohesive blocks with stable internal ordering',()=>{
+ const parts=['J1','U1','U2','R1','R2','C2'].map(ref=>({ref}))
+ const result=moduleOrder(parts,{J1:'B',U1:'A',U2:'B',R1:'A',R2:'B',C2:'B'},p=>p.ref==='J1'?0:2)
+ assert.deepEqual(result.map(p=>p.ref),['J1','U2','R2','C2','U1','R1'])
+})
+test('repair priority cannot displace supplies or split inferred and declared pairs',()=>{
+ const b=board('SDA','DP','CLK_P','DN','CLK_N','3V3','VBUS','ADC1','USB_DM','USB_DP')
+ const p=routePolicy(b,{...rules,powerNets:['ADC1'],differentialPairs:[{p:'CLK_P',n:'CLK_N'}]})
+ const queue=priorityOrder(p.jobs,['SDA','DN','CLK_P','USB_DP'])
+ assert.deepEqual(queue.map(t=>t.net),['3V3','VBUS','ADC1','DN','DP','CLK_P','CLK_N','USB_DP','USB_DM','SDA'])
+})
 const rules={layers:2,minWidth:.2,planes:{}}
 const board=(...nets)=>({pads:nets.flatMap(net=>['P9','A'].map(ref=>({ref,pin:net,net}))),
  parts:[{ref:'P9',powerEntry:true},{ref:'A'}]})

@@ -11,10 +11,11 @@ import {spanningTree} from './terminal-tree.mjs'
 import {routeTreeLeg} from './tree-access.mjs'
 const append=(b,r)=>({...b,tracks:[...b.tracks,...r.tracks],vias:[...b.vias,...r.vias]})
 const center=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2})
-function priorityOrder(jobs,order){
+const phase=j=>j.kind==='power'?0:j.pair||j.kind==='usb'?1:2
+export function priorityOrder(jobs,order=[]){
  const rank=j=>order.includes(j.net)?10000-order.indexOf(j.net):j.priority
  const remaining=new Set(jobs),queue=[]
- for(const job of [...jobs].sort((a,b)=>rank(b)-rank(a)||b.pads.length-a.pads.length)){
+ for(const job of [...jobs].sort((a,b)=>phase(a)-phase(b)||rank(b)-rank(a)||b.pads.length-a.pads.length)){
   if(!remaining.delete(job))continue
   queue.push(job)
   if(job.pair){
@@ -94,6 +95,7 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
  }
  for(const job of queue){
   signal?.throwIfAborted()
+  if(deferred.length&&phase(deferred[0].job)!==phase(job))flushDeferred()
   let result=attempt(job,reverse)
   // When no routed copper was hit, spend the first retry on the opposite
   // escape direction instead of evicting an unrelated neighbour.
@@ -112,7 +114,7 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
   const proximity=j=>Math.min(...accepted.get(j.net).tracks.map(t=>
    Math.min(distance(t.x1,t.y1,direct),distance(t.x2,t.y2,direct),distance(result.at.x,result.at.y,t))))
   const hits=new Map(result.blockers.map(b=>[b.net,b.cells]))
-  const victims=result.blockedTerminals?.length&&!hits.size?[]:queue.filter(j=>accepted.has(j.net)&&!j.protectedNet&&(!hits.size||hits.has(j.net)))
+  const victims=result.blockedTerminals?.length&&!hits.size?[]:queue.filter(j=>phase(j)===phase(job)&&accepted.has(j.net)&&!j.protectedNet&&(!hits.size||hits.has(j.net)))
    .sort((a,b)=>(hits.get(b)??0)-(hits.get(a)??0)||proximity(a)-proximity(b)).slice(0,remaining)
   for(const old of victims){
    const original=accepted.get(old.net)
@@ -138,13 +140,15 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
   }
   if(result.reason)recordFailure(job,result)
  }
- // Only spend unused displacement attempts after the other nets have secured
- // their channels. Never rip up successful routes to grow a high-fanout tree.
- for(const {job,result} of deferred){
-  const extra=attempt(job,reverse,[],true)
-  events.push({action:'treeAccess',net:job.net,initialReason:result.reason,reason:extra.reason})
-  if(extra.reason)recordFailure(job,extra)
-  else accepted.set(job.net,extra)
+ // Finish pending tree access before moving to a lower priority phase.
+ flushDeferred()
+ function flushDeferred(){
+  for(const {job,result} of deferred.splice(0)){
+   const extra=attempt(job,reverse,[],true)
+   events.push({action:'treeAccess',net:job.net,initialReason:result.reason,reason:extra.reason})
+   if(extra.reason)recordFailure(job,extra)
+   else accepted.set(job.net,extra)
+  }
  }
  function recordFailure(job,result){
   failures.push({...result,critical:job.protectedNet,refs:[result.start.ref,result.end.ref],

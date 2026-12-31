@@ -1,4 +1,6 @@
-import { app, clipboard, dialog, ipcMain } from 'electron'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { app, clipboard, dialog } from 'electron'
 import { isRoutedOrcaDeepLink } from './startup/open-routing/orca-deep-link-url'
 import { createMacAppActivationHandler } from './window/activation/macos-app-activation'
 import {
@@ -63,10 +65,7 @@ import {
   BACKGROUND_OPEN_ARG
 } from '../shared/app-lifecycle/launch/background-open-argv'
 import {
-  consumePendingOpenMobilePairing,
-  dispatchMobilePairingUiOpen,
   setBackgroundWindowOpener,
-  setMobilePairingUiOpener
 } from './window/activation/background-window-open'
 import { installFatalSignalListenerGuard } from './crash-reporting/fatal-signal-listener-guard'
 import { installStdioWriteErrorSink } from './startup/process-failure/main-process-error-guards'
@@ -92,12 +91,6 @@ if (process.platform === 'linux') {
 
 setMainWindowOpener(openMainWindow)
 setBackgroundWindowOpener(() => requestDesktopActivation([BACKGROUND_OPEN_ARG]))
-ipcMain.handle('ui:consumePendingOpenMobilePairing', (e) =>
-  consumePendingOpenMobilePairing(e.sender.id)
-)
-setMobilePairingUiOpener((envId) =>
-  dispatchMobilePairingUiOpen(mainWindow(), envId, focusExistingWindowAction)
-)
 
 const requestDesktopHandoff = createDesktopHandoff({
   drainArguments: () => desktopHandoffArguments(state)
@@ -232,7 +225,11 @@ if (preflightReady) {
     try {
       await wslHostsGateReady
       if (!state.isServeMode && !isOrcadSidecarLaunch()) {
-        const { startMakerMind } = await import('../../../runtime/mm/main.mjs')
+        // Keep the hardware modules in native ESM for top-level await.
+        const entry = app.isPackaged
+          ? join(process.resourcesPath, 'mm-runtime', 'mm', 'main.mjs')
+          : join(app.getAppPath(), '..', 'runtime', 'mm', 'main.mjs')
+        const { startMakerMind } = await import(/* @vite-ignore */ pathToFileURL(entry).href)
         await startMakerMind()
       }
       await initializeMainProcessReady({

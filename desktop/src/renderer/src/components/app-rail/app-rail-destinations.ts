@@ -7,7 +7,6 @@ import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import {
   shouldShowArtifactsButton,
   shouldShowAutomationsButton,
-  shouldShowMobileButton,
   shouldShowSkillsButton
 } from '@/components/sidebar/chrome/SidebarNav'
 import { shouldShowPluginsRailPage } from './plugins-rail-page-visibility'
@@ -22,14 +21,12 @@ const DESTINATION_SETTING: Record<
   | 'showArtifactsButton'
   | 'showSkillsButton'
   | 'showPluginsButton'
-  | 'showMobileButton'
 > = {
   tasks: 'showTasksButton',
   automations: 'showAutomationsButton',
   artifacts: 'showArtifactsButton',
   skills: 'showSkillsButton',
   plugins: 'showPluginsButton',
-  mobile: 'showMobileButton'
 }
 
 const DESTINATION_VISIBLE: Record<
@@ -41,7 +38,6 @@ const DESTINATION_VISIBLE: Record<
   artifacts: shouldShowArtifactsButton,
   skills: shouldShowSkillsButton,
   plugins: shouldShowPluginsRailPage,
-  mobile: shouldShowMobileButton
 }
 
 /** Show or hide a rail page. Like Settings' switch, hiding the current page leaves it open; only the button goes. */
@@ -55,7 +51,6 @@ const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> 
   artifacts: (state) => state.openArtifactsPage(),
   skills: (state) => state.openSkillsPage(),
   plugins: (state) => state.openPluginsPage(),
-  mobile: (state) => state.openMobilePage()
 }
 
 function isRailDestinationId(value: string): value is AppRailDestinationId {

@@ -36,7 +36,6 @@ const SETUP_WORKFLOW_SECTIONS = new Set([
   'setup-guide',
   'general',
   'integrations',
-  'mobile',
   'automations',
   'artifacts',
   'share-skills',
@@ -51,7 +50,6 @@ const INTERFACE_PRIMARY_SECTIONS = new Set([
   'terminal',
   'quick-commands',
   'browser',
-  'mobile-emulator',
   'floating-workspace'
 ])
 
@@ -93,7 +91,6 @@ const LazySetupWorkflowGroup = lazyWithPreload(() =>
           {m.renderGeneralSettingsSection(context, t)}
           {m.renderWorkspaceCleanupSettingsSection(context, t)}
           {m.renderIntegrationsSettingsSection(context, t)}
-          {m.renderMobileSettingsSection(context, t)}
           {m.renderAutomationsSettingsSection(context, t)}
           {m.renderArtifactsSettingsSection(context, t)}
           {m.renderShareSkillsSettingsSection(context, t)}
@@ -126,7 +123,6 @@ const LazyInterfacePrimaryGroup = lazyWithPreload(() =>
           {m.renderTerminalSettingsSection(context, t)}
           {m.renderQuickCommandsSettingsSection(context, t)}
           {m.renderBrowserSettingsSection(context, t)}
-          {m.renderMobileEmulatorSettingsSection(context, t)}
           {m.renderFloatingWorkspaceSettingsSection(context, t)}
         </>
       )

@@ -9,7 +9,6 @@ import {
   List,
   PanelLeftDashed,
   Settings,
-  Smartphone
 } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -323,11 +322,6 @@ export function AppRail({
         return t('auto.components.sidebar.SidebarNav.skills', 'Skills')
       case 'plugins':
         return t('auto.components.settings.PluginsSettingsSection.title', 'Plugins')
-      case 'mobile':
-        return t(
-          'auto.components.sidebar.SidebarNav.1b5c41caee',
-          isMakerMindChatOnly() ? 'MakerMind Mobile' : 'Orca Mobile'
-        )
     }
   }
   const destinationIcon = (
@@ -348,8 +342,6 @@ export function AppRail({
         return <BookOpen {...props} />
       case 'plugins':
         return <Blocks {...props} />
-      case 'mobile':
-        return <Smartphone {...props} />
     }
   }
   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)

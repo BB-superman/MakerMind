@@ -7,7 +7,6 @@ export type OrcadOptions = {
   noPairing?: boolean
   pairingAddress?: string
   /** Request a mobile-scoped pairing offer and terminal QR. */
-  mobilePairing?: boolean
   grantDesktopControl?: boolean
   /** Print only the ephemeral-VM recipe line. */
   recipeJson?: boolean

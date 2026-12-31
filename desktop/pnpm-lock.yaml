@@ -724,18 +724,6 @@ importers:
       '@orca/windows-security':
         specifier: workspace:*
         version: link:native/windows-security
-      '@transcribe-cpp/darwin-arm64-metal':
-        specifier: 0.6.0
-        version: 0.6.0
-      '@transcribe-cpp/darwin-x64-cpu':
-        specifier: 0.6.0
-        version: 0.6.0
-      '@transcribe-cpp/linux-arm64-cpu-vulkan':
-        specifier: 0.6.0
-        version: 0.6.0
-      '@transcribe-cpp/linux-x64-cpu-vulkan':
-        specifier: 0.6.0
-        version: 0.6.0
       '@transcribe-cpp/win32-x64-cpu-vulkan':
         specifier: 0.6.0
         version: 0.6.0

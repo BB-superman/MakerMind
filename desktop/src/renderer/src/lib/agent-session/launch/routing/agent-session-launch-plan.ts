@@ -42,6 +42,7 @@ import type { StructuredAgentLaunchOptions } from '../structured-agent-session-l
 export type AgentLaunchSurface = 'chat' | 'terminal'
 
 export type AgentSessionLaunchRequest = AgentLaunchRouteArgs & {
+  preparePrompt?: StructuredAgentLaunchOptions['preparePrompt']
   requestId: string
   requestedSurface?: AgentLaunchSurface
   selectedExecutionHostId?: ExecutionHostId
@@ -304,6 +305,7 @@ export function planAgentSessionLaunch(
     agent: request.agent,
     ...(executionHostId ? { executionHostId } : {}),
     ...(request.workspace.worktreeId ? { worktreeId: request.workspace.worktreeId } : {}),
+    ...(request.preparePrompt ? { preparePrompt: request.preparePrompt } : {}),
     ...(request.prompt !== undefined ? { prompt: request.prompt } : {}),
     ...(request.promptDelivery ? { promptDelivery: request.promptDelivery } : {}),
     ...(request.resumeFrom ? { resumeFrom: request.resumeFrom } : {}),

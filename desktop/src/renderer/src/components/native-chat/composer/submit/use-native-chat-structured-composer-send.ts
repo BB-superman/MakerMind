@@ -1,3 +1,4 @@
+import { prepareMakerMindMessage } from '@/lib/makermind-prepare-message'
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
 import {
   readNativeChatReplyTarget,
@@ -206,14 +207,7 @@ export function useNativeChatStructuredComposerSend({
         draftScopeKey.startsWith('agent-session:')
       ) {
         try {
-          const id = await window.makerMind('chat-prepare', { scope: draftScopeKey, text })
-          if (typeof id !== 'string') throw new Error('请求标识无效')
-          // The local gateway removes Unicode tags before forwarding native chat history.
-          message += String.fromCodePoint(
-            0xe0001,
-            ...Array.from(id, (c) => 0xe0000 + c.charCodeAt(0)),
-            0xe007f
-          )
+          message += await prepareMakerMindMessage(draftScopeKey, text)
         } catch (cause) {
           structuredTransport.onError(String(cause))
           return false

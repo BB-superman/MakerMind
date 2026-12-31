@@ -166,7 +166,7 @@ export function prepareStructuredLaunchPromptForCreate(
   if (!prompt) {
     return {}
   }
-  if (prompt.prepare && target.kind === 'environment') {
+  if (prompt.prepare) {
     prompt.slot?.legacy()
     return { deferred: true }
   }

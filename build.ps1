@@ -1,5 +1,6 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
+if ((node -p "process.platform + '-' + process.arch") -ne 'win32-x64') { throw 'MakerMind requires Windows x64' }
 if((node -p "process.versions.node.split('.')[0]") -ne '24'){throw 'Use Node.js 24 x64'}
 function Invoke-BuildStep([scriptblock]$Step) {
  & $Step

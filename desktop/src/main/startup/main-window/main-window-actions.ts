@@ -13,7 +13,6 @@ import {
 } from '../../updater/updater-service-slot'
 import {
   createSystemTray,
-  setMacMenuBarIconVisible,
   type SystemTrayOptions
 } from '../../tray/system-tray'
 import {
@@ -31,7 +30,6 @@ import type { DesktopActivationRequest } from '../serve-launch/serve-desktop-act
 import type { OpenInMainWindowRequest } from '../../../shared/window-ownership/main-window-view-request'
 import { setAppWindowOpenSettingsHandler } from '../../window/app-window-chrome-ipc'
 import { setSelectWorkspaceMainWindowOpener } from '../../window/ownership/workspace-selection'
-import { loadCachedRolloutConfig } from '../../updater/rollout/rollout-flags'
 
 // Inject the opener to avoid an actions/lifecycle import cycle.
 let openWindow: (options?: MainWindowOpenOptions) => BrowserWindow | Promise<BrowserWindow>
@@ -277,16 +275,6 @@ export function getAppMenuQuitHandlers(): AppMenuQuitHandlers {
     : { onQuitAndStopAllSessions: quitAndStopAllSessionsFromUserCommand }
 }
 
-// Every caller waits for the saved rollout block so the launch's icon owner is decided once, correctly.
-export function syncMacMenuBarIcon(showMenuBarIcon: boolean, onCreated?: () => void): void {
-  void loadCachedRolloutConfig().then(() => {
-    const options = process.platform === 'darwin' && !state.isServeMode && getSystemTrayOptions()
-    if (options && !state.isQuitting) {
-      setMacMenuBarIconVisible(showMenuBarIcon, { ...options, onCreated })
-    }
-  })
-}
-
 export function createSystemTrayDeferred(
   window: BrowserWindow,
   onCreated?: () => void
@@ -297,10 +285,6 @@ export function createSystemTrayDeferred(
       return
     }
     trayCreated = true
-    if (process.platform === 'darwin') {
-      syncMacMenuBarIcon(state.store.getSettings().showMenuBarIcon !== false, onCreated)
-      return
-    }
     const options = getSystemTrayOptions()
     if (options && createSystemTray(options)) {
       onCreated?.()

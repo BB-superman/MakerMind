@@ -64,41 +64,11 @@ if (runtime === 'node') {
   ensureNodeRuntime()
 } else if (runtime === 'electron') {
   ensureElectronRuntime()
-  if (process.platform === 'darwin') {
-    ensureMacNativeAddon('macos-menu-dead-key', 'menu-dead-key.m', 'orca_menu_dead_key.node')
-    ensureMacNativeAddon('macos-history-swipe', 'history-swipe-lift.m', 'orca_history_swipe.node')
-  }
 } else {
   console.error(
     'Usage: node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node|electron'
   )
   process.exit(2)
-}
-
-// Why: `pnpm dev` runs this on every launch; skip the multi-second node-gyp rebuild while the
-// addon is current, and keep dev usable without it because the app only warns when it is missing.
-function ensureMacNativeAddon(nativeDir, source, addonName) {
-  const sourceDir = resolve(projectDir, 'native', nativeDir)
-  const addon = resolve(projectDir, 'out/native', addonName)
-  const expectedArch = process.arch === 'x64' ? 'x86_64' : process.arch
-  const sourcesChangedAt = Math.max(
-    ...['binding.gyp', source].map((file) => statSync(resolve(sourceDir, file)).mtimeMs)
-  )
-  const current =
-    existsSync(addon) &&
-    statSync(addon).mtimeMs >= sourcesChangedAt &&
-    spawnSync('/usr/bin/lipo', [addon, '-verify_arch', expectedArch]).status === 0
-  if (current) {
-    return
-  }
-  try {
-    const {
-      buildMacNativeAddon
-    } = require('../../desktop-distribution/macos/build-macos-native-addon.cjs')
-    buildMacNativeAddon(dirname(addon), process.arch, nativeDir, basename(addon))
-  } catch (error) {
-    console.warn(`[native-runtime] Could not build ${addonName}:`, error)
-  }
 }
 
 function readRuntimeArg() {

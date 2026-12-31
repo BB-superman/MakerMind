@@ -7,9 +7,7 @@ import { SavedHostScopeWidenGate } from '../components/sidebar/worktree-list/lis
 import { RemoteHostBrowserControlNoticeHost } from '../components/browser-pane/remote-host-control/RemoteHostBrowserControlNoticeHost'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ActiveWorkspaceSyncGate } from './ActiveWorkspaceSyncGate'
-import { usePairedMobileDevices } from '../components/mobile/paired-mobile-devices'
 import { useBotsEnabled, useHasListedBot, useHasSyncedConnectorBot } from '../lib/bot-catalog'
-import { isPairedWebClientWindow } from './chrome/desktop-window-chrome'
 import { RightSidebarBotBadgeSource } from '../components/right-sidebar/activity-bar/right-sidebar-bot-badge-source-lazy'
 
 const DashboardPopoutBridge = lazy(
@@ -19,12 +17,6 @@ const DashboardPopoutBridge = lazy(
 const WorkspacePortScanner = lazy(() =>
   import('../components/ports/WorkspacePortScanner').then((module) => ({
     default: module.WorkspacePortScanner
-  }))
-)
-// Linux and Windows never load the macOS permission prompts.
-const MacosTccPromptNoticeHost = lazy(() =>
-  import('../hooks/MacosTccPromptNoticeHost').then((module) => ({
-    default: module.MacosTccPromptNoticeHost
   }))
 )
 const AgentHibernationGate = lazy(() =>
@@ -54,9 +46,6 @@ const StructuredAgentSessionAttentionBridge = lazy(() =>
     (module) => ({ default: module.StructuredAgentSessionAttentionBridge })
   )
 )
-const AgentListVerdictPublisher = lazy(
-  () => import('../components/activity/paired-clients/agent-list-verdict-publisher')
-)
 
 /** Isolate high-churn subscriptions from App rendering; services outlive their consuming surfaces. */
 export function AppBackgroundServices(): React.JSX.Element {
@@ -65,11 +54,6 @@ export function AppBackgroundServices(): React.JSX.Element {
     'settings',
     (settings) => settings?.experimentalAgentDashboardPopout === true
   )
-  // A browser client lists its phones too, but the server it is paired to publishes for them.
-  const desktop = !isPairedWebClientWindow()
-  const canPublishAgentList = desktop && Boolean(window.api.agentStatus?.publishListVerdicts)
-  // The list builds on every agent update, so only a desktop with a paired phone pays for it.
-  const { hasPairedDevice } = usePairedMobileDevices({ enabled: canPublishAgentList })
   // A Slack-linked bot's colored or dressed mascot is drawn here, from the bots list once anything loads it.
   const botsEnabled = useBotsEnabled()
   // Bots with no synced connector have no icon to draw, so the publisher stays unloaded until one is listed.
@@ -98,11 +82,6 @@ export function AppBackgroundServices(): React.JSX.Element {
         </LazyBackgroundService>
       ) : null}
       <ActiveWorkspaceSyncGate />
-      {desktop && window.api?.platform?.get().platform === 'darwin' ? (
-        <LazyBackgroundService boundaryId="app.background.macos-tcc-prompt-notice">
-          <MacosTccPromptNoticeHost />
-        </LazyBackgroundService>
-      ) : null}
       <RemoteHostBrowserControlNoticeHost />
       {/* Keep agent-status retention subscriptions out of the App render tree. */}
       <AiVaultTabTitleSyncGate />
@@ -121,12 +100,6 @@ export function AppBackgroundServices(): React.JSX.Element {
       {botsEnabled && hasSyncedBot ? (
         <LazyBackgroundService boundaryId="app.background.bot-slack-icons-publisher">
           <BotSlackIconsPublisher />
-        </LazyBackgroundService>
-      ) : null}
-      {/* Paired phones list agents with the desktop Agents list's verdicts; web clients have no host to tell. */}
-      {canPublishAgentList && hasPairedDevice ? (
-        <LazyBackgroundService boundaryId="app.background.agent-list-verdict-publisher">
-          <AgentListVerdictPublisher />
         </LazyBackgroundService>
       ) : null}
       <LazyBackgroundService boundaryId="app.background.structured-session-status">

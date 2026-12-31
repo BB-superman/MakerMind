@@ -5,10 +5,6 @@ import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { showTerminalShortcutCaptureNotification } from '@/lib/notifications/terminal-shortcut-capture-notification'
 import { TOGGLE_FLOATING_TERMINAL_EVENT } from '@/components/floating-terminal/workspace/floating-workspace-open-intent'
 import { isFloatingWorkspacePanelFocused } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
-import { subscribeToUnpairedDeviceAuthNotification } from '../../components/mobile/pairing/unpaired-device-auth-notification'
-import { subscribeToDesktopPairingNotifications } from '../../components/mobile/pairing/desktop-pairing-notification-subscription'
-import { translate } from '@/i18n/i18n'
-import { toast } from 'sonner'
 import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { reconcileAppRailPreview } from '@/store/slices/ui/app-rail-preview-preferences'
 import { useAppStore } from '../../store/index'
@@ -16,8 +12,6 @@ import { showWorkspaceListThen } from '../../components/app-rail/app-rail-naviga
 import { openPluginInstallLink } from '../../store/plugins/navigation/plugin-preview-request'
 import { emitProviderAccountOrderChanged } from '@/lib/provider-account-order-window-event'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { registerMobilePairingIpcBridge } from '@/components/settings/mobile/pairing/mobile-qr-auto-generate'
-import { createLazyEventBridge } from '@/hooks/ipc-events/lazy-event-bridge'
 
 export function openSettingsFromShortcut(): void {
   useAppStore.getState().openSettingsPage()
@@ -63,7 +57,6 @@ export function toggleFloatingTerminalFromShortcut(): void {
 
 export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): void {
   unsubs.push(window.api.ui.onOpenSettings(openSettingsFromShortcut))
-  registerMobilePairingIpcBridge(unsubs)
 
   const unsubscribeOpenSkillShare = window.api.ui.onOpenSkillShare?.((shareId) => {
     useAppStore.getState().openSkillShare(shareId)
@@ -109,54 +102,6 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
     window.api.ui.onOpenSetupGuide?.(() => {
       useAppStore.getState().openModal('setup-guide', { telemetrySource: 'help_menu' })
     }) ?? (() => {})
-  )
-
-  // Lost-registry auth loops need a visible remedy on either end; main throttles this notice once per session.
-  unsubs.push(
-    subscribeToUnpairedDeviceAuthNotification(window.api.mobile, () => {
-      toast.warning(
-        translate(
-          'auto.hooks.useIpcEvents.ef223fbb6b',
-          'A device tried to connect but is not paired'
-        ),
-        {
-          id: 'unpaired-device-auth-failure',
-          description: translate(
-            'auto.hooks.useIpcEvents.11992d0337',
-            'If this was your phone or another Orca client, re-pair it from Settings → Mobile.'
-          ),
-          // Why: main emits this recovery path once per session, so it must remain visible until acted on or dismissed.
-          duration: Infinity,
-          action: {
-            label: translate('auto.hooks.useIpcEvents.6573cfe955', 'Open Mobile Settings'),
-            onClick: () => {
-              const store = useAppStore.getState()
-              store.openSettingsTarget({ pane: 'mobile', repoId: null })
-              store.openSettingsPage()
-            }
-          }
-        }
-      )
-    })
-  )
-
-  // The toast card loads with the first notice; main already handed each over, so none is dropped.
-  const pairingToast = createLazyEventBridge(
-    () => import('../../components/mobile/pairing/DesktopPairingNotificationToast'),
-    'desktop-pairing-notification-toast'
-  )
-  unsubs.push(
-    subscribeToDesktopPairingNotifications(window.api.mobile, (notification) =>
-      pairingToast.runConsumed(({ showDesktopPairingNotificationToast }) => {
-        const store = useAppStore.getState()
-        showDesktopPairingNotificationToast(notification, {
-          openSettingsPage: store.openSettingsPage,
-          openSettingsTarget: store.openSettingsTarget,
-          revokeDevice: window.api.mobile.revokeDevice,
-          revokeRuntimeAccess: window.api.mobile.revokeRuntimeAccess
-        })
-      })
-    )
   )
 
   unsubs.push(

@@ -22,6 +22,23 @@ export type OrcaI18n = {
   resolveResourceLanguage: (locale: string) => string
 }
 
+function productCopy(text: string): string {
+  return text.replace(/\bOrca\b/g, 'MakerMind')
+}
+
+export function productCatalog(catalog: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(catalog).map(([key, value]) => [
+      key,
+      typeof value === 'string'
+        ? productCopy(value)
+        : value && typeof value === 'object' && !Array.isArray(value)
+          ? productCatalog(value as Record<string, unknown>)
+          : value
+    ])
+  )
+}
+
 /** Main and renderer share one setup; only how a built-in catalog loads differs. */
 export function createOrcaI18n(options: {
   /** Undefined for English and unknown locales, which use caller fallbacks. */
@@ -43,7 +60,7 @@ export function createOrcaI18n(options: {
         return
       }
       load.then(
-        (catalog) => callback(null, catalog),
+        (catalog) => callback(null, productCatalog(catalog)),
         (error) => callback(error instanceof Error ? error : new Error(String(error)), false)
       )
     }
@@ -61,7 +78,7 @@ export function createOrcaI18n(options: {
     load: 'currentOnly',
     // Serve eager English from resources while the backend lazily supplies other languages.
     partialBundledLanguages: true,
-    resources: { [DEFAULT_UI_LOCALE]: { translation: options.englishResources } },
+    resources: { [DEFAULT_UI_LOCALE]: { translation: productCatalog(options.englishResources) } },
     // An empty catalog value falls back to English instead of rendering blank.
     returnEmptyString: false,
     interpolation: { escapeValue: false },
@@ -71,7 +88,7 @@ export function createOrcaI18n(options: {
   return {
     i18n,
     translate: (key, fallback, translateOptions) => {
-      const value = i18n.t(key, withEnglishPluralDefault(fallback, translateOptions))
+      const value = i18n.t(key, withEnglishPluralDefault(productCopy(fallback), translateOptions))
       return isPseudoLocalizationLocale(i18n.language) ? pseudoLocalizeString(value) : value
     },
     setPluginLanguagePacks: (packs) => {

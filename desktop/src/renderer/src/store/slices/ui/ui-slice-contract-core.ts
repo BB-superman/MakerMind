@@ -247,7 +247,6 @@ export type UISliceCore = {
   clearPendingSkillsSharedView: () => void
   openArtifactsPage: () => void
   closeArtifactsPage: () => void
-  openMobilePage: () => void
   closeMobilePage: () => void
   openPluginsPage: () => void
   closePluginsPage: () => void

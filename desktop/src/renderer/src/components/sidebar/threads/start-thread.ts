@@ -1,4 +1,6 @@
 import { confirmDraftTransfer } from '../../onboarding/landing/confirm-draft-transfer'
+import { prepareMakerMindMessage } from '@/lib/makermind-prepare-message'
+import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
 import { getRuntimeEnvironmentRegistration } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { toast } from 'sonner'
 import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
@@ -129,7 +131,18 @@ export async function startThread(
   let opening = false
   const result = launchAgentInNewTabWithOutcome({
     ...(window.makerMind ? { requestedSurface: 'chat' as const } : {}),
-    ...(initialDraft ? { prompt: initialDraft, promptDelivery: 'draft' as const } : {}),
+    ...(initialDraft
+      ? {
+          prompt: initialDraft,
+          promptDelivery: 'submit-after-ready' as const,
+          preparePrompt: async (sessionId: string) => {
+            const scope = structuredAgentSessionDraftScopeKey(sessionId)
+            await window.makerMind?.('chat-session', { scope, action: 'home' })
+            const tag = await prepareMakerMindMessage(scope, initialDraft)
+            return { text: initialDraft + tag }
+          }
+        }
+      : {}),
     requestId: createNonSecureContextUuid(),
     agent,
     worktreeId: destinationId,
@@ -164,11 +177,12 @@ export async function startThread(
       return opening
     }
   })
-  if(initialDraft && (!result || 'refused' in result)) throw Error('无法打开原生聊天，请检查模型设置后重试。输入内容已保留。')
+  if (initialDraft && (!result || 'refused' in result))
+    throw Error('无法打开原生聊天，请检查模型设置后重试。输入内容已保留。')
   if (initialDraft && result && 'structuredSettlement' in result) {
     await confirmDraftTransfer(await result.structuredSettlement)
   } else if (!opening && result && 'structuredSettlement' in result) {
     await result.structuredSettlement
   }
-  if (initialDraft && !opening) throw Error('聊天工作区已切换，请重新带入需求。')
+  if (initialDraft && !opening) throw Error('聊天工作区已切换，请重新发送。')
 }

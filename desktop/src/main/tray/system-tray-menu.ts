@@ -1,6 +1,6 @@
 import { translateMain } from '../i18n/main-i18n'
 import { quitAndStopAllSessionsMenuText } from '../menu/app-menu-quit-item'
-import type { TrayMenuItem } from './mac-menu-bar-tray'
+import type { MenuItemConstructorOptions as TrayMenuItem } from 'electron'
 import type { SystemTrayOptions } from './system-tray'
 
 // Tray/menu listeners lack IPC promise guards; contain action failures rather than throw fatally into main.
@@ -29,17 +29,6 @@ export function buildTrayMenu(opts: SystemTrayOptions, devLabel: string | null):
       click: safeMenuAction(() => opts.onOpen())
     },
     { type: 'separator' },
-    // Share app-menu translation keys so tray labels cannot drift.
-    ...(process.platform === 'darwin'
-      ? ([
-          {
-            id: 'settings',
-            label: translateMain('menu.settings', 'Settings'),
-            click: safeMenuAction(() => opts.onOpenSettings())
-          },
-          { type: 'separator' }
-        ] satisfies TrayMenuItem[])
-      : []),
     ...(opts.onQuitAndStopAllSessions
       ? ([
           {

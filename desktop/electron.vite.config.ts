@@ -267,6 +267,13 @@ export const electronViteConfig: UserConfig = {
     resolve: {
       alias: {
         ...markdownParserAliases,
+        // Keep plugin keys and decoration classes shared across all editor extensions.
+        ...Object.fromEntries(
+          ['state', 'view', 'model', 'transform'].map((name) => [
+            'prosemirror-' + name,
+            resolve('node_modules/prosemirror-' + name + '/dist/index.js')
+          ])
+        ),
         // Pin the browser-safe UMD entry so an unpatched package.json cannot bundle lib/addon-ligatures.mjs (which imports node:diagnostics_channel).
         '@xterm/addon-ligatures': resolve(
           'node_modules/@xterm/addon-ligatures/lib/addon-ligatures.js'
@@ -313,8 +320,7 @@ export const electronViteConfig: UserConfig = {
         input: {
           index: resolve('src/renderer/index.html'),
           popout: resolve('src/renderer/popout.html'),
-          space: resolve('src/renderer/space.html'),
-          web: resolve('src/renderer/web-index.html')
+          space: resolve('src/renderer/space.html')
         }
       }
     }

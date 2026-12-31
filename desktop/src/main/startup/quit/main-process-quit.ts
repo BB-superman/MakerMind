@@ -20,7 +20,6 @@ import {
 import { quitTeardownStartGate } from './quit-teardown-start-gate'
 import { disposeUnreadDockBadge, setUnreadDockBadgeCount } from '../../dock/unread-badge'
 import { destroySystemTray } from '../../tray/system-tray'
-import { waitForMacMenuBarRetirement } from '../../tray/mac-menu-bar-tray'
 import {
   applyTeamPolicyBeforeQuit,
   isNativeUpdateInstallUnderWay,
@@ -238,7 +237,6 @@ function installWillQuitHandler(): void {
           teardowns: [
             ...coreTeardowns,
             // Set by afterPushStopped above; quit observes the helper's exit.
-            { name: 'menu-bar-helper', promise: waitForMacMenuBarRetirement() },
             {
               name: 'install-park',
               promise: import('../../updater/lifecycle/serve-supervisor-install-park').then(

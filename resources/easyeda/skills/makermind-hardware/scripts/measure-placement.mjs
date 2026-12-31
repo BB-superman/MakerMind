@@ -118,6 +118,22 @@ function gap(a,b) {
   return Math.min(nearest(a,b),nearest(b,a))
 }
 
+// Adapted from zsy-smu/check_placement_collision.py:133-141 (MIT, see
+// ../provenance/r2-geometry.md). Use opposing extrema, not intersection
+// width, so a wholly contained body can escape. Only a proposal: rotated
+// boxes use conservative AABBs and other obstacles still need a recheck.
+function separation(fixed,moving,clearance) {
+  const choices=[
+    ['+x',fixed.right-moving.left],['-x',moving.right-fixed.left],
+    ['+y',fixed.bottom-moving.top],['-y',moving.bottom-fixed.top]
+  ]
+  const [direction,d]=choices.reduce((a,b)=>a[1]<=b[1]?a:b)
+  const distanceMm=Math.ceil((d+clearance)*1000-1e-9)/1000
+  const delta=direction[0]==='+'?distanceMm:-distanceMm
+  return {move:moving.ref,against:fixed.ref??null,direction,distanceMm,
+    dx:direction[1]==='x'?delta:0,dy:direction[1]==='y'?delta:0}
+}
+
 export function measurePlacement(board={},rules={}) {
   const issues = [], measurements = {edges:[],closest:null,density:[],crowding:[],
     thermal:[],critical:[],alignment:[],access:[],modules:[],whitespace:[],
@@ -183,7 +199,9 @@ export function measurePlacement(board={},rules={}) {
       false,'模块内与 '+b.ref+' 相距过远','收紧同模块布局')
   }
   for (const field of ['minEdge','minClearance']) if (!valid(rules[field])) unknown('placement',field)
+  const locked=new Set()
   for (const lock of list('locks','placement')) {
+    locked.add(lock?.ref)
     const p = parts.get(lock?.ref)
     if (!p || !point(lock) || !num(lock.angle) || lock.layer == null) unknown('placement','lock',lock)
     else if (distance(p,lock)>eps || angleDiff(p.angle??0,lock.angle)>eps || p.layer!==lock.layer)
@@ -193,8 +211,11 @@ export function measurePlacement(board={},rules={}) {
   for (const z of list('keepouts','placement')) {
     if (!rect(z)) { unknown('placement','keepout',z); continue }
     const zone = box(z)
-    for (const p of bodies) if (z.layer==null || sameFace(p,z))
-      check('placement','keepout',p,gap(p,zone),0,true,'占用禁放区','移出禁放区',true)
+    for (const p of bodies) if (z.layer==null || sameFace(p,z)) {
+      const d=gap(p,zone)
+      check('placement','keepout',p,d,0,true,'占用禁放区','移出禁放区',true)
+      if(d < -eps && !locked.has(p.ref)) issues.at(-1).separation=separation(zone,p,0)
+    }
   }
   for (const p of bodies) if (frame) {
     const allowance=topOverhang(p,rules,board.pads)
@@ -224,6 +245,12 @@ export function measurePlacement(board={},rules={}) {
     const d=gap(a,b)
     if (!measurements.closest || d<measurements.closest.gap) measurements.closest={a:a.ref,b:b.ref,gap:d}
     check('placement','clearance',a,d,limit,true,'与 '+b.ref+' 本体间距不足','分离器件',true)
+    if(limit-d>eps){
+      const issue=issues.at(-1)
+      if(!locked.has(a.ref)) issue.separation=separation(b,a,limit)
+      else if(!locked.has(b.ref)) issue.separation=separation(a,b,limit)
+      else issue.repair='两件均锁定，需复核约束'
+    }
   }
   if (local) bodies.forEach((p,i)=>{
     measurements.crowding.push({ref:p.ref,neighbors:counts[i]})

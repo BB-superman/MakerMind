@@ -6,6 +6,7 @@ const distance=(x,y,t)=>{
  const f=Math.max(0,Math.min(1,((x-t.x1)*dx+(y-t.y1)*dy)/(dx*dx+dy*dy||1)))
  return Math.hypot(x-t.x1-f*dx,y-t.y1-f*dy)
 }
+import {routeHistory} from './route-history.mjs'
 import {spanningTree} from './terminal-tree.mjs'
 const append=(b,r)=>({...b,tracks:[...b.tracks,...r.tracks],vias:[...b.vias,...r.vias]})
 const center=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2})
@@ -25,6 +26,7 @@ function priorityOrder(jobs,order){
 function segment(a,b){return {x1:a.x,y1:a.y,x2:b.x,y2:b.y}}
 export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reverse=false}={}){
  const {rules,jobs}=policy
+ const congestion=routeHistory(rules.gridMm)
  const accepted=new Map(),events=[],failures=[]
  let expanded=0
  const queue=priorityOrder(jobs,order)
@@ -42,7 +44,7 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
   // Penalise paths entering scarce exits of nets still to be routed.
   const exits=queue.filter(j=>!accepted.has(j.net)&&j!==job).flatMap(j=>j.pads)
   function history(x,y,layer){
-   let penalty=0
+   let penalty=congestion.penalty(net,x,y,layer)
    for(const p of exits)if((p.layer===layer||p.drill)&&Math.abs(x-p.x)<pitch*2&&Math.abs(y-p.y)<pitch*2)
     penalty+=.4
    for(const t of avoid)if(t.layer===layer&&distance(x,y,t)<pitch)penalty+=2
@@ -56,11 +58,18 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
    }
    return penalty
   }
+  const joined=new Set()
   for(const {start,end} of spanningTree(job.pads,flip)){
    signal?.throwIfAborted()
-   const leg=findPath(current,routing,{net,width,start,end,history,signal})
+   const feedback=congestion.record(net,start,end)
+   const connected=job.protectedNet?[]:[...joined]
+   const leg=findPath(current,routing,{net,width,start,end,history,signal,connected,reject:feedback.reject})
    expanded+=leg.expanded??0
-   if(leg.reason)return {reason:leg.reason,net,start,end,at:center(start,end)}
+   if(leg.reason){
+    if(['NO_PATH','SEARCH_LIMIT'].includes(leg.reason))feedback.miss()
+    return {reason:leg.reason,net,start,end,at:center(start,end)}
+   }
+   joined.add(start);joined.add(end)
    tracks.push(...leg.tracks);vias.push(...leg.vias)
    current=append(current,leg)
   }
@@ -101,5 +110,5 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
    repair:'调整引脚出口、网络顺序或布局'})
  }
  const routed=materialize()
- return {board:routed,failures,events,expanded,lengthMm:routed.tracks.reduce((s,t)=>s+length(t),0)}
+ return {board:routed,failures,events,expanded,congestion:congestion.stats(),lengthMm:routed.tracks.reduce((s,t)=>s+length(t),0)}
 }

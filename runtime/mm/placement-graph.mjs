@@ -1,3 +1,4 @@
+import {propagateModules} from './placement-community.mjs'
 // Placement hints from the logical netlist only. Geometry, candidate positions,
 // and PCB tracks never select owners. Weights are relative spring strengths.
 // Explicit roles/modules win. rules.powerNets/groundNets supplement supplies;
@@ -128,7 +129,7 @@ export function placementGraph(board,rules={}) {
   }
   for (const ref of refs) if (host(roles[ref])&&!assigned.has(ref)) assigned.set(ref,ref)
   for (const [ref,owner] of owners) if (!assigned.has(ref)) assigned.set(ref,assigned.get(owner))
-  // Only direct host neighbors vote. No transitive merging through buses.
+  // Primary ownership uses only direct host neighbors.
   const votes=new Map()
   for (const {a,b,weight} of edges.values()) {
     for (const [r,h] of [[a,b],[b,a]]) if (!assigned.has(r)&&host(roles[h])) {
@@ -141,6 +142,8 @@ export function placementGraph(board,rules={}) {
     const sorted=[...scores].sort((a,b)=>b[1]-a[1])
     if (sorted.length===1 || sorted[0][1]>sorted[1][1]) assigned.set(r,sorted[0][0])
   }
+  // Only two-terminal local signal nets can propagate a module further.
+  propagateModules(assigned,[...edges.values()].filter(e=>!global(e.net)&&byNet.get(e.net).size===2))
   const modules=Object.fromEntries(refs.map(r=>[r,assigned.get(r)??r]))
   return {roles,modules,edges:[...edges.values()],services}
 }

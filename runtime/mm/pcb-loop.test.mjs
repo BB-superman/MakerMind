@@ -40,12 +40,29 @@ test('four strategies, one reference, remeasured copper, no production flag',()=
  assert.ok(result.candidates.every(c=>c.rating.fingerprint===result.reference.fingerprint))
  const report=JSON.parse(readFileSync(join(result.dir,'summary.json')))
  assert.equal(report.selected,result.winner.id)
+ for(const c of report.candidates){
+  assert.ok(c.algorithms.pools.selected)
+  assert.ok(c.algorithms.congestion)
+  assert.ok(Array.isArray(c.algorithms.visual.rows))
+ }
 })
 test('blocked result cannot win, conflict retains failed frame',()=>{
  const board=input()
  const result=runPcbLoop({board,rules:{...rules,maxWidth:5}})
  assert.equal(result.winner,null)
  assert.equal(result.rejected.length,4)
+})
+test('array quality reaches scoring and diagnosis without displacing locked parts',()=>{
+ const board=input()
+ const result=runPcbLoop({board,rules:{...rules,alignmentGroups:[
+  {refs:['R0','R1'],axis:'x',tolerance:.1}]},budget:{repairLimit:1}})
+ const c=result.winner
+ assert.ok(c)
+ assert.ok(c.rating.metrics.visual<100)
+ assert.ok(c.issues.some(i=>i.code==='excessPitch'&&i.severity==='quality'))
+ assert.equal(c.history[0].action,'align')
+ assert.deepEqual(c.board.parts.map(p=>p.x),[2,10])
+ assert.equal(actionsFor({code:'returnCorridor'})[0],'stitch')
 })
 test('plane-only terminals require real fill, routing weights are excluded',async()=>{
  const board=input()

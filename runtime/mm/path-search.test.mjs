@@ -112,3 +112,13 @@ test("edge violation and a sealed destination yield no copper",()=>{
       {tracks:[],vias:[],expanded:0,reason:"NO_PATH"});
   }
 });
+
+test("SMD end landing preserves real overlap and full clearance without moving the pin",()=>{
+  const f=fixture();
+  Object.assign(f.args.start,{shape:"rect",width:1.2,height:.25});
+  for(const sign of [-1,1]) f.board.pads.push({...pad("U",1,4+sign*.418),net:"B",width:1.2,height:.25});
+  const {tracks}=routed(f);
+  assert.ok(tracks[0].x1>1.6&&tracks[0].x1<1.7);
+  f.board.pads.slice(2).forEach(p=>p.y=4+Math.sign(p.y-4)*.39);
+  assert.equal(findPath(f.board,rules,f.args).reason,"NO_PATH");
+});

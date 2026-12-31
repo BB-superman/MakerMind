@@ -1,5 +1,6 @@
 import {createHash} from "node:crypto";
 import {rateEngineering} from "./evaluation-v3.mjs";
+import {arrayReview} from "./placement-community.mjs";
 import {spawnSync} from "node:child_process";
 import {existsSync} from "node:fs";
 import {join} from "node:path";
@@ -18,11 +19,12 @@ function inventory(board){
  return {
   ...(board.holes?.length?{holes:sorted(board.holes)}:{}),
   parts:sorted(board.parts.map(({ref,footprint,width,height,module,group})=>({ref,footprint,width,height,module,group}))),
-  pads:sorted(board.pads.map(({id,ref,pin,net,width,height,shape,drill,x,y,angle=0,layer})=>{
+  pads:sorted(board.pads.map(({id,ref,pin,net,width,height,shape,drill,drillHeight,drill_h,plated,layers,x,y,angle=0,layer})=>{
    const part=parts.get(ref)??{},rad=-(part.angle??0)*Math.PI/180;
    const dx=x-part.x,dy=y-part.y,round=v=>Math.round(v*1e6)/1e6;
    const offset=[round(dx*Math.cos(rad)-dy*Math.sin(rad)),round(dx*Math.sin(rad)+dy*Math.cos(rad))];
-   return {id,ref,pin,net,width,height,shape,drill,layer,offset,angle:width===height?null:round(((angle-(part.angle??0))%180+180)%180)};
+   return {id,ref,pin,net,width,height,shape,drill,drillHeight,drill_h,plated,layers,layer,offset,
+    angle:width===height&&(drillHeight??drill_h??drill)===drill?null:round(((angle-(part.angle??0))%180+180)%180)};
   }))
  };
 }
@@ -106,6 +108,14 @@ export function evaluateBoard({id,board,reference,stage,evidence={}}){
   }
  }
  run("placement",()=>measurePlacement(board,rules));
+ if(!skip.has("visual")&&rules.alignmentGroups?.length)run("arrays",()=>{
+  const review=arrayReview(board,rules);
+  const penalty=Math.min(20,review.issues.length*2);
+  return {measurements:review.rows,
+   metrics:metrics.visual==null?{}:{visual:Math.max(0,metrics.visual-penalty)},
+   issues:review.issues.map(i=>({...i,source:"visual",severity:"quality",required:i.limit,
+    reason:"阵列行列、节距或对称性偏差",repair:"保留锁定、引脚距离和装配空间后调整排列"}))};
+ });
  const {pours,returnPaths,impedance,...bare}=board;
  if(post&&copper&&!copper.issues.length&&bound(evidence.returnPaths))bare.returnPaths=evidence.returnPaths.rows;
  run("process",()=>measureProcess(bare,rules,stage));

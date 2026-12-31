@@ -1,5 +1,5 @@
 // Offline geometry only, in mm. Straight round-ended tracks, through vias, origin (0,0).
-// Pad locations are terminal anchors, not pad envelopes. No fills, impedance,
+// SMD rectangles accept overlapping end caps; other pads use point anchors. No fills, impedance,
 // electrical delay or native DRC inferred. Layer numbers are 1..rules.layers.
 // Extensions (arrays in rules, [] explicitly declares no signal checks):
 // channels [{id,width,nets,layer}] available clear cross-section, no edge margins.
@@ -27,6 +27,19 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
 const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
 const key=(net,layer,p)=>JSON.stringify([net,layer,...p.map(x=>Math.round(x/eps))]);
 const viaPoint=v=>[v.x,v.y];
+export function padContact(p,o){
+  if(o.layer&&o.layer!==p.layer)return false;
+  const center=viaPoint(p);
+  if(edgeGap(o,{a:center,b:center,width:0})<=eps)return true;
+  if(p.shape!=="rect"||p.drill||p.hole||p.throughHole||!o.layer||
+     !(p.width>0&&p.height>0&&o.width>0))return false;
+  const rad=(p.angle??0)*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
+  return [o.a,o.b].some(([x,y])=>{
+    const dx=x-p.x,dy=y-p.y;
+    return Math.hypot(Math.max(0,Math.abs(c*dx+s*dy)-p.width/2),
+      Math.max(0,Math.abs(c*dy-s*dx)-p.height/2))<o.width/2-eps;
+  });
+}
 function unionLength(intervals){
   let end=-Infinity,total=0;
   for(const [lo,hi] of intervals.sort((a,b)=>a[0]-b[0])){
@@ -198,8 +211,7 @@ export function measureRouting(board={},rules={}){
     if(!plane&&n.pads.length>=2&&!n.tracks.length)missing(route,"NET_ROUTE",n);
     for(const p of plane?[]:n.pads){
       if(!objects.length)continue;
-      const anchor={a:viaPoint(p),b:viaPoint(p),width:0};
-      if(!objects.some(o=>(!o.layer||o.layer===p.layer)&&edgeGap(o,anchor)<=eps)){
+      if(!objects.some(o=>padContact(p,o))){
         n.unresolved=true;
         route("PAD_ANCHOR","unknown",p,null,p.pin,"端点中心未落铜，缺少盘形依据","核实真实焊盘连接");
       }

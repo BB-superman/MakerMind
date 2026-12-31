@@ -1,3 +1,4 @@
+import {shelfPack} from './placement-community.mjs'
 import {skillsDirectory} from './skills.mjs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -180,6 +181,15 @@ export function placementFrames(board={},rules={}) {
       for (const ratio of new Set([0.5,0.75,1,4/3,2,minW/minH])) {
         const size=target*factor
         const w=Math.min(maxW,Math.max(minW,Math.sqrt(size*ratio)+2*edge))
+        if(factor===1){
+          const shelves=faces.map(f=>{
+            const obstacles=[...f.excluded,...f.group.filter(b=>locked.has(b.ref)).map(b=>({
+              left:b.left-gap,right:b.right+gap,top:b.top-gap,bottom:b.bottom+gap
+            }))].map(z=>({left:z.left-edge,right:z.right-edge,top:z.top-edge,bottom:z.bottom-edge}))
+            return shelfPack(f.group.filter(b=>!locked.has(b.ref)),w-2*edge,gap,obstacles)
+          })
+          if(shelves.every(Boolean))seed(w,Math.max(...shelves.map(s=>s.height))+2*edge)
+        }
         const h=Math.min(maxH,Math.max(minH,size/(w-2*edge)+2*edge))
         seed(Math.max(w,size/(h-2*edge)+2*edge),h)
       }

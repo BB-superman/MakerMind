@@ -60,8 +60,12 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
   if(action==='stitch')r.stitchMode='interior'
   if(action==='adjustPour')r.pourMarginMm=r.minClearance*.15
   const key=geometryDigest({base,action,net:issue?.net})
-  if(cache.has(key))return {...structuredClone(cache.get(key)),id,layout:layout.id,
-   rating:{...cache.get(key).rating,id}}
+  const placementEvidence={pools:layout.pools,visual:layout.visual}
+  if(cache.has(key)){
+   const saved=structuredClone(cache.get(key))
+   return {...saved,id,layout:layout.id,algorithms:{...saved.algorithms,...placementEvidence},
+    rating:{...saved.rating,id},placement:{...saved.placement,id},prePour:saved.prePour&&{...saved.prePour,id}}
+  }
   const evaluate=(stage,b)=>compact(evaluateBoard({id,board:b,stage,reference}))
   signal?.throwIfAborted()
   const placement=evaluate('placement',base)
@@ -77,6 +81,7 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
    rating.blockers=[...new Set([...rating.blockers,...issues.filter(blocking).map(i=>i.code)])]
   }
   const record={id,layout:layout.id,base,board:result.board,rating,issues,placement,prePour,
+   algorithms:{...placementEvidence,congestion:result.congestion,corridors:result.copper?.corridors},
    expanded:result.expanded??0,feedback:result.feedback,changes:result.changes,events:result.events,
    diagnosis:diagnoseFailures({issues}),productionEligible:false}
   cache.set(key,structuredClone(record))
@@ -93,7 +98,7 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
  const candidates=initial.map(initial=>repairOffline({initial,signal,dir:join(dir,initial.id),
   limit:limits.repairLimit,resume:resume?.best.id===initial.id?resume:null,
   trial:(best,action,issue)=>{
-   const current={id:best.layout,board:best.base}
+   const current={id:best.layout,board:best.base,pools:best.algorithms?.pools,visual:best.algorithms?.visual}
    const target={align:'balanced',rotate:'channel',movePassive:'electrical',shrink:'compact',
     replaceLayout:'channel'}[action]
    const pool=action==='replaceLayout'&&best.feedback?.length?
@@ -111,6 +116,6 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
  const result={reference,candidates,winner,diagnostic,rejected,comparisons,dir,productionEligible:false}
  exportStrategyEvidence(join(dir,'summary.json'),{reference,comparisons,
   selected:winner?.id??null,diagnostic:diagnostic?.id??null,rejected,
-  candidates:candidates.map(({id,layout,rating,history,issues})=>({id,layout,rating,history,issues}))})
+  candidates:candidates.map(({id,layout,rating,history,issues,algorithms})=>({id,layout,rating,history,issues,algorithms}))})
  return result
 }

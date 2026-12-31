@@ -3,6 +3,8 @@ import {edgeGap} from './copper-review.mjs';
 // Offline screen only. Distances in mm, rectangular board from (0,0), layers 1..rules.layers.
 // Parts and pads are centred rectangles (angle in degrees CCW, default 0). A pad may
 // specify shape:'circle' with equal dimensions. Vias are through, tracks round-ended.
+// Pads and board.holes use drill and optional drillHeight (alias drill_h). Slots
+// require minSlotWidth in addition to minDrill. No slotted annular-ring inference.
 // minAssembly is body-to-body spacing on a side; minEdge is copper-to-outline.
 // Supplies are declared by the caller, never guessed by net names. Each entry
 // {net,returnNet,currentA,maxDropV,maxLoopMm,maxLossW} represents a dedicated pair.
@@ -97,6 +99,29 @@ export function measureProcess(board={}, rules={}, stage) {
       report(manufacturing,key,'hard',item,value,rules[key],reason,'按原工艺限制调整尺寸或位置');
   }
 
+  // Adapted from aklofas/kicad-happy dfm.py:198-211,232-307 (MIT,
+  // ../provenance/r2-geometry.md). The narrow dimension determines slot
+  // tooling. Record actual source before any rounding. NPTH has no copper ring.
+  function measureDrill(item,kind) {
+    const {drill,drill_h,drillHeight}=item
+    const height=drillHeight??drill_h
+    if(!positive(drill)||height!==undefined&&!positive(height)||
+      drill_h!==undefined&&drillHeight!==undefined&&drill_h!==drillHeight){
+      missing(manufacturing,'geometry.drill',item,'缺少有效孔径或槽孔短轴')
+      return
+    }
+    const size=height===undefined?drill:Math.min(drill,height)
+    const slot=height!==undefined&&height!==drill
+    const source={kind,ref:item.ref??null,pin:item.pin??null,id:item.id??null,
+      at:[item.x,item.y],plated:kind==='via'?true:item.plated??null,slot,size}
+    if(size<(measurements.minimum.minDrill??Infinity)) measurements.drillSource=source
+    minimum('minDrill',size,item,slot?'槽孔短轴不足':'钻孔孔径不足')
+    if(slot){
+      if(positive(rules.minSlotWidth)) minimum('minSlotWidth',size,item,'槽孔小于刀具宽度下限')
+      else missing(manufacturing,'rule.minSlotWidth',item,'缺少有效槽孔刀具宽度下限')
+    }
+  }
+
   const copper = [], bodies = [], refs = new Set();
   const ready = stage !== 'placement';
   const planeOnly=board.pads?.length>1&&board.pads.every(p=>
@@ -111,7 +136,16 @@ export function measureProcess(board={}, rules={}, stage) {
     missing(manufacturing,'unsupportedGeometry',null,'未计算铺铜、区域或内铣槽');
   const limits = ['minEdge','minClearance','minAssembly'];
   if (ready || board.tracks?.length) limits.push('minWidth');
-  if (board.vias?.length) limits.push('minAnnular','minDrill');
+  if (board.vias?.length) limits.push('minAnnular');
+  const drilled=p=>p&&(p.drill!=null||p.drill_h!=null||p.drillHeight!=null||p.throughHole)
+  if (board.vias?.length || board.holes?.length || Array.isArray(board.pads)&&board.pads.some(drilled))
+    limits.push('minDrill');
+  if (board.holes!=null&&!Array.isArray(board.holes)) missing(manufacturing,'geometry.holes',null,'缺少孔清单')
+  else for (const hole of board.holes??[]) {
+    if(!Number.isFinite(hole?.x)||!Number.isFinite(hole?.y))
+      missing(manufacturing,'geometry.holes',hole,'缺少孔中心坐标')
+    else measureDrill(hole,'hole')
+  }
   for (const key of limits) if (!positive(rules[key]))
     missing(manufacturing,'rule.'+key,null,'缺少正值工艺下限 '+key);
 
@@ -135,6 +169,7 @@ export function measureProcess(board={}, rules={}, stage) {
         missing(manufacturing,'geometry.'+kind,obj,'缺失、重复或不支持的几何及网络属性');
         continue;
       }
+      if(kind==='pads'&&drilled(obj)) measureDrill(obj,'pad')
       const part = shape(obj,kind);
       if (body) {
         refs.add(obj.ref);
@@ -146,7 +181,11 @@ export function measureProcess(board={}, rules={}, stage) {
         minimum('minEdge',Math.min(part.left,part.bottom,board.width-part.right,board.height-part.top),obj,'铜到板边距离不足');
       if (track) minimum('minWidth',obj.width,obj,'线宽不足');
       if (via) {
-        minimum('minDrill',obj.drill,obj,'过孔孔径不足');
+        measureDrill(obj,'via')
+        if((obj.drillHeight??obj.drill_h??obj.drill)!==obj.drill){
+          missing(manufacturing,'geometry.viaSlot',obj,'非圆过孔需独立核对孔壁和铜环')
+          continue
+        }
         minimum('minAnnular',(obj.diameter-obj.drill)/2,obj,'过孔环宽不足');
       }
     }
@@ -276,4 +315,3 @@ export function measureProcess(board={}, rules={}, stage) {
   }
   return {metrics,issues,measurements};
 }
-

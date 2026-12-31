@@ -2,7 +2,8 @@ import {placementGraph} from './placement-graph.mjs'
 import {placementFrames} from './placement-frames.mjs'
 import {placementIntent} from './placement-intent.mjs'
 import {placementPressure} from './placement-pressure.mjs'
-import {refinePlacement} from './placement-refine.mjs'
+import {guardedRefinement} from './placement-pools.mjs'
+import {arrayReview} from './placement-community.mjs'
 import {transformPart,placementBounds} from './placement-transform.mjs'
 import {skillsDirectory} from './skills.mjs'
 import {join} from 'node:path'
@@ -56,6 +57,16 @@ export function generatePlacements(board,input={},options={}){
  const soft=new Set(softHeatPairs.map(p=>key(p.a,p.b)))
  const services=[...graph.services,...criticalPairs]
  const filters=criticalPairs.filter(s=>s.kind==="filter").map(s=>s.a.ref)
+ // Reuse the input collision analysis only as extra sites. The normal
+ // geometry, lock and service checks still apply to every proposed move.
+ const escapeSites=new Map()
+ if(board.parts.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))){
+  for(const {separation:s} of measurePlacement(board,rules).issues){
+   if(!s||locked.has(s.move)||ports.has(s.move)||filters.includes(s.move))continue
+   if(!escapeSites.has(s.move))escapeSites.set(s.move,[])
+   escapeSites.get(s.move).push(s)
+  }
+ }
  const groups=new Map(alignmentGroups.flatMap(g=>g.refs.map(r=>[r,g])))
  const budget={frameLimit,limit,grid}
  const fail=reason=>Object.keys(profiles).map(id=>({id,budget,feasible:false,reason,board:null}))
@@ -263,6 +274,8 @@ export function generatePlacements(board,input={},options={}){
     const points=[]
     if(lock)points.push([lock.x,lock.y])
     else{
+     if(angle===(p.angle??0))for(const s of escapeSites.get(p.ref)??[])
+      points.push([p.x+s.dx,p.y+s.dy])
      for(let u=0;u<=grid;u++)for(let v=0;v<=grid;v++)
       points.push([x0+(x1-x0)*u/grid,y0+(y1-y0)*v/grid])
      points.push([f.width/2,f.height/2])
@@ -279,6 +292,13 @@ export function generatePlacements(board,input={},options={}){
       }
       const rows=[...new Set(ys)].filter(y=>y>=y0-eps&&y<=y1+eps)
       for(const x of new Set(xs))if(x>=x0-eps&&x<=x1+eps)for(const y of rows)points.push([x,y])
+     }
+     if(group&&!group.pitch&&!filters.includes(p.ref)&&group.refs.length>=3){
+      // Centered uniform pitch for matching packages, using transformed pad
+      // envelopes. A compact row is a proposal; normal constraints still win.
+      const offset=group.refs.indexOf(p.ref)-(group.refs.length-1)/2
+      if(group.autoAxis||group.axis==='x')points.push([f.width/2+offset*(box.right-box.left+clearance),f.height/2])
+      if(group.autoAxis||group.axis==='y')points.push([f.width/2,f.height/2+offset*(box.bottom-box.top+clearance)])
      }
      if(group?.pitch){
       const offset=(group.refs.indexOf(p.ref)-(group.refs.length-1)/2)*group.pitch
@@ -369,7 +389,7 @@ export function generatePlacements(board,input={},options={}){
    const imbalance=measurePlacement(b,rules).measurements.whitespace.reduce((s,m)=>s+100-m.balance,0)
    const failedNets=new Set(feedback.map(f=>f.net))
    const risk=pressure.conflicts.filter(c=>failedNets.has(c.net)).length
-   return risk*50+w.area*(Math.sqrt(b.width*b.height)+imbalance*.03)+pressure.cost*w.channel+
+   return risk*50+w.align*arrayReview(b,rules).cost+w.area*(Math.sqrt(b.width*b.height)+imbalance*.03)+pressure.cost*w.channel+
     items.reduce((s,item,k)=>s+local(item,items.slice(0,k),w),0)
   }
   let best
@@ -387,8 +407,10 @@ export function generatePlacements(board,input={},options={}){
    if(!best||dominates(b,best.board)||(!dominates(best.board,b)&&cost<best.cost))best={board:b,cost}
   }
   if(!best)return {id,feasible:false,budget,rejected,reason:'search_exhausted',board:null}
-  const result=refinePlacement(best.board,rules,{move,score,limit,signal})
-  return {id,feasible:true,budget,rejected,...result,graph,rules,placement:measurePlacement(result.board,rules)}
+  const result=guardedRefinement(best.board,rules,{move,score,limit,signal,
+   protect:(before,after)=>preservesFilterDistances(before,after,criticalPairs)})
+  return {id,feasible:true,budget,rejected,...result,graph,rules,
+   visual:arrayReview(result.board,rules),placement:measurePlacement(result.board,rules)}
  })
 }
 

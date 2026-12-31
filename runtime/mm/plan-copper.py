@@ -99,17 +99,26 @@ def plan(board, rules):
             continue
         if set(item.get("layers", [1,2])) != {1,2}:
             raise ValueError("through barrels only")
-        drill = item["drill"]
-        size = item["diameter"] if "diameter" in item else min(item["width"],item["height"])
-        ring = (size-drill)/2
+        w=item["drill"]
+        h=item.get("drillHeight",item.get("drill_h",w))
+        drill=min(w,h)
+        if "diameter" in item or item.get("shape")=="circle":
+            ring=(item.get("diameter",item.get("width"))-max(w,h))/2
+        else:
+            ring=min(item["width"]-w,item["height"]-h)/2
+        if w!=h and (not rules.get("minSlotWidth") or drill<rules["minSlotWidth"]-EPS):
+            report("slotWidth",item["net"],drill,rules.get("minSlotWidth"),"槽孔短轴或刀具限制未通过",item)
         if ring < rules.get("minAnnular", 0)-EPS:
             report("annular",item["net"],ring,rules["minAnnular"],"镀孔环宽不足",item)
         if drill < rules.get("minDrill", 0)-EPS:
             report("drill",item["net"],drill,rules["minDrill"],"孔径低于工艺下限",item)
     for h in board.get("holes", []):
-        center = Point(h["x"],h["y"])
+        tool = shared["drill_shape"](h)
+        height=h.get("drillHeight",h.get("drill_h",h["drill"]))
+        if height!=h["drill"] and (not rules.get("minSlotWidth") or min(h["drill"],height)<rules["minSlotWidth"]-EPS):
+            report("slotWidth",None,min(h["drill"],height),rules.get("minSlotWidth"),"机械槽孔缺少有效刀具依据",h)
         for obj in raw:
-            distance = center.distance(obj["shape"])-h["drill"]/2
+            distance = tool.distance(obj["shape"])
             if distance < hole_gap-EPS:
                 report("holeCopper",obj["net"],distance,hole_gap,"机械孔与已有铜形间距不足",h)
     for i, (_, h) in enumerate(holes):
@@ -124,10 +133,10 @@ def plan(board, rules):
             if layer in obj["layers"] and obj["net"] != net:
                 exclusions.append(expand(obj["shape"], clearance + max(0,rules.get("pourMarginMm",0))))
         for h in board.get("holes", []):
-            exclusions.append(expand(Point(h["x"], h["y"]), h["drill"]/2+hole_gap))
+            exclusions.append(expand(shared["drill_shape"](h),hole_gap))
         for h in board["vias"]+board["pads"]:
             if h.get("drill") and h["net"] != net:
-                exclusions.append(expand(Point(h["x"], h["y"]), h["drill"]/2+hole_gap))
+                exclusions.append(expand(shared["drill_shape"](h),hole_gap))
         thermal = plane.get("thermal")
         if thermal:
             for key in thermal["pads"]:

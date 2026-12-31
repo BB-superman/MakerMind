@@ -1,3 +1,27 @@
+/* Adapted from v0id-byte/lceda-pcb-automation lib/router.py:96-165
+   8edf100a2abbc4928f33e6a9d5257c7d7bd1c307
+MIT License
+
+Copyright (c) 2026 Soren Qin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
 // H4 geometry in mm. Reuse the audit's round-ended copper distance kernel.
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
@@ -129,7 +153,7 @@ function pop(heap){
   return first;
 }
 
-export function findPath(board,rules,{net,start,end,width,signal,history}){
+export function findPath(board,rules,{net,start,end,width,signal,history,reject,connected=[]}){
   signal?.throwIfAborted();
   let expanded=0;
   const fail=reason=>({tracks:[],vias:[],reason,expanded});
@@ -147,31 +171,71 @@ export function findPath(board,rules,{net,start,end,width,signal,history}){
   const viaLimit=Math.min(high?.maxVias??Infinity,rules.maxVias??Infinity);
   if(!allowed.includes(start.layer)||!allowed.includes(end.layer))return fail("NO_PATH");
   const clear=geometry(board,rules,net,start,end);
-  if(!clear(start,start,width)||!clear(end,end,width))return fail("NO_PATH");
+  // A round cap may land on the end of an elongated SMD pad even if
+  // its centre line cannot reach the pad centre between adjacent pins.
+  function contacts(p,target){
+    const center=clear(p,p,width);
+    if(p.shape!=="rect"||p.drill||p.hole||p.throughHole||!(p.width>0&&p.height>0))return center?[p]:[];
+    if(center&&Math.max(p.width,p.height)<2*Math.min(p.width,p.height))return [p];
+    const theta=(p.angle??0)*Math.PI/180;
+    const options=center?[p]:[];
+    for(const [angle,span] of [[theta,p.width],[theta+Math.PI/2,p.height]]){
+      for(const sign of [-1,1]){
+        const u=sign*Math.cos(angle),v=sign*Math.sin(angle);
+        // Keep at least a quarter-radius of copper overlap, never tangency.
+        for(const offset of [0,.25,.5,.625,.75]){
+          const d=span/2+offset*width/2;
+          const q={x:round(p.x+d*u),y:round(p.y+d*v),layer:p.layer,landing:true,u,v};
+          if(!clear(q,q,width))continue;
+          if(!clear(q,{...q,x:q.x+step*u,y:q.y+step*v},width))continue;
+          options.push(q);
+          break;
+        }
+      }
+    }
+    return options.sort((a,b)=>distance(a,target)-distance(b,target));
+  }
+  // Each additional root is a pad already joined by a completed leg of this
+  // same tree. Never seed from arbitrary copper or unconnected same-net pads.
+  const roots=[start,...connected.filter(p=>p!==start&&p.net===net&&
+    board.pads?.includes(p)&&allowed.includes(p.layer)&&xy(p).every(Number.isFinite))];
+  const sources=roots.flatMap(p=>contacts(p,end)),targets=contacts(end,start);
+  if(!sources.length||!targets.length)return fail("NO_PATH");
   const heap=[],best=new Map();
-  const leave=extension(board,net,start),arrive=extension(board,net,end);
   const minRun=rules.minSegmentMm??0;
+  const arrivals=new Map(targets.map(t=>[t,extension(board,net,t)]));
+  const targetAt=p=>p.layer===end.layer&&targets.find(t=>distance(p,t)<eps);
   const endRun=dirs.map((_,i)=>escape(end,i,rules));
   function offer(p){
-    const dx=Math.abs(p.x-end.x),dy=Math.abs(p.y-end.y);
-    const h=Math.max(dx,dy)+(Math.SQRT2-1)*Math.min(dx,dy)+(p.layer===end.layer?0:viaCost);
+    let h=Infinity;
+    for(const t of targets){
+      const dx=Math.abs(p.x-t.x),dy=Math.abs(p.y-t.y);
+      h=Math.min(h,Math.max(dx,dy)+(Math.SQRT2-1)*Math.min(dx,dy));
+    }
+    if(p.layer!==end.layer)h+=viaCost;
     const run=p.dir>=0&&p.dir%2&&Number.isFinite(maxDiagonalMm)?p.run:
       Math.min(p.run,Math.max(p.required,endRun[p.dir]??0));
-    const k=[p.x,p.y,p.layer,p.dir,round(run),p.first?1:0,Number.isFinite(viaLimit)?p.count:0].join();
+    const k=[p.x,p.y,p.layer,p.dir,round(run),p.first?p.required:0,p.first?1:0,Number.isFinite(viaLimit)?p.count:0].join();
     if(best.get(k)<=p.g+eps)return;
     best.set(k,p.g);
     p.f=p.g+h;p.key=k;
     push(heap,p);
   }
-  offer({x:start.x,y:start.y,layer:start.layer,dir:-1,run:0,required:0,first:true,count:0,g:0});
+  for(const source of sources){
+    offer({x:source.x,y:source.y,layer:source.layer,dir:-1,run:0,required:0,first:true,count:0,g:0,
+      source,leave:extension(board,net,source)});
+  }
   while(heap.length){
     signal?.throwIfAborted();
     const p=pop(heap);
     if(best.get(p.key)<p.g-eps)continue;
     if(expanded>=maxExpanded)return fail("SEARCH_LIMIT");
     expanded++;
-    if(p.layer===end.layer&&distance(p,end)<eps){
-      if(p.run+eps>=Math.max(p.required,endRun[p.dir]??0))return output(p,net,width,diameter,drill,expanded);
+    const arrived=targetAt(p);
+    if(arrived){
+      if(!p.prev&&(arrived.landing||p.source.landing))continue;
+      const entry=arrived.landing?rules.minEscapeMm??0:endRun[p.dir]??0;
+      if(p.run+eps>=Math.max(p.required,entry))return output(p,net,width,diameter,drill,expanded);
       continue;
     }
     const ready=p.run+eps>=p.required;
@@ -179,20 +243,28 @@ export function findPath(board,rules,{net,start,end,width,signal,history}){
       const bend=p.dir>=0&&dir!==p.dir;
       if(bend&&(!ready||![1,7].includes(Math.abs(dir-p.dir))))continue;
       const [u,v]=dirs[dir];
+      if(!p.prev&&p.source.landing&&p.source.u*u+p.source.v*v<=eps)continue;
       // Add a shortened step at a terminal axis to reach off-grid pads exactly.
-      const ax=u*(end.x-p.x),ay=v*(end.y-p.y);
-      const delta=Math.min(step,ax>eps?ax:Infinity,ay>eps?ay:Infinity);
-      for(const d of delta<step-eps?[delta,step]:[step]){
+      const steps=[];
+      for(const t of targets){
+        const ax=u*(t.x-p.x),ay=v*(t.y-p.y);
+        const delta=Math.min(step,ax>eps?ax:Infinity,ay>eps?ay:Infinity);
+        if(delta<step-eps&&!steps.includes(delta))steps.push(delta);
+      }
+      steps.push(step);
+      for(const d of steps){
         const len=d*(dir%2?Math.SQRT2:1),run=(bend?0:p.run)+len;
         if(dir%2&&run>maxDiagonalMm+eps)continue;
         const next={x:round(p.x+d*u),y:round(p.y+d*v),layer:p.layer};
-        if(!clear(p,next,width))continue;
+        if(!clear(p,next,width)){reject?.(next.x,next.y,p.layer);continue;}
         const first=p.first&&!bend;
-        const required=Math.max(minRun,first?escape(start,dir,rules):0);
+        const required=Math.max(minRun,first?(p.source.landing?rules.minEscapeMm??0:escape(p.source,dir,rules)):0);
+        const target=targetAt(next);
+        if(target?.landing&&target.u*u+target.v*v>=-eps)continue;
         const penalty=Math.max(0,history?.(next.x,next.y,p.layer,net)??0);
-        offer({...next,dir,run,required,first,prev:p,count:p.count,
+        offer({...next,dir,run,required,first,source:first?p.source:null,prev:p,count:p.count,
           g:p.g+len*(1+penalty)+(bend?(rules.bendCost??.35):0)+
-            (!p.prev?leave([u,v]):0)+(p.layer===end.layer&&distance(next,end)<eps?arrive([-u,-v]):0)});
+            (!p.prev?p.leave([u,v]):0)+(target?arrivals.get(target)([-u,-v]):0)});
       }
     }
     if(!ready||p.dir<0||p.count>=viaLimit||allowed.length<2||!(diameter>drill&&drill>0))continue;

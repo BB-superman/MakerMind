@@ -7,6 +7,19 @@ from shapely import Polygon, Point, LineString, box, union_all, get_parts, STRtr
 from shapely.affinity import rotate
 
 islands = runpy.run_path(str(Path(__file__).with_name("copper-check.py")))["islands"]
+inspect_corridors = runpy.run_path(str(Path(__file__).with_name("return-corridor.py")))["inspect"]
+
+
+def drill_shape(item):
+    x,y,w=item["x"],item["y"],item["drill"]
+    h=item.get("drillHeight",item.get("drill_h",w))
+    if min(w,h)<=0 or item.get("drill_h",h)!=h:
+        raise ValueError("invalid slot")
+    if w==h:
+        return Point(x,y).buffer(w/2,quad_segs=64)
+    dx,dy=max(w-h,0)/2,max(h-w,0)/2
+    tool=LineString([(x-dx,y-dy),(x+dx,y+dy)]).buffer(min(w,h)/2,quad_segs=64)
+    return rotate(tool,item.get("angle",0),origin=(x,y))
 
 
 def conductors(board, rules, stage, issue):
@@ -35,7 +48,7 @@ def conductors(board, rules, stage, issue):
             drill = item["drill"]
             if drill <= 0:
                 raise ValueError("invalid drill")
-            hole = Point(item["x"], item["y"]).buffer(drill/2, quad_segs=64)
+            hole = drill_shape(item)
             if not geom.contains_properly(hole):
                 raise ValueError("missing annular support")
             if item.get("plated") is False:
@@ -73,7 +86,7 @@ def conductors(board, rules, stage, issue):
     for h in board.get("holes", []):
         if h["drill"] <= 0 or h.get("plated"):
             raise ValueError("expected non-plated mechanical through hole")
-        holes.append((layers, Point(h["x"], h["y"]).buffer(h["drill"]/2, quad_segs=64)))
+        holes.append((layers, drill_shape(h)))
     # Drill voids apply to all conductors on each affected layer. Preserve separated pieces.
     cuts={layer:union_all([h for span,h in holes if layer in span]) for layer in layers}
     copper=[]
@@ -122,7 +135,7 @@ def measure(board, rules, stage):
         for source,(net,target) in rules.get("referenceLayers",{}).items():
             if int(source) not in layers or target==int(source) or target not in planes.get(net,{}).get("layers",[]):
                 issue("referenceUnknown",net,target,"declared reference layer","缺少有效的参考铜层映射","按实际叠层复核",severity="unknown")
-    groups={}
+    groups, anchored = {}, set()
     for net in sorted({c["net"] for c in copper if c["net"]} | set(planes)):
         components=islands(copper,net)
         if net not in {p["net"] for p in board["pads"]}:
@@ -139,6 +152,8 @@ def measure(board, rules, stage):
         if sum(g.count(plane["anchor"]) for g in pads)!=1:
             issue("anchor",net,plane["anchor"],"pad","入口地脚缺失","复核供电入口")
         for group,ids in zip(components,pads):
+            if plane["anchor"] in ids:
+                anchored.update(o["id"] for o in group if o["kind"]=="via")
             if plane["anchor"] not in ids:
                 issue("island",net,ids,plane["anchor"],"铜岛无法到达入口","复核退让和跨层接触",group[0])
         for layer in plane["layers"]:
@@ -164,7 +179,13 @@ def measure(board, rules, stage):
                 reference.append(dict(net=t["net"],layer=layer,missingLength=missing,missingArea=loss))
                 if loss>1e-9:
                     issue("referenceGap",t["net"],loss,0,"参考面覆盖不完整","调整信号路径或恢复参考铜",severity="unknown")
-    return dict(groups=groups,coverage=coverage,necks=necks,reference=reference,issues=issues)
+    corridors = list(inspect_corridors(board,rules,copper,anchored)) if post and planes else []
+    for row in corridors:
+        if row["review"]:
+            issue("returnCorridor",row["net"],row["review"],"continuous local reference",
+                  "换层入口与回流孔缺少局部铜面通道证据","复核参考层、重布入口或调整回流孔",
+                  dict(id=row["via"],shape=Point(row["at"])),severity="unknown")
+    return dict(groups=groups,coverage=coverage,necks=necks,reference=reference,corridors=corridors,issues=issues)
 
 
 if __name__=="__main__":

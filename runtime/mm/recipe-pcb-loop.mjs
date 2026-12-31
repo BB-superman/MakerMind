@@ -31,6 +31,8 @@ export function recipePcbInput(design,geometry,{host,carrier=false,lockedRefs}={
     parts.push({ref,layer:1,x:mm(center.x),y:mm(center.y),angle,
       width:mm(b.x2-b.x1),height:mm(b.y2-b.y1),throughHole:fp.pads.some(p=>p.hole),
       footprint:source.footprint?.name??source.footprint, value:source.value,
+      matingDirection:source.matingDirection??fp.matingDirection,
+      matingHeightMm:source.matingHeightMm??fp.matingHeightMm,
       module:design.blocks?.find(group=>group.parts.includes(ref))?.title});
     for(const p of fp.pads){
       const native=model.pads[pads.length],key=ref+"."+p.num;
@@ -46,7 +48,8 @@ export function recipePcbInput(design,geometry,{host,carrier=false,lockedRefs}={
       if(p.layer===12&&!native.hole)throw Error("通孔缺少孔径 "+id);
       pads.push({id,ref,pin:String(p.num),x:mm(x),y:mm(y),net:p.net,layer:native.hole?1:p.layer,
         width:mm(p.width),height:mm(p.height),shape:round?"circle":"rect",angle:angle+(p.angle??0),
-        ...(native.hole?{drill:mm(native.hole),plated:true,layers:[1,2]}:{})});
+        ...(native.hole?{drill:mm(native.hole),plated:p.plated??true,layers:[1,2],
+          ...((p.drillHeight??p.drill_h)!=null?{drillHeight:mm(p.drillHeight??p.drill_h)}:{})}:{})});
     }
   }
   if(parts.length!==Object.keys(model.placements).length)throw Error("放置清单与封装不一致");
@@ -156,7 +159,7 @@ export async function runRecipePcb({design,geometry,checkpointDir,signal,host,ca
       const {id,rating,issues,history}=chosen;
       info.id=id;
       info.evidence=join(checkpointDir,"recipe-candidate.json");
-      writeFileSync(info.evidence,JSON.stringify({board:chosen.board,rules,id,rating,issues,history,reference}));
+      writeFileSync(info.evidence,JSON.stringify({board:chosen.board,rules,id,rating,issues,history,reference,algorithms:chosen.algorithms}));
     }
     if(winner?.board&&winner.rating?.passed)
       selected=selectedGeometry(design,geometry,board,winner.board,rules);

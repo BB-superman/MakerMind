@@ -15,7 +15,7 @@ function sample(t){
     powers:{},board:{width:500,height:300,layers:2},
     pcb:{place:{J1:[100,100,0],J2:[400,100,0]}}};
   const geometry={units:{pcb:"mil"},footprints:design.parts.map(({id},i)=>({
-    ref:id,bbox:{x1:-20,x2:20,y1:-20,y2:20},
+    ref:id,matingDirection:"vertical",matingHeightMm:8,bbox:{x1:-20,x2:20,y1:-20,y2:20},
     pads:[{num:"1",net:"SIG",width:25,height:20,layer:1,at:[0,0],shape:"RECT",boardAt:[100+300*i,100]}]
   }))};
   return {design,geometry,checkpointDir};
@@ -31,7 +31,7 @@ test("official mil rotation, noncentral body, drill and original net widths surv
   design.pcb.vias=[{at:[200,100],net:"SIG",diameter:26,drill:12}];
   const fp=geometry.footprints[0];
   fp.bbox.x2=40;
-  Object.assign(fp.pads[0],{at:[10,0],boardAt:[100,110],angle:30,hole:12,layer:12});
+  Object.assign(fp.pads[0],{at:[10,0],boardAt:[100,110],angle:30,hole:12,drill_h:15,layer:12});
   const before=structuredClone({design,geometry});
   const {board,rules}=recipePcbInput(design,geometry);
   assert.deepEqual({design,geometry},before);
@@ -39,6 +39,7 @@ test("official mil rotation, noncentral body, drill and original net widths surv
   assert.equal(board.parts[0].width,1.524);
   assert.equal(board.pads[0].angle,120);
   assert.equal(board.pads[0].drill,.3048);
+  assert.equal(board.pads[0].drillHeight,.381);
   assert.equal(board.pads[0].layer,1);
   assert.deepEqual(board.pads[0].layers,[1,2]);
   assert.equal(board.tracks.length,2);
@@ -48,6 +49,14 @@ test("official mil rotation, noncentral body, drill and original net widths surv
   assert.equal(rules.minClearance,.2794);
   assert.equal(rules.minWidth,.3048);
   assert.equal(rules.minWidthByNet.SIG,.3302);
+});
+
+test("missing insertion data stays unresolved through the adapter",async t=>{
+  const input=sample(t);
+  delete input.geometry.footprints[0].matingDirection;
+  const {info}=await runRecipePcb(input);
+  assert.equal(info.status,"diagnostic");
+  assert.ok(JSON.parse(readFileSync(info.evidence)).issues.some(i=>i.code==="insertion"&&i.ref==="J1"));
 });
 
 test("actual synthetic H7 loop routes fixed explicit copper through the adapter",async t=>{

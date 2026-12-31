@@ -4,9 +4,9 @@ import {join} from 'node:path'
 const families=[
  [/^open$|routeFailed|signalsConnected|UNROUTED/i,['changeOrder','reroute','replaceLayout']],
  [/short|clearance|BODY_CROSSING/i,['reroute','changeChannel','replaceLayout']],
- [/island|anchor|missingFill|neck|contact|stitch|transitionReturn|referenceGap|spoke/i,['stitch','adjustPour','replaceLayout']],
+ [/island|anchor|missingFill|neck|contact|stitch|transitionReturn|returnCorridor|referenceGap|spoke/i,['stitch','adjustPour','replaceLayout']],
  [/critical_distance|loop|decoupl/i,['movePassive','replaceLayout']],
- [/alignment|pitch|^angle$|misaligned/i,['align','rotate','replaceLayout']],
+ [/alignment|pitch|^angle$|misaligned|rowOffset|rowAsymmetry/i,['align','rotate','replaceLayout']],
  [/diagonal|fragment|acute|right|bend|fold|detour/i,['adjustExit','changeChannel','reroute']],
  [/viaCount|via_|_vias/i,['changeLayer','reroute']],
  [/oversize|density|space|expanded/i,['shrink','replaceLayout']],

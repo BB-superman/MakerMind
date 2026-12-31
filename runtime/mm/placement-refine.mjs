@@ -50,13 +50,24 @@ function* candidates(board,rules,pressure){
 }
 
 // The caller owns legal moves, including transformed pads and connector access.
-export function refinePlacement(board,rules,{move,score=(_,p)=>p.cost,limit=32,signal}){
+export function refinePlacement(board,rules,{move,score=(_,p)=>p.cost,limit=32,signal,anneal=false}){
   signal?.throwIfAborted();
   let pressure=placementPressure(board,rules),cost=score(board,pressure);
   let attempts=0,improvements=0;
+  let best={board,pressure,cost,improvements},seed=rules.placementSeed??17;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const initialTemperature=Math.max(.1,Math.abs(cost)*.01);
   while(attempts<limit){
     let improved=false;
-    for(const pose of candidates(board,rules,pressure)){
+    let poses=candidates(board,rules,pressure);
+    if(anneal){
+      poses=[...poses];
+      for(let i=poses.length-1;i>0;i--){
+        const j=Math.floor(random()*(i+1));
+        [poses[i],poses[j]]=[poses[j],poses[i]];
+      }
+    }
+    for(const pose of poses){
       signal?.throwIfAborted();
       if(attempts>=limit)break;
       attempts++;
@@ -64,11 +75,12 @@ export function refinePlacement(board,rules,{move,score=(_,p)=>p.cost,limit=32,s
       signal?.throwIfAborted();
       if(!next)continue;
       const estimate=placementPressure(next,rules),value=score(next,estimate);
-      if(Number.isFinite(value)&&value<cost){
+      const temperature=initialTemperature*(1-attempts/(limit+1));
+      if(Number.isFinite(value)&&(value<cost||anneal&&random()<Math.exp((cost-value)/temperature))){
         board=next;
         pressure=estimate;
         cost=value;
-        improvements++;
+        if(value<best.cost)best={board,pressure,cost,improvements:++improvements};
         improved=true;
         break; // Recompute priorities after every accepted pose.
       }
@@ -76,5 +88,5 @@ export function refinePlacement(board,rules,{move,score=(_,p)=>p.cost,limit=32,s
     if(!improved)break;
   }
   signal?.throwIfAborted();
-  return {board,pressure,cost,attempts,improvements};
+  return {...best,attempts};
 }

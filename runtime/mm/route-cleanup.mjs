@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {skillsDirectory} from './skills.mjs'
 const load=name=>import(pathToFileURL(join(skillsDirectory(),'makermind-hardware','scripts',name+'.mjs')))
-const [{edgeGap},{measureRouting}]=await Promise.all(['copper-review','measure-routing'].map(load))
+const [{edgeGap},{measureRouting,padContact}]=await Promise.all(['copper-review','measure-routing'].map(load))
 
 const eps=1e-7
 const start=t=>[t.x1,t.y1], end=t=>[t.x2,t.y2], at=p=>[p.x,p.y]
@@ -19,9 +19,9 @@ const track=(t,a,b)=>({...t,x1:a[0],y1:a[1],x2:b[0],y2:b[1]})
 const line=t=>({a:start(t),b:end(t),width:t.width,layer:t.layer})
 const disk=(a,width=0,layer)=>({a,b:a,width,layer})
 const hole=v=>disk(at(v),v.diameter)
-const anchor=p=>disk(at(p),0,p.layer)
+const anchor=p=>({...disk(at(p),0,p.layer),pad:p})
 const onLayer=(u,v)=>u.layer==null||v.layer==null||u.layer===v.layer
-const touch=(u,v)=>onLayer(u,v)&&edgeGap(u,v)<=eps
+const touch=(u,v)=>u.pad?padContact(u.pad,v):v.pad?padContact(v.pad,u):onLayer(u,v)&&edgeGap(u,v)<=eps
 const length=t=>dist(start(t),end(t))
 const positive=x=>Number.isFinite(x)&&x>0
 
@@ -43,7 +43,7 @@ function protectedNets(b,r) {
   return skip
 }
 
-// A pad center must touch real same-layer copper in one connected component.
+// All pad contacts must touch same-layer copper in one connected component.
 // Discover physical contacts including T junctions, midspan vias and crossings.
 function component(ts,vs,pads) {
   const objects=[...ts.map(line),...vs.map(hole)]

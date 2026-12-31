@@ -36,7 +36,7 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
   const initial=materialize()
   let current=initial
   const tracks=[],vias=[]
-  const twin=pair?initial.tracks.filter(t=>t.net===(net===pair.n?pair.p:pair.n)):[]
+  const twin=pair&&!pair.inferred?initial.tracks.filter(t=>t.net===(net===pair.n?pair.p:pair.n)):[]
   const isolated=[...rules.keepouts??[],...rules.routeKeepouts??[],...spec.keepouts??[]]
    .filter(z=>!z.allowNets?.includes(net))
   const routing={...rules,keepouts:isolated}
@@ -63,11 +63,20 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
    signal?.throwIfAborted()
    const feedback=congestion.record(net,start,end)
    const connected=job.protectedNet?[]:[...joined]
+   // Count distinct rejected grid cells, not A* visits or repeated directions.
+   const blockers=new Map(),step=rules.gridMm??.25
+   routing.onCopperBlock=(other,x,y,layer)=>{
+    if(!accepted.has(other))return
+    if(!blockers.has(other))blockers.set(other,new Set())
+    blockers.get(other).add([layer,Math.round(x/step),Math.round(y/step)].join(':'))
+   }
    const leg=findPath(current,routing,{net,width,start,end,history,signal,connected,reject:feedback.reject})
    expanded+=leg.expanded??0
    if(leg.reason){
     if(['NO_PATH','SEARCH_LIMIT'].includes(leg.reason))feedback.miss()
-    return {reason:leg.reason,net,start,end,at:center(start,end)}
+    return {reason:leg.reason,net,start,end,at:center(start,end),expanded:leg.expanded,
+     blockedTerminals:leg.blockedTerminals,
+     blockers:[...blockers].map(([net,cells])=>({net,cells:cells.size})).sort((a,b)=>b.cells-a.cells)}
    }
    joined.add(start);joined.add(end)
    tracks.push(...leg.tracks);vias.push(...leg.vias)
@@ -78,6 +87,14 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
  for(const job of queue){
   signal?.throwIfAborted()
   let result=attempt(job,reverse)
+  // When no routed copper was hit, spend the first retry on the opposite
+  // escape direction instead of evicting an unrelated neighbour.
+  let remaining=ripLimit
+  if(remaining>0&&result.reason==='SEARCH_LIMIT'&&!result.blockers.length){
+   result=attempt(job,!reverse)
+   remaining--
+   events.push({action:'reverseSearch',net:job.net,reason:result.reason})
+  }
   if(!result.reason){
    accepted.set(job.net,result)
    events.push({action:'route',net:job.net})
@@ -86,8 +103,9 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
   const direct=segment(result.start,result.end)
   const proximity=j=>Math.min(...accepted.get(j.net).tracks.map(t=>
    Math.min(distance(t.x1,t.y1,direct),distance(t.x2,t.y2,direct),distance(result.at.x,result.at.y,t))))
-  const victims=queue.filter(j=>accepted.has(j.net)&&!j.protectedNet)
-   .sort((a,b)=>proximity(a)-proximity(b)).slice(0,ripLimit)
+  const hits=new Map(result.blockers.map(b=>[b.net,b.cells]))
+  const victims=result.blockedTerminals?.length&&!hits.size?[]:queue.filter(j=>accepted.has(j.net)&&!j.protectedNet&&(!hits.size||hits.has(j.net)))
+   .sort((a,b)=>(hits.get(b)??0)-(hits.get(a)??0)||proximity(a)-proximity(b)).slice(0,remaining)
   for(const old of victims){
    const original=accepted.get(old.net)
    accepted.delete(old.net)
@@ -104,10 +122,10 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
     accepted.delete(job.net)
    }
    accepted.set(old.net,original)
-   events.push({action:'restore',net:job.net,displaced:old.net})
+   events.push({action:'restore',net:job.net,displaced:old.net,blockedCells:hits.get(old.net)??0})
   }
   if(result.reason)failures.push({...result,critical:job.protectedNet,refs:[result.start.ref,result.end.ref],
-   repair:'调整引脚出口、网络顺序或布局'})
+   repair:result.blockedTerminals?.length?'核对焊盘出口与走线净距':result.reason==='SEARCH_LIMIT'?'调整搜索预算或通道顺序':'调整引脚出口、网络顺序或布局'})
  }
  const routed=materialize()
  return {board:routed,failures,events,expanded,congestion:congestion.stats(),lengthMm:routed.tracks.reduce((s,t)=>s+length(t),0)}

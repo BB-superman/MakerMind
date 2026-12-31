@@ -3,7 +3,7 @@
 const earth=/^(?:[ADPS]?GND\d*|[AD]?VSS\w*|0V|EARTH|GROUND)(?:$|[_-])/i
 const power=/^(?:VCC|VDD|VBUS|VIN|VOUT|BAT|VBAT|[+]?[0-9]+V[0-9]*)(?:$|[_-])/i
 const types=[
- ['usb',/^(?:USB[_-]?)?D[PN+-]$/i,90,['pair','reference','series','impedance']],
+ ['usb',/^(?:USB[_-]?D[PNM+-]|D[PN+-])$/i,90,['pair','reference','series','impedance']],
  ['crystal',/XTAL|OSC[_-]?(?:IN|OUT|[12])|^X(IN|OUT)$/i,100,['maxLengthMm','keepout']],
  ['rf',/^(RF|ANT)(?:$|[_0-9])/i,99,['reference','keepout','impedance']],
  ['foc',/^(?:GATE|ISENSE|SHUNT|PHASE|[HL]IN)[_A-Z0-9]*$/i,96,['returnPath','currentA','minWidth']],
@@ -65,6 +65,19 @@ export function routePolicy(board,input={}){
   const priority=spec.priority??(pair?95:high?91:rank)
   const protectedNet=!!(pair||high||spec.protected||input.protectedNets?.includes(net)||priority>=85)
   jobs.push({net,pads,width,kind,priority,protectedNet,pair,spec})
+ }
+ // A unique name match is only a scheduling hint. It cannot supply stackup,
+ // spacing or the explicit pair evidence required by usbReview.
+ const hints=new Map()
+ for(const j of jobs.filter(j=>j.kind==='usb')){
+  const prefix=j.net.slice(0,-1).toUpperCase()
+  if(!hints.has(prefix))hints.set(prefix,[])
+  hints.get(prefix).push(j)
+ }
+ for(const group of hints.values()){
+  if(group.length!==2||group.some(j=>j.pair))continue
+  const p=group.find(j=>/[P+]$/i.test(j.net)),n=group.find(j=>/[NM-]$/i.test(j.net))
+  if(p&&n)p.pair=n.pair={p:p.net,n:n.net,inferred:true}
  }
  for(const pair of input.differentialPairs??[])if(![pair.p,pair.n].every(n=>jobs.some(j=>j.net===n)))
   report(pair.p,'pairIncomplete',pair.n,'hard')

@@ -22,14 +22,12 @@ import type { AgentLaunchDefaultsFields } from './AgentLaunchDefaultsFields'
 import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import type { AgentPickerChoice } from './agent-picker-search-rows'
 import { agentPickerBlankTerminalMatches } from '@/lib/agent-catalog/agent-picker-search'
-import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import {
   agentLaunchSetupSummary,
   rememberPickedAgentModel,
   usePickedAgentModel
 } from './agent-launch-setup-state'
 import { useAgentLaunchPickerInventory } from './use-agent-launch-picker-inventory'
-import { makerMindChatEntries } from './makermind-chat-only'
 import {
   readAgentLaunchPickerPlacement,
   type AgentLaunchPickerPlacement
@@ -78,6 +76,7 @@ export const AgentLaunchPicker = memo(
     variant,
     portalContainer,
     emptyLabel,
+    cli,
     choices,
     onSelectBlankTerminal,
     onTriggerEnter,
@@ -85,7 +84,6 @@ export const AgentLaunchPicker = memo(
     onCatalogOpen,
     defaultAgent,
     onSetDefault,
-    cli,
     launchDefaults: LaunchDefaultsFields,
     launchDefaultsContainer,
     onPick
@@ -160,14 +158,11 @@ export const AgentLaunchPicker = memo(
     const [menu, setMenu] = useState<'closed' | 'pending' | 'open'>('closed')
     const open = menu !== 'closed'
     const setupDisabled = disableSetup || menu === 'pending'
-    const pendingEntries = useMemo(() => {
-      const pending = open ? getPendingEntries?.() : undefined
-      return pending ? makerMindChatEntries(pending) : undefined
-    }, [open, getPendingEntries])
-    const visibleChoices = isMakerMindChatOnly()
-      ? choices?.filter((choice) => choice.id !== 'blank')
-      : choices
-    const leading = visibleChoices?.filter((choice) => choice.leading).length ?? 0
+    const pendingEntries = useMemo(
+      () => (open ? getPendingEntries?.() : undefined),
+      [open, getPendingEntries]
+    )
+    const leading = choices?.filter((choice) => choice.leading).length ?? 0
     // Why: typing on the closed trigger opens the menu with that key already in the search field.
     const [initialQuery, setInitialQuery] = useState('')
     const [placement, setPlacement] = useState<AgentLaunchPickerPlacement>()
@@ -193,10 +188,7 @@ export const AgentLaunchPicker = memo(
       (open || Boolean(LaunchDefaultsFields)) && !setupDisabled && !suppliedEntries,
       selected ?? agent ?? undefined
     )
-    const entries = useMemo(
-      () => makerMindChatEntries(suppliedEntries ?? observedEntries),
-      [observedEntries, suppliedEntries]
-    )
+    const entries = suppliedEntries ?? observedEntries
     const ownsCatalog = suppliedEntries !== undefined
     const selectAgent = useCallback(
       (next: AgentPickerEntry['agent']) => {
@@ -211,7 +203,7 @@ export const AgentLaunchPicker = memo(
       (row, draft, entry) =>
         onPick(
           row.agent,
-          isMakerMindChatOnly() && draft ? { ...draft, surface: 'chat' } : draft,
+          draft,
           entry,
           // Re-selecting an agent preserves the form's surface; a new chat row chooses Chat.
           !draft && row.agent !== agent && row.kind === 'chat' ? 'chat' : undefined
@@ -229,13 +221,7 @@ export const AgentLaunchPicker = memo(
         if (next && from) {
           rememberPickedAgentModel(from, next)
         }
-        onPick(
-          picked,
-          next && isMakerMindChatOnly() ? { ...next, surface: 'chat' } : next,
-          from,
-          isMakerMindChatOnly() ? 'chat' : surface,
-          permissionPicked
-        )
+        onPick(picked, next, from, surface, permissionPicked)
       },
       [onPick]
     )
@@ -263,11 +249,8 @@ export const AgentLaunchPicker = memo(
       const [, parsed]: [unknown, AgentPickerDraft] = JSON.parse(summaryKey)
       return agentLaunchSetupSummary(entry, parsed, pickedModel, defaultModelLabel).join(' · ')
     }, [entry, summaryKey, pickedModel, defaultModelLabel])
-    const surface = isMakerMindChatOnly()
-      ? entry && !setupDisabled && !selectAgentOnTab && !entry.textGeneration
-        ? 'chat'
-        : undefined
-      : entry && !setupDisabled && !selectAgentOnTab && !entry.textGeneration
+    const surface =
+      entry && !setupDisabled && !selectAgentOnTab && !entry.textGeneration
         ? cli
           ? 'terminal'
           : (draft?.surface ?? entry.defaultSurface)
@@ -296,20 +279,19 @@ export const AgentLaunchPicker = memo(
     const zeroReady = menu !== 'pending' && isAgentMenuZeroReady(model) && !initialQuery.trim()
     const settled = model.state === 'settled'
     const tabbed = settled && !setupDisabled && !zeroReady
-    const blankTerminal: AgentPickerChoice | null =
-      isMakerMindChatOnly() || !onSelectBlankTerminal
-        ? null
-        : {
-            id: 'blank',
-            label: t('auto.components.agent.AgentCombobox.986f946354', 'Blank Terminal'),
-            icon: <Terminal className="size-4" />,
-            matches: agentPickerBlankTerminalMatches,
-            isDefault: defaultAgent === 'blank',
-            onSetDefault: onSetDefault ? () => onSetDefault('blank') : undefined,
-            onSelect: onSelectBlankTerminal
-          }
+    const blankTerminal: AgentPickerChoice | null = onSelectBlankTerminal
+      ? {
+          id: 'blank',
+          label: t('auto.components.agent.AgentCombobox.986f946354', 'Blank Terminal'),
+          icon: <Terminal className="size-4" />,
+          matches: agentPickerBlankTerminalMatches,
+          isDefault: defaultAgent === 'blank',
+          onSetDefault: onSetDefault ? () => onSetDefault('blank') : undefined,
+          onSelect: onSelectBlankTerminal
+        }
+      : null
     const defaultChoice =
-      triggerLabel !== undefined ? null : (agent ?? (blankTerminal ? 'blank' : null))
+      triggerLabel !== undefined ? null : (agent ?? (onSelectBlankTerminal ? 'blank' : null))
     return (
       <div className={inline ? 'min-w-0 max-w-full' : 'min-w-0 space-y-2'}>
         <DropdownMenu open={open} onOpenChange={setOpen} modal={!inline}>
@@ -397,7 +379,7 @@ export const AgentLaunchPicker = memo(
                   onSelectAgent={selectAgent}
                   onPick={pick}
                   onClose={close}
-                  choices={visibleChoices}
+                  choices={choices}
                   blankTerminal={blankTerminal}
                   onSelectBlankTerminal={onSelectBlankTerminal}
                   runLaunch={runLaunch}

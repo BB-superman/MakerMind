@@ -1,3 +1,4 @@
+import { readQuickAgent, type QuickAgent } from '@/lib/makermind-quick-agent'
 import { confirmDraftTransfer } from '../../onboarding/landing/confirm-draft-transfer'
 import { prepareMakerMindMessage } from '@/lib/makermind-prepare-message'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
@@ -38,15 +39,25 @@ export function createThreadOwnerChangeCheck(hostId: ExecutionHostId) {
 export async function startThread(
   destination: ThreadDestination,
   cancelled: () => boolean,
-  initialDraft?: string
+  initialDraft?: string,
+  requestedAgent?: QuickAgent,
+  surface: 'chat' | 'terminal' = 'chat'
 ) {
   const initial = useAppStore.getState()
   const { settings, activeWorktreeId } = initial
   if (!settings) {
     throw new Error(translate('threads.loading', 'Wait for settings to load and try again.'))
   }
+  const localAgent = requestedAgent ?? (window.makerMind ? readQuickAgent() : undefined)
+  if (
+    localAgent &&
+    settings.disabledTuiAgents?.includes(localAgent) &&
+    (!destination || destination.hostId === LOCAL_EXECUTION_HOST_ID)
+  )
+    throw Error('该智能体已停用，请重新选择或在设置中启用。')
   const hostId =
     destination?.hostId ??
+    (requestedAgent || (localAgent && localAgent !== 'pi') ? LOCAL_EXECUTION_HOST_ID : undefined) ??
     normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId) ??
     initial.activeWorkspaceExecutionHostId ??
     getResolvedExecutionHostIdForWorktree(initial, activeWorktreeId) ??
@@ -80,6 +91,7 @@ export async function startThread(
       { runtimeEnvironmentId: host.kind === 'runtime' ? host.environmentId : null }
     )
     if (superseded()) {
+      if (requestedAgent) throw Error('工作区已切换，请重新选择智能体。')
       if (initialDraft) throw Error('工作区已切换，想法已保留，请重新发送。')
       return
     }
@@ -89,6 +101,7 @@ export async function startThread(
     worktreeId = folderWorkspaceKey(home.folderWorkspace.id)
   }
   if (cancelled() || !worktreeId) {
+    if (requestedAgent) throw Error('工作区已切换，请重新选择智能体。')
     if (initialDraft) throw Error('工作区已切换，想法已保留，请重新发送。')
     return
   }
@@ -113,8 +126,12 @@ export async function startThread(
     )
   }
   const target = getDetectionTargetIdentityForWorktree(launchState(), worktreeId)
-  const agent = await resolveDefaultAgentForWorktreeNewTab(launchState, worktreeId)
+  const agent =
+    host.id === LOCAL_EXECUTION_HOST_ID && localAgent
+      ? localAgent
+      : await resolveDefaultAgentForWorktreeNewTab(launchState, worktreeId)
   if (superseded()) {
+    if (requestedAgent) throw Error('工作区已切换，请重新选择智能体。')
     if (initialDraft) throw Error('工作区已切换，想法已保留，请重新发送。')
     return
   }
@@ -130,12 +147,13 @@ export async function startThread(
   }
   let opening = false
   const result = launchAgentInNewTabWithOutcome({
-    ...(window.makerMind ? { requestedSurface: 'chat' as const } : {}),
+    ...(window.makerMind ? { requestedSurface: surface } : {}),
     ...(initialDraft
       ? {
           prompt: initialDraft,
           promptDelivery: 'submit-after-ready' as const,
           preparePrompt: async (sessionId: string) => {
+            if (agent !== 'pi') return { text: initialDraft }
             const scope = structuredAgentSessionDraftScopeKey(sessionId)
             await window.makerMind?.('chat-session', { scope, action: 'home' })
             const tag = await prepareMakerMindMessage(scope, initialDraft)
@@ -177,6 +195,18 @@ export async function startThread(
       return opening
     }
   })
+  if (surface === 'terminal') {
+    if (!result || 'refused' in result) throw Error('终端未启动，请检查本机命令和工作区。')
+    return
+  }
+  if (
+    requestedAgent &&
+    (!result ||
+      !('structuredSettlement' in result) ||
+      (await result.structuredSettlement)?.kind !== 'structured')
+  ) {
+    throw Error('无法启动智能体，请检查本机安装和登录状态。')
+  }
   if (initialDraft && (!result || 'refused' in result))
     throw Error('无法打开原生聊天，请检查模型设置后重试。输入内容已保留。')
   if (initialDraft && result && 'structuredSettlement' in result) {

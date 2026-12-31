@@ -1,3 +1,4 @@
+import { QuickAgentPicker } from '@/components/agent/QuickAgentPicker'
 import { HomeHeading, HomeExamples, ProjectActions } from '@/components/onboarding/landing/Landing'
 import { ConversationCard } from '../../makermind/ConversationCard'
 import { useEffect, type RefObject } from 'react'
@@ -63,6 +64,11 @@ export function NativeChatStructuredDockFooter({
         </div>
       )}
       {composerShown && pane.isVisible && isMakerMindDesktop() && (
+        <div className="mb-1 flex shrink-0 items-center">
+          <QuickAgentPicker current={pane.agent} worktreeId={transport?.worktreeId} />
+        </div>
+      )}
+      {composerShown && pane.isVisible && isMakerMindDesktop() && pane.agent === 'pi' && (
         <ConversationCard
           key={draftScopeKey}
           tabId={pane.tabId}

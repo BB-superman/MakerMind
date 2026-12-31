@@ -93,11 +93,14 @@ export function createTabGroupBodyStateSelector(): (
       makerMindChatOnly &&
       persistedActiveTab &&
       persistedActiveTab.contentType !== 'agent-session' &&
+      persistedActiveTab.contentType !== 'terminal' &&
       persistedActiveTab.contentType !== 'room'
         ? (unifiedTabs ?? EMPTY_UNIFIED_TABS).find(
             (candidate) =>
               candidate.groupId === groupId &&
-              (candidate.contentType === 'agent-session' || candidate.contentType === 'room')
+              (candidate.contentType === 'terminal' ||
+                candidate.contentType === 'room' ||
+                candidate.contentType === 'agent-session')
           )
         : persistedActiveTab
     const activeTabId = activeTab?.id ?? null
@@ -110,7 +113,9 @@ export function createTabGroupBodyStateSelector(): (
       ? !(unifiedTabs ?? EMPTY_UNIFIED_TABS).some(
           (candidate) =>
             candidate.groupId === groupId &&
-            (candidate.contentType === 'agent-session' || candidate.contentType === 'room')
+            (candidate.contentType === 'terminal' ||
+              candidate.contentType === 'room' ||
+              candidate.contentType === 'agent-session')
         )
       : (group?.tabOrder.length ?? 0) === 0
     if (

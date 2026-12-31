@@ -13,7 +13,6 @@ import { useTabGroupCloseScopeCommands } from './useTabGroupCloseScopeCommands'
 import { useTabGroupActivationCommands } from './useTabGroupActivationCommands'
 import { useTabGroupCreationCommands } from './useTabGroupCreationCommands'
 import { appStoreActions } from '@/store/actions'
-import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_BROWSER_TABS: readonly BrowserWorkspace[] = []
@@ -46,7 +45,6 @@ export function useTabGroupWorkspaceModel({
     }))
   )
   const editorItems = useAppStore(selectEditorItems)
-  const makerMindChatOnly = isMakerMindChatOnly()
 
   const focusGroup = appStoreActions.focusGroup
   const makePreviewFilePermanent = appStoreActions.makePreviewFilePermanent
@@ -83,30 +81,16 @@ export function useTabGroupWorkspaceModel({
   } = useTabGroupActivationCommands({ groupId, worktreeId, groupTabs, worktreeState })
 
   const creationCommands = useTabGroupCreationCommands({ groupId, worktreeId, worktreeState })
-  const visibleGroupTabs = makerMindChatOnly
-    ? groupTabs.filter((tab) => tab.contentType === 'agent-session' || tab.contentType === 'room')
-    : groupTabs
-  const visibleAgentSessionItems = agentSessionItems
-  const visibleTerminalTabs = makerMindChatOnly ? [] : terminalTabs
-  const visibleGroup = makerMindChatOnly && group
-    ? { ...group, tabOrder: visibleGroupTabs.map((tab) => tab.id) }
-    : group
-  const visibleTabBarOrder = makerMindChatOnly
-    ? visibleGroupTabs.map((tab) => tab.id)
-    : tabBarOrder
-  const visibleActiveTab = makerMindChatOnly
-    ? visibleGroupTabs.find((tab) => tab.id === activeTab?.id) ?? visibleGroupTabs[0] ?? null
-    : activeTab
 
   return {
-    group: visibleGroup,
-    activeTab: visibleActiveTab,
+    group,
+    activeTab,
     browserItems,
     editorItems,
-    agentSessionItems: visibleAgentSessionItems,
-    terminalTabs: visibleTerminalTabs,
-    tabBarOrder: visibleTabBarOrder,
-    groupTabs: visibleGroupTabs,
+    agentSessionItems,
+    terminalTabs,
+    tabBarOrder,
+    groupTabs,
     expandedPaneByTabId: worktreeState.expandedPaneByTabId,
     commands: {
       focusGroup: () => {

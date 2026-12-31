@@ -20,7 +20,6 @@ import type { DropIndicator } from '../strip/drop-indicator'
 import type { HoveredTabInsertion } from '../../tab-group/drag/tab-insertion'
 import { sameStringArray } from '@/runtime/web-session-tabs-sync/snapshots/state-equality-core'
 import { useBotGroups } from '@/lib/bot-group-list'
-import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const EMPTY_TERMINAL_TABS: readonly TerminalTab[] = []
 
@@ -65,7 +64,6 @@ export function useTabBarItemProjection({
     activeTabType,
     expandedPaneByTabId
   } = props
-  const makerMindChatOnly = isMakerMindChatOnly()
   const terminalMap = useMemo(() => new Map(tabs.map((tab) => [tab.id, tab])), [tabs])
   const editorMap = useMemo(
     () => new Map((editorFiles ?? []).map((file) => [file.tabId ?? file.id, file])),
@@ -103,8 +101,9 @@ export function useTabBarItemProjection({
     () => agentSessionTabs?.map((tab) => tab.id) ?? [],
     [agentSessionTabs]
   )
-  const orderedItems = useMemo(() => {
-    const items = buildOrderedTabItems({
+  const orderedItems = useMemo(
+    () =>
+      buildOrderedTabItems({
         tabBarOrder,
         terminalIds,
         editorFileIds,
@@ -117,11 +116,7 @@ export function useTabBarItemProjection({
         browserMap,
         agentSessionMap,
         unifiedTabByVisibleId
-      })
-    return makerMindChatOnly
-      ? items.filter((item) => item.type === 'agent-session' || item.type === 'room')
-      : items
-  },
+      }),
     [
       tabBarOrder,
       terminalIds,
@@ -134,8 +129,7 @@ export function useTabBarItemProjection({
       editorMap,
       browserMap,
       agentSessionMap,
-      unifiedTabByVisibleId,
-      makerMindChatOnly
+      unifiedTabByVisibleId
     ]
   )
   const orderedIds = useMemo(() => orderedItems.map((item) => item.id), [orderedItems])

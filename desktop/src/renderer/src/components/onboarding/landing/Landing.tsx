@@ -1,3 +1,4 @@
+import { QuickAgentPicker } from '@/components/agent/QuickAgentPicker'
 import { productExamples, useProductDraft } from './use-product-draft'
 import { updateMakerMindWorkbenchLayout } from '@/lib/makermind-workbench-layout'
 import { startThread } from '@/components/sidebar/threads/start-thread'
@@ -108,7 +109,8 @@ export default function Landing(): React.JSX.Element {
             }}
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="pl-1 text-xs text-muted-foreground">
+            <QuickAgentPicker disabled={busy} />
+            <span className="hidden flex-1 text-xs text-muted-foreground @md:block">
               Enter 发送 · Shift + Enter 换行
             </span>
             <Button

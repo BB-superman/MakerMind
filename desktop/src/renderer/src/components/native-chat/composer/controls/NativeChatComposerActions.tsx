@@ -321,7 +321,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     <NativeChatComposerToolbar
       left={left}
       focusComposer={focusComposer}
-      right={isMakerMindDesktop() ? right.filter((item) => item.id !== 'model') : right}
+      right={isMakerMindDesktop() && agent === 'pi' ? right.filter((item) => item.id !== 'model') : right}
       primary={
         steerPreview && !editSession && (steerPreview === 'steer-queued' || !sendDisabled) ? (
           <NativeChatComposerPrimaryButton

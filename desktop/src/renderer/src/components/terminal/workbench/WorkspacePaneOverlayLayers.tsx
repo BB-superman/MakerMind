@@ -59,6 +59,9 @@ export function WorkspacePaneOverlayLayers({
   useWindowChatSurface?: boolean
 }): React.JSX.Element {
   const makerMindChatOnly = isMakerMindChatOnly()
+  const hasAgentTerminal = useAppStoreKey('tabsByWorktree', (tabs) =>
+    Boolean(tabs[worktreeId]?.some((tab) => tab.launchAgent))
+  )
   const hasBrowserTabs = useAppStoreKey(
     'browserTabsByWorktree',
     (browserTabsByWorktree) => (browserTabsByWorktree[worktreeId]?.length ?? 0) > 0
@@ -79,7 +82,7 @@ export function WorkspacePaneOverlayLayers({
 
   return (
     <>
-      {makerMindChatOnly ? null : (
+      {(!makerMindChatOnly || hasAgentTerminal) && (
         <TerminalPaneOverlayLayer
           worktreeId={worktreeId}
           worktreePath={worktreePath}

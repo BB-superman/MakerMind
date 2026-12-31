@@ -23,7 +23,10 @@ export function primaryAgentCatalogEntries(): AgentCatalogEntry[] {
     {
       id: 'claude-agent-teams',
       label: translate('auto.lib.agent.catalog.bf53f09bf8', 'Claude Agent Teams'),
-      cmd: getTuiAgentLaunchCommand(TUI_AGENT_CONFIG['claude-agent-teams'], getCatalogPlatform()),
+      // Windows uses Claude's in-process teammates instead of the tmux wrapper.
+      cmd: isMakerMindRuntime() && getCatalogPlatform() === 'win32'
+        ? 'claude --teammate-mode in-process'
+        : getTuiAgentLaunchCommand(TUI_AGENT_CONFIG['claude-agent-teams'], getCatalogPlatform()),
       homepageUrl: 'https://code.claude.com/docs/en/agent-teams'
     },
     {

@@ -38,19 +38,15 @@ const CHAT_HOST: ProspectiveWorkspace = { kind: 'floating' }
 
 /** Which agents can open as a chat on this computer, and which of those it can run now. */
 export function useChatAgentDetection() {
-  const makerMindChatOnly = isMakerMindChatOnly()
   const refreshNativeDetectedAgents = appStoreActions.refreshNativeDetectedAgents
   const refreshLocalAgents = appStoreActions.refreshDetectedAgents
   const nativeDetected = useAppStore(readNativeDetectedAgents)
   const hostAgentsVersion = useHostStructuredAgentsVersion()
   useChatProgramFacts(CHAT_HOST)
   useEffect(() => {
-    if (makerMindChatOnly) {
-      return
-    }
     // Chat UI may still be off, so the background sync has not asked the local host yet.
     void relearnHostStructuredAgents(LOCAL_EXECUTION_HOST_ID, null, undefined)
-  }, [makerMindChatOnly])
+  }, [])
   const refreshDetectedAgents = useCallback(
     (...args: Parameters<typeof refreshLocalAgents>) => {
       const refresh = refreshLocalAgents(...args)

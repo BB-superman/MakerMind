@@ -10,7 +10,6 @@ import {
 } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
 import { floatingTerminalCreateActions } from '@/components/floating-terminal/workspace/use-floating-terminal-create-actions'
 import { showTerminalShortcutCaptureNotification } from '@/lib/notifications/terminal-shortcut-capture-notification'
-import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import {
   ensureClientCreationActionAllowed,
   showClientCreationActionError
@@ -75,7 +74,7 @@ export function handleTerminalWorkspaceKeyDown(
     const agentShortcut = resolveTerminalAgentTabShortcut({
       activeWorktreeId: floatingWorkspaceFocused ? FLOATING_TERMINAL_WORKTREE_ID : activeWorktreeId,
       keybindings,
-      matchShortcut: (actionId) => !isMakerMindChatOnly() && matchTabShortcut(actionId),
+      matchShortcut: matchTabShortcut,
       includeTerminal: true
     })
     if (agentShortcut.actionId) {

@@ -27,7 +27,11 @@ export function MakerMindWorkbench({
   chatVisible: boolean
 }): React.JSX.Element {
   const workspace = useAppStoreKey('activeWorktreeId')
-  const activeTab = useAppStoreKey('unifiedTabsByWorktree', (tabs) =>
+  // The workspace may seed a blank shell before the user chooses an agent.
+  const hasAgentTerminal = useAppStoreKey('tabsByWorktree', (tabs) =>
+    Boolean(workspace && tabs[workspace]?.some((tab) => tab.launchAgent))
+  )
+  const hasChat = useAppStoreKey('unifiedTabsByWorktree', (tabs) =>
     Boolean(
       workspace &&
       tabs[workspace]?.some(
@@ -35,6 +39,7 @@ export function MakerMindWorkbench({
       )
     )
   )
+  const activeTab = hasChat || hasAgentTerminal
   const layout = useMakerMindWorkbenchLayout()
   const rootRef = useRef<HTMLDivElement | null>(null)
   const [availableWidth, setAvailableWidth] = useState(0)
@@ -215,7 +220,9 @@ export function MakerMindWorkbench({
               <PanelRightClose className="size-3.5" />
             </Button>
           ) : null}
-          <div className="flex min-h-0 min-w-0 flex-1">{chat}</div>
+          <div className="relative z-0 flex min-h-0 min-w-0 flex-1" inert={!project && !activeTab}>
+            {chat}
+          </div>
           {!project && !activeTab && chatVisible && <Landing />}
         </div>
       </TerminalWorkbenchContainer>

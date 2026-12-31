@@ -188,6 +188,8 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
 // MakerMind exposes the settings used by the current hardware-workbench milestone.
 // The remaining upstream pages and their implementation stay available in source.
 const MAKERMIND_SETTINGS_PAGE_IDS = new Set([
+  'agents',
+  'accounts',
   'general',
   'remote-hosts',
   'git-review',
@@ -197,6 +199,8 @@ const MAKERMIND_SETTINGS_PAGE_IDS = new Set([
 ])
 
 export const MAKERMIND_SETTINGS_SECTION_IDS = new Set([
+  'agents',
+  'accounts',
   'general',
   'servers',
   'git',
@@ -206,6 +210,8 @@ export const MAKERMIND_SETTINGS_SECTION_IDS = new Set([
 ])
 
 const MAKERMIND_PAGE_TITLES: Record<string, { key: string; fallback: string }> = {
+  agents: { key: 'makermind.settings.agents', fallback: '智能体' },
+  accounts: { key: 'makermind.settings.accounts', fallback: '模型账号' },
   general: { key: 'makermind.settings.models', fallback: '模型' },
   'remote-hosts': { key: 'makermind.settings.eda', fallback: '嘉立创 EDA' },
   'git-review': { key: 'makermind.settings.versionControl', fallback: '工程版本管理' },
@@ -215,6 +221,7 @@ const MAKERMIND_PAGE_TITLES: Record<string, { key: string; fallback: string }> =
 }
 
 const MAKERMIND_PAGE_GROUP_TITLES: Partial<Record<SettingsPageGroupId, string>> = {
+  agents: '智能体',
   connections: '嘉立创',
   workspace: '工程',
   app: '应用'

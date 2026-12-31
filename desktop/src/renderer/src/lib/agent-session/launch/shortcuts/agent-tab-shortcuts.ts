@@ -1,3 +1,6 @@
+import { readQuickAgent } from '@/lib/makermind-quick-agent'
+import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
 import { acquireAgentLaunchChoices } from '../inventory/host-chat-program-acquisition'
 import { agentTabActionId } from '../../../../../../shared/keybindings/definitions'
 import type {
@@ -90,7 +93,9 @@ export async function resolveDefaultAgentForWorktreeNewTab(
   worktreeId: string
 ): Promise<TuiAgent | null> {
   if (isMakerMindChatOnly()) {
-    return 'pi'
+    return getResolvedExecutionHostIdForWorktree(getState(), worktreeId) === LOCAL_EXECUTION_HOST_ID
+      ? readQuickAgent()
+      : 'pi'
   }
   const workspace = worktreeLaunchWorkspace(worktreeId)
   const [{ detected: detectedAgentIds }, preferences] = await Promise.all([
@@ -121,7 +126,9 @@ export async function resolveDefaultAgentForWorktree(
   worktreeId: string
 ): Promise<TuiAgent | null> {
   if (isMakerMindChatOnly()) {
-    return 'pi'
+    return getResolvedExecutionHostIdForWorktree(getState(), worktreeId) === LOCAL_EXECUTION_HOST_ID
+      ? readQuickAgent()
+      : 'pi'
   }
   const workspace = worktreeLaunchWorkspace(worktreeId)
   const [{ detected: detectedAgentIds }, preferences] = await Promise.all([

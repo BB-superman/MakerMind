@@ -114,7 +114,7 @@ export function TabGroupHeaderStrip({
         <div className="@container/tab-strip group/tab-strip-row flex h-pill min-w-0 flex-1 items-stretch self-center overflow-hidden">
           <div className="min-w-0 flex-1 h-full overflow-hidden">
             <TabBar
-              tabs={makerMindChatOnly ? [] : terminalTabs}
+              tabs={terminalTabs}
               activeTabId={
                 activeTab?.contentType === 'terminal'
                   ? activeTab.entityId
@@ -162,7 +162,7 @@ export function TabGroupHeaderStrip({
               onNewTerminalWithShell={commands.newTerminalWithShell}
               onNewBrowserTab={commands.newBrowserTab}
               onNewSimulatorTab={commands.newSimulatorTab}
-              onOpenEntry={makerMindChatOnly ? undefined : commands.openEntry}
+              onOpenEntry={commands.openEntry}
               onNewFileTab={makerMindChatOnly ? undefined : commands.newFileTab}
               onSetCustomTitle={commands.setTabCustomTitle}
               onSetTabColor={commands.setTabColor}
@@ -217,7 +217,7 @@ export function TabGroupHeaderStrip({
               }}
               tabBarOrder={tabBarOrder}
               hoveredTabInsertion={hoveredTabInsertion}
-              showAgentLaunchItems={!makerMindChatOnly}
+              showAgentLaunchItems
             />
           </div>
           {!makerMindChatOnly ? (

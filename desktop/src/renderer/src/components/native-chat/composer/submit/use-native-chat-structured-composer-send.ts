@@ -202,6 +202,7 @@ export function useNativeChatStructuredComposerSend({
       let message = appendMakerMindReferenceContext(text, makerMindReferenceContext)
       if (
         !hostCommand &&
+        agent === 'pi' &&
         isMakerMindDesktop() &&
         window.makerMind &&
         draftScopeKey.startsWith('agent-session:')

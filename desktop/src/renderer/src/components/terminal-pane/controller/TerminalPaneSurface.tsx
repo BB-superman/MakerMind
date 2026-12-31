@@ -31,7 +31,6 @@ import { useWslHostStartCardReplacesPaneError } from '../pty-transport/recovery/
 import { terminalPaneMenuAddToChat } from '../clipboard/terminal-pane-menu-copy-actions'
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { useTranslate } from '@/i18n/use-translate'
-import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 const TerminalContextMenu = lazy(() => import('../context-menu/TerminalContextMenu'))
 
@@ -52,9 +51,9 @@ export function TerminalPaneSurface({
     beginPaneDragFromHeader,
     chatPane,
     contextMenu,
-    contextMenuCanToggleChat,
     contextMenuCanContinueInNewSession,
     contextMenuCanResumeInChat,
+    contextMenuCanToggleChat,
     contextMenuIsChatView,
     cwd,
     daemonActions,
@@ -270,8 +269,7 @@ export function TerminalPaneSurface({
             canContinueAgentSessionInNewSession={contextMenuCanContinueInNewSession}
             onContinueAgentSessionInNewSession={contextMenu.onContinueAgentSessionInNewSession}
             onForkAgentSession={() => void contextMenu.onForkAgentSession()}
-            // MakerMind exposes chat as the only user-facing interaction mode.
-            canToggleNativeChat={contextMenuCanToggleChat && !isMakerMindChatOnly()}
+            canToggleNativeChat={contextMenuCanToggleChat}
             isNativeChatView={contextMenuIsChatView}
             onToggleNativeChat={handleContextMenuToggleNativeChat}
             canResumeInNewNativeChat={contextMenuCanResumeInChat}
@@ -322,7 +320,7 @@ export function TerminalPaneSurface({
           hiddenStartupStyle={hiddenStartupStyle}
           managerRef={managerRef}
           paneTransportsRef={paneTransportsRef}
-          canShowTerminal={activePaneIsChatLeaf && !isMakerMindChatOnly()}
+          canShowTerminal={activePaneIsChatLeaf}
           onShowTerminal={handleToggleNativeChat}
           canResumeInNewNativeChat={activePaneCanResumeInChat}
           canContinueAgentSessionInNewSession={activePaneCanContinueInNewSession}

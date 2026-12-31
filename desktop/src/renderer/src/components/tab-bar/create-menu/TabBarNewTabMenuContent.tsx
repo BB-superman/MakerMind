@@ -22,7 +22,6 @@ import { advanceAgentSessionsTourPastNewTab } from '@/components/contextual-tour
 import { floatingTerminalCreateActions } from '@/components/floating-terminal/workspace/use-floating-terminal-create-actions'
 import { isFloatingWorkspaceId } from '../../../../../shared/workspace/identity/floating-workspace-worktree'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 
 export type TabBarNewTabMenuContentProps = {
   props: TabBarProps
@@ -263,7 +262,6 @@ export function TabBarNewTabMenuContent({
 }: TabBarNewTabMenuContentProps): React.JSX.Element {
   // The floating panel's menu leads with Markdown, opens local documents and has no agent picker.
   const floatingPanel = isFloatingWorkspaceId(props.worktreeId)
-  const makerMind = isMakerMindChatOnly()
   const dismissedByEscapeRef = React.useRef(false)
   const menuOpen = createMenu.newTabMenuOpen
   React.useEffect(() => {
@@ -305,7 +303,7 @@ export function TabBarNewTabMenuContent({
         worktreeId={props.worktreeId}
         resolvedGroupId={runtime.resolvedGroupId}
         terminalOnly={props.terminalOnly ?? false}
-        showAgentLaunchItems={!makerMind && (props.showAgentLaunchItems ?? true)}
+        showAgentLaunchItems={props.showAgentLaunchItems ?? true}
         excludedTabId={activeClientHostedBrowserRowId === null ? activeUnifiedTabId : null}
         newTabMenuOpen={createMenu.newTabMenuOpen}
         setNewTabMenuOpen={createMenu.setNewTabMenuOpen}

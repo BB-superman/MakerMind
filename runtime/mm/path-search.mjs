@@ -248,6 +248,11 @@ export function findPath(board,rules,{net,start,end,width,signal,history,reject,
     return result;
   }
   const heap=[],best=new Map();
+  // A legal pad contact is not necessarily a way out. Distinguish an
+  // exhausted local pocket from a distant channel blockage or a time limit.
+  const local=roots.length===1&&start.shape==="rect"&&!start.hole&&!start.throughHole&&!start.drill;
+  const pocketRadius=Math.hypot(start.width,start.height)/2+2*(width+rules.minClearance);
+  let trapped=local&&distance(start,end)>pocketRadius,maxReachMm=0;
   const minRun=rules.minSegmentMm??0;
   const arrivals=new Map(targets.map(t=>[t,extension(board,net,t)]));
   const targetAt=p=>p.layer===end.layer&&targets.find(t=>distance(p,t)<eps);
@@ -290,6 +295,10 @@ export function findPath(board,rules,{net,start,end,width,signal,history,reject,
     if(best.get(p.key)<p.g-eps)continue;
     if(expanded>=maxExpanded)return fail("SEARCH_LIMIT");
     expanded++;
+    if(trapped){
+      maxReachMm=Math.max(maxReachMm,distance(start,p));
+      if(p.count||maxReachMm>pocketRadius)trapped=false;
+    }
     const arrived=targetAt(p);
     if(arrived){
       if(!p.prev&&(arrived.landing||p.source.landing))continue;
@@ -338,5 +347,17 @@ export function findPath(board,rules,{net,start,end,width,signal,history,reject,
         prev:p,g:p.g+viaCost});
     }
   }
-  return fail("NO_PATH");
+  const result=fail("NO_PATH");
+  if(trapped){
+    const {x,y,ref,pin}=start;
+    const a=(start.angle??0)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
+    const edgeSpace=Math.min(Math.min(x,board.width-x)-(c*start.width+s*start.height)/2,
+      Math.min(y,board.height-y)-(s*start.width+c*start.height)/2);
+    // Translation needed specifically for a via between the outer pad edge
+    // and board outline, not a claim that other directions are impossible.
+    const minimumShiftMm=Math.max(0,(rules.minEdgeMm??rules.minEdge??0)+diameter+rules.minClearance-edgeSpace);
+    result.blockedTerminals=[{ref,pin,net,x,y,width,clearance:rules.minClearance,
+      code:"TRAPPED_PAD_ESCAPE",maxReachMm,minimumShiftMm}];
+  }
+  return result;
 }

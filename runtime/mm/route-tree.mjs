@@ -8,6 +8,7 @@ const distance=(x,y,t)=>{
 }
 import {routeHistory} from './route-history.mjs'
 import {spanningTree} from './terminal-tree.mjs'
+import {routeTreeLeg} from './tree-access.mjs'
 const append=(b,r)=>({...b,tracks:[...b.tracks,...r.tracks],vias:[...b.vias,...r.vias]})
 const center=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2})
 function priorityOrder(jobs,order){
@@ -27,11 +28,11 @@ function segment(a,b){return {x1:a.x,y1:a.y,x2:b.x,y2:b.y}}
 export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reverse=false}={}){
  const {rules,jobs}=policy
  const congestion=routeHistory(rules.gridMm)
- const accepted=new Map(),events=[],failures=[]
+ const accepted=new Map(),events=[],failures=[],deferred=[]
  let expanded=0
  const queue=priorityOrder(jobs,order)
  const materialize=()=>[...accepted.values()].reduce(append,board)
- function attempt(job,flip,avoid=[]){
+ function attempt(job,flip,avoid=[],alternate=false){
   const {net,width,pair,spec}=job
   const initial=materialize()
   let current=initial
@@ -40,6 +41,10 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
   const isolated=[...rules.keepouts??[],...rules.routeKeepouts??[],...spec.keepouts??[]]
    .filter(z=>!z.allowNets?.includes(net))
   const routing={...rules,keepouts:isolated}
+  if(alternate&&!job.protectedNet){
+   routing.searchWeight=rules.searchWeight??2
+   routing.viaCost=rules.viaCost??2
+  }
   const pitch=width+rules.minClearance
   // Penalise paths entering scarce exits of nets still to be routed.
   const exits=queue.filter(j=>!accepted.has(j.net)&&j!==job).flatMap(j=>j.pads)
@@ -70,7 +75,8 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
     if(!blockers.has(other))blockers.set(other,new Set())
     blockers.get(other).add([layer,Math.round(x/step),Math.round(y/step)].join(':'))
    }
-   const leg=findPath(current,routing,{net,width,start,end,history,signal,connected,reject:feedback.reject})
+   const request={net,width,start,end,history,signal,connected,reject:feedback.reject}
+   const leg=alternate?routeTreeLeg(findPath,current,routing,request,tracks):findPath(current,routing,request)
    expanded+=leg.expanded??0
    if(leg.reason){
     if(['NO_PATH','SEARCH_LIMIT'].includes(leg.reason))feedback.miss()
@@ -91,7 +97,7 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
   // escape direction instead of evicting an unrelated neighbour.
   let remaining=ripLimit
   if(remaining>0&&result.reason==='SEARCH_LIMIT'&&!result.blockers.length){
-   result=attempt(job,!reverse)
+   result=attempt(job,!reverse,[],job.pads.length>2)
    remaining--
    events.push({action:'reverseSearch',net:job.net,reason:result.reason})
   }
@@ -109,7 +115,7 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
   for(const old of victims){
    const original=accepted.get(old.net)
    accepted.delete(old.net)
-   const retry=attempt(job,!reverse)
+   const retry=attempt(job,!reverse,[],result.reason==='SEARCH_LIMIT')
    if(!retry.reason){
     accepted.set(job.net,retry)
     const replacement=attempt(old,!reverse,original.tracks)
@@ -124,7 +130,22 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
    accepted.set(old.net,original)
    events.push({action:'restore',net:job.net,displaced:old.net,blockedCells:hits.get(old.net)??0})
   }
-  if(result.reason)failures.push({...result,critical:job.protectedNet,refs:[result.start.ref,result.end.ref],
+  if(result.reason==='SEARCH_LIMIT'&&remaining>victims.length&&!job.protectedNet){
+   deferred.push({job,result})
+   continue
+  }
+  if(result.reason)recordFailure(job,result)
+ }
+ // Only spend unused displacement attempts after the other nets have secured
+ // their channels. Never rip up successful routes to grow a high-fanout tree.
+ for(const {job,result} of deferred){
+  const extra=attempt(job,reverse,[],true)
+  events.push({action:'treeAccess',net:job.net,initialReason:result.reason,reason:extra.reason})
+  if(extra.reason)recordFailure(job,extra)
+  else accepted.set(job.net,extra)
+ }
+ function recordFailure(job,result){
+  failures.push({...result,critical:job.protectedNet,refs:[result.start.ref,result.end.ref],
    repair:result.blockedTerminals?.length?'核对焊盘出口与走线净距':result.reason==='SEARCH_LIMIT'?'调整搜索预算或通道顺序':'调整引脚出口、网络顺序或布局'})
  }
  const routed=materialize()

@@ -25,7 +25,8 @@ export function shiftEscapeGroup(base,reference,issue,signal){
  const before=measureServicePaths(base,rules,{signal})
  for(const [distance,u,v] of directions){
   if(distance>(rules.minEdgeMm??rules.minEdge??0)+3*pitch)break
-  for(const step of [1,1.5,.75]){
+  const steps=pin.code==='TRAPPED_PAD_ESCAPE'?[1,1.5,2,2.5,3].filter(s=>pitch*s>=pin.minimumShiftMm):[1,1.5,.75]
+  for(const step of steps){
    signal?.throwIfAborted()
    const dx=pitch*step*u,dy=pitch*step*v
    const translate=p=>refs.has(p.ref)?{...p,x:p.x+dx,y:p.y+dy}:p

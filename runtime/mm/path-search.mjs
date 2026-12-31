@@ -33,7 +33,7 @@ const xy=p=>[p.x,p.y];
 const round=x=>Math.round(x*1e9)/1e9;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
-function rectangle(p){
+export function rectangle(p){
   const rad=(p.angle??0)*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
   const w=(p.width??0)/2,h=(p.height??p.width??0)/2;
   const corners=[[w,h],[-w,h],[-w,-h],[w,-h]].map(([x,y])=>[p.x+c*x-s*y,p.y+s*x+c*y]);
@@ -65,6 +65,7 @@ export function geometry(board,rules,net,start,end){
       buckets.get(k).push(row);
     });
   }
+  for(const p of chipZones(board,rules,net))add(p,"body");
   const pads=new Set([...(board.pads??[]),start,end]);
   const connected=new Set([...pads].filter(p=>p.net===net||p===start||p===end).map(p=>p.ref));
   for(const p of pads)add(p===start||p===end?{...p,net}:p,"pad");
@@ -360,4 +361,49 @@ export function findPath(board,rules,{net,start,end,width,signal,history,reject,
       code:"TRAPPED_PAD_ESCAPE",maxReachMm,minimumShiftMm}];
   }
   return result;
+}
+
+import {power} from './route-policy.mjs'
+// Cut a narrow outward-only pin exit in local package coordinates.
+export function chipZones(board,rules,net){
+ const kind=rules.netRules?.[net]?.kind
+ if(!(kind?kind==='power':power.test(net)||rules.powerNets?.includes(net)||rules.supplies?.some(s=>s.net===net)))return []
+ const zones=[]
+ for(const p of board.parts??[]){
+  if(p.dnp||p.mounted===false||!p.width||!p.height||
+    !(/^(U|IC)\d/i.test(p.ref)||/^(mcu|ic|sensor|regulator|driver|opamp|processor)$/i.test(p.role)))continue
+  const a=(p.angle??0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),w=p.width/2,h=p.height/2
+  let boxes=[[-w,-h,w,h]]
+  for(const q of board.pads??[]){
+   if(q.ref!==p.ref||q.net!==net)continue
+   const x=c*(q.x-p.x)+s*(q.y-p.y),y=c*(q.y-p.y)-s*(q.x-p.x)
+   const r=Math.max(rules.minWidth??0,rules.minWidthByNet?.[net]??0,rules.netRules?.[net]?.minWidth??0)/2+.001
+   if(Math.abs(x)>w+r||Math.abs(y)>h+r)continue
+   const theta=((q.angle??0)-(p.angle??0))*Math.PI/180
+   const dx=(Math.abs(Math.cos(theta))*q.width+Math.abs(Math.sin(theta))*q.height)/2||0
+   const dy=(Math.abs(Math.sin(theta))*q.width+Math.abs(Math.cos(theta))*q.height)/2||0
+   const [l,b,u,t]=w-Math.abs(x)<h-Math.abs(y)?
+    [x<0?-w:x-r,y-r-dy,x<0?x+r:w,y+r+dy]:[x-r-dx,y<0?-h:y-r,x+r+dx,y<0?y+r:h]
+   boxes=boxes.flatMap(([i,j,k,m])=>{
+    if(i>=u||k<=l||j>=t||m<=b)return [[i,j,k,m]]
+    const L=Math.max(i,l),R=Math.min(k,u)
+    return [[i,j,L,m],[R,j,k,m],[L,j,R,b],[L,t,R,m]].filter(([a,b,c,d])=>a<c&&b<d)
+   })
+  }
+  for(const [i,j,k,m] of boxes){
+   const x=(i+k)/2,y=(j+m)/2
+   zones.push({ref:p.ref,x:p.x+c*x-s*y,y:p.y+s*x+c*y,width:k-i,height:m-j,angle:p.angle})
+  }
+ }
+ return zones
+}
+export function powerIssues(board,rules){
+ const cache=new Map(),issues=[]
+ for(const t of [...board.tracks??[],...board.vias??[]]){
+  if(!cache.has(t.net))cache.set(t.net,chipZones(board,rules,t.net).map(z=>({ref:z.ref,gap:rectangle(z)})))
+  const a=[t.x1??t.x,t.y1??t.y],b=[t.x2??t.x,t.y2??t.y]
+  const hit=cache.get(t.net).find(z=>z.gap({a,b,width:t.diameter??t.width}) < -eps)
+  if(hit)issues.push({severity:'hard',code:'powerUnderChip',source:'电源绕行约束',ref:hit.ref,net:t.net,layer:t.layer,at:a,end:b,repair:'从供电脚向外出线，主干绕过芯片'})
+ }
+ return issues
 }

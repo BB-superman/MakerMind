@@ -1,7 +1,7 @@
 // Only explicit engineering requirements are enforced as dimensional limits.
 // Names identify review needs, never impedance, current or isolation ratings.
 const earth=/^(?:[ADPS]?GND\d*|[AD]?VSS\w*|0V|EARTH|GROUND)(?:$|[_-])/i
-const power=/^(?:VCC|VDD|VBUS|VIN|VOUT|BAT|VBAT|[+]?[0-9]+V[0-9]*)(?:$|[_-])/i
+export const power=/^(?:VCC|VDD|VBUS|VIN|VOUT|BAT|VBAT|[+]?[0-9]+V[0-9]*)(?:$|[_-])/i
 const types=[
  ['usb',/^(?:USB[_-]?D[PNM+-]|D[PN+-])$/i,90,['pair','reference','series','impedance']],
  ['crystal',/XTAL|OSC[_-]?(?:IN|OUT|[12])|^X(IN|OUT)$/i,100,['maxLengthMm','keepout']],

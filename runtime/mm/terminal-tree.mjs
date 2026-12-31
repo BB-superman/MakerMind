@@ -22,13 +22,14 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-export function spanningTree(pads,reverse=false){
+export function spanningTree(pads,reverse=false,seed=new Set()){
  const key=p=>JSON.stringify([p.id,p.ref,p.pin,p.x,p.y,p.layer])
  const nodes=pads.map(pad=>({pad,key:key(pad)})).sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0)
  if(reverse)nodes.reverse()
  const edges=[]
- let root=nodes.shift()
- const remaining=new Map(nodes.map(n=>[n,null]))
+ const roots=nodes.filter(n=>seed.has(n.pad))
+ let root=roots.length?roots.shift():nodes.shift()
+ const remaining=new Map(nodes.filter(n=>!seed.has(n.pad)).map(n=>[n,null]))
  const layers=p=>p.layers??[p.layer]
  const earlier=(a,b)=>!b||a.d<b.d||a.d===b.d&&(a.change<b.change||
   a.change===b.change&&(a.from.key<b.from.key||a.from.key===b.from.key&&a.to.key<b.to.key))
@@ -42,6 +43,7 @@ export function spanningTree(pads,reverse=false){
    remaining.set(to,choice)
    if(earlier(choice,best))best=choice
   }
+  if(roots.length){root=roots.shift();continue}
   edges.push({start:best.from.pad,end:best.to.pad})
   root=best.to
   remaining.delete(root)

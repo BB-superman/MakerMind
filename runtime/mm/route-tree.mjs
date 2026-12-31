@@ -41,7 +41,19 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
   const twin=pair&&!pair.inferred?initial.tracks.filter(t=>t.net===(net===pair.n?pair.p:pair.n)):[]
   const isolated=[...rules.keepouts??[],...rules.routeKeepouts??[],...spec.keepouts??[]]
    .filter(z=>!z.allowNets?.includes(net))
+  if(job.kind==='power'&&!alternate){
+   for(const j of jobs.filter(j=>j.pair||j.kind==='usb'))for(const p of j.pads){
+    const chip=board.parts?.find(c=>c.ref===p.ref&&/^(IC|U)\d/i.test(c.ref))
+    if(!chip)continue
+    const dx=p.x-chip.x,dy=p.y-chip.y
+    const vertical=Math.abs(dy)>Math.abs(dx)
+    const len=2*(j.width+rules.minClearance+(rules.viaDiameter??.6))
+    isolated.push({x:p.x+(vertical?0:Math.sign(dx)*len/2),y:p.y+(vertical?Math.sign(dy)*len/2:0),
+     width:vertical?j.width:len,height:vertical?len:j.width,layer:p.layer})
+   }
+  }
   const routing={...rules,keepouts:isolated}
+  if(pair?.inferred)routing.searchWeight=rules.searchWeight??2
   if(alternate&&!job.protectedNet){
    routing.searchWeight=rules.searchWeight??2
    routing.viaCost=rules.viaCost??2
@@ -64,8 +76,11 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
    }
    return penalty
   }
-  const joined=new Set()
-  for(const {start,end} of spanningTree(job.pads,flip)){
+  const bus=job.kind==='power'&&!pair?powerBus(initial,routing,job):null
+  const joined=new Set(bus?.pads)
+  if(bus){tracks.push(...bus.tracks);vias.push(...bus.vias);current=append(initial,{tracks,vias})}
+  if(job.kind==='power')routing.bendCost=rules.bendCost??1.2
+  for(const {start,end} of spanningTree(job.pads,flip,joined)){
    signal?.throwIfAborted()
    const feedback=congestion.record(net,start,end)
    const connected=job.protectedNet?[]:[...joined]
@@ -77,7 +92,16 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
     blockers.get(other).add([layer,Math.round(x/step),Math.round(y/step)].join(':'))
    }
    const request={net,width,start,end,history,signal,connected,reject:feedback.reject}
-   const leg=alternate?routeTreeLeg(findPath,current,routing,request,tracks):findPath(current,routing,request)
+   let leg=alternate?routeTreeLeg(findPath,current,routing,request,tracks):findPath(current,routing,request)
+   if(leg.reason&&job.kind==='power'&&tracks.length){
+    const dist=p=>Math.hypot(p.x-end.x,p.y-end.y)
+    const taps=tracks.flatMap(t=>[1,2].map(i=>({x:t['x'+i],y:t['y'+i],net,layer:t.layer})))
+    for(const tap of taps.sort((a,b)=>dist(a)-dist(b)).slice(0,6)){
+     expanded+=leg.expanded??0
+     leg=findPath(current,routing,{...request,start:tap,connected:[]})
+     if(!leg.reason)break
+    }
+   }
    expanded+=leg.expanded??0
    if(leg.reason){
     if(['NO_PATH','SEARCH_LIMIT'].includes(leg.reason))feedback.miss()
@@ -157,4 +181,37 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
  const routed=materialize()
  const legs=[...accepted.values()].flatMap(r=>r.legs)
  return {board:routed,legs,failures,events,expanded,congestion:congestion.stats(),lengthMm:routed.tracks.reduce((s,t)=>s+length(t),0)}
+}
+
+import {geometry} from './path-search.mjs'
+export function powerBus(board,rules,{net,pads,width}){
+ let best
+ for(const axis of ['x','y']){
+  const along=axis==='x'?'y':'x',groups=new Map()
+  for(const p of pads){
+   const key=[p.layer,p[axis].toFixed(4)].join('/')
+   if(!groups.has(key))groups.set(key,[])
+   groups.get(key).push(p)
+  }
+  for(const group of groups.values()){
+   if(group.length<3||group.length<=(best?.pads.length??0))continue
+   group.sort((a,b)=>a[along]-b[along])
+   const clear=geometry(board,rules,net,...group.slice(0,2))
+   for(const bottom of rules.powerBusBackFirst?[true,false]:[false,true]){
+   if(best?.pads===group||bottom&&(rules.layers!==2||group.length>(rules.maxVias??Infinity)))break
+   for(const offset of [0,-1,1,-2,2,-3,3,-4,4,-5,5,-6,6]){
+    const taps=group.map(p=>({...p,[axis]:group[0][axis]+offset*(rules.gridMm??.25)}))
+    const diameter=rules.viaDiameter??.6,drill=rules.viaDrill??.3
+    const vias=bottom?taps.map(({x,y})=>({net,x,y,diameter,drill})):[]
+    if(vias.some((v,i)=>!clear(v,v,diameter,true)||i&&v[along]-vias[i-1][along]<diameter+rules.minClearance))continue
+    const rail=taps.map(p=>({...p,layer:bottom?3-p.layer:p.layer}))
+    const edges=[[rail[0],rail.at(-1)],...group.map((p,i)=>[p,taps[i]])].filter(([a,b])=>Math.hypot(a.x-b.x,a.y-b.y)>1e-6)
+    if(!edges.every(([a,b])=>clear(a,b,width)&&clear(b,a,width)))continue
+    best={pads:group,vias,tracks:edges.map(([a,b])=>({...segment(a,b),net,width,layer:a.layer}))}
+    break
+   }
+   }
+  }
+ }
+ return best
 }

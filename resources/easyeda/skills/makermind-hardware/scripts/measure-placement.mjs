@@ -79,6 +79,17 @@ function quadrants(face,w,h) {
   return {occupied,free,balance:Math.max(0,Math.round(100*(1-imbalance)))}
 }
 
+export function topOverhang(p,rules,pads) {
+  const r=rules.bodyOverhangs?.find(v=>v.ref===p.ref && v.side==='top')
+  if (!r || !r.source || !positive(r.maxMm) || !positive(r.minPadEdgeMm) ||
+      r.angle!==p.angle || !rules.locks?.some(l=>l.ref===p.ref && l.angle===p.angle &&
+        l.layer===p.layer && Math.abs(l.x-p.x)<eps && Math.abs(l.y-p.y)<eps)) return null
+  const copper=pads?.filter(q=>q.ref===p.ref)
+  if (!copper?.length || copper.some(q=>!rect(q))) return null
+  const padEdge=Math.min(...copper.map(q=>box(q).top))
+  return padEdge+eps>=Math.max(r.minPadEdgeMm,rules.minEdge??0)?{...r,padEdge}:null
+}
+
 function box(p) {
   const r = ((p.angle ?? 0)%360)*Math.PI/180
   const c = Math.cos(r), s = Math.sin(r)
@@ -186,6 +197,14 @@ export function measurePlacement(board={},rules={}) {
       check('placement','keepout',p,gap(p,zone),0,true,'占用禁放区','移出禁放区',true)
   }
   for (const p of bodies) if (frame) {
+    const allowance=topOverhang(p,rules,board.pads)
+    if (allowance) {
+      const edge=Math.min(p.left,w-p.right,h-p.bottom)
+      measurements.edges.push({ref:p.ref,edge,top:p.top,allowance})
+      check('placement','edge',p,p.top,-allowance.maxMm,true,'外壳伸出超限','核对安装位置',true)
+      check('placement','edge',p,edge,rules.minEdge??0,true,'板边净空不足','核对安装位置',true)
+      continue
+    }
     const edge = Math.min(p.left,w-p.right,p.top,h-p.bottom)
     measurements.edges.push({ref:p.ref,edge})
     check('placement','edge',p,edge,valid(rules.minEdge)?rules.minEdge:0,true,'板边净空不足','向板内移动',true)

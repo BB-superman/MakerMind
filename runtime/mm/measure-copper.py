@@ -44,7 +44,7 @@ def conductors(board, rules, stage, issue):
             holes.append((span, hole))
         if not span or not set(span).issubset(layers):
             raise ValueError("unknown layer")
-        objects.append(dict(id=key, net=item["net"], kind=kind, shape=geom, layers=span))
+        objects.append(dict(id=key, ref=item.get("ref"), net=item["net"], kind=kind, shape=geom, layers=span))
 
     for p in board["pads"]:
         x,y,w,h = p["x"],p["y"],p["width"]/2,p["height"]/2
@@ -110,6 +110,11 @@ def measure(board, rules, stage):
             if j<=i or a["net"]==b["net"] or not set(a["layers"]).intersection(b["layers"]):
                 continue
             distance=a["shape"].distance(b["shape"])
+            if (distance>1e-9 and a["kind"]==b["kind"]=="pad" and a["ref"]==b["ref"]
+                    and a["id"]!=b["id"] and any(
+                        p.get("source") and p["gapMil"]>0 and p["ref"]==a["ref"]
+                        and set(p["ids"])=={a["id"],b["id"]} for p in rules.get("libraryPadPairs",[]))):
+                continue
             if distance==0 or distance+1e-9<rules["minClearance"]:
                 issue("short" if distance==0 else "clearance",a["net"],distance,rules["minClearance"],
                       "异网铜形接触或净距不足 "+b["id"],"调整铜形或路径",a)

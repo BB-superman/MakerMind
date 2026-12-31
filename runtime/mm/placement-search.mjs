@@ -7,7 +7,7 @@ import {transformPart,placementBounds} from './placement-transform.mjs'
 import {skillsDirectory} from './skills.mjs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-const {measurePlacement}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/measure-placement.mjs')))
+const {measurePlacement,topOverhang}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/measure-placement.mjs')))
 
 // Relative search costs only. Final engineering scores use the H4 evaluator.
 const profiles={
@@ -98,7 +98,11 @@ export function generatePlacements(board,input={},options={}){
  }
  function valid(i,others,f){
   const {part:p,box:b}=i
-  if(Math.min(b.left,b.top,f.width-b.right,f.height-b.bottom)<edge-eps)return false
+  if(Math.min(b.left,f.width-b.right,f.height-b.bottom)<edge-eps)return false
+  if(b.top<edge-eps){
+   const allowed=topOverhang(i.part,rules,i.pads)
+   if(!allowed||b.top < -allowed.maxMm-eps)return false
+  }
   if(zones.some(z=>same(p,z.part)&&gap(b,z.box)<-eps))return false
   for(const q of others){
    if(same(p,q.part)&&gap(b,q.box)<clearance-eps)return false
@@ -198,8 +202,9 @@ export function generatePlacements(board,input={},options={}){
      }
      const part={...origin.part,x,y}
      const i={part,box:{left:x+box.left,right:x+box.right,top:y+box.top,bottom:y+box.bottom}}
+     if(lock)i.pads=origin.pads.map(q=>({...q,x:q.x+x,y:q.y+y}))
      if(!valid(i,placed,f))continue
-     i.pads=origin.pads.map(q=>({...q,x:q.x+x,y:q.y+y}))
+     i.pads??=origin.pads.map(q=>({...q,x:q.x+x,y:q.y+y}))
      const c=local(i,placed,w)+w.area*dist(part,{x:f.width/2,y:f.height/2})*.15+
       (group?.pitch?Math.abs(part[group.axis]-((group.axis==='x'?f.width:f.height)/2+
        (group.refs.indexOf(p.ref)-(group.refs.length-1)/2)*group.pitch))*w.align:0)+

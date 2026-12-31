@@ -30,6 +30,17 @@ class CopperTest(unittest.TestCase):
         with self.assertRaises(KeyError):
             self.codes()
 
+    def test_library_spacing_only_between_disjoint_pads(self):
+        self.board["pads"].append(dict(ref="IN",pin=2,net="S",x=1.9,y=5,width=.8,height=.8,layer=1))
+        self.assertIn("clearance",self.codes("prePour"))
+        self.rules["libraryPadPairs"]=[dict(source="native",ref="IN",ids=["IN.1","IN.2"],gapMil=3.937)]
+        self.assertNotIn("clearance",self.codes("prePour"))
+        self.board["pads"][-1]["x"]=1.7
+        self.assertIn("short",self.codes("prePour"))
+        self.board["pads"][-1]["x"]=1.9
+        self.board["tracks"]=[dict(x1=1.55,x2=2,y1=5,y2=5,net="S",width=.1,layer=1)]
+        self.assertIn("clearance",self.codes("prePour"))
+
     def test_minimum_copper_spacing(self):
         self.board["pours"][0]["holes"]=[[[1.5,1.5],[3,1.5],[3,3],[1.5,3]]]
         self.board["pads"].append(dict(ref="X",pin=1,x=2,y=2,net="S",width=.6,height=.6,layer=1))

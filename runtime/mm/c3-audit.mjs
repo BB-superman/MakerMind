@@ -73,7 +73,7 @@ export function auditBoard(v,result){
     "天线预留区走线与过孔冲突 "+(review?.antennaConflicts.length??"未知"),"route-review.json");
   const copper=review?.copperReview;
   if(review?.padReview?.findings.length)
-    add("padEnvelope","嘉立创 V4 / MakerMind","warning",padSummary(review.padReview),pcb,"route-review.json");
+    add("padEnvelope","MakerMind","info",padSummary(review.padReview),pcb,"route-review.json");
   const gapOK=copper&&copper.tracks===review.counts.tracks&&!copper.conflicts.length;
   const worst=copper?.conflicts.reduce((a,b)=>!a||b.gapMil<a.gapMil?b:a,null);
   const details=copper?"，走线复核 "+copper.tracks+"/"+review.counts.tracks+

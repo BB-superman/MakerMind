@@ -171,6 +171,10 @@ export function measureProcess(board={}, rules={}, stage) {
         if (b.bottom>a.top+limit+eps || b.top<a.bottom-limit-eps) continue;
         const distance = gap(a,b);
         if (key==='minAssembly') minimum(key,distance,a.item,'同面装配间距不足，对象 '+b.item.ref);
+        else if (distance>eps && a.kind==='pads' && b.kind==='pads' &&
+          a.item.ref===b.item.ref && a.item.id!==b.item.id &&
+          rules.libraryPadPairs?.some(p=>p.source && p.gapMil>0 && p.ref===a.item.ref &&
+            p.ids.includes(a.item.id) && p.ids.includes(b.item.id))) continue;
         else if (a.item.net!==b.item.net) minimum(key,distance,a.item,'异网铜间距不足，对象 '+b.item.net);
         else if (distance<=eps) parent.set(root(a),root(b));
       }

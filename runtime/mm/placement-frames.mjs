@@ -1,7 +1,7 @@
 import {skillsDirectory} from './skills.mjs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-const {measurePlacement}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/measure-placement.mjs')))
+const {measurePlacement,topOverhang}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/measure-placement.mjs')))
 
 const eps=1e-8
 const positive=v=>Number.isFinite(v) && v>0
@@ -98,7 +98,8 @@ export function placementFrames(board={},rules={}) {
     minW=Math.max(minW,box.w+2*edge)
     minH=Math.max(minH,box.h+2*edge)
     if (lock) {
-      if (box.left<edge-eps || box.top<edge-eps) return []
+      const allowed=topOverhang(body,rules,board.pads)
+      if (box.left<edge-eps || box.top<(allowed?-allowed.maxMm:edge)-eps) return []
       minW=Math.max(minW,box.right+edge)
       minH=Math.max(minH,box.bottom+edge)
       anchors.push(body)
@@ -134,7 +135,7 @@ export function placementFrames(board={},rules={}) {
     return {group,pairs,excluded,occupied:group.reduce((s,b)=>s+area(b),0),
       padded:group.reduce((s,b)=>s+(b.w+gap)*(b.h+gap),0)}
   })
-  const fixedRules={minEdge:edge,minClearance:gap,keepouts,access:access.filter(r=>locked.has(r.ref))}
+  const fixedRules={locks,bodyOverhangs:rules.bodyOverhangs,minEdge:edge,minClearance:gap,keepouts,access:access.filter(r=>locked.has(r.ref))}
   const frames=new Map()
   function add(width,height) {
     if (!positive(width) || !positive(height) || width>maxW || height>maxH ||
@@ -155,7 +156,7 @@ export function placementFrames(board={},rules={}) {
         }
       }
     }
-    if (anchors.length && measurePlacement({width,height,parts:anchors},fixedRules)
+    if (anchors.length && measurePlacement({width,height,pads:board.pads,parts:anchors},fixedRules)
       .issues.some(i=>i.severity==='hard')) return
     frames.set(key,{width,height})
   }

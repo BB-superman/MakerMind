@@ -42,3 +42,20 @@ test('frozen C3 board resolves repeated pad numbers and all J2 gaps',{skip:!exis
     ['A7-B6',7.879],['B5-B4A9',7.8775],['B4A9-B1A12',7.867]]);
   assert.equal(readC3PadShapes(file).sha256,board.sha256);
 });
+import {readFileSync} from 'node:fs'
+import {bindC3Copper} from './c3-pad-shapes.mjs'
+const geom=new URL('../../local-data/c3-placed-9io1bL/geometry.json',import.meta.url)
+test('real copper fixes U2 direction and keeps unresolved J2/U1 manufacturing constraints',
+ {skip:!existsSync(file)||!existsSync(geom)},()=>{
+ const original=JSON.parse(readFileSync(geom))
+ const source=readC3PadShapes(file)
+ const result=bindC3Copper(original,source)
+ const gaps=result.nativeCopper.gaps.filter(g=>g.assigned)
+ assert.equal(gaps.length,10)
+ assert.equal(gaps.filter(g=>g.ref==='U1').length,3)
+ const pin=g=>g.footprints.find(f=>f.ref==='U2').pads.find(p=>p.num==='2')
+ assert.equal(pin(original).angle,0)
+ assert.equal(pin(result).angle,90)
+ pin(original).net='WRONG'
+ assert.throws(()=>bindC3Copper(original,source),/net mismatch/)
+})

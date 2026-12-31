@@ -1,4 +1,5 @@
-import {mkdirSync,mkdtempSync,readFileSync,writeFileSync} from "node:fs";
+import {bindC3Copper,readC3PadShapes} from "./c3-pad-shapes.mjs";
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {generateCandidates} from "./placement-v2.mjs";
 import {placeC3} from "./c3-placement.mjs";
@@ -7,14 +8,18 @@ import {escapeReview,nativePadReview} from "./c3-escape-review.mjs";
 import {c3Digest,c3MmInput,c3MilOutput,c3RouteSource,c3AntennaConflicts} from "./c3-mm-adapter.mjs";
 
 export function runC3Candidate(design,geometry,placement,work,options,runPcbLoop){
-  const {board,rules,limitations}=c3MmInput(design,geometry,placement,options);
+  const measured=options.nativePcb?bindC3Copper(geometry,readC3PadShapes(options.nativePcb)):geometry;
+  const {board,rules,limitations}=c3MmInput(design,measured,placement,options);
+  const internalPads=measured.nativeCopper?.gaps??[];
+  for(const gap of internalPads.filter(g=>g.gapMil<=0))
+    limitations.push({code:"footprintContact",...gap});
   const checkpointDir=join(work,"pcb-loop");
   const loop=runPcbLoop({board,rules,checkpointDir,signal:options.signal});
   const {diagnostic,candidates,rejected,dir}=loop;
   const alternatives=loop.winner?[loop.winner,...candidates.filter(c=>c!==loop.winner&&c.rating?.passed)]:[];
   const antenna=alternatives.map(c=>({id:c.id,conflicts:c3AntennaConflicts(c.board,placement.antennaKeepoutMil)}));
   const winner=limitations.length?null:alternatives.find((_,i)=>!antenna[i].conflicts.length);
-  const report={checkpointDir:dir??checkpointDir,rules,limitations,rejected,diagnostic:diagnostic?
+  const report={internalPads,nativeSha256:measured.nativeCopper?.sha256,checkpointDir:dir??checkpointDir,rules,limitations,rejected,diagnostic:diagnostic?
     {id:diagnostic.id,issues:diagnostic.issues,diagnosis:diagnostic.diagnosis}:null,winner:winner?.id??null,
     candidates:candidates.map(c=>c.id),antenna,productionEligible:false};
   writeFileSync(join(work,"pcb-loop.json"),JSON.stringify(report,null,2));
@@ -48,7 +53,9 @@ export async function buildC3Placement(service,src,options={}){
   mkdirSync(service.root,{recursive:true});
   const work=mkdtempSync(join(service.root,"c3-placed-"));
   const {runPcbLoop}=await import("./pcb-loop.mjs");
-  const attempt=runC3Candidate(design,geometry,result,work,options,runPcbLoop);
+  const pcb=join(src,design.name+".eprj3","pcb","PCB1.epcb2");
+  const attempt=runC3Candidate(design,geometry,result,work,
+    {...options,nativePcb:existsSync(pcb)?pcb:undefined},runPcbLoop);
   result=attempt.placement;
   const offline=attempt.report;
   design.pcb={mode:"placed-only",place:result.place};

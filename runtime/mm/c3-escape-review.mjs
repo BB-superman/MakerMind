@@ -65,6 +65,6 @@ export function padSummary(review,failedNets){
     groups.set(f.ref,row);
   }
   const parts=[...groups.values()].sort((a,b)=>Number(b.related)-Number(a.related)||b.count-a.count);
-  return "封装内焊盘包络间距低于 "+review.gapMil+" mil，待复核 "+review.findings.length+" 对。"+
+  return "封装内焊盘包络间距低于 "+review.gapMil+" mil，仅记录封装几何，不计作原生 DRC 错误，共 "+review.findings.length+" 对。"+
     parts.map(p=>[p.ref,p.lcsc||p.model,p.count+" 对",p.pins.join("/")+" 为 "+p.envelopeGapMil+" mil"].filter(Boolean).join(" ")).join("。")+"。";
 }

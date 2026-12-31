@@ -344,3 +344,21 @@ test('measured return outside declared plane layers rejected',()=>{
   rules.planes.G.layers=[1];
   assert.deepEqual(codes(run('final')),['planeReturnEvidence']);
 });
+
+test('library pad spacing never exempts touching pads or tracks',()=>{
+  const {board,rules,run}=example()
+  board.tracks=[]
+  board.pads=board.pads.slice(0,2)
+  const [a,b]=board.pads
+  a.id='x'
+  b.id='y'
+  b.y=4.1
+  assert.ok(codes(run('placement')).includes('minClearance'))
+  rules.libraryPadPairs=[{ref:a.ref,ids:['x','y'],gapMil:3.937,source:'native'}]
+  assert.ok(!codes(run('placement')).includes('minClearance'))
+  b.y=4
+  assert.ok(codes(run('placement')).includes('minClearance'))
+  b.y=4.1
+  board.tracks=[{x1:2,x2:4,y1:3.55,y2:3.55,layer:1,width:.3,net:'G'}]
+  assert.ok(codes(run()).includes('minClearance'))
+})

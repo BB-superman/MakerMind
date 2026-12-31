@@ -88,8 +88,11 @@ function inside([x,y],polygon) {
   return hit;
 }
 export function usbClearance({pads}) {
-  const usb=pads.filter(p=>p.ref==='J2').sort((a,b)=>a.center[0]-b.center[0]);
-  if(usb.length!==16) throw Error('Expected 16 J2 copper pads');
+  if(pads.filter(p=>p.ref==='J2').length!==16) throw Error('Expected 16 J2 copper pads');
+  return footprintClearance({pads},'J2');
+}
+export function footprintClearance({pads},ref) {
+  const usb=pads.filter(p=>p.ref===ref).sort((a,b)=>a.center[0]-b.center[0]);
   const conflicts=[];
   for(const [i,a] of usb.entries()) for(const b of usb.slice(i+1)) {
     if(a.net&&a.net===b.net) continue;
@@ -102,3 +105,27 @@ export function usbClearance({pads}) {
   return conflicts;
 }
 
+
+// Match repeated pin names by their native local origin before applying copper offsets.
+export function bindC3Copper(geometry,native) {
+  const remaining=new Set(native.pads)
+  const result=structuredClone(geometry)
+  for(const f of result.footprints) for(const p of f.pads) {
+    const matches=[...remaining].filter(q=>q.ref===f.ref && q.pin===String(p.num) &&
+      Math.hypot(q.origin[0]-p.at[0],q.origin[1]-p.at[1])<.01)
+    if(matches.length!==1) throw Error('Unmatched native pad '+f.ref+'.'+p.num)
+    const [q]=matches
+    remaining.delete(q)
+    if((p.net==='NC'?'':p.net??'')!==(q.net??'')) throw Error('Native net mismatch '+f.ref+'.'+p.num)
+    if(q.type==='RECT'){
+      const [a,b,c]=q.vertices
+      const span=(v,w)=>Math.hypot(v[0]-w[0],v[1]-w[1])
+      Object.assign(p,{at:q.center,width:span(a,b),height:span(b,c),
+        angle:Math.round(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI*1e6)/1e6})
+    }
+  }
+  if(remaining.size)throw Error('Unmapped native copper')
+  const gaps=result.footprints.flatMap(({ref})=>footprintClearance(native,ref).map(g=>({ref,...g})))
+  result.nativeCopper={sha256:native.sha256,gaps}
+  return result
+}

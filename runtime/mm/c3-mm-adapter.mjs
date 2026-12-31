@@ -86,6 +86,21 @@ export function c3MmInput(design,geometry,placement,{locked={},constraints=place
     netRules:{BOOT:{kind:"signal"},...constraints.netRules},thermalPairs:constraints.thermalPairs??[],
     access:constraints.access??[],alignmentGroups:constraints.alignmentGroups??[],criticalPairs:constraints.criticalPairs??[],
     highSpeed:constraints.highSpeed??[],differentialPairs:constraints.differentialPairs??[],supplies:constraints.supplies??[]};
+  // Board clearance applies to routed copper. Preserve only measured, separated
+  // library pad pairs in this frozen input, never tracks or overlapping pads.
+  if(geometry.nativeCopper){
+    rules.libraryPadPairs=geometry.nativeCopper.gaps.flatMap(({ref,pins,gapMil})=>{
+      const ids=pins.map(pin=>pads.filter(p=>p.ref===ref&&p.pin===pin));
+      if(!(gapMil>0)||!byRef.get(ref)?.lcsc||ids.some(a=>a.length!==1))return [];
+      return [{ref,ids:ids.map(a=>a[0].id),gapMil,source:geometry.nativeCopper.sha256}];
+    });
+  }
+  // Same mechanical constraint as c3-placement compact USB anchor.
+  if(entryRef==="J2" && byRef.get(entryRef).lcsc==="C165948" &&
+    design.board.width===1600 && design.board.height===1350 &&
+    placement.place.J2.join(",")==="800,180.5,0")
+    rules.bodyOverhangs=[{ref:entryRef,side:"top",angle:0,maxMm:mm(26),
+      minPadEdgeMm:mm(12),source:"c3-placement.mjs compact C165948"}];
   return {board,rules,limitations};
 }
 

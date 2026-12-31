@@ -55,6 +55,25 @@ def relief(pad, settings):
     return ring.difference(union_all(arms)), [arm.intersection(shoulder) for arm in arms]
 
 
+def check_contacts(readback, planes, stats, report, before_fill=False):
+    for obj in readback:
+        if obj["kind"] != "via" and not (obj["kind"]=="pad" and len(obj["layers"])>1):
+            continue
+        net = obj["net"]
+        if before_fill and obj["net"] in planes:
+            continue
+        required = planes.get(net, {}).get("layers", obj["layers"])
+        contact = []
+        for side in required:
+            matches = [o for o in readback if o is not obj and o["net"]==net and side in o["layers"]
+                       and o["shape"].intersection(obj["shape"]).area>EPS]
+            if matches:
+                contact.append(side)
+        stats["contacts"].append(dict(id=obj["id"], net=net, layers=contact))
+        if set(contact)!=set(required):
+            report("barrelContact", net, contact, required, "镀孔缺少同网铜接触", obj)
+
+
 def plan(board, rules):
     result = dict(board=deepcopy(board), issues=[], measurements=dict(
         stitches=[], thermal=[], contacts=[], transitions=[], removedIslands=[],
@@ -85,6 +104,15 @@ def plan(board, rules):
             at=[obj["x"], obj["y"]] if "x" in obj else None, reason=reason,
             repair="复核实际铜形和工艺约束后重新规划"))
 
+    # Verify actual pad connectivity after track cleanup, even for direct
+    # planner callers. A successful path search alone is insufficient.
+    pre = measure(candidate, rules, "prePour")
+    if any(i["code"] == "open" for i in pre["issues"]):
+        result["issues"] = pre["issues"]
+        _, _, bare = conductors(candidate, rules, "prePour", lambda *a, **k: None)
+        check_contacts(bare, planes, stats, report, before_fill=True)
+        result["deferredPlanes"] = list(planes)
+        return result
     raw, holes, _ = conductors(candidate, rules, "prePour", report)
     outline = box(edge, edge, board["width"]-edge, board["height"]-edge)
     keepouts = [(k["layers"], Polygon(k["outer"])) for k in rules.get("copperKeepouts", [])]
@@ -264,20 +292,7 @@ def plan(board, rules):
         for group in islands(readback, net):
             if any(o["kind"]=="pad" and o["id"]==plane["anchor"] for o in group):
                 anchored.update(o["id"] for o in group if o["kind"]=="via")
-    for obj in readback:
-        if obj["kind"] != "via" and not (obj["kind"]=="pad" and len(obj["layers"])>1):
-            continue
-        net = obj["net"]
-        required = planes.get(net, {}).get("layers", obj["layers"])
-        contact = []
-        for side in required:
-            matches = [o for o in readback if o is not obj and o["net"]==net and side in o["layers"]
-                       and o["shape"].intersection(obj["shape"]).area>EPS]
-            if matches:
-                contact.append(side)
-        stats["contacts"].append(dict(id=obj["id"], net=net, layers=contact))
-        if set(contact)!=set(required):
-            report("barrelContact", net, contact, required, "镀孔缺少同网铜接触", obj)
+    check_contacts(readback, planes, stats, report)
     for v in base_vias:
         if v["net"] in planes:
             continue

@@ -56,7 +56,7 @@ export function routeOffline(input,constraints,options={}){
  const planes=Object.keys(rules.planes)
  const copper=planes.length&&!failed.length?planCopper(prePour,rules):
   {board:prePour,issues:[]}
- const deferredPlanes=failed.length?planes:[]
+ const deferredPlanes=failed.length?planes:(copper.deferredPlanes??[])
  const findings=[...issues,...failed,...constraintsFailed,...cleaned.issues,...copper.issues]
  return {...routed,rules,prePour,board:copper.board,feedback,changes:cleaned.changes,
   issues:findings,copper:copper.measurements,branches,deferredPlanes,

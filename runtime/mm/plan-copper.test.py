@@ -38,6 +38,20 @@ class PlannerTest(unittest.TestCase):
     def run_plan(self):
         return plan(self.board,self.rules)
 
+    def test_signal_and_power_must_connect_before_any_plane_or_stitch(self):
+        for net in ("SCL", "3V3"):
+            with self.subTest(net=net):
+                board=deepcopy(self.board)
+                board["pads"].extend([pad("A",4,7,1,net),pad("B",14,7,1,net)])
+                board["tracks"]=[dict(net=net,layer=1,width=.3,x1=4,y1=7,x2=10,y2=7)]
+                r=plan(board,self.rules)
+                self.assertEqual(r["deferredPlanes"],["G"])
+                self.assertEqual(r["board"],board)
+                self.assertEqual(r["measurements"]["stitches"],[])
+                self.assertEqual([(i["net"],i["code"]) for i in r["issues"]],[(net,"open")])
+                board["tracks"][0]["x2"]=14
+                self.assertTrue(plan(board,self.rules)["board"]["pours"])
+
     def test_cli_real_polygons_and_single_anchor_stitch(self):
         raw=json.dumps(dict(board=self.board,rules=self.rules))
         out=subprocess.run([sys.executable,"-I","-X","utf8",str(script)],input=raw,encoding="utf8",

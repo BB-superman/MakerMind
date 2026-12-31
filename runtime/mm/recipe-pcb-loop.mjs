@@ -142,7 +142,7 @@ export async function runRecipePcb({design,geometry,checkpointDir,signal,host,ca
   mkdirSync(checkpointDir,{recursive:true});
   const report=join(checkpointDir,"recipe-pcb.json");
   const info={report,productionEligible:false,nativeVerified:false,pending:[]};
-  let route,selected;
+  let route,selected,reviewInput;
   try{
     const {board,rules,pending}=recipePcbInput(design,geometry,{host,carrier,lockedRefs});
     info.placement=rules.locks.length===board.parts.length?"fixed":"constrained";
@@ -176,6 +176,7 @@ export async function runRecipePcb({design,geometry,checkpointDir,signal,host,ca
       info.message="地铜候选已单独保留，原生铺铜及回读待完成";
     }else{
       route=explicitRoute(winner.board);
+      reviewInput={reference,checkpointDir,previous:winner.board};
       info.status="explicit";
       info.message="显式走线候选待官方构建和回读";
     }
@@ -186,7 +187,33 @@ export async function runRecipePcb({design,geometry,checkpointDir,signal,host,ca
     info.message="PCB 离线规划不可用："+error.message;
   }
   writeFileSync(report,JSON.stringify(info,null,2));
-  return {info,route,selected};
+  return {info,route,selected,reviewInput};
+}
+
+// Evaluate the exact route sent to the writer, including every changed retry.
+// Keep the frozen placement inventory and never rebase it on a model proposal.
+export async function reviewRecipeRoute(loop,design,geometry,{cfg,requirements,signal,cacheDir,recipe}){
+  const {reference,checkpointDir,previous}=loop.reviewInput;
+  const {board}=recipePcbInput(design,geometry);
+  board.revision=reference.revision;
+  const {reviewCycle}=await import("./review-cycle.mjs");
+  const result=await reviewCycle({board,reference,checkpointDir,cfg,requirements,signal,cacheDir,
+    stage:"prePour",previous,schematic:design.sch&&Object.keys(design.sch).length?design.sch:undefined,
+    references:[{recipe,parts:design.parts.map(({id,symbol,value})=>({id,symbol,value}))},
+      "H4.3 布线与通道","MM-R-77c307c214c7ec30 焊盘铜形连通"]});
+  const {status,dir,digest,history}=result;
+  const last=history.at(-1).review;
+  loop.info.review={status,dir,digest,rounds:history.length,limitations:last.limitations};
+  writeFileSync(loop.info.report,JSON.stringify(loop.info,null,2));
+  if(status!=="reviewed"){
+    const error=Error("独立工程复评未通过，"+(last.limitations[0]??status)+"。诊断记录 "+dir);
+    error.code="MM_REVIEW_PENDING";
+    error.pcbLoop=loop.info;
+    throw error;
+  }
+  if(history.length>1)Object.assign(design.pcb,explicitRoute(result.board));
+  loop.reviewInput.previous=result.board;
+  return loop.info.review;
 }
 
 // The legacy official writer accepts only explicit traces. Passing the

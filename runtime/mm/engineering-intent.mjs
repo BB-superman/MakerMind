@@ -65,6 +65,8 @@ export function planBoardDesign(board,input={}){
   if(i<0)criticalPairs.push(pair)
   else criticalPairs[i]=pair
  }
+ engineering.electrical=planCriticalLoops(board,{...rules,criticalPairs},relations)
+ engineering.unresolved=[...relations.unresolved,...mechanical.unresolved,...engineering.electrical.unresolved]
  return {...rules,engineering,criticalPairs,keepouts:mechanical.keepouts,access:mechanical.access,
   routeKeepouts:mechanical.routeKeepouts,copperKeepouts:mechanical.copperKeepouts}
 }

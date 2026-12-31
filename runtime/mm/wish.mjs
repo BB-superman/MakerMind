@@ -1,5 +1,5 @@
 import {scoreLayout} from "./layout-score.mjs";
-import {runRecipePcb,requireExplicitRoute} from "./recipe-pcb-loop.mjs";
+import {runRecipePcb,requireExplicitRoute,reviewRecipeRoute} from "./recipe-pcb-loop.mjs";
 import {checkReferenceCircuit} from "./circuit-references.mjs";
 import {recommendBench} from "./functional-wish.mjs";
 import { previewOnlineParts } from "./online-parts.mjs";
@@ -973,6 +973,9 @@ export class WishService {
             sch: prepared.skeleton.sch,
             pcb: { ...prepared.skeleton.pcb, ...route },
           }, draft.marker.name);
+          publish({stage:"building",projectName:draft.marker.name,attempt,message:"正在独立复评 PCB 视图、网表与工程约束"});
+          await reviewRecipeRoute(pcbLoop,design,prepared.geometry,{cfg,requirements:wish,signal,
+            recipe:plan.recipe,cacheDir:join(this.root,".pcb-loop","review-cache")});
           mkdirSync(attemptRoot, { recursive: true });
           writeFileSync(designPath, JSON.stringify(design, null, 2), "utf8");
           const layoutScore=await scoreLayout(design,prepared.geometry,attemptRoot,signal,undefined,
@@ -1060,6 +1063,7 @@ export class WishService {
         } catch (error) {
           const canRepair =
             attempt < 3 &&
+            error?.code !== "MM_REVIEW_PENDING" &&
             !signal.aborted &&
             error?.code !== "MM_MODEL_REFUSED" &&
             error?.code !== "ABORT_ERR";

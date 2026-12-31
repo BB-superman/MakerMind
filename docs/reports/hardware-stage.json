@@ -1,6 +1,6 @@
 {
-  "stage": "R5",
-  "state": "独立上下文工程复评与证据核实",
+  "stage": "R6",
+  "state": "智能布局引擎 V3 与自适应板框",
   "sequence": [
     "H2",
     "H3",
@@ -189,6 +189,12 @@
       "独立评价": {
         "file": "docs/reports/r4-review.md",
         "sha256": "aae355a6238bf06de5214c7145019b9bd5af06eca45edcf8fa58130e00dd1973"
+      }
+    },
+    "R5": {
+      "AI 复评": {
+        "file": "docs/reports/r5-review.md",
+        "sha256": "882ac1f6e72a1d9edd13d27fec3afcd25bc06af7b8a8abdf84a9784afa1744b1"
       }
     }
   },

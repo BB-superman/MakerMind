@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
 import {mkdtempSync,rmSync,readFileSync,writeFileSync,mkdirSync} from "node:fs";
-import {recipePcbInput,runRecipePcb,requireExplicitRoute,selectedGeometry} from "./recipe-pcb-loop.mjs";
+import {recipePcbInput,runRecipePcb,requireExplicitRoute,selectedGeometry,reviewRecipeRoute} from "./recipe-pcb-loop.mjs";
 import {transformPart} from "./placement-transform.mjs";
 import {WishService} from "./wish.mjs";
 import {buildCarrier} from "./carrier.mjs";
@@ -67,6 +67,30 @@ test("actual synthetic H7 loop routes fixed explicit copper through the adapter"
   assert.equal(info.nativeVerified,false);
   assert.equal(info.productionEligible,false);
   assert.ok(JSON.parse(readFileSync(info.evidence)).rating.passed);
+});
+
+test("review the actual writer input and reject a later unreviewed retry",async t=>{
+  const input=sample(t);
+  const loop=await runRecipePcb(input);
+  const {design,geometry}=loop.selected;
+  Object.assign(design.pcb,loop.route);
+  design.sch={nets:{SIG:["J1.1","J2.1"]}};
+  const cfg={name:"gpt_pro",model:"gpt-6.3-astra",key:"test",base:"https://review.invalid"};
+  const calls=t.mock.method(globalThis,"fetch",async(url,{body})=>{
+    const data=JSON.parse(JSON.parse(body).messages[1].content[0].text);
+    assert.equal(data.requirements,"connect");
+    assert.ok(data.tracks.length);
+    const content=JSON.stringify({findings:[],limitations:[]});
+    return Response.json({model:cfg.model,choices:[{message:{content}}]});
+  });
+  const options={cfg,requirements:"connect",recipe:"test"};
+  const result=await reviewRecipeRoute(loop,design,geometry,options);
+  assert.equal(result.status,"reviewed");
+  assert.equal(calls.mock.callCount(),5);
+  design.pcb.tracks=[];
+  await assert.rejects(reviewRecipeRoute(loop,design,geometry,{...options,cfg:null}),{code:"MM_REVIEW_PENDING"});
+  assert.equal(loop.info.review.status,"incomplete");
+  assert.notEqual(loop.info.review.digest,result.digest);
 });
 
 test("reconstruct an off-centre rotated footprint without moving the port",t=>{

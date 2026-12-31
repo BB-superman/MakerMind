@@ -37,14 +37,9 @@ export function routeOffline(input,constraints,options={}){
  const jobs=policy.jobs.filter(j=>!j.protectedNet&&!j.pair&&
   routed.failures.some(f=>f.net===j.net&&f.reason==='SEARCH_LIMIT'))
  if(jobs.length&&(options.ripLimit??3)>0&&options.retryAfterCleanup!==false){
-  const retryWith=scale=>routeTree(cleaned.board,{jobs,rules:{...rules,viaCost:(rules.viaCost??4)*scale,searchWeight:2}},
+  const retry=routeTree(cleaned.board,{jobs,rules:{...rules,viaCost:(rules.viaCost??4)*.25,searchWeight:2}},
    findPath,{signal:options.signal,ripLimit:0})
-  let retry=retryWith(.75)
-  let expanded=retry.expanded
-  if(retry.failures.length===jobs.length&&retry.failures.some(f=>f.reason==='SEARCH_LIMIT')){
-   retry=retryWith(.25)
-   expanded+=retry.expanded
-  }
+  const expanded=retry.expanded
   routed.expanded+=expanded
   const recovered=jobs.filter(j=>!retry.failures.some(f=>f.net===j.net)).map(j=>j.net)
   routed.events.push({action:'retryAfterCleanup',nets:jobs.map(j=>j.net),recovered,expanded})

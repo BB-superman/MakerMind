@@ -135,8 +135,8 @@ export function evaluateBoard({id,board,reference,stage,evidence={}}){
  checks.process=metrics.manufacturing==null?undefined:metrics.manufacturing>0;
  checks.signalsConnected=clean("open");
  checks.noShorts=clean("short");
- checks.groundConnected=clean("anchor")&&clean("missingFill")&&clean("open");
- checks.noIslands=clean("island");
+ checks.groundConnected=post?clean("anchor")&&clean("missingFill")&&clean("open"):null;
+ checks.noIslands=post?clean("island"):null;
  if(stage==="final"){
   for(const key of ["reopened","netMatch","drc","independent"]){
    const proof=evidence[key];

@@ -14,6 +14,11 @@ const compact=({measurements,...rating})=>rating
 const area=x=>x.board.width*x.board.height
 const blocking=i=>['hard','unknown'].includes(i.severity)
 export function comparePcb(a,b){
+ if(a.rating.stage!==b.rating.stage&&a.rating.fingerprint&&a.rating.fingerprint===b.rating.fingerprint){
+  // Rank diagnostic progress only. Scores from different stages are incomparable.
+  const stages=['placement','prePour','postPour','final']
+  return stages.indexOf(b.rating.stage)-stages.indexOf(a.rating.stage)
+ }
  if(a.rating.passed&&b.rating.passed&&a.rating.fingerprint===b.rating.fingerprint&&
     a.rating.stage===b.rating.stage&&a.rating.notApplicable.join()===b.rating.notApplicable.join()){
   const delta=b.rating.metrics?.services-a.rating.metrics?.services
@@ -36,6 +41,22 @@ export function pcbReference(board,input,budget){
   roles:board.parts.map(({ref,role,allowedAngles,throughHole})=>({ref,role,allowedAngles,throughHole})).sort((a,b)=>a.ref.localeCompare(b.ref))})
  delete fixed.fingerprint
  return scoringReference(board,fixed)
+}
+export function evaluateRouteResult({id,reference,placement,result}){
+ const evaluate=(stage,board)=>compact(evaluateBoard({id,board,stage,reference}))
+ const prePour=result.prePour?evaluate('prePour',result.prePour):null
+ const deferredPlanes=result.deferredPlanes??[]
+ const post=prePour!=null&&!deferredPlanes.length
+ const rating=post?evaluate('postPour',result.board):{...(prePour??placement)}
+ const issues=[...rating.issues,...result.issues,...(post?prePour.issues.filter(blocking):[]),
+  ...(prePour?placement.issues.filter(blocking):[])]
+ if(!post||!placement.passed||!prePour.passed||result.blocked||issues.some(blocking)){
+  rating.passed=false
+  rating.gatesPassed=false
+  rating.blockers=[...new Set([...rating.blockers,...issues.filter(blocking).map(i=>i.code),
+   ...(deferredPlanes.length?['pourDeferred']:[])])]
+ }
+ return {prePour,rating,issues,deferredPlanes}
 }
 export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePath}){
  signal?.throwIfAborted()
@@ -72,16 +93,8 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
   const placement=evaluate('placement',base)
   const result=placement.passed?routeOffline(base,r,route):{board:base,issues:[],expanded:0}
   signal?.throwIfAborted()
-  const prePour=result.prePour?evaluate('prePour',result.prePour):null
-  const rating=evaluate('postPour',result.board)
-  const issues=[...rating.issues,...result.issues,...placement.issues.filter(blocking),
-   ...(prePour?.issues??[]).filter(blocking)]
-  if(!placement.passed||!prePour?.passed||result.blocked||issues.some(blocking)){
-   rating.passed=false
-   rating.gatesPassed=false
-   rating.blockers=[...new Set([...rating.blockers,...issues.filter(blocking).map(i=>i.code)])]
-  }
-  const record={id,layout:layout.id,base,board:result.board,rating,issues,placement,prePour,
+  const {prePour,rating,issues,deferredPlanes}=evaluateRouteResult({id,reference,placement,result})
+  const record={id,layout:layout.id,base,board:result.board,rating,issues,placement,prePour,deferredPlanes,
    algorithms:{...placementEvidence,congestion:result.congestion,corridors:result.copper?.corridors,branches:result.branches},
    expanded:result.expanded??0,feedback:result.feedback,changes:result.changes,events:result.events,
    diagnosis:diagnoseFailures({issues}),productionEligible:false}
@@ -93,7 +106,7 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
   const saved=resume.best
   if(!initial.some(c=>c.id===saved.id)||!placements.some(p=>p.id===saved.layout)||
    geometryDigest(saved.board)!==saved.rating.digest)throw Error('检查点与当前候选不一致')
-  const checked=evaluateBoard({id:saved.id,board:saved.board,stage:'postPour',reference})
+  const checked=evaluateBoard({id:saved.id,board:saved.board,stage:saved.rating.stage,reference})
   if(saved.rating.passed&&!checked.passed)throw Error('恢复时复核未通过')
  }
  const candidates=initial.map(initial=>repairOffline({initial,signal,dir:join(dir,initial.id),
@@ -115,13 +128,13 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
    return run(selected,best.id,action,issue)
   }}))
  candidates.sort(comparePcb)
- const winner=candidates.find(c=>c.rating.passed)??null
+ const winner=candidates.find(c=>c.rating.stage==='postPour'&&c.rating.passed)??null
  const diagnostic=winner?null:candidates[0]??null
  const comparisons=candidates.slice(1).map(c=>({from:c.id,to:candidates[0].id,
   ...issueDelta(c.issues,candidates[0].issues)}))
  const result={reference,candidates,winner,diagnostic,rejected,comparisons,dir,productionEligible:false}
  exportStrategyEvidence(join(dir,'summary.json'),{reference,comparisons,
   selected:winner?.id??null,diagnostic:diagnostic?.id??null,rejected,
-  candidates:candidates.map(({id,layout,rating,history,issues,algorithms})=>({id,layout,rating,history,issues,algorithms}))})
+  candidates:candidates.map(({id,layout,rating,history,issues,algorithms,deferredPlanes})=>({id,layout,rating,history,issues,algorithms,deferredPlanes}))})
  return result
 }

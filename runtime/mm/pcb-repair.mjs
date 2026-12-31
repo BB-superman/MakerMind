@@ -36,6 +36,13 @@ export function issueDelta(before,after){
  return {added,resolved:remaining,retained}
 }
 export function mayAdopt(before,after,delta){
+ // A repair completing the last signal must independently clear both gates.
+ // Never compare scores across a stage transition.
+ if(before.rating.stage==='prePour'&&after.rating.stage==='postPour'){
+  return !!before.rating.fingerprint&&before.rating.fingerprint===after.rating.fingerprint&&
+   after.prePour?.fingerprint===before.rating.fingerprint&&after.prePour.passed&&
+   after.rating.passed&&after.rating.checks?.locks===true&&!delta.added.some(hard)
+ }
  if(before.rating.fingerprint!==after.rating.fingerprint||before.rating.stage!==after.rating.stage||
   JSON.stringify(before.rating.notApplicable)!==JSON.stringify(after.rating.notApplicable)||
   !before.rating.fingerprint||after.rating.checks?.locks!==true||delta.added.some(hard))return false

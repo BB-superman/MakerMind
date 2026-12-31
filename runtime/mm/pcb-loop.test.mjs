@@ -5,8 +5,8 @@ import {join} from 'node:path'
 import {mkdtempSync,readFileSync,mkdirSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {verifyNativeBoard} from './design-loop.mjs'
-import {runPcbLoop,pcbReference} from './pcb-loop.mjs'
-import {repairOffline,resumeCheckpoint,problemId,actionsFor} from './pcb-repair.mjs'
+import {runPcbLoop,pcbReference,comparePcb} from './pcb-loop.mjs'
+import {repairOffline,resumeCheckpoint,problemId,actionsFor,mayAdopt} from './pcb-repair.mjs'
 const rules={layers:2,minWidth:.2,minEdge:.2,minClearance:.2,minAssembly:.2,minDrill:.2,minAnnular:.1,
  planes:{},highSpeed:[],differentialPairs:[],supplies:[],thermalPairs:[],alignmentGroups:[],access:[],locks:[],keepouts:[],
  fixedSize:{width:12,height:8}}
@@ -75,6 +75,36 @@ test('plane-only terminals require real fill, routing weights are excluded',asyn
  const empty=evaluateBoard({board,reference:result.reference,stage:'postPour'})
  assert.equal(empty.passed,false)
  assert.ok(empty.issues.some(i=>i.code==='missingFill'))
+})
+test('failed signals defer plane checks without creating islands or a winning candidate',()=>{
+ const board=input()
+ board.pads.push(...board.pads.map(p=>({...p,pin:2,y:5,net:'GND'})))
+ const result=runPcbLoop({board,rules:{...rules,powerEntryRef:'R0',maxExpanded:80,
+  routeKeepouts:[{x:6,y:4,width:2,height:8}]},budget:{repairLimit:0}})
+ assert.equal(result.winner,null)
+ const d=result.diagnostic
+ assert.equal(d.rating.stage,'prePour')
+ assert.equal(d.rating.checks.groundConnected,null)
+ assert.equal(d.rating.checks.noIslands,null)
+ assert.deepEqual(d.deferredPlanes,['GND'])
+ assert.ok(d.issues.some(i=>i.code==='open'&&i.net==='S'))
+ assert.ok(!d.issues.some(i=>['island','missingFill','returnCorridor'].includes(i.code)||i.net==='GND'))
+ assert.equal(d.rating.passed,false)
+ const report=JSON.parse(readFileSync(join(result.dir,'summary.json')))
+ assert.deepEqual(report.candidates[0].deferredPlanes,['GND'])
+})
+test('a completed repair must pass both stages and cannot win by cross-stage score',()=>{
+ const before={rating:{stage:'prePour',fingerprint:'input',passed:false,score:100}}
+ const after={rating:{stage:'postPour',fingerprint:'input',passed:true,checks:{locks:true},score:40},
+  prePour:{fingerprint:'input',passed:true}}
+ assert.ok(comparePcb(after,before)<0)
+ assert.ok(mayAdopt(before,after,{added:[]}))
+ assert.ok(!mayAdopt(before,after,{added:[{severity:'hard',code:'short'}]}))
+ after.prePour.passed=false
+ assert.ok(!mayAdopt(before,after,{added:[]}))
+ after.prePour.passed=true
+ after.rating.passed=false
+ assert.ok(!mayAdopt(before,after,{added:[]}))
 })
 const open=(net,at)=>({net,at,code:'open',severity:'hard'})
 const candidate=(...issues)=>({board:input(),issues,id:'compact',rating:{score:20,passed:false,

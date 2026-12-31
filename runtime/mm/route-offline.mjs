@@ -53,10 +53,12 @@ export function routeOffline(input,constraints,options={}){
  const feedback=routed.failures.map(({net,refs,at,reason,expanded,blockers,blockedTerminals,repair})=>
   ({net,refs,at,reason,expanded,blockers,blockedTerminals,repair}))
  options.signal?.throwIfAborted()
- const copper=Object.keys(rules.planes).length&&!failed.length?planCopper(prePour,rules):
+ const planes=Object.keys(rules.planes)
+ const copper=planes.length&&!failed.length?planCopper(prePour,rules):
   {board:prePour,issues:[]}
+ const deferredPlanes=failed.length?planes:[]
  const findings=[...issues,...failed,...constraintsFailed,...cleaned.issues,...copper.issues]
  return {...routed,rules,prePour,board:copper.board,feedback,changes:cleaned.changes,
-  issues:findings,copper:copper.measurements,branches,
+  issues:findings,copper:copper.measurements,branches,deferredPlanes,
   blocked:findings.some(i=>i.severity==='hard'||i.severity==='unknown'),productionEligible:false}
 }

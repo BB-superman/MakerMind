@@ -50,6 +50,13 @@ test('bounded cleanup retry escapes a top layer barrier without relaxing geometr
  assert.ok(r.board.tracks.every(t=>t.layer===2||Math.max(t.x1,t.x2)<4.5||Math.min(t.x1,t.x2)>5.5))
  const protectedResult=routeOffline(b,{...limits,protectedNets:['X']})
  assert.ok(!protectedResult.events.some(e=>e.action==='retryAfterCleanup'))
+ const alternate=routeOffline(b,{...limits,gridMm:.27,maxExpanded:140})
+ const passes=alternate.events.filter(e=>e.action==='retryAfterCleanup')
+ assert.deepEqual(passes.map(e=>e.recovered),[[],['X']])
+ assert.equal(passes[1].gridMm,.27*1.2)
+ assert.ok(passes.every(e=>e.expanded<=140))
+ assert.deepEqual(alternate.failures,[])
+ assert.equal(alternate.rules.minClearance,rules.minClearance)
 })
 test('transactional displacement, restoration and protected networks',()=>{
  const b=fixture()

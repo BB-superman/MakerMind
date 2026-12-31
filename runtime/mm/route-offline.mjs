@@ -34,15 +34,18 @@ export function routeOffline(input,constraints,options={}){
  let cleaned=cleanRoutes(routed.board,cleanupRules,legs)
  // Compaction frees channels. Retry only exhausted, ordinary nets against
  // this fixed copper inventory. No displacement and no partial net commits.
- const jobs=policy.jobs.filter(j=>!j.protectedNet&&!j.pair&&
+ let jobs=policy.jobs.filter(j=>!j.protectedNet&&!j.pair&&
   routed.failures.some(f=>f.net===j.net&&f.reason==='SEARCH_LIMIT'))
- if(jobs.length&&(options.ripLimit??3)>0&&options.retryAfterCleanup!==false){
-  const retry=routeTree(cleaned.board,{jobs,rules:{...rules,viaCost:(rules.viaCost??4)*.25,searchWeight:2}},
+ const grid=rules.gridMm??.25
+ for(const gridMm of [grid,grid*1.2]){
+  if(!jobs.length||(options.ripLimit??3)<=0||options.retryAfterCleanup===false)break
+  const retry=routeTree(cleaned.board,{jobs,rules:{...rules,gridMm,viaCost:(rules.viaCost??4)*.25,searchWeight:2}},
    findPath,{signal:options.signal,ripLimit:0})
   const expanded=retry.expanded
   routed.expanded+=expanded
   const recovered=jobs.filter(j=>!retry.failures.some(f=>f.net===j.net)).map(j=>j.net)
-  routed.events.push({action:'retryAfterCleanup',nets:jobs.map(j=>j.net),recovered,expanded})
+  routed.events.push({action:'retryAfterCleanup',gridMm,nets:jobs.map(j=>j.net),recovered,expanded})
+  jobs=jobs.filter(j=>retry.failures.some(f=>f.net===j.net&&f.reason==='SEARCH_LIMIT'))
   if(recovered.length){
    const next=cleanRoutes(retry.board,{...cleanupRules,protectedNets:[...rules.protectedNets,
     ...policy.jobs.filter(j=>!recovered.includes(j.net)).map(j=>j.net)]},retry.legs)

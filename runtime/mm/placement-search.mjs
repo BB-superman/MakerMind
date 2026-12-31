@@ -39,7 +39,7 @@ function sample(frames,n){
 export function generatePlacements(board,input={},options={}){
  const {signal,frameLimit=8,limit=16,grid=7,feedback=[]}=options
  signal?.throwIfAborted()
- const graph=placementGraph(board,input)
+ const graph=input.engineering?.relations??placementGraph(board,input)
  const rules=placementIntent(board,input,graph)
  rules.locks=[...(input.locks??[])]
  for(const p of board.parts.filter(p=>p.locked)){
@@ -59,6 +59,7 @@ export function generatePlacements(board,input={},options={}){
  const groups=new Map(alignmentGroups.flatMap(g=>g.refs.map(r=>[r,g])))
  const budget={frameLimit,limit,grid}
  const fail=reason=>Object.keys(profiles).map(id=>({id,budget,feasible:false,reason,board:null}))
+ if(input.engineering?.conflicts?.length)return fail('engineering_conflict')
  if(board.parts.some(p=>p.locked&&(['x','y','layer'].some(k=>p[k]!==locked.get(p.ref)[k])||
   (p.angle??0)!==(locked.get(p.ref).angle??0))))return fail('conflicting_lock')
  if(['tracks','vias','pours'].some(k=>board[k]?.length))return fail('requires_unrouted_input')

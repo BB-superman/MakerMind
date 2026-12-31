@@ -2,7 +2,7 @@ import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {mkdirSync,mkdtempSync} from 'node:fs'
 import {scoringReference,evaluateBoard,geometryDigest} from './board-evaluation.mjs'
-import {placementIntent} from './placement-intent.mjs'
+import {planBoardDesign} from './engineering-intent.mjs'
 import {routePolicy} from './route-policy.mjs'
 import {routeOffline} from './route-offline.mjs'
 import {repairOffline,issueDelta,resumeCheckpoint} from './pcb-repair.mjs'
@@ -18,13 +18,13 @@ export function comparePcb(a,b){
   area(a)-area(b)||a.expanded-b.expanded
 }
 export function pcbReference(board,input,budget){
- const rules=placementIntent(board,input)
+ const rules=planBoardDesign(board,input)
  rules.locks=[...(rules.locks??[])]
  for(const {ref,x,y,angle=0,layer,locked} of board.parts)
   if(locked&&!rules.locks.some(l=>l.ref===ref))rules.locks.push({ref,x,y,angle,layer})
  const strategy=resolveStrategies(rules)
  const normalized=routePolicy(board,rules).rules
- const fixed=buildDesignConstraints({...normalized,budget,strategyVersion:'H7',strategy,
+ const fixed=buildDesignConstraints({...normalized,budget,strategyVersion:'R3',strategy,
   maxWidth:Math.min(board.width??Infinity,rules.maxWidth??Infinity),
   maxHeight:Math.min(board.height??Infinity,rules.maxHeight??Infinity),
   roles:board.parts.map(({ref,role,allowedAngles,throughHole})=>({ref,role,allowedAngles,throughHole})).sort((a,b)=>a.ref.localeCompare(b.ref))})

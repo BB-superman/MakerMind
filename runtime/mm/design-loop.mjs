@@ -7,6 +7,8 @@ import {snapshot} from "./native-net-snapshot.mjs";
 import {compareNative} from "./native-netdiff.mjs";
 import {actionsFor,problemId,issueDelta} from "./pcb-repair.mjs";
 export {generateCandidates} from "./placement-v2.mjs";
+export {analyzeEngineeringIntent,planBoardDesign,compareEngineeringDelta} from "./engineering-intent.mjs";
+export {buildComponentRelations} from "./component-relations.mjs";
 export const {evaluateCandidate,compareCandidates}=await import(pathToFileURL(join(skillsDirectory(),"makermind-hardware","scripts","evaluator-v2.mjs")));
 const digest=data=>createHash("sha256").update(data).digest("hex");
 export function resolveStrategies({layers,lowSpeed,isolated,rf,analogGround,highCurrent,climate=false}){

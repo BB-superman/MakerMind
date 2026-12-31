@@ -58,7 +58,7 @@ function geometry(board,rules,net,start,end){
     const a=kind==="track"?[p.x1,p.y1]:xy(p),b=kind==="track"?[p.x2,p.y2]:a;
     const width=p.diameter??p.width??0;
     const rect=kind==="pad"&&!p.diameter&&p.shape!=="circle"||kind==="body"||kind==="zone";
-    const row={a,b,width,layer:p.throughHole||p.hole||p.drill?null:p.layer,kind,same:p.net===net,
+    const row={a,b,width,layer:p.throughHole||p.hole||p.drill?null:p.layer,kind,net:p.net,same:p.net===net,
       measure:rect?rectangle(p):null};
     visit(...a,...b,rect?Math.hypot(width,p.height??width)/2:width/2,k=>{
       if(!buckets.has(k))buckets.set(k,[]);
@@ -96,7 +96,11 @@ function geometry(board,rules,net,start,end){
           continue;
         }
         const d=o.measure?o.measure(line):edgeGap(line,o);
-        if(d<(o.kind==="body"?0:gap)-eps)return true;
+        if(d<(o.kind==="body"?0:gap)-eps){
+          if(!o.same&&(o.kind==="track"||o.kind==="via"))
+            rules.onCopperBlock?.(o.net,to.x,to.y,from.layer);
+          return true;
+        }
       }
     });
   };
@@ -118,6 +122,35 @@ function escape(p,dir,rules){
   const a=(dir*45-(p.angle??0))*Math.PI/180;
   return Math.min(p.width/Math.abs(Math.cos(a)),(p.height??p.width)/Math.abs(Math.sin(a)))/2+
     (rules.minEscapeMm??0);
+}
+
+// A round-ended trace touching a rectangular pin has its centre within
+// radius of that rectangle. Split this box on the pin's long axis. If each
+// half is entirely inside a foreign neighbour's clearance halo, the pin
+// cannot be reached even with a finer grid or by approaching at an angle.
+function blockedTerminal(p,pads,width,clearance){
+  const row={ref:p.ref,pin:p.pin,net:p.net,x:p.x,y:p.y,width,clearance,code:"NO_LEGAL_PAD_EXIT"};
+  const r=width/2,vertical=p.height>=p.width,theta=(p.angle??0)*Math.PI/180;
+  const c=Math.cos(theta),s=Math.sin(theta),half=Math.min(p.width,p.height)/2+r;
+  const reach=Math.max(p.width,p.height)/2+r;
+  const bounds=[];
+  for(const sign of [-1,1]){
+    let best;
+    for(const q of pads){
+      if(q.ref!==p.ref||q.net===p.net||q.layer!==p.layer||q.shape!=="rect"||
+        q.diameter||!(q.width>0&&q.height>0)||((q.angle??0)-(p.angle??0))%180!==0)continue;
+      const dx=q.x-p.x,dy=q.y-p.y,a=c*dx+s*dy,b=c*dy-s*dx;
+      const t=sign*(vertical?a:b),l=vertical?b:a;
+      if(!(t>0))continue;
+      const lateral=Math.max(0,t,half-t)-(vertical?q.width:q.height)/2;
+      const longitudinal=Math.abs(l)+reach-(vertical?q.height:q.width)/2;
+      const gap=Math.hypot(Math.max(0,lateral),Math.max(0,longitudinal))-r;
+      if(!best||gap<best.gap)best={gap,pin:q.pin};
+    }
+    if(!best||!(best.gap<clearance-eps))return row;
+    bounds.push(best);
+  }
+  return {...row,blockingPins:bounds.map(b=>b.pin),maxPossibleGapMm:Math.max(...bounds.map(b=>b.gap))};
 }
 function output(node,net,width,diameter,drill,expanded){
   const tracks=[],vias=[];
@@ -179,18 +212,25 @@ export function findPath(board,rules,{net,start,end,width,signal,history,reject,
     if(center&&Math.max(p.width,p.height)<2*Math.min(p.width,p.height))return [p];
     const theta=(p.angle??0)*Math.PI/180;
     const options=center?[p]:[];
-    for(const [angle,span] of [[theta,p.width],[theta+Math.PI/2,p.height]]){
+    for(const [angle,span,side] of [[theta,p.width,p.height],[theta+Math.PI/2,p.height,p.width]]){
       for(const sign of [-1,1]){
         const u=sign*Math.cos(angle),v=sign*Math.sin(angle);
-        // Keep at least a quarter-radius of copper overlap, never tangency.
-        for(const offset of [0,.25,.5,.625,.75]){
-          const d=span/2+offset*width/2;
-          const q={x:round(p.x+d*u),y:round(p.y+d*v),layer:p.layer,landing:true,u,v};
-          if(!clear(q,q,width))continue;
-          if(!clear(q,{...q,x:q.x+step*u,y:q.y+step*v},width))continue;
-          options.push(q);
-          break;
+        function land(shift){
+          // Stay on the edge span, with at least a quarter-radius of overlap.
+          for(const offset of [0,.25,.5,.625,.75]){
+            const d=span/2+offset*width/2;
+            const q={x:round(p.x+d*u-shift*v),y:round(p.y+d*v+shift*u),layer:p.layer,landing:true,u,v};
+            if(!clear(q,q,width))continue;
+            if(!clear(q,{...q,x:q.x+step*u,y:q.y+step*v},width))continue;
+            options.push(q);
+            return true;
+          }
+          return false;
         }
+        // An asymmetric neighbour can seal the midpoint yet leave a usable
+        // strip at either end. Retain only the closest legal exit per flank.
+        if(!land(0)&&!center)for(const flank of [-1,1])
+          for(const f of [.25,.5,.75,1])if(land(flank*f*side/2))break;
       }
     }
     return options.sort((a,b)=>distance(a,target)-distance(b,target));
@@ -200,25 +240,37 @@ export function findPath(board,rules,{net,start,end,width,signal,history,reject,
   const roots=[start,...connected.filter(p=>p!==start&&p.net===net&&
     board.pads?.includes(p)&&allowed.includes(p.layer)&&xy(p).every(Number.isFinite))];
   const sources=roots.flatMap(p=>contacts(p,end)),targets=contacts(end,start);
-  if(!sources.length||!targets.length)return fail("NO_PATH");
+  if(!sources.length||!targets.length){
+    const result=fail("NO_PATH");
+    const sealed=[...(!sources.length?roots:[]),...(!targets.length?[end]:[])]
+      .filter(p=>p.shape==="rect"&&!p.drill&&!p.hole&&!p.throughHole&&!p.diameter&&p.width>0&&p.height>0);
+    if(sealed.length)result.blockedTerminals=sealed.map(p=>blockedTerminal(p,board.pads??[],width,rules.minClearance));
+    return result;
+  }
   const heap=[],best=new Map();
   const minRun=rules.minSegmentMm??0;
   const arrivals=new Map(targets.map(t=>[t,extension(board,net,t)]));
   const targetAt=p=>p.layer===end.layer&&targets.find(t=>distance(p,t)<eps);
   const endRun=dirs.map((_,i)=>escape(end,i,rules));
+  // Negotiated routing pays a congestion surcharge. When its frontier stalls
+  // on many nearly equivalent exits, favour progress without buying nodes or
+  // discounting physical constraints. Keep placement probes on ordinary A*.
+  let searchWeight=1;
+  const fallback=rules.searchWeight??(history?1.5:1);
+  const switchAt=Number.isFinite(fallback)&&fallback>1?Math.min(512,Math.floor(maxExpanded/4)):Infinity;
   function offer(p){
     let h=Infinity;
     for(const t of targets){
       const dx=Math.abs(p.x-t.x),dy=Math.abs(p.y-t.y);
       h=Math.min(h,Math.max(dx,dy)+(Math.SQRT2-1)*Math.min(dx,dy));
     }
-    if(p.layer!==end.layer)h+=viaCost;
     const run=p.dir>=0&&p.dir%2&&Number.isFinite(maxDiagonalMm)?p.run:
       Math.min(p.run,Math.max(p.required,endRun[p.dir]??0));
     const k=[p.x,p.y,p.layer,p.dir,round(run),p.first?p.required:0,p.first?1:0,Number.isFinite(viaLimit)?p.count:0].join();
     if(best.get(k)<=p.g+eps)return;
     best.set(k,p.g);
-    p.f=p.g+h;p.key=k;
+    p.h=h;
+    p.f=p.g+h*searchWeight+(p.layer===end.layer?0:viaCost);p.key=k;
     push(heap,p);
   }
   for(const source of sources){
@@ -227,6 +279,13 @@ export function findPath(board,rules,{net,start,end,width,signal,history,reject,
   }
   while(heap.length){
     signal?.throwIfAborted();
+    if(expanded===switchAt&&searchWeight===1){
+      searchWeight=fallback;
+      for(const q of heap.splice(0)){
+        q.f+=q.h*(searchWeight-1);
+        push(heap,q);
+      }
+    }
     const p=pop(heap);
     if(best.get(p.key)<p.g-eps)continue;
     if(expanded>=maxExpanded)return fail("SEARCH_LIMIT");

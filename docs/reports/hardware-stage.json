@@ -1,6 +1,6 @@
 {
-  "stage": "R1",
-  "state": "逐项核查 436 条来源与 426 个实施单元，R11 前暂停原生展示",
+  "stage": "R2",
+  "state": "复核冻结源码与许可，适配可复用算法，暂停原生展示",
   "sequence": [
     "H2",
     "H3",
@@ -157,6 +157,20 @@
       "错误案例": {
         "file": "docs/reports/r0-cases.json",
         "sha256": "3e800d7775f345991ce485fc81d41623592cbd85caebd9fde80b51b655b19fe1"
+      }
+    },
+    "R1": {
+      "逐项实施审计": {
+        "file": "docs/reports/r1-units.json",
+        "sha256": "92f2da51917e22517f21c1fc49c582eaf25e081e2a823ba6f34bc9b55c3cf887"
+      },
+      "核心来源复核": {
+        "file": "docs/reports/r1-core.json",
+        "sha256": "66996c9c273ce309496bbd60d3bcbe1572e587e884b19237d991e778a1a3fed3"
+      },
+      "未覆盖任务": {
+        "file": "docs/reports/r1-tasks.json",
+        "sha256": "06efab5007a3b7a6ab25f30fbdd2f059f29fc874e17720689059d6da6ef82193"
       }
     }
   },

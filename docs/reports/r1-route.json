@@ -1,0 +1,2130 @@
+[
+  {
+    "id": "MM-I-99b309a981ec",
+    "verdict": "按同网同层节点区分分支与二度折点，阈值为91°",
+    "gap": "补92°和93°边界及原生分类对照",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:190"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:175"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:113"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:83",
+      "runtime/mm/measure-routing.test.mjs:113"
+    ]
+  },
+  {
+    "id": "MM-R-135b3218f31cbfe7",
+    "verdict": "主干内部交点归为分支，未分斜接与正交",
+    "gap": "计算入射角和铜边最小角并记录仿真假设",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:193"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-I-a34ffcfa9d24",
+    "verdict": "对未拆主干识别内部接入",
+    "gap": "补端点、内部共线与斜入三组区分",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:193"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:113"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:83"
+    ]
+  },
+  {
+    "id": "MM-I-3f051b1e3220",
+    "verdict": "逐段核八方向并按层建节点，未汇总方向分布",
+    "gap": "导出逐层方向长度直方图",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:116"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:113"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:314"
+    ]
+  },
+  {
+    "id": "MM-I-62737fe5bbd6",
+    "verdict": "用叉积和点积求两出边夹角，区分锐角和直角",
+    "gap": "补交换顺序与180度折返不变量",
+    "generate": [
+      "runtime/mm/path-search.mjs:205"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:200"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:175"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:113"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:113",
+      "runtime/mm/measure-routing.test.mjs:395"
+    ]
+  },
+  {
+    "id": "MM-I-f4e677205a4a",
+    "verdict": "折点仅按分支分流，清线可保护焊盘和孔",
+    "gap": "按盘、孔、分支分层重分类事件",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:195"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:117"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:113"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:48"
+    ]
+  },
+  {
+    "id": "MM-R-e2a6d9840e447f4b",
+    "verdict": "只对两端网计算直线和实际长度之比",
+    "gap": "增加器件中心、实际引脚、路径三种距离并列",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:219"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:113"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:375"
+    ]
+  },
+  {
+    "id": "MM-G-d60d496275df66ee",
+    "verdict": "折点、碎段、斜段分项计量，回流另查",
+    "gap": "用回流中断的高整洁度样本验证不能胜出",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:167",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:201",
+      "runtime/mm/measure-copper.py:165"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:136"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:113"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:320",
+      "runtime/mm/measure-routing.test.mjs:375",
+      "runtime/mm/measure-copper.test.py:94"
+    ]
+  },
+  {
+    "id": "MM-I-3a89ef78ef65",
+    "verdict": "节点按坐标建表，未查邻格焊盘桶",
+    "gap": "增加端点空间分桶和跨格匹配",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-I-b942df748643",
+    "verdict": "连接判定支持旋转盘，未报告出盘偏心",
+    "gap": "计算局部坐标偏心及长边侧出并做旋转不变测试",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:30"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/path-search.test.mjs:116"
+    ]
+  },
+  {
+    "id": "MM-I-521f5e2348d3",
+    "verdict": "密脚沿共线段量盘外首折，非中心出线仍缺证",
+    "gap": "支持非中心接入的盘边交点与首折",
+    "generate": [
+      "runtime/mm/path-search.mjs:92"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:370"
+    ],
+    "repair": [
+      "runtime/mm/pcb-loop.mjs:53"
+    ],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:182",
+      "runtime/mm/path-search.test.mjs:77"
+    ]
+  },
+  {
+    "id": "MM-I-90b7f4e8b8d4",
+    "verdict": "同面无关线穿越按旋转体裁剪，未合并重复投影",
+    "gap": "为同一位号和网络合并重复命中",
+    "generate": [
+      "runtime/mm/path-search.mjs:75"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:338"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:136"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:113"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:158",
+      "runtime/mm/measure-routing.test.mjs:583"
+    ]
+  },
+  {
+    "id": "MM-I-5ade71d01f8c",
+    "verdict": "多端网有生成树但绕行评价仍限双端",
+    "gap": "加入多端树长基准及零分母分支",
+    "generate": [
+      "runtime/mm/route-tree.mjs:73"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:219"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:113"
+    ],
+    "test": [
+      "runtime/mm/route-offline.test.mjs:16"
+    ]
+  },
+  {
+    "id": "MM-L-0f6d5046b80d",
+    "verdict": "仅纳入同层近距平行段，无最近排除证据",
+    "gap": "空结果保留最近未纳入段和原因",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:399"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:198"
+    ]
+  },
+  {
+    "id": "MM-D-cf1b1c303353",
+    "verdict": "双向投影取较小覆盖并分网计折角，未报分位",
+    "gap": "保留缺伙伴区间和间隙分位数据",
+    "generate": [
+      "runtime/mm/route-tree.mjs:63"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:299",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:201"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:21",
+      "runtime/mm/measure-routing.test.mjs:67",
+      "runtime/mm/measure-routing.test.mjs:75"
+    ]
+  },
+  {
+    "id": "MM-R-0f2063e6235a42e1",
+    "verdict": "未见逐芯片字节组模型",
+    "gap": "按芯片、字节组和时钟域制定偏差预算",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-0befd5a60f474cbd",
+    "verdict": "可查钻孔互距和机械孔到铜，普通孔到异网焊盘缺独立量",
+    "gap": "补孔壁到异网盘边核量，拆出与本项不符的阻抗验证",
+    "generate": [],
+    "check": [
+      "runtime/mm/plan-copper.py:109",
+      "runtime/mm/plan-copper.py:115"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/plan-copper.test.py:57"
+    ]
+  },
+  {
+    "id": "MM-R-1f8138ae23be9d31",
+    "verdict": "仅核总长与同版阻抗，未计算逐层传播延时",
+    "gap": "引入叠层、分层速度及过孔延时逐段求和",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-e36806af97c10ada",
+    "verdict": "仅校核偏斜及过孔上限，未执行失配处补偿",
+    "gap": "先核扇出和过孔不对称再按端到端时延补偿",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:276",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:298"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:538"
+    ]
+  },
+  {
+    "id": "MM-K-4a953cf8386f",
+    "verdict": "可接同版阻抗与参考层缺口，未联查差分截面",
+    "gap": "关联差分对各段参考层和同版叠层实测",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:263",
+      "runtime/mm/measure-copper.py:161"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:136",
+      "runtime/mm/measure-copper.test.py:94"
+    ]
+  },
+  {
+    "id": "MM-L-857d54f7390e",
+    "verdict": "同层平行铜按端点投影扣除半线宽并合并覆盖",
+    "gap": "增加实际差分出口例外及上下游对比",
+    "generate": [
+      "runtime/mm/route-tree.mjs:63"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:56",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:60"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:21",
+      "runtime/mm/measure-routing.test.mjs:67"
+    ]
+  },
+  {
+    "id": "MM-R-1013f43fd36287c6",
+    "verdict": "多盘网断开可识别，单盘缺连与有意空脚未按原理图区分",
+    "gap": "以独立原理图未接声明核供电脚漏布",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:132"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:91"
+    ],
+    "test": [
+      "runtime/mm/measure-copper.test.py:59"
+    ]
+  },
+  {
+    "id": "MM-R-9c0d5041ada0f5ba",
+    "verdict": "同版指纹防替换，无法排除同源伪一致",
+    "gap": "建立独立输出与原始网表分源对照",
+    "generate": [],
+    "check": [
+      "runtime/mm/board-evaluation.mjs:64"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:91"
+    ],
+    "test": [
+      "runtime/mm/board-evaluation.test.mjs:24"
+    ]
+  },
+  {
+    "id": "MM-R-a3628c83beeb19eb",
+    "verdict": "保存后可解析线和孔参与几何核验，非第三方交换包",
+    "gap": "输出带板框与孔网的独立复核包",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-saved-copper.mjs:31"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:59",
+      "runtime/mm/route-c3-copy.mjs:47",
+      "runtime/mm/review-c3-routing.mjs:79"
+    ],
+    "test": [
+      "runtime/mm/c3-mm-adapter.test.mjs:141"
+    ]
+  },
+  {
+    "id": "MM-R-bd3919b71076db95",
+    "verdict": "原生脚网有比较，未拆孔网遗漏和索引过期",
+    "gap": "重开后按脚和孔位重建索引并分类",
+    "generate": [],
+    "check": [
+      "runtime/mm/native-netdiff.mjs:11"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-dab8d018e57d4076",
+    "verdict": "独立检查折角及异网铜距",
+    "gap": "接入错网且几何合规反例，独立核网表",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:202",
+      "runtime/mm/measure-copper.py:118"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:175"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:91"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:375",
+      "runtime/mm/measure-copper.test.py:44"
+    ]
+  },
+  {
+    "id": "MM-R-74d495621ffee776",
+    "verdict": "评分绑定约束摘要和版本",
+    "gap": "验证布局修改经正式流程使旧报告作废",
+    "generate": [],
+    "check": [
+      "runtime/mm/board-evaluation.mjs:64",
+      "runtime/mm/board-evaluation.mjs:68"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:91"
+    ],
+    "test": [
+      "runtime/mm/board-evaluation.test.mjs:24"
+    ]
+  },
+  {
+    "id": "MM-R-afc2cac3f102ee78",
+    "verdict": "同名分裂铜阻止候选通过，尚缺交付端复测",
+    "gap": "从交付入口验证分裂网络拒绝",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:132",
+      "runtime/mm/pcb-loop.mjs:69"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:91"
+    ],
+    "test": [
+      "runtime/mm/measure-copper.test.py:59"
+    ]
+  },
+  {
+    "id": "MM-R-05a0651d52bd7d3b",
+    "verdict": "逐网比对焊盘所在铜分量，平面网按阶段延后",
+    "gap": "补输出应接、已走线及铜面三集合差异",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:126"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:91"
+    ],
+    "test": [
+      "runtime/mm/board-evaluation.test.mjs:47"
+    ]
+  },
+  {
+    "id": "MM-R-77c307c214c7ec30",
+    "verdict": "焊盘、导线、实铜与孔按同网跨层重建分量",
+    "gap": "补多边形盘和槽孔真实形状，核原生逐网结果",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:105",
+      "runtime/mm/measure-copper.py:127",
+      "runtime/mm/copper-check.py:34"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:91"
+    ],
+    "test": [
+      "runtime/mm/measure-copper.test.py:53",
+      "runtime/mm/measure-copper.test.py:59",
+      "runtime/mm/plan-copper.test.py:79"
+    ]
+  },
+  {
+    "id": "MM-R-6408d9f41363e6f2",
+    "verdict": "按每次寻路生成新障碍，未实现任意网络允许区",
+    "gap": "补非矩形白名单及改件后旧区域失效",
+    "generate": [
+      "runtime/mm/path-search.mjs:25",
+      "runtime/mm/route-tree.mjs:52"
+    ],
+    "check": [
+      "runtime/mm/board-evaluation.mjs:64"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:91"
+    ],
+    "test": [
+      "runtime/mm/path-search.test.mjs:51"
+    ]
+  },
+  {
+    "id": "MM-V-1de752c41390",
+    "verdict": "冻结引脚清单并检查多盘网络分离，依赖输入完整",
+    "gap": "从独立原理图注入遗漏整网且同步删盘反例",
+    "generate": [],
+    "check": [
+      "runtime/mm/board-evaluation.mjs:66",
+      "runtime/mm/measure-copper.py:132"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:91"
+    ],
+    "test": [
+      "runtime/mm/board-evaluation.test.mjs:24"
+    ]
+  },
+  {
+    "id": "MM-V-c9b1b732017f",
+    "verdict": "按作用层与实体孔环求连通，拒绝非镀孔跨层",
+    "gap": "补缺一面孔环的原生反例",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:41",
+      "runtime/mm/plan-copper.py:264"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/board-evaluation.mjs:91"
+    ],
+    "test": [
+      "runtime/mm/plan-copper.test.py:79"
+    ]
+  },
+  {
+    "id": "MM-V-1c87fd01eb95",
+    "verdict": "可解析保存的双面填充，未从制造成像重建全部铜",
+    "gap": "独立解析制造层和钻孔并对照空脚与无主铜",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-saved-copper.mjs:29",
+      "runtime/mm/c3-saved-copper.py:37"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:59",
+      "runtime/mm/route-c3-copy.mjs:47",
+      "runtime/mm/review-c3-routing.mjs:79"
+    ],
+    "test": [
+      "runtime/mm/c3-mm-adapter.test.mjs:141"
+    ]
+  },
+  {
+    "id": "MM-V-7d4df80528b9",
+    "verdict": "原生线记录仅取双层有网直线，没有画布归属清单",
+    "gap": "对多画布、弧及内层记录逐项拒绝或追踪",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-saved-copper.mjs:31"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:59",
+      "runtime/mm/route-c3-copy.mjs:47",
+      "runtime/mm/review-c3-routing.mjs:79"
+    ],
+    "test": []
+  },
+  {
+    "id": "MM-R-cd2cef7122d1b623",
+    "verdict": "现有网络约束读入布线，未见原理图审查时绑定关键环路",
+    "gap": "原理图建供回电关键环路并下发位置约束",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-0d68e99ebd82bda5",
+    "verdict": "布线和铜面分阶段复核，未核原件散列及最窄线联合报告",
+    "gap": "把原件散列和实测最窄段绑定至复核报告",
+    "generate": [
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "check": [
+      "runtime/mm/pcb-loop.mjs:65",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:115"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:65",
+      "runtime/mm/board-evaluation.mjs:113"
+    ],
+    "test": [
+      "runtime/mm/pcb-loop.test.mjs:31",
+      "runtime/mm/measure-routing.test.mjs:276"
+    ]
+  },
+  {
+    "id": "MM-R-9ffaa7b2e98464ab",
+    "verdict": "仅测几何和直流路径，未判芯片故障根因",
+    "gap": "补实际去耦支路与投影偏差诊断",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:236"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-7fcf364c6cbba9a7",
+    "verdict": "单路累加电阻，没有逐孔失效重算",
+    "gap": "并联孔失效逐一复算峰值压降损耗",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:249"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-5e334a6767ad8b40",
+    "verdict": "阻抗要求同版叠层来源，电流密度依赖输入铜厚",
+    "gap": "校核输入厂规有效范围并追溯供应商证据",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:263",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:193"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:136",
+      "runtime/mm/measure-process.test.mjs:19"
+    ]
+  },
+  {
+    "id": "MM-R-879f3f7155c153da",
+    "verdict": "显式参考层映射可报告跨槽缺口",
+    "gap": "补不同电位参考层交界识别和缺映射阻断",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:159"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-copper.test.py:94"
+    ]
+  },
+  {
+    "id": "MM-R-5106d9d4bf2aa017",
+    "verdict": "未见栅极及开尔文例外登记",
+    "gap": "建立栅极与采样独立跨区条件及回路核量",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-db21c735d22a1842",
+    "verdict": "已核回路总长但无环路面积测量",
+    "gap": "独立实现闭合回路面积投影并确认复用许可",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:251"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-process.test.mjs:19"
+    ]
+  },
+  {
+    "id": "MM-R-c51507c66a0b14d2",
+    "verdict": "未见目标阻抗预算计算",
+    "gap": "用允许电压阶跃和电流阶跃求目标阻抗并核单位",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-36f7584fda68a334",
+    "verdict": "同一电流同时估压降和焦耳损耗",
+    "gap": "分离峰值与有效值并验证四分之一占空比",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:255"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-process.test.mjs:68"
+    ]
+  },
+  {
+    "id": "MM-R-c71dfc417b47c028",
+    "verdict": "过孔用镀层截面积估算，无弯角和并联分流",
+    "gap": "建父走线、孔组与分流守恒检查",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:249"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-a199db49b81cb160",
+    "verdict": "仅有直流压降预算",
+    "gap": "拆分静态误差、铜损、纹波与阶跃预算",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:264"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-process.test.mjs:224"
+    ]
+  },
+  {
+    "id": "MM-J-6a3b78d11b6b",
+    "verdict": "未识别开关节点铺铜尺度",
+    "gap": "对真实开关节点核铜面积与边界误差",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-J-a60187a4914b",
+    "verdict": "供回电缺段标未知，未保留已知压降下界",
+    "gap": "缺段时用已知区间先判确定超限",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:227"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-process.test.mjs:94"
+    ]
+  },
+  {
+    "id": "MM-D-bf6bd8be97f4",
+    "verdict": "允许层白名单和固定换层代价可用，未按层名赋权",
+    "gap": "新增信号层、内层和平面分别计价并验证换名",
+    "generate": [
+      "runtime/mm/path-search.mjs:148",
+      "runtime/mm/path-search.mjs:232"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:277"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/path-search.test.mjs:68"
+    ]
+  },
+  {
+    "id": "MM-D-e70416d6e716",
+    "verdict": "障碍铜按统一净距核量，未保留铜岛类别",
+    "gap": "按网络对查双边净距并保留旧岛身份",
+    "generate": [
+      "runtime/mm/path-search.mjs:75"
+    ],
+    "check": [
+      "runtime/mm/measure-copper.py:118"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:30"
+    ],
+    "test": [
+      "runtime/mm/path-search.test.mjs:43"
+    ]
+  },
+  {
+    "id": "MM-D-d42c52743ba1",
+    "verdict": "离线路由明确拒绝已有铜，不能保留电源干线绕行",
+    "gap": "实现锁定铜摘要与增量绕障",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-offline.mjs:27"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/route-offline.test.mjs:53"
+    ]
+  },
+  {
+    "id": "MM-D-0e1f6b4086d1",
+    "verdict": "可按网定宽、最小生成树配对及独立铜距核验，净距仍全局",
+    "gap": "补每网净距矩阵和密集多端对照",
+    "generate": [
+      "runtime/mm/route-policy.mjs:59",
+      "runtime/mm/route-tree.mjs:73"
+    ],
+    "check": [
+      "runtime/mm/measure-copper.py:118"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:30"
+    ],
+    "test": [
+      "runtime/mm/route-offline.test.mjs:16",
+      "runtime/mm/path-search.test.mjs:24"
+    ]
+  },
+  {
+    "id": "MM-D-ce67255396d0",
+    "verdict": "栅格搜索计入换层代价和实际铜距",
+    "gap": "固定障碍扫描换层预算并比较实铜连通",
+    "generate": [
+      "runtime/mm/path-search.mjs:214",
+      "runtime/mm/path-search.mjs:232"
+    ],
+    "check": [
+      "runtime/mm/measure-copper.py:118"
+    ],
+    "repair": [
+      "runtime/mm/pcb-loop.mjs:54"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:30"
+    ],
+    "test": [
+      "runtime/mm/path-search.test.mjs:60"
+    ]
+  },
+  {
+    "id": "MM-R-1dd61bb0418fce48",
+    "verdict": "路径长度与换层代价共同累计，回流另验",
+    "gap": "加入等成本断参考候选比较",
+    "generate": [
+      "runtime/mm/path-search.mjs:219",
+      "runtime/mm/path-search.mjs:232"
+    ],
+    "check": [
+      "runtime/mm/plan-copper.py:286"
+    ],
+    "repair": [
+      "runtime/mm/pcb-loop.mjs:54"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:30"
+    ],
+    "test": [
+      "runtime/mm/path-search.test.mjs:60",
+      "runtime/mm/plan-copper.test.py:105"
+    ]
+  },
+  {
+    "id": "MM-R-506948d47cd38e8e",
+    "verdict": "多地和特殊地需拓扑，网络分类只取首个命中",
+    "gap": "改为多标签并区分回流和泄放通路",
+    "generate": [
+      "runtime/mm/route-policy.mjs:57"
+    ],
+    "check": [
+      "runtime/mm/route-policy.mjs:38"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:30"
+    ],
+    "test": [
+      "runtime/mm/route-policy.test.mjs:16"
+    ]
+  },
+  {
+    "id": "MM-R-6ae35e3c39a3540a",
+    "verdict": "未见参考点相对坐标的局部布线指令",
+    "gap": "用焊盘实例身份绑定偏移、路径和过孔",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-098c8f9fc63f193b",
+    "verdict": "有层白名单及关键网络保护，缺板框叠层联查",
+    "gap": "关联板框、实际层叠和关键网锁定验收",
+    "generate": [
+      "runtime/mm/route-policy.mjs:66"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:277"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/path-search.test.mjs:68"
+    ]
+  },
+  {
+    "id": "H2-L-c4ef67ebfa349e34",
+    "verdict": "可限制允许层，不会自动冻结内层并预留差分带",
+    "gap": "新增外层试布并核保留层摘要和差分带",
+    "generate": [
+      "runtime/mm/path-search.mjs:148"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:277"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/path-search.test.mjs:68"
+    ]
+  },
+  {
+    "id": "MM-G-bdaa6da244cb2943",
+    "verdict": "关键网排序后再尝试铺铜，失败保留证据",
+    "gap": "将重铺前后锚盘分量与原生回读逐项比对",
+    "generate": [
+      "runtime/mm/route-tree.mjs:26",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "check": [
+      "runtime/mm/measure-copper.py:139"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:30"
+    ],
+    "test": [
+      "runtime/mm/route-offline.test.mjs:16",
+      "runtime/mm/route-offline.test.mjs:29"
+    ]
+  },
+  {
+    "id": "H2-L-9ec09627f8ccc0e4",
+    "verdict": "通用换层惩罚可调，未见电机板专门减孔与栅极回路权衡",
+    "gap": "建立功率级回路预算并实测减孔对拥堵影响",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-I-272aff07c9f6",
+    "verdict": "中心受阻可选盘端接触，未逐出口比较换层和支路长度",
+    "gap": "比较所有同层合法出口后再换层",
+    "generate": [
+      "runtime/mm/path-search.mjs:152",
+      "runtime/mm/path-search.mjs:171"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:386"
+    ],
+    "repair": [
+      "runtime/mm/pcb-loop.mjs:53"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:30"
+    ],
+    "test": [
+      "runtime/mm/path-search.test.mjs:116",
+      "runtime/mm/measure-routing.test.mjs:182"
+    ]
+  },
+  {
+    "id": "MM-I-c30b6f551f77",
+    "verdict": "未实现线束端点排列可行性判别",
+    "gap": "按截面顺序检查逆序通道并输出冲突端点",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-I-ade4531c1f18",
+    "verdict": "差分邻线代价不等于线束斜段错位求解",
+    "gap": "求共同转弯窗口和法向间距可行域",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-I-929220208f43",
+    "verdict": "逐步检查目标层障碍，缺少整段换面投影诊断",
+    "gap": "落孔前投影支路并输出冲突位置",
+    "generate": [
+      "runtime/mm/path-search.mjs:224",
+      "runtime/mm/path-search.mjs:214"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:151"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:30"
+    ],
+    "test": [
+      "runtime/mm/path-search.test.mjs:68"
+    ]
+  },
+  {
+    "id": "MM-I-f2dc9bf6c2a7",
+    "verdict": "换层前核孔距与允许层，再给路径加价",
+    "gap": "增加逐层不同成本及禁区低成本反例",
+    "generate": [
+      "runtime/mm/path-search.mjs:224",
+      "runtime/mm/path-search.mjs:230"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:277"
+    ],
+    "repair": [
+      "runtime/mm/pcb-loop.mjs:54"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:30"
+    ],
+    "test": [
+      "runtime/mm/path-search.test.mjs:68"
+    ]
+  },
+  {
+    "id": "MM-I-74283394149f",
+    "verdict": "寻路计孔成本，整板比较没有独立孔长交换准则",
+    "gap": "在全通候选中比较长度加等效孔长并锁定工艺",
+    "generate": [
+      "runtime/mm/path-search.mjs:232"
+    ],
+    "check": [
+      "runtime/mm/pcb-loop.mjs:15"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-I-9d50a3942c2f",
+    "verdict": "按优先级和脚数排网，拥堵仅参与寻路",
+    "gap": "识别共享走廊，按争用程度和稳定次序排网",
+    "generate": [
+      "runtime/mm/route-tree.mjs:29",
+      "runtime/mm/route-tree.mjs:58"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:231"
+    ],
+    "repair": [
+      "runtime/mm/route-tree.mjs:95"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:30"
+    ],
+    "test": [
+      "runtime/mm/route-offline.test.mjs:38"
+    ]
+  },
+  {
+    "id": "MM-K-b1d271be6337",
+    "verdict": "锚盘分量与无主岛可识别，未按最小岛面积筛选",
+    "gap": "增加槽孔切割和对称差复核，保留各岛处置理由",
+    "generate": [
+      "runtime/mm/plan-copper.py:229"
+    ],
+    "check": [
+      "runtime/mm/measure-copper.py:142"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "test": [
+      "runtime/mm/plan-copper.test.py:121",
+      "runtime/mm/measure-copper.test.py:78"
+    ]
+  },
+  {
+    "id": "MM-D-724246a8f605",
+    "verdict": "落孔排除已有铜和孔、按层扣禁区，回读核入口地盘集合",
+    "gap": "增加重复预约键和逐地脚缺失明细",
+    "generate": [
+      "runtime/mm/plan-copper.py:159",
+      "runtime/mm/plan-copper.py:199"
+    ],
+    "check": [
+      "runtime/mm/plan-copper.py:95",
+      "runtime/mm/c3-saved-copper.mjs:46"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "test": [
+      "runtime/mm/plan-copper.test.py:57",
+      "runtime/mm/c3-mm-adapter.test.mjs:141"
+    ]
+  },
+  {
+    "id": "MM-D-b819859105ad",
+    "verdict": "扣钻心后验孔环与各层铜接触，缺钻心探针归属",
+    "gap": "按最小接触边界和唯一分量恢复探针身份",
+    "generate": [
+      "runtime/mm/plan-copper.py:249"
+    ],
+    "check": [
+      "runtime/mm/plan-copper.py:265",
+      "runtime/mm/measure-copper.py:83"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "test": [
+      "runtime/mm/plan-copper.test.py:79"
+    ]
+  },
+  {
+    "id": "MM-R-38e5658b56498f8a",
+    "verdict": "特殊地强制给出拓扑，未区分屏蔽与射频缝合目的",
+    "gap": "按屏蔽连接方式和射频边界分别求候选",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-policy.mjs:38"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/route-policy.test.mjs:16"
+    ]
+  },
+  {
+    "id": "MM-R-c888c31e3a8d30e1",
+    "verdict": "天线方向限制铺铜范围，重开后另查地网",
+    "gap": "重开实铜与完整禁铜多边形逐层求交并核全网飞线",
+    "generate": [
+      "runtime/mm/c3-pour.mjs:48"
+    ],
+    "check": [
+      "runtime/mm/c3-saved-copper.mjs:46",
+      "runtime/mm/plan-copper.py:95"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:59",
+      "runtime/mm/route-c3-copy.mjs:47",
+      "runtime/mm/review-c3-routing.mjs:79"
+    ],
+    "test": [
+      "runtime/mm/plan-copper.test.py:57",
+      "runtime/mm/c3-mm-adapter.test.mjs:141"
+    ]
+  },
+  {
+    "id": "MM-R-2a9527e777e027d5",
+    "verdict": "普通双层默认铺地，四层要求显式拓扑，缺四层整面生成",
+    "gap": "接入四层地面、碎地测量和叠层复核",
+    "generate": [
+      "runtime/mm/route-policy.mjs:37"
+    ],
+    "check": [
+      "runtime/mm/route-policy.mjs:38",
+      "runtime/mm/measure-copper.py:142"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "test": [
+      "runtime/mm/route-policy.test.mjs:16",
+      "runtime/mm/plan-copper.test.py:121"
+    ]
+  },
+  {
+    "id": "MM-R-f327ee2ffdf5e80d",
+    "verdict": "预览先重建再保存重开，重开后仅回读",
+    "gap": "在独立副本验证重开后受影响区域重铺和二次回读",
+    "generate": [
+      "runtime/mm/c3-pour.mjs:34"
+    ],
+    "check": [
+      "runtime/mm/c3-pour.mjs:55",
+      "runtime/mm/c3-saved-copper.mjs:9"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:59",
+      "runtime/mm/route-c3-copy.mjs:47",
+      "runtime/mm/review-c3-routing.mjs:79"
+    ],
+    "test": [
+      "runtime/mm/c3-mm-adapter.test.mjs:141"
+    ]
+  },
+  {
+    "id": "MM-R-eb09938098d86a8b",
+    "verdict": "禁铜区参与铜形扣除，原生可读取区域规则",
+    "gap": "将区域规则身份绑定生成与保存后制造铜比对",
+    "generate": [
+      "runtime/mm/plan-copper.py:122"
+    ],
+    "check": [
+      "runtime/mm/c3-pour.mjs:40"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:59",
+      "runtime/mm/route-c3-copy.mjs:47",
+      "runtime/mm/review-c3-routing.mjs:79"
+    ],
+    "test": []
+  },
+  {
+    "id": "MM-K-d00e806014a4",
+    "verdict": "双层矩形可创建并核保存填充，默认板框原点为零",
+    "gap": "补非零原点板框的坐标变换和重开测试",
+    "generate": [
+      "runtime/mm/c3-pour.mjs:30"
+    ],
+    "check": [
+      "runtime/mm/c3-pour.mjs:57"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:59",
+      "runtime/mm/route-c3-copy.mjs:47",
+      "runtime/mm/review-c3-routing.mjs:79"
+    ],
+    "test": [
+      "runtime/mm/c3-pour.test.mjs:9"
+    ]
+  },
+  {
+    "id": "MM-K-494dcd26362f",
+    "verdict": "按父区域和层识别填充，再解析实面与描边",
+    "gap": "增加多父区域同层、无父描边和跨层错配测试",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-saved-copper.mjs:16",
+      "runtime/mm/c3-saved-copper.py:23"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:59",
+      "runtime/mm/route-c3-copy.mjs:47",
+      "runtime/mm/review-c3-routing.mjs:79"
+    ],
+    "test": [
+      "runtime/mm/c3-pour.test.mjs:9",
+      "runtime/mm/c3-mm-adapter.test.mjs:141"
+    ]
+  },
+  {
+    "id": "MM-K-76b05ccda027",
+    "verdict": "可枚举带焊盘分量，未输出最少连接数",
+    "gap": "按带盘分量数减一计算下界并独列空岛",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:130"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-copper.test.py:59"
+    ]
+  },
+  {
+    "id": "MM-K-7f06ac0331d1",
+    "verdict": "按入口盘选主分量，未按最大面积猜测",
+    "gap": "补含大量碎片浮岛及重复入口对照",
+    "generate": [
+      "runtime/mm/plan-copper.py:166"
+    ],
+    "check": [
+      "runtime/mm/measure-copper.py:139"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "test": [
+      "runtime/mm/plan-copper.test.py:72",
+      "runtime/mm/measure-copper.test.py:78"
+    ]
+  },
+  {
+    "id": "MM-K-d94a9161affa",
+    "verdict": "双面交集可容整孔，未按悬空地盘径向找孔",
+    "gap": "加径向采样并逐孔重核孔环和禁区",
+    "generate": [
+      "runtime/mm/plan-copper.py:171"
+    ],
+    "check": [
+      "runtime/mm/plan-copper.py:265"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/plan-copper.test.py:41"
+    ]
+  },
+  {
+    "id": "MM-K-c9f75b10abe5",
+    "verdict": "优先按含盘量和交集面积连接整岛",
+    "gap": "增加最近窗口阻塞的多边候选及可达性对照",
+    "generate": [
+      "runtime/mm/plan-copper.py:207"
+    ],
+    "check": [
+      "runtime/mm/measure-copper.py:142"
+    ],
+    "repair": [
+      "runtime/mm/plan-copper.py:213"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "test": [
+      "runtime/mm/plan-copper.test.py:41"
+    ]
+  },
+  {
+    "id": "MM-I-00f20d8224d6",
+    "verdict": "扣除障碍后取双面铜交集并收缩孔环",
+    "gap": "增加单层槽口切断双面共同窗口测试",
+    "generate": [
+      "runtime/mm/plan-copper.py:171"
+    ],
+    "check": [
+      "runtime/mm/plan-copper.py:265"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "test": [
+      "runtime/mm/plan-copper.test.py:57"
+    ]
+  },
+  {
+    "id": "MM-W-bb1cff995957",
+    "verdict": "每个新缝合点扣除后续可用窗口",
+    "gap": "增加互斥落点及逐次占位回归",
+    "generate": [
+      "runtime/mm/plan-copper.py:199"
+    ],
+    "check": [
+      "runtime/mm/plan-copper.py:117"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "test": [
+      "runtime/mm/plan-copper.test.py:57"
+    ]
+  },
+  {
+    "id": "MM-K-c34f8ccfc129",
+    "verdict": "按唯一同网盘号确认入口，缺失时阻断",
+    "gap": "增加异网盘、浮孔和复用盘号反例",
+    "generate": [
+      "runtime/mm/route-policy.mjs:36"
+    ],
+    "check": [
+      "runtime/mm/route-policy.mjs:39",
+      "runtime/mm/measure-copper.py:139"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "test": [
+      "runtime/mm/route-policy.test.mjs:7",
+      "runtime/mm/measure-copper.test.py:78"
+    ]
+  },
+  {
+    "id": "MM-K-89b6fe7be645",
+    "verdict": "扣异网铜、钻孔及禁区，板框仍矩形",
+    "gap": "支持凹板及内开窗后重新核退距",
+    "generate": [
+      "runtime/mm/plan-copper.py:122",
+      "runtime/mm/plan-copper.py:142"
+    ],
+    "check": [
+      "runtime/mm/plan-copper.py:95"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "test": [
+      "runtime/mm/plan-copper.test.py:57"
+    ]
+  },
+  {
+    "id": "MM-K-34dc9cc47571",
+    "verdict": "按预设辐条数与宽度检查热焊盘，未评估器件两端热失衡",
+    "gap": "比较重铺两端铜量、热连接和回流变化",
+    "generate": [
+      "runtime/mm/plan-copper.py:139"
+    ],
+    "check": [
+      "runtime/mm/plan-copper.py:242"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/plan-copper.test.py:87",
+      "runtime/mm/plan-copper.test.py:134"
+    ]
+  },
+  {
+    "id": "MM-K-05c37f8ed599",
+    "verdict": "同时测参考铜中心缺口与全宽缺铜面积",
+    "gap": "补仅切线边且中心连续的断言及缺线宽反例",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:162",
+      "runtime/mm/measure-copper.py:163"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-copper.test.py:94"
+    ]
+  },
+  {
+    "id": "MM-D-e4cdcf56a34e",
+    "verdict": "只有近孔半径搜索与全局铜核检查",
+    "gap": "局部圆内先裁剪后腐蚀，再核探针所在唯一分量",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-1428107cac00",
+    "verdict": "可区分全网岛与缺参考层，未追踪同层两端投影",
+    "gap": "用局部投影归属判断连续、分离及不确定三态",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:124",
+      "runtime/mm/measure-copper.py:142"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-abeec6c4e8c1",
+    "verdict": "按半宽腐蚀检查铜核分离，未按两岸探针追踪",
+    "gap": "补临界宽度和短桥两端的腐蚀核可达测试",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:154"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-copper.test.py:73"
+    ]
+  },
+  {
+    "id": "MM-D-fbd5a3320677",
+    "verdict": "使用真实填充做差，未识别可豁免的反焊盘",
+    "gap": "标明反焊盘例外作用域并保留细缝复核",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:162"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-copper.test.py:94"
+    ]
+  },
+  {
+    "id": "MM-R-05ef82e6b316d2a0",
+    "verdict": "受限网络优先，换层可搜索与入口连通的近孔",
+    "gap": "增加扇出最窄段和断参考对照",
+    "generate": [
+      "runtime/mm/route-tree.mjs:26",
+      "runtime/mm/plan-copper.py:217"
+    ],
+    "check": [
+      "runtime/mm/plan-copper.py:286"
+    ],
+    "repair": [
+      "runtime/mm/plan-copper.py:223"
+    ],
+    "entry": [],
+    "test": [
+      "runtime/mm/plan-copper.test.py:105"
+    ]
+  },
+  {
+    "id": "MM-G-f91d4666085bd229",
+    "verdict": "整板复算投影，未按变更增量定位共用参考网",
+    "gap": "建立参考区域到信号段反向依赖并失效关联证据",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:158"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-copper.test.py:94"
+    ]
+  },
+  {
+    "id": "MM-K-85753a6dffd2",
+    "verdict": "测指定参考网近孔且实铜规划仅计入口可达孔",
+    "gap": "增加隔离模拟地近孔与正确远孔并存样本",
+    "generate": [
+      "runtime/mm/plan-copper.py:217"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:284",
+      "runtime/mm/plan-copper.py:283"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:500",
+      "runtime/mm/plan-copper.test.py:105"
+    ]
+  },
+  {
+    "id": "MM-K-c2b50fbaf532",
+    "verdict": "逐层核孔环接触，距离集合未明确剔除单面接触孔",
+    "gap": "过滤缺面孔后重新找最近可达回流孔",
+    "generate": [],
+    "check": [
+      "runtime/mm/plan-copper.py:264",
+      "runtime/mm/plan-copper.py:283"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/plan-copper.test.py:79",
+      "runtime/mm/plan-copper.test.py:105"
+    ]
+  },
+  {
+    "id": "MM-K-cc14b2a0c7ab",
+    "verdict": "铜核收缩分裂或消失标待核",
+    "gap": "导出局部瓶颈位置与原生重铺对照",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:154"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "test": [
+      "runtime/mm/measure-copper.test.py:73",
+      "runtime/mm/plan-copper.test.py:141"
+    ]
+  },
+  {
+    "id": "MM-K-dfa4e2f635e9",
+    "verdict": "找不到回流孔时只报距离或未知",
+    "gap": "区分铜不足、固定障碍及本轮落孔冲突",
+    "generate": [],
+    "check": [
+      "runtime/mm/plan-copper.py:278",
+      "runtime/mm/plan-copper.py:287"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/plan-copper.test.py:105"
+    ]
+  },
+  {
+    "id": "MM-K-ce6792128050",
+    "verdict": "检测参考缺口面积，未输出开窗局部坐标",
+    "gap": "对反焊盘切割路径返回交集坐标和规则",
+    "generate": [],
+    "check": [
+      "runtime/mm/measure-copper.py:166"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-copper.test.py:94"
+    ]
+  },
+  {
+    "id": "MM-K-0ed7fd8e43e7",
+    "verdict": "按指定参考网求近孔距离，缺失时记录未知",
+    "gap": "补不存在参考网与邻近错误地孔的实铜对照",
+    "generate": [
+      "runtime/mm/plan-copper.py:217"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:283",
+      "runtime/mm/plan-copper.py:284"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:494",
+      "runtime/mm/measure-routing.test.mjs:500"
+    ]
+  },
+  {
+    "id": "MM-G-6e87e94aee57e879",
+    "verdict": "重复和悬枝可清理，未独立枚举所有环路",
+    "gap": "增加冗余闭环分类及单独检查输出",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:160"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:103",
+      "runtime/mm/route-cleanup.mjs:125"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:24",
+      "runtime/mm/route-cleanup.test.mjs:48"
+    ]
+  },
+  {
+    "id": "MM-G-bada478875a382f1",
+    "verdict": "保护按整网或物件标志扩展，没有长度限定的局部例外",
+    "gap": "为测试支线登记范围及允许长度",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-cleanup.mjs:38"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:61"
+    ]
+  },
+  {
+    "id": "MM-G-f30c090a9259d100",
+    "verdict": "可分全局缺参及局部网络缺引脚，未区分每层锚点",
+    "gap": "增加单网无盘及全板空坐标联合反例",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:209",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:216"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:49",
+      "runtime/mm/measure-routing.test.mjs:442"
+    ]
+  },
+  {
+    "id": "MM-W-0fff2ccda68a",
+    "verdict": "可按层判焊盘和铜帽接触，过孔按铜径参与接触",
+    "gap": "补明确吸附半径上下界与异层端点",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:214",
+      "runtime/mm/route-cleanup.mjs:117"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:437",
+      "runtime/mm/path-search.test.mjs:116"
+    ]
+  },
+  {
+    "id": "MM-K-7530965a92b8",
+    "verdict": "整网保护铺铜网络，未逐端检查凹口铜形",
+    "gap": "对实际孔洞和凹铜求端点归属",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-cleanup.mjs:32"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:61"
+    ]
+  },
+  {
+    "id": "MM-W-afb51d2b0e74",
+    "verdict": "按网络拆分后以层、线宽及有序端点去重",
+    "gap": "加入同坐标异网不互相覆盖用例",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-cleanup.mjs:102"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:200",
+      "runtime/mm/route-cleanup.mjs:103"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:24"
+    ]
+  },
+  {
+    "id": "MM-W-0268bdad347d",
+    "verdict": "测量零长并在普通网清除，锁定网整网跳过",
+    "gap": "补锁定零长与重建邻接后的重复检测",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:112"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:101"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:24",
+      "runtime/mm/route-cleanup.test.mjs:61"
+    ]
+  },
+  {
+    "id": "MM-W-d4aafb6624e9",
+    "verdict": "逐轮删除无盘孔锚点的悬枝，未按长度筛选",
+    "gap": "设置支线长度上限并核临界值和孔端保护",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-cleanup.mjs:120"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:125"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:48"
+    ]
+  },
+  {
+    "id": "MM-W-331feb195498",
+    "verdict": "删除主分量以外的孤立铜，未按微段两端单列",
+    "gap": "对单盘及双盘短段分别记录保留原因",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-cleanup.mjs:106"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:109"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:24"
+    ]
+  },
+  {
+    "id": "MM-W-cbc86be724be",
+    "verdict": "共线接点检查同层同宽、非锚及第三支路",
+    "gap": "加焊盘恰在二度接点时禁止合并测试",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-cleanup.mjs:168"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:169"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:24",
+      "runtime/mm/route-cleanup.test.mjs:48"
+    ]
+  },
+  {
+    "id": "MM-W-d2fc7789da58",
+    "verdict": "短段可改折，未按微小转角阈值判接续",
+    "gap": "补微角上限、外端保持和旧标识追踪",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:117"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:175"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:32"
+    ]
+  },
+  {
+    "id": "MM-W-ebde03a04645",
+    "verdict": "共线精确重叠可查，无近重合垂距及尾长阈值",
+    "gap": "量投影尾长和法向间隔，加入等界拒绝",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:156"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:333"
+    ]
+  },
+  {
+    "id": "MM-W-b34778473738",
+    "verdict": "删除前核连通，未预测闭环断边后的新增自由端",
+    "gap": "模拟删除并统计无盘新悬端",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-cleanup.mjs:123"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:125"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:48"
+    ]
+  },
+  {
+    "id": "MM-I-60360f01da14",
+    "verdict": "清线跳过有铜面网络，未逐端判实际铜形接触",
+    "gap": "引入同网实铜和开窗的悬端判断",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-cleanup.mjs:32"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:61"
+    ]
+  },
+  {
+    "id": "MM-I-5b0291a67557",
+    "verdict": "并行检查排除同网，未识别同网冗余平行线",
+    "gap": "区分共端分叉再按投影长度复核同网平行线",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-I-d522ef80d28c",
+    "verdict": "同网共线重叠按投影检测，反向线可合并",
+    "gap": "加入限定范围重叠豁免和仅端点接触对照",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:158"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:169"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:333",
+      "runtime/mm/route-cleanup.test.mjs:24"
+    ]
+  },
+  {
+    "id": "MM-W-a2639786a854",
+    "verdict": "可迭代删除自由尾段，未累计连续残枝长度",
+    "gap": "按分支或锚点截断并累计自由段长度",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-cleanup.mjs:120"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:125"
+    ],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:48"
+    ]
+  },
+  {
+    "id": "MM-I-0151e07093ee",
+    "verdict": "未对整网冗余闭环计算周长",
+    "gap": "建立环路基与意图登记，按环核周长及例外",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-I-f9ad148af24c",
+    "verdict": "等长或特殊线保护扩大至整网，无逐补偿段登记",
+    "gap": "将豁免限定到已登记补偿段并复核同网残枝",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-cleanup.mjs:38"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18",
+      "runtime/mm/pcb-loop.mjs:63",
+      "runtime/mm/route-offline.mjs:31"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:61"
+    ]
+  }
+]

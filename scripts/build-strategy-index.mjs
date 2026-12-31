@@ -84,6 +84,24 @@ for(const r of register.records){
 
 const matrix=h("3-matrix");
 const lookup=new Map(register.records.map(r=>[r.id,r]));
+const audit=JSON.parse(readFileSync("docs/reports/r1-units.json"));
+const labels={retrieved:"检索",read:"深读",distilled:"蒸馏",decision:"决策",coded:"编码",generate:"生成",check:"检查",repair:"修复",entry:"正式入口",test:"测试",effective:"实测收益"};
+const current=[];
+for(const u of audit.units){
+ const first=u.origins[0];
+ const refs=u.origins.map(o=>[o.repo+" "+o.path+" "+o.lines+" @"+o.commit,o.url]);
+ for(const k of ["generate","check","repair","entry","test"])
+  for(const loc of u[k])refs.push([labels[k]+" "+loc,"../../"+loc.replace(/:(\d+)$/,"#L$1")]);
+ const summary=[u.id,u.name,...u.origins.map(o=>[o.type,o.scope,o.trigger,o.method,o.limit,o.reuse].join(" · ")),
+  u.conflict,...u.exceptions,"核查 "+u.verdict,"缺口 "+u.gap,"验证 "+u.verify.join("；"),u.native,"前后对照 "+(u.beforeAfter??"无数据")];
+ for(const [k,label] of Object.entries(labels))summary.push(label+" "+u.states[k]);
+ current.push(["R1 实施审计",first.repo,u.layer+" / "+u.title,summary.join("\n"),u.states.coded,first.license,first.url,refs,u]);
+}
+for(const item of matrix.held){
+ const r=lookup.get(item.id);
+ current.push(["R1 未采用",r.source.repo,r.kind,[item.id,r.action,item.reason].join("\n"),item.decision,licenseOf(r.source.repo),r.source.url,[],item]);
+}
+rows.unshift(...current);
 for(const u of matrix.units){
  const methods=u.ids.map(id=>lookup.get(id));
  const links=methods.map(r=>[r.source.repo,r.source.url]);

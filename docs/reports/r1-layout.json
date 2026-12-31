@@ -1,0 +1,1196 @@
+[
+  {
+    "id": "MM-D-0f384dbe5f94",
+    "verdict": "未接入。板框搜索只收矩形，明确拒绝外部轮廓，USB 外伸例外不能拼接凹槽",
+    "gap": "由封装特征提取插入深度和镜像法向，拼接轮廓后重开核闭合与退边",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-d3199cce4dcca8f6",
+    "verdict": "部分。温湿度计先生成四孔及螺柱方形禁区再排件，预留半宽固定 2.5 mm",
+    "gap": "让螺帽、垫圈与装配公差独立于孔径输入，变更后重新搜索并测净距",
+    "generate": [
+      "runtime/mm/c3-mm-adapter.mjs:105",
+      "runtime/mm/placement-search.mjs:108"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:193",
+      "runtime/mm/c3-mm-adapter.mjs:112"
+    ],
+    "repair": [
+      "runtime/mm/pcb-repair.mjs:13",
+      "runtime/mm/pcb-loop.mjs:92"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/c3-mm-adapter.test.mjs:158",
+      "runtime/mm/measure-placement.test.mjs:223"
+    ]
+  },
+  {
+    "id": "MM-R-28354594098cc237",
+    "verdict": "部分。螺柱包络、平面插拔通道和板边铜距分开检查，没有三维垫圈模型",
+    "gap": "叠加不同厚度垫圈和插头扫掠体，测相邻高件与铜边干涉",
+    "generate": [
+      "runtime/mm/c3-mm-adapter.mjs:114",
+      "runtime/mm/placement-frames.mjs:138"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:379",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:146"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-frames.test.mjs:55",
+      "runtime/mm/measure-placement.test.mjs:307"
+    ]
+  },
+  {
+    "id": "MM-R-db656c1b006cf0cf",
+    "verdict": "部分。旋转矩形包络、实际同层铜间距与角度检查分别存在，不支持所有盘型",
+    "gap": "补 45 度异形盘角部数据，与真实轮廓最短距离对照，区分装配角和走线角",
+    "generate": [
+      "runtime/mm/placement-transform.mjs:44"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:172",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:359"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-transform.test.mjs:40",
+      "runtime/mm/measure-process.test.mjs:33"
+    ]
+  },
+  {
+    "id": "MM-R-01b263d85426e7c3",
+    "verdict": "部分。双层禁铜方框可查装配区侵入，未按实际结构孔边界单独测量",
+    "gap": "固定垫圈轮廓，改变钻孔位置，输出各层孔边到最近铜及其来源",
+    "generate": [
+      "runtime/mm/c3-mm-adapter.mjs:115"
+    ],
+    "check": [
+      "runtime/mm/measure-copper.py:30"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/measure-copper.test.py:84"
+    ]
+  },
+  {
+    "id": "MM-R-aeba31db97e3d0f8",
+    "verdict": "未找到电池、接线占位驱动灯珠板初排的专用路径",
+    "gap": "补电池座和线束镜像占位、装配顺序、背面灯珠干涉用例",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-0dffa8a6a03283d1",
+    "verdict": "部分。差分间距与同层耦合有评价，未见 MIPI 转接板连接器视角映射",
+    "gap": "冻结 FPC 正反视图引脚顺序，逐对核线序与过孔对称性",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:299"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:21"
+    ]
+  },
+  {
+    "id": "MM-R-8adb3736d87c1897",
+    "verdict": "未找到依据握姿和手掌尺寸评估可达区域的规则",
+    "gap": "将左右手握姿、外壳厚度与操作区域作为显式输入，验证极限按键可达性",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-aa811fbf76a44834",
+    "verdict": "未找到排针排母配对后的正反视角装配核对，现有单板引脚核查不足",
+    "gap": "建立连接器配对关系和装配方向，错位一针与翻转时拒绝配准",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "H2-L-6859841d02313826",
+    "verdict": "部分。锁定件保护和显式参考层缺口检查独立存在，未按回流需求提前预留通道",
+    "gap": "换层跨槽前规划回流过孔，复验实际参考面连续性与修复后网络",
+    "generate": [
+      "runtime/mm/placement-search.mjs:46"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:186",
+      "runtime/mm/measure-copper.py:166"
+    ],
+    "repair": [
+      "runtime/mm/pcb-repair.mjs:7",
+      "runtime/mm/pcb-loop.mjs:55"
+    ],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-placement.test.mjs:218",
+      "runtime/mm/measure-copper.test.py:94"
+    ]
+  },
+  {
+    "id": "MM-G-55197910a9180ed7",
+    "verdict": "部分。锁件、禁放区和指定板边可约束搜索，板边指定未区分软偏好",
+    "gap": "将分区软边偏好与硬锁分开，修改偏好后重核锁件姿态及禁区",
+    "generate": [
+      "runtime/mm/placement-search.mjs:63",
+      "runtime/mm/placement-search.mjs:321"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:186",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:193"
+    ],
+    "repair": [
+      "runtime/mm/pcb-repair.mjs:13",
+      "runtime/mm/pcb-loop.mjs:92"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-search.test.mjs:10",
+      "runtime/mm/placement-frames.test.mjs:55"
+    ]
+  },
+  {
+    "id": "H2-L-c33a76c5a0dab61a",
+    "verdict": "部分。已支持指定接口边和插拔矩形，缺少线束约束来源",
+    "gap": "由线束方向、弯曲半径推导插座姿态，换向后复核回流与针脚标注",
+    "generate": [
+      "runtime/mm/placement-search.mjs:321"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:362"
+    ],
+    "repair": [
+      "runtime/mm/pcb-repair.mjs:13",
+      "runtime/mm/pcb-loop.mjs:92"
+    ],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-placement.test.mjs:307"
+    ]
+  },
+  {
+    "id": "MM-F-cc4370a6c072",
+    "verdict": "部分。C3 试验按固定模组位置保留天线区，正式候选另查器件侵入，未绑定具体天线类型",
+    "gap": "区分板载与外接天线，按料号切换朝向及三维净空，并在每次重排后测量",
+    "generate": [
+      "runtime/mm/c3-placement.mjs:106",
+      "runtime/mm/c3-mm-adapter.mjs:85"
+    ],
+    "check": [
+      "runtime/mm/c3-mm-adapter.mjs:13"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-build-pcb.mjs:21"
+    ],
+    "test": [
+      "runtime/mm/c3-mm-adapter.test.mjs:117",
+      "runtime/mm/c3-placement.test.mjs:16"
+    ]
+  },
+  {
+    "id": "MM-F-a54787b20609",
+    "verdict": "部分。传感板有接口锁定和固定孔位，插拔通道需要单独给定",
+    "gap": "联合检查长边安装方向、连接器扫掠及紧固件公差，保存结构约束版本",
+    "generate": [
+      "runtime/mm/c3-mm-adapter.mjs:43",
+      "runtime/mm/c3-mm-adapter.mjs:108"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:186",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:362"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/c3-mm-adapter.test.mjs:158",
+      "runtime/mm/placement-frames.test.mjs:55"
+    ]
+  },
+  {
+    "id": "H2-L-f69aa4bfe814ef03",
+    "verdict": "部分。功能块分组和分层本体碰撞均执行，实测凹形封装仍依赖包络",
+    "gap": "用异型号真实轮廓做同层与异层干涉对照，记录拓扑分区对拥堵的贡献",
+    "generate": [
+      "runtime/mm/placement-graph.mjs:132",
+      "runtime/mm/placement-search.mjs:122"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:226",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:173"
+    ],
+    "repair": [
+      "runtime/mm/pcb-repair.mjs:6",
+      "runtime/mm/pcb-loop.mjs:92"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-frames.test.mjs:34",
+      "runtime/mm/measure-process.test.mjs:33"
+    ]
+  },
+  {
+    "id": "MM-D-b0f64db6eca9",
+    "verdict": "部分。公共电源地不构成普通边，按锁定、角色和已放邻居加权排序，未直接按最高度遍历",
+    "gap": "在相同锚点和预算下比较最高度优先与当前次序的线长、拥堵和最终布通率",
+    "generate": [
+      "runtime/mm/placement-graph.mjs:73",
+      "runtime/mm/placement-graph.mjs:105",
+      "runtime/mm/placement-search.mjs:96"
+    ],
+    "check": [
+      "runtime/mm/placement-pressure.mjs:117"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-graph.test.mjs:28",
+      "runtime/mm/placement-graph.test.mjs:75"
+    ]
+  },
+  {
+    "id": "MM-R-d309810600acbf36",
+    "verdict": "部分。C3 原理块名传给器件分组并影响局部距离代价，未划分强制初始区域",
+    "gap": "从分组生成区域和边界接口，在排件前注入错封装检验端点一致性",
+    "generate": [
+      "runtime/mm/c3-mm-adapter.mjs:38",
+      "runtime/mm/c3-mm-adapter.mjs:55",
+      "runtime/mm/placement-search.mjs:122"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:181"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-graph.test.mjs:40",
+      "runtime/mm/measure-placement.test.mjs:228"
+    ]
+  },
+  {
+    "id": "MM-R-ea18fd9568b8b9d6",
+    "verdict": "部分。支持显式同网服务端点，温湿度计绑定六颗电容，未自动推断反馈回路",
+    "gap": "交换共享供电负载的旁路件并检查供回路径，加入反馈支路归属与错误绑定阻断",
+    "generate": [
+      "runtime/mm/placement-graph.mjs:93",
+      "runtime/mm/c3-mm-adapter.mjs:127",
+      "runtime/mm/placement-search.mjs:139"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:250"
+    ],
+    "repair": [
+      "runtime/mm/pcb-repair.mjs:8",
+      "runtime/mm/pcb-loop.mjs:92"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-graph.test.mjs:40",
+      "runtime/mm/placement-graph.test.mjs:52"
+    ]
+  },
+  {
+    "id": "MM-R-9ffb241945693b52",
+    "verdict": "部分。声明的距离和电流限制可分阶段量测，未从手册自动建立两者的联合判据",
+    "gap": "绑定手册版本与电流工况，缺少任一证据时明确标记对应项待核实",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:263",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:262"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-placement.test.mjs:233",
+      "runtime/mm/measure-process.test.mjs:68"
+    ]
+  },
+  {
+    "id": "MM-G-77e89f1fd92ee739",
+    "verdict": "部分。每轮按网表重建服务和分组，反馈重排仍沿用原规则",
+    "gap": "修改计划的负载分配后重算归属，验证旧位置失效与新脚距、回路改善",
+    "generate": [
+      "runtime/mm/placement-graph.mjs:121",
+      "runtime/mm/placement-graph.mjs:130"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:262"
+    ],
+    "repair": [
+      "runtime/mm/pcb-loop.mjs:95"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-graph.test.mjs:28",
+      "runtime/mm/placement-graph.test.mjs:64"
+    ]
+  },
+  {
+    "id": "MM-G-1ee1240a729ec3ef",
+    "verdict": "未接入逐批原生回读。内存连续排件和最终位置复核不构成逐批验收",
+    "gap": "增加批次边界、已放清单、位姿快照和前批锁定漂移阻断",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-H-562e7e9d0045",
+    "verdict": "部分。按网、模块和显式引脚消歧，多个同网主件未明确时不猜测",
+    "gap": "加入更靠近的异网主件和同网多负载反例，补手册、容量与参考电路证据",
+    "generate": [
+      "runtime/mm/placement-graph.mjs:81",
+      "runtime/mm/placement-graph.mjs:121",
+      "runtime/mm/placement-search.mjs:144"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:250"
+    ],
+    "repair": [
+      "runtime/mm/pcb-repair.mjs:8",
+      "runtime/mm/pcb-loop.mjs:92"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-graph.test.mjs:11",
+      "runtime/mm/placement-graph.test.mjs:28",
+      "runtime/mm/placement-graph.test.mjs:52"
+    ]
+  },
+  {
+    "id": "MM-G-51c43229fe15",
+    "verdict": "部分。先锁接口再按分组和端点吸引摆放，通道压力是启发式估计",
+    "gap": "在重排前后保存接口与各分区出口，验证锁定坐标和实际扇出可用性",
+    "generate": [
+      "runtime/mm/placement-search.mjs:92",
+      "runtime/mm/placement-search.mjs:122"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:186",
+      "runtime/mm/placement-pressure.mjs:110"
+    ],
+    "repair": [
+      "runtime/mm/pcb-loop.mjs:95"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-search.test.mjs:10",
+      "runtime/mm/placement-pressure.test.mjs:49"
+    ]
+  },
+  {
+    "id": "MM-D-bc0295f05596",
+    "verdict": "部分。按相对姿态更新焊盘及包络并保护锁定和层，通用变换容许任意角",
+    "gap": "为只许直角的封装绑定允许角集合，加入偏心原点连续旋转、45 度和换面拒绝用例",
+    "generate": [
+      "runtime/mm/placement-transform.mjs:20",
+      "runtime/mm/placement-transform.mjs:44",
+      "runtime/mm/placement-search.mjs:67"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:189"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-transform.test.mjs:17",
+      "runtime/mm/placement-transform.test.mjs:27",
+      "runtime/mm/c3-mm-adapter.test.mjs:31",
+      "runtime/mm/measure-placement.test.mjs:221"
+    ]
+  },
+  {
+    "id": "MM-D-eb0f9f0a1214",
+    "verdict": "部分。位姿转换和原生回读检查存在，向官方生成器传入的 placed-only 数据只有器件位置",
+    "gap": "统一传递板框、安装孔、禁布区和标号，重开逐项比对并把 DRC 缺证独立列出",
+    "generate": [
+      "runtime/mm/c3-mm-adapter.mjs:139"
+    ],
+    "check": [
+      "runtime/mm/c3-placement.mjs:144"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-build-pcb.mjs:68",
+      "runtime/mm/c3-build-pcb.mjs:80"
+    ],
+    "test": [
+      "runtime/mm/c3-mm-adapter.test.mjs:31",
+      "runtime/mm/pcb-loop.test.mjs:66"
+    ]
+  },
+  {
+    "id": "MM-R-ce2cba7113a77dcc",
+    "verdict": "未找到射频参考板按信号、地、散热盘联合配准及逐端口审查",
+    "gap": "输入参考板端口证据，拒绝同名异脚封装，重开后核每个端口参考面与地铜",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-f0549aff0be849a7",
+    "verdict": "部分。清线可删除不影响连通的单个冗余过孔，未识别快速跨层折返",
+    "gap": "识别双过孔之间分支及各层截面，比较原层投影和移开阻挡物后的真实连通",
+    "generate": [],
+    "check": [
+      "runtime/mm/route-cleanup.mjs:108"
+    ],
+    "repair": [
+      "runtime/mm/route-cleanup.mjs:114"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/route-cleanup.test.mjs:48",
+      "runtime/mm/route-cleanup.test.mjs:57"
+    ]
+  },
+  {
+    "id": "MM-R-c5b87e37fec45c43",
+    "verdict": "部分。已分项统计铜线尺寸、孔和阵列角度，角度一致不能证明极性",
+    "gap": "逐层输出铜宽、过孔与铺铜清单，依据封装一脚及原理极性识别反装件",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:147",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:134",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:359"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/measure-process.test.mjs:170"
+    ]
+  },
+  {
+    "id": "MM-R-7c357d57842a7bba",
+    "verdict": "部分。已量测逐网线长、过孔、绕行和差分耦合覆盖，缺少总体布通预测验证",
+    "gap": "固定邻网，对比预测孔需求、空间覆盖和实际整板布通结果",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:224",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:302"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:21"
+    ]
+  },
+  {
+    "id": "MM-E-4ef4c52f6d1e",
+    "verdict": "未接入底面非对称镜像校准。C3 导出拒绝背面器件，通用旋转保持层号",
+    "gap": "用底层偏心一脚实物封装做原生坐标往返，验证恰好一次镜像",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-H-d2bd9ec27fad",
+    "verdict": "未实现第二脚朝外投影检查。按第一脚距离选择旋转不能证明另一脚方向",
+    "gap": "按源脚至第一脚方向计算第二脚投影，四个方向比较通道和回路并保留拒绝依据",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-H-b0c1c4cd5e6f",
+    "verdict": "部分。以目标焊盘减去旋转后的本地偏移生成贴边候选，再按正向变换核距",
+    "gap": "增加偏心封装各角度下反算锚点与正向落脚一致性回归，处理重名脚",
+    "generate": [
+      "runtime/mm/placement-search.mjs:218",
+      "runtime/mm/placement-search.mjs:315"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:262"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-transform.test.mjs:17",
+      "runtime/mm/c3-mm-adapter.test.mjs:31"
+    ]
+  },
+  {
+    "id": "MM-H-ac4b2e227282",
+    "verdict": "部分。功能组与主件一起平移，但没有接收任意组和显式偏移列表的接口",
+    "gap": "支持同组整体平移并保证含零偏移，以输入指纹排除过期的候选",
+    "generate": [
+      "runtime/mm/placement-search.mjs:344"
+    ],
+    "check": [
+      "runtime/mm/placement-search.mjs:346"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": []
+  },
+  {
+    "id": "MM-H-585aadda34d9",
+    "verdict": "未接入可配置局部摆件窗口。整板边界和禁区校验不能替代局部包含关系",
+    "gap": "检查每个旋转外形和焊盘是否完整落入指定窗口，列出越界角点和对象",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "H2-L-5b170077b1e67bd8",
+    "verdict": "未找到重复通道逐相映射与端点同构验证",
+    "gap": "构造多相电路端点映射，互换一相负载后定位对应网络和错误端口",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-6d85c726fd30",
+    "verdict": "部分。供回电铜接触并查集与投影瓶颈检测均存在，未实现栅格泛洪反事实归因",
+    "gap": "按同一网逐个移除阻挡物重跑泛洪，用双阻挡反例验证不可误归因",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:155",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:179",
+      "runtime/mm/placement-pressure.mjs:172"
+    ],
+    "repair": [
+      "runtime/mm/placement-refine.mjs:35"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-pressure.test.mjs:34",
+      "runtime/mm/measure-process.test.mjs:257"
+    ]
+  },
+  {
+    "id": "MM-R-8ba388f2408f855a",
+    "verdict": "部分。四种布局共用约束并整板试布，几何哈希可复用试验，没有分块预试布",
+    "gap": "先分块试布并排除仅被动件轻微平移的伪多样性，再验证邻网与锁件",
+    "generate": [
+      "runtime/mm/pcb-loop.mjs:42",
+      "runtime/mm/pcb-loop.mjs:80"
+    ],
+    "check": [
+      "runtime/mm/pcb-loop.mjs:57",
+      "runtime/mm/pcb-loop.mjs:104"
+    ],
+    "repair": [
+      "runtime/mm/pcb-loop.mjs:96"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/pcb-loop.test.mjs:18",
+      "runtime/mm/pcb-loop.test.mjs:31"
+    ]
+  },
+  {
+    "id": "MM-R-7d7e3e5e39ec9fe9",
+    "verdict": "部分。投影拥堵明确记录为估算，真实失败后可改变网络顺序，缺少扇出归因实证",
+    "gap": "对目标连接器交换扇出优先级，分别记录通道预测和真实布通变化",
+    "generate": [
+      "runtime/mm/placement-search.mjs:370"
+    ],
+    "check": [
+      "runtime/mm/placement-pressure.mjs:60",
+      "runtime/mm/placement-pressure.mjs:169"
+    ],
+    "repair": [
+      "runtime/mm/pcb-loop.mjs:50",
+      "runtime/mm/pcb-repair.mjs:5"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-pressure.test.mjs:34",
+      "runtime/mm/pcb-loop.test.mjs:90"
+    ]
+  },
+  {
+    "id": "MM-R-8c1ae128bcacbc5b",
+    "verdict": "部分。离线试验有独立工作目录且已有铜直接阻断，尚不能用带线原板副本开展多轮试布",
+    "gap": "保留原有铜的只读摘要，从新副本剥离指定可变线并核原板哈希",
+    "generate": [
+      "runtime/mm/pcb-loop.mjs:40"
+    ],
+    "check": [
+      "runtime/mm/route-offline.mjs:27"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/route-offline.test.mjs:53"
+    ]
+  },
+  {
+    "id": "MM-R-029d11b76a99c8ed",
+    "verdict": "部分。布局评价未通过时跳过试布，转角和绕行在布后量测",
+    "gap": "输出相同输入下布前估计与布后转角、绕行的差值和失准原因",
+    "generate": [
+      "runtime/mm/pcb-loop.mjs:62"
+    ],
+    "check": [
+      "runtime/mm/pcb-loop.mjs:63",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:224"
+    ],
+    "repair": [
+      "runtime/mm/pcb-repair.mjs:10",
+      "runtime/mm/pcb-loop.mjs:53"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/pcb-loop.test.mjs:44",
+      "runtime/mm/measure-routing.test.mjs:113"
+    ]
+  },
+  {
+    "id": "MM-R-8c5a382d39402629",
+    "verdict": "部分。逐网记录过孔数量与候选变化，未单独记人工规划操作",
+    "gap": "把手工布线干预及原因绑定基线，按网络导出每轮孔数净变化",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs:224"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-routing.test.mjs:39"
+    ]
+  },
+  {
+    "id": "MM-R-ecebec17ed645d87",
+    "verdict": "部分。布线失败反馈可触发重排，铺铜后再评价，尚缺原生重建和掉网复验",
+    "gap": "回放重排前后原生铜形及邻网清单，确认失败消除且不引入新断点",
+    "generate": [
+      "runtime/mm/route-offline.mjs:44",
+      "runtime/mm/placement-search.mjs:370"
+    ],
+    "check": [
+      "runtime/mm/pcb-loop.mjs:66",
+      "runtime/mm/route-offline.mjs:46"
+    ],
+    "repair": [
+      "runtime/mm/pcb-loop.mjs:95"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/route-offline.test.mjs:16",
+      "runtime/mm/route-offline.test.mjs:29",
+      "runtime/mm/pcb-loop.test.mjs:90"
+    ]
+  },
+  {
+    "id": "H2-L-71cfbde54c55acbc",
+    "verdict": "已有离线同基线多案比较及选择记录，原生独立副本一致性未证",
+    "gap": "把所有原生试布副本绑定输入指纹，保存单案和选优差异证据",
+    "generate": [
+      "runtime/mm/pcb-loop.mjs:37",
+      "runtime/mm/pcb-loop.mjs:80"
+    ],
+    "check": [
+      "runtime/mm/pcb-loop.mjs:101",
+      "runtime/mm/pcb-loop.mjs:107"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/pcb-loop.test.mjs:31"
+    ]
+  },
+  {
+    "id": "MM-V-8fc89f03a005",
+    "verdict": "已区分加权质量和硬失败，缺证阻断入选，尚缺跨板型权重校准",
+    "gap": "加入间距越界而其他维度满分的整板案例并核实最终选择",
+    "generate": [
+      "runtime/mm/placement-search.mjs:371"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/evaluator-v2.mjs:26",
+      "resources/easyeda/skills/makermind-hardware/scripts/evaluator-v2.mjs:44",
+      "resources/easyeda/skills/makermind-hardware/scripts/evaluator-v2.mjs:56"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/evaluator-v2.test.mjs:47",
+      "runtime/mm/pcb-loop.test.mjs:44"
+    ]
+  },
+  {
+    "id": "MM-H-786f7f14aaac",
+    "verdict": "部分。能测局部通道、参考层缺口与铜颈，不会分离换层与孔列挤压原因",
+    "gap": "对移出口、收拢孔列两次单变量试验分别追踪最窄截面和实际参考铜",
+    "generate": [],
+    "check": [
+      "runtime/mm/placement-pressure.mjs:169",
+      "runtime/mm/measure-copper.py:166"
+    ],
+    "repair": [
+      "runtime/mm/pcb-repair.mjs:7",
+      "runtime/mm/pcb-loop.mjs:55"
+    ],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-copper.test.py:73",
+      "runtime/mm/measure-copper.test.py:94"
+    ]
+  },
+  {
+    "id": "MM-V-24ee49b6c991",
+    "verdict": "已冻结候选预算、约束与锁定位姿，对指纹不同的方案拒绝比较",
+    "gap": "补仅改一个锁定件角度的跨运行试验，确认比较和恢复均被拒绝",
+    "generate": [
+      "runtime/mm/pcb-loop.mjs:22",
+      "runtime/mm/pcb-loop.mjs:27"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/evaluator-v2.mjs:52",
+      "runtime/mm/board-evaluation.mjs:30"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/pcb-loop.test.mjs:18",
+      "runtime/mm/board-evaluation.test.mjs:24"
+    ]
+  },
+  {
+    "id": "MM-H-071d0cbcdd8a",
+    "verdict": "部分。四种代价搜索及几何去重未证明方案拓扑真正不同",
+    "gap": "按功能块邻接、连接器所在边与主通道聚类，剔除仅丝印或小位移差异",
+    "generate": [
+      "runtime/mm/placement-search.mjs:364",
+      "runtime/mm/placement-search.mjs:376"
+    ],
+    "check": [
+      "runtime/mm/pcb-loop.mjs:57",
+      "runtime/mm/pcb-loop.mjs:96"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/pcb-loop.test.mjs:31"
+    ]
+  },
+  {
+    "id": "MM-H-65d2ad6a2eb7",
+    "verdict": "未接入递增障碍再逆序撤销的因果检测，现有局部投影阻挡物仅作提示",
+    "gap": "保存逐步加入与移除图元后的通道可达性，处理多个阻挡物共同作用",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-V-8f2220838d50",
+    "verdict": "部分。共用预算并支持失败后更换顺序，但没有对每案独立重复多次求均值",
+    "gap": "冻结次序集合和搜索预算，逐轮记录均值、方差、最佳完整副本和输入摘要",
+    "generate": [
+      "runtime/mm/pcb-loop.mjs:36"
+    ],
+    "check": [
+      "runtime/mm/pcb-loop.mjs:104"
+    ],
+    "repair": [
+      "runtime/mm/pcb-loop.mjs:50",
+      "runtime/mm/pcb-loop.mjs:51"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/pcb-loop.test.mjs:18"
+    ]
+  },
+  {
+    "id": "MM-H-bbc0a4a2a02b",
+    "verdict": "已对非铜面多端网逐盘尝试八方向并记录可用方向和阻挡对象，仍为短距离预测",
+    "gap": "逐向封锁和释放，核对每个焊盘的八向分母并比较实际扇出结果",
+    "generate": [
+      "runtime/mm/placement-search.mjs:384"
+    ],
+    "check": [
+      "runtime/mm/placement-pressure.mjs:98",
+      "runtime/mm/placement-pressure.mjs:110"
+    ],
+    "repair": [
+      "runtime/mm/placement-refine.mjs:23"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-pressure.test.mjs:49",
+      "runtime/mm/placement-pressure.test.mjs:58"
+    ]
+  },
+  {
+    "id": "MM-H-c79129c442a8",
+    "verdict": "部分。以实际焊盘生成欧式最小生成树，未实现半周长和同名端点消歧测量",
+    "gap": "单独计算逐网半周长并标明歧义，三脚网手算验证，避免混用最小生成树长度",
+    "generate": [
+      "runtime/mm/placement-search.mjs:371"
+    ],
+    "check": [
+      "runtime/mm/placement-pressure.mjs:21",
+      "runtime/mm/placement-pressure.mjs:116"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-pressure.test.mjs:12",
+      "runtime/mm/placement-pressure.test.mjs:65"
+    ]
+  },
+  {
+    "id": "MM-J-43bd42941b03",
+    "verdict": "未接入按源端至各负载的滤波先后次序检查。供电总铜长无法证明经过电容",
+    "gap": "按负载分支追踪真实铜路径，标出绕过滤波电容的支路并验证改线",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-J-18d6f298e570",
+    "verdict": "部分。C3 电容中心距采用 4 或 5 mm 上限，没有分层预算和接地孔距离约束",
+    "gap": "按叠层、器件手册和回路需求建立距离预算，同时测盘边、回流过孔与供电路径",
+    "generate": [
+      "runtime/mm/c3-mm-adapter.mjs:133"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:263"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/measure-placement.test.mjs:233"
+    ]
+  },
+  {
+    "id": "MM-J-e5e780859741",
+    "verdict": "部分。电源域、同网端点和模块用于匹配，只有显式关键对进入距离告警",
+    "gap": "将推断的服务关系经消歧后传给独立检查，加入更近异电源域和实际回流反例",
+    "generate": [
+      "runtime/mm/placement-graph.mjs:115",
+      "runtime/mm/placement-graph.mjs:124"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:250"
+    ],
+    "repair": [
+      "runtime/mm/pcb-repair.mjs:8",
+      "runtime/mm/pcb-loop.mjs:92"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-graph.test.mjs:52",
+      "runtime/mm/measure-placement.test.mjs:236"
+    ]
+  },
+  {
+    "id": "MM-J-44042c2ca036",
+    "verdict": "未接入电容电源侧、负载脚及地侧三段实际路径归属检查",
+    "gap": "对三段分别标注来源与终点，交换电容两侧后阻止错误回路参与评分",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-H-e71cd53bd3bf",
+    "verdict": "部分。组合试摆保护器件间隙并计算八向扇出代价，尚未将邻脚失去出口列为必拒条件",
+    "gap": "对试移前后邻脚逐一比较可用方向，淘汰堵死唯一出口的更近方案",
+    "generate": [
+      "runtime/mm/placement-search.mjs:207",
+      "runtime/mm/placement-search.mjs:346"
+    ],
+    "check": [
+      "runtime/mm/placement-pressure.mjs:112"
+    ],
+    "repair": [
+      "runtime/mm/placement-refine.mjs:23"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-pressure.test.mjs:49"
+    ]
+  },
+  {
+    "id": "MM-J-d741f6be0980",
+    "verdict": "部分。局部试移防止已绑定电容中心距退化，未同时约束供电段和返回段",
+    "gap": "对供电缩短但地回流增长的案例实施双路径非劣判定，记录拒绝原因",
+    "generate": [
+      "runtime/mm/placement-search.mjs:385"
+    ],
+    "check": [
+      "runtime/mm/placement-search.mjs:394"
+    ],
+    "repair": [
+      "runtime/mm/placement-search.mjs:163"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-search.test.mjs:65"
+    ]
+  },
+  {
+    "id": "MM-T-395c208c00c8",
+    "verdict": "部分。依据热源及敏感件距离软惩罚或显式最小间距判定，不能推断环境温度偏差",
+    "gap": "提供带功率、气流和壳体开口的温场输入，比较空气测温偏差及热路径",
+    "generate": [
+      "runtime/mm/placement-intent.mjs:62",
+      "runtime/mm/placement-search.mjs:123"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:273"
+    ],
+    "repair": [
+      "runtime/mm/pcb-repair.mjs:13",
+      "runtime/mm/pcb-loop.mjs:92"
+    ],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/placement-intent.test.mjs:28",
+      "runtime/mm/placement-search.test.mjs:52",
+      "runtime/mm/measure-placement.test.mjs:238"
+    ]
+  },
+  {
+    "id": "MM-D-b04142ea80fe",
+    "verdict": "部分。C3 做 mil 与毫米转换，旋转矩形和铺铜另计，未支持任意轮廓的轴向校准",
+    "gap": "用反向顶点、旋转轮廓与局部障碍做坐标往返，验证可用区间和实际铜区分离",
+    "generate": [
+      "runtime/mm/c3-mm-adapter.mjs:47",
+      "runtime/mm/c3-mm-adapter.mjs:139"
+    ],
+    "check": [
+      "runtime/mm/measure-copper.py:54"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/main.mjs:708",
+      "runtime/mm/c3-flow.mjs:158",
+      "runtime/mm/c3-build-pcb.mjs:18"
+    ],
+    "test": [
+      "runtime/mm/c3-mm-adapter.test.mjs:31",
+      "runtime/mm/placement-transform.test.mjs:27"
+    ]
+  },
+  {
+    "id": "MM-R-fc097c08852b6364",
+    "verdict": "未找到 NFC 线圈净空与芯片位置联动的对称过孔生成器",
+    "gap": "从线圈几何和芯片端点生成成对过孔，检查阻焊开窗、线圈间距和连通",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-6cf164e77802b870",
+    "verdict": "部分。按晶振、负载电容和时钟端点建立关系并加权，未验证同层对称及起振",
+    "gap": "关联晶体参数与支路寄生，核同层短回路和两侧负载，起振保留实物待测",
+    "generate": [
+      "runtime/mm/placement-graph.mjs:104",
+      "runtime/mm/placement-graph.mjs:119",
+      "runtime/mm/placement-search.mjs:139"
+    ],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/placement-graph.test.mjs:11"
+    ]
+  },
+  {
+    "id": "MM-R-f2bb898801fff4c2",
+    "verdict": "部分。分层禁放、禁铜及过孔半径检查存在，未覆盖三维金属及隔离带跨越",
+    "gap": "按内外层、孔壁、紧固件和跨带器件建立隔离路径，测最短净距与爬电路径",
+    "generate": [
+      "runtime/mm/c3-mm-adapter.mjs:84",
+      "runtime/mm/c3-mm-adapter.mjs:115"
+    ],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:193",
+      "runtime/mm/measure-copper.py:30"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/c3-placement.test.mjs:16",
+      "runtime/mm/measure-copper.test.py:84"
+    ]
+  }
+]

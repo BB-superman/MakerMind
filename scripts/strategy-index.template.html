@@ -1,14 +1,14 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MakerMind · 硬件策略索引</title>
 <style>
 body{font:15px/1.6 system-ui,"Microsoft YaHei";background:#f5f7fa;color:#192e42;margin:0 auto;padding:3vw;max-width:1340px}small,a{color:#006557}h1{font-size:30px;margin:.2em 0}header{position:sticky;top:0;background:#f5f7fa;padding:12px 0}input,select,button{font:inherit;background:white;border:1px solid #bdced8;border-radius:7px;padding:8px;margin:3px}input{width:min(90%,340px)}button{cursor:pointer}table{border-collapse:collapse;width:100%;background:white}td,th{padding:10px 14px;text-align:left;border-bottom:1px solid #dfe6eb;overflow-wrap:anywhere}th{background:#163f4a;color:white}td:first-child{width:18%}td:nth-child(2){width:36%}small{display:block}tr:hover{background:#ebf5f1}div{overflow:auto}button:disabled{opacity:.45}
-</style>
-<small>MAKERMIND  /  HARDWARE SKILL · H3 策略融合</small><h1>硬件策略索引</h1>
+td{vertical-align:top;white-space:pre-line}</style>
+<small>MAKERMIND  /  HARDWARE SKILL · R1 实施审计</small><h1>硬件策略索引</h1>
 <p>同一策略可能有多个来源或表项。条数包含示例、交叉引用和限制条件。内置为历史标注，正式调用和实测效果待独立核对。来源记录保留重复、暂缓和排除项，研究建议不计作已实施。已核读条目链接到固定版本。H1 初筛只说明相关性。H2 动作与上方索引可能重叠，待证表示尚未关联该项证据。</p>
-<p><a href="h2-acceptance.md">H2 研究报告</a> · <a href="h3-matrix.json">策略矩阵与证据</a> · <a href="h3-review.md">联合报告</a></p><div id="coverage"></div><header><input id="q" placeholder="输入铺铜、差分、RT-31 或仓库名"><select id="scope"></select><select id="status"></select><button id="save">导出筛选结果</button><span id="count"></span></header>
+<p><a href="r1-review.md">R1 实施审计报告</a> · <a href="r1-core.json">核心来源</a> · <a href="h2-acceptance.md">H2 研究报告</a> · <a href="h3-matrix.json">策略矩阵与证据</a> · <a href="h3-review.md">联合报告</a></p><div id="coverage"></div><header><input id="q" placeholder="输入铺铜、差分、RT-31 或仓库名"><select id="scope"></select><select id="status"></select><select id="gap" aria-label="实施缺口"><option value="">所有记录</option><option value="all">实施单元</option><option value="coded">实施代码缺证</option><option value="generate">生成缺证（主责）</option><option value="repair">有检查但修复缺证</option><option value="native">无原生实测依据</option><option value="knowledge">知识、人工或审计</option></select><button id="save">导出筛选结果</button><span id="count"></span></header>
 <div><table><thead><tr><th>来源与分类</th><th>核查动作或索引</th><th>覆盖情况</th><th>出处与许可</th></tr></thead><tbody id="items"></tbody></table></div>
 <script>
 const coverage=/*COVERAGE*/;
-document.getElementById("coverage").textContent="各专业各来源均关联代码或知识位置的单元 / 拟采用单元（跨专业可重复计入，接入、测试和效果待证）　"+coverage.map(c=>c.name+" "+c.coded+"/"+c.total).join("　");
+document.getElementById("coverage").textContent="历史 H3 各专业各来源均关联代码或知识位置的单元 / 拟采用单元（跨专业可重复计入，接入、测试和效果待证）　"+coverage.map(c=>c.name+" "+c.coded+"/"+c.total).join("　");
 const rows=/*ROWS*/,el=id=>document.getElementById(id);
 
 for(const [id,n,title] of [["scope",0,"全部展开"],["status",4,"全部状态"]]){
@@ -18,22 +18,32 @@ for(const [id,n,title] of [["scope",0,"全部展开"],["status",4,"全部状态"
 el("scope").add(new Option("非官方策略","community"),0);
 el("scope").add(new Option("官方来源","official"));
 el("scope").value="";
+function matches(r){
+ const key=el("gap").value,u=r[8];
+ if(!key)return true;
+ if(!u?.states)return false;
+ if(key==="native")return !u.nativeEvidence;
+ if(key==="knowledge")return ["Skill","人工复核","工程审计"].includes(u.layer);
+ if(key==="repair")return u.check.length>0&&!u.repair.length;
+ return key==="all"||u.states[key]==="缺证";
+}
 function draw(){
  const terms=el("q").value.trim().toLowerCase().split(/\s+/);
- const list=rows.filter(r=>(!el("scope").value||r[0]===el("scope").value||el("scope").value==="official"&&r[1].startsWith("easyeda/")||el("scope").value==="community"&&r[1]!=="MakerMind"&&!r[1].startsWith("easyeda/")&&r[0]!=="H1 来源初筛")&&(!el("status").value||r[4]===el("status").value)&&terms.every(t=>r.join(" ").toLowerCase().includes(t)));
+ const list=rows.filter(r=>matches(r)&&(!el("scope").value||r[0]===el("scope").value||el("scope").value==="official"&&r[1].startsWith("easyeda/")||el("scope").value==="community"&&r[1]!=="MakerMind"&&!r[1].startsWith("easyeda/")&&r[0]!=="H1 来源初筛")&&(!el("status").value||r[4]===el("status").value)&&terms.every(t=>r.join(" ").toLowerCase().includes(t)));
  el("save").onclick=()=>{
  const a=document.createElement("a");
  a.download="hardware-strategies.json";
- a.href=URL.createObjectURL(new Blob([JSON.stringify(list.map(([group,repo,category,summary,status,license,url,references])=>({group,repo,category,summary,status,license,url,references})),null,2)],{type:"application/json"}));
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(list.map(([group,repo,category,summary,status,license,url,references,audit])=>({group,repo,category,summary,status,license,url,references,audit})),null,2)],{type:"application/json"}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
+ const audited=list.filter(r=>r[8]).length;
  const review=list.filter(r=>["H2 源码复读","H2 补读","H2 待核原文","H2 原文处置"].includes(r[0])).length;
  const graded=list.filter(r=>r[0]==="H3 来源分级").length;
  const actions=list.filter(r=>r[0]==="H2 工程动作").length;
  const register=list.filter(r=>r[0]==="H2 来源记录").length;
  const merged=list.filter(r=>r[0]==="H3 策略单元"||r[0]==="H3 历史审计").length;
  const pending=list.filter(r=>r[0]==="H1 来源初筛").length;
- el("count").textContent=list.length?" "+new Set(list.map(r=>r[1]).filter(x=>x!=="MakerMind")).size+" 个来源仓库 · "+(list.length-pending-actions-graded-review-register-merged)+" 条索引 · "+actions+" 条动作 · "+pending+" 个初筛 · "+graded+" 个分级 · "+review+" 条复核记录 · "+register+" 条来源记录 · "+merged+" 项策略与审计":"无匹配条目";
+ el("count").textContent=list.length?" "+new Set(list.map(r=>r[1]).filter(x=>x!=="MakerMind")).size+" 个来源仓库 · "+(list.length-audited-pending-actions-graded-review-register-merged)+" 条索引 · "+audited+" 项 R1 记录 · "+actions+" 条动作 · "+pending+" 个初筛 · "+graded+" 个分级 · "+review+" 条复核记录 · "+register+" 条来源记录 · "+merged+" 项策略与审计":"无匹配条目";
  el("items").replaceChildren();
  for(const [group,repo,cat,summary,state,license,url,links=[]] of list){
  const tr=el("items").insertRow();
@@ -42,6 +52,6 @@ function draw(){
  a.href=url;a.textContent=repo;a.target="_blank";a.rel="noopener noreferrer";note.textContent=license;td.append(a,note);
  for(const [label,href] of links){const link=document.createElement("a");link.href=href;link.textContent=label;link.style.display="block";td.append(link);}
  }}
-for(const id of ["q","scope","status"])el(id).oninput=draw;
+for(const id of ["q","scope","status","gap"])el(id).oninput=draw;
 draw();
 </script></html>

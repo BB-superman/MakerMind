@@ -1,0 +1,1160 @@
+[
+  {
+    "repo": "jackwang988/jlceda-pcb-ai-workflow",
+    "grade": "A",
+    "commit": "4d7068f242749087e3c1ace6b6d3469946756026",
+    "unique": "区分缺失证据与硬违规，检查导线穿体",
+    "decision": "采用预检语义",
+    "url": "https://github.com/jackwang988/jlceda-pcb-ai-workflow/blob/4d7068f242749087e3c1ace6b6d3469946756026/scripts/geometry_audit.py#L185-L218",
+    "units": [
+      "MM-D-07ee4f0ff403",
+      "H2-L-f69aa4bfe814ef03",
+      "H2-L-81e11e4e8ab584ca"
+    ],
+    "held": [],
+    "open": [
+      "补异形开口和真实底面禁布；将穿体修复与净空证据对照",
+      "用异型号真实轮廓做同层与异层干涉对照，记录拓扑分区对拥堵的贡献",
+      "同版交付封存。待验证：替换旧版坐标表，核对封存被阻断"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "Mouren-Lee/jlceda-board-design",
+    "grade": "A",
+    "commit": "a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9",
+    "unique": "内层加价，电源面额外加价，隔离晶振和差分网",
+    "decision": "采用代价对照，暂缓半离线工作流",
+    "url": "https://github.com/Mouren-Lee/jlceda-board-design/blob/a0b15fd4913301423f9ca7b8c5b1eae33ccef3b9/scripts/pcb_multilayer_router.py#L182-L193",
+    "units": [
+      "MM-D-bf6bd8be97f4",
+      "H2-L-e5ff0cc72cef8277",
+      "MM-M-d20109902c29",
+      "MM-N-59df019c3635",
+      "MM-N-43140d0bcca9",
+      "MM-J-f81bba9775db",
+      "MM-O-9ca80e3cdb70",
+      "MM-R-cf5cc792f219",
+      "H2-L-bcc44b892f5cc758"
+    ],
+    "held": [],
+    "open": [
+      "新增信号层、内层和平面分别计价并验证换名",
+      "按计划动作检查支持命令及缺失依赖",
+      "高阻采样建立时间核算。待验证：扫采样窗并比较储能电容与缓冲方案的末端误差",
+      "分流电阻独立取样。待验证：追踪正负检测线到放大器，检查是否借用功率回流",
+      "感性负载关断路径检查。待验证：对各开关关断状态追踪续流方向，核对极性和器件额定值",
+      "功率电感双电流裕量。待验证：提高纹波保持负载不变，核对峰值裕量独立变化",
+      "裸露焊盘散热通路。待验证：切断一层热孔连接并改错焊盘网名，分别核电热证据",
+      "双面丝印方向复查。待验证：分面渲染并遮盖器件本体，检查背面文字与极性",
+      "分层供电与光绘铜核对。待验证：对照已接地铜与孤立填充，并逐网核差异"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "LuweiLiao/jlceda-skill",
+    "grade": "A",
+    "commit": "7c3bf1b428ad28224d98bc971328ec8eb66d39a4",
+    "unique": "可编辑与保护集合必须互斥",
+    "decision": "采用改版范围核对",
+    "url": "https://github.com/LuweiLiao/jlceda-skill/blob/7c3bf1b428ad28224d98bc971328ec8eb66d39a4/skills/jlceda-pcb/scripts/check_edit_scope.py#L19-L41",
+    "units": [
+      "MM-V-1de752c41390",
+      "MM-H-562e7e9d0045",
+      "MM-E-4ef4c52f6d1e",
+      "H2-L-5b170077b1e67bd8",
+      "MM-I-272aff07c9f6",
+      "MM-D-304dec1e617a",
+      "MM-W-7d506020b228",
+      "MM-W-37411a5a70ae",
+      "H2-L-db014d37f0ec4cf2",
+      "MM-W-666a2ee34dd4",
+      "MM-V-263701a4f639",
+      "MM-V-93354a7965f2"
+    ],
+    "held": [],
+    "open": [
+      "从独立原理图注入遗漏整网且同步删盘反例",
+      "加入更靠近的异网主件和同网多负载反例，补手册、容量与参考电路证据",
+      "用底层偏心一脚实物封装做原生坐标往返，验证恰好一次镜像",
+      "构造多相电路端点映射，互换一相负载后定位对应网络和错误端口",
+      "比较所有同层合法出口后再换层",
+      "为未分类、跨界和过期图元设拒绝规则",
+      "拆分跨模块边界连接并证明非授权段未变",
+      "补保护图元缺失、重接记录缺失的独立审计",
+      "建立跨板型故障适用条件、变更约束后重验",
+      "注入删线回执丢失后按真实端点决定补线",
+      "增加键序互换、移动单坐标与空字段用例",
+      "为截图附加层号、图元摘要和同名替换检测"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "Xulijun180/jlceda-pcb-workflow",
+    "grade": "A",
+    "commit": "1103ece67f49d1befd19247793eb85c0777fcec8",
+    "unique": "按封装原点旋转包围盒，拒绝锁定件移动与换面，仅支持相对直角旋转",
+    "decision": "采用为候选预检对照",
+    "url": "https://github.com/Xulijun180/jlceda-pcb-workflow/blob/1103ece67f49d1befd19247793eb85c0777fcec8/scripts/placement.py#L24-L41",
+    "units": [
+      "MM-D-bc0295f05596",
+      "H2-L-c4ef67ebfa349e34",
+      "MM-U-ffc4f5b91b23",
+      "MM-U-07232679c9b6"
+    ],
+    "held": [],
+    "open": [
+      "为只许直角的封装绑定允许角集合，加入偏心原点连续旋转、45 度和换面拒绝用例",
+      "新增外层试布并核保留层摘要和差分带",
+      "固件镜像与地址预检。待验证：以末地址、错位地址和反字节序镜像测试拒绝条件",
+      "外设时序回放。待验证：交换时钟开启和首次访问顺序，核对日志能否定位"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "WuXiaoMuer/pcb-craft",
+    "grade": "B",
+    "commit": "ac5b94190b9559aedaa2b84f5207db276ae46038",
+    "unique": "冻结相同输入，四案分块试布再整板比较，局部修改复核邻网",
+    "decision": "暂缓采用，四案流程仅核到方法文档，缺同条件评分实现",
+    "url": "https://github.com/WuXiaoMuer/pcb-craft/blob/ac5b94190b9559aedaa2b84f5207db276ae46038/skills/pcb-craft/references/multi-candidate-layout.md#L20",
+    "units": [
+      "H2-L-6859841d02313826",
+      "MM-F-a54787b20609",
+      "MM-R-8ba388f2408f855a",
+      "H2-L-71cfbde54c55acbc",
+      "MM-V-24ee49b6c991",
+      "MM-H-071d0cbcdd8a",
+      "MM-H-65d2ad6a2eb7",
+      "MM-V-8f2220838d50",
+      "MM-V-7a3340f6ad64",
+      "H2-L-f88531ecca5e1882",
+      "MM-Y-ef92e2425def"
+    ],
+    "held": [],
+    "open": [
+      "换层跨槽前规划回流过孔，复验实际参考面连续性与修复后网络",
+      "联合检查长边安装方向、连接器扫掠及紧固件公差，保存结构约束版本",
+      "先分块试布并排除仅被动件轻微平移的伪多样性，再验证邻网与锁件",
+      "把所有原生试布副本绑定输入指纹，保存单案和选优差异证据",
+      "补仅改一个锁定件角度的跨运行试验，确认比较和恢复均被拒绝",
+      "按功能块邻接、连接器所在边与主通道聚类，剔除仅丝印或小位移差异",
+      "保存逐步加入与移除图元后的通道可达性，处理多个阻挡物共同作用",
+      "冻结次序集合和搜索预算，逐轮记录均值、方差、最佳完整副本和输入摘要",
+      "输出交集网参考长度及缺失最长网的残余断点",
+      "多专业评审次序。待验证：将紧固件与维修插头设为冲突，核两类约束均可见",
+      "加入引用缺失与图形标签损坏双负例"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "lalala-code/pcb-eye",
+    "grade": "A",
+    "commit": "c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff",
+    "unique": "统一焊盘、线、孔、铜、丝印与区域的空间对象",
+    "decision": "采用几何审查对照",
+    "url": "https://github.com/lalala-code/pcb-eye/blob/c31d0541c55d1ecc9da2262f0910f2d4f9eb60ff/src/pcb_eye/geometry/spatial_ir.py#L224-L232",
+    "units": [
+      "MM-D-b242b1f0d736"
+    ],
+    "held": [
+      {
+        "id": "H2-L-3df96ecc3930be3e",
+        "decision": "暂缓",
+        "reason": "图像不能代替几何和原生检查，来源许可另核"
+      }
+    ],
+    "open": [
+      "统一丝印与铜区几何标识，补空包络和跨层对照"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "v0id-byte/lceda-pcb-automation",
+    "grade": "A",
+    "commit": "8edf100a2abbc4928f33e6a9d5257c7d7bd1c307",
+    "unique": "按对侧铜所属网络类别确定净距，保留已有铜岛信息",
+    "decision": "采用试布约束参考",
+    "url": "https://github.com/v0id-byte/lceda-pcb-automation/blob/8edf100a2abbc4928f33e6a9d5257c7d7bd1c307/lib/router.py#L83-L90",
+    "units": [
+      "MM-D-e70416d6e716",
+      "MM-I-f2dc9bf6c2a7",
+      "MM-I-74283394149f",
+      "MM-K-d00e806014a4",
+      "MM-K-494dcd26362f",
+      "MM-K-76b05ccda027",
+      "MM-K-7f06ac0331d1",
+      "MM-K-d94a9161affa",
+      "MM-K-c9f75b10abe5",
+      "MM-I-00f20d8224d6",
+      "MM-W-bb1cff995957",
+      "MM-K-cc14b2a0c7ab",
+      "H2-L-088f69557bdc2050",
+      "MM-W-92d92be54ffa",
+      "H2-L-6c5cf3a69f8ad950"
+    ],
+    "held": [],
+    "open": [
+      "按网络对查双边净距并保留旧岛身份",
+      "增加逐层不同成本及禁区低成本反例",
+      "在全通候选中比较长度加等效孔长并锁定工艺",
+      "补非零原点板框的坐标变换和重开测试",
+      "增加多父区域同层、无父描边和跨层错配测试",
+      "按带盘分量数减一计算下界并独列空岛",
+      "补含大量碎片浮岛及重复入口对照",
+      "加径向采样并逐孔重核孔环和禁区",
+      "增加最近窗口阻塞的多边候选及可达性对照",
+      "增加单层槽口切断双面共同窗口测试",
+      "增加互斥落点及逐次占位回归",
+      "导出局部瓶颈位置与原生重铺对照",
+      "移动器件时保留相邻线端关系并重测铜距",
+      "构造放大过孔无合法位置的原子回退样本",
+      "增加单段漏写时定位到缺失区间的错误报告"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "nengjiazhi-stack/jlc-pcb-layout-skill",
+    "grade": "B",
+    "commit": "b633962856c870414288d87383fccd080e18ee28",
+    "unique": "具体型号真实脚号关联功能块和可检查布局条件",
+    "decision": "暂缓采用，仅核到芯片与规则目录，未追踪到摆位执行代码",
+    "url": "https://github.com/nengjiazhi-stack/jlc-pcb-layout-skill/blob/b633962856c870414288d87383fccd080e18ee28/README.md#L45",
+    "units": [
+      "MM-G-d60d496275df66ee",
+      "MM-I-5ade71d01f8c",
+      "H2-L-f514e44f861d42e7",
+      "H2-L-93f58db4cf3e981b",
+      "H2-L-45f4969ab109ac8b",
+      "H2-L-9b9827a7091a78d9",
+      "H2-L-d2062a068a549b79",
+      "MM-G-55197910a9180ed7",
+      "MM-G-77e89f1fd92ee739",
+      "MM-G-1ee1240a729ec3ef",
+      "MM-G-51c43229fe15",
+      "MM-J-43bd42941b03",
+      "MM-J-18d6f298e570",
+      "MM-J-e5e780859741",
+      "MM-G-bdaa6da244cb2943",
+      "MM-G-6e87e94aee57e879",
+      "MM-G-bada478875a382f1",
+      "MM-G-f30c090a9259d100",
+      "MM-I-d522ef80d28c",
+      "MM-W-a2639786a854",
+      "MM-I-0151e07093ee",
+      "MM-I-f9ad148af24c",
+      "MM-V-7edb8fa1c2e5",
+      "MM-G-489c603cdad98199",
+      "H2-L-a1268390dd0b7771",
+      "H2-L-cbc4bc6cae00629d",
+      "MM-R-d0427cba0d0ed495",
+      "H2-L-89372af362df17ee",
+      "H2-L-20e0d929d02da797",
+      "H2-L-da1910f483928193",
+      "H2-L-05a6103ae7e1224c",
+      "MM-A-2d819061ac59",
+      "MM-B-fa80ed5254f8",
+      "MM-C-73a8ecd49381",
+      "H2-L-ccd1969726bd041e",
+      "H2-L-584b6c297ff45cee",
+      "MM-V-b77daf92a2c9",
+      "MM-P-b843af0b0cb3"
+    ],
+    "held": [],
+    "open": [
+      "用回流中断的高整洁度样本验证不能胜出",
+      "加入多端树长基准及零分母分支",
+      "绑定逐规则上游标识、固定行号及缺证原因",
+      "补 CLI 返回码与正式入口阻断的一致性",
+      "补自动修复前后同一发现清除记录",
+      "核分散默认值与单网覆盖，验证同版生效",
+      "补温升和材料参数单位及工艺适用性",
+      "将分区软边偏好与硬锁分开，修改偏好后重核锁件姿态及禁区",
+      "修改计划的负载分配后重算归属，验证旧位置失效与新脚距、回路改善",
+      "增加批次边界、已放清单、位姿快照和前批锁定漂移阻断",
+      "在重排前后保存接口与各分区出口，验证锁定坐标和实际扇出可用性",
+      "按负载分支追踪真实铜路径，标出绕过滤波电容的支路并验证改线",
+      "按叠层、器件手册和回路需求建立距离预算，同时测盘边、回流过孔与供电路径",
+      "将推断的服务关系经消歧后传给独立检查，加入更近异电源域和实际回流反例",
+      "将重铺前后锚盘分量与原生回读逐项比对",
+      "增加冗余闭环分类及单独检查输出",
+      "为测试支线登记范围及允许长度",
+      "增加单网无盘及全板空坐标联合反例",
+      "加入限定范围重叠豁免和仅端点接触对照",
+      "按分支或锚点截断并累计自由段长度",
+      "建立环路基与意图登记，按环核周长及例外",
+      "将豁免限定到已登记补偿段并复核同网残枝",
+      "对齐同层同网共线区间，分别报告漏增和漏删",
+      "比对原生重开差异与交付清单缺项",
+      "用同板线宽问答与实际改线复核工具选择",
+      "断开桥接核计划留存且未报告写入成功",
+      "具体型号真实脚号关联功能块和可检查布局条件。待验证：用完整、缺料号、重复脚及不兼容四类实例比对绑定拒绝原因",
+      "功能块外围清单。待验证：组合两路通信模块，核外围完整和本地网络隔离",
+      "输出器件写入计划。待验证：分开核验有无料号和覆盖选项",
+      "原理参数按工况计算。待验证：改变总线电容，核上拉范围重算并保留单位",
+      "功能拓扑与芯片实例解耦。待验证：以脚号完整但功能不匹配的芯片验证拒绝绑定",
+      "非关键需求假设登记。待验证：输入仅功能描述，检查未提器件和数量保持建议状态",
+      "模块与电源树草案。待验证：修改供电方式，核对受影响模块及未确认项同步更新",
+      "必选料号证据核实。待验证：对照同系列不同封装及停产型号，检查未静默替代",
+      "网表到图元的数据交接。待验证：从原生图元反查每个计划对象及其网络",
+      "完成模块实例化并解析供电网络。待验证：对照已绑定、未绑定及单端供电网",
+      "引脚网络意图比对。待验证：交换两根同名器件的引脚连接，核对错网明细",
+      "按板厚匹配优选钻径。待验证：比较正好命中档位、略超与超表三种选择"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "easyeda/easyeda-enhanced-pcb-skill",
+    "grade": "A",
+    "commit": "2b890f45198f82c07c5e8ae7408d6e978fb16f31",
+    "unique": "差分双向采样避免短段邻近夸大全程耦合，另计折弯",
+    "decision": "采用试布后审查对照",
+    "url": "https://github.com/easyeda/easyeda-enhanced-pcb-skill/blob/2b890f45198f82c07c5e8ae7408d6e978fb16f31/scripts/audit_routes.py#L98-L120",
+    "units": [
+      "MM-D-cf1b1c303353"
+    ],
+    "held": [],
+    "open": [
+      "保留缺伙伴区间和间隙分位数据"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "89745123/AIPCB",
+    "grade": "A",
+    "commit": "52ef393ad6f8decbb56c9bbc615b50ce1f226627",
+    "unique": "保留旧电源干线作障碍，信号线绕行，地铜另核",
+    "decision": "采用保留既有铜的策略，暂缓固定坐标",
+    "url": "https://github.com/89745123/AIPCB/blob/52ef393ad6f8decbb56c9bbc615b50ce1f226627/skills/jlc-pcb-route/examples/esp32s3-led-board/plan/integrate-routing.js#L38-L54",
+    "units": [
+      "MM-D-d42c52743ba1"
+    ],
+    "held": [],
+    "open": [
+      "实现锁定铜摘要与增量绕障"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "Arctic2520/lceda-antenna-design",
+    "grade": "A",
+    "commit": "b28607a21442f02f11d868dfd56e65c5367527ca",
+    "unique": "统一毫米与纵轴方向，轮廓与实际铜形分开建模",
+    "decision": "采用天线净空分析参考",
+    "url": "https://github.com/Arctic2520/lceda-antenna-design/blob/b28607a21442f02f11d868dfd56e65c5367527ca/scripts/board_geometry.py#L571-L602",
+    "units": [
+      "MM-D-b04142ea80fe"
+    ],
+    "held": [],
+    "open": [
+      "用反向顶点、旋转轮廓与局部障碍做坐标往返，验证可用区间和实际铜区分离"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "CreasarVictory0626/lceda-native-flow",
+    "grade": "A",
+    "commit": "8be2409d61354e8b62c10edfcc8960e3cd0925d7",
+    "unique": "按网读取线宽净距，最小生成树配对后独立查几何冲突",
+    "decision": "采用作布通性对照",
+    "url": "https://github.com/CreasarVictory0626/lceda-native-flow/blob/8be2409d61354e8b62c10edfcc8960e3cd0925d7/lceda_flow/router.py#L531-L540",
+    "units": [
+      "MM-D-0e1f6b4086d1"
+    ],
+    "held": [],
+    "open": [
+      "补每网净距矩阵和密集多端对照"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "EdgarJOJOP/easyeda-api-skill",
+    "grade": "A",
+    "commit": "368b89721d60953dcd230301e94b0f256cf03a48",
+    "unique": "几何并查集核电连通，栅格泛洪判通道，反事实移件定位阻塞者",
+    "decision": "采用局部重摆候选诊断",
+    "url": "https://github.com/EdgarJOJOP/easyeda-api-skill/blob/368b89721d60953dcd230301e94b0f256cf03a48/easyeda_mcp/layout_advisor.py#L355-L367",
+    "units": [
+      "MM-D-6d85c726fd30"
+    ],
+    "held": [],
+    "open": [
+      "按同一网逐个移除阻挡物重跑泛洪，用双阻挡反例验证不可误归因"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "FelixxGou/WishBoard",
+    "grade": "A",
+    "commit": "2eac263218839247acec65e8f6f2827c1e6e716f",
+    "unique": "从封装边界提取嵌入轮廓并对齐拼接板框",
+    "decision": "采用结构约束专项对照",
+    "url": "https://github.com/FelixxGou/WishBoard/blob/2eac263218839247acec65e8f6f2827c1e6e716f/skills/eda-hardware-design/scripts/pcb_layout.py#L448-L452",
+    "units": [
+      "MM-D-0f384dbe5f94"
+    ],
+    "held": [],
+    "open": [
+      "由封装特征提取插入深度和镜像法向，拼接轮廓后重开核闭合与退边"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill",
+    "grade": "A",
+    "commit": "4277a53d8a23950ee234a9cbb6519590c690aa00",
+    "unique": "重叠量、紧邻和越界分项报告",
+    "decision": "采用案例复核，暂缓外推全部封装",
+    "url": "https://github.com/JerryTao26/weak-biosignal-acquisition-easyeda-pro-skill/blob/4277a53d8a23950ee234a9cbb6519590c690aa00/scripts/audit_layout.js#L29-L49",
+    "units": [
+      "MM-D-567d3a495863"
+    ],
+    "held": [],
+    "open": [
+      "增加带符号重叠量和临界紧邻分级"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "Kendery/suny-jlceda-pro",
+    "grade": "A",
+    "commit": "33cdcf92f1662e083b9db8a1ae4bb8c988ab234b",
+    "unique": "同一份布局数据驱动预览与原生写入，覆盖板框、禁区、孔位和位号朝向",
+    "decision": "采用预览与回读一致性对照",
+    "url": "https://github.com/Kendery/suny-jlceda-pro/blob/33cdcf92f1662e083b9db8a1ae4bb8c988ab234b/scripts/pcb_apply_prelayout.js#L195-L219",
+    "units": [
+      "MM-D-eb0f9f0a1214"
+    ],
+    "held": [],
+    "open": [
+      "统一传递板框、安装孔、禁布区和标号，重开逐项比对并把 DRC 缺证独立列出"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "LuweiLiao/pcb-agent-kit",
+    "grade": "A",
+    "commit": "f32c614849ac8173a02b5f73784e9d7b9cc66ef5",
+    "unique": "以高连接度节点开始遍历，共网部件相邻，需另查大公共网影响",
+    "decision": "采用初排基线，保留原始来源归属",
+    "url": "https://github.com/LuweiLiao/pcb-agent-kit/blob/f32c614849ac8173a02b5f73784e9d7b9cc66ef5/mcps/altium/src/eda_agent/core/placement_order.py#L36-L49",
+    "units": [
+      "MM-D-b0f64db6eca9"
+    ],
+    "held": [],
+    "open": [
+      "在相同锚点和预算下比较最高度优先与当前次序的线长、拥堵和最终布通率"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "LuweiLiao/pcb-design",
+    "grade": "B",
+    "commit": "ac4bf7dc8641b6aec1816f0c7da99f75ee3b964c",
+    "unique": "区分同网不同服务端点，按反馈与去耦实际用途摆放",
+    "decision": "暂缓采用，物理端点仅见设计方法，未见自动分配实现",
+    "url": "https://github.com/LuweiLiao/pcb-design/blob/ac4bf7dc8641b6aec1816f0c7da99f75ee3b964c/references/placement.md#L15",
+    "units": [
+      "MM-R-ea18fd9568b8b9d6"
+    ],
+    "held": [],
+    "open": [
+      "交换共享供电负载的旁路件并检查供回路径，加入反馈支路归属与错误绑定阻断"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "REX97496/lingshu-pcb-agent-toolkit",
+    "grade": "A",
+    "commit": "276cbd439c17c747ee7026b8150ec687d2caf574",
+    "unique": "栅格 A 星提高换层代价，按净距膨胀障碍",
+    "decision": "采用局部路径对照，不能替代整板结果",
+    "url": "https://github.com/REX97496/lingshu-pcb-agent-toolkit/blob/276cbd439c17c747ee7026b8150ec687d2caf574/lib/route-path.js#L335-L387",
+    "units": [
+      "MM-D-ce67255396d0"
+    ],
+    "held": [],
+    "open": [
+      "固定障碍扫描换层预算并比较实铜连通"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "SUNWEBOKO/lceda-pcb-skill",
+    "grade": "A",
+    "commit": "14e209bcbd354a268c424a22a37c86c1965fb73b",
+    "unique": "区分必须满足项与复核项，另有弧形和网络对照",
+    "decision": "采用分级验收思路",
+    "url": "https://github.com/SUNWEBOKO/lceda-pcb-skill/blob/14e209bcbd354a268c424a22a37c86c1965fb73b/lceda-pcb/scripts/release_audit.py#L384-L431",
+    "units": [
+      "MM-D-4761cb190396"
+    ],
+    "held": [],
+    "open": [
+      "区分必须满足项与复核项，另有弧形和网络对照。待验证：分别移除钻孔文件、重复钻点和偏移单孔，要求缺证或失败并核对唯一匹配"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "Sepehr-dev632/pcb-agent-playbook",
+    "grade": "A",
+    "commit": "29992d71f11a17d67a652dabaf8c4088fb4063fc",
+    "unique": "焊盘外接框定义同面净区，要求显式分类多脚器件",
+    "decision": "采用初筛，另核器件本体",
+    "url": "https://github.com/Sepehr-dev632/pcb-agent-playbook/blob/29992d71f11a17d67a652dabaf8c4088fb4063fc/scripts/placement_check.py#L38-L47",
+    "units": [
+      "MM-D-0b17267e3c35"
+    ],
+    "held": [],
+    "open": [
+      "补多脚器件分类及旁路件局部净区"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "Jerry-LI-2026/dcdc-pcb-skill",
+    "grade": "A",
+    "commit": "58def91586bc6e6063315b1414db5bb2a192f8e2",
+    "unique": "保留超间距阈值的最近排除项解释空结果，参考孔距离独立列示",
+    "decision": "采用诊断思路，孔距不能证明地铜连通",
+    "url": "https://github.com/Jerry-LI-2026/dcdc-pcb-skill/blob/58def91586bc6e6063315b1414db5bb2a192f8e2/review.py#L155-L179",
+    "units": [
+      "MM-L-0f6d5046b80d",
+      "MM-L-857d54f7390e",
+      "MM-V-7d4df80528b9",
+      "MM-K-34dc9cc47571",
+      "MM-K-0ed7fd8e43e7",
+      "MM-S-dd4ebfccbbe2",
+      "MM-Q-1f699b4fa04f"
+    ],
+    "held": [],
+    "open": [
+      "空结果保留最近未纳入段和原因",
+      "增加实际差分出口例外及上下游对比",
+      "对多画布、弧及内层记录逐项拒绝或追踪",
+      "比较重铺两端铜量、热连接和回流变化",
+      "补不存在参考网与邻近错误地孔的实铜对照",
+      "电源控制模型副本回放。待验证：仅在副本反转传感器极性，比对限流与故障触发时刻及原件摘要",
+      "小阻容两端受热对称性。待验证：单侧增加导热孔，比较两端热路径及开口差异"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "qiao-1f/easyeda-pcb-layout",
+    "grade": "B",
+    "commit": "1c8cb4e9822e84bb309f058ff28136c3c2d7d4ca",
+    "unique": "将拥堵归因标为待验证并回查连接器与扇出通道",
+    "decision": "合并改摆反馈，暂缓外部路由接入",
+    "url": "https://github.com/qiao-1f/easyeda-pcb-layout/blob/1c8cb4e9822e84bb309f058ff28136c3c2d7d4ca/references/routing-failure-and-freerouting.md#L16-L17",
+    "units": [
+      "H2-L-7069d6e20dc6819b",
+      "H2-L-53ed3974916fa0e6",
+      "MM-R-7d7e3e5e39ec9fe9",
+      "H2-L-9588473178ead9f3",
+      "MM-D-bcfe63384788",
+      "MM-D-0eebc1c864c6",
+      "MM-G-b19dc63e9bbff637"
+    ],
+    "held": [],
+    "open": [
+      "核旧规则报告替换时重新测量目标板",
+      "补疑似工艺问题复核人和解除条件",
+      "对目标连接器交换扇出优先级，分别记录通道预测和真实布通变化",
+      "同输入切换范围验证检查项变化及只读属性",
+      "原理图丁字接点归并。待验证：比较中段穿越与端点接入的导通分量",
+      "导线父组及标签核验。待验证：插入无父图线、零长段与冲突标签，查有效分组",
+      "换板框及封装重跑，排查复用旧坐标"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "wujian47/easyeda-pcb-layout-skill",
+    "grade": "A",
+    "commit": "fcd646fb5e664d7e623cd62cfedd64f94ebf4599",
+    "unique": "分开统计中心线未覆盖长度与完整线宽未覆盖面积",
+    "decision": "采用双指标，缺线宽记未知",
+    "url": "https://github.com/wujian47/easyeda-pcb-layout-skill/blob/fcd646fb5e664d7e623cd62cfedd64f94ebf4599/scripts/return_path.py#L93-L117",
+    "units": [
+      "MM-E-314065d87ba6",
+      "MM-E-0be613737197",
+      "MM-I-62737fe5bbd6",
+      "MM-I-f4e677205a4a",
+      "MM-K-4a953cf8386f",
+      "MM-V-c9b1b732017f",
+      "MM-V-8fc89f03a005",
+      "MM-H-c79129c442a8",
+      "MM-K-05c37f8ed599",
+      "MM-K-c2b50fbaf532",
+      "MM-V-02567fbbcaf7",
+      "MM-V-87efa18e032d"
+    ],
+    "held": [],
+    "open": [
+      "增加仅有焊盘无实体轮廓的专门回归",
+      "按相切、相交、紧邻及越界输出相交量",
+      "补交换顺序与180度折返不变量",
+      "按盘、孔、分支分层重分类事件",
+      "关联差分对各段参考层和同版叠层实测",
+      "补缺一面孔环的原生反例",
+      "加入间距越界而其他维度满分的整板案例并核实最终选择",
+      "单独计算逐网半周长并标明歧义，三脚网手算验证，避免混用最小生成树长度",
+      "补仅切线边且中心连续的断言及缺线宽反例",
+      "过滤缺面孔后重新找最近可达回流孔",
+      "补旧 DRC 与新走线跨版本正式验收",
+      "建立端点一致的多目标前沿并保留互有取舍的解"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "orangeburger-wang/new-layout-skill",
+    "grade": "A",
+    "commit": "fa444a7439b95c1ab1fe010702320c4b5741f17f",
+    "unique": "对已占位孔、焊盘、导线、边界、禁区分别验距并核实地脚清单",
+    "decision": "采用预留孔位检查，仍须重铺复核",
+    "url": "https://github.com/orangeburger-wang/new-layout-skill/blob/fa444a7439b95c1ab1fe010702320c4b5741f17f/scripts/plane-reserve.cjs#L5-L41",
+    "units": [
+      "MM-D-724246a8f605"
+    ],
+    "held": [],
+    "open": [
+      "增加重复预约键和逐地脚缺失明细"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "tangspoon66/lceda-pro-pcb-design",
+    "grade": "B",
+    "commit": "9f22ede0bf7b7893494434ebca322d70af2e9c39",
+    "unique": "天线禁区与零飞线均纳入重铺后的验收",
+    "decision": "合并原生回读步骤，不接自动路由",
+    "url": "https://github.com/tangspoon66/lceda-pro-pcb-design/blob/9f22ede0bf7b7893494434ebca322d70af2e9c39/SKILL.md#L133-L136",
+    "units": [
+      "MM-R-c888c31e3a8d30e1",
+      "H2-L-7adf813b23755143"
+    ],
+    "held": [
+      {
+        "id": "H2-L-8c07d77094d9109e",
+        "decision": "暂缓",
+        "reason": "仅为目标陈述，缺实物证据不能判成功"
+      }
+    ],
+    "open": [
+      "重开实铜与完整禁铜多边形逐层求交并核全网飞线",
+      "四阶段门禁。待验证：替换反向封装并移除三维产物，分别核入口与交付门禁"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "sjxbbdb/easyeda-pcb-design",
+    "grade": "A",
+    "commit": "1f47118541d3808e44e05e1397f766bc5932139a",
+    "unique": "先裁剪到换层孔周围搜索圆盘再按半通道宽度腐蚀，保留唯一含探针的局部连通分量",
+    "decision": "采用局部通道验证，四层通孔示例不能直接外推",
+    "url": "https://github.com/sjxbbdb/easyeda-pcb-design/blob/1f47118541d3808e44e05e1397f766bc5932139a/scripts/return_corridor.py#L65-L74",
+    "units": [
+      "MM-D-e4cdcf56a34e",
+      "H2-L-e0642cdcb5882bf3"
+    ],
+    "held": [],
+    "open": [
+      "局部圆内先裁剪后腐蚀，再核探针所在唯一分量",
+      "加入简单计算直答及改版拒用旧证据的联测"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "lylyyy-111/easyeda-pcb-review",
+    "grade": "A",
+    "commit": "e795eb288d35ab342d655f678523100d1dbaa368",
+    "unique": "同一参考层投影落在不同分区时记录分离，映射不唯一或缺近端投影则记未知",
+    "decision": "合并局部通道算法，保留独立缺证状态",
+    "url": "https://github.com/lylyyy-111/easyeda-pcb-review/blob/e795eb288d35ab342d655f678523100d1dbaa368/scripts/return_paths.py#L172-L193",
+    "units": [
+      "MM-D-1428107cac00"
+    ],
+    "held": [],
+    "open": [
+      "用局部投影归属判断连续、分离及不确定三态"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "stelliakkk/easyeda-pcb-skill",
+    "grade": "C",
+    "commit": "9c45f68655966f1ecd5b77e2068b69fb14ca122c",
+    "unique": "无新增独立布线规则依据",
+    "decision": "合并到LJ951和nengjiazhi-stack，不重复计票",
+    "url": "https://github.com/stelliakkk/easyeda-pcb-skill/blob/9c45f68655966f1ecd5b77e2068b69fb14ca122c/skills/easyeda-pcb/THIRD_PARTY_NOTICES.md#L7-L8",
+    "units": [],
+    "held": [
+      {
+        "id": "MM-R-3516204866d642cc",
+        "decision": "排除",
+        "reason": "同源规则不能独立投票"
+      }
+    ],
+    "related": [
+      "MM-R-fe729f4376529aee",
+      "MM-K-b1d271be6337"
+    ],
+    "reference": "https://github.com/stelliakkk/easyeda-pcb-skill/blob/9c45f68655966f1ecd5b77e2068b69fb14ca122c/skills/easyeda-pcb/SKILL.md#L49-L52",
+    "review": "同源限制不重复计票。保护锁定件、分阶段重铺及复查回流和孤岛。关联实现 runtime/mm/c3-pour.mjs:34 与 runtime/mm/board-evaluation.mjs:116，仍缺局部回流连续性与锁定联合回归。"
+  },
+  {
+    "repo": "xiaolimao0610/pcb-layout-routing-skill",
+    "grade": "A",
+    "commit": "216bbb8b58d6ead2b1c0e0f951c994c234f495d9",
+    "unique": "对腐蚀后的铜核按连通分量检查两岸，避免重新膨胀掩盖短瓶颈",
+    "decision": "采用窄桥反例，临界宽度保留人工复查",
+    "url": "https://github.com/xiaolimao0610/pcb-layout-routing-skill/blob/216bbb8b58d6ead2b1c0e0f951c994c234f495d9/pcb_return_path.py#L216-L228",
+    "units": [
+      "MM-D-abeec6c4e8c1"
+    ],
+    "held": [],
+    "open": [
+      "补临界宽度和短桥两端的腐蚀核可达测试"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "spiderman991/easyeda-pcb-craft",
+    "grade": "B",
+    "commit": "1d9ac97873409c71a5340164cab31485761d0669",
+    "unique": "连续两孔快速回原层时追踪各层铜与支路，先试原层投影再移动阻挡物",
+    "decision": "合并修复候选排序，禁止直接删孔",
+    "url": "https://github.com/spiderman991/easyeda-pcb-craft/blob/1d9ac97873409c71a5340164cab31485761d0669/references/route-feedback.md#L7-L15",
+    "units": [
+      "MM-F-cc4370a6c072",
+      "MM-R-f0549aff0be849a7",
+      "MM-H-d2bd9ec27fad",
+      "MM-H-b0c1c4cd5e6f",
+      "MM-H-ac4b2e227282",
+      "MM-H-585aadda34d9",
+      "MM-H-786f7f14aaac",
+      "MM-T-395c208c00c8",
+      "H2-L-9ec09627f8ccc0e4",
+      "MM-I-c30b6f551f77",
+      "MM-I-ade4531c1f18",
+      "MM-I-929220208f43",
+      "MM-G-f91d4666085bd229",
+      "MM-V-35091732c7d0"
+    ],
+    "held": [],
+    "open": [
+      "区分板载与外接天线，按料号切换朝向及三维净空，并在每次重排后测量",
+      "识别双过孔之间分支及各层截面，比较原层投影和移开阻挡物后的真实连通",
+      "按源脚至第一脚方向计算第二脚投影，四个方向比较通道和回路并保留拒绝依据",
+      "增加偏心封装各角度下反算锚点与正向落脚一致性回归，处理重名脚",
+      "支持同组整体平移并保证含零偏移，以输入指纹排除过期的候选",
+      "检查每个旋转外形和焊盘是否完整落入指定窗口，列出越界角点和对象",
+      "对移出口、收拢孔列两次单变量试验分别追踪最窄截面和实际参考铜",
+      "提供带功率、气流和壳体开口的温场输入，比较空气测温偏差及热路径",
+      "建立功率级回路预算并实测减孔对拥堵影响",
+      "按截面顺序检查逆序通道并输出冲突端点",
+      "求共同转弯窗口和法向间距可行域",
+      "落孔前投影支路并输出冲突位置",
+      "建立参考区域到信号段反向依赖并失效关联证据",
+      "补重叠、短尾、内断和额外段四类对账样本"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "zsy-smu/easyeda-pcb-design",
+    "grade": "A",
+    "commit": "1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c",
+    "unique": "用真实目标网焊盘作种子，扣钻孔后剔除无锚孤岛，孤立地孔不得自举",
+    "decision": "采用地铜候选生成思路，入选网子集不作整板成绩",
+    "url": "https://github.com/zsy-smu/easyeda-pcb-design/blob/1dcea854ca9d13f68a98ca7e3a41a78f4a332d7c/scripts/build_ground_plane.py#L153-L196",
+    "units": [
+      "MM-V-1c87fd01eb95",
+      "MM-J-a60187a4914b",
+      "MM-H-bbc0a4a2a02b",
+      "MM-J-44042c2ca036",
+      "MM-H-e71cd53bd3bf",
+      "MM-J-d741f6be0980",
+      "MM-I-9d50a3942c2f",
+      "MM-K-b1d271be6337",
+      "MM-K-c34f8ccfc129",
+      "MM-K-89b6fe7be645",
+      "MM-K-dfa4e2f635e9",
+      "MM-K-ce6792128050",
+      "H2-L-0e83e3cac3b41d00",
+      "MM-P-6753a67884e4",
+      "MM-P-2844eec0b424"
+    ],
+    "held": [],
+    "open": [
+      "独立解析制造层和钻孔并对照空脚与无主铜",
+      "缺段时用已知区间先判确定超限",
+      "逐向封锁和释放，核对每个焊盘的八向分母并比较实际扇出结果",
+      "对三段分别标注来源与终点，交换电容两侧后阻止错误回路参与评分",
+      "对试移前后邻脚逐一比较可用方向，淘汰堵死唯一出口的更近方案",
+      "对供电缩短但地回流增长的案例实施双路径非劣判定，记录拒绝原因",
+      "识别共享走廊，按争用程度和稳定次序排网",
+      "增加槽孔切割和对称差复核，保留各岛处置理由",
+      "增加异网盘、浮孔和复用盘号反例",
+      "支持凹板及内开窗后重新核退距",
+      "区分铜不足、固定障碍及本轮落孔冲突",
+      "对反焊盘切割路径返回交集坐标和规则",
+      "模拟局部改动中断并核云端未重复创建",
+      "槽孔反向端点配准。待验证：对调端点应匹配，改变槽宽和重复孔应报差异",
+      "镀孔清单多重集核对。待验证：在同位置添加重复钻孔，检查子集不能抵消额外次数"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "zhangenzhi233/easyeda-pcb-workflow",
+    "grade": "A",
+    "commit": "3fb668e4717700838b12c05e397803d2045e1fe4",
+    "unique": "镀孔仅连接具有足够边界接触的层，钻心探针通过镀孔恢复所属分量",
+    "decision": "采用成像交叉检查，仅限支持的正片和圆形孔",
+    "url": "https://github.com/zhangenzhi233/easyeda-pcb-workflow/blob/3fb668e4717700838b12c05e397803d2045e1fe4/skills/easyeda-pcb-workflow/scripts/check_reference_copper.py#L152-L189",
+    "units": [
+      "H2-L-c33a76c5a0dab61a",
+      "MM-D-b819859105ad"
+    ],
+    "held": [],
+    "open": [
+      "由线束方向、弯曲半径推导插座姿态，换向后复核回流与针脚标注",
+      "按最小接触边界和唯一分量恢复探针身份"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "staystrongluo-eng/lceda-layout-skill",
+    "grade": "S",
+    "commit": "624599a7b3f3783799d01cf60315669afdef4db7",
+    "unique": "按网络及层建图分开统计二度折点、三通和未拆段分支，独立保存原生检查结果",
+    "decision": "采用现有外置评分作基线，许可未证实不打包，未复现实测不声称领先",
+    "url": "https://github.com/staystrongluo-eng/lceda-layout-skill/blob/624599a7b3f3783799d01cf60315669afdef4db7/tools/route_score.py#L287-L321",
+    "units": [
+      "MM-E-b0d377c5089d",
+      "MM-I-99b309a981ec",
+      "MM-I-a34ffcfa9d24",
+      "MM-I-3f051b1e3220",
+      "MM-I-3a89ef78ef65",
+      "MM-I-b942df748643",
+      "MM-I-521f5e2348d3",
+      "MM-I-90b7f4e8b8d4",
+      "MM-V-2976084ab414",
+      "MM-V-02e68d4d38dc",
+      "MM-Y-f9e9cd900277",
+      "MM-Y-4108382dd597",
+      "MM-V-5ed26236bd4c",
+      "MM-V-5b03da76d831",
+      "MM-J-6a3b78d11b6b",
+      "MM-K-85753a6dffd2",
+      "MM-W-0fff2ccda68a",
+      "MM-K-7530965a92b8",
+      "MM-W-afb51d2b0e74",
+      "MM-W-0268bdad347d",
+      "MM-W-d4aafb6624e9",
+      "MM-W-331feb195498",
+      "MM-W-cbc86be724be",
+      "MM-W-d2fc7789da58",
+      "MM-W-ebde03a04645",
+      "MM-W-b34778473738",
+      "MM-I-60360f01da14",
+      "MM-I-5b0291a67557",
+      "MM-W-97d05185b0ad",
+      "MM-W-92ee1bad73ec",
+      "MM-Z-69cc5571e2fd",
+      "MM-Z-ade92a378414",
+      "MM-W-01c7540c38aa",
+      "MM-W-13ccd80bb86b",
+      "MM-Z-02e0f84478ed",
+      "MM-Z-3186df9acb82",
+      "MM-Z-e7276a813431",
+      "MM-V-419f8c6fdcbe",
+      "MM-X-4fef7a7ab98b",
+      "MM-Y-7d6759f86ecb",
+      "MM-Y-a90041dcab9d",
+      "MM-P-b7c8a0854508",
+      "MM-P-0cf0270a8128",
+      "MM-P-71a102ea8ed7",
+      "MM-X-82b9ce885982",
+      "MM-X-fde612e7fb43",
+      "MM-X-950d0bbae879"
+    ],
+    "held": [],
+    "open": [
+      "补焊盘角点和法向距离的连续量值验证",
+      "补92°和93°边界及原生分类对照",
+      "补端点、内部共线与斜入三组区分",
+      "导出逐层方向长度直方图",
+      "增加端点空间分桶和跨格匹配",
+      "计算局部坐标偏心及长边侧出并做旋转不变测试",
+      "支持非中心接入的盘边交点与首折",
+      "为同一位号和网络合并重复命中",
+      "区分同格异网并保留同网首条及全部证据",
+      "按可配置网格定位违规并测跨格边界",
+      "解析单位、注释和文本阈值，隔离不支持的规则",
+      "仅对允许覆盖的偏好回退，工艺缺证必须保留未知",
+      "输出可复核的代价向量和直角增量对照",
+      "补每项不适用依据和缺盘回归",
+      "对真实开关节点核铜面积与边界误差",
+      "增加隔离模拟地近孔与正确远孔并存样本",
+      "补明确吸附半径上下界与异层端点",
+      "对实际孔洞和凹铜求端点归属",
+      "加入同坐标异网不互相覆盖用例",
+      "补锁定零长与重建邻接后的重复检测",
+      "设置支线长度上限并核临界值和孔端保护",
+      "对单盘及双盘短段分别记录保留原因",
+      "加焊盘恰在二度接点时禁止合并测试",
+      "补微角上限、外端保持和旧标识追踪",
+      "量投影尾长和法向间隔，加入等界拒绝",
+      "模拟删除并统计无盘新悬端",
+      "引入同网实铜和开窗的悬端判断",
+      "区分共端分叉再按投影长度复核同网平行线",
+      "按板 UUID 建立线标识集合并区分跨板复用",
+      "验证只读时源摘要及候选保存后的坐标舍入",
+      "增加同类违规数量增加与持平的停机差异",
+      "分开统计失败、持平、改善和清零后中止",
+      "为已有同名快照补防覆盖与摘要验证",
+      "记录各回调次数和回滚前后摘要",
+      "补终态落盘和取消后备份清理策略",
+      "核舍入平局与模型版本不同不得混用",
+      "增加坏包、悬端和高成本候选拒绝链接测试",
+      "关联副本与原生重开待办状态",
+      "使用排他写入并验证冲突文件保持原摘要",
+      "补路径别名、占用目标和源文件不变的回归",
+      "用两种历史输出核相同违规计数及终态",
+      "盘中孔声明分流。待验证：同一孔分别改网和移出名单，核对复核分级",
+      "导出版图外框对账。待验证：分别改变宽或高至等界和超界，检查独立判定",
+      "过孔钻孔命中对账。待验证：删除一个命中并另测缺失文件，区分少孔与未知",
+      "违规明细截断。待验证：每类构造超限一条，核对明细长度及未截断总数",
+      "飞针位号与行数核查。待验证：复制位号行并加入独立测试盘，核对重复与合法附加项",
+      "导出铜层映射校核。待验证：缺一内层并复制另一层同名角色，核对数量相同仍可识别"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "easyeda/easyeda-eprj3-skill",
+    "grade": "A",
+    "commit": "594be6ebd1febc3001fd3aa3787eba7ffbd37b47",
+    "unique": "读取原生过孔中心和直径字段后分开检查钻孔及外径，按D008记录",
+    "decision": "合并原生格式检查，保留独立制造约束",
+    "url": "https://github.com/easyeda/easyeda-eprj3-skill/blob/594be6ebd1febc3001fd3aa3787eba7ffbd37b47/scripts/lib/drc.js#L178-L189",
+    "units": [
+      "MM-D-6e97e8d756ee"
+    ],
+    "held": [],
+    "open": [
+      "读取原生过孔中心和直径字段后分开检查钻孔及外径，按D008记录。待验证：以零坐标和新旧冲突字段验证优先级，删除尺寸复核默认值来源，再对照原生回读孔径和实铜。"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "lsjosdv/esp32-sch-guard",
+    "grade": "S",
+    "commit": "983160ed6faed8a9a3048f85f4174c9beae2f387",
+    "unique": "沿两端器件追查另一端网络，不能据此认定器件参数正确",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/lsjosdv/esp32-sch-guard/blob/983160ed6faed8a9a3048f85f4174c9beae2f387/scripts/check_esp32.mjs#L79-L89",
+    "units": [
+      "MM-D-e64bea8aa517"
+    ],
+    "held": [],
+    "open": [
+      "沿两端器件追查另一端网络，不能据此认定器件参数正确。待验证：对照原生网表检查上拉到正电源、错接地、另一端悬空和三端器件，另按芯片手册复核阻值。"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "shoufa56/PowerEDA-Skill",
+    "grade": "S",
+    "commit": "afe2f1885ea83a2ff0979ca0b5ed95c11a33f34b",
+    "unique": "按最高输入选电感，取标准值后回算纹波、峰值和有效值，估计直流电阻须替换",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/shoufa56/PowerEDA-Skill/blob/afe2f1885ea83a2ff0979ca0b5ed95c11a33f34b/lib/calc/buck.js#L91-L105",
+    "units": [
+      "MM-D-d093c9a95475"
+    ],
+    "held": [],
+    "open": [
+      "按最高输入选电感，取标准值后回算纹波、峰值和有效值，估计直流电阻须替换。待验证：用手册给出的温度及偏置下电感和电阻复算，扫输入与负载，对照稳态仿真纹波及峰值。"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "v0id-byte/easyeda-pro-claude-skill",
+    "grade": "B",
+    "commit": "78c6e986d951a530f70321d14f3c1c667cbe7534",
+    "unique": "仅借鉴专业版编辑顺序",
+    "decision": "合并进现有同类项，不独立计优",
+    "url": "https://github.com/v0id-byte/easyeda-pro-claude-skill/blob/78c6e986d951a530f70321d14f3c1c667cbe7534/README.md#L3-L8",
+    "units": [
+      "MM-R-15721eef66e7be9e"
+    ],
+    "held": [],
+    "open": [
+      "仅借鉴专业版编辑顺序。待验证：注入错误网名对照增量"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "waahai/thermolens",
+    "grade": "S",
+    "commit": "d0576240331a5c985ea61a54625f98d191ca6eb5",
+    "unique": "将铜形栅格化后做二维稳态求解，热点与固定温度统计不能替代实测",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/waahai/thermolens/blob/d0576240331a5c985ea61a54625f98d191ca6eb5/src/model/solve.ts#L44-L68",
+    "units": [
+      "MM-D-24b424f3ce10"
+    ],
+    "held": [],
+    "open": [
+      "将铜形栅格化后做二维稳态求解，热点与固定温度统计不能替代实测。待验证：先用有解析解的导热问题校准，再减半网格步长对比峰值、热点坐标和超温面积，记录功率与边界假设。"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "yangweishi223/pinbridge",
+    "grade": "S",
+    "commit": "affceac7ee75f2c49677bace1989428a9d1c83f7",
+    "unique": "固件引脚在符号中缺失时回指封装、页路径和坐标，不自动重映射",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/yangweishi223/pinbridge/blob/affceac7ee75f2c49677bace1989428a9d1c83f7/pinbridge/audit_engine.py#L237-L256",
+    "units": [
+      "MM-D-be0e91729dd7"
+    ],
+    "held": [],
+    "open": [
+      "固件引脚在符号中缺失时回指封装、页路径和坐标，不自动重映射。待验证：对照封装手册及原生符号，用有效脚、别名、封装缺脚三组配置验证定位和误报，禁止自动换脚。"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "zhou294/boardpact",
+    "grade": "S",
+    "commit": "238fec416687d9fd144e47956c90632dd7056c1c",
+    "unique": "按新旧引脚并集核对网络变化，空网与缺脚需另行区分",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/zhou294/boardpact/blob/238fec416687d9fd144e47956c90632dd7056c1c/boardpact/diff.py#L65-L84",
+    "units": [
+      "MM-D-59e216de28bf"
+    ],
+    "held": [],
+    "open": [
+      "按新旧引脚并集核对网络变化，空网与缺脚需另行区分。待验证：分别核对换网、已连脚删除、新增空脚及同名换芯片，另比较引脚存在性并复查固件映射。"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "zqlzuishuai/jlc-dfm-doctor",
+    "grade": "S",
+    "commit": "2a7d2b9b49917cc112fb160d219f120df5fe1fca",
+    "unique": "仅在共享同一非空唯一标识时豁免多单元重号，保留跨页定位",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/zqlzuishuai/jlc-dfm-doctor/blob/2a7d2b9b49917cc112fb160d219f120df5fe1fca/src/jlc_dfm_doctor/rules/bom_rules.py#L39-L51",
+    "units": [
+      "MM-D-479fcd14e117"
+    ],
+    "held": [],
+    "open": [
+      "仅在共享同一非空唯一标识时豁免多单元重号，保留跨页定位。待验证：分别输入共享标识、不同标识、部分缺标识三组同位号记录，再对照原生物理封装数及 BOM 数量。"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "ChengminLi/AI-PCB-layout",
+    "grade": "B",
+    "commit": "e1b9a64ac9ac306647fa30094932fb792d17e373",
+    "unique": "按栅极回路和开尔文点记录跨区放置例外",
+    "decision": "暂缓。当前仅核到说明材料，尚无对应实现或可复核执行结果。",
+    "url": "https://github.com/ChengminLi/AI-PCB-layout/blob/e1b9a64ac9ac306647fa30094932fb792d17e373/power-pcb-design/SKILL.md#L104-L129",
+    "units": [
+      "MM-R-5106d9d4bf2aa017"
+    ],
+    "held": [],
+    "open": [
+      "建立栅极与采样独立跨区条件及回路核量"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "davlug3/pcb-design-skill",
+    "grade": "A",
+    "commit": "6bf06bed9b9b7ac08f757f4c929a06708fce0596",
+    "unique": "未知连通性置后，但缺失线长被计零，须先判数据完整性",
+    "decision": "专项候选。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/davlug3/pcb-design-skill/blob/6bf06bed9b9b7ac08f757f4c929a06708fce0596/scripts/routing_feedback.py#L65-L73",
+    "units": [
+      "MM-D-6b1514a3dcb2"
+    ],
+    "held": [],
+    "open": [
+      "补缺关键网、线长缺失和等长不同孔数的对照"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "SPREsxm/claude-pcb-designer",
+    "grade": "A",
+    "commit": "d808009800f78fa37bc13c009cf6070301d34c23",
+    "unique": "同前缀正向序列有限展开，异前缀范围保留复核",
+    "decision": "专项候选。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/SPREsxm/claude-pcb-designer/blob/d808009800f78fa37bc13c009cf6070301d34c23/scripts/audit_release.py#L276-L294",
+    "units": [
+      "MM-D-9b3d07258148"
+    ],
+    "held": [],
+    "open": [
+      "同前缀正向序列有限展开，异前缀范围保留复核。待验证：对照 R1-3、C2-C4、R3-C5、R3-1、R1-501、R1-502 和带前导零的条目，分别核对范围边界与原始数量。"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "cforcomputer/build-hardware-with-ai",
+    "grade": "A",
+    "commit": "0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55",
+    "unique": "区分DNP和位置表排除项，重复位号需回看原表",
+    "decision": "专项候选。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/cforcomputer/build-hardware-with-ai/blob/0cfd58bd7c2deec7910b1a8f0fafd326f4fb4b55/src/hwkit/bomcheck.py#L79-L101",
+    "units": [
+      "MM-S-bff74964a796",
+      "MM-S-9b2e5e38706f",
+      "MM-D-986ccc02dad0"
+    ],
+    "held": [],
+    "open": [
+      "阶跃解析校准。待验证：逐点比较解析电压并减半步长观察误差",
+      "整机耦合敏感度扫描。待验证：固定激励后分别加入线缆和壳体，比较峰值及其频率",
+      "区分DNP和位置表排除项，重复位号需回看原表。待验证：以正常贴装、禁装、仅排除坐标和跨行重号为样本，分别核对 BOM、CPL 与独立应装清单。"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "aklofas/kicad-happy",
+    "grade": "S",
+    "commit": "84dd153ff6bb4f9489d8d2d1876bdc94b338bda1",
+    "unique": "仅检查覆铜并豁免过孔反焊盘，短段和窄槽需独立复核",
+    "decision": "优先对照。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/aklofas/kicad-happy/blob/84dd153ff6bb4f9489d8d2d1876bdc94b338bda1/skills/kicad/scripts/pcb/routing.py#L493-L514",
+    "units": [
+      "MM-D-fbd5a3320677"
+    ],
+    "held": [],
+    "open": [
+      "标明反焊盘例外作用域并保留细缝复核"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  },
+  {
+    "repo": "easyeda/easyeda-schematic-review-skill",
+    "grade": "A",
+    "commit": "e025efc9dae1bd7018b4184426a0ee234ba2f811",
+    "unique": "回查器件、引脚、网络和DRC图元，单项存在不证明连接正确",
+    "decision": "专项候选。已核实现代码，未测效果，集成前核对许可。",
+    "url": "https://github.com/easyeda/easyeda-schematic-review-skill/blob/e025efc9dae1bd7018b4184426a0ee234ba2f811/scripts/merge-findings.mjs#L62-L83",
+    "units": [
+      "MM-D-43e9335df83c"
+    ],
+    "held": [],
+    "open": [
+      "回查器件、引脚、网络和DRC图元，单项存在不证明连接正确。待验证：用缺证据、失效图元、正确脚配错误但存在的网络、未知类型分别测试，再按原生网表逐端点验证归属。"
+    ],
+    "review": "按实施单元核查，未证明上游执行效果"
+  }
+]

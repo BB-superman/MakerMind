@@ -1,0 +1,1500 @@
+[
+  {
+    "id": "MM-R-d0427cba0d0ed495",
+    "verdict": "C3 功能块与脚网绑定可查，未证明任意模块外围完整性",
+    "gap": "具体型号真实脚号关联功能块和可检查布局条件。待验证：用完整、缺料号、重复脚及不兼容四类实例比对绑定拒绝原因",
+    "generate": [
+      "runtime/mm/c3-board.mjs:45"
+    ],
+    "check": [
+      "runtime/mm/c3-board.mjs:105"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-board.mjs:134"
+    ],
+    "test": [
+      "runtime/mm/c3-board.test.mjs:28"
+    ]
+  },
+  {
+    "id": "MM-R-2e1883a004f08d1e",
+    "verdict": "未找到覆盖该方法的独立实现证据。仅限反激辅助供电场景，无合规证明",
+    "gap": "隔离区域作为特定电源板的布局条件。待验证：改变输出规格，核受影响参数及隔离复核是否同步失效",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-30a71b648e07db38",
+    "verdict": "未找到覆盖该方法的独立实现证据。网络额定值不能替代缺失的工作负载和开关频率",
+    "gap": "从网络或显式参数恢复电源工况并记录缺项。待验证：分别放入冲突电压、无网及缺频率，核优先级与未判项",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-3ee1a4f1c196d742",
+    "verdict": "仅核查 C3 已知目录料号和实测封装，缺通用替料证据链",
+    "gap": "按选型链回查生成结果。待验证：查器件变更是否同步验收表",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-board.mjs:16",
+      "runtime/mm/c3-board.mjs:105"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-board.mjs:134"
+    ],
+    "test": [
+      "runtime/mm/c3-board.test.mjs:40"
+    ]
+  },
+  {
+    "id": "MM-R-df762e2936960fbd",
+    "verdict": "未找到覆盖该方法的独立实现证据。仅有能力描述",
+    "gap": "按手册复核思路同已有方案。待验证：查实际型号与手册版本",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-5b6954cf1ad89603",
+    "verdict": "未找到覆盖该方法的独立实现证据。文本助手不能验证真实图元",
+    "gap": "按针脚复核电源预算与替料影响。待验证：对照器件手册与原生脚号",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-91a4aa37194f366a",
+    "verdict": "C3 分开保留原理图检查与引脚差异，不能证明用户意图或完成修复",
+    "gap": "需求到客户端复核步骤合并。待验证：查位置与电流约束是否落盘",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-audit.mjs:60",
+      "runtime/mm/c3-audit.mjs:65"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:336"
+    ],
+    "test": [
+      "runtime/mm/c3-audit.test.mjs:17"
+    ]
+  },
+  {
+    "id": "MM-R-e51b587bcf45fbdf",
+    "verdict": "未找到覆盖该方法的独立实现证据。不能据此推定贴装方向正确",
+    "gap": "仅比较制造资料准备，不下单。待验证：核一脚标识及坐标旋转",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-2f0b2ca333d41cee",
+    "verdict": "许愿入口生成规范原理图，未证明多图幅或电源符号全覆盖",
+    "gap": "固定图幅接线工作流不泛化到所有工程。待验证：查料号可搜性和越框",
+    "generate": [
+      "runtime/mm/wish.mjs:440"
+    ],
+    "check": [],
+    "repair": [],
+    "entry": [
+      "runtime/mm/wish.mjs:769"
+    ],
+    "test": []
+  },
+  {
+    "id": "H2-L-f0ea0a589a8f0b7e",
+    "verdict": "需求记录区分建议和用户确认，尚缺通用模块规格推导证据",
+    "gap": "功能需求转模块规格。待验证：改供电方式，追踪受影响模块及待确认信息",
+    "generate": [
+      "runtime/mm/requirements.mjs:344"
+    ],
+    "check": [
+      "runtime/mm/requirements.mjs:75"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/requirements.test.mjs:36"
+    ]
+  },
+  {
+    "id": "H2-L-89372af362df17ee",
+    "verdict": "C3 功能块与脚网绑定可查，未证明任意模块外围完整性",
+    "gap": "功能块外围清单。待验证：组合两路通信模块，核外围完整和本地网络隔离",
+    "generate": [
+      "runtime/mm/c3-board.mjs:45"
+    ],
+    "check": [
+      "runtime/mm/c3-board.mjs:105"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-board.mjs:134"
+    ],
+    "test": [
+      "runtime/mm/c3-board.test.mjs:28"
+    ]
+  },
+  {
+    "id": "H2-L-20e0d929d02da797",
+    "verdict": "未找到覆盖该方法的独立实现证据。脚本选项可能改变默认拒绝行为",
+    "gap": "输出器件写入计划。待验证：分开核验有无料号和覆盖选项",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "H2-L-da1910f483928193",
+    "verdict": "限 RC 与分压器，解析响应可对比 ngspice，非通用功率模型",
+    "gap": "原理参数按工况计算。待验证：改变总线电容，核上拉范围重算并保留单位",
+    "generate": [
+      "runtime/mm/simulation.mjs:103"
+    ],
+    "check": [
+      "runtime/mm/simulation.mjs:212"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/simulation.mjs:362"
+    ],
+    "test": []
+  },
+  {
+    "id": "H2-L-05a6103ae7e1224c",
+    "verdict": "分压及 RC 在许愿入口核对节点角色，未覆盖任意拓扑",
+    "gap": "功能拓扑与芯片实例解耦。待验证：以脚号完整但功能不匹配的芯片验证拒绝绑定",
+    "generate": [],
+    "check": [
+      "runtime/mm/circuit-references.mjs:27"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/wish.mjs:729"
+    ],
+    "test": []
+  },
+  {
+    "id": "MM-A-2d819061ac59",
+    "verdict": "需求记录区分建议和用户确认，尚缺通用模块规格推导证据",
+    "gap": "非关键需求假设登记。待验证：输入仅功能描述，检查未提器件和数量保持建议状态",
+    "generate": [
+      "runtime/mm/requirements.mjs:344"
+    ],
+    "check": [
+      "runtime/mm/requirements.mjs:75"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/requirements.test.mjs:36"
+    ]
+  },
+  {
+    "id": "MM-B-fa80ed5254f8",
+    "verdict": "未找到覆盖该方法的独立实现证据。不把模型建议写成用户要求",
+    "gap": "模块与电源树草案。待验证：修改供电方式，核对受影响模块及未确认项同步更新",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-C-73a8ecd49381",
+    "verdict": "仅核查 C3 已知目录料号和实测封装，缺通用替料证据链",
+    "gap": "必选料号证据核实。待验证：对照同系列不同封装及停产型号，检查未静默替代",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-board.mjs:16",
+      "runtime/mm/c3-board.mjs:105"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-board.mjs:134"
+    ],
+    "test": [
+      "runtime/mm/c3-board.test.mjs:40"
+    ]
+  },
+  {
+    "id": "MM-D-e64bea8aa517",
+    "verdict": "未找到覆盖该方法的独立实现证据。只走一跳，不验证阻容值、串联链路或实际电压。 非地非 5 V 的未知网可能误作上拉，不能证明满足电压或阻值要求。",
+    "gap": "沿两端器件追查另一端网络，不能据此认定器件参数正确。待验证：对照原生网表检查上拉到正电源、错接地、另一端悬空和三端器件，另按芯片手册复核阻值。",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-d093c9a95475",
+    "verdict": "未找到覆盖该方法的独立实现证据。超表时末项可能不足理想值的 92%。源码将纹波目标下限设为 0.2 A，直流电阻按电流粗估，固定的饱和与热裕量不能替代器件曲线。 函数名虽含 Up，取值仍可能偏小；超表上限返回末项。铜损按 35 或 55 mΩ 估算。",
+    "gap": "按最高输入选电感，取标准值后回算纹波、峰值和有效值，估计直流电阻须替换。待验证：用手册给出的温度及偏置下电感和电阻复算，扫输入与负载，对照稳态仿真纹波及峰值。",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-479fcd14e117",
+    "verdict": "未找到覆盖该方法的独立实现证据。复制件错误沿用同一标识会被误豁免，缺标识的合法多单元也可能误报。 误复制同一唯一 ID 可能被豁免，不能替代实体封装核实。",
+    "gap": "仅在共享同一非空唯一标识时豁免多单元重号，保留跨页定位。待验证：分别输入共享标识、不同标识、部分缺标识三组同位号记录，再对照原生物理封装数及 BOM 数量。",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-43e9335df83c",
+    "verdict": "C3 分开保留原理图检查与引脚差异，不能证明用户意图或完成修复",
+    "gap": "回查器件、引脚、网络和DRC图元，单项存在不证明连接正确。待验证：用缺证据、失效图元、正确脚配错误但存在的网络、未知类型分别测试，再按原生网表逐端点验证归属。",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-audit.mjs:60",
+      "runtime/mm/c3-audit.mjs:65"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:336"
+    ],
+    "test": [
+      "runtime/mm/c3-audit.test.mjs:17"
+    ]
+  },
+  {
+    "id": "MM-R-815a7b2f5a2e82eb",
+    "verdict": "未找到覆盖该方法的独立实现证据。流程建议不授权采购",
+    "gap": "无新增射频差分计算依据。待验证：比较方案和实际网表",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-0fd4440667ff396c",
+    "verdict": "未找到覆盖该方法的独立实现证据。独立下拉适用受电配置，隔离地不可强并",
+    "gap": "按供电去耦和分网设独立规则。待验证：对照共阻、分阻和有意分域",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-486502688f1ea065",
+    "verdict": "原生两侧元件和脚号取并集，缺独立多部件跨版本回放",
+    "gap": "多部件重绘前后按引脚比网表。待验证：逐脚比对空脚和跨通道网络",
+    "generate": [],
+    "check": [
+      "runtime/mm/native-netdiff.mjs:11",
+      "runtime/mm/native-netdiff.mjs:27"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-firmware.mjs:7"
+    ],
+    "test": [
+      "runtime/mm/native-netdiff.test.mjs:25"
+    ]
+  },
+  {
+    "id": "MM-R-ff647bb1425a5ebf",
+    "verdict": "未找到覆盖该方法的独立实现证据。其他编辑器数据需重新映射",
+    "gap": "端点事实与工程判断分栏。待验证：检查每项结论能否追到端点",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-86cf837f5d873cd7",
+    "verdict": "已建立失败案例记录，运行时仅覆盖部分固定脚网",
+    "gap": "将历史画板失误整理成回归断言。待验证：对比更名前后网络分区及手册脚号",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-board.mjs:16"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": [
+      "runtime/mm/c3-board.test.mjs:15"
+    ]
+  },
+  {
+    "id": "MM-R-851c6454cc893be3",
+    "verdict": "未找到覆盖该方法的独立实现证据。解析器面向其他工具",
+    "gap": "先预扫网表和物料再做语义评审。待验证：核验跨页重号和悬空脚",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-928a2d07aef8dd70",
+    "verdict": "未找到覆盖该方法的独立实现证据。局部绕行不等于全局避障",
+    "gap": "按层数区分铺铜和飞线诊断。待验证：复核缺失脚表与空脚声明",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-855e8b60bcdd1f56",
+    "verdict": "C3 分开保留原理图检查与引脚差异，不能证明用户意图或完成修复",
+    "gap": "把错接检查与零报错状态分开。待验证：核对分支节点和端点网表",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-audit.mjs:60",
+      "runtime/mm/c3-audit.mjs:65"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:336"
+    ],
+    "test": [
+      "runtime/mm/c3-audit.test.mjs:17"
+    ]
+  },
+  {
+    "id": "MM-R-ef003719496f57c2",
+    "verdict": "未找到覆盖该方法的独立实现证据。额定能力需实际负载",
+    "gap": "器件数据页关联结构化符号证据。待验证：对照最弱环节余量",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-34e8fc738de82282",
+    "verdict": "未找到覆盖该方法的独立实现证据。专项脚本只在本工程存在时适用",
+    "gap": "两层噪声布置原则与原理图审查并用。待验证：逐脚对比视觉与网表",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-15721eef66e7be9e",
+    "verdict": "未找到覆盖该方法的独立实现证据。不能仅凭接口成功判定",
+    "gap": "仅借鉴专业版编辑顺序。待验证：注入错误网名对照增量",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-89e24e3d7a8bb3b1",
+    "verdict": "C3 分开保留原理图检查与引脚差异，不能证明用户意图或完成修复",
+    "gap": "解析原理图后以原生工具复查修复。待验证：对比端点集合和回滚摘要",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-audit.mjs:60",
+      "runtime/mm/c3-audit.mjs:65"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:336"
+    ],
+    "test": [
+      "runtime/mm/c3-audit.test.mjs:17"
+    ]
+  },
+  {
+    "id": "MM-R-ad84e30c23867f3e",
+    "verdict": "未找到覆盖该方法的独立实现证据。丝印疑点仍需视觉复查",
+    "gap": "从原生违规回溯到焊盘和图元。待验证：用同名错接核对象标识",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-ee9d82c39da99f49",
+    "verdict": "未找到覆盖该方法的独立实现证据。仅对象存在仍不足以证明参数正确",
+    "gap": "芯片结论绑定已解析的证据。待验证：检查错误料号和失效手册引用",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-a7a135abfb26bbea",
+    "verdict": "许愿入口生成规范原理图，未证明多图幅或电源符号全覆盖",
+    "gap": "区分电源地标识与信号端口，短线扇出依赖桥接。待验证：对比扇出前后逐脚网表",
+    "generate": [
+      "runtime/mm/wish.mjs:440"
+    ],
+    "check": [],
+    "repair": [],
+    "entry": [
+      "runtime/mm/wish.mjs:769"
+    ],
+    "test": []
+  },
+  {
+    "id": "MM-R-ffb35234b4ae970e",
+    "verdict": "未找到覆盖该方法的独立实现证据。不适用于先解除复位再启用锁相环的芯片",
+    "gap": "C-008 比较复位有效期与振荡启动及锁相总时间。待验证：核启停依赖图和最坏时序",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "H2-L-7d74673f825c13d5",
+    "verdict": "未找到覆盖该方法的独立实现证据。有意无连接不能按普通浮脚处理",
+    "gap": "多板原理图入口检查。待验证：设置跨板同名标签、错误阻值和有意空脚，核分类",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "H2-L-e37114c272ee80c4",
+    "verdict": "未找到覆盖该方法的独立实现证据。型号或封装不同不得沿用旧脚表",
+    "gap": "芯片手册电气边界。待验证：代入最差供电和门限，复核启动状态及电平裕量",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "H2-L-ccd1969726bd041e",
+    "verdict": "许愿入口生成规范原理图，未证明多图幅或电源符号全覆盖",
+    "gap": "网表到图元的数据交接。待验证：从原生图元反查每个计划对象及其网络",
+    "generate": [
+      "runtime/mm/wish.mjs:440"
+    ],
+    "check": [],
+    "repair": [],
+    "entry": [
+      "runtime/mm/wish.mjs:769"
+    ],
+    "test": []
+  },
+  {
+    "id": "H2-L-584b6c297ff45cee",
+    "verdict": "C3 功能块与脚网绑定可查，未证明任意模块外围完整性",
+    "gap": "完成模块实例化并解析供电网络。待验证：对照已绑定、未绑定及单端供电网",
+    "generate": [
+      "runtime/mm/c3-board.mjs:45"
+    ],
+    "check": [
+      "runtime/mm/c3-board.mjs:105"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-board.mjs:134"
+    ],
+    "test": [
+      "runtime/mm/c3-board.test.mjs:28"
+    ]
+  },
+  {
+    "id": "MM-D-bcfe63384788",
+    "verdict": "未找到覆盖该方法的独立实现证据。无显式接点的 X 交叉不推断导通，跨页需另核网络",
+    "gap": "原理图丁字接点归并。待验证：比较中段穿越与端点接入的导通分量",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-0eebc1c864c6",
+    "verdict": "未找到覆盖该方法的独立实现证据。绘图边框不算电气连线，空组应单列",
+    "gap": "导线父组及标签核验。待验证：插入无父图线、零长段与冲突标签，查有效分组",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-V-b77daf92a2c9",
+    "verdict": "分压及 RC 在许愿入口核对节点角色，未覆盖任意拓扑",
+    "gap": "引脚网络意图比对。待验证：交换两根同名器件的引脚连接，核对错网明细",
+    "generate": [],
+    "check": [
+      "runtime/mm/circuit-references.mjs:27"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/wish.mjs:729"
+    ],
+    "test": []
+  },
+  {
+    "id": "MM-R-1a23454e65c196ca",
+    "verdict": "未找到覆盖该方法的独立实现证据。多个缺陷不能靠效率单值归因",
+    "gap": "对照输入环路、反馈邻近开关节点和散热孔不足，固定器件与封装。待验证：逐项恢复并用双端Kelvin测点作对照设计",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-a9fe720d3d21e29d",
+    "verdict": "未找到覆盖该方法的独立实现证据。双层教学板不证明传感距离",
+    "gap": "红外比较器案例可交叉检查BOM与制造物。待验证：核手册输入范围与阈值",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-169fb597171e236d",
+    "verdict": "限 RC 与分压器，解析响应可对比 ngspice，非通用功率模型",
+    "gap": "把物理量合理性从图形检查中拆出。待验证：对比偏压前后有效电容和最坏输出",
+    "generate": [
+      "runtime/mm/simulation.mjs:103"
+    ],
+    "check": [
+      "runtime/mm/simulation.mjs:212"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/simulation.mjs:362"
+    ],
+    "test": []
+  },
+  {
+    "id": "MM-R-2b041f97d889af35",
+    "verdict": "未找到覆盖该方法的独立实现证据。离线结果不代替实时回读",
+    "gap": "电源架构审查配套只读回归。待验证：对照当前工程版本及输入",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-ccf5608ec3a27a05",
+    "verdict": "未找到覆盖该方法的独立实现证据。连通性不足以推断模拟稳定性",
+    "gap": "补充单纯引脚网络检查遗漏项。待验证：对照供电时序和手册绝对最大值",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-61d9401473fb4cac",
+    "verdict": "未找到覆盖该方法的独立实现证据。只做原理图不能签核板级保护",
+    "gap": "按更新版本回查未关闭评审意见。待验证：比较开路和带载截止频率",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-cbf1f9d1722b9d98",
+    "verdict": "未找到覆盖该方法的独立实现证据。温区规格可能已含初始项，不能重复相加",
+    "gap": "C-006 分开记录温漂、初始误差和老化。待验证：比较手册的包含项及接口允许总偏差",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-473944a8f56829c0",
+    "verdict": "未找到覆盖该方法的独立实现证据。高阻节点不应一概接地保护，附加寄生会影响稳定性",
+    "gap": "由允许误差反推漏电预算，再选驱动或接地保护环。待验证：对照湿度、污染及保护驱动偏置下的误差",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-d10adb5502b9231b",
+    "verdict": "未找到覆盖该方法的独立实现证据。器件级静电额定不能证明整机抗扰度或浪涌耐受",
+    "gap": "同时核正常电压、钳位、极性与电容。待验证：复核瞬态引脚限值与信号完整性预算",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-d6eaa1992280eb50",
+    "verdict": "未找到覆盖该方法的独立实现证据。真关断结构须另查手册，不能一概认定使能可断载",
+    "gap": "追踪电感及整流二极管直通路径。待验证：查禁用状态等效电路与反灌路径",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-M-d20109902c29",
+    "verdict": "未找到覆盖该方法的独立实现证据。不得直接照搬容量，须核带宽和建立时间",
+    "gap": "高阻采样建立时间核算。待验证：扫采样窗并比较储能电容与缓冲方案的末端误差",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-N-59df019c3635",
+    "verdict": "未找到覆盖该方法的独立实现证据。不能把大电流铜面任意位置视为等势采样点",
+    "gap": "分流电阻独立取样。待验证：追踪正负检测线到放大器，检查是否借用功率回流",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-N-43140d0bcca9",
+    "verdict": "未找到覆盖该方法的独立实现证据。按拓扑选择钳位，不能直接套用单向续流方案",
+    "gap": "感性负载关断路径检查。待验证：对各开关关断状态追踪续流方向，核对极性和器件额定值",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-J-f81bba9775db",
+    "verdict": "未找到覆盖该方法的独立实现证据。余量按温度和纹波重算，不固化示例倍率",
+    "gap": "功率电感双电流裕量。待验证：提高纹波保持负载不变，核对峰值裕量独立变化",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-24b424f3ce10",
+    "verdict": "未找到覆盖该方法的独立实现证据。二维稳态不能推断瞬态结温，85 ℃ 为源码统计阈值，跨网格不可直接比较格数。 二维稳态不能给出瞬态结温，改变步长时格数不可直接对比。",
+    "gap": "将铜形栅格化后做二维稳态求解，热点与固定温度统计不能替代实测。待验证：先用有解析解的导热问题校准，再减半网格步长对比峰值、热点坐标和超温面积，记录功率与边界假设。",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-2a9673add8b97655",
+    "verdict": "开发包逐文件摘要和版本审计可查，未验证制造资料或操作人闭环",
+    "gap": "送板前审查与已有发布流程合并。待验证：对照转换前后网络与模型",
+    "generate": [
+      "runtime/mm/c3-delivery.mjs:92"
+    ],
+    "check": [
+      "runtime/mm/c3-delivery.mjs:24"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:319"
+    ],
+    "test": [
+      "runtime/mm/c3-delivery.test.mjs:49"
+    ]
+  },
+  {
+    "id": "MM-R-a8181fe34c3a557a",
+    "verdict": "未找到覆盖该方法的独立实现证据。渲染不能证明配合",
+    "gap": "拓扑至渲染流程，缺新算法依据。待验证：查结构输入与板版本",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-d204878c189ee019",
+    "verdict": "未找到覆盖该方法的独立实现证据。模型差异影响波形",
+    "gap": "失真踏板适合比较两种仿真器响应。待验证：统一激励比较削顶起点及增益",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-5eda4d471b89cb1e",
+    "verdict": "仅接口支路送入仿真，不能推断整板或固件故障已定位",
+    "gap": "仿真到版图的示例链。待验证：核模型版本与授权",
+    "generate": [
+      "runtime/mm/c3-simulation.mjs:9"
+    ],
+    "check": [
+      "runtime/mm/c3-audit.mjs:102"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:173"
+    ],
+    "test": [
+      "runtime/mm/c3-audit.test.mjs:66"
+    ]
+  },
+  {
+    "id": "MM-R-ba59feb8ff4f0122",
+    "verdict": "未找到覆盖该方法的独立实现证据。盲目降低串联电阻可能放大峰值",
+    "gap": "扫描并联反谐振，评估阻尼方案。待验证：对比加阻尼前后的阻抗和瞬态响应",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-S-bff74964a796",
+    "verdict": "限 RC 与分压器，解析响应可对比 ngspice，非通用功率模型",
+    "gap": "阶跃解析校准。待验证：逐点比较解析电压并减半步长观察误差",
+    "generate": [
+      "runtime/mm/simulation.mjs:103"
+    ],
+    "check": [
+      "runtime/mm/simulation.mjs:212"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/simulation.mjs:362"
+    ],
+    "test": []
+  },
+  {
+    "id": "MM-S-9b2e5e38706f",
+    "verdict": "未找到覆盖该方法的独立实现证据。缺失的耦合路径须标明，预测结果不能记为实测。",
+    "gap": "整机耦合敏感度扫描。待验证：固定激励后分别加入线缆和壳体，比较峰值及其频率",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-O-9ca80e3cdb70",
+    "verdict": "未找到覆盖该方法的独立实现证据。孔数与盘中孔工艺依赖封装手册和装配能力",
+    "gap": "裸露焊盘散热通路。待验证：切断一层热孔连接并改错焊盘网名，分别核电热证据",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-S-dd4ebfccbbe2",
+    "verdict": "未找到覆盖该方法的独立实现证据。仿真不能证明实板保护及额定性能",
+    "gap": "电源控制模型副本回放。待验证：仅在副本反转传感器极性，比对限流与故障触发时刻及原件摘要",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-be0e91729dd7",
+    "verdict": "仅 C3 交叉核对原理图、PCB 和实际焊盘，未提供通用符号回溯",
+    "gap": "固件引脚在符号中缺失时回指封装、页路径和坐标，不自动重映射。待验证：对照封装手册及原生符号，用有效脚、别名、封装缺脚三组配置验证定位和误报，禁止自动换脚。",
+    "generate": [
+      "runtime/mm/c3-firmware.mjs:41"
+    ],
+    "check": [
+      "runtime/mm/c3-firmware.mjs:14",
+      "runtime/mm/c3-audit.mjs:155"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:136"
+    ],
+    "test": [
+      "runtime/mm/c3-firmware.test.mjs:22"
+    ]
+  },
+  {
+    "id": "MM-D-59e216de28bf",
+    "verdict": "原生两侧元件和脚号取并集，缺独立多部件跨版本回放",
+    "gap": "按新旧引脚并集核对网络变化，空网与缺脚需另行区分。待验证：分别核对换网、已连脚删除、新增空脚及同名换芯片，另比较引脚存在性并复查固件映射。",
+    "generate": [],
+    "check": [
+      "runtime/mm/native-netdiff.mjs:11",
+      "runtime/mm/native-netdiff.mjs:27"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-firmware.mjs:7"
+    ],
+    "test": [
+      "runtime/mm/native-netdiff.test.mjs:25"
+    ]
+  },
+  {
+    "id": "MM-R-6a6d25f68ee7e68b",
+    "verdict": "仅 C3 交叉核对原理图、PCB 和实际焊盘，未提供通用符号回溯",
+    "gap": "原生板图可查跨域衔接，未证实通用布局求解。待验证：核改版前排针坐标与改版后固件脚表逐项一致",
+    "generate": [
+      "runtime/mm/c3-firmware.mjs:41"
+    ],
+    "check": [
+      "runtime/mm/c3-firmware.mjs:14",
+      "runtime/mm/c3-audit.mjs:155"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:136"
+    ],
+    "test": [
+      "runtime/mm/c3-firmware.test.mjs:22"
+    ]
+  },
+  {
+    "id": "MM-R-8667e6eb47352cb1",
+    "verdict": "未找到覆盖该方法的独立实现证据。布局层引用既有技能应去重",
+    "gap": "增量导入可作为局部变更边界参考。待验证：对比设备树和物理焊盘",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-5c3ce8ad4009a5ca",
+    "verdict": "仅接口支路送入仿真，不能推断整板或固件故障已定位",
+    "gap": "将板级异常和电路侧供电核对组合。待验证：对照装配面和芯片引脚限制",
+    "generate": [
+      "runtime/mm/c3-simulation.mjs:9"
+    ],
+    "check": [
+      "runtime/mm/c3-audit.mjs:102"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:173"
+    ],
+    "test": [
+      "runtime/mm/c3-audit.test.mjs:66"
+    ]
+  },
+  {
+    "id": "MM-U-ffc4f5b91b23",
+    "verdict": "有镜像文件与映射证据，缺目标烧录地址预检",
+    "gap": "固件镜像与地址预检。待验证：以末地址、错位地址和反字节序镜像测试拒绝条件",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-audit.mjs:38",
+      "runtime/mm/c3-audit.mjs:153"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:336"
+    ],
+    "test": []
+  },
+  {
+    "id": "MM-U-07232679c9b6",
+    "verdict": "未找到覆盖该方法的独立实现证据。仅覆盖选定的 APB2 外设写操作，不能推断全部时钟或实板运行状态。",
+    "gap": "外设时序回放。待验证：交换时钟开启和首次访问顺序，核对日志能否定位",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-4761cb190396",
+    "verdict": "未找到覆盖该方法的独立实现证据。仅文件存在时进入钻孔核对，最近邻小于0.005不保证钻点一一对应 部分检查仅在文件存在时进入，最近邻并非一对一，ok仅依赖失败集合",
+    "gap": "区分必须满足项与复核项，另有弧形和网络对照。待验证：分别移除钻孔文件、重复钻点和偏移单孔，要求缺证或失败并核对唯一匹配",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-6e97e8d756ee",
+    "verdict": "仅孔径与环宽下限，缺板厚、成品孔或制造输出核对",
+    "gap": "读取原生过孔中心和直径字段后分开检查钻孔及外径，按D008记录。待验证：以零坐标和新旧冲突字段验证优先级，删除尺寸复核默认值来源，再对照原生回读孔径和实铜。",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:149",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:150"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-9b3d07258148",
+    "verdict": "未找到覆盖该方法的独立实现证据。转整数会抹去前导零，集合会折叠重复位号，需保留原文。 最多展开 501 个，前导零丢失，集合会消除重复。",
+    "gap": "同前缀正向序列有限展开，异前缀范围保留复核。待验证：对照 R1-3、C2-C4、R3-C5、R3-1、R1-501、R1-502 和带前导零的条目，分别核对范围边界与原始数量。",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-D-986ccc02dad0",
+    "verdict": "BOM 位号和数量可导出，缺坐标表和 DNP 独立对账",
+    "gap": "区分DNP和位置表排除项，重复位号需回看原表。待验证：以正常贴装、禁装、仅排除坐标和跨行重号为样本，分别核对 BOM、CPL 与独立应装清单。",
+    "generate": [
+      "runtime/mm/c3-delivery.mjs:14"
+    ],
+    "check": [],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:319"
+    ],
+    "test": [
+      "runtime/mm/c3-delivery.test.mjs:11"
+    ]
+  },
+  {
+    "id": "MM-R-2297e3b29b5e6dff",
+    "verdict": "仅核查 C3 已知目录料号和实测封装，缺通用替料证据链",
+    "gap": "从专业版封装和焊盘复核放置。待验证：对同一底面器件比较专业版和贴装坐标方向",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-board.mjs:16",
+      "runtime/mm/c3-board.mjs:105"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-board.mjs:134"
+    ],
+    "test": [
+      "runtime/mm/c3-board.test.mjs:40"
+    ]
+  },
+  {
+    "id": "MM-R-fe729f4376529aee",
+    "verdict": "未找到覆盖该方法的独立实现证据。只有输入项无求解",
+    "gap": "保留已布铜区与锁定封装的联合约束。待验证：重布后比较锁件与原铜",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-d0d5e6ac5b1c0dca",
+    "verdict": "未找到覆盖该方法的独立实现证据。问题枚举无检测实现",
+    "gap": "结合前置孔径阻抗核算和布后孤铜检查。待验证：翻转底件并删除一个坐标位号检查差集",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-1c4003f047a693e8",
+    "verdict": "未找到覆盖该方法的独立实现证据。视觉复核不能代替安规距离",
+    "gap": "以整板和异常局部图对照电流路径。待验证：混入旧版图检查版本错配",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-a27c0ad377ef9b69",
+    "verdict": "BOM 位号和数量可导出，缺坐标表和 DNP 独立对账",
+    "gap": "无新增量化证据。待验证：对照位号与坐标缺失项",
+    "generate": [
+      "runtime/mm/c3-delivery.mjs:14"
+    ],
+    "check": [],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:319"
+    ],
+    "test": [
+      "runtime/mm/c3-delivery.test.mjs:11"
+    ]
+  },
+  {
+    "id": "MM-R-e0762ea6bd42761a",
+    "verdict": "未找到覆盖该方法的独立实现证据。装饰板不代表真实信号铜",
+    "gap": "装饰工艺的面积核算可迁移，非电路生成。待验证：对照阻焊开窗与铜区交集",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-c1ffa79846ec7251",
+    "verdict": "仅孔径与环宽下限，缺板厚、成品孔或制造输出核对",
+    "gap": "铜厚、孔工艺与铜平衡的检查项，无可执行验证。待验证：查孔工艺及各层铜密度",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:149",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:150"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-8ae45e60d0e92bc3",
+    "verdict": "未找到覆盖该方法的独立实现证据。高速支路增加负载，夹具方案可能不同",
+    "gap": "C-032 预留探针接近空间和局部参考地。待验证：将探针包络叠加到散热片和高器件模型",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-f1e9ab83a69fc5e4",
+    "verdict": "仅孔径与环宽下限，缺板厚、成品孔或制造输出核对",
+    "gap": "区分钻孔和成品孔并按孔型核查。待验证：用最大孔径、最小焊盘和对位公差复核",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:149",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:150"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-P-6753a67884e4",
+    "verdict": "未找到覆盖该方法的独立实现证据。此处未做任意旋转配准，孔位匹配不能证明电镀或连通性。",
+    "gap": "槽孔反向端点配准。待验证：对调端点应匹配，改变槽宽和重复孔应报差异",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-P-2844eec0b424",
+    "verdict": "未找到覆盖该方法的独立实现证据。子集证明失败保留全部记录，不能仅凭文件名忽略钻孔。",
+    "gap": "镀孔清单多重集核对。待验证：在同位置添加重复钻孔，检查子集不能抵消额外次数",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-P-b7c8a0854508",
+    "verdict": "未找到覆盖该方法的独立实现证据。工艺声明不代替板厂能力，矩形近似可能误报异形盘",
+    "gap": "盘中孔声明分流。待验证：同一孔分别改网和移出名单，核对复核分级",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-P-b843af0b0cb3",
+    "verdict": "仅孔径与环宽下限，缺板厚、成品孔或制造输出核对",
+    "gap": "按板厚匹配优选钻径。待验证：比较正好命中档位、略超与超表三种选择",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:149",
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs:150"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-P-0cf0270a8128",
+    "verdict": "未找到覆盖该方法的独立实现证据。上游 0.1 mm 仅作对比参考，同尺寸不能证明槽孔或轮廓一致",
+    "gap": "导出版图外框对账。待验证：分别改变宽或高至等界和超界，检查独立判定",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-P-71a102ea8ed7",
+    "verdict": "未找到覆盖该方法的独立实现证据。缺失文件不能用零次命中代替，数量相等不能证明位置正确",
+    "gap": "过孔钻孔命中对账。待验证：删除一个命中并另测缺失文件，区分少孔与未知",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-cf5cc792f219",
+    "verdict": "有丝印边缘及器件间距检查，未证双面可读方向及手册一致",
+    "gap": "双面丝印方向复查。待验证：分面渲染并遮盖器件本体，检查背面文字与极性",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:328"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-Q-1f699b4fa04f",
+    "verdict": "未找到覆盖该方法的独立实现证据。不可为热对称破坏低阻抗去耦或功率散热",
+    "gap": "小阻容两端受热对称性。待验证：单侧增加导热孔，比较两端热路径及开口差异",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-e152a9bce35f65cf",
+    "verdict": "C3 成果页和审计文件可导出，缺独立复核标记持久化",
+    "gap": "分层绘制走线焊盘过孔，供人工定位。待验证：取消绘图库后核摘要及图像缺证标注",
+    "generate": [
+      "runtime/mm/c3-delivery.mjs:91",
+      "runtime/mm/c3-delivery.mjs:71"
+    ],
+    "check": [],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:319"
+    ],
+    "test": []
+  },
+  {
+    "id": "MM-R-016da223f81a92f9",
+    "verdict": "C3 成果页和审计文件可导出，缺独立复核标记持久化",
+    "gap": "在焊盘与走线视图中保留复核进度并导出。待验证：重载记录核对象标识和状态",
+    "generate": [
+      "runtime/mm/c3-delivery.mjs:91",
+      "runtime/mm/c3-delivery.mjs:71"
+    ],
+    "check": [],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:319"
+    ],
+    "test": []
+  },
+  {
+    "id": "MM-R-3014fa02b4d2d3dc",
+    "verdict": "未找到覆盖该方法的独立实现证据。仅部分几何与包围盒，不能推至实体求交",
+    "gap": "分开审查双层A星输出与制造图形的连通关系。待验证：输入斜线或外部报告核范围标注",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-7ee8e7fe4fae0299",
+    "verdict": "未找到覆盖该方法的独立实现证据。通过文件检查不能证明电路正常",
+    "gap": "从脚网与供电路径交叉检查。待验证：用额定值错误区分后两层",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-8a1ec0444181f05a",
+    "verdict": "未找到覆盖该方法的独立实现证据。可选ERC缺失不能视为通过",
+    "gap": "约束索引适合针对性检索。待验证：替换输入文件检查报告失效",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-c1c46a54179338be",
+    "verdict": "未找到覆盖该方法的独立实现证据。与通用流程重合",
+    "gap": "小型板入口，未见复杂板新增依据。待验证：核网表与装配输出",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-36873045646f3af9",
+    "verdict": "开发包逐文件摘要和版本审计可查，未验证制造资料或操作人闭环",
+    "gap": "把交接结论与阶段证据关联。待验证：查阶段报告和输出对应关系",
+    "generate": [
+      "runtime/mm/c3-delivery.mjs:92"
+    ],
+    "check": [
+      "runtime/mm/c3-delivery.mjs:24"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:319"
+    ],
+    "test": [
+      "runtime/mm/c3-delivery.test.mjs:49"
+    ]
+  },
+  {
+    "id": "MM-R-dfab9122ef7da99e",
+    "verdict": "仅 C3 壳体包络、接插件和几何回读，未覆盖任意多层铜形",
+    "gap": "按板层与结构限制逐项回查。待验证：核三视图器件及接口方位",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-audit.mjs:106",
+      "runtime/mm/c3-audit.mjs:140"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:336"
+    ],
+    "test": [
+      "runtime/mm/c3-audit.test.mjs:37"
+    ]
+  },
+  {
+    "id": "MM-R-5f5ae74fe31194db",
+    "verdict": "未找到覆盖该方法的独立实现证据。未交代价格时点",
+    "gap": "专业版基础调用与现有能力重合。待验证：核缺价及阶梯报价",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-76cef56c17140ff3",
+    "verdict": "未找到覆盖该方法的独立实现证据。不能替代电路验收",
+    "gap": "系统图层面复核，与引脚检查互补。待验证：对照系统框图与交付清单",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-79513fb3c75ece1a",
+    "verdict": "未找到覆盖该方法的独立实现证据。未展示语义判据",
+    "gap": "电路计算先于生成与复审。待验证：用连通但错脚工程核覆盖",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-e5d578bb984525c4",
+    "verdict": "有丝印边缘及器件间距检查，未证双面可读方向及手册一致",
+    "gap": "手册与丝印整理并入常规审查。待验证：核位号、极性和遮挡",
+    "generate": [],
+    "check": [
+      "resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs:328"
+    ],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-R-2d6cd28b66fb201b",
+    "verdict": "未找到覆盖该方法的独立实现证据。文档栏目不是验证证据",
+    "gap": "只保留文档分类差异，根许可待核。待验证：逐栏关联版本和原始报告",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "H2-L-81e11e4e8ab584ca",
+    "verdict": "开发包逐文件摘要和版本审计可查，未验证制造资料或操作人闭环",
+    "gap": "同版交付封存。待验证：替换旧版坐标表，核对封存被阻断",
+    "generate": [
+      "runtime/mm/c3-delivery.mjs:92"
+    ],
+    "check": [
+      "runtime/mm/c3-delivery.mjs:24"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:319"
+    ],
+    "test": [
+      "runtime/mm/c3-delivery.test.mjs:49"
+    ]
+  },
+  {
+    "id": "H2-L-bcc44b892f5cc758",
+    "verdict": "未找到覆盖该方法的独立实现证据。填充区域存在不等于同网连通",
+    "gap": "分层供电与光绘铜核对。待验证：对照已接地铜与孤立填充，并逐网核差异",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "H2-L-f88531ecca5e1882",
+    "verdict": "C3 有跨专业证据分栏，缺独立多视角 AI 复核和完整阶段阻断证据",
+    "gap": "多专业评审次序。待验证：将紧固件与维修插头设为冲突，核两类约束均可见",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-audit.mjs:17"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:336"
+    ],
+    "test": [
+      "runtime/mm/c3-audit.test.mjs:17"
+    ]
+  },
+  {
+    "id": "H2-L-e159558bc1ed6e62",
+    "verdict": "未找到覆盖该方法的独立实现证据。交付文件不等于制造订单授权",
+    "gap": "射频评审与交接分离。待验证：变更参考面后核旧确认失效，确保只生成评审记录",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "H2-L-d68614a5bcec7f68",
+    "verdict": "仅 C3 壳体包络、接插件和几何回读，未覆盖任意多层铜形",
+    "gap": "板壳同版配合检查。待验证：偏移坐标基准，检查装配判定失效和受影响板项",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-audit.mjs:106",
+      "runtime/mm/c3-audit.mjs:140"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:336"
+    ],
+    "test": [
+      "runtime/mm/c3-audit.test.mjs:37"
+    ]
+  },
+  {
+    "id": "H2-L-e2824344896bceff",
+    "verdict": "仅 C3 壳体包络、接插件和几何回读，未覆盖任意多层铜形",
+    "gap": "四层实铜网表与机壳联审。待验证：人为移除地连接并反转插座，分别核电气与装配发现",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-audit.mjs:106",
+      "runtime/mm/c3-audit.mjs:140"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:336"
+    ],
+    "test": [
+      "runtime/mm/c3-audit.test.mjs:37"
+    ]
+  },
+  {
+    "id": "H2-L-ec11c198bcf6f697",
+    "verdict": "C3 成果页和审计文件可导出，缺独立复核标记持久化",
+    "gap": "工程数据离线报告。待验证：换工程后复核位号、坐标和报告来源同步更新",
+    "generate": [
+      "runtime/mm/c3-delivery.mjs:91",
+      "runtime/mm/c3-delivery.mjs:71"
+    ],
+    "check": [],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:319"
+    ],
+    "test": []
+  },
+  {
+    "id": "H2-L-64ee22b5bde3117e",
+    "verdict": "开发包逐文件摘要和版本审计可查，未验证制造资料或操作人闭环",
+    "gap": "操作责任追溯。待验证：同动作切换执行接口后核两份证据仍对应同一阶段",
+    "generate": [
+      "runtime/mm/c3-delivery.mjs:92"
+    ],
+    "check": [
+      "runtime/mm/c3-delivery.mjs:24"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:319"
+    ],
+    "test": [
+      "runtime/mm/c3-delivery.test.mjs:49"
+    ]
+  },
+  {
+    "id": "H2-L-7adf813b23755143",
+    "verdict": "C3 有跨专业证据分栏，缺独立多视角 AI 复核和完整阶段阻断证据",
+    "gap": "四阶段门禁。待验证：替换反向封装并移除三维产物，分别核入口与交付门禁",
+    "generate": [],
+    "check": [
+      "runtime/mm/c3-audit.mjs:17"
+    ],
+    "repair": [],
+    "entry": [
+      "runtime/mm/c3-flow.mjs:336"
+    ],
+    "test": [
+      "runtime/mm/c3-audit.test.mjs:17"
+    ]
+  },
+  {
+    "id": "MM-X-82b9ce885982",
+    "verdict": "未找到覆盖该方法的独立实现证据。样本数不能替代总数，完整修复必须回到实际图元",
+    "gap": "违规明细截断。待验证：每类构造超限一条，核对明细长度及未截断总数",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-X-fde612e7fb43",
+    "verdict": "未找到覆盖该方法的独立实现证据。缺表或无位号保留未验证，禁止只按数量放行",
+    "gap": "飞针位号与行数核查。待验证：复制位号行并加入独立测试盘，核对重复与合法附加项",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  },
+  {
+    "id": "MM-X-950d0bbae879",
+    "verdict": "未找到覆盖该方法的独立实现证据。上游汇总通过值未要求层集一致，固定扩展名不能覆盖任意层数",
+    "gap": "导出铜层映射校核。待验证：缺一内层并复制另一层同名角色，核对数量相同仍可识别",
+    "generate": [],
+    "check": [],
+    "repair": [],
+    "entry": [],
+    "test": []
+  }
+]

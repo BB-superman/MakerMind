@@ -13,6 +13,11 @@ const compact=({measurements,...rating})=>rating
 const area=x=>x.board.width*x.board.height
 const blocking=i=>['hard','unknown'].includes(i.severity)
 export function comparePcb(a,b){
+ if(a.rating.passed&&b.rating.passed&&a.rating.fingerprint===b.rating.fingerprint&&
+    a.rating.stage===b.rating.stage&&a.rating.notApplicable.join()===b.rating.notApplicable.join()){
+  const delta=b.rating.metrics?.services-a.rating.metrics?.services
+  if(Number.isFinite(delta)&&delta!==0)return delta
+ }
  return compareCandidates(a.rating,b.rating)||
   a.issues.filter(blocking).length-b.issues.filter(blocking).length||
   area(a)-area(b)||a.expanded-b.expanded

@@ -1,6 +1,6 @@
 {
-  "stage": "R4",
-  "state": "独立工程评价与证据分层",
+  "stage": "R5",
+  "state": "独立上下文工程复评与证据核实",
   "sequence": [
     "H2",
     "H3",
@@ -183,6 +183,12 @@
       "工程决策": {
         "file": "docs/reports/r3-review.md",
         "sha256": "8afa69f8ddc8fd2422c61939b0275f74aadf773ae049869028c37566292a0d10"
+      }
+    },
+    "R4": {
+      "独立评价": {
+        "file": "docs/reports/r4-review.md",
+        "sha256": "aae355a6238bf06de5214c7145019b9bd5af06eca45edcf8fa58130e00dd1973"
       }
     }
   },

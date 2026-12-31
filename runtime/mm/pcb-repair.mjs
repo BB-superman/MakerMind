@@ -34,6 +34,10 @@ export function mayAdopt(before,after,delta){
   JSON.stringify(before.rating.notApplicable)!==JSON.stringify(after.rating.notApplicable)||
   !before.rating.fingerprint||after.rating.checks?.locks!==true||delta.added.some(hard))return false
  if(before.rating.passed&&!after.rating.passed)return false
+ if(before.rating.passed&&before.rating.serviceMeasurements?.some((row,i)=>{
+  const next=after.rating.serviceMeasurements?.[i]
+  return !next||next.distance>row.distance+1e-8
+ }))return false
  return delta.resolved.some(hard)||after.rating.passed&&(!before.rating.passed||
    after.rating.score>before.rating.score||after.rating.score===before.rating.score&&
    (after.board.width*after.board.height<before.board.width*before.board.height||

@@ -1,4 +1,5 @@
 import {createHash} from "node:crypto";
+import {rateEngineering} from "./evaluation-v3.mjs";
 import {spawnSync} from "node:child_process";
 import {existsSync} from "node:fs";
 import {join} from "node:path";
@@ -135,7 +136,9 @@ export function evaluateBoard({id,board,reference,stage,evidence={}}){
   if(!skip.has(key)&&metrics[key]==null&&!issues.some(i=>i.source===key&&i.severity==="unknown"))
    problem("missing."+key,null,key,"适用维度缺少实测依据","补齐该阶段的规则和同版几何","unknown");
  }
- const rating=evaluateCandidate({id,stage,fingerprint,checks,metrics,notApplicable:[...skip]});
+ const rating=rateEngineering(evaluateCandidate({id,stage,fingerprint,checks,metrics,notApplicable:[...skip]}),
+  {board,rules,post,proof:bound(evidence.loops)?evidence.loops:null});
+ issues.push(...rating.issues);
  return {...rating,digest,revision:fixed.revision,checks,measurements,
   issues:issues.map(i=>({ref:null,net:null,layer:null,at:null,...i,ruleId:i.source+"."+i.code,strategy:origins[i.source.split("/").at(-1)]??i.source}))};
 }

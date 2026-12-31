@@ -63,10 +63,30 @@ export function climateFrames(design,geometry,options={}){
   const radioCenter=anchors.U2[0]
   for(const [ref,pose] of Object.entries(anchors))
    anchors[ref]=[...rotate(pose),(pose[2]+90*k)%360]
+  // Reserve the full footprint span to its assigned edge before placement.
+  // Depth is a maximum setback, independent of the final pose. The side
+  // banks above round the 10 mil edge margin up to the next 0.1 mm.
+  const access=[...(c.access??[])]
+  function reserve(ref,side,span,depth,purpose){
+   if(access.some(a=>a.ref===ref))return
+   const p=design.parts.find(p=>p.id===ref)
+   if(!p||p.matingDirection==='vertical'||p.operationArea)return
+   access.push({ref,side,angle:anchors[ref][2],width:mm(span),depth,purpose,
+    source:'C3Climate footprint bbox and edge anchor',assemblyVerified:false})
+  }
+  reserve('J2',sides[k],usb.x2-usb.x1,mm(10),'usb-insertion')
+  // The generic I2C port is an unpopulated surface pad bank. Reserve
+  // edge service access only. Do not infer a vertical header or its height.
+  if(design.parts.some(p=>p.id==='J1'&&p.footprint?.name==='HDR_4P_I2C'&&!p.lcsc))
+   reserve('J1',sides[(k+(flip?1:3))%4],header.x2-header.x1,mm(10)+.1,'pad-service')
+  for(const ref of ['SW1','SW2','SW3']){
+   const b=boxes.get(ref)
+   reserve(ref,buttonSide,b.y2-b.y1,mm(10)+.1,'button-edge-access')
+  }
   const [x1,y1]=rotate([radioCenter-300,y-225]),[x2,y2]=rotate([radioCenter+300,y])
   frames.push({w:W,h:H,buttonSide,usbSide:sides[k],anchors,
    antennaKeepoutMil:[Math.min(x1,x2),Math.min(y1,y2),Math.max(x1,x2),Math.max(y1,y2)],
-   constraints:{...c,compactTrial:true,
+   constraints:{...c,access,compactTrial:true,
    mountCentersMm:[[inset,inset],[W-inset,inset],[inset,H-inset],[W-inset,H-inset]]}})
   }
   }

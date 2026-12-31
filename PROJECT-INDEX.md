@@ -9,7 +9,7 @@
 
 - `docs/00-最终目标与完成定义.md` 是项目最终验收锚点。V0.2 的桌面外壳、模型聊天和只读工程查询只是接入层，最终产品必须完成需求、选型、电子改版、外壳、固件、变更审查和条件化交付闭环。
 - `README.md` 是当前版本能力和限制的简要说明。
-- `docs/01-开发顺序.md` 是项目阶段安排。
+- [项目方案书 V4.1](docs/proposals/MakerMind-项目方案书-V4.1-产品与开发流程.pdf) 规定产品交互、开发顺序和比赛验收要求。
 - `docs/02-功能参考.md` 是开源功能与资料来源。
 - `docs/reports/` 保存阶段验证与功能审计记录。
 - `docs/reports/08-嘉立创工程入口适配.md` 记录 CLI 能力和未完成的实机验证。
@@ -42,7 +42,7 @@
 - `docs/reports/35-M8-跨专业版本结构与固件协同.md` 记录真实 EDA 4.1.140 板框与器件回读、Replicad/OCCT WASM STEP/STL 生成与回读、PlatformIO 固件编译、开孔/固定柱干涉修复、锁定拒绝、回滚和发行包哈希。
 - `docs/reports/36-M9-最终案例与交付.md` 记录三套可复现案例、真实 EDA 读取与仿真、固件编译、生产导出拒绝门禁、演示视频和最终 Windows ZIP 哈希。
 - `docs/reuse-decisions/` 保存每个长期里程碑的开源候选、固定提交、许可证、复用方式、排除原因和验证结果；开发前先读对应 `Mx-*.md`。
-- `docs/proposals/` 保存产品方案。
+- `docs/proposals/` 保存现行方案的 PDF 和 Word 文件。旧版 V4.0 仅作[工程规格、来源与预算参考](docs/reference/MakerMind-项目方案书-V4.0.pdf)。
 - `resources/easyeda/` 保存嘉立创官方 CLI、API、Skill 与许可资料。
 - `desktop/` 是 MakerMind 桌面应用源码。
 - `runtime/mm/` 是 MakerMind 本地服务、EDA CLI 适配、模型代理、`discovery.mjs` 本机自动发现和 `cc-switch.mjs` 只读导入。

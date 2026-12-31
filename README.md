@@ -195,7 +195,7 @@ MakerMind 已从通用代码工作台适配为嘉立创 EDA 工程与 AI 对话�
 ## 项目资料
 
 - [最终目标与完成定义](docs/00-最终目标与完成定义.md)
-- [开发顺序](docs/01-开发顺序.md)
+- 项目方案书 V4.1（产品交互、开发顺序与比赛验收） [PDF](docs/proposals/MakerMind-项目方案书-V4.1-产品与开发流程.pdf) · [Word](docs/proposals/MakerMind-项目方案书-V4.1-产品与开发流程.docx)
 - [开源功能参考](docs/02-功能参考.md)
 - [嘉立创工程入口适配记录](docs/reports/08-嘉立创工程入口适配.md)
 - [全应用页面与功能审计](docs/reports/09-MakerMind全应用页面与功能审计.md)
@@ -238,7 +238,7 @@ MakerMind 已从通用代码工作台适配为嘉立创 EDA 工程与 AI 对话�
 - [M9 最终案例复现说明](docs/06-最终案例复现.md)
 - [交接说明](HANDOFF.md)
 - [第三方依赖与许可证清单](docs/第三方依赖与许可证清单.md)
-- [嘉立创 EDA 界面与工程模型适配方案](docs/proposals/MakerMind-V0.3-嘉立创EDA界面与工程模型适配方案.md)
+- [嘉立创工程入口适配记录](docs/reports/08-嘉立创工程入口适配.md)
 - 第三方版权与许可证资料位于 `third_party/` 和相关资源目录。
 
 </details>

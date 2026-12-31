@@ -163,10 +163,82 @@ export function generatePlacements(board,input={},options={}){
   if(!preservesFilterDistances(b,next,criticalPairs))return null
   return acceptable(next)?next:null
  }
- function place(f,w){
+ // Reserve input/output capacitors together before committing a regulator pose.
+ // Offsets are local to the actual package pads, independent of board size.
+ function filterBank(host,pairs){
+  // Three filters serving two edge pins. Centre the two outer signal pads
+  // around their targets, leaving the shared supply reservoir between them.
+  const target=s=>pin(host,s.b.pin)
+  if(pairs.some(s=>!target(s)||locked.has(s.a.ref)||ports.has(s.a.ref)))return null
+  const shared=pairs.filter(s=>pairs.filter(t=>t.b.pin===s.b.pin).length===2)
+  if(shared.length!==2)return null
+  const single=pairs.find(s=>!shared.includes(s))
+  const a=target(shared[0]),b=target(single)
+  const vertical=Math.abs(a.y-b.y)>Math.abs(a.x-b.x)
+  const axis=vertical?'y':'x',cross=vertical?'x':'y',sign=Math.sign(a[cross]-host.part[cross])
+  if(!sign||Math.sign(b[cross]-host.part[cross])!==sign)return null
+  let best,min=Infinity
+  for(const angle of [0,90,180,270]){
+   const data=[shared[0],shared[1],single].map(s=>{
+    const ref=s.a.ref,p=board.parts.find(p=>p.ref===ref)
+    if(!p||p.allowedAngles&&!p.allowedAngles.includes(angle))return null
+    const t=transformPart(board,ref,0,0,angle),box=placementBounds(t.part,t.pads),pad=pin(t,s.a.pin)
+    if(!pad||pad.net!==target(s).net)return null
+    return {ref,pad,box,s}
+   })
+   if(data.some(t=>!t))continue
+   const pitch=clearance+Math.max(...data.map(({box:q})=>vertical?q.bottom-q.top:q.right-q.left))
+   const start=vertical?'left':'top',end=vertical?'right':'bottom'
+   const u=sign<0?host.box[start]-clearance-Math.max(...data.map(t=>t.box[end])):
+    host.box[end]+clearance-Math.min(...data.map(t=>t.box[start]))
+   const mid=(a[axis]+b[axis]-data[0].pad[axis]-data[2].pad[axis])/2
+   const items=data.map(({ref},k)=>{
+    const v=mid+(1-k)*pitch*Math.sign(a[axis]-b[axis])
+    const t=transformPart(board,ref,vertical?u:v,vertical?v:u,angle)
+    return entry(t.part,t.pads)
+   })
+   const ds=data.map(({s},k)=>dist(pin(items[k],s.a.pin),target(s)))
+   if(ds.some((d,k)=>d>data[k].s.maxDistance))continue
+   const cost=ds[0]*2+ds[1]+ds[2]
+   if(cost<min){best=items;min=cost}
+  }
+  return best
+ }
+ function filterCluster(host,compact){
+  const pairs=criticalPairs.filter(s=>s.kind==='filter'&&s.b.ref===host.part.ref)
+  if(compact&&pairs.length===3&&new Set(pairs.map(s=>s.a.ref)).size===3&&locked.has(host.part.ref))return filterBank(host,pairs)
+  if(![1,2].includes(pairs.length)||new Set(pairs.map(s=>s.a.ref)).size!==pairs.length)return null
+  const items=[host]
+  for(const s of pairs){
+   const ref=s.a.ref,part=board.parts.find(p=>p.ref===ref),target=pin(host,s.b.pin)
+   if(!target||!part||locked.has(ref)||ports.has(ref)||order.indexOf(part)<=order.findIndex(p=>p.ref===host.part.ref))return null
+   let best,min=Infinity
+   for(const a of part.allowedAngles??[0,90,180,270]){
+    const t=transformPart(board,ref,0,0,a),b=placementBounds(t.part,t.pads),contact=pin(t,s.a.pin)
+    if(!contact||contact.net!==target.net)continue
+    const dx=target.x-contact.x,dy=target.y-contact.y
+    for(const [x,y] of [[dx,host.box.top-clearance-b.bottom],[dx,host.box.bottom+clearance-b.top],
+     [host.box.left-clearance-b.right,dy],[host.box.right+clearance-b.left,dy]]){
+     const distance=Math.hypot(x-dx,y-dy)
+     const d=distance+(compact ? .25*Math.hypot(x,y) : 0)
+     if(d>=min||distance>s.maxDistance)continue
+     const pose=transformPart(board,ref,x,y,a),i=entry(pose.part,pose.pads)
+     if(items.some(q=>gap(i.box,q.box)<clearance-eps))continue
+     best=i;min=d
+    }
+   }
+   if(!best)return null
+   items.push(best)
+  }
+  return items.slice(1)
+ }
+ function place(f,w,clustered){
   const placed=[]
-  for(const p of order){
+  const priority=p=>locked.has(p.ref)||ports.has(p.ref)?0:
+   criticalPairs.some(s=>s.kind==='filter'&&s.a.ref===p.ref&&locked.has(s.b.ref))?1:2
+  for(const p of clustered?[...order].sort((a,b)=>priority(a)-priority(b)):order){
    signal?.throwIfAborted()
+   if(placed.some(i=>i.part.ref===p.ref))continue
    const lock=locked.get(p.ref),port=ports.get(p.ref),group=groups.get(p.ref)
    let best,min=Infinity
    const angles=lock?[lock.angle??p.angle??0]:port?[port.angle]:p.allowedAngles??[0,90,180,270]
@@ -174,6 +246,18 @@ export function generatePlacements(board,input={},options={}){
     if(p.allowedAngles&&!p.allowedAngles.includes(angle))continue
     const origin=transformPart(board,p.ref,0,0,angle)
     const box=placementBounds(origin.part,origin.pads)
+    const caps=clustered?filterCluster({...origin,box},clustered!=='nearest'):null
+    const mateRef=clustered==='array'&&group?.adjacent&&group.refs.length===2&&
+     !lock&&!port&&!caps&&group.refs.find(r=>r!==p.ref)
+    const mate=mateRef&&board.parts.find(q=>q.ref===mateRef&&!placed.some(i=>i.part.ref===mateRef)&&
+     !locked.has(q.ref)&&!ports.has(q.ref)&&!filters.includes(q.ref)&&!filters.includes(p.ref)&&
+     (!q.allowedAngles||q.allowedAngles.includes(angle))&&q.width===p.width&&q.height===p.height)
+    const offsets=[]
+    if(mate){
+     const dx=box.right-box.left+clearance,dy=box.bottom-box.top+clearance
+     if(group.autoAxis||group.axis==='x')offsets.push([dx,0],[-dx,0])
+     if(group.autoAxis||group.axis==='y')offsets.push([0,dy],[0,-dy])
+    }
     const x0=edge-box.left,x1=f.width-edge-box.right,y0=edge-box.top,y1=f.height-edge-box.bottom
     const points=[]
     if(lock)points.push([lock.x,lock.y])
@@ -181,6 +265,20 @@ export function generatePlacements(board,input={},options={}){
      for(let u=0;u<=grid;u++)for(let v=0;v<=grid;v++)
       points.push([x0+(x1-x0)*u/grid,y0+(y1-y0)*v/grid])
      points.push([f.width/2,f.height/2])
+     if(caps){
+      const xs=[x0,x1],ys=[y0,y1]
+      for(const b of [box,...caps.map(i=>i.box)]){
+       xs.push(edge-b.left,f.width-edge-b.right)
+       ys.push(edge-b.top,f.height-edge-b.bottom)
+       for(const j of [...placed,...zones]){
+        const d=zones.includes(j)?0:clearance
+        xs.push(j.box.left-d-b.right,j.box.right+d-b.left)
+        ys.push(j.box.top-d-b.bottom,j.box.bottom+d-b.top)
+       }
+      }
+      const rows=[...new Set(ys)].filter(y=>y>=y0-eps&&y<=y1+eps)
+      for(const x of new Set(xs))if(x>=x0-eps&&x<=x1+eps)for(const y of rows)points.push([x,y])
+     }
      if(group?.pitch){
       const offset=(group.refs.indexOf(p.ref)-(group.refs.length-1)/2)*group.pitch
       points.push([f.width/2+(group.axis==='x'?offset:0),f.height/2+(group.axis==='y'?offset:0)])
@@ -230,6 +328,26 @@ export function generatePlacements(board,input={},options={}){
      const i={part,box:{left:x+box.left,right:x+box.right,top:y+box.top,bottom:y+box.bottom}}
      if(lock)i.pads=origin.pads.map(q=>({...q,x:q.x+x,y:q.y+y}))
      if(!valid(i,placed,f))continue
+     if(mate){
+      let least=Infinity
+      for(const [u,v] of offsets){
+       const t=transformPart(board,mate.ref,x+u,y+v,angle),other=entry(t.part,t.pads)
+       if(!valid(other,[...placed,i],f))continue
+       const cost=local(other,placed,w)
+       if(cost<least){least=cost;i.cluster=[other]}
+      }
+      if(!i.cluster)continue
+     }
+     if(caps){
+      i.cluster=[]
+      for(const cap of caps){
+       const t=transformPart(board,cap.part.ref,x+cap.part.x,y+cap.part.y,cap.part.angle)
+       const moved=entry(t.part,t.pads)
+       if(!valid(moved,[...placed,i,...i.cluster],f))break
+       i.cluster.push(moved)
+      }
+      if(i.cluster.length!==caps.length)continue
+     }
      i.pads??=origin.pads.map(q=>({...q,x:q.x+x,y:q.y+y}))
      const c=local(i,placed,w)+w.area*dist(part,{x:f.width/2,y:f.height/2})*.15+
       (group?.pitch?Math.abs(part[group.axis]-((group.axis==='x'?f.width:f.height)/2+
@@ -239,7 +357,7 @@ export function generatePlacements(board,input={},options={}){
     }
    }
    if(!best)return {failed:p.ref}
-   placed.push(best)
+   placed.push(best,...(best.cluster??[]))
   }
   return {board:assemble({...board,...f},placed)}
  }
@@ -254,14 +372,18 @@ export function generatePlacements(board,input={},options={}){
     items.reduce((s,item,k)=>s+local(item,items.slice(0,k),w),0)
   }
   let best
-  for(const frame of frames){
-   const {board:b,failed}=place(frame,w)
+  const paired=criticalPairs.some(s=>s.kind==='filter'&&[1,2,3].includes(criticalPairs.filter(t=>t.kind==='filter'&&t.b.ref===s.b.ref).length))
+  const variants=paired?['compact','nearest',false]:[false]
+  if(paired&&alignmentGroups.some(g=>g.adjacent))variants.unshift('array')
+  for(const frame of frames)for(const clustered of variants){
+   const {board:b,failed}=place(frame,w,clustered)
    if(!b||!acceptable(b)){
     rejected.push({frame,failed,issues:b?measurePlacement(b,rules).issues:[]})
     continue
    }
    const pressure=placementPressure(b,rules),cost=score(b,pressure)
-   if(!best||cost<best.cost)best={board:b,cost}
+   const dominates=(a,b)=>preservesFilterDistances(b,a,criticalPairs)&&!preservesFilterDistances(a,b,criticalPairs)
+   if(!best||dominates(b,best.board)||(!dominates(best.board,b)&&cost<best.cost))best={board:b,cost}
   }
   if(!best)return {id,feasible:false,budget,rejected,reason:'search_exhausted',board:null}
   const result=refinePlacement(best.board,rules,{move,score,limit,signal})

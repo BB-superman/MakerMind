@@ -1,4 +1,83 @@
-# MakerMind 0.2 · Windows 硬件工作台
+![MakerMind 造物者 · 赋形于未有](docs/assets/makermind-cover.jpg)
+
+<h1 align="center">MakerMind 造物者</h1>
+
+<p align="center"><strong>用一句话开始一项硬件设计，在同一段对话里继续改。</strong></p>
+<p align="center">面向创客和小型研发团队的 AI 硬件开发工作台。<br/>
+从需求生成可编辑的嘉立创 EDA 工程，把电路、外壳和固件放在一起核对。</p>
+
+<p align="center">
+  <a href="#一颗按键牵动三处设计"><strong>看温湿度计案例</strong></a>　 · 　
+  <a href="#在本机复现">复现三个工程</a>　 · 　
+  <a href="#本地构建">Windows 构建</a>　 · 　
+  <a href="https://github.com/BB-superman/MakerMind/issues">反馈问题</a>
+</p>
+
+## 一颗按键，牵动三处设计
+
+> 给桌面温湿度计加一颗按键，按一下就能切换摄氏度和华氏度。屏幕和 USB 接口留在原位。
+
+按键放在哪里，决定了外壳在哪里开孔。它接到哪个引脚，决定了固件从哪里读取按下的信号。MakerMind 用同一版温湿度计工程，逐项核对这三处设计。
+
+| 设计 | 需要回答的问题 | 样例实测 |
+| --- | --- | --- |
+| 电路 | 按键接到了哪里？ | 从嘉立创 EDA 读回 8 个器件、5 个网络，核对按键 SW1 所在的 `BTN_SW1` 网络。 |
+| 外壳 | 装上盖板，还能按到吗？ | 根据 PCB 坐标生成开孔，再读回 STEP 模型。孔中心与预期位置的偏差小于 0.05 mm。 |
+| 固件 | 程序用的是同一根信号线吗？ | 核对按键网络与引脚映射，带温标切换逻辑的 ESP32 固件通过 PlatformIO 编译。 |
+
+**如果按键碰到了固定柱呢？** 在一次改版测试中，MakerMind 检出了干涉，给出新的按键位置，并保留了已锁定的器件。你可以先比较两个版本，再决定采用哪个方案。
+
+上述结果来自固定样例。实物按键响应、传感器读数和整机制造仍待验证。[查看工程与验证记录](docs/reports/35-M8-跨专业版本结构与固件协同.md)
+
+## 想做个什么设备？
+
+**从想法新建工程**　说出用途、供电和尺寸限制，先在需求卡里核对规格。确认后，MakerMind 用已支持的模块生成可编辑的工程草稿，再从嘉立创 EDA 读回器件和网络。[查看从需求到工程的实测](docs/reports/41-M12-requirements.md)
+
+**接着改手里的板子**　打开已有的 `.eprj3`，沿着原理图和 PCB 追踪信号。想了解设计时可以选择“只讨论”。准备动手时，先锁定要保留的器件，审阅修改提案，再在副本上执行。[查看变更与恢复测试](docs/reports/38-real-projects.md)
+
+## 试试这三个工程
+
+| 示例 | 可以自己核对的结果 | 资料 |
+| --- | --- | --- |
+| 桌面温湿度计 | 对照按键、盖板开孔和固件引脚 | [工程复现](docs/06-最终案例复现.md) |
+| RC 低通滤波器 | 1 kΩ、100 nF，截止频率约 1.59 kHz。仿真幅值比 0.7071068，相位 −45° | [仿真与手算](docs/reports/34-M7-ngspice固定测试台与手算对照.md) |
+| 电阻分压器 | 10 V 输入，10 kΩ 与 20 kΩ 串联，输出约 6.667 V | [电路参数](docs/06-最终案例复现.md) |
+
+<details>
+<summary>工程实测 · 中断后继续执行，怎样避免重复修改？</summary>
+
+
+1. **定位问题。** 打开工程体检，从重复位号、单端网络或焊盘网络差异追到具体对象。[体检规则](docs/reports/28-M0-M1全工程读取与体检.md)
+2. **审阅提案。** 查看变更前后的参数和位置，确认后在副本中执行。检查点记录改动前的状态。[变更与恢复](docs/reports/29-M2多步受控变更与检查点恢复.md)
+3. **回读验证。** 在一次修改 R1 阻值、移动 R2 的测试中，第一步后取消，再继续，最后重复应用。累计写入次数为 **1 → 2 → 2**。恢复检查点后，副本指纹与基线一致。[测试记录](docs/reports/38-real-projects.md)
+
+</details>
+
+## 在本机复现
+
+准备 Windows x64、Node.js 24 x64 和[案例所需的 ngspice 47](docs/06-最终案例复现.md)。在仓库根目录运行以下命令，脚本会在新目录中生成三个样例工程并运行分压和 RC 仿真。
+
+```powershell
+$demoDir = "local-data/demo-" + [guid]::NewGuid().ToString('N')
+node scripts/demo-m9.mjs --output $demoDir
+```
+
+查看输出中两项仿真的 `measured` 和 `hand`。要核对工程图页，用嘉立创 EDA 专业版打开生成的 `.eprj3`，或在已配置的 MakerMind 工程库中扫描该目录。固件编译和外壳验证需要[另行运行](docs/06-最终案例复现.md)。
+
+## 本地构建
+
+桌面端使用 Electron。构建前准备 Node.js 24 x64、pnpm 和 `local-data/Install/MakerMind-0.2/resources` 下的运行时资源。该目录未随 Git 分发，单独克隆仓库仍需补齐这些文件。构建脚本会重新生成 `dist/MakerMind-0.2`。
+
+```powershell
+.\build.ps1
+```
+
+[构建脚本](build.ps1) · [项目索引](PROJECT-INDEX.md) · [第三方依赖与许可证](docs/第三方依赖与许可证清单.md)
+
+## 工程档案
+
+<details>
+<summary>展开历史版本的能力、限制与验收资料</summary>
 
 ## M10 工程导航验证版 · 2026-12-29
 
@@ -102,17 +181,6 @@ MakerMind 已从通用代码工作台适配为嘉立创 EDA 工程与 AI 对话�
 - 工程体检首版是本地结构规则与官方 DRC 的只读桥接，不替代嘉立创完整规则配置，也不做自动修复。4.1.140 的 `sch_Drc` 与 `pcb_Drc` 仍属官方 Beta 接口；返回失败时界面如实显示，不会把未运行或受限能力标成通过。
 - `sch_Netlist.getNetlist()` 在本机 4.1.140 可返回完整 JSON v2，但官方扩展开发资料把它标为旧入口。迁移到 `sch_ManufactureData.getNetlistFile()` 前需要独立工程验证。
 
-## 本地构建
-
-项目源码位于 `desktop/` 和 `runtime/mm/`。当前验证构建位于可重新生成的 `desktop/out/`；正式安装包由 `build.ps1` 创建到 `dist/`。`upstream/electron.zip` 仅作为离线 Electron 构建缓存保留。
-
-```powershell
-.\build.ps1
-node --test runtime/mm/test.mjs
-```
-
-构建会复用已准备的 Electron 文件、桌面依赖以及 `local-data/Install/` 下的运行时资源。修改桌面页面后，应运行对应的类型检查与组件验证，再打包并启动 MakerMind 复核。不要从构建产物反向修改正式源码。
-
 ## 目录边界
 
 - `desktop/`：MakerMind 桌面端完整源码，当前上游基线仍为 ORCA 1.4.316。
@@ -127,7 +195,7 @@ node --test runtime/mm/test.mjs
 ## 项目资料
 
 - [最终目标与完成定义](docs/00-最终目标与完成定义.md)
-- [开发顺序](docs/01-开发顺序.md)
+- 项目方案书 V4.1（产品交互、开发顺序与比赛验收） [PDF](docs/proposals/MakerMind-项目方案书-V4.1-产品与开发流程.pdf) · [Word](docs/proposals/MakerMind-项目方案书-V4.1-产品与开发流程.docx)
 - [开源功能参考](docs/02-功能参考.md)
 - [嘉立创工程入口适配记录](docs/reports/08-嘉立创工程入口适配.md)
 - [全应用页面与功能审计](docs/reports/09-MakerMind全应用页面与功能审计.md)
@@ -170,6 +238,7 @@ node --test runtime/mm/test.mjs
 - [M9 最终案例复现说明](docs/06-最终案例复现.md)
 - [交接说明](HANDOFF.md)
 - [第三方依赖与许可证清单](docs/第三方依赖与许可证清单.md)
-- [M9 证据演示视频](docs/media/makermind-m9-demo.webm) · [海报](docs/media/makermind-m9-demo-poster.png)
-- [嘉立创 EDA 界面与工程模型适配方案](docs/proposals/MakerMind-V0.3-嘉立创EDA界面与工程模型适配方案.md)
+- [嘉立创工程入口适配记录](docs/reports/08-嘉立创工程入口适配.md)
 - 第三方版权与许可证资料位于 `third_party/` 和相关资源目录。
+
+</details>

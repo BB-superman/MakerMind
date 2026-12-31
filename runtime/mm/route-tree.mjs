@@ -6,21 +6,7 @@ const distance=(x,y,t)=>{
  const f=Math.max(0,Math.min(1,((x-t.x1)*dx+(y-t.y1)*dy)/(dx*dx+dy*dy||1)))
  return Math.hypot(x-t.x1-f*dx,y-t.y1-f*dy)
 }
-function spanningTree(pads,reverse=false){
- const remaining=[...pads]
- const connected=[reverse?remaining.pop():remaining.shift()],edges=[]
- while(remaining.length){
-  let best=Infinity,index,start
-  for(const a of connected)for(const [i,b] of remaining.entries()){
-   const d=Math.hypot(a.x-b.x,a.y-b.y)
-   if(d<best){best=d;index=i;start=a}
-  }
-  const [end]=remaining.splice(index,1)
-  edges.push({start,end})
-  connected.push(end)
- }
- return edges
-}
+import {spanningTree} from './terminal-tree.mjs'
 const append=(b,r)=>({...b,tracks:[...b.tracks,...r.tracks],vias:[...b.vias,...r.vias]})
 const center=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2})
 function priorityOrder(jobs,order){

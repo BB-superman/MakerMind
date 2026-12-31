@@ -1,6 +1,6 @@
 {
-  "stage": "R2",
-  "state": "复核冻结源码与许可，适配可复用算法，暂停原生展示",
+  "stage": "R3",
+  "state": "设计前识别工程意图、服务关系与冲突",
   "sequence": [
     "H2",
     "H3",
@@ -171,6 +171,12 @@
       "未覆盖任务": {
         "file": "docs/reports/r1-tasks.json",
         "sha256": "06efab5007a3b7a6ab25f30fbdd2f059f29fc874e17720689059d6da6ef82193"
+      }
+    },
+    "R2": {
+      "复用与许可": {
+        "file": "docs/reports/r2-review.md",
+        "sha256": "879adbe8663085fbc7473dd75fb5e996b257d164df46f2cce2514b3bb0fe8fee"
       }
     }
   },

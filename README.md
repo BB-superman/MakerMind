@@ -1,18 +1,26 @@
-![MakerMind 造物者 · 赋形于未有 · Windows x64](docs/assets/makermind-cover.png)
+![MakerMind 造物者 · 赋形于未有](docs/assets/makermind-cover.jpg)
 
-# MakerMind 造物者
+<h1 align="center">MakerMind 造物者</h1>
 
-**在嘉立创 EDA 工程里，和 AI 一起读电路、审改动、验结果。**
+<p align="center"><strong>面向嘉立创 EDA 的 AI 硬件设计工作台</strong></p>
+<p align="center">在同一个窗口里读懂原理图、审阅 PCB 改动，用仿真与工程回读验证设计。</p>
 
-MakerMind 是面向 Windows x64 的硬件开发工作台。打开已有的 `.eprj3`，对照原理图和 PCB 提问。需要改动时，先看提案，再在副本里执行，最后回读工程核对结果。
+<p align="center">
+  <a href="docs/06-最终案例复现.md"><strong>体验样例工程</strong></a>　 · 　
+  <a href="docs/reports/38-real-projects.md">查看实测</a>　 · 　
+  <a href="#本地构建">Windows 构建</a>　 · 　
+  <a href="https://github.com/BB-superman/MakerMind/issues">反馈问题</a>
+</p>
 
-[复现三个案例](docs/06-最终案例复现.md) · [查看工程实测](docs/reports/38-real-projects.md) · [本地构建](#本地构建) · [反馈问题](https://github.com/BB-superman/MakerMind/issues)
+## 从一个设计问题，到一次可验证的改动
 
-## 从封面这只滤波器开始
+**对照图纸提问**　打开已有的 `.eprj3` 工程，在原理图与 PCB 之间切换。让 AI 帮你梳理网络连接，再从体检报告定位到具体器件。
 
-> R1 是 1 kΩ，C1 是 100 nF。这个低通滤波器的截止频率是多少？能用仿真核对吗？
+**保留每一步的决定权**　先审阅参数和位置变化，再在工程副本里执行。中途可以暂停，设计方向改变时可以恢复到检查点。
 
-按公式 `fc = 1 / (2πRC)`，截止频率约为 **1.59 kHz**。在这个频率上，ngspice 测得幅值比 **0.7071068**、相位 **−45°**。你可以用仓库里的固定测试台复现，再对照手算结果。
+**把结果带回工程**　从嘉立创 EDA 回读器件与网络，用 ngspice 核对电路响应。继续设计外壳时，还能从 PCB 对照接口和按键的位置。
+
+## 三个可以亲手复现的设计
 
 | 案例 | 可以核对什么 | 证据 |
 | --- | --- | --- |
@@ -22,11 +30,15 @@ MakerMind 是面向 Windows x64 的硬件开发工作台。打开已有的 `.epr
 
 温湿度计案例已完成固件编译，尚待烧录上板和制造导出验证。三个案例的验证范围见[交付报告](docs/reports/36-M9-最终案例与交付.md)。
 
-## AI 改过工程，怎么确认改对了？
+<details>
+<summary>工程实测 · 中断后继续执行，怎样避免重复修改？</summary>
+
 
 1. **定位问题。** 打开工程体检，从重复位号、单端网络或焊盘网络差异追到具体对象。[体检规则](docs/reports/28-M0-M1全工程读取与体检.md)
 2. **审阅提案。** 查看变更前后的参数和位置，确认后在副本中执行。检查点记录改动前的状态。[变更与恢复](docs/reports/29-M2多步受控变更与检查点恢复.md)
 3. **回读验证。** 在一次修改 R1 阻值、移动 R2 的测试中，第一步后取消，再继续，最后重复应用。累计写入次数为 **1 → 2 → 2**。恢复检查点后，副本指纹与基线一致。[测试记录](docs/reports/38-real-projects.md)
+
+</details>
 
 ## 在本机复现
 

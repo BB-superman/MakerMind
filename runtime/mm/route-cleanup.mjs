@@ -5,6 +5,8 @@
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {skillsDirectory} from './skills.mjs'
+import {geometry} from './path-search.mjs'
+import {streamlineLeg} from './route-trunk.mjs'
 const load=name=>import(pathToFileURL(join(skillsDirectory(),'makermind-hardware','scripts',name+'.mjs')))
 const [{edgeGap},{measureRouting,padContact}]=await Promise.all(['copper-review','measure-routing'].map(load))
 
@@ -46,18 +48,18 @@ function protectedNets(b,r) {
 // All pad contacts must touch same-layer copper in one connected component.
 // Discover physical contacts including T junctions, midspan vias and crossings.
 function component(ts,vs,pads) {
-  const objects=[...ts.map(line),...vs.map(hole)]
-  const first=objects.find(o=>touch(o,anchor(pads[0])))
+  const objects=[...ts.map(line),...vs.map(hole),...pads.filter(p=>p.width>0&&p.height>0).map(anchor)]
+  const first=objects.find(o=>!o.pad&&touch(o,anchor(pads[0])))
   if (!first) return null
   const todo=[first], seen=new Set()
   while (todo.length) {
     const item=todo.pop()
-    for (let i=0;i<objects.length;i++) if (!seen.has(i)&&touch(item,objects[i])) {
+    for (let i=0;i<objects.length;i++) if (!seen.has(i)&&!(item.pad&&objects[i].pad)&&touch(item,objects[i])) {
       seen.add(i)
       todo.push(objects[i])
     }
   }
-  if (!pads.every(p=>objects.some((o,i)=>seen.has(i)&&touch(anchor(p),o)))) return null
+  if (!pads.every(p=>objects.some((o,i)=>!o.pad&&seen.has(i)&&touch(anchor(p),o)))) return null
   return {tracks:ts.filter((_,i)=>seen.has(i)),vias:vs.filter((_,i)=>seen.has(ts.length+i))}
 }
 
@@ -190,13 +192,103 @@ function simplify(board,r,net,pads,original,viaList) {
   return {tracks:ts,vias:vs,changes}
 }
 
-export function cleanRoutes(input,rules={}) {
-  const board=structuredClone(input),changes=[]
+// A pad-to-pad detour may touch the via that already feeds its first pad.
+// Walk back only through unbranched traces and keep the via in place.
+function viaTee(board,rules,leg,pads,vs,peers){
+  const t=leg[0], layer=t.layer
+  const a=start(t), b=end(leg.at(-1)), d=delta(b,a)
+  if(!leg.every(u=>u.layer===layer&&u.width===t.width)||rules.minEscapeMm||
+    same(a,b)||Math.min(...d.map(Math.abs))>eps)return
+  const terminals=[a,b].map(x=>pads.find(p=>p.layer===layer&&same(x,at(p))))
+  if(!terminals.every(Boolean))return
+  const rows=[...leg]
+  let p=a
+  for(;;){
+    const options=peers.filter(u=>u.layer===layer&&!rows.includes(u)&&(same(start(u),p)||same(end(u),p)))
+    if(options.length!==1||options[0].width!==t.width)return
+    const u=options[0]
+    rows.push(u)
+    p=same(start(u),p)?end(u):start(u)
+    if(vs.some(v=>same(at(v),p)))break
+  }
+  const via=vs.find(v=>same(at(v),p))
+  if(!leg.some(u=>touch(line(u),hole(via))))return
+  const f=dot(delta(p,a),d)/dot(d,d)
+  if(f<=0||f>=1)return
+  const foot=a.map((x,i)=>x+f*d[i])
+  const rest=board.tracks.filter(u=>!rows.includes(u))
+  const other=[...rest.filter(u=>u.net===t.net).map(line),...vs.filter(v=>v!==via).map(hole),
+    ...pads.filter(q=>!terminals.includes(q)).map(anchor)]
+  if(rows.some(u=>other.some(o=>touch(line(u),o))))return
+  const added=[track(t,a,b),track(leg[1],p,foot)]
+  const clear=geometry({...board,tracks:rest},rules,t.net,...terminals)
+  if(added.some(u=>length(u)<Math.max(t.width,rules.minSegmentMm??0)||
+    !clear({x:u.x1,y:u.y1,layer},{x:u.x2,y:u.y2,layer},t.width))||
+    length(added[0])+length(added[1])>=rows.reduce((s,u)=>s+length(u),0))return
+  return {rows,added}
+}
+
+export function cleanRoutes(input,rules={},generated=[]) {
+  const {board,legs}=structuredClone({board:input,legs:generated}),changes=[]
   const review=()=>measureRouting(board,rules).issues
   let issues=review()
   if (issues.some(i=>/^MISSING_(BOUNDS|LAYERS|PAD|TRACK|VIA|tracks|pads|vias|minClearance|minWidth|maxDiagonalMm)$/.test(i.code))
     || ![rules.minWidth,rules.minClearance,rules.maxDiagonalMm].every(positive)) return {board,changes,issues}
   const skip=protectedNets(board,rules)
+  // Only newly generated legs, after every other network has had its turn.
+  // The host of an explicit antenna keepout can also have ordinary IO pins.
+  const ordinary=protectedNets({...board,parts:board.parts?.map(p=>p.antenna&&
+    rules.keepouts?.some(z=>z.owner===p.ref)?{...p,antenna:false}:p)},rules)
+  for(const {net,tracks} of legs){
+    if(ordinary.has(net)||!tracks.every(t=>board.tracks.includes(t)))continue
+    const pads=board.pads.filter(p=>p.net===net)
+    if(pads.length<2)continue
+    const rest=board.tracks.filter(t=>!tracks.includes(t))
+    const peers=rest.filter(t=>t.net===net)
+    const vs=board.vias.filter(v=>v.net===net)
+    const clear=geometry({...board,tracks:rest},rules,net,pads[0],pads[1])
+    const terminals=pads.filter(p=>!peers.some(t=>touch(anchor(p),line(t))))
+    const tee=viaTee(board,rules,tracks,pads,vs,peers)
+    const added=tee?.added??streamlineLeg(tracks,rules,clear,terminals,peers)
+    if(added===tracks)continue
+    const removed=tee?.rows??[...tracks]
+    const first=added[0],a=start(first),d=delta(end(first),a)
+    // A diagonal leaving the extended axis at 45 degrees would form an
+    // acute fork. Project its far end onto the trunk to make a true tee.
+    if(!same(a,start(tracks[0]))&&peers.some(t=>same(start(t),a)||same(end(t),a))){
+      let invalid=false
+      for(const t of peers){
+        if(t.layer!==first.layer||(!same(start(t),a)&&!same(end(t),a)))continue
+        const b=same(start(t),a)?end(t):start(t)
+        const f=dot(delta(b,a),d)/dot(d,d)
+        if(f<=eps)continue
+        const foot=[a[0]+d[0]*f,a[1]+d[1]*f]
+        if(f>=1||[...pads.map(anchor),...vs.map(hole)].some(o=>touch(o,disk(a,0,t.layer)))||
+          dist(foot,b)<Math.max(t.width,rules.minSegmentMm??0)||
+          !clear({x:foot[0],y:foot[1],layer:t.layer},{x:b[0],y:b[1],layer:t.layer},t.width)){
+          invalid=true;break
+        }
+        removed.push(t)
+        added.push(track(t,foot,b))
+      }
+      if(invalid)continue
+    }
+    const remaining=peers.filter(t=>!removed.includes(t))
+    const joined=component([...remaining,...added],vs,pads)
+    if(!joined||joined.tracks.length!==remaining.length+added.length||joined.vias.length!==vs.length)continue
+    const original=board.tracks
+    board.tracks=rest.filter(t=>!removed.includes(t)).concat(added)
+    const next=review()
+    const previous=issues.map(i=>JSON.stringify([i.net,i.code,i.severity]))
+    if(next.some(i=>{
+      const k=previous.indexOf(JSON.stringify([i.net,i.code,i.severity]))
+      if(k<0)return true
+      previous.splice(k,1)
+      return false
+    })){board.tracks=original;continue}
+    issues=next
+    changes.push({net,kind:'trunk',removed:{tracks:removed,vias:[]},added:{tracks:added,vias:[]}})
+  }
   for (const net of new Set(board.tracks.map(t=>t.net))) {
     if (!net || skip.has(net)) continue
     const pads=board.pads.filter(p=>p.net===net)

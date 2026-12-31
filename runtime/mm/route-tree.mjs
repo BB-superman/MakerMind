@@ -36,7 +36,7 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
   const {net,width,pair,spec}=job
   const initial=materialize()
   let current=initial
-  const tracks=[],vias=[]
+  const tracks=[],vias=[],legs=[]
   const twin=pair&&!pair.inferred?initial.tracks.filter(t=>t.net===(net===pair.n?pair.p:pair.n)):[]
   const isolated=[...rules.keepouts??[],...rules.routeKeepouts??[],...spec.keepouts??[]]
    .filter(z=>!z.allowNets?.includes(net))
@@ -85,10 +85,12 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
      blockers:[...blockers].map(([net,cells])=>({net,cells:cells.size})).sort((a,b)=>b.cells-a.cells)}
    }
    joined.add(start);joined.add(end)
+   if(!job.protectedNet&&!pair&&!spec.maxLengthMm&&!leg.vias.length&&leg.tracks.length>=3)
+    legs.push({net,tracks:leg.tracks})
    tracks.push(...leg.tracks);vias.push(...leg.vias)
    current=append(current,leg)
   }
-  return {tracks,vias}
+  return {tracks,vias,legs}
  }
  for(const job of queue){
   signal?.throwIfAborted()
@@ -149,5 +151,6 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
    repair:result.blockedTerminals?.length?'核对焊盘出口与走线净距':result.reason==='SEARCH_LIMIT'?'调整搜索预算或通道顺序':'调整引脚出口、网络顺序或布局'})
  }
  const routed=materialize()
- return {board:routed,failures,events,expanded,congestion:congestion.stats(),lengthMm:routed.tracks.reduce((s,t)=>s+length(t),0)}
+ const legs=[...accepted.values()].flatMap(r=>r.legs)
+ return {board:routed,legs,failures,events,expanded,congestion:congestion.stats(),lengthMm:routed.tracks.reduce((s,t)=>s+length(t),0)}
 }

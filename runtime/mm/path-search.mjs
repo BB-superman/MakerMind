@@ -46,7 +46,7 @@ function rectangle(p){
 }
 
 // Static broad phase: index copper once per search, not once per expanded cell.
-function geometry(board,rules,net,start,end){
+export function geometry(board,rules,net,start,end){
   const buckets=new Map(),cell=2,gap=rules.minClearance;
   function visit(x,y,u,v,r,fn){
     for(let i=Math.floor((Math.min(x,u)-r)/cell);i<=Math.floor((Math.max(x,u)+r)/cell);i++)

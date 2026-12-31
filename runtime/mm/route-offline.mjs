@@ -28,9 +28,9 @@ export function routeOffline(input,constraints,options={}){
  if(board.tracks.length||board.vias.length||board.pours.length)
   issues.push({code:'requiresUnroutedInput',severity:'hard'})
  if(issues.some(i=>i.severity==='hard'))return {board,rules,issues,blocked:true}
- const routed=routeTree(board,policy,findPath,options)
+ const {legs,...routed}=routeTree(board,policy,findPath,options)
  const cleaned=cleanRoutes(routed.board,{...rules,keepouts:[...(rules.keepouts??[]),...rules.routeKeepouts,
-  ...policy.jobs.flatMap(j=>j.spec.keepouts??[])]})
+  ...policy.jobs.flatMap(j=>j.spec.keepouts??[])]},legs)
  const constraintsFailed=[],branches=[]
  for(const job of policy.jobs){
   const tracks=cleaned.board.tracks.filter(t=>t.net===job.net)

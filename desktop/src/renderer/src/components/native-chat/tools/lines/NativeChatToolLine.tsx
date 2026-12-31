@@ -1,3 +1,4 @@
+import { DesignToolRecord, designTools } from '../../makermind/DesignToolRecord'
 import { useMemo } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/class-names'
@@ -97,6 +98,9 @@ export function NativeChatToolLine({
   const isCall = isToolCallBlock(block)
   if (!view) {
     return null
+  }
+  if (isCall && window.makerMind && designTools.has(block.name)) {
+    return <DesignToolRecord call={block} result={result} />
   }
   const name = isCall
     ? block.name

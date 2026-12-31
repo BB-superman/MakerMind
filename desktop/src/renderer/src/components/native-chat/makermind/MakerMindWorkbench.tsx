@@ -1,8 +1,11 @@
-import Landing from '@/components/onboarding/landing/Landing'
+import { startThread } from '@/components/sidebar/threads/start-thread'
+import { toast } from 'sonner'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import './home.css'
+import { DesignProvider, StageBar } from './DesignActivity'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { PanelLeftOpen, PanelRightClose, PanelRightOpen } from 'lucide-react'
+import { ArrowLeftRight, PanelLeftOpen, PanelRightOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { TerminalWorkbenchContainer } from '@/components/terminal/workbench/TerminalWorkbenchContainer'
 import { MakerMindDesignWorkspace } from './MakerMindDesignWorkspace'
@@ -59,18 +62,14 @@ export function MakerMindWorkbench({
   }, [])
 
   const [project, setProject] = useState(false)
-  useEffect(() => {
-    const reveal = () => updateMakerMindWorkbenchLayout({ designOpen: true, chatOpen: true })
-    window.addEventListener('makermind-project-ready', reveal)
-    return () => window.removeEventListener('makermind-project-ready', reveal)
-  }, [])
-  const showDesign = project && (layout.designOpen || !activeTab)
-  const showChat = !project || (layout.chatOpen && activeTab)
-  const contentAvailable = Math.max(0, availableWidth - (project ? 38 : 0))
+  const showDesign = project && layout.designOpen
+  const showChat = !project || layout.chatOpen || !showDesign
+  const overlay = showDesign && showChat && availableWidth > 0 && availableWidth < 900
+  const contentAvailable = Math.max(0, availableWidth - (project && showChat && showDesign ? 6 : 0))
   const designWidth = showDesign
     ? showChat
       ? clampDesignWidth(
-          layout.designWidth,
+          contentAvailable - layout.chatWidth,
           contentAvailable > 0 ? contentAvailable : DESIGN_MAX_WIDTH + CHAT_MIN_WIDTH,
           true
         )
@@ -97,7 +96,11 @@ export function MakerMindWorkbench({
         DESIGN_MAX_WIDTH,
         Math.max(DESIGN_MIN_WIDTH, total - CHAT_MIN_WIDTH)
       )
-      const next = clampDesignWidth(startWidth + (moveEvent.clientX - startX), total, true)
+      const next = clampDesignWidth(
+        startWidth + (layout.chatOnLeft ? -1 : 1) * (moveEvent.clientX - startX),
+        total,
+        true
+      )
       const bounded = Math.min(maxDesign, next)
       updateMakerMindWorkbenchLayout({
         designWidth: bounded,
@@ -121,130 +124,161 @@ export function MakerMindWorkbench({
   }, [layout.chatOpen, layout.designOpen])
 
   return (
-    <div
-      ref={rootRef}
-      data-maker-mind-workbench={project ? 'project' : 'chat'}
-      className="relative flex h-full min-h-0 min-w-0 w-full overflow-hidden"
-    >
+    <DesignProvider narrow={availableWidth > 0 && availableWidth < 900}>
       <div
-        className={
-          showDesign ? `flex min-h-0 min-w-0 ${showChat ? 'shrink-0' : 'flex-1'}` : 'hidden'
-        }
-        style={showDesign && showChat ? { width: designWidth } : undefined}
+        ref={rootRef}
+        data-maker-mind-workbench={project ? 'project' : 'chat'}
+        className={`relative flex h-full min-h-0 min-w-0 w-full overflow-hidden ${overlay ? '[&>[data-terminal-workbench-container]]:flex-none' : ''}`}
       >
-        <MakerMindDesignWorkspace
-          onDesignChange={setProject}
-          reserveHeaderSpace={reserveHeaderSpace}
-          inspectorHeight={layout.inspectorHeight}
-          inspectorOpen={layout.inspectorOpen}
-          onInspectorHeightChange={(inspectorHeight) =>
-            updateMakerMindWorkbenchLayout({ inspectorHeight })
-          }
-          onInspectorOpenChange={(inspectorOpen) =>
-            updateMakerMindWorkbenchLayout({ inspectorOpen })
-          }
-          onCollapse={() => updateMakerMindWorkbenchLayout({ designOpen: false })}
-        />
-      </div>
-      {project && !showDesign ? (
-        <aside className="flex w-8 shrink-0 flex-col items-center border-r border-border bg-sidebar py-2">
-          {reserveHeaderSpace ? <div className="h-9 shrink-0" /> : null}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            title="展开设计工作区"
-            aria-label="展开设计工作区"
-            onClick={() => updateMakerMindWorkbenchLayout({ designOpen: true })}
-          >
-            <PanelLeftOpen className="size-3.5" />
-          </Button>
-        </aside>
-      ) : null}
-
-      {showDesign && showChat ? (
+        {project && (
+          <div className="absolute inset-x-0 top-0 z-40 flex h-9 items-center gap-1 border-b bg-background px-2">
+            <StageBar />
+            {!overlay && showDesign && showChat && (
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                title="切换对话与画布位置"
+                aria-label="切换对话与画布位置"
+                onClick={() => updateMakerMindWorkbenchLayout({ chatOnLeft: !layout.chatOnLeft })}
+              >
+                <ArrowLeftRight />
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="xs"
+              aria-label={showChat ? '收起 AI 对话' : '展开 AI 对话'}
+              aria-pressed={showChat}
+              onClick={() =>
+                updateMakerMindWorkbenchLayout({ chatOpen: !showChat, designOpen: true })
+              }
+            >
+              <PanelLeftOpen />
+              {showChat ? '收起对话' : '展开对话'}
+            </Button>
+            <Button
+              variant="ghost"
+              size="xs"
+              aria-label={showDesign ? '收起设计工作区' : '展开设计工作区'}
+              aria-pressed={showDesign}
+              onClick={() =>
+                updateMakerMindWorkbenchLayout({ designOpen: !showDesign, chatOpen: true })
+              }
+            >
+              <PanelRightOpen />
+              {showDesign ? '收起画布' : '展开画布'}
+            </Button>
+          </div>
+        )}
         <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="调整 AI 对话宽度"
-          aria-valuemin={DESIGN_MIN_WIDTH}
-          aria-valuemax={DESIGN_MAX_WIDTH}
-          aria-valuenow={designWidth}
-          tabIndex={0}
-          title="拖动调整设计与对话宽度，双击恢复默认"
-          className="w-1.5 shrink-0 cursor-col-resize border-x border-border/70 bg-muted/30 outline-none hover:bg-accent focus-visible:bg-ring"
-          onPointerDown={beginResize}
-          onDoubleClick={() =>
-            updateMakerMindWorkbenchLayout({
-              designWidth: DESIGN_DEFAULT_WIDTH,
-              chatWidth: CHAT_DEFAULT_WIDTH
-            })
+          className={
+            showDesign
+              ? `flex min-h-0 min-w-0 ${showChat && !overlay ? 'shrink-0' : 'flex-1'} ${project && showChat && !overlay && layout.chatOnLeft ? 'order-2' : ''}`
+              : 'hidden'
           }
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowLeft') {
-              event.preventDefault()
-              updateDesignBoundary(designWidth - 16)
-            } else if (event.key === 'ArrowRight') {
-              event.preventDefault()
-              updateDesignBoundary(designWidth + 16)
-            } else if (event.key === 'Home') {
-              event.preventDefault()
+          style={
+            showDesign && showChat && !overlay
+              ? { width: designWidth, marginTop: project ? 36 : 0 }
+              : project
+                ? { marginTop: 36 }
+                : undefined
+          }
+        >
+          <MakerMindDesignWorkspace
+            onDesignChange={setProject}
+            reserveHeaderSpace={reserveHeaderSpace}
+            inspectorHeight={layout.inspectorHeight}
+            inspectorOpen={layout.inspectorOpen}
+            onInspectorHeightChange={(inspectorHeight) =>
+              updateMakerMindWorkbenchLayout({ inspectorHeight })
+            }
+            onInspectorOpenChange={(inspectorOpen) =>
+              updateMakerMindWorkbenchLayout({ inspectorOpen })
+            }
+            onCollapse={() => updateMakerMindWorkbenchLayout({ designOpen: false, chatOpen: true })}
+          />
+        </div>
+        {showDesign && showChat && !overlay ? (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="调整 AI 对话宽度"
+            aria-valuemin={DESIGN_MIN_WIDTH}
+            aria-valuemax={DESIGN_MAX_WIDTH}
+            aria-valuenow={designWidth}
+            tabIndex={0}
+            title="拖动调整设计与对话宽度，双击恢复默认"
+            className={`w-1.5 shrink-0 cursor-col-resize border-x border-border/70 bg-muted/30 outline-none hover:bg-accent focus-visible:bg-ring ${project && layout.chatOnLeft ? 'order-1' : ''}`}
+            onPointerDown={beginResize}
+            onDoubleClick={() =>
               updateMakerMindWorkbenchLayout({
                 designWidth: DESIGN_DEFAULT_WIDTH,
                 chatWidth: CHAT_DEFAULT_WIDTH
               })
             }
-          }}
-        />
-      ) : null}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowLeft') {
+                event.preventDefault()
+                updateDesignBoundary(designWidth - (layout.chatOnLeft ? -16 : 16))
+              } else if (event.key === 'ArrowRight') {
+                event.preventDefault()
+                updateDesignBoundary(designWidth + (layout.chatOnLeft ? -16 : 16))
+              } else if (event.key === 'Home') {
+                event.preventDefault()
+                updateMakerMindWorkbenchLayout({
+                  designWidth: DESIGN_DEFAULT_WIDTH,
+                  chatWidth: CHAT_DEFAULT_WIDTH
+                })
+              }
+            }}
+          />
+        ) : null}
 
-      <TerminalWorkbenchContainer isVisible={chatVisible && showChat}>
-        <div
-          className={
-            showChat
-              ? `relative flex min-h-0 min-w-0 ${showDesign ? 'shrink-0' : 'flex-1'}`
-              : 'hidden'
-          }
-          style={showChat && showDesign ? { width: chatWidth } : undefined}
-        >
-          {project && showChat ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              className="absolute right-1 top-1 z-30"
-              title="收起 AI 对话"
-              aria-label="收起 AI 对话"
-              onClick={() => updateMakerMindWorkbenchLayout({ chatOpen: false })}
-            >
-              <PanelRightClose className="size-3.5" />
-            </Button>
-          ) : null}
-          <div className="relative z-0 flex min-h-0 min-w-0 flex-1" inert={!project && !activeTab}>
-            {chat}
-          </div>
-          {!project && !activeTab && chatVisible && <Landing />}
-        </div>
-      </TerminalWorkbenchContainer>
-
-      {project && activeTab && (
-        <aside className="flex w-8 shrink-0 flex-col items-center border-l border-border bg-sidebar py-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            title={showChat ? '收起对话边栏' : '展开 AI 对话'}
-            aria-label={showChat ? '收起对话边栏' : '展开 AI 对话'}
-            onClick={() => updateMakerMindWorkbenchLayout({ chatOpen: !showChat })}
+        <TerminalWorkbenchContainer isVisible={chatVisible && showChat}>
+          <div
+            className={`relative flex min-h-0 min-w-0 ${showChat && showDesign && !overlay ? 'shrink-0' : 'flex-1'} ${project && showDesign && !overlay && layout.chatOnLeft ? 'order-0' : ''} ${showChat ? '' : 'hidden'}`}
+            style={
+              overlay
+                ? {
+                    position: 'absolute',
+                    inset: layout.chatOnLeft ? '36px auto 0 0' : '36px 0 0 auto',
+                    width: 'min(100%, 380px)',
+                    zIndex: 35,
+                    background: 'var(--background)',
+                    borderInlineStart: layout.chatOnLeft ? undefined : '1px solid var(--border)',
+                    borderInlineEnd: layout.chatOnLeft ? '1px solid var(--border)' : undefined
+                  }
+                : showChat && showDesign
+                  ? { width: chatWidth, flex: 1, marginTop: project ? 36 : 0 }
+                  : project
+                    ? { marginTop: 36 }
+                    : undefined
+            }
           >
-            {showChat ? (
-              <PanelRightClose className="size-3.5" />
-            ) : (
-              <PanelRightOpen className="size-3.5" />
+            <div className="relative z-0 flex min-h-0 min-w-0 flex-1" inert={!activeTab}>
+              {chat}
+            </div>
+            {!activeTab && chatVisible && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background p-4 text-sm">
+                <strong>{project ? '询问当前工程' : '开始一次对话'}</strong>
+                <Button
+                  onClick={() =>
+                    void startThread(
+                      workspace ? { id: workspace, hostId: LOCAL_EXECUTION_HOST_ID } : null,
+                      () => false,
+                      undefined,
+                      'pi'
+                    ).catch((e) => toast.error(String(e)))
+                  }
+                >
+                  新建对话
+                </Button>
+                <span className="text-xs text-muted-foreground">也可以从下方的历史对话继续</span>
+              </div>
             )}
-          </Button>
-        </aside>
-      )}
-    </div>
+          </div>
+        </TerminalWorkbenchContainer>
+      </div>
+    </DesignProvider>
   )
 }

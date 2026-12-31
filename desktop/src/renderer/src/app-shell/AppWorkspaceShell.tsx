@@ -28,6 +28,7 @@ import type { FloatingWorkspacePanelState } from '../components/floating-termina
 import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import { MakerMindProjectSidebar } from '../components/sidebar/chrome/MakerMindProjectSidebar'
 import { MakerMindWorkbench } from '../components/native-chat/makermind/MakerMindWorkbench'
+import { Studio, StudioSurface } from '@/components/app-rail/Studio'
 import { MakerMindStartupGate } from '../components/onboarding/MakerMindStartupGate'
 
 // Skips the shell render each workspace switch causes; its props only change on toggle.
@@ -252,12 +253,15 @@ function AppWorkspaceShellInner(props: {
               }
               list={
                 isMakerMindChatOnly() ? (
-                  <MakerMindProjectSidebar />
+                  <div className="ms-project-list flex min-h-0">
+                    <MakerMindProjectSidebar />
+                  </div>
                 ) : (
                   <WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />
                 )
               }
             />
+
             <div
               className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
               data-workspace-shell-content=""
@@ -301,11 +305,13 @@ function AppWorkspaceShellInner(props: {
                 >
                   {layout.shouldMountTerminalWorkbench ? (
                     isMakerMindChatOnly() && layout.activeView !== 'settings' ? (
-                      <MakerMindWorkbench
-                        reserveHeaderSpace={layout.leftTitlebarChromeLayout.isFloating}
-                        chat={terminalWorkbenchContent}
-                        chatVisible={layout.terminalWorkbenchVisible}
-                      />
+                      <StudioSurface>
+                        <MakerMindWorkbench
+                          reserveHeaderSpace={layout.leftTitlebarChromeLayout.isFloating}
+                          chat={terminalWorkbenchContent}
+                          chatVisible={layout.terminalWorkbenchVisible}
+                        />
+                      </StudioSurface>
                     ) : (
                       <TerminalWorkbenchContainer
                         isVisible={
@@ -385,5 +391,11 @@ export function AppWorkspaceShell(props: {
   floatingWorkspace: FloatingWorkspacePanelState
 }): React.JSX.Element {
   const inner = <AppWorkspaceShellInner {...props} />
-  return isMakerMindChatOnly() ? <MakerMindStartupGate>{inner}</MakerMindStartupGate> : inner
+  return isMakerMindChatOnly() ? (
+    <MakerMindStartupGate>
+      <Studio settings={props.layout.activeView === 'settings'}>{inner}</Studio>
+    </MakerMindStartupGate>
+  ) : (
+    inner
+  )
 }

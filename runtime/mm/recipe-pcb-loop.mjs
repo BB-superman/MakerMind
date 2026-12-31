@@ -42,7 +42,8 @@ export function recipePcbInput(design,geometry,{host,carrier=false,lockedRefs}={
       const [x,y]=p.boardAt??[];
       if(![x,y].every(Number.isFinite) || Math.abs(native.x-x)>.00051 || Math.abs(native.y-y)>.00051)
         throw Error("官方焊盘位置与放置数据不一致 "+id);
-      if(!p.net||/^N\/?C$/i.test(p.net))throw Error("缺少有效网络端点 "+id);
+      if(!p.net || (/^N\/?C$/i.test(p.net) && source.pins?.[p.num]!==p.net))
+        throw Error("缺少有效网络端点 "+id);
       const round=p.shape!=="RECT" && p.width===p.height;
       if(!round && p.shape!=="RECT")throw Error("尚未适配非圆长孔或椭圆焊盘 "+id);
       if(p.layer===12&&!native.hole)throw Error("通孔缺少孔径 "+id);

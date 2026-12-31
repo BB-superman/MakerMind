@@ -1,5 +1,5 @@
 import { QuickAgentPicker } from '@/components/agent/QuickAgentPicker'
-import { HomeHeading, HomeExamples, ProjectActions } from '@/components/onboarding/landing/Landing'
+import { HomeHeading, ProjectActions } from '@/components/onboarding/landing/Landing'
 import { ConversationCard } from '../../makermind/ConversationCard'
 import { useEffect, type RefObject } from 'react'
 import { BotServerOutageCard } from '@/components/bots/BotServerOutageCard'
@@ -98,12 +98,6 @@ export function NativeChatStructuredDockFooter({
       ) : null}
       {welcome && (
         <div data-mm-home-only="" className="mt-3 flex shrink-0 flex-col items-center gap-5">
-          <HomeExamples
-            choose={(value) => {
-              composerRef.current?.focus()
-              composerRef.current?.insertTypedText(value)
-            }}
-          />
           <ProjectActions />
         </div>
       )}

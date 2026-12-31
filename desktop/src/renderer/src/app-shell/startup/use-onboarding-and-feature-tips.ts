@@ -1,3 +1,4 @@
+import { isMakerMindChatOnly } from '@/lib/makermind-product-policy'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { onOnboardingReopened } from '../../components/onboarding/show-onboarding-event'
 import { shouldShowOnboarding } from '../../components/onboarding/should-show-onboarding'
@@ -61,7 +62,7 @@ export function useOnboardingAndFeatureTips() {
   const actions = appStoreActions
 
   const applyStartupOnboardingState = useCallback((state: OnboardingState): void => {
-    setOnboarding(state)
+    setOnboarding(isMakerMindChatOnly() ? null : state)
     setOnboardingLoaded(true)
   }, [])
 
@@ -134,7 +135,7 @@ export function useOnboardingAndFeatureTips() {
   }, [actions, persistedUIReady])
 
   useEffect(() => {
-    if (!isMainWindow()) {
+    if (isMakerMindChatOnly() || !isMainWindow()) {
       return
     }
     if (persistedUIReady && settings?.experimentalAppRail === true) {

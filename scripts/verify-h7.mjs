@@ -38,8 +38,8 @@ for(const rule of matrix)for(const field of ['normal','violation','boundary','mi
 const files=[...tests.map(t=>'runtime/mm/'+t+'.test.mjs'),
  ...['pcb-loop','pcb-repair','pcb-review','design-loop','placement-search','route-tree','route-offline',
  'path-search','route-policy','route-cleanup','board-evaluation','model','wish','carrier','skills','review',
- 'mutation','recipe-pcb-loop','c3-mm-adapter','c3-build-pcb','c3-saved-copper','c3-independent-route',
- 'c3-flow','route-c3-copy','review-c3-routing'].map(t=>'runtime/mm/'+t+'.mjs'),
+ 'mutation','recipe-pcb-loop','c3-mm-adapter','c3-saved-copper','c3-independent-route',
+ 'c3-flow','review-c3-routing'].map(t=>'runtime/mm/'+t+'.mjs'),
  ...['measure-copper','plan-copper','c3-saved-copper'].map(t=>'runtime/mm/'+t+'.py'),
  ...['profiles/pcb.json','provenance/pcb.json','references/pcb.md','SKILL.md','scripts/whole-board.mjs',
  'scripts/measure-placement.mjs','scripts/measure-process.mjs','scripts/measure-routing.mjs'].map(t=>root+t)]

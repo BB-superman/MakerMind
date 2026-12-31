@@ -25,6 +25,7 @@ const APP_RAIL_ITEM_IDS = [
   'more',
   'workspaceBoard',
   'revealCurrent',
+  'mmGuide',
   'settings',
   'account'
 ] as const

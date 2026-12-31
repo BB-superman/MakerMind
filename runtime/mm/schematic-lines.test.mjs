@@ -1,10 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
-import {join} from "node:path";
 import {canonicalSchematic} from "./wish.mjs";
 import {mergeRails} from "./schematic-display.mjs";
-import {c3Sheet} from "./c3-board.mjs";
 
 function bank(nets,rotation=180){
   const pins=nets.map((net,i)=>({net,num:i+1,rotation,sheetAt:rotation===180?[100,200-10*i]:[100+10*i,200]}));
@@ -60,19 +57,4 @@ test("native WIRE merge joins endpoint branches, not crossings or disconnected n
   assert.equal(updates.get(entries[2]),null);
   assert.equal(updates.get(entries[5]),null);
   for(const i of [8,11,14]) assert.equal(updates.get(entries[i]).valueVisible,true);
-});
-test("C3 measured symbols keep the complete schematic inside distinct compact modules",
- {skip:!process.env.MM_C3_SOURCE},()=>{
-  const read=n=>JSON.parse(readFileSync(join(process.env.MM_C3_SOURCE,n+".json")));
-  const d=read("design"),g=read("geometry"),place=c3Sheet(d);
-  for(const p of g.parts) for(const pin of p.pins) pin.sheetAt=pin.sheetAt.map((v,i)=>v+place[p.ref][i]-p.place[i]);
-  const s=canonicalSchematic(d,g,place);
-  assert.equal(s.ports.length,0);
-  assert.equal(s.flags.filter(p=>p.net==="GND").length,19);
-  assert.equal(s.wires.filter(w=>w.label).length,40);
-  const boxes=Object.values(s.frames);
-  for(const [i,a] of boxes.entries()) for(const b of boxes.slice(i+1))
-    assert.ok(a[2]<b[0]||b[2]<a[0]||a[3]<b[1]||b[3]<a[1]);
-  for(const [x,y] of s.wires.flatMap(w=>w.points))
-    assert.ok(boxes.some(([l,b,r,t])=>x>=l&&x<=r&&y>=b&&y<=t));
 });

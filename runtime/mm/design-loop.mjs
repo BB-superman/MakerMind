@@ -13,10 +13,10 @@ export {reviewEngineeringDesign} from "./engineering-review.mjs";
 export {reviewCycle} from "./review-cycle.mjs";
 export const {evaluateCandidate,compareCandidates}=await import(pathToFileURL(join(skillsDirectory(),"makermind-hardware","scripts","evaluator-v2.mjs")));
 const digest=data=>createHash("sha256").update(data).digest("hex");
-export function resolveStrategies({layers,lowSpeed,isolated,rf,analogGround,highCurrent,climate=false}){
+export function resolveStrategies({layers,lowSpeed,isolated,rf,analogGround,highCurrent}){
  const ordinary=layers===2&&lowSpeed===true&&!isolated&&!rf&&!analogGround&&!highCurrent;
- return {plane:ordinary||climate&&layers===2&&!isolated&&!analogGround&&!highCurrent?"GND":null,
-  antennaKeepoutRequired:!!(climate||rf),maxDiagonalMm:ordinary||climate?3:null,router:"makermind"};
+ return {plane:ordinary?"GND":null,
+  antennaKeepoutRequired:!!rf,maxDiagonalMm:ordinary?3:null,router:"makermind"};
 }
 export function buildDesignConstraints(input){
  const data=structuredClone(input);

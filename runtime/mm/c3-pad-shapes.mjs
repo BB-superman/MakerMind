@@ -30,9 +30,15 @@ export function padGeometry(p) {
   } else if(type==='RECT') {
     const x=width/2,y=height/2;
     result.vertices=[[-x,-y],[x,-y],[x,y],[-x,y]].map(transform(center,angle));
-  } else if(type==='OVAL') result.copper=capsule(center,width,height,angle);
+  } else if(type==='OVAL'||(type==='ELLIPSE'&&width===height)) result.copper=capsule(center,width,height,angle);
   else throw Error('Unsupported C3 pad '+type);
   if(p.hole?.width>0) {
+    if(p.hole.holeType==='ROUND' && p.hole.width===p.hole.height &&
+       (type==='RECT'||result.copper) && !p.padOffsetX && !p.padOffsetY) {
+      result.hole={...p.hole,slot:capsule(origin,p.hole.width,p.hole.height,0)};
+      result.minRingMil=(Math.min(width,height)-p.hole.width)/2;
+      return result;
+    }
     if(p.hole.holeType!=='SLOT'||!result.copper) throw Error('Unsupported C3 hole');
     const slot=capsule(origin,p.hole.width,p.hole.height,angle+(p.relativeAngle??0));
     result.hole={...p.hole,relativeAngle:p.relativeAngle,slot};

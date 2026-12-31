@@ -150,21 +150,8 @@ export class TaskManager {
     });
   }
 
-  async startClimate({id,scope,planId,projectName}) {
-    await this.init();
-    const now=this.now();
-    const task={id,transactionId:id,kind:"climate-build",scope,planId,projectName,
-      title:"C3 组合板生成与复核",state:"queued",stage:"queued",attempts:0,
-      progress:{completed:0,total:5,percent:0,message:"等待生成",updatedAt:now},
-      createdAt:now,updatedAt:now};
-    await this.persist(task);
-    await this.recordAudit("task.created",task);
-    this.dispatch(task,"apply","initial");
-    return this.publicTask(task);
-  }
-
   async canResumeTask(task) {
-    if(task?.kind==="climate-build")return !!task.scope&&!!task.planId;
+    if (task?.kind === "climate-build") return false;
     if (!task?.transactionId || !this.mutations?.get) return false;
     try {
       const transaction = await this.mutations.get(task.transactionId);
@@ -179,7 +166,7 @@ export class TaskManager {
 
   publicTask(task) {
     const active = ACTIVE_STATES.has(task.state);
-    const resumable = Boolean(task.resumable && RESUMABLE_STATES.has(task.state));
+    const resumable = Boolean(task.kind !== "climate-build" && task.resumable && RESUMABLE_STATES.has(task.state));
     return {
       schemaVersion: 1,
       id: task.id,
@@ -264,7 +251,6 @@ export class TaskManager {
       task.resumable = false;
       throw taskError("TASK_NOT_RESUMABLE", "任务没有可继续的候选副本和检查点");
     }
-    if (task.kind === "climate-build") this.checkClimate?.(task);
     task.resumeCount = Number(task.resumeCount || 0) + 1;
     task.resumable = true;
     this.dispatch(task, "resume", "resume");
@@ -279,7 +265,6 @@ export class TaskManager {
     if (!RESUMABLE_STATES.has(task.state) || !(await this.canResumeTask(task))) {
       throw taskError("TASK_NOT_RETRYABLE", "任务没有可重试的未完成副作用边界");
     }
-    if (task.kind === "climate-build") this.checkClimate?.(task);
     task.retryCount = Number(task.retryCount || 0) + 1;
     task.resumable = true;
     this.dispatch(task, "resume", "retry");
@@ -331,8 +316,8 @@ export class TaskManager {
     task.progress = {
       ...task.progress,
       completed: Math.max(0, Number(task.progress?.completed) || 0),
-      percent: task.kind==="climate-build"?task.progress.percent:1,
-      message: mode === "resume" ? "正在核对已完成操作" : task.kind==="climate-build"?"准备生成组合板":"正在启动受控变更任务",
+      percent: 1,
+      message: mode === "resume" ? "正在核对已完成操作" : "正在启动受控变更任务",
       updatedAt: timestamp,
     };
     await this.persist(task);
@@ -370,9 +355,7 @@ export class TaskManager {
         await this.persist(task);
         await this.recordAudit("task.progress", task);
       };
-      const transaction = task.kind==="climate-build"
-        ? await this.climateRunner(task,{signal,onProgress})
-        : mode === "resume"
+      const transaction = mode === "resume"
           ? await this.mutations.resume(task.transactionId, { signal, onProgress })
           : await this.mutations.apply(task.transactionId, { signal, onProgress });
       task.state = "completed";
@@ -492,15 +475,7 @@ export class TaskManager {
     const queue = [], productTasks = [];
     for (const task of this.tasks.values()) {
       if (task.kind === "climate-build") {
-        const row = this.publicTask(task);
-        if (row.canResume) {
-          try { this.checkClimate?.(task); }
-          catch (error) {
-            row.blocked = error.message;
-            row.canResume = row.canRetry = false;
-          }
-        }
-        productTasks.push(row);
+        productTasks.push(this.publicTask(task));
       } else if (ids.has(task.transactionId)) queue.push(this.publicTask(task));
     }
     const recent = (a,b) => b.updatedAt - a.updatedAt;

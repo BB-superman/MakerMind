@@ -14,6 +14,16 @@ type LogoProps = {
   className?: string
 }
 
+export function MakerMindBadge({ size, className = '' }: { size: number; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={'mm-badge ' + className}
+      style={{ width: size, height: size }}
+    />
+  )
+}
+
 export function MakerMindWordmark({ width }: { width: number }) {
   return <span role="img" aria-label="MakerMind" className="mm-wordmark" style={{ width }} />
 }
@@ -55,8 +65,7 @@ export function MakerMindLogo({
     let start = performance.now() + delay
     let hiddenAt = document.hidden ? performance.now() : null
     const style = getComputedStyle(host)
-    const ink = style.color
-    const accent = style.getPropertyValue('--status-success').trim() || ink
+    const accent = style.getPropertyValue('--status-success').trim() || style.color
     const entryMs = placement === 'startup' ? 2200 : 1600
     let done: (() => void) | undefined
     let exitStart: number | undefined
@@ -96,7 +105,7 @@ export function MakerMindLogo({
         }
       }
       try {
-        paint(ctx, variant, position, ink, accent)
+        paint(ctx, variant, position, style.color, accent)
       } catch {
         settle()
         return
@@ -198,14 +207,13 @@ export function MakerMindLogo({
         document.body.append(ghost)
         const began = performance.now()
         const reverse = (now: number) => {
-          const progress =
-            position - Math.max(0, now - began) / 650
+          const progress = position - Math.max(0, now - began) / 650
           if (progress <= 0 || document.hidden || reduced.matches) {
             ghost.remove()
             return
           }
           try {
-            paint(context, variant, progress, ink, accent)
+            paint(context, variant, progress, style.color, accent)
             requestAnimationFrame(reverse)
           } catch {
             ghost.remove()

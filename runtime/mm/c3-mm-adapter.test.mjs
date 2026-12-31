@@ -1,11 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtempSync,rmSync,existsSync,readFileSync} from "node:fs";
-import {join} from "node:path";
-import {tmpdir} from "node:os";
-import {c3MmInput,c3MilOutput,checkedC3Route} from "./c3-mm-adapter.mjs";
-import {runC3Candidate} from "./c3-build-pcb.mjs";
-import {runPcbLoop} from "./pcb-loop.mjs";
+import {c3MmInput,c3MilOutput} from "./c3-mm-adapter.mjs";
 import {routePolicy} from "./route-policy.mjs";
 import {checkSavedCopper} from "./c3-saved-copper.mjs";
 import {createHash} from "node:crypto";
@@ -22,11 +17,6 @@ function fixture(){
     num:"49",net:"GND",width:28,height:28,at:[x,0],shape:"ELLIPSE",hole:14,layer:12});
   geometry.footprints[3].pads.push({num:"2",net:"NC",at:[20,0],width:10,height:12});
   return {design,geometry,placement:{place,antennaKeepoutMil:[200,360,400,400]}};
-}
-function folder(t){
-  const dir=mkdtempSync(join(tmpdir(),"mm-synthetic-c3-"));
-  t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  return dir;
 }
 test("mil origins, off-centre bodies, pad rotation and copper round-trip",()=>{
   const f=fixture(),before=structuredClone(f);
@@ -60,50 +50,6 @@ test("all physical GND pads survive, NC does not route, antenna and 10 mil hold"
   geometry.footprints[0].pads.pop();
   assert.throws(()=>c3MmInput(design,geometry,placement),/供电入口/);
 });
-test("a rejected synthetic layout records diagnostics without publishing copper",t=>{
-  const {design,geometry,placement}=fixture(),dir=folder(t);
-  placement.place.U2=placement.place.J2;
-  const res=runC3Candidate(design,geometry,placement,dir,{},runPcbLoop);
-  assert.equal(res.report.winner,null);
-  assert.ok(res.report.rejected.length||res.report.diagnostic);
-  assert.deepEqual(res.placement.place,placement.place);
-  assert.ok(existsSync(join(dir,"pcb-loop.json")));
-  assert.ok(!existsSync(join(dir,"pcb-loop-winner.json")));
-});
-test("real offline loop hands synthetic millimetre copper to mil consumer",t=>{
-  const {design,geometry,placement}=fixture(),dir=folder(t);
-  Object.assign(design.parts[0],{matingDirection:"vertical",matingHeightMm:6});
-  for(const [i,footprint] of geometry.footprints.entries()){
-    const p=footprint.pads[0];
-    footprint.pads=[{...p,net:i<2?"S":"GND"}];
-  }
-  geometry.footprints[0].pads.push({num:"B2",net:"GND",width:28,height:28,at:[40,0],shape:"CIRCLE",layer:12,hole:12});
-  const res=runC3Candidate(design,geometry,placement,dir,{locked:placement.place},runPcbLoop);
-  assert.ok(res.report.winner,JSON.stringify(res.report.diagnostic?.issues?.slice(0,5)??res.report.rejected));
-  const route=JSON.parse(readFileSync(join(dir,"pcb-loop-winner.json"),"utf8"));
-  const accepted=checkedC3Route(route,design,geometry,res.placement);
-  assert.ok(accepted.tracks.length&&accepted.tracks.every(t=>t.net==="S"&&t.width>=10));
-  assert.equal(accepted.productionEligible,false);
-});
-test("consumer binds a synthetic candidate to placement and rejects stale copper",t=>{
-  const {design,geometry,placement}=fixture(),dir=folder(t);
-  const res=runC3Candidate(design,geometry,placement,dir,{},({board})=>{
-    board.parts[1].x+=.254;
-    board.tracks.push({net:"S",layer:1,width:.254,x1:2.54,y1:2.54,x2:7.874,y2:2.54});
-    return {winner:{id:"fixture",board},candidates:[{id:"fixture"}]};
-  });
-  const route=JSON.parse(readFileSync(join(dir,"pcb-loop-winner.json"),"utf8"));
-  const load=()=>checkedC3Route(route,design,geometry,res.placement);
-  assert.equal(load().groundPending,true);
-  assert.equal(load().productionEligible,false);
-  assert.equal(res.placement.place.U1[0],310);
-  assert.equal(placement.place.U1[0],300);
-  route.tracks[0].width=9;
-  assert.throws(load);
-  route.tracks[0].width=10;
-  res.placement.place.J2[1]++;
-  assert.throws(load);
-});
 test("USB supply evidence selects a renamed input and excludes mounting tabs",()=>{
   const {design,placement,geometry}=fixture();
   Object.assign(design.parts[0],{powerEntry:false,id:"J42",pins:{2:"CC1",3:"CC2",4:"VBUS"}});
@@ -114,16 +60,6 @@ test("USB supply evidence selects a renamed input and excludes mounting tabs",()
   assert.equal(rules.powerEntryRef,"J42");
   assert.match(rules.planes.GND.anchor,/J42\.A1B12/);
   assert.equal(rules.locks.some(p=>p.ref==="U1"),false);
-});
-test("a candidate moving the sensor into the antenna reserve is rejected",t=>{
-  const {design,geometry,placement}=fixture();
-  const res=runC3Candidate(design,geometry,placement,folder(t),{},({board})=>{
-    Object.assign(board.parts[1],{x:7,y:9.5});
-    return {winner:{id:"bad",board},candidates:[]};
-  });
-  assert.equal(res.report.winner,null);
-  assert.equal(res.report.antenna[0].conflicts[0].ref,"U1");
-  assert.equal(res.placement.offlineRoute,undefined);
 });
 test("actual fill polygons, plated contact and unique power anchor required for ground exemption",()=>{
   const {design,placement,geometry}=fixture();

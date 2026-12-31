@@ -1,3 +1,5 @@
+import { useCanvasPublisher } from './DesignActivity'
+import { selectProjectLayout } from '@/lib/makermind-workbench-layout'
 import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
 import { CollapsedSidebarHeaderSpacer } from '@/app-shell/chrome/CollapsedSidebarHeaderSpacer'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -548,11 +550,12 @@ export function MakerMindDesignWorkspace({
   useEffect(()=>{
   const select=(event:Event)=>{
     const tab=(event as CustomEvent).detail
-    if(['review','bom','simulation','collab','release'].includes(tab))setInspectorTab(tab)
+    if(['review','bom','simulation','collab','release','nets','components','overview'].includes(tab))setInspectorTab(tab)
   }
   window.addEventListener('mm:inspect',select)
   return ()=>window.removeEventListener('mm:inspect',select)
   },[])
+  const [selectedRef,selectRef]=useState('')
   const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'bom' | 'review' | 'simulation' | 'collab' | 'release'>('nets')
   const [previewMode, setPreviewMode] = useState<'2d' | '3d'>('2d')
   const [selectedNet, setSelectedNet] = useState('')
@@ -569,7 +572,24 @@ export function MakerMindDesignWorkspace({
   const [workflowBusy, setWorkflowBusy] = useState(false)
   const [releaseManifest, setReleaseManifest] = useState<ReleaseManifest | null>(null)
   const [reviewComments, setReviewComments] = useState<Record<string, string>>({})
-  const [simulationReport, setSimulationReport] = useState<SimulationReport | null>(null)
+  const [simulation, setSimulation] = useState<{uuid:string;report:SimulationReport}>()
+  const simulationReport = simulation && simulation.uuid === snapshot?.project?.uuid ? simulation.report : null
+  const publishCanvas = useCanvasPublisher()
+  const uuid = snapshot?.project?.uuid
+  const projectPath = snapshot?.project?.path
+  const draft = snapshot?.project?.draft
+  const schematic = snapshot?.boards.some(board => Boolean(board.schematic?.pages.length))
+  const pcb = snapshot?.boards.some(board => Boolean(board.pcb))
+  const review = uuid && reviewReport?.project?.uuid === uuid ? reviewReport.summary?.status : undefined
+  const pipeline = uuid && pipelineReport?.project?.uuid === uuid ? String(pipelineReport.summary?.status ?? 'unknown') : undefined
+  const delivery = pipeline ? releaseManifest?.gate?.status : undefined
+  const bom = Boolean(uuid && bomView?.project?.uuid === uuid)
+  useEffect(() => {
+    if (uuid || projectPath) selectProjectLayout({ uuid, path:projectPath })
+  }, [uuid, projectPath])
+  useEffect(() => {
+    publishCanvas({ uuid,path:projectPath,draft,schematic,pcb,review,pipeline,delivery,bom,simulation:simulationReport?.status })
+  }, [publishCanvas,uuid,projectPath,draft,schematic,pcb,review,pipeline,delivery,bom,simulationReport?.status])
   const [simulationBusy, setSimulationBusy] = useState(false)
   const [simulationCapabilities, setSimulationCapabilities] = useState<{
     local?: { available?: boolean; name?: string; version?: string; status?: string }
@@ -643,6 +663,7 @@ export function MakerMindDesignWorkspace({
           setComponentQuery('')
           setComponentFilter('all')
           setLayerPreset('all')
+          if (lastContext.current.split('|')[0] !== next.project.uuid) {
           setReviewReport(null)
           setBomView(null)
           setPipelineReport(null)
@@ -650,6 +671,7 @@ export function MakerMindDesignWorkspace({
           setReviewComments({})
           setCrossDomainReport(null)
           setCrossDomainMessage('')
+          }
         }
         lastContext.current = contextKey
         const nextMap = new Map(
@@ -1252,6 +1274,7 @@ export function MakerMindDesignWorkspace({
       const manifest = (await window.makerMind('release-build', {
         profileId: 'default'
       })) as ReleaseManifest
+      if (lastContext.current.split('|')[0] !== activeProject) return
       if (manifest) setReleaseManifest(manifest)
       const report = (await window.makerMind('pipeline-get')) as PipelineReport | null
       if (report?.project?.uuid === activeProject) {
@@ -1296,7 +1319,8 @@ export function MakerMindDesignWorkspace({
       setNotice('')
       try {
         const result = (await window.makerMind('simulation-run', request)) as SimulationReport
-        setSimulationReport(result)
+        if (!uuid || lastContext.current.split('|')[0] !== uuid) return
+        setSimulation({ uuid,report:result })
         if (result.status !== 'passed') {
           setNotice(result.error?.message || `仿真状态：${result.status}`)
         }
@@ -1306,8 +1330,42 @@ export function MakerMindDesignWorkspace({
         setSimulationBusy(false)
       }
     },
-    [simulationBusy]
+    [simulationBusy,uuid]
   )
+
+  useEffect(() => {
+    const jump = async (event:Event) => {
+      const detail = (event as CustomEvent<{uuid:string;tab:string}>).detail
+      if (!uuid || detail?.uuid !== uuid || !snapshot || operation || busyTarget || lastContext.current.split('|')[0] !== uuid) return
+      const tab = detail.tab
+      if (tab==='bom'||tab==='review'||tab==='simulation'||tab==='release') {
+        setInspectorTab(tab)
+        if (tab==='review') void loadReview()
+        if (tab==='release') void loadPipeline()
+        if (tab==='bom' && !bom) void runBom(false)
+        return
+      }
+      if (!['schematic','pcb','3d'].includes(tab)) return
+      const docs = snapshot.boards.flatMap<{id:string}>(board=>tab==='schematic'?board.schematic?.pages??[]:board.pcb?[board.pcb]:[])
+      const doc = docs.find(item=>item.id===snapshot.currentDocument?.id)??docs[0]
+      if (!doc || !window.makerMind) return
+      const mode = tab==='3d'?'3d':'2d'
+      if (doc.id===snapshot.currentDocument?.id) {
+        await changePreviewMode(mode)
+        return
+      }
+      setBusyTarget(doc.id)
+      try {
+        await window.makerMind('open-eda-document',{uuid:doc.id})
+        if (lastContext.current.split('|')[0] !== uuid) return
+        previewModeRef.current=mode
+        setPreviewMode(mode)
+        await refreshAll(1,true)
+      } catch {setError('无法打开所选图纸，请刷新工程后重试')} finally {setBusyTarget('')}
+    }
+    window.addEventListener('mm:artifact',jump)
+    return ()=>window.removeEventListener('mm:artifact',jump)
+  })
 
   if (!snapshot?.project || snapshot.boards.length === 0) {
     const hasDraft = Boolean(snapshot?.project)
@@ -1481,6 +1539,7 @@ export function MakerMindDesignWorkspace({
         activated?: boolean
         warning?: string
       }
+      if (result?.selected || result?.zoomed || result?.crossProbed) window.dispatchEvent(new CustomEvent('mm:success',{detail:'located'}))
       if (result?.warning) setNotice(result.warning)
       else if (result && result.activated === false)
         setNotice('对象已定位，但未能自动切换到嘉立创 EDA 窗口')
@@ -1699,34 +1758,6 @@ export function MakerMindDesignWorkspace({
         <Button
           type="button"
           variant="ghost"
-          size="xs"
-          title="打开跨专业协同检查"
-          aria-label="打开跨专业协同检查"
-          onClick={() => {
-            setInspectorTab('collab')
-            onInspectorOpenChange(true)
-            if (!crossDomainReport) void refreshCrossDomain()
-          }}
-        >
-          协同
-        </Button>
-        {isPcb ? (
-          <span className="inline-flex overflow-hidden rounded border border-border">
-            {(['2d', '3d'] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className={cn('px-1.5 py-0.5 text-2xs', previewMode === mode ? 'bg-accent text-foreground' : 'text-muted-foreground')}
-                onClick={() => void changePreviewMode(mode)}
-              >
-                {mode.toUpperCase()}
-              </button>
-            ))}
-          </span>
-        ) : null}
-        <Button
-          type="button"
-          variant="ghost"
           size="icon-xs"
           title="在嘉立创 EDA 中编辑当前文档"
           aria-label="在嘉立创 EDA 中编辑当前文档"
@@ -1758,6 +1789,31 @@ export function MakerMindDesignWorkspace({
         </Button>
       </header>
 
+      <nav aria-label="设计视图" className="flex shrink-0 items-center gap-1 overflow-x-auto whitespace-nowrap border-b px-2 py-1">
+        {activeBoard && [...(activeBoard.schematic?.pages ?? []), ...(activeBoard.pcb ? [activeBoard.pcb] : [])].map(doc => (
+          <Button key={doc.id} size="xs" variant={doc.id===current?.id?'secondary':'ghost'} disabled={!!operation||!!busyTarget}
+            onClick={async()=>{
+              if(doc.id===current?.id){void changePreviewMode('2d');return}
+              setBusyTarget(doc.id)
+              try{
+                await window.makerMind?.('open-eda-document',{uuid:doc.id})
+                previewModeRef.current='2d'
+                setPreviewMode('2d')
+                await refreshAll(1,true)
+              }catch(e){setError(String(e))}finally{setBusyTarget('')}
+            }}>
+            {doc.id===activeBoard.pcb?.id?'PCB':'原理图'} · {doc.name}
+          </Button>
+        ))}
+        {isPcb&&<Button size="xs" variant={previewMode==='3d'?'secondary':'ghost'} onClick={()=>void changePreviewMode('3d')}>3D</Button>}
+        {([['bom','BOM'],['simulation','仿真'],['collab','固件与外壳'],['release','交付']] as const).map(([id,label])=>
+          <Button key={id} aria-label={id==='collab'?'打开跨专业协同检查':label} size="xs" variant={inspectorOpen&&inspectorTab===id?'secondary':'ghost'} onClick={()=>{
+            setInspectorTab(id)
+            onInspectorOpenChange(true)
+            if(id==='collab'&&!crossDomainReport)void refreshCrossDomain()
+            if(id==='release'&&!activePipeline)void loadPipeline()
+          }}>{label}</Button>)}
+      </nav>
       <div className="flex min-h-[180px] flex-1 flex-col bg-[#0b0d10]">
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <MakerMindDesignViewport
@@ -1909,7 +1965,10 @@ export function MakerMindDesignWorkspace({
         {inspectorOpen && inspectorTab === 'nets' ? (
           <div className="min-h-0 flex-1 overflow-auto p-2">
             <div className="mb-2 text-2xs text-muted-foreground">
-              {selectedNet ? `当前网络：${selectedNet}` : '选择网络以高亮对应焊盘和走线'}
+              {selectedNet ? <>当前网络：{selectedNet}
+                <Button size="xs" variant="ghost" onClick={()=>addReference(referenceFromNet(snapshot,activeBoard!.id,selectedNet))}>切换聊天引用</Button>
+                <Button size="xs" variant="ghost" onClick={()=>void focusReference(referenceFromNet(snapshot,activeBoard!.id,selectedNet))}>定位网络</Button>
+              </> : '选择网络以高亮对应焊盘和走线'}
             </div>
             {isPcb && snapshot.nets.length > 0 ? (
           <div className="flex max-h-16 shrink-0 flex-wrap gap-1 overflow-y-auto border-b border-border px-2.5 py-1.5">
@@ -1920,9 +1979,9 @@ export function MakerMindDesignWorkspace({
                 <button
                   key={net}
                   type="button"
-                  title="单击加入或移除聊天引用，双击在嘉立创 EDA 中定位网络"
+                  title="单击高亮，双击定位网络，按住 Shift 单击引用"
                   disabled={Boolean(busyTarget)}
-                  aria-pressed={referenced}
+                  aria-pressed={selectedNet===net}
                   className={cn(
                     'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-2xs transition-colors',
                     selectedNet === net || referenced
@@ -1931,8 +1990,8 @@ export function MakerMindDesignWorkspace({
                   )}
                   onClick={(event) => {
                     if (event.detail <= 1) {
-                      addReference(reference)
-                      void highlightNet(net)
+                      if(event.shiftKey)addReference(reference)
+                      else void highlightNet(net)
                     }
                   }}
                   onDoubleClick={() => void focusReference(reference)}
@@ -2020,22 +2079,22 @@ export function MakerMindDesignWorkspace({
                       <tr
                         key={component.ref}
                         tabIndex={0}
-                        aria-selected={referenced}
-                        title="单击加入或移除聊天引用，双击在嘉立创 EDA 中定位并编辑"
+                        aria-selected={selectedRef===reference.key}
+                        title="单击选中，双击在嘉立创 EDA 中定位并编辑"
                         className={cn(
                           'cursor-pointer border-b border-border/60 outline-none transition-colors duration-700 hover:bg-accent/45 focus-visible:bg-accent/55',
-                          changedRefs.has(component.ref) && 'bg-accent',
+                          (changedRefs.has(component.ref)||selectedRef===reference.key) && 'bg-accent',
                           edaSelected && 'bg-sky-500/10',
                           referenced && 'bg-primary/10'
                         )}
                         onClick={(event) => {
-                          if (event.detail <= 1) addReference(reference)
+                          if (event.detail <= 1) selectRef(reference.key)
                         }}
                         onDoubleClick={() => void focusReference(reference)}
                         onKeyDown={(event) => {
                           if (event.key === 'Enter' || event.key === ' ') {
                             event.preventDefault()
-                            addReference(reference)
+                            selectRef(reference.key)
                           }
                         }}
                       >

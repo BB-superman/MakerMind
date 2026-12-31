@@ -1,9 +1,10 @@
 import { appStoreActions } from '@/store/actions'
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   Blocks,
   BookOpen,
   CalendarClock,
+  Flag,
   Files,
   Layers,
   List,
@@ -94,51 +95,7 @@ export function AppRail({
         : null,
     [setupProgress]
   )
-  const [makerMindMilestones, setMakerMindMilestones] = useState<{
-    done: number
-    total: number
-  } | null>(null)
-  useEffect(() => {
-    if (!isMakerMindChatOnly() || !window.makerMind) {
-      setMakerMindMilestones(null)
-      return
-    }
-    let stale = false
-    const refresh = (): void => {
-      void window
-        .makerMind?.('rail-status')
-        .then((status) => {
-          if (stale) {
-            return
-          }
-          const value = status as {
-            modelCount?: number
-            selected?: string
-            project?: string
-          }
-          const done = [
-            (value.modelCount ?? 0) > 0,
-            Boolean(value.selected),
-            Boolean(value.project)
-          ].filter(Boolean).length
-          setMakerMindMilestones({ done, total: 3 })
-        })
-        .catch(() => {
-          if (!stale) {
-            setMakerMindMilestones(null)
-          }
-        })
-    }
-    refresh()
-    const off = window.makerMindOn?.('mm:rail-status-changed', refresh)
-    window.addEventListener('focus', refresh)
-    return () => {
-      stale = true
-      off?.()
-      window.removeEventListener('focus', refresh)
-    }
-  }, [])
-  const milestones = isMakerMindChatOnly() ? makerMindMilestones : setupMilestones
+  const milestones = isMakerMindChatOnly() ? null : setupMilestones
   // Milestones sits at the top of the account menu, so Help's own list leaves it out; the menu has its own groups, so
   // Help's rows come grouped. The rail owns the controller so its feedback dialog outlives the account menu closing.
   const help = useHelpMenuController(null, 'grouped')
@@ -207,7 +164,7 @@ export function AppRail({
     navigateFromRail(() => {
       returnToTerminalView(useAppStore)
       navigate(page, action)
-      appStoreActions.setSidebarOpen(true)
+      appStoreActions.setSidebarOpen(!page || !!action || current !== page)
     })
   }
   const renderedItems: AppRailItemId[] = [
@@ -218,6 +175,7 @@ export function AppRail({
     mm || partition.more ? 'more' : 'customize',
     ...(revealCurrentShown ? (['revealCurrent'] as const) : []),
     ...(workspaceBoardShown ? (['workspaceBoard'] as const) : []),
+    ...(mm ? (['mmGuide'] as const) : []),
     'settings',
     'account'
   ]
@@ -560,6 +518,18 @@ export function AppRail({
           {workspaceBoardShown ? (
             <WorkspaceBoardRailButton tabStop={tabStopItem === 'workspaceBoard'} />
           ) : null}
+          {mm && (
+            <RailItem tooltip="里程碑">
+              <AppRailButton
+                itemId="mmGuide"
+                icon={<Flag size={APP_RAIL_ICON_SIZE} strokeWidth={APP_RAIL_ICON_STROKE_WIDTH} aria-hidden />}
+                label="里程碑"
+                active={false}
+                tabStop={tabStopItem === 'mmGuide'}
+                onClick={() => window.dispatchEvent(new Event('mm:guide'))}
+              />
+            </RailItem>
+          )}
           <RailItem tooltip={settingsLabel}>
             <AppRailButton
               itemId="settings"

@@ -4,11 +4,6 @@ import {mkdtempSync,rmSync,readFileSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
 import {appendRoute} from "./c3-independent-route.mjs";
-test("C3 worker uses independent routing without client fallback",()=>{
-  const source=readFileSync(new URL("./route-c3-copy.mjs",import.meta.url),"utf8");
-  assert.match(source,/await routeIndependent/);
-  assert.doesNotMatch(source,/autoRouting|eda\.js/);
-});
 test("incomplete copper is discarded and complete segments and vias use native records",t=>{
   const dir=mkdtempSync(join(tmpdir(),"mm-route-"));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));

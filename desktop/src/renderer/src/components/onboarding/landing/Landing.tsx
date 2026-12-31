@@ -1,5 +1,5 @@
 import { QuickAgentPicker } from '@/components/agent/QuickAgentPicker'
-import { productExamples, useProductDraft } from './use-product-draft'
+import { useProductDraft } from './use-product-draft'
 import { updateMakerMindWorkbenchLayout } from '@/lib/makermind-workbench-layout'
 import { startThread } from '@/components/sidebar/threads/start-thread'
 import { Button } from '@/components/ui/button'
@@ -33,25 +33,6 @@ export function ProjectActions() {
   )
 }
 
-export function HomeExamples({ choose }: { choose: (value: string) => void }) {
-  return (
-    <div className="flex flex-wrap justify-center gap-2">
-      {Object.entries(productExamples).map(([label, value]) => (
-        <Button
-          key={label}
-          type="button"
-          size="sm"
-          variant="outline"
-          className="rounded-full text-muted-foreground"
-          onClick={() => choose(value)}
-        >
-          {label}
-        </Button>
-      ))}
-    </div>
-  )
-}
-
 export function HomeHeading({ chat = false, busy = false }: { chat?: boolean; busy?: boolean } = {}) {
   return (
     <div className="flex flex-col items-center gap-3 text-center">
@@ -63,7 +44,7 @@ export function HomeHeading({ chat = false, busy = false }: { chat?: boolean; bu
 }
 
 export default function Landing(): React.JSX.Element {
-  const { text, setText, choose, transferred } = useProductDraft()
+  const { text, setText, transferred } = useProductDraft()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   return (
@@ -129,7 +110,6 @@ export default function Landing(): React.JSX.Element {
             </p>
           )}
         </form>
-        <HomeExamples choose={choose} />
         <ProjectActions />
       </div>
     </div>

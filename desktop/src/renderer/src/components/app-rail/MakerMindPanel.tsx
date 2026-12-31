@@ -97,7 +97,10 @@ function ChatList({ query }: { query: string }) {
   )
   const active = useAppStore((s) => s.activeTabId)
   if (!id) return <p>请先打开工程</p>
-  const reveal = () => updateMakerMindWorkbenchLayout({ chatOpen: true })
+  const reveal = () => {
+    window.dispatchEvent(new Event('mm:workspace'))
+    updateMakerMindWorkbenchLayout({ chatOpen: true })
+  }
   return (
     <>
       <Button
@@ -150,7 +153,7 @@ function ChatList({ query }: { query: string }) {
     </>
   )
 }
-export function MakerMindPanel({ page }: { page: Page }) {
+export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void }) {
   const [snapshot, setSnapshot] = useState<Snapshot>()
   const [section, selectSection] = useState('电路模块')
   const library = section === '电路模块' || section === 'Skill'
@@ -259,8 +262,8 @@ export function MakerMindPanel({ page }: { page: Page }) {
     <section className="flex min-w-0 flex-1 flex-col border-r border-sidebar-border bg-sidebar text-xs text-sidebar-foreground">
       <header className="flex h-10 shrink-0 items-center justify-between border-b px-3">
         <strong>{pages.find((p) => p.id === page)?.label}</strong>
-        <Button size="sm" variant="ghost" onClick={() => navigate()}>
-          返回工程
+        <Button size="sm" variant="ghost" onClick={onBack??(()=>navigate())}>
+          {onBack?'关闭':'返回工程'}
         </Button>
       </header>
       <div className="flex min-h-0 flex-col gap-2 overflow-auto p-3 [&>*]:shrink-0">

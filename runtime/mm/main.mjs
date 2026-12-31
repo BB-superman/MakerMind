@@ -2,8 +2,7 @@ import {sliceSettings} from "./slice-settings.mjs";
 import {marketService} from "./market.mjs";
 import {climateActions} from "./c3-flow.mjs";
 import {extensionSkills} from "./extension-skills.mjs";
-import {createRevision,decideRevision,revisionView} from "./carrier-revisions.mjs";
-import {carrierSpec,buildCarrier} from "./carrier.mjs";
+import {decideRevision,revisionView} from "./carrier-revisions.mjs";
 import {candidateManifest,onlineStageCode} from "./online-write.mjs";
 import {definitionKey,saveDefinition,bindDefinition} from "./product-definition.mjs";
 import {prepareChat} from './chat-prepare.mjs';
@@ -29,6 +28,7 @@ import {
   RuleProfileStore,
 } from "./pipeline.mjs";
 import { BlockRegistry, BlockService } from "./blocks.mjs";
+import { localDependencies, dependencyUrl } from './environment.mjs';
 import { SimulationService } from "./simulation.mjs";
 import { CrossDomainService } from "./cross-domain.mjs";
 import { resolveMakerMindReferences } from "./references.mjs";
@@ -683,6 +683,7 @@ export async function startMakerMind() {
     updateStartup({stage:"checking",progress:10,message:"正在检查嘉立创 EDA 环境",error:undefined,canRetry:false,canSkip:false});
     try {
       await ensureEdaExecutable(true);
+      if (!eda.exe && process.platform === "win32") { updateStartup({stage:"environment",message:"未检测到嘉立创 EDA 专业版"}); return; }
       if (!eda.exe) throw Error("未检测到嘉立创 EDA 专业版");
       updateStartup({stage:"launching",progress:25,message:"正在恢复嘉立创 EDA 后台会话"});
       await eda.initializeSessionState();
@@ -703,9 +704,21 @@ export async function startMakerMind() {
       updateStartup({stage:"failed",message:String(cause?.message||cause),error:String(cause?.message||cause),canRetry:true,canSkip:true});
     }
   }
-  void autoStartEasyEda();
+  const setupMarker = join(folder, "environment-v1.done");
+  async function inspectEnvironment() {
+    await ensureEdaExecutable(true);
+    return localDependencies(eda.exe);
+  }
+  function rememberSetup() {
+    try { writeFileSync(setupMarker, "1"); } catch { /* Retry on the next launch. */ }
+  }
+  if (process.platform === "win32" && !existsSync(setupMarker)) {
+    updateStartup({stage:"environment", message:"检查本地环境"});
+  } else {
+    void autoStartEasyEda();
+  }
   const slicer=sliceSettings(folder,dialog);
-  const climate=climateActions({lookup:(code,args)=>lookupOnlineParts(eda,code,args),sliceConfig:slicer.get,openPage:path=>shell.openPath(path),cadWorker,tasks,conversations,audit,service:blockService,bin:()=>eda.exe,
+  const climate=climateActions({lookup:(code,args)=>lookupOnlineParts(eda,code,args),sliceConfig:slicer.get,openPage:path=>shell.openPath(path),conversations,audit,service:blockService,
     key:definitionKey,show:path=>shell.showItemInFolder(path)});
   ipcMain.handle("mm:settings", async (event, op, args = {}) => {
     const frame = event.senderFrame;
@@ -716,7 +729,7 @@ export async function startMakerMind() {
     )
       throw Error("非本地工作台");
     if(op==="slice-settings")return slicer.settings(args.id);
-    if (["c3-build","c3-status","c3-show","c3-version"].includes(op))return climate.handle(op,args);
+    if (["c3-show","c3-version"].includes(op))return climate.handle(op,args);
     if (op === "carrier-version") {
       const s=conversations.state(args.scope);
       const h=s.carrierHistory;
@@ -736,51 +749,12 @@ export async function startMakerMind() {
       }
       return revisionView(h);
     }
-    if (op === "carrier-build") {
-      const s=conversations.state(args.scope);
-      const spec=carrierSpec(s.text);
-      if(!spec || s.kind!=="none" || s.mode!=="auto" || s.running || s.onlineWrite ||
-          s.definition?.key!==definitionKey(s) || s.definition.planId!==args.planId)
-        throw Error("请先在自动模式确认最新立项");
-      const history=s.carrierHistory || {versions:[]};
-      if(revisionView(s.carrierHistory)?.pending)throw Error("请先处理待确认候选");
-      const previous=history.versions.find(v=>v.id===history.current);
-      const result=await buildCarrier(blockService,spec,cadWorker);
-      if(s.definition?.planId!==args.planId || s.definition.key!==definitionKey(s) ||
-        s.mode!=="auto" || s.carrierHistory?.versions.at(-1)?.status==="candidate" ||
-        s.carrierHistory?.current!==previous?.id)throw Error("立项或版本已变化，请刷新");
-      const revision=createRevision(result,spec,s.definition,s.text,previous);
-      if(result.native)await audit.append({type:"carrier.native",transactionId:revision.id,details:{
-        planId:revision.planId,version:revision.version,...result.native,
-        evidence:join(dirname(result.candidatePath),result.native.evidence)
-      }});
-      const repairPath=join(dirname(result.candidatePath),"repair.json");
-      if(existsSync(repairPath)){
-        const repair=JSON.parse(readFileSync(repairPath,"utf8"));
-        await audit.append({type:"carrier.repair",transactionId:revision.id,details:{
-          planId:revision.planId,version:revision.version,attempts:repair.attempts.length,
-          applied:repair.applied,summary:repair.summary,evidence:repairPath
-        }});
-      }
-      if(revision.status==="rejected"){
-        await audit.append({type:"carrier.rejected",transactionId:revision.id,details:{conflicts:revision.conflicts}});
-        shell.showItemInFolder(result.candidatePath);
-        throw Error("检查未通过，未切换当前版本："+revision.conflicts.join("，"));
-      }
-      history.versions.push(revision);
-      history.current??=revision.id;
-      s.carrierHistory=history;
-      conversations.save(s);
-      await audit.append({type:"carrier.build",transactionId:revision.id});
-      shell.showItemInFolder(result.candidatePath);
-      return {...result,history:revisionView(history)};
-    }
     if (op === "plan-preview") {
       const s=conversations.state(args.scope);
       if(!["none","draft"].includes(s.kind)||!s.text)throw Error("请先描述产品需求");
       if(s.definition?.key===definitionKey(s)){
         const saved=plans.get("definition:"+s.scope);
-        if(saved?.planId===s.definition.planId)return {...saved,climate:climate.preview(s),history:revisionView(s.carrierHistory),carrier:s.mode==="auto"?carrierSpec(s.text):undefined};
+        if(saved?.planId===s.definition.planId)return {...saved,climate:climate.preview(s),history:revisionView(s.carrierHistory),editable:s.mode==="auto"};
       }
       return develop({projectId:s.scope,name:"需求草稿",version:0,items:draftRequirements(s)},"draft");
     }
@@ -848,7 +822,17 @@ export async function startMakerMind() {
       const changes = await mutations.railTransactions(path);
       const {queue, productTasks} = await tasks.railQueues(changes);
       const report = reviews.get();
-      return {project, uuid, path, selected, running, modelCount:entries.length,
+      const key = uuid || path ? metadataKey({uuid,path}) : null;
+      const active = key && [...conversations.sessions.values()].find(item =>
+        item.running && item.taskId && (item.uuid ? item.uuid === uuid :
+          item.path && path && normalizeProjectPath(item.path) === normalizeProjectPath(path)));
+      const design = key ? {
+        active: active ? {scope:active.scope, taskId:active.taskId, stage:active.stage, running:true, uuid, path} : undefined,
+        requirementVersion: requirements.get(key)?.version,
+        hasPlan: Boolean(plans.get(key)?.planId),
+        review: uuid && report?.project?.uuid === uuid ? report.summary?.status : undefined,
+      } : undefined;
+      return {project, uuid, path, selected, running, design, modelCount:entries.length,
         changes, queue, productTasks, findings:uuid && report?.project?.uuid === uuid ? report.findings?.length : undefined};
     }
     try {
@@ -856,6 +840,15 @@ export async function startMakerMind() {
     if(op==="market-detail")return market.detail(args)
     if(op==="market-install")return market.install(args)
     if(op==='reference')return reference(args.key)
+    if(op==="environment-check")return await inspectEnvironment()
+    if(op==="environment-download")return await shell.openExternal(dependencyUrl(args.id))
+    if(op==="environment-continue" && startupState.stage==="environment"){
+      if(!localDependencies(eda.exe).eda)throw Error("未检测到嘉立创 EDA 专业版")
+      rememberSetup()
+      void autoStartEasyEda()
+      return startupState
+    }
+    if(op==="startup-skip" && startupState.stage==="environment")rememberSetup()
     if(op==="startup-state")return startupState
     if(op==="skills-list")return skills.list({ refresh: args?.refresh === true },true)
     if(op==="skill-inspect")return skills.inspect(args?.id, args?.file,true)
@@ -1438,6 +1431,24 @@ export async function startMakerMind() {
       });
       if (picked.canceled || !picked.filePaths[0]) return;
       return { path: picked.filePaths[0] };
+    }
+    if (op === "add-discovered-local-model") {
+      const { scanLocalModels } = await import("./local-models.mjs");
+      const found = (await scanLocalModels(entries)).find(row => row.base === args.base && row.model === args.model);
+      if (!found) throw Error("未找到该本地模型，请重新扫描");
+      const previous = entries.find(row => row.base.replace(/\/+$/, "") === found.base && row.model === found.model);
+      if (previous?.enabled === false) throw Error("该模型已停用，请先在模型配置中启用");
+      if (previous) return previous.id;
+      const id = "mm-" + randomUUID();
+      entries = [...entries, { ...found, key: "local", id, enabled: true }];
+      persistState();
+      catalog(home, entries, proxy);
+      notifyRail();
+      return id;
+    }
+    if (op === "scan-local-models") {
+      const { scanLocalModels } = await import("./local-models.mjs");
+      return scanLocalModels(entries);
     }
     if (op === "import-cc-switch") {
       let dbPath = typeof args.path === "string" && args.path.trim() ? args.path : "";

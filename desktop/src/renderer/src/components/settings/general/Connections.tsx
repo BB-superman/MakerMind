@@ -1,3 +1,4 @@
+import { EnvironmentSettings } from '@/components/onboarding/EnvironmentCheck'
 import { useEffect, useState } from 'react'
 import { Check, Download, Plus, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { Button } from '../../ui/button'
@@ -278,6 +279,7 @@ export function MakerMindModelsPage(): React.JSX.Element {
     setMessageIsError(false)
     try {
       const response = await window.makerMind(op, args)
+      if(op==='test' && form.id){const key=JSON.stringify([form.id,form.base,form.model]);localStorage.setItem('mm.verified.model',key);window.dispatchEvent(new CustomEvent('mm:tested',{detail:key}))}
       const next = await refresh()
       setMessage(
         preferResponse && typeof response === 'string' && response.trim() ? response : doneMessage
@@ -698,6 +700,7 @@ export function MakerMindEdaPage(): React.JSX.Element {
           ) : null}
         </div>
 
+        <EnvironmentSettings />
         <div className="mt-4 flex flex-wrap gap-2">
           <Button
             type="button"

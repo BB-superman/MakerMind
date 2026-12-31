@@ -15,6 +15,7 @@ export type MakerMindWorkbenchLayout = {
   chatWidth: number
   designOpen: boolean
   chatOpen: boolean
+  chatOnLeft: boolean
   inspectorHeight: number
   inspectorOpen: boolean
 }
@@ -24,6 +25,7 @@ export const DEFAULT_MAKERMIND_WORKBENCH_LAYOUT: MakerMindWorkbenchLayout = {
   chatWidth: CHAT_DEFAULT_WIDTH,
   designOpen: true,
   chatOpen: true,
+  chatOnLeft: true,
   inspectorHeight: INSPECTOR_DEFAULT_HEIGHT,
   inspectorOpen: true
 }
@@ -65,7 +67,8 @@ function normalizeLayout(value: unknown): MakerMindWorkbenchLayout {
       CHAT_MAX_WIDTH
     ),
     designOpen: typeof raw.designOpen === 'boolean' ? raw.designOpen : true,
-    chatOpen: typeof raw.chatOpen === 'boolean' ? raw.chatOpen : true,
+    chatOpen: raw.designOpen === false || raw.chatOpen !== false,
+    chatOnLeft: typeof raw.chatOnLeft === 'boolean' ? raw.chatOnLeft : true,
     inspectorHeight: clampNumber(
       typeof raw.inspectorHeight === 'number' && Number.isFinite(raw.inspectorHeight)
         ? raw.inspectorHeight
@@ -77,9 +80,11 @@ function normalizeLayout(value: unknown): MakerMindWorkbenchLayout {
   }
 }
 
+let storageKey = MAKERMIND_LAYOUT_STORAGE_KEY
+
 function readStoredLayout(): MakerMindWorkbenchLayout {
   try {
-    const raw = window.localStorage.getItem(MAKERMIND_LAYOUT_STORAGE_KEY)
+    const raw = window.localStorage.getItem(storageKey)
     return normalizeLayout(raw ? JSON.parse(raw) : null)
   } catch {
     return { ...DEFAULT_MAKERMIND_WORKBENCH_LAYOUT }
@@ -107,12 +112,23 @@ export function makerMindWorkbenchLayout(): MakerMindWorkbenchLayout {
   return currentLayout
 }
 
+export function selectProjectLayout(project?: { uuid?: string; path?: string }): void {
+  const id = project?.uuid || project?.path
+  const next = id ? `${MAKERMIND_LAYOUT_STORAGE_KEY}:${id}` : MAKERMIND_LAYOUT_STORAGE_KEY
+  if (next === storageKey) {
+    return
+  }
+  storageKey = next
+  currentLayout = readStoredLayout()
+  emit()
+}
+
 export function updateMakerMindWorkbenchLayout(
   patch: Partial<MakerMindWorkbenchLayout>
 ): MakerMindWorkbenchLayout {
   currentLayout = normalizeLayout({ ...currentLayout, ...patch })
   try {
-    window.localStorage.setItem(MAKERMIND_LAYOUT_STORAGE_KEY, JSON.stringify(currentLayout))
+    window.localStorage.setItem(storageKey, JSON.stringify(currentLayout))
   } catch {}
   emit()
   return currentLayout
@@ -121,6 +137,7 @@ export function updateMakerMindWorkbenchLayout(
 export function resetMakerMindWorkbenchLayoutForTests(
   layout = DEFAULT_MAKERMIND_WORKBENCH_LAYOUT
 ): void {
+  storageKey = MAKERMIND_LAYOUT_STORAGE_KEY
   currentLayout = normalizeLayout(layout)
   emit()
 }

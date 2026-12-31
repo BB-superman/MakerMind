@@ -1,3 +1,9 @@
+import { buildThemeLooks } from '@/components/onboarding/onboarding-theme-looks'
+import {
+  selectedThemeLookId,
+  themeLookSettingsUpdate
+} from '@/components/onboarding/onboarding-theme-look-settings'
+import { usePluginTerminalThemes } from '@/store/plugins/appearance/plugin-themes'
 import type React from 'react'
 import { useLayoutEffect } from 'react'
 
@@ -178,10 +184,7 @@ export function AppearancePane({
       <SettingsGroup title={t('makermind.settings.appearance', '外观')}>
         <SettingsRow
           label={t('makermind.settings.theme', '界面主题')}
-          description={t(
-            'makermind.settings.themeDescription',
-            '选择跟随系统、浅色或深色外观。'
-          )}
+          description={t('makermind.settings.themeDescription', '选择跟随系统、浅色或深色外观。')}
           control={
             <SettingsSegmentedControl
               ariaLabel={t('makermind.settings.theme', '界面主题')}
@@ -197,6 +200,11 @@ export function AppearancePane({
               ]}
             />
           }
+        />
+        <MakerMindStyles
+          settings={settings}
+          updateSettings={updateSettings}
+          dark={settings.theme === 'dark' || (settings.theme !== 'light' && systemPrefersDark)}
         />
       </SettingsGroup>
     )
@@ -273,5 +281,83 @@ export function AppearancePane({
         </SettingsGroup>
       ) : null}
     </>
+  )
+}
+
+function MakerMindStyles({
+  settings,
+  updateSettings,
+  dark
+}: {
+  settings: GlobalSettings
+  updateSettings: (patch: Partial<GlobalSettings>) => void
+  dark: boolean
+}) {
+  const terminals = usePluginTerminalThemes()
+  const base = dark ? 'dark' : 'light'
+  const looks = buildThemeLooks({
+    base,
+    baseline: settings,
+    pluginThemes: [],
+    pluginTerminalThemes: [],
+    labels: { orca: 'MakerMind', community: '内置', builtIn: () => 'MakerMind 默认' }
+  })
+  const current = selectedThemeLookId(settings, base, looks)
+  return (
+    <section aria-label="界面风格" className="py-4">
+      <h3 className="text-sm font-medium">{dark ? '深色' : '浅色'}风格</h3>
+      <p className="mt-1 mb-4 text-xs text-muted-foreground">
+        点击立即应用。浅色和深色分别记忆，配色同步到终端。
+      </p>
+      <div
+        className="grid gap-3"
+        style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(148px,1fr))' }}
+      >
+        {looks.map((look) => {
+          const p = look.palette
+          const selected = look.id === current
+          return (
+            <button
+              type="button"
+              key={look.id}
+              aria-pressed={selected}
+              onClick={() => {
+                if (!selected)
+                  updateSettings(themeLookSettingsUpdate(look, settings, settings, terminals))
+              }}
+              className="overflow-hidden rounded-lg border text-left hover:border-foreground aria-pressed:ring-2 aria-pressed:ring-primary"
+            >
+              <span
+                className="flex h-16 gap-3"
+                style={{ background: p.background, color: p.foreground }}
+              >
+                <span
+                  className="w-8 border-r"
+                  style={{ background: p.sidebar, borderColor: p.border }}
+                />
+                <span className="flex flex-col justify-center gap-2 text-xs font-semibold">
+                  MakerMind
+                  <span className="flex gap-1">
+                    {[p.terminal.blue, p.terminal.green, p.terminal.yellow, p.terminal.magenta].map(
+                      (color, i) => (
+                        <span
+                          key={i}
+                          className="h-2 w-4 rounded-sm"
+                          style={{ background: color }}
+                        />
+                      )
+                    )}
+                  </span>
+                </span>
+              </span>
+              <span className="flex justify-between p-2 text-xs">
+                {look.label}
+                {selected && <span aria-hidden>✓</span>}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </section>
   )
 }

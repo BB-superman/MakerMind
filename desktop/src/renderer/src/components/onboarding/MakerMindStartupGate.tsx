@@ -1,3 +1,4 @@
+import { EnvironmentCheck } from './EnvironmentCheck'
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { MakerMindLogo, MakerMindWordmark } from '@/components/brand/MakerMindLogo'
@@ -54,6 +55,13 @@ export function MakerMindStartupGate({
   if (exited) {
     return <>{children}</>
   }
+  if (state?.stage === 'environment') {
+    return (
+      <div className="grid h-screen place-items-center overflow-auto bg-background text-foreground">
+        <EnvironmentCheck startup />
+      </div>
+    )
+  }
   const run = (op: string): void => {
     if (!window.makerMind || busy) {
       return
@@ -87,13 +95,7 @@ export function MakerMindStartupGate({
           onExit={ready ? finishExit : undefined}
           width={108}
           className="mx-auto"
-          motion={
-            state?.stage === 'failed'
-              ? 'still'
-              : waitingForLogin
-                ? 'idle'
-                : 'loading'
-          }
+          motion={state?.stage === 'failed' ? 'still' : waitingForLogin ? 'idle' : 'loading'}
         />
         <h1 className="mt-6 flex justify-center">
           <MakerMindWordmark width={166} />
@@ -110,7 +112,9 @@ export function MakerMindStartupGate({
           />
         </div>
         <div className="mt-3 flex items-start justify-between gap-4 text-left text-xs text-muted-foreground">
-          <span className="min-w-0" style={{ overflowWrap: 'anywhere' }}>{state?.message || '正在准备 MakerMind…'}</span>
+          <span className="min-w-0" style={{ overflowWrap: 'anywhere' }}>
+            {state?.message || '正在准备 MakerMind…'}
+          </span>
           <span className="shrink-0 tabular-nums">{progress}%</span>
         </div>
         {showActions ? (

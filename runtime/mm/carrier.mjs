@@ -8,7 +8,6 @@ import {copyFileSync,readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {join} from "node:path";
 
 import {checkCarrierInterfaces} from "./carrier-spec.mjs";
-export {carrierSpec} from "./carrier-spec.mjs";
 
 export function composeCarrier(spec,recipe){
   const bus=recipe("i2c-sensor");

@@ -7,3 +7,5 @@ dist/
 node_modules/
 
 local-data/
+runtime/mm/agent-solver.exe
+runtime/mm/easyeda-offline.exe

@@ -61,3 +61,23 @@
     animation: none !important;
   }
 }
+
+.mm-badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 22%;
+  background: #14171b;
+  color: #f6f7f8;
+}
+:root.dark .mm-badge {
+  background: #f6f7f8;
+  color: #14171b;
+}
+.mm-badge::before {
+  content: '';
+  width: 75%;
+  aspect-ratio: 75 / 44;
+  background: currentColor;
+  mask: url('../../../../../resources/logo.svg') center / contain no-repeat;
+}

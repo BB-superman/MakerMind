@@ -1,14 +1,13 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {boardLocks,boardRevision,decideBoard,currentBoard} from "./c3-revisions.mjs";
-import {c3Option} from "./c3-flow.mjs";
 
 const request="锁定屏幕和 USB，在右侧增加一个温度单位切换键";
 function setup(){
   const history={versions:[]},s={mode:"auto",climateHistory:history};
   const snap={parts:{J1:{},J2:{}},poses:{J1:[2,3,0],J2:[4,5,0]},geometry:{J1:[],J2:[]},
     copper:{},openings:{},interfaces:{ports:[{},{},{address:60}]}};
-  const option=c3Option("桌面温湿度计");
+  const option={side:"right",unitKey:false,address:68,displayAddress:60};
   const base=boardRevision(history,{id:"a",option,locks:[]},{failures:["clearance"]},snap);
   history.versions.push(base);
   history.current=base.id;
@@ -17,7 +16,7 @@ function setup(){
   next.openings.SW3={};
   next.poses.SW3=[9,8,0];
   next.interfaces.key={gpio:3};
-  const record={id:"b",base:"a",locks:boardLocks(request,base),option:c3Option(request,base)};
+  const record={id:"b",base:"a",locks:boardLocks(request,base),option:{...option,unitKey:true}};
   return {s,record,next,history};
 }
 test("add unit switch with both interfaces locked, accept and restore",()=>{

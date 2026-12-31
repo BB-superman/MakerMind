@@ -41,7 +41,8 @@ export async function startThread(
   cancelled: () => boolean,
   initialDraft?: string,
   requestedAgent?: QuickAgent,
-  surface: 'chat' | 'terminal' = 'chat'
+  surface: 'chat' | 'terminal' = 'chat',
+  chatSessionOptions?: Readonly<Record<string,string>>
 ) {
   const initial = useAppStore.getState()
   const { settings, activeWorktreeId } = initial
@@ -148,6 +149,7 @@ export async function startThread(
   let opening = false
   const result = launchAgentInNewTabWithOutcome({
     ...(window.makerMind ? { requestedSurface: surface } : {}),
+    ...(surface==='chat' && chatSessionOptions ? {chatSessionOptions}:{}),
     ...(initialDraft
       ? {
           prompt: initialDraft,

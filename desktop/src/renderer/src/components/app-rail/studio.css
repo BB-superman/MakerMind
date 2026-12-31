@@ -1,0 +1,116 @@
+.ms-surface:not([hidden]) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+.ms-home {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  background: var(--background);
+  color: var(--foreground);
+}
+.ms-home > main {
+  margin: auto;
+  width: 100%;
+  min-width: 0;
+}
+.ms-content {
+  margin: auto;
+  max-width: 940px;
+  padding: 32px clamp(16px, 4vw, 56px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 14px;
+}
+.ms-content:has(.ms-hero) {
+  max-width: 720px;
+}
+.ms-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+.ms-content p,
+.ms-recent span {
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+.ms-content [role='alert'] {
+  color: var(--destructive);
+}
+.ms-content h2 {
+  font-weight: 600;
+}
+.ms-prompt,
+.ms-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.ms-prompt:focus-within {
+  border-color: var(--ring);
+}
+.ms-prompt textarea {
+  resize: vertical;
+  min-height: 80px;
+  outline: none;
+  background: transparent;
+}
+.ms-recent button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 6px;
+  text-align: left;
+}
+.ms-recent button:hover {
+  background: var(--accent);
+}
+.ms-recent svg {
+  width: 16px;
+  flex: none;
+}
+.ms-recent strong {
+  font-weight: 500;
+}
+.ms-recent span {
+  margin-left: auto;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ms-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+@media (max-width: 1023px) {
+  [data-app-left-column]:has(.ms-project-list) [data-left-column-list]:not(.w-0) {
+    position: absolute;
+    inset: 0 auto 0 100%;
+    z-index: 35;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    box-shadow: 6px 0 16px #0001;
+    max-width: 80vw;
+    overflow: auto;
+  }
+}

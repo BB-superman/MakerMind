@@ -1,13 +1,13 @@
 import {BlockService} from "../runtime/mm/blocks.mjs";
-import {buildCarrier,carrierSpec} from "../runtime/mm/carrier.mjs";
+import {buildCarrier} from "../runtime/mm/carrier.mjs";
 import {createRevision,revisionEvidence} from "../runtime/mm/carrier-revisions.mjs";
 import {resolve,dirname,join,basename} from "node:path";
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 
 const service=new BlockService({root:resolve("local-data/carriers"),registry:{skillsRoot:resolve("resources/easyeda/skills")}});
-const text="桌面温湿度计，左侧温标按键";
-const spec=carrierSpec(text);
+const text=readFileSync(resolve(process.argv[2]),"utf8");
+const spec=JSON.parse(text);
 const result=await buildCarrier(service,spec);
 console.log(result.candidatePath,result.native);
 assert.equal(result.native.status,"verified");

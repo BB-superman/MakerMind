@@ -72,11 +72,15 @@ it('adds precise chat references from table and nets, shows EDA selection and fo
   fireEvent.click(screen.getByRole('tab', { name: '器件' }))
   expect(screen.getByText('EDA')).toBeTruthy()
   fireEvent.click(screen.getByText('R1'))
+  expect(makerMindReferences('agent-session:test')).toHaveLength(0)
+  fireEvent.click(screen.getByRole('button', { name: '引用 R1' }))
   expect(makerMindReferences('agent-session:test').some((item) => item.kind === 'component')).toBe(
     true
   )
   fireEvent.click(screen.getByRole('tab', { name: '网络' }))
   fireEvent.click(screen.getByRole('button', { name: 'VCC' }))
+  expect(makerMindReferences('agent-session:test').some((item) => item.kind === 'net')).toBe(false)
+  fireEvent.click(screen.getByRole('button', { name: '切换聊天引用' }))
   expect(makerMindReferences('agent-session:test').some((item) => item.kind === 'net')).toBe(true)
   fireEvent.click(screen.getByRole('tab', { name: '器件' }))
   fireEvent.doubleClick(screen.getByText('R1'))

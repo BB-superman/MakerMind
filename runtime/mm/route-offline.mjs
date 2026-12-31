@@ -8,6 +8,7 @@ import {existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
+import {probeRoutes} from './agent-solver.mjs'
 
 export function planCopper(board,rules){
  const installed=join(process.env.LOCALAPPDATA??'','Programs','Python','Python313','python.exe')
@@ -23,6 +24,11 @@ export function planCopper(board,rules){
 // Offline geometry only. No EDA process, native DRC or manufacturing claim.
 export function routeOffline(input,constraints,options={}){
  options.signal?.throwIfAborted()
+ if(options.probePairs){
+  const probe=probeRoutes(input,options.probePairs,constraints,options)
+  return {board:input,probe,blocked:true,productionEligible:false,
+   issues:[{code:'diagnosticOnly',severity:'unknown'}]}
+ }
  const policy=routePolicy(input,constraints)
  const {rules,issues}=policy
  const board={tracks:[],vias:[],pours:[],...input}

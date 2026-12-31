@@ -1,8 +1,7 @@
-import { MakerMindWordmark } from '@/components/brand/MakerMindLogo'
+import { MakerMindBadge, MakerMindWordmark } from '@/components/brand/MakerMindLogo'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, LogIn, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
-import logo from '../../../../../resources/logo.svg?url'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
@@ -164,7 +163,19 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
           <>
             {/* Clears native buttons the desktop layout puts on the left (e.g. GNOME "close:"). */}
             <div className="window-controls-leading-spacer" aria-hidden />
-            <img src={logo} alt="" aria-hidden className="titlebar-logo" />
+            {isMakerMindChatOnly() ? (
+              <button
+                type="button"
+                className="titlebar-icon-button ml-1"
+                title="返回首页"
+                aria-label="返回首页"
+                onClick={() => window.dispatchEvent(new Event('mm:home'))}
+              >
+                <MakerMindBadge size={20} />
+              </button>
+            ) : (
+              <MakerMindBadge size={20} className="titlebar-logo" />
+            )}
             <Tooltip>
               <TooltipTrigger asChild>
                 <button

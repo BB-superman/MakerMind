@@ -47,7 +47,7 @@ if(process.argv.includes('--freeze')){
  }
  for(const f of ['h0-baseline','h7-preview','h3-matrix','h2-register','pcb-climate-diagnostic'])pin('docs/reports/'+f+'.json')
  for(const f of ['design','geometry','placement'])pin('local-data/c3-placed-9io1bL/'+f+'.json')
- for(const f of ['runtime/mm/c3-frame-search.mjs','runtime/mm/c3-build-pcb.mjs','scripts/check-climate-placement.mjs','runtime/mm/path-search.mjs','runtime/mm/path-search.test.mjs','runtime/mm/route-cleanup.mjs','resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs'])pin(f)
+ for(const f of ['runtime/mm/path-search.mjs','runtime/mm/path-search.test.mjs','runtime/mm/route-cleanup.mjs','resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs'])pin(f)
  const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
  writeFileSync(file,JSON.stringify({commit,skill:'0.60.0-preview.1',nativeAccepted:false,samples,objects},null,2)+'\n',{flag:'wx'})
 }

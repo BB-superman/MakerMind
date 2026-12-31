@@ -92,6 +92,15 @@ export function NativeChatNoticeRow({
   const inSubagentSheet = useContext(NativeChatInSubagentSheet)
   const orcaStopView = useNativeChatOrcaStopView()
 
+  // Suppress only this single obsolete-key notice, never a combined config warning.
+  if (
+    block.providerFrame?.provider === 'codex' &&
+    /^(?:notification:)?(?:configWarning|warning)$/.test(block.providerFrame.kind) &&
+    /^Codex is ignoring 1 unrecognized configuration setting\. Check for typos or deprecated settings\.\s+user \([^\r\n]+config\.toml\): `disable_response_storage` is ignored\.$/.test(block.text.trim())
+  ) {
+    return <></>
+  }
+
   if (block.presentation === NATIVE_CHAT_GOAL_CHECK_SUMMARY) {
     return <NativeChatGoalCheckNotice text={block.text} />
   }

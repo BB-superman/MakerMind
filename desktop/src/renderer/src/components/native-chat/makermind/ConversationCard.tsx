@@ -1,3 +1,4 @@
+import { ExecutionRecords } from './DesignActivity'
 import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -14,6 +15,7 @@ type Conversation = {
   definition?: { name: string; version: number; count: number }
   definitionCurrent?: boolean
   onlineParts?: {
+    taskId?: string
     name: string
     modelId: string
     stale?: boolean
@@ -151,6 +153,7 @@ export function ConversationCard({
         name
       })
       setState(next)
+      if(action==='define' && next.definitionCurrent)window.dispatchEvent(new CustomEvent('mm:success',{detail:'defined'}))
       if (action === 'dismiss' || submitting) setText(undefined)
     } catch (e) {
       setError(String(e))
@@ -390,7 +393,8 @@ export function ConversationCard({
           </div>
         </article>
       )}
-      {state.message && (
+      <ExecutionRecords state={state} />
+      {state.message && !state.running && (
         <p role="status" className="break-words text-muted-foreground">
           {state.message}
         </p>
@@ -416,7 +420,7 @@ export function ConversationCard({
           </Button>
         </article>
       )}
-      {state.stage === 'generated' && (
+      {state.stage === 'generated' && state.projectActive !== false && (
         <article>
           <Button size="sm" variant="outline" onClick={() => navigate('mmReview')}>
             查看检查

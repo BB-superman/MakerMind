@@ -5,6 +5,7 @@ import {scoringReference,evaluateBoard,geometryDigest} from './board-evaluation.
 import {planBoardDesign} from './engineering-intent.mjs'
 import {routePolicy} from './route-policy.mjs'
 import {routeOffline} from './route-offline.mjs'
+import {shiftEscapeGroup} from './escape-group.mjs'
 import {repairOffline,issueDelta,resumeCheckpoint} from './pcb-repair.mjs'
 import {generateCandidates,resolveStrategies,buildDesignConstraints,compareCandidates,
  exportStrategyEvidence,diagnoseFailures} from './design-loop.mjs'
@@ -60,7 +61,7 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
   if(action==='stitch')r.stitchMode='interior'
   if(action==='adjustPour')r.pourMarginMm=r.minClearance*.15
   const key=geometryDigest({base,action,net:issue?.net})
-  const placementEvidence={pools:layout.pools,visual:layout.visual,symmetry:layout.symmetry,servicePaths:layout.servicePaths,serviceEdits:layout.serviceEdits}
+  const placementEvidence={pools:layout.pools,visual:layout.visual,symmetry:layout.symmetry,servicePaths:layout.servicePaths,serviceEdits:layout.serviceEdits,escapeEdit:layout.escapeEdit}
   if(cache.has(key)){
    const saved=structuredClone(cache.get(key))
    return {...saved,id,layout:layout.id,algorithms:{...saved.algorithms,...placementEvidence},
@@ -81,7 +82,7 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
    rating.blockers=[...new Set([...rating.blockers,...issues.filter(blocking).map(i=>i.code)])]
   }
   const record={id,layout:layout.id,base,board:result.board,rating,issues,placement,prePour,
-   algorithms:{...placementEvidence,congestion:result.congestion,corridors:result.copper?.corridors},
+   algorithms:{...placementEvidence,congestion:result.congestion,corridors:result.copper?.corridors,branches:result.branches},
    expanded:result.expanded??0,feedback:result.feedback,changes:result.changes,events:result.events,
    diagnosis:diagnoseFailures({issues}),productionEligible:false}
   cache.set(key,structuredClone(record))
@@ -98,6 +99,11 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
  const candidates=initial.map(initial=>repairOffline({initial,signal,dir:join(dir,initial.id),
   limit:limits.repairLimit,resume:resume?.best.id===initial.id?resume:null,
   trial:(best,action,issue)=>{
+   if(action==='shiftEscapeGroup'){
+    const moved=shiftEscapeGroup(best.base,reference,issue,signal)
+    if(!moved)throw Error('板边无满足机械、锁定与滤波回路约束的平移位置')
+    return run({id:best.layout,...moved},best.id,action,issue)
+   }
    const current={id:best.layout,board:best.base,...best.algorithms}
    const target={align:'balanced',rotate:'channel',movePassive:'electrical',shrink:'compact',
     replaceLayout:'channel'}[action]

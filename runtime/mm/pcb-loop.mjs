@@ -5,6 +5,7 @@ import {scoringReference,evaluateBoard,geometryDigest} from './board-evaluation.
 import {planBoardDesign} from './engineering-intent.mjs'
 import {routePolicy} from './route-policy.mjs'
 import {routeOffline} from './route-offline.mjs'
+import {orientationOptions,preferOrientation,routeCost} from './route-orientation.mjs'
 import {shiftEscapeGroup} from './escape-group.mjs'
 import {repairOffline,issueDelta,resumeCheckpoint} from './pcb-repair.mjs'
 import {generateCandidates,resolveStrategies,buildDesignConstraints,compareCandidates,
@@ -60,7 +61,7 @@ export function evaluateRouteResult({id,reference,placement,result}){
 }
 export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePath}){
  signal?.throwIfAborted()
- const limits={frameLimit:8,grid:7,limit:16,ripLimit:3,repairLimit:3,...budget}
+ const limits={frameLimit:8,grid:7,limit:16,ripLimit:3,repairLimit:3,orientationLimit:2,...budget}
  const reference=pcbReference(board,rules,limits)
  const parent=checkpointDir??tmpdir()
  mkdirSync(parent,{recursive:true})
@@ -101,7 +102,20 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
   cache.set(key,structuredClone(record))
   return record
  }
- const initial=placements.map(p=>run(p,p.id))
+ const initial=placements.map(p=>{
+  const original=run(p,p.id)
+  if(!original.prePour||!limits.orientationLimit)return original
+  let best=original,expanded=original.expanded
+  const trials=[]
+  for(const option of orientationOptions(p.board,original.board,reference.rules).slice(0,limits.orientationLimit)){
+   const trial=run({...p,board:option.board},p.id)
+   expanded+=trial.expanded
+   const accepted=preferOrientation(best,trial)
+   trials.push({ref:option.ref,angle:option.angle,accepted,cost:routeCost(trial.board)})
+   if(accepted)best=trial
+  }
+  return {...best,expanded,algorithms:{...best.algorithms,orientation:{before:routeCost(original.board),trials}}}
+ })
  if(resume){
   const saved=resume.best
   if(!initial.some(c=>c.id===saved.id)||!placements.some(p=>p.id===saved.layout)||

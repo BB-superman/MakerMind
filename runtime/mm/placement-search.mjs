@@ -4,14 +4,17 @@ import {placementIntent} from './placement-intent.mjs'
 import {placementPressure} from './placement-pressure.mjs'
 import {guardedRefinement} from './placement-pools.mjs'
 import {arrayReview} from './placement-community.mjs'
+import {measureSymmetry} from './placement-symmetry.mjs'
+import {measureServicePaths} from './service-path.mjs'
+import {planCriticalLoops} from './loop-intent.mjs'
 import {transformPart,placementBounds} from './placement-transform.mjs'
 import {skillsDirectory} from './skills.mjs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-const {measurePlacement,topOverhang}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/measure-placement.mjs')))
+const {measurePlacement,edgeOverhang}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/measure-placement.mjs')))
 
 // Relative search costs only. Final engineering scores use the H4 evaluator.
-const profiles={
+const basicProfiles={
  compact:{area:4,pin:1,channel:.3,align:2},
  electrical:{area:.2,pin:6,channel:.6,align:1},
  channel:{area:.3,pin:1,channel:5,align:1},
@@ -38,10 +41,23 @@ function sample(frames,n){
 }
 
 export function generatePlacements(board,input={},options={}){
+ const profiles=options.v3||input.layoutVersion===3||input.mirrorGroups?.length?
+  {...basicProfiles,mechanical:{area:1,pin:3,channel:2,align:1,access:8},
+   visual:{area:1,pin:2,channel:1,align:9}}:basicProfiles
  const {signal,frameLimit=8,limit=16,grid=7,feedback=[]}=options
  signal?.throwIfAborted()
  const graph=input.engineering?.relations??placementGraph(board,input)
  const rules=placementIntent(board,input,graph)
+ const pathRules=rules.engineering?.electrical||!rules.criticalPairs?.some(p=>p.kind==='filter')?rules:
+  {...rules,engineering:{...rules.engineering,electrical:planCriticalLoops(board,rules,graph)}}
+ const probes=new WeakMap()
+ function probe(b){
+  if(!probes.has(b))probes.set(b,measureServicePaths(b,pathRules,{signal}))
+  return probes.get(b)
+ }
+ function serviceRisk(b){
+  return probe(b).reduce((s,p)=>s+(p.withinLimit===false?10000:0)+(p.pathMm===null?100:0)+(p.vias??0),0)
+ }
  rules.locks=[...(input.locks??[])]
  for(const p of board.parts.filter(p=>p.locked)){
   const {ref,x,y,angle=0,layer}=p
@@ -101,9 +117,11 @@ export function generatePlacements(board,input={},options={}){
  while(pending.size){
   let best,value=-Infinity
   for(const p of pending){
-   const rank=locked.has(p.ref)?5:ports.has(p.ref)?4:
-    rules.intent.heatSources.includes(p.ref)||['ic','mcu','display','sensor'].includes(graph.roles[p.ref])?3:
-    services.some(s=>s.a.ref===p.ref||s.b.ref===p.ref)?2:1
+   const role=p.role??graph.roles[p.ref]
+   const rank=locked.has(p.ref)?7:ports.has(p.ref)?6:
+    ['ic','mcu','display','processor'].includes(role)?5:
+    rules.intent.heatSources.includes(p.ref)||role==='sensor'&&criticalPairs.some(s=>s.b.ref===p.ref)?4:
+    role==='sensor'?2:services.some(s=>s.a.ref===p.ref||s.b.ref===p.ref)?3:1
    const index=filters.indexOf(p.ref)
    const cost=rank*1e6+(index<0?0:10000-index*100)+p.width*p.height+order.reduce((s,q)=>s+(links.get(key(p.ref,q.ref))??0),0)
    if(cost>value){best=p;value=cost}
@@ -112,10 +130,10 @@ export function generatePlacements(board,input={},options={}){
  }
  function valid(i,others,f){
   const {part:p,box:b}=i
-  if(Math.min(b.left,f.width-b.right,f.height-b.bottom)<edge-eps)return false
-  if(b.top<edge-eps){
-   const allowed=topOverhang(i.part,rules,i.pads)
-   if(!allowed||b.top < -allowed.maxMm-eps)return false
+  const margins={left:b.left,right:f.width-b.right,bottom:f.height-b.bottom,top:b.top}
+  if(Math.min(...Object.values(margins))<edge-eps){
+   const allowed=edgeOverhang(i.part,rules,i.pads,f)
+   if(!allowed||Object.entries(margins).some(([s,d])=>d<(allowed.side===s?-allowed.maxMm:edge)-eps))return false
   }
   if(zones.some(z=>same(p,z.part)&&gap(b,z.box)<-eps))return false
   for(const q of others){
@@ -164,7 +182,7 @@ export function generatePlacements(board,input={},options={}){
   const result=measurePlacement(b,rules)
   return !result.issues.some(i=>i.severity==='hard'||['thermal_gap','critical_distance','critical_pair','thermal_pair'].includes(i.code))
  }
- function move(b,ref,x,y,angle){
+ function move(b,ref,x,y,angle,repair=null){
   const allowed=board.parts.find(p=>p.ref===ref)?.allowedAngles
   if(locked.has(ref)||ports.has(ref)||(allowed&&!allowed.includes(angle)))return null
   const {part,pads}=transformPart(board,ref,x,y,angle)
@@ -172,8 +190,67 @@ export function generatePlacements(board,input={},options={}){
   if(!valid(item,others,b))return null
   const next=assemble(b,[...others,item])
   // Aesthetic and congestion refinements must not push a filter away from its pin.
-  if(!preservesFilterDistances(b,next,criticalPairs))return null
+  if(!preservesFilterDistances(b,next,criticalPairs.filter(p=>p!==repair)))return null
   return acceptable(next)?next:null
+ }
+ // A geometrically short connection may be inaccessible. Only relax the
+ // distance preference for that particular pair when a legal route replaces
+ // a failed probe. All other service paths must remain usable.
+ function improveFilters(initial){
+  let b=initial
+  const edits=[]
+  const pairs=criticalPairs.filter(p=>p.kind==='filter')
+  for(const [index,pair] of pairs.entries()){
+   const before=probe(b),row=before[index],ref=pair.a.ref
+   if(!row.centerMm||locked.has(ref)||ports.has(ref))continue
+   const items=entries(b),host=items.find(i=>i.part.ref===pair.b.ref)
+   const part=items.find(i=>i.part.ref===ref).part,target=pin(host,pair.b.pin)
+   const hostRef=host.part.ref
+   if(row.pathMm===null&&!locked.has(hostRef)&&!ports.has(hostRef)&&
+      pairs.filter(p=>p.b.ref===hostRef).length===1){
+    const pitch=Math.max(minClearance,rules.minWidth??0)
+    for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]]){
+     const translated=items.map(item=>{
+      const p=item.part
+      if(p.ref!==hostRef&&p.ref!==ref)return item
+      const t=transformPart(b,p.ref,p.x+u*pitch,p.y+v*pitch,p.angle)
+      return entry(t.part,t.pads)
+     })
+     const next=assemble(b,translated)
+     if(translated.some(i=>[ref,hostRef].includes(i.part.ref)&&!valid(i,translated.filter(q=>q!==i),b)))continue
+     if(!acceptable(next)||!preservesFilterDistances(b,next,criticalPairs))continue
+     const after=probe(next),q=after[index]
+     if(q.pathMm===null||q.withinLimit===false||after.some((p,i)=>before[i].pathMm!==null&&
+       (p.pathMm===null||p.vias>before[i].vias||p.pathMm>before[i].pathMm+eps)))continue
+     edits.push({ref,hostRef,dx:u*pitch,dy:v*pitch,from:row.centerMm,to:q.centerMm,oldPath:null,newPath:q.pathMm})
+     b=next
+     break
+    }
+    if(probe(b)[index].pathMm!==null)continue
+   }
+   const choices=[]
+   for(const angle of part.allowedAngles??[0,90,180,270]){
+    const t=transformPart(b,ref,0,0,angle),box=placementBounds(t.part,t.pads)
+    const pad=pin(t,pair.a.pin),dx=target.x-pad.x,dy=target.y-pad.y
+    for(const [x,y] of [[dx,host.box.top-clearance-box.bottom],[dx,host.box.bottom+clearance-box.top],
+     [host.box.left-clearance-box.right,dy],[host.box.right+clearance-box.left,dy]]){
+     const d=Math.hypot(x-dx,y-dy)
+     if(d>(row.maxDistanceMm??Infinity)+eps||row.pathMm!=null&&d>=row.centerMm-.001)continue
+     choices.push({x,y,angle,d})
+    }
+   }
+   for(const {x,y,angle} of choices.sort((a,b)=>a.d-b.d)){
+    const next=move(b,ref,x,y,angle,row.pathMm===null?pair:null)
+    if(!next)continue
+    const after=probe(next),q=after[index]
+    if(q.pathMm===null||q.withinLimit===false||after.some((p,i)=>before[i].pathMm!==null&&
+       (p.pathMm===null||p.vias>before[i].vias||p.pathMm>before[i].pathMm+eps)))continue
+    edits.push({ref,from:row.centerMm,to:q.centerMm,oldPath:row.pathMm,newPath:q.pathMm})
+    b=next
+    break
+   }
+  }
+  return {board:b,edits}
  }
  // Reserve input/output capacitors together before committing a regulator pose.
  // Offsets are local to the actual package pads, independent of board size.
@@ -389,7 +466,10 @@ export function generatePlacements(board,input={},options={}){
    const imbalance=measurePlacement(b,rules).measurements.whitespace.reduce((s,m)=>s+100-m.balance,0)
    const failedNets=new Set(feedback.map(f=>f.net))
    const risk=pressure.conflicts.filter(c=>failedNets.has(c.net)).length
-   return risk*50+w.align*arrayReview(b,rules).cost+w.area*(Math.sqrt(b.width*b.height)+imbalance*.03)+pressure.cost*w.channel+
+   const symmetry=measureSymmetry(b,rules)
+   const accessCost=w.access?items.filter(i=>rules.intent.interfaces.includes(i.part.ref))
+    .reduce((sum,{box})=>sum+Math.max(0,Math.min(box.left,box.top,b.width-box.right,b.height-box.bottom)-edge),0):0
+   return risk*50+(w.access??0)*accessCost+w.align*(arrayReview(b,rules).cost+symmetry.cost)+w.area*(Math.sqrt(b.width*b.height)+imbalance*.03)+pressure.cost*w.channel+
     items.reduce((s,item,k)=>s+local(item,items.slice(0,k),w),0)
   }
   let best
@@ -397,20 +477,28 @@ export function generatePlacements(board,input={},options={}){
   const variants=paired?['compact','nearest',false]:[false]
   if(paired&&alignmentGroups.some(g=>g.adjacent))variants.unshift('array')
   for(const frame of frames)for(const clustered of variants){
-   const {board:b,failed}=place(frame,w,clustered)
+   let {board:b,failed}=place(frame,w,clustered)
    if(!b||!acceptable(b)){
     rejected.push({frame,failed,issues:b?measurePlacement(b,rules).issues:[]})
     continue
    }
+   const correction=paired&&input.layoutVersion===3?improveFilters(b):null
+   if(correction)b=correction.board
    const pressure=placementPressure(b,rules),cost=score(b,pressure)
+   const risk=paired?serviceRisk(b):0
    const dominates=(a,b)=>preservesFilterDistances(b,a,criticalPairs)&&!preservesFilterDistances(a,b,criticalPairs)
-   if(!best||dominates(b,best.board)||(!dominates(best.board,b)&&cost<best.cost))best={board:b,cost}
+   if(!best||risk<best.risk||risk===best.risk&&
+     (dominates(b,best.board)||(!dominates(best.board,b)&&cost<best.cost)))best={board:b,cost,risk,edits:correction?.edits}
   }
   if(!best)return {id,feasible:false,budget,rejected,reason:'search_exhausted',board:null}
-  const result=guardedRefinement(best.board,rules,{move,score,limit,signal,
+  let result=guardedRefinement(best.board,rules,{move,score,limit,signal,
    protect:(before,after)=>preservesFilterDistances(before,after,criticalPairs)})
+  if(paired&&serviceRisk(result.board)>best.risk)
+   result={...result,board:best.board,cost:best.cost,pressure:placementPressure(best.board,rules),
+    pools:{...result.pools,selected:'initial',reason:'service-path-regression'}}
   return {id,feasible:true,budget,rejected,...result,graph,rules,
-   visual:arrayReview(result.board,rules),placement:measurePlacement(result.board,rules)}
+   visual:arrayReview(result.board,rules),symmetry:measureSymmetry(result.board,rules),
+   serviceEdits:best.edits,servicePaths:probe(result.board),placement:measurePlacement(result.board,rules)}
  })
 }
 

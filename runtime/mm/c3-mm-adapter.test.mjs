@@ -72,6 +72,7 @@ test("a rejected synthetic layout records diagnostics without publishing copper"
 });
 test("real offline loop hands synthetic millimetre copper to mil consumer",t=>{
   const {design,geometry,placement}=fixture(),dir=folder(t);
+  Object.assign(design.parts[0],{matingDirection:"vertical",matingHeightMm:6});
   for(const [i,footprint] of geometry.footprints.entries()){
     const p=footprint.pads[0];
     footprint.pads=[{...p,net:i<2?"S":"GND"}];

@@ -52,6 +52,7 @@ export function c3MmInput(design,geometry,placement,{locked={},constraints=place
     const role=ref===entryRef?"usb":({U1:"sensor",U2:"mcu",U3:"regulator",J1:"header"}[ref]??
       (ref.startsWith("SW")?"button":undefined));
     parts.push({...pose,width:mm(b.x2-b.x1),height:mm(b.y2-b.y1),powerEntry:ref===entryRef,
+      ...Object.fromEntries(["operationArea","matingHeightMm","matingDirection"].filter(k=>source[k]!=null).map(k=>[k,source[k]])),
       role,value:source.value,mpn:source.ic,module:groups.get(ref),antenna:ref==="U2",
       footprint:f.name??source.footprint?.name??source.footprint??source.ic,group:groups.get(ref)});
     if(fixed.has(ref))locks.push(pose);
@@ -62,11 +63,12 @@ export function c3MmInput(design,geometry,placement,{locked={},constraints=place
       if(p.layer===12&&!drill)limitations.push({id,code:"missingDrill"});
       const circle=["ELLIPSE","ROUND","CIRCLE"].includes(p.shape)&&p.width===p.height;
       if(p.shape&&p.shape!=="RECT"&&!circle)limitations.push({id,code:"padEnvelope",shape:p.shape});
-      if(p.hole?.height&&p.hole.height!==drill)limitations.push({id,code:"slottedHole"});
+      const slot=p.hole?.height&&p.hole.height!==drill;
+      if(slot)limitations.push({id,code:"slottedHole"});
       pads.push({id,ref,pin,net:!net||net==="NC"?"NC_"+id:net,...absolute(p.at),
         angle:((angle+(p.angle??0))%360+360)%360,width:mm(p.width),height:mm(p.height),
         shape:circle?"circle":"rect",layer:p.layer===12?1:p.layer??1,
-        ...(drill>0?{drill:mm(drill),plated:true,throughHole:true,layers:[1,2]}:{})});
+        ...(drill>0?{drill:mm(drill),...(slot?{drillHeight:mm(p.hole.height)}:{}),plated:true,throughHole:true,layers:[1,2]}:{})});
     }
   }
   const returns=pads.filter(p=>p.ref===entryRef&&p.net==="GND"&&
@@ -81,8 +83,8 @@ export function c3MmInput(design,geometry,placement,{locked={},constraints=place
     minDrill:mm(12),minAnnular:mm(6),viaDiameter:mm(24),viaDrill:mm(12),maxDiagonalMm:3,
     locks,expectedRefs:design.parts.map(p=>p.id),powerEntryRef:entryRef,
     planes:{GND:{anchor:entry.id,layers:[1,2],minNeck:mm(10)}},forbidPlaneTracks:true,
-    routeKeepouts:[{ref:"ANT",x:(x+u)/2,y:(y+v)/2,width:u-x,height:v-y,angle:0}],
-    copperKeepouts:[{layers:[1,2],outer:[[x,y],[u,y],[u,v],[x,v]]}],
+    routeKeepouts:[{ref:"ANT",owner:"U2",x:(x+u)/2,y:(y+v)/2,width:u-x,height:v-y,angle:0}],
+    copperKeepouts:[{owner:"U2",layers:[1,2],outer:[[x,y],[u,y],[u,v],[x,v]]}],
     netRules:{BOOT:{kind:"signal"},...constraints.netRules},thermalPairs:constraints.thermalPairs??[],
     access:constraints.access??[],alignmentGroups:constraints.alignmentGroups??[],criticalPairs:constraints.criticalPairs??[],
     highSpeed:constraints.highSpeed??[],differentialPairs:constraints.differentialPairs??[],supplies:constraints.supplies??[]};
@@ -97,12 +99,15 @@ export function c3MmInput(design,geometry,placement,{locked={},constraints=place
   }
   // Same mechanical constraint as c3-placement compact USB anchor.
   const compactTrial=constraints.compactTrial===true&&design.name==="C3Climate";
+  const usb=placement.place.J2??[],side=({0:"top",90:"right",180:"bottom",270:"left"})[usb[2]];
+  const depth={top:usb[1],right:design.board.width-usb[0],bottom:design.board.height-usb[1],left:usb[0]}[side];
   if(entryRef==="J2" && byRef.get(entryRef).lcsc==="C165948" &&
     (compactTrial||design.board.width===1600 && design.board.height===1350) &&
-    placement.place.J2[1]===180.5&&placement.place.J2[2]===0)
-    rules.bodyOverhangs=[{ref:entryRef,side:"top",angle:0,maxMm:mm(26),
+    Math.abs(depth-180.5)<1e-6)
+    rules.bodyOverhangs=[{ref:entryRef,side,angle:usb[2],maxMm:mm(26),
       minPadEdgeMm:mm(12),source:"c3-placement.mjs compact C165948"}];
   if(compactTrial||design.name==="C3Climate" && design.board.width===1600 && design.board.height===1350){
+    rules.layoutVersion=3;
     const centers=constraints.mountCentersMm??[[11.85,3.2],[28.79,3.2],[5,31.09],[35.64,31.09]];
     if(centers.length!==4)throw Error("需要四个螺柱孔");
     board.holes=centers.map(([x,y],i)=>({ref:"H"+(i+1),x,y,drill:2.2,plated:false}));

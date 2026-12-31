@@ -79,15 +79,32 @@ function quadrants(face,w,h) {
   return {occupied,free,balance:Math.max(0,Math.round(100*(1-imbalance)))}
 }
 
-export function topOverhang(p,rules,pads) {
-  const r=rules.bodyOverhangs?.find(v=>v.ref===p.ref && v.side==='top')
-  if (!r || !r.source || !positive(r.maxMm) || !positive(r.minPadEdgeMm) ||
-      r.angle!==p.angle || !rules.locks?.some(l=>l.ref===p.ref && l.angle===p.angle &&
-        l.layer===p.layer && Math.abs(l.x-p.x)<eps && Math.abs(l.y-p.y)<eps)) return null
+function margins(b,{width,height}){
+  return {left:b.left,top:b.top,right:width-b.right,bottom:height-b.bottom}
+}
+
+// Grant only one documented body exception. Copper always stays inside all four edges.
+export function edgeOverhang(p,rules,pads,frame) {
+  const entries=rules.bodyOverhangs?.filter(v=>v.ref===p.ref)
+  const locks=rules.locks?.filter(l=>l.ref===p.ref)
+  if(entries?.length!==1||locks?.length!==1||!positive(frame?.width)||!positive(frame?.height))return null
+  const [r]=entries,[l]=locks
+  if (!['left','top','right','bottom'].includes(r.side)||!id(r.source)||
+      !positive(r.maxMm)||!positive(r.minPadEdgeMm)||!num(r.angle)||r.angle!==p.angle||
+      l.angle!==p.angle||l.layer==null||l.layer!==p.layer||!point(p)||!point(l)||
+      Math.abs(l.x-p.x)>=eps||Math.abs(l.y-p.y)>=eps)return null
   const copper=pads?.filter(q=>q.ref===p.ref)
-  if (!copper?.length || copper.some(q=>!rect(q))) return null
-  const padEdge=Math.min(...copper.map(q=>box(q).top))
-  return padEdge+eps>=Math.max(r.minPadEdgeMm,rules.minEdge??0)?{...r,padEdge}:null
+  if (!copper?.length || copper.some(q=>!rect(q)||q.shape==='circle'&&q.width!==q.height))return null
+  const edges=copper.map(q=>margins(box(q.shape==='circle'?{...q,angle:0}:q),frame))
+  const padEdge=Math.min(...edges.map(e=>e[r.side]))
+  if(edges.some(e=>Math.min(...Object.values(e))+eps<(rules.minEdge??0)))return null
+  return padEdge+eps>=r.minPadEdgeMm?{...r,padEdge}:null
+}
+
+// Legacy callers supplied no board dimensions. Only the top edge is known.
+export function topOverhang(p,rules,pads) {
+  const allowance=edgeOverhang(p,rules,pads,{width:Number.MAX_VALUE,height:Number.MAX_VALUE})
+  return allowance?.side==='top'?allowance:null
 }
 
 function box(p) {
@@ -218,11 +235,12 @@ export function measurePlacement(board={},rules={}) {
     }
   }
   for (const p of bodies) if (frame) {
-    const allowance=topOverhang(p,rules,board.pads)
+    const allowance=edgeOverhang(p,rules,board.pads,board)
     if (allowance) {
-      const edge=Math.min(p.left,w-p.right,h-p.bottom)
-      measurements.edges.push({ref:p.ref,edge,top:p.top,allowance})
-      check('placement','edge',p,p.top,-allowance.maxMm,true,'外壳伸出超限','核对安装位置',true)
+      const {[allowance.side]:offset,...others}=margins(p,board)
+      const edge=Math.min(...Object.values(others))
+      measurements.edges.push({ref:p.ref,edge,[allowance.side]:offset,allowance})
+      check('placement','edge',p,offset,-allowance.maxMm,true,'外壳伸出超限','核对安装位置',true)
       check('placement','edge',p,edge,rules.minEdge??0,true,'板边净空不足','核对安装位置',true)
       continue
     }

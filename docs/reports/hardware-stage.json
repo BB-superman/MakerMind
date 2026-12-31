@@ -1,6 +1,6 @@
 {
-  "stage": "R6",
-  "state": "智能布局引擎 V3 与自适应板框",
+  "stage": "R7",
+  "state": "智能布线与铺铜引擎 V3",
   "sequence": [
     "H2",
     "H3",
@@ -195,6 +195,12 @@
       "AI 复评": {
         "file": "docs/reports/r5-review.md",
         "sha256": "882ac1f6e72a1d9edd13d27fec3afcd25bc06af7b8a8abdf84a9784afa1744b1"
+      }
+    },
+    "R6": {
+      "布局": {
+        "file": "docs/reports/r6-review.md",
+        "sha256": "1f7318ca92b3a8aa28e36a3f8026a1fece9a8235b9f17cc01ba7d0bd5869ad1b"
       }
     }
   },

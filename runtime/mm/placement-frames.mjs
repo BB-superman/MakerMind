@@ -2,7 +2,7 @@ import {shelfPack} from './placement-community.mjs'
 import {skillsDirectory} from './skills.mjs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-const {measurePlacement,topOverhang}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/measure-placement.mjs')))
+const {measurePlacement,edgeOverhang}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/measure-placement.mjs')))
 
 const eps=1e-8
 const positive=v=>Number.isFinite(v) && v>0
@@ -75,7 +75,7 @@ export function placementFrames(board={},rules={}) {
   const ports=new Map()
   for (const r of access) {
     if (!r || !byRef.has(r.ref) || !['left','top','right','bottom'].includes(r.side) ||
-      !positive(r.width) || !valid(r.depth) || r.depth+eps<edge || !Number.isFinite(r.angle)) return []
+      !positive(r.width) || !valid(r.depth) || !Number.isFinite(r.angle)) return []
     if (!ports.has(r.ref)) ports.set(r.ref,[])
     ports.get(r.ref).push(r)
   }
@@ -96,16 +96,26 @@ export function placementFrames(board={},rules={}) {
     if (!Number.isFinite(angle) || connectors.some(r=>Math.abs((r.angle-angle)%360)>eps)) return []
     const body={...p,x:lock?.x??p.x,y:lock?.y??p.y,angle,layer:lock?.layer??p.layer??1}
     const box=bounds(body)
-    minW=Math.max(minW,box.w+2*edge)
-    minH=Math.max(minH,box.h+2*edge)
+    // Copper coordinates belong to the supplied pose. Never borrow them
+    // to validate a different layer, angle or position imposed by a lock.
+    const allowed=lock&&edgeOverhang(p,rules,board.pads,{
+      width:Math.min(Number.MAX_VALUE,maxW),height:Math.min(Number.MAX_VALUE,maxH)})
+    const margin=side=>allowed?.side===side?-allowed.maxMm:edge
+    minW=Math.max(minW,box.w+margin('left')+margin('right'))
+    minH=Math.max(minH,box.h+margin('top')+margin('bottom'))
     if (lock) {
-      const allowed=topOverhang(body,rules,board.pads)
-      if (box.left<edge-eps || box.top<(allowed?-allowed.maxMm:edge)-eps) return []
-      minW=Math.max(minW,box.right+edge)
-      minH=Math.max(minH,box.bottom+edge)
+      if (box.left<margin('left')-eps || box.top<margin('top')-eps) return []
+      minW=Math.max(minW,box.right+margin('right'))
+      minH=Math.max(minH,box.bottom+margin('bottom'))
+      if(allowed)for(const pad of board.pads.filter(q=>q.ref===p.ref)){
+        const copper=bounds(pad.shape==='circle'?{...pad,angle:0}:pad)
+        minW=Math.max(minW,copper.right+Math.max(edge,allowed.side==='right'?allowed.minPadEdgeMm:0))
+        minH=Math.max(minH,copper.bottom+Math.max(edge,allowed.side==='bottom'?allowed.minPadEdgeMm:0))
+      }
       anchors.push(body)
     }
     for (const r of connectors) {
+      if(r.depth+eps<margin(r.side))return []
       const horizontal=['left','right'].includes(r.side)
       if (horizontal) minH=Math.max(minH,r.width)
       else minW=Math.max(minW,r.width)
@@ -118,7 +128,7 @@ export function placementFrames(board={},rules={}) {
       else if (r.side==='bottom') maxH=Math.min(maxH,box.bottom+r.depth)
       else if (box[r.side]>r.depth+eps) return []
     }
-    bodies.push({...body,...box})
+    bodies.push({...body,...box,overhang:!!allowed})
   }
   if (minW>maxW+eps || minH>maxH+eps) return []
   const faces=[...new Set(bodies.map(b=>b.layer))].map(layer=>{
@@ -126,14 +136,15 @@ export function placementFrames(board={},rules={}) {
     const excluded=zones.filter(z=>z.layer==null || z.layer===layer).sort((a,b)=>a.top-b.top)
     // Only the two tallest axis-aligned bodies at each width matter for pair tests.
     const byWidth=new Map()
-    for (const b of group) if (b.angle%90===0) {
+    for (const b of group) if (b.angle%90===0&&!b.overhang) {
       const tallest=byWidth.get(b.w)??[]
       tallest.push(b)
       tallest.sort((a,b)=>b.h-a.h)
       byWidth.set(b.w,tallest.slice(0,2))
     }
     const pairs=[...byWidth.values()].flat()
-    return {group,pairs,excluded,occupied:group.reduce((s,b)=>s+area(b),0),
+    return {group,pairs,excluded,occupied:group.reduce((s,b)=>s+(b.overhang?0:area(b)),0),
+      exceptions:group.filter(b=>b.overhang),
       padded:group.reduce((s,b)=>s+(b.w+gap)*(b.h+gap),0)}
   })
   const fixedRules={locks,bodyOverhangs:rules.bodyOverhangs,minEdge:edge,minClearance:gap,keepouts,access:access.filter(r=>locked.has(r.ref))}
@@ -145,8 +156,11 @@ export function placementFrames(board={},rules={}) {
     if (frames.has(key)) return
     const w=width-2*edge,h=height-2*edge
     for (const f of faces) {
-      if (f.occupied>width*height*maxDensity+eps ||
-        f.occupied>w*h-reserved(f.excluded,width,height,edge)+eps) return
+      const clipped=margin=>f.exceptions.reduce((sum,b)=>sum+
+        Math.max(0,Math.min(width-margin,b.right)-Math.max(margin,b.left))*
+        Math.max(0,Math.min(height-margin,b.bottom)-Math.max(margin,b.top)),0)
+      if (f.occupied+clipped(0)>width*height*maxDensity+eps ||
+        f.occupied+clipped(edge)>w*h-reserved(f.excluded,width,height,edge)+eps) return
       if (f.excluded.length && f.group.some(b=>!locked.has(b.ref) && !fits(b,f.excluded,width,height,edge))) return
       // Two rectangular envelopes must be separable along at least one axis.
       for (let i=1;i<f.pairs.length;i++) {

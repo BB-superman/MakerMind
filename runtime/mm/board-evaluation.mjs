@@ -1,6 +1,7 @@
 import {createHash} from "node:crypto";
 import {rateEngineering} from "./evaluation-v3.mjs";
 import {arrayReview} from "./placement-community.mjs";
+import {measureSymmetry} from "./placement-symmetry.mjs";
 import {spawnSync} from "node:child_process";
 import {existsSync} from "node:fs";
 import {join} from "node:path";
@@ -115,6 +116,12 @@ export function evaluateBoard({id,board,reference,stage,evidence={}}){
    metrics:metrics.visual==null?{}:{visual:Math.max(0,metrics.visual-penalty)},
    issues:review.issues.map(i=>({...i,source:"visual",severity:"quality",required:i.limit,
     reason:"阵列行列、节距或对称性偏差",repair:"保留锁定、引脚距离和装配空间后调整排列"}))};
+ });
+ if(rules.layoutVersion===3||rules.mirrorGroups?.length)run("symmetry",()=>{
+  const review=measureSymmetry(board,rules);
+  return {measurements:review.rows,
+   metrics:metrics.visual==null?{}:{visual:Math.max(0,metrics.visual-2*review.cost)},
+   issues:review.issues.map(i=>({...i,source:"visual/symmetry",reason:"局部对称、边距或空间分布待优化"}))};
  });
  const {pours,returnPaths,impedance,...bare}=board;
  if(post&&copper&&!copper.issues.length&&bound(evidence.returnPaths))bare.returnPaths=evidence.returnPaths.rows;

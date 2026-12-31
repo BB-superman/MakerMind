@@ -3,6 +3,7 @@ import {existsSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from "node:
 import {join} from "node:path";
 import {generateCandidates} from "./placement-v2.mjs";
 import {placeC3} from "./c3-placement.mjs";
+import {selectClimateFrame} from "./c3-frame-search.mjs";
 import {createRequire} from "node:module";
 import {escapeReview,nativePadReview} from "./c3-escape-review.mjs";
 import {c3Digest,c3MmInput,c3MilOutput,c3RouteSource,c3AntennaConflicts} from "./c3-mm-adapter.mjs";
@@ -43,17 +44,30 @@ export async function buildC3Placement(service,src,options={}){
   const design=read("design"),geometry=read("geometry");
   if(!read("verification").verified||design.name!=="C3Climate")
     throw Error("Expected verified C3 schematic");
-  if(!options.candidateId&&options.compact&&!Object.keys(options.locked??{}).length)
-    Object.assign(design.board,{width:1600,height:1350});
+  const pcb=join(src,design.name+".eprj3","pcb","PCB1.epcb2");
+  const measured=existsSync(pcb)?bindC3Copper(geometry,readC3PadShapes(pcb)):geometry;
+  const seed={place:Object.fromEntries(geometry.footprints.map(f=>[f.ref,[0,0,0]]))};
+  const frames=selectClimateFrame(design,measured,seed,options);
+  const c=options.constraints??{};
+  if(!frames.best&&(frames.trials.length||c.fixedSize||c.usbSide||c.buttonSide||c.maxWidth||c.maxHeight)){
+    mkdirSync(service.root,{recursive:true});
+    const evidence=join(mkdtempSync(join(service.root,"c3-frame-")),"frame-search.json");
+    writeFileSync(evidence,JSON.stringify({constraints:c,trials:frames.trials,productionEligible:false}));
+    throw Object.assign(Error("没有满足约束的板框，已保留诊断 "+evidence),{evidence});
+  }
+  if(frames.best){
+    design.board=frames.best.board;
+    options={...options,constraints:frames.best.placement.constraints};
+  }
   const candidates=options.candidateId?generateCandidates(design,geometry,options):null;
-  let result=candidates?candidates.find(c=>c.id===options.candidateId):placeC3(design,geometry,options);
+  let result=frames.best?.placement??(candidates?candidates.find(c=>c.id===options.candidateId):placeC3(design,geometry,options));
   if(!result)throw Error("Unknown placement candidate "+options.candidateId);
   if(candidates)design.board=result.board;
   result.escapeReview=escapeReview(geometry);
   mkdirSync(service.root,{recursive:true});
   const work=mkdtempSync(join(service.root,"c3-placed-"));
   const {runPcbLoop}=await import("./pcb-loop.mjs");
-  const pcb=join(src,design.name+".eprj3","pcb","PCB1.epcb2");
+  if(frames.trials.length)writeFileSync(join(work,"frame-search.json"),JSON.stringify({selected:frames.best?.row,trials:frames.trials},null,2));
   const attempt=runC3Candidate(design,geometry,result,work,
     {...options,nativePcb:existsSync(pcb)?pcb:undefined},runPcbLoop);
   result=attempt.placement;

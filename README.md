@@ -1,77 +1,47 @@
-![MakerMind 造物者 · 赋形于未有](docs/assets/makermind-cover.jpg)
+![MakerMind · 造物者 · 赋形于未有](docs/assets/makermind-cover.jpg)
 
-<h1 align="center">MakerMind 造物者</h1>
+<h1 align="center">MakerMind · 造物者</h1>
+<p align="center"><strong>面向创造者的 AI 原生硬件开发平台。</strong><br>
+用自然语言设计硬件，让电路、结构与程序协同开发。</p>
 
-<p align="center"><strong>一句话建工程，一段对话改设计。</strong></p>
-<p align="center">面向创客与小型研发团队的 Windows AI 硬件开发工作台。<br>
-用自然语言生成可编辑的嘉立创 EDA 工程，在同一版本上核对电路、外壳与固件。</p>
+<p align="center"><a href="docs/QUICKSTART.md">快速开始</a>　·　<a href="docs/FEATURES.md">功能总览</a>　·　<a href="docs/README.md">使用文档</a>　·　<a href="ROADMAP.md">开发路线</a>　·　<a href="docs/GALLERY.md">功能图册</a></p>
+<p align="center">Windows x64　/　嘉立创 EDA 专业版　/　开发预览 · 安装包待发布　/　<a href="README.en.md">English</a></p>
 
-<p align="center">
-  <a href="#对话式设计">对话式设计</a>　·　
-  <a href="#跨专业协同">跨专业协同</a>　·　
-  <a href="#工程检查与交付">工程检查与交付</a>　·　
-  <a href="#开始使用">开始使用</a>　·　
-  <a href="https://github.com/BB-superman/MakerMind/issues">反馈问题</a>
-</p>
+[![工作台 · 工程导航、原理图、检查与 AI 对话](docs/assets/product/workbench.png)](docs/GALLERY.md)
 
-## 对话式设计
+工作台实拍来自脱敏、调色后的测试工程。下方海报使用客户端组件和模拟数据。
 
-### 说出需求，拿到能继续编辑的工程
+| [说出想法，整理成图纸](docs/guides/first-project.md) | [对着当前图纸提问](docs/guides/ai-chat.md) |
+| --- | --- |
+| [![说出想法，整理成图纸](docs/assets/product/poster-intent.jpg)](docs/assets/product/poster-intent.jpg) | [![对着当前图纸提问](docs/assets/product/poster-inspect.jpg)](docs/assets/product/poster-inspect.jpg) |
+| 从用途和供电开始。逐项确认需求卡后，用已支持的电路模块生成能在嘉立创继续编辑的工程。 | 选中图页，问一个引脚连到了哪里。AI 可以结合器件清单和连接记录解释信号路径。 |
 
-描述设备用途、供电方式、接口和尺寸限制。AI 把这些信息整理成一张**可编辑的需求卡**，你可以补充规格、调整参数，再确认生成。
+| [逐项决定改什么](docs/guides/editing.md) | [让外壳和固件跟上电路改版](docs/guides/verification.md) |
+| --- | --- |
+| [![逐项决定改什么](docs/assets/product/poster-revision.jpg)](docs/assets/product/poster-revision.jpg) | [![让外壳和固件跟上电路改版](docs/assets/product/poster-integrate.jpg)](docs/assets/product/poster-integrate.jpg) |
+| 锁定要保留的位置，核对器件显示值或坐标的前后差异。确认后在副本执行，随时回看检查点。 | 在适配模板中，用同一版板框和器件坐标定位开孔，按引脚映射核对固件信号。 |
 
-MakerMind 组合已支持的标准电路模块，生成嘉立创 EDA 专业版可打开的 `.eprj3` 工程。重新打开工程后，工作台会读取实际连接，逐项核对端口、网络和引脚。后续讨论沿用当前工程的需求和版本记录。
+| [在打样前找到疑点](docs/guides/verification.md) | [按任务选择模型](docs/guides/models.md) |
+| --- | --- |
+| [![在打样前找到疑点](docs/assets/product/poster-verify.jpg)](docs/assets/product/poster-verify.jpg) | [![按任务选择模型](docs/assets/product/poster-models.jpg)](docs/assets/product/poster-models.jpg) |
+| 比对电路图和印制电路板（PCB）的连接。分压与阻容电路还可用固定仿真测试台核对手算结果。 | 接入自己的模型服务，分别测试对话和工具调用，再在对话中切换已启用的模型。 |
 
-### 打开已有设计，让 AI 对着图纸回答
+## 从想法到工程交付
 
-从嘉立创工作区或本地工程库打开项目。左侧选中图页，中间查看原理图或 PCB，右侧直接提问。AI 可以读取工程网表、器件清单和检查结果，帮你追踪信号连接，定位原理图与 PCB 之间的差异。
-
-切换到**只讨论**，就能先比较方案、查阅器件资料，聊天中的工程写入会随之关闭。
-
-### 锁定要保留的器件，再审阅 AI 的改动
-
-在已有工程中，AI 可以提议修改原理图器件显示值、移动 PCB 器件。你可以把多项操作放在一起审阅，逐项对比原值、新值和位置变化。与锁定条件冲突的提案会被拦截。
-
-确认后，MakerMind 在**工程副本**上执行，逐项读取实际结果并与提案比对。任务中断后可以继续，也可以从检查点恢复到改动前的版本。
-
-## 跨专业协同
-
-**让外壳开孔和固件引脚都跟着同一版 PCB 走。** MakerMind 将板框、器件坐标、引脚和网络保存为一个工程版本。结构和固件工具从这份记录读取设计数据，改版时可以直接对照差异。
-
-| 专业 | MakerMind 能做什么 | 你能拿到什么 |
-| --- | --- | --- |
-| **电路** | 比对原理图与 PCB，检查器件、焊盘和网络是否一致，标出锁定对象的变化 | 工程版本快照、差异清单 |
-| **结构** | 按板框和器件坐标生成上下壳、固定柱与开孔，重新读取模型核对尺寸，检查开孔与固定柱干涉 | STEP、STL、尺寸核对结果 |
-| **固件** | 根据已配置的引脚映射生成引脚定义，核对固件信号与 PCB 网络，按需调用 PlatformIO 编译 | 引脚定义、编译日志和固件文件 |
-
-当前结构生成和固件编译适用于已适配的模板。工作台会分别记录编译与实板验证状态。[查看支持范围](docs/reports/35-M8-跨专业版本结构与固件协同.md)
-
-## 工程检查与交付
-
-- **从 BOM 定位到图纸。** 按料号归并物料，筛查缺失料号和不装配项。选中物料即可在 EDA 中高亮对应器件，对照已导入的数据手册核查封装、引脚和耐压。[器件与物料](docs/reports/31-M4-BOM数据手册证据与交叉高亮.md)
-- **从报错追到具体对象。** 汇总嘉立创 DRC 结果和跨图页检查，定位重复位号、单端网络、焊盘网络不一致等问题。每条记录附带位置、判断依据和修复建议。[工程体检](docs/reports/28-M0-M1全工程读取与体检.md)
-- **用仿真核对计算。** 内置 ngspice 直流、交流和瞬态固定测试台。输入参数后，可并排查看仿真值、手算值和误差。[仿真范围](docs/reports/34-M7-ngspice固定测试台与手算对照.md)
-- **把审查结果随版本交付。** 记录问题处理状态和审查意见，按检查结果生成本地发布包，汇集 BOM、网表、截图和检查报告，并列出仍需验证的项目。[审查与发布](docs/reports/32-M5检查流水线本地签核与发布包.md)
-
-## 开始使用
-
-**Windows x64 · 嘉立创 EDA 专业版**
-
-1. **连接工程。** 在「设置 → 嘉立创 EDA」确认客户端和登录状态，选择工作区工程或导入本地 `.eprj3`。
-2. **接入模型。** 在「设置 → 模型」配置兼容的模型服务，或从本机 CC Switch 导入配置。可以在对话中切换已启用的模型。
-3. **开始设计。** 从首页描述新需求，或在已打开的工程中提问。需要改动时，查看变更提案并确认执行范围。
-
-<details>
-<summary>从源码构建 Windows 客户端</summary>
-
-桌面端使用 Electron。构建前准备 Node.js 24 x64、pnpm 和 `local-data/Install/MakerMind-0.2/resources` 下的运行时资源。该目录未随 Git 分发，单独克隆仓库仍需补齐这些文件。构建脚本会重新生成 `dist/MakerMind-0.2`。
-
-```powershell
-.\build.ps1
+```mermaid
+flowchart LR
+    A[描述想法] --> B[确认需求] --> C[生成工程] --> D[对话改版] --> E[检查与仿真] --> F[整理交付资料]
+    E --> D
 ```
 
-[构建脚本](build.ps1) · [项目索引](PROJECT-INDEX.md) · [第三方依赖与许可证](docs/第三方依赖与许可证清单.md)
+[提问](docs/guides/ai-chat.md) · [需求卡](docs/guides/first-project.md) · [模块生成](docs/guides/first-project.md) · [副本改版](docs/guides/editing.md) · [检查与仿真](docs/guides/verification.md) · [交付资料](docs/guides/recovery.md)
 
-</details>
+工程生成受模块库限制。交付资料记录已完成的检查和待验证项，投产前仍需工程审查与实物测试。
 
-**项目方案书 V4.1**　[PDF](docs/proposals/MakerMind-项目方案书-V4.1-产品与开发流程.pdf) · [Word](docs/proposals/MakerMind-项目方案书-V4.1-产品与开发流程.docx)
+## 快速开始
+
+1. [查看获取方式与环境要求](docs/INSTALL.md)，准备 Windows x64 和嘉立创 EDA 专业版。
+2. [连接 AI 模型](docs/guides/models.md)，确认能发送消息和调用工具。
+3. [新建或打开工程](docs/guides/first-project.md)，第一次可以先选「只讨论」。
+
+[常见问题](docs/FAQ.md) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/BB-superman/MakerMind/issues/new/choose)

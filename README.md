@@ -1,4 +1,58 @@
-# MakerMind 0.2 · Windows 硬件工作台
+![MakerMind 造物者 · 赋形于未有 · Windows x64](docs/assets/makermind-cover.png)
+
+# MakerMind 造物者
+
+**在嘉立创 EDA 工程里，和 AI 一起读电路、审改动、验结果。**
+
+MakerMind 是面向 Windows x64 的硬件开发工作台。打开已有的 `.eprj3`，对照原理图和 PCB 提问。需要改动时，先看提案，再在副本里执行，最后回读工程核对结果。
+
+[复现三个案例](docs/06-最终案例复现.md) · [查看工程实测](docs/reports/38-real-projects.md) · [本地构建](#本地构建) · [反馈问题](https://github.com/BB-superman/MakerMind/issues)
+
+## 从封面这只滤波器开始
+
+> R1 是 1 kΩ，C1 是 100 nF。这个低通滤波器的截止频率是多少？能用仿真核对吗？
+
+按公式 `fc = 1 / (2πRC)`，截止频率约为 **1.59 kHz**。在这个频率上，ngspice 测得幅值比 **0.7071068**、相位 **−45°**。你可以用仓库里的固定测试台复现，再对照手算结果。
+
+| 案例 | 可以核对什么 | 证据 |
+| --- | --- | --- |
+| 电阻分压器 | 10 V 输入，10 kΩ 与 20 kΩ 串联，输出约 6.667 V | [仿真与手算](docs/reports/34-M7-ngspice固定测试台与手算对照.md) |
+| RC 低通 | 从官方配方生成工程，检查器件参数、三个网络和截止点响应 | [参数与复现命令](docs/06-最终案例复现.md) |
+| 温湿度计 | 从 PCB 对照外壳按键开孔，核对 STEP 回读偏差和固件编译结果 | [结构与固件验证](docs/reports/35-M8-跨专业版本结构与固件协同.md) |
+
+温湿度计案例已完成固件编译，尚待烧录上板和制造导出验证。三个案例的验证范围见[交付报告](docs/reports/36-M9-最终案例与交付.md)。
+
+## AI 改过工程，怎么确认改对了？
+
+1. **定位问题。** 打开工程体检，从重复位号、单端网络或焊盘网络差异追到具体对象。[体检规则](docs/reports/28-M0-M1全工程读取与体检.md)
+2. **审阅提案。** 查看变更前后的参数和位置，确认后在副本中执行。检查点记录改动前的状态。[变更与恢复](docs/reports/29-M2多步受控变更与检查点恢复.md)
+3. **回读验证。** 在一次修改 R1 阻值、移动 R2 的测试中，第一步后取消，再继续，最后重复应用。累计写入次数为 **1 → 2 → 2**。恢复检查点后，副本指纹与基线一致。[测试记录](docs/reports/38-real-projects.md)
+
+## 在本机复现
+
+准备 Windows x64、Node.js 24 x64 和[案例所需的 ngspice 47](docs/06-最终案例复现.md)。在仓库根目录运行以下命令，脚本会在新目录中生成三个样例工程并运行分压和 RC 仿真。
+
+```powershell
+$demoDir = "local-data/demo-" + [guid]::NewGuid().ToString('N')
+node scripts/demo-m9.mjs --output $demoDir
+```
+
+查看输出中两项仿真的 `measured` 和 `hand`。要核对工程图页，用嘉立创 EDA 专业版打开生成的 `.eprj3`，或在已配置的 MakerMind 工程库中扫描该目录。固件编译和外壳验证需要[另行运行](docs/06-最终案例复现.md)。
+
+## 本地构建
+
+桌面端使用 Electron。构建前准备 Node.js 24 x64、pnpm 和 `local-data/Install/MakerMind-0.2/resources` 下的运行时资源。该目录未随 Git 分发，单独克隆仓库仍需补齐这些文件。构建脚本会重新生成 `dist/MakerMind-0.2`。
+
+```powershell
+.\build.ps1
+```
+
+[构建脚本](build.ps1) · [项目索引](PROJECT-INDEX.md) · [第三方依赖与许可证](docs/第三方依赖与许可证清单.md)
+
+## 工程档案
+
+<details>
+<summary>展开历史版本的能力、限制与验收资料</summary>
 
 ## M10 工程导航验证版 · 2026-12-29
 
@@ -102,17 +156,6 @@ MakerMind 已从通用代码工作台适配为嘉立创 EDA 工程与 AI 对话�
 - 工程体检首版是本地结构规则与官方 DRC 的只读桥接，不替代嘉立创完整规则配置，也不做自动修复。4.1.140 的 `sch_Drc` 与 `pcb_Drc` 仍属官方 Beta 接口；返回失败时界面如实显示，不会把未运行或受限能力标成通过。
 - `sch_Netlist.getNetlist()` 在本机 4.1.140 可返回完整 JSON v2，但官方扩展开发资料把它标为旧入口。迁移到 `sch_ManufactureData.getNetlistFile()` 前需要独立工程验证。
 
-## 本地构建
-
-项目源码位于 `desktop/` 和 `runtime/mm/`。当前验证构建位于可重新生成的 `desktop/out/`；正式安装包由 `build.ps1` 创建到 `dist/`。`upstream/electron.zip` 仅作为离线 Electron 构建缓存保留。
-
-```powershell
-.\build.ps1
-node --test runtime/mm/test.mjs
-```
-
-构建会复用已准备的 Electron 文件、桌面依赖以及 `local-data/Install/` 下的运行时资源。修改桌面页面后，应运行对应的类型检查与组件验证，再打包并启动 MakerMind 复核。不要从构建产物反向修改正式源码。
-
 ## 目录边界
 
 - `desktop/`：MakerMind 桌面端完整源码，当前上游基线仍为 ORCA 1.4.316。
@@ -170,6 +213,7 @@ node --test runtime/mm/test.mjs
 - [M9 最终案例复现说明](docs/06-最终案例复现.md)
 - [交接说明](HANDOFF.md)
 - [第三方依赖与许可证清单](docs/第三方依赖与许可证清单.md)
-- [M9 证据演示视频](docs/media/makermind-m9-demo.webm) · [海报](docs/media/makermind-m9-demo-poster.png)
 - [嘉立创 EDA 界面与工程模型适配方案](docs/proposals/MakerMind-V0.3-嘉立创EDA界面与工程模型适配方案.md)
 - 第三方版权与许可证资料位于 `third_party/` 和相关资源目录。
+
+</details>

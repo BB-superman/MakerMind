@@ -61,3 +61,14 @@ test('sensor isolation, antenna clearance and cancellation',()=>{
  }
  assert.throws(()=>generateCandidates(b,r,{signal:AbortSignal.abort()}),{name:'AbortError'})
 })
+
+test('refinement cannot move a filter away, even inside the nominal limit',async()=>{
+ const {preservesFilterDistances}=await import('./placement-search.mjs')
+ const b=sample('C1','U1'), next=structuredClone(b)
+ next.pads[0].x+=1
+ const pairs=[{kind:'filter',a:{ref:'C1',pin:'1'},b:{ref:'U1',pin:'1'},maxDistance:4}]
+ assert.equal(preservesFilterDistances(b,next,pairs),false)
+ assert.equal(preservesFilterDistances(next,b,pairs),true)
+ next.pads.pop()
+ assert.equal(preservesFilterDistances(b,next,pairs),false)
+})

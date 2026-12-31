@@ -218,7 +218,8 @@ export function measurePlacement(board={},rules={}) {
     if (!sameFace(a,b)) continue
     if (local && distance(a,b)<=rules.congestionRadius+eps) {counts[i]++;counts[j]++}
     const lower = Math.max(a.left-b.right,b.left-a.right,a.top-b.bottom,b.top-a.bottom)
-    const limit = valid(rules.minClearance)?rules.minClearance:0
+    const limit = Math.max(valid(rules.minClearance)?rules.minClearance:0,
+      valid(rules.minAssembly)?rules.minAssembly:0)
     if (lower>Math.max(limit,measurements.closest?.gap??Infinity)) continue
     const d=gap(a,b)
     if (!measurements.closest || d<measurements.closest.gap) measurements.closest={a:a.ref,b:b.ref,gap:d}
@@ -343,13 +344,15 @@ export function measurePlacement(board={},rules={}) {
       (g.pitch!==undefined && !positive(g.pitch)) || (g.angle!==undefined && !num(g.angle))) {
       unknown('visual','alignment_group'); continue
     }
-    const axis=g.axis, cross=axis==='x'?'y':'x'
+    const span=k=>Math.max(...ps.map(p=>p[k]))-Math.min(...ps.map(p=>p[k]))
+    const axis=g.autoAxis?(span('x')>=span('y')?'x':'y'):g.axis, cross=axis==='x'?'y':'x'
     ps.sort((a,b)=>a[axis]-b[axis])
     const base=Math.min(...ps.map(p=>p[cross]))
     for (const [i,p] of ps.entries()) {
       const offset=p[cross]-base
       const pitch=i?p[axis]-ps[i-1][axis]:null
       measurements.alignment.push({ref:p.ref,offset,pitch})
+      if(g.adjacent && g.angle===undefined) check('visual','angle',p,angleDiff(p.angle??0,ps[0].angle??0),0,false,'组内方向不一致','电气允许时统一方向')
       if (p.layer!==ps[0].layer) issue('visual','group_layer','quality',p,p.layer,ps[0].layer,'组内跨面','统一安装面')
       check('visual','alignment',p,offset,g.tolerance,false,'器件未对齐','对齐行列')
       if (i && g.pitch!==undefined) check('visual','pitch',p,Math.abs(pitch-g.pitch),g.tolerance,false,'间距偏离','按指定节距排列')

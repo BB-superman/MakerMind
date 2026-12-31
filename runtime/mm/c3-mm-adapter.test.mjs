@@ -154,3 +154,18 @@ test("actual fill polygons, plated contact and unique power anchor required for 
   assert.equal(checkSavedCopper(input).verified,false);
 });
 
+
+test("compact climate mounting geometry is part of fixed inventory and excludes copper",async()=>{
+  const {design,geometry,placement}=fixture()
+  Object.assign(design.board,{width:1600,height:1350})
+  const {board,rules}=c3MmInput(design,geometry,placement)
+  assert.equal(board.holes.length,4)
+  assert.ok(board.holes.every(h=>h.drill===2.2&&h.plated===false))
+  assert.equal(rules.keepouts.filter(k=>k.kind==="standoff").length,4)
+  assert.equal(rules.copperKeepouts.length,5)
+  const {scoringReference}=await import("./board-evaluation.mjs")
+  const original=scoringReference(board,rules)
+  board.holes.pop()
+  assert.notDeepEqual(scoringReference(board,rules).inventory,original.inventory)
+  assert.throws(()=>c3MmInput(design,geometry,placement,{constraints:{mountCentersMm:Array(4).fill([4,4])}}),/净空冲突/)
+})

@@ -55,6 +55,7 @@ export function generatePlacements(board,input={},options={}){
  const thermal=new Map(thermalPairs.map(p=>[key(p.a,p.b),p.minDistance]))
  const soft=new Set(softHeatPairs.map(p=>key(p.a,p.b)))
  const services=[...graph.services,...criticalPairs]
+ const filters=criticalPairs.filter(s=>s.kind==="filter").map(s=>s.a.ref)
  const groups=new Map(alignmentGroups.flatMap(g=>g.refs.map(r=>[r,g])))
  const budget={frameLimit,limit,grid}
  const fail=reason=>Object.keys(profiles).map(id=>({id,budget,feasible:false,reason,board:null}))
@@ -91,7 +92,8 @@ export function generatePlacements(board,input={},options={}){
    const rank=locked.has(p.ref)?5:ports.has(p.ref)?4:
     rules.intent.heatSources.includes(p.ref)||['ic','mcu','display','sensor'].includes(graph.roles[p.ref])?3:
     services.some(s=>s.a.ref===p.ref||s.b.ref===p.ref)?2:1
-   const cost=rank*1e6+p.width*p.height+order.reduce((s,q)=>s+(links.get(key(p.ref,q.ref))??0),0)
+   const index=filters.indexOf(p.ref)
+   const cost=rank*1e6+(index<0?0:10000-index*100)+p.width*p.height+order.reduce((s,q)=>s+(links.get(key(p.ref,q.ref))??0),0)
    if(cost>value){best=p;value=cost}
   }
   pending.delete(best);order.push(best)
@@ -119,10 +121,17 @@ export function generatePlacements(board,input={},options={}){
    const k=key(p.ref,q.part.ref),d=dist(p,q.part)
    cost+=d*((links.get(k)??0)+(graph.modules[p.ref]===graph.modules[q.part.ref] ? .5 : 0))
    if(soft.has(k))cost+=100/(d+.1)
+   if(rules.balanceSpacingMm && !filters.includes(p.ref) && !group?.refs.includes(q.part.ref)){
+    const spacing=Math.max(0,gap(i.box,q.box))
+    cost+=Math.max(0,1-spacing/rules.balanceSpacingMm)**2*6
+   }
    if(group?.refs.includes(q.part.ref)){
+    if(group.adjacent)cost+=w.align*(Math.max(0,gap(i.box,q.box)-clearance)*5+
+     (p.angle===q.part.angle?0:10))
     const cross=group.axis==='x'?'y':'x'
     const pitch=group.pitch*Math.abs(group.refs.indexOf(p.ref)-group.refs.indexOf(q.part.ref))
-    cost+=w.align*(Math.abs(p[cross]-q.part[cross])*8+(p.angle===q.part.angle?0:3)+
+    const offset=group.autoAxis?Math.min(Math.abs(p.x-q.part.x),Math.abs(p.y-q.part.y)):Math.abs(p[cross]-q.part[cross])
+    cost+=w.align*(offset*8+(p.angle===q.part.angle?0:3)+
      (pitch?Math.abs(d-pitch)*5:0))
    }
    if(same(p,q.part))cost+=w.channel/(.1+Math.max(0,gap(i.box,q.box)))
@@ -135,7 +144,7 @@ export function generatePlacements(board,input={},options={}){
    const x=pin(i,a.pin),y=pin(other,b.pin)
    if(!x||!y)continue
    const d=dist(x,y)
-   cost+=d*w.pin*3+Math.max(0,d-(s.maxDistance??Infinity))*1000
+   cost+=d*(s.kind==="filter"?100:w.pin*3)+Math.max(0,d-(s.maxDistance??Infinity))*1000
   }
   return cost
  }
@@ -150,6 +159,8 @@ export function generatePlacements(board,input={},options={}){
   const item=entry(part,pads),others=entries(b).filter(i=>i.part.ref!==ref)
   if(!valid(item,others,b))return null
   const next=assemble(b,[...others,item])
+  // Aesthetic and congestion refinements must not push a filter away from its pin.
+  if(!preservesFilterDistances(b,next,criticalPairs))return null
   return acceptable(next)?next:null
  }
  function place(f,w){
@@ -174,11 +185,26 @@ export function generatePlacements(board,input={},options={}){
       const offset=(group.refs.indexOf(p.ref)-(group.refs.length-1)/2)*group.pitch
       points.push([f.width/2+(group.axis==='x'?offset:0),f.height/2+(group.axis==='y'?offset:0)])
      }
+     if(rules.mountingHoles){
+      const xs=[x0,x1],ys=[y0,y1]
+      for(const j of [...placed,...zones]){
+       const d=zones.includes(j)?0:clearance
+       xs.push(j.box.left-d-box.right,j.box.right+d-box.left)
+       ys.push(j.box.top-d-box.bottom,j.box.bottom+d-box.top)
+      }
+      const rows=[...new Set(ys)].filter(v=>v>=y0-eps&&v<=y1+eps)
+      for(const u of new Set(xs))if(u>=x0-eps&&u<=x1+eps)
+       for(const v of rows)points.push([u,v])
+     }
      for(const j of placed){
       const {x,y,ref}=j.part
       const pad=clearance+(w.channel>1?(rules.minWidth??0)+minClearance:0)
       points.push([j.box.left-pad-box.right,y],[j.box.right+pad-box.left,y],
        [x,j.box.top-pad-box.bottom],[x,j.box.bottom+pad-box.top])
+      if(group?.adjacent&&group.refs.includes(ref)){
+       if(group.autoAxis||group.axis==='x')points.push([j.box.left-clearance-box.right,y],[j.box.right+clearance-box.left,y])
+       if(group.autoAxis||group.axis==='y')points.push([x,j.box.top-clearance-box.bottom],[x,j.box.bottom+clearance-box.top])
+      }
       if(group?.pitch&&group.refs.includes(ref)){
        const delta=group.pitch*(group.refs.indexOf(p.ref)-group.refs.indexOf(ref))
        points.push(group.axis==='x'?[x+delta,y]:[x,y+delta])
@@ -240,5 +266,15 @@ export function generatePlacements(board,input={},options={}){
   if(!best)return {id,feasible:false,budget,rejected,reason:'search_exhausted',board:null}
   const result=refinePlacement(best.board,rules,{move,score,limit,signal})
   return {id,feasible:true,budget,rejected,...result,graph,rules,placement:measurePlacement(result.board,rules)}
+ })
+}
+
+export function preservesFilterDistances(before,after,pairs){
+ return pairs.filter(s=>s.kind==='filter').every(({a,b})=>{
+  function length(board){
+   const ends=[a,b].map(t=>board.pads.filter(p=>p.ref===t.ref&&String(p.pin)===String(t.pin)))
+   return ends.every(ps=>ps.length===1)?dist(ends[0][0],ends[1][0]):NaN
+  }
+  return length(after)<=length(before)+eps
  })
 }

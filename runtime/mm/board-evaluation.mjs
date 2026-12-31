@@ -15,6 +15,7 @@ const sorted=items=>items.map(item=>JSON.stringify(stable(item))).sort();
 function inventory(board){
  const parts=new Map(board.parts.map(p=>[p.ref,p]));
  return {
+  ...(board.holes?.length?{holes:sorted(board.holes)}:{}),
   parts:sorted(board.parts.map(({ref,footprint,width,height,module,group})=>({ref,footprint,width,height,module,group}))),
   pads:sorted(board.pads.map(({id,ref,pin,net,width,height,shape,drill,x,y,angle=0,layer})=>{
    const part=parts.get(ref)??{},rad=-(part.angle??0)*Math.PI/180;

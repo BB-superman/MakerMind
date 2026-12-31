@@ -96,11 +96,43 @@ export function c3MmInput(design,geometry,placement,{locked={},constraints=place
     });
   }
   // Same mechanical constraint as c3-placement compact USB anchor.
+  const compactTrial=constraints.compactTrial===true&&design.name==="C3Climate";
   if(entryRef==="J2" && byRef.get(entryRef).lcsc==="C165948" &&
-    design.board.width===1600 && design.board.height===1350 &&
-    placement.place.J2.join(",")==="800,180.5,0")
+    (compactTrial||design.board.width===1600 && design.board.height===1350) &&
+    placement.place.J2[1]===180.5&&placement.place.J2[2]===0)
     rules.bodyOverhangs=[{ref:entryRef,side:"top",angle:0,maxMm:mm(26),
       minPadEdgeMm:mm(12),source:"c3-placement.mjs compact C165948"}];
+  if(compactTrial||design.name==="C3Climate" && design.board.width===1600 && design.board.height===1350){
+    const centers=constraints.mountCentersMm??[[11.85,3.2],[28.79,3.2],[5,31.09],[35.64,31.09]];
+    if(centers.length!==4)throw Error("需要四个螺柱孔");
+    board.holes=centers.map(([x,y],i)=>({ref:"H"+(i+1),x,y,drill:2.2,plated:false}));
+    rules.keepouts=[...(constraints.keepouts??[])];
+    for(const {ref,x,y} of board.holes){
+      const r=2.5;
+      if(!Number.isFinite(x+y)||Math.min(x,y,size.width-x,size.height-y)<r||
+        board.holes.some(q=>q.ref!==ref&&Math.hypot(x-q.x,y-q.y)<2*r))throw Error("螺柱净空冲突 "+ref);
+      rules.keepouts.push({ref,x,y,width:2*r,height:2*r,angle:0,kind:"standoff"});
+      rules.copperKeepouts.push({layers:[1,2],outer:[[x-r,y-r],[x+r,y-r],[x+r,y+r],[x-r,y+r]]});
+    }
+    rules.mountingHoles=board.holes;
+    rules.balanceSpacingMm=6;
+    rules.alignmentGroups=[...rules.alignmentGroups];
+    for(const [first,axis] of [[1,"x"],[3,"y"],[5,"x"],[7,"x"],[9,"x"],[11,"x"]]){
+      const refs=["R"+first,"R"+(first+1)];
+      if(refs.every(ref=>byRef.has(ref)&&!rules.alignmentGroups.some(g=>g.refs.includes(ref))))
+        rules.alignmentGroups.push({refs,axis,autoAxis:true,tolerance:.1,adjacent:true});
+    }
+  }
+  if(design.name==="C3Climate"){
+    const pairs=[["C3","U2","3"],["C1","U1","5"],["C5","U3","1"],["C6","U3","5"],
+      ["C2","U2","3"],["C4","U2","8"]];
+    rules.criticalPairs=[...rules.criticalPairs];
+    for(const [ref,host,pin] of pairs){
+      const net=byRef.get(ref)?.pins["1"];
+      if(!net||net!==byRef.get(host)?.pins[pin]||rules.criticalPairs.some(p=>[p.a.ref,p.b.ref].includes(ref)))continue;
+      rules.criticalPairs.push({a:{ref,pin:"1"},b:{ref:host,pin},net,maxDistance:ref==="C2"?5:4,kind:"filter"});
+    }
+  }
   return {board,rules,limitations};
 }
 

@@ -89,3 +89,18 @@ test('explicit maximum length enforced independently of a connected tree',()=>{
  assert.ok(r.issues.some(i=>i.code==='lengthBudget'&&i.actual>i.required))
  assert.ok(r.issues.some(i=>i.code==='branchReview'&&i.severity==='unknown'))
 })
+
+test('extra escape budget retries unresolved trees only and never relaxes the barrier',()=>{
+ const b=fixture()
+ b.pads=b.pads.slice(0,2)
+ b.parts=b.parts.slice(0,2)
+ const limits={...rules,maxExpanded:3,keepouts:[{x:5,y:5,width:1,height:10,layer:1}]}
+ const initial=routeOffline(b,limits)
+ assert.equal(initial.failures[0].reason,'SEARCH_LIMIT')
+ const recovered=routeOffline(b,limits,{escapeBudget:2000})
+ assert.deepEqual(recovered.failures,[])
+ assert.equal(recovered.events.at(-1).maxExpanded,2000)
+ assert.equal(recovered.rules.maxExpanded,3)
+ assert.ok(recovered.board.tracks.some(t=>t.layer===2))
+ assert.equal(recovered.rules.minClearance,limits.minClearance)
+})

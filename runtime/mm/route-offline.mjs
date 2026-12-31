@@ -37,14 +37,20 @@ export function routeOffline(input,constraints,options={}){
  let jobs=policy.jobs.filter(j=>!j.protectedNet&&!j.pair&&
   routed.failures.some(f=>f.net===j.net&&f.reason==='SEARCH_LIMIT'))
  const grid=rules.gridMm??.25
- for(const gridMm of [grid,grid*1.2]){
+ const coarse=Math.max(grid*1.2,Math.min(.5,grid*2))
+ const passes=[...new Set([grid,grid*1.2,coarse])].map(gridMm=>({gridMm,reverse:false}))
+ // Optional final escape budget applies only to unresolved signal trees.
+ // Try both tree origins against already accepted copper, never rip it up.
+ if(options.escapeBudget>0)for(const reverse of [false,true])
+  passes.push({gridMm:coarse,reverse,maxExpanded:options.escapeBudget})
+ for(const {gridMm,reverse,maxExpanded=rules.maxExpanded} of passes){
   if(!jobs.length||(options.ripLimit??3)<=0||options.retryAfterCleanup===false)break
-  const retry=routeTree(cleaned.board,{jobs,rules:{...rules,gridMm,viaCost:(rules.viaCost??4)*.25,searchWeight:2}},
-   findPath,{signal:options.signal,ripLimit:0})
+  const retry=routeTree(cleaned.board,{jobs,rules:{...rules,gridMm,maxExpanded,viaCost:(rules.viaCost??4)*.25,searchWeight:2}},
+   findPath,{signal:options.signal,ripLimit:0,reverse})
   const expanded=retry.expanded
   routed.expanded+=expanded
   const recovered=jobs.filter(j=>!retry.failures.some(f=>f.net===j.net)).map(j=>j.net)
-  routed.events.push({action:'retryAfterCleanup',gridMm,nets:jobs.map(j=>j.net),recovered,expanded})
+  routed.events.push({action:'retryAfterCleanup',gridMm,reverse,maxExpanded,nets:jobs.map(j=>j.net),recovered,expanded})
   jobs=jobs.filter(j=>retry.failures.some(f=>f.net===j.net&&f.reason==='SEARCH_LIMIT'))
   if(recovered.length){
    const next=cleanRoutes(retry.board,{...cleanupRules,protectedNets:[...rules.protectedNets,

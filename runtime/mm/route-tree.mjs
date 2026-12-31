@@ -17,11 +17,19 @@ export function priorityOrder(jobs,order=[]){
  const remaining=new Set(jobs),queue=[]
  for(const job of [...jobs].sort((a,b)=>phase(a)-phase(b)||rank(b)-rank(a)||b.pads.length-a.pads.length)){
   if(!remaining.delete(job))continue
-  queue.push(job)
   if(job.pair){
    const other=jobs.find(j=>j.net===(job.net===job.pair.p?job.pair.n:job.pair.p))
-   if(remaining.delete(other))queue.push(other)
+   if(remaining.delete(other)){
+    // The inner, shorter lane has less room to detour. Respect an explicit
+    // priority or user order before using geometry to break a tie.
+    const span=({pads:[a,b]})=>Math.hypot(a.x-b.x,a.y-b.y)
+    if(rank(job)===rank(other)&&job.pads.length===2&&other.pads.length===2&&span(other)<span(job))
+     queue.push(other,job)
+    else queue.push(job,other)
+    continue
+   }
   }
+  queue.push(job)
  }
  return queue
 }
@@ -33,7 +41,7 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
  let expanded=0
  const queue=priorityOrder(jobs,order)
  const materialize=()=>[...accepted.values()].reduce(append,board)
- function attempt(job,flip,avoid=[],alternate=false){
+ function attempt(job,flip,avoid=[],alternate=false,pairRetry=false){
   const {net,width,pair,spec}=job
   const initial=materialize()
   let current=initial
@@ -53,6 +61,9 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
    }
   }
   const routing={...rules,keepouts:isolated}
+  // Re-sample the escape corridor from the other end. Copper dimensions,
+  // layer restrictions and pair constraints stay identical.
+  if(pairRetry)routing.gridMm=Math.max(rules.gridMm??.25,Math.min(.5,width+rules.minClearance))
   if(pair?.inferred)routing.searchWeight=rules.searchWeight??2
   if(alternate&&!job.protectedNet){
    routing.searchWeight=rules.searchWeight??2
@@ -124,8 +135,8 @@ export function routeTree(board,policy,findPath,{signal,order=[],ripLimit=3,reve
   // When no routed copper was hit, spend the first retry on the opposite
   // escape direction instead of evicting an unrelated neighbour.
   let remaining=ripLimit
-  if(remaining>0&&result.reason==='SEARCH_LIMIT'&&!result.blockers.length){
-   result=attempt(job,!reverse,[],job.pads.length>2)
+  if(remaining>0&&result.reason==='SEARCH_LIMIT'&&(!result.blockers.length||job.pair)){
+   result=attempt(job,!reverse,[],job.pads.length>2,!!job.pair)
    remaining--
    events.push({action:'reverseSearch',net:job.net,reason:result.reason})
   }

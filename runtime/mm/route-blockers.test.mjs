@@ -46,3 +46,33 @@ test('a budget miss without copper interference reverses the leg before any disp
  assert.deepEqual(result.events.map(e=>e.action),['reverseSearch','route'])
  assert.deepEqual(result.failures,[])
 })
+
+test('paired search reverses and re-samples before displacing power copper',()=>{
+ const b={...board,pads:[...pads('VBUS',2),...pads('USB_DM',4),...pads('USB_DP',5)]}
+ const probes=[]
+ const result=routeTree(b,routePolicy(b,rules),(current,r,{net,start,end,width})=>{
+  assert.equal(width,rules.minWidth)
+  assert.equal(r.minClearance,rules.minClearance)
+  if(net!=='VBUS'){
+   assert.equal(current.tracks[0].net,'VBUS')
+   probes.push([net,start.x,r.gridMm])
+   if(r.gridMm===rules.gridMm){
+    r.onCopperBlock('VBUS',3,2,1)
+    return {reason:'SEARCH_LIMIT',expanded:2}
+   }
+  }
+  return {tracks:[{net,x1:start.x,y1:start.y,x2:end.x,y2:end.y,width,layer:1}],vias:[],expanded:1}
+ },{ripLimit:1})
+ assert.deepEqual(probes,['USB_DM','USB_DP'].flatMap(n=>[[n,2,.25],[n,8,.4]]))
+ assert.deepEqual(result.failures,[])
+ assert.equal(result.expanded,7)
+})
+
+test('two-terminal pair uses shorter span only as a tie breaker',()=>{
+ const dm=pads('USB_DM',4),dp=pads('USB_DP',5)
+ dp[1].x=6
+ const b={...board,pads:[...dm,...dp]}
+ const order=names=>routeTree(b,routePolicy(b,rules),findPath,{order:names}).events.map(e=>e.net)
+ assert.deepEqual(order([]),['USB_DP','USB_DM'])
+ assert.deepEqual(order(['USB_DM']),['USB_DM','USB_DP'])
+})

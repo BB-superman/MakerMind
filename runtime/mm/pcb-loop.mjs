@@ -83,7 +83,7 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
  function run(layout,id,action,issue){
   const base=layout.board
   const r={...reference.rules}
-  const route={ripLimit:limits.ripLimit,signal}
+  const route={ripLimit:limits.ripLimit,escapeBudget:limits.escapeBudget,signal}
   if(action==='changeOrder')route.order=[issue.net]
   if(action==='reroute')route.reverse=true
   if(action==='changeChannel')r.gridMm=(r.gridMm??.25)*.75

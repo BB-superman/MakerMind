@@ -5,7 +5,7 @@ import {execFileSync} from "node:child_process";
 const read=p=>JSON.parse(readFileSync(p));
 const state=read("docs/reports/hardware-stage.json");
 const digest=data=>createHash("sha256").update(data).digest("hex");
-const order="H2 H3 H4 H5 H6 H7 PCB H8 H9 H10 H11 H12".split(" ");
+const order="H2 H3 H4 H5 H6 H7 R0 R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 H8 H9 H10 H11 H12".split(" ");
 assert.deepEqual(state.sequence,order);
 assert.equal(state.stage,order.find(k=>!state.accepted[k]));
 for(const stage of Object.keys(state.accepted)){
@@ -26,8 +26,8 @@ if(process.argv.includes("--snapshots")){
  console.log("历史副本摘要核对",snapshots.length);
 }
 const allowed=["research"];
-if(order.indexOf(state.stage)>=order.indexOf("H4"))allowed.push("production");
-if(order.indexOf(state.stage)>=order.indexOf("PCB"))allowed.push("native");
+if(order.indexOf(state.stage)>=order.indexOf("H4")&&!["R0","R1"].includes(state.stage))allowed.push("production");
+if(order.indexOf(state.stage)>=order.indexOf("R11"))allowed.push("native");
 console.log(state.stage,state.state,allowed);
 for(const arg of process.argv.slice(2))if(arg!=="--snapshots"&&!allowed.includes(arg)){
  console.error("当前阶段未开放",arg);process.exitCode=1;

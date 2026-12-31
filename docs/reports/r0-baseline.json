@@ -1,0 +1,118 @@
+{
+  "commit": "81e8d793722d90c7f0f027f39d137f9702f93b61",
+  "skill": "0.60.0-preview.1",
+  "nativeAccepted": false,
+  "samples": [
+    {
+      "name": "早期预览",
+      "size": [
+        55.88,
+        43.18
+      ],
+      "files": [
+        "local-data/Preview-4-open-de4JP1/C3Climate.eprj3/pcb/PCB1.epcb2",
+        "local-data/Preview-4-open-de4JP1/C3Climate.eprj3/C3Climate.eprj3",
+        "local-data/Preview-4-open-de4JP1/C3Climate.eprj3/sch/Schematic1/P1.esch2"
+      ]
+    },
+    {
+      "name": "第一版紧凑布局",
+      "size": [
+        40.64,
+        34.29
+      ],
+      "files": [
+        "local-data/Preview-GND-JUvi0m/C3Climate.eprj3/pcb/PCB1.epcb2",
+        "local-data/Preview-GND-JUvi0m/C3Climate.eprj3/C3Climate.eprj3",
+        "local-data/Preview-GND-JUvi0m/C3Climate.eprj3/sch/Schematic1/P1.esch2"
+      ]
+    },
+    {
+      "name": "四孔布局",
+      "size": [
+        40.64,
+        34.29
+      ],
+      "files": [
+        "local-data/Live-Mount-XhSuaU/C3Climate.eprj3/pcb/PCB1.epcb2",
+        "local-data/Live-Mount-XhSuaU/C3Climate.eprj3/C3Climate.eprj3",
+        "local-data/Live-Mount-XhSuaU/C3Climate.eprj3/sch/Schematic1/P1.esch2",
+        "local-data/Live-Mount-XhSuaU/diagnostic.json"
+      ]
+    },
+    {
+      "name": "第二版紧凑布局",
+      "size": [
+        34,
+        28
+      ],
+      "files": [
+        "local-data/Live-34x28-XhSuaU/C3Climate.eprj3/pcb/PCB1.epcb2",
+        "local-data/Live-34x28-XhSuaU/C3Climate.eprj3/C3Climate.eprj3",
+        "local-data/Live-34x28-XhSuaU/C3Climate.eprj3/sch/Schematic1/P1.esch2",
+        "local-data/Live-34x28-XhSuaU/diagnostic.json"
+      ]
+    },
+    {
+      "name": "AI 辅助布局",
+      "size": [
+        32.2,
+        27.7
+      ],
+      "files": [
+        "local-data/Live-32.2x27.7-review/C3Climate.eprj3/pcb/PCB1.epcb2",
+        "local-data/Live-32.2x27.7-review/C3Climate.eprj3/C3Climate.eprj3",
+        "local-data/Live-32.2x27.7-review/C3Climate.eprj3/sch/Schematic1/P1.esch2",
+        "local-data/Live-32.2x27.7-review/diagnostic.json"
+      ]
+    },
+    {
+      "name": "自动组合布局（离线）",
+      "size": [
+        32.2,
+        27.7
+      ],
+      "files": [
+        "local-data/Live-H7-XhSuaU/auto-32.2-27.7.json",
+        "local-data/Live-H7-XhSuaU/frame-review.json"
+      ]
+    }
+  ],
+  "objects": {
+    "local-data/Preview-4-open-de4JP1/C3Climate.eprj3/pcb/PCB1.epcb2": "5d9ca3168914ea12c49b985ceb95c55714d252e9358517bc076eebd016166527",
+    "local-data/Preview-4-open-de4JP1/C3Climate.eprj3/C3Climate.eprj3": "489e0b65282bad466ab3c80b1dad6c5894b3313e0691241a5c9a07c1cbdeb6a7",
+    "local-data/Preview-4-open-de4JP1/C3Climate.eprj3/sch/Schematic1/P1.esch2": "de2a754f3e993920f5ccc02c18a3208816f1f8d4369a6ce502b82b78a78ea1ad",
+    "local-data/Preview-GND-JUvi0m/C3Climate.eprj3/pcb/PCB1.epcb2": "12f1d4eeaf7ae1bec9793d20f8c3539e2e301eed27c10bceb89da2daac121690",
+    "local-data/Preview-GND-JUvi0m/C3Climate.eprj3/C3Climate.eprj3": "e33fb9e8e87474fe2c5bd523754fb4b57624bbe37f7a89ff731370c5342d3468",
+    "local-data/Preview-GND-JUvi0m/C3Climate.eprj3/sch/Schematic1/P1.esch2": "ef2971c1d8181c809438bf28c91f4eea31a927e0d3d868aebc151fe6c77884e5",
+    "local-data/Live-Mount-XhSuaU/C3Climate.eprj3/pcb/PCB1.epcb2": "108ea3a42f55248d8259f5b2f95670fcd4cd94d458429b31e59824391c33bd86",
+    "local-data/Live-Mount-XhSuaU/C3Climate.eprj3/C3Climate.eprj3": "113f2a4876ca3fca6c51cd788a179c5ebe3b86e0e75b1d7702d7e51f1d718c8c",
+    "local-data/Live-Mount-XhSuaU/C3Climate.eprj3/sch/Schematic1/P1.esch2": "ca3d521b02112c73c8c10ee5e4e540aa5d2995bdc1af0dda5fdf97ccdf7e4f03",
+    "local-data/Live-Mount-XhSuaU/diagnostic.json": "83e834ae47c734e22863c52568b67627e486bcd7f79ea35035b405f20c8dcc58",
+    "local-data/Live-34x28-XhSuaU/C3Climate.eprj3/pcb/PCB1.epcb2": "6239982fa8f3fbf272f1df659151ce19cda984b17ec1591e96b102d93f171f8f",
+    "local-data/Live-34x28-XhSuaU/C3Climate.eprj3/C3Climate.eprj3": "f959ce0d1be67899245d0b542122d95d2ff2afdd042a3eed5484ad718b4ed4d2",
+    "local-data/Live-34x28-XhSuaU/C3Climate.eprj3/sch/Schematic1/P1.esch2": "ca3d521b02112c73c8c10ee5e4e540aa5d2995bdc1af0dda5fdf97ccdf7e4f03",
+    "local-data/Live-34x28-XhSuaU/diagnostic.json": "1ac16e44a15756cf47d36957c176d17106350cdd9b85e3cb8c6027bef598264d",
+    "local-data/Live-32.2x27.7-review/C3Climate.eprj3/pcb/PCB1.epcb2": "965cef9808e38b9981c35cd092b4f433ba855839524e356d3e1d563f67a5ad29",
+    "local-data/Live-32.2x27.7-review/C3Climate.eprj3/C3Climate.eprj3": "9699b5707d07ca115daa81f4e9e61b6b7a5c5799826a55d2f8ccf8caf512245a",
+    "local-data/Live-32.2x27.7-review/C3Climate.eprj3/sch/Schematic1/P1.esch2": "ca3d521b02112c73c8c10ee5e4e540aa5d2995bdc1af0dda5fdf97ccdf7e4f03",
+    "local-data/Live-32.2x27.7-review/diagnostic.json": "6cb518bbefdcdbe92d95b8e4d326c57a1060635007c82c06838f05be85b766d6",
+    "local-data/Live-H7-XhSuaU/auto-32.2-27.7.json": "fe4ff7cef44630f9d84cd40ba408b2b4ec90cf6a197b8da35985fd35148540d9",
+    "local-data/Live-H7-XhSuaU/frame-review.json": "970c9474d6c16ec0f0afeec84ff36ff40cc5b19ff28dbf081cbd33823a6d3576",
+    "docs/reports/h0-baseline.json": "b8306e8245670b0ae4da557fc0dac76f9f4d00e4125ac04fdc9dc147b8deda9b",
+    "docs/reports/h7-preview.json": "e98cc95113ebe2c7bed3ef631f10be4c70f6212f545a59fa355037596534fe74",
+    "docs/reports/h3-matrix.json": "53412f77f51b8f2d1975c7717a0b55fe6ae02b292c4e5c6d7d47d8dd57d4be16",
+    "docs/reports/h2-register.json": "1082305295bf722e4979b80dbb1b0841020290a8b2005cc0b75169f923f5416b",
+    "docs/reports/pcb-climate-diagnostic.json": "4bd278de0a4206c81a6059125f0401dc376b6d717cc0861c35e67cfbcac384b1",
+    "local-data/c3-placed-9io1bL/design.json": "68a4a7d3ab7d580fb94670335bab984a6ec07e142db34fcdc6a678f37b202317",
+    "local-data/c3-placed-9io1bL/geometry.json": "edad881171ff8a43643290ab15159db206d35f9d062dffa2dc379a4f56e01c86",
+    "local-data/c3-placed-9io1bL/placement.json": "f5d17f6879c9bfc5a1460fc2d1b251eeb8b6df02acdd2aaef0589cf56bf85da6",
+    "runtime/mm/c3-frame-search.mjs": "c93b56b5da45eaa849aaa09e6e2c34dec42490c69ba464950196e3fd9b22b73c",
+    "runtime/mm/c3-build-pcb.mjs": "424b5152c8ca7b088d82f27ce97df5507cc5c24b33a38a6e41ec5cbf03bdb3b7",
+    "scripts/check-climate-placement.mjs": "6c51d40f39285ef57bf89a83fc2ab25624dfe9c72e2b69d21988cefe7f9454ac",
+    "runtime/mm/path-search.mjs": "12dc8be3224b38d4dccda6bd00cc7bed1b7900bf854aaa589158c3bef66b57ce",
+    "runtime/mm/path-search.test.mjs": "a6bab713dd2fdc0ab4ef327c3d98ff62778911514f33c460c4784799eea04d3d",
+    "runtime/mm/route-cleanup.mjs": "d3ab813d5a6c75e208657af2c146f2844a0d3f45b004314cc41ff9971e6f83c2",
+    "resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs": "489b964670d809c08e034ec515abf7951966380f727e2c4cc1f6d039a3ae031f"
+  }
+}

@@ -54,7 +54,7 @@ export function evaluateBoard({id,board,reference,stage,evidence={}}){
  const {fingerprint,...fixed}=reference;
  const {rules}=fixed;
  const issues=[],checks={},metrics={},measurements={},skip=new Set();
- if(stage!=='placement')issues.push(...powerIssues(board,rules));
+ if(stage!=='placement')issues.push(...powerIssues(board,rules),...routeZoneIssues(board,rules));
  const digest=geometryDigest(board);
  const origins={
   placement:"H2-L-f69aa4bfe814ef03",space:"MM-G-55197910a9180ed7",thermal:"MM-T-395c208c00c8",
@@ -161,4 +161,4 @@ export function evaluateBoard({id,board,reference,stage,evidence={}}){
   issues:issues.map(i=>({ref:null,net:null,layer:null,at:null,...i,ruleId:i.source+"."+i.code,strategy:origins[i.source.split("/").at(-1)]??i.source}))};
 }
 
-import {powerIssues} from './path-search.mjs'
+import {powerIssues,routeZoneIssues} from './path-search.mjs'

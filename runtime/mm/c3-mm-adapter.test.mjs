@@ -170,3 +170,23 @@ test("compact climate mounting geometry is part of fixed inventory and excludes 
   assert.notDeepEqual(scoringReference(board,rules).inventory,original.inventory)
   assert.throws(()=>c3MmInput(design,geometry,placement,{constraints:{mountCentersMm:Array(4).fill([4,4])}}),/净空冲突/)
 })
+
+test('rotated native locating holes follow the component, with independent slot and via clearance',async()=>{
+ const {geometry,routeZoneIssues}=await import('./path-search.mjs')
+ const {design,geometry:g,placement}=fixture()
+ g.nativeCopper={sha256:'test',gaps:[],locators:[{id:'h',ref:'J2',at:[10,20],diameter:20,line:9}]}
+ const {board,rules}=c3MmInput(design,g,placement)
+ const hole=rules.routeKeepouts.find(z=>z.kind==='locator')
+ assert.ok(Math.abs(hole.x-80*.0254)<1e-8)
+ assert.equal(hole.clearance,.3)
+ const part=board.parts.find(p=>p.ref==='J2')
+ part.angle=0
+ const y=part.y+.508
+ const b={...board,tracks:[{net:'S',layer:2,width:.254,x1:part.x-1,y1:y,x2:part.x+1,y2:y}],
+  vias:[{x:.58,y:4,diameter:.6096,net:'S'}]}
+ assert.deepEqual(routeZoneIssues(b,rules).map(i=>i.code),['viaEdge','routeKeepout'])
+ const p={x:part.x-1,y,layer:2},q={x:part.x+1,y,layer:2}
+ const clear=geometry({...board,parts:[part],pads:[]},{...rules,keepouts:[hole]},'S',p,q)
+ assert.equal(clear(p,q,.254),false)
+ assert.equal(clear(p,{x:.58,y:4,layer:2},.6096,true),false)
+})

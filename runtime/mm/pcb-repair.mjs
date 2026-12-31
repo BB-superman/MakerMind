@@ -16,6 +16,10 @@ const families=[
 const sealed=i=>i.blockedTerminals?.some(p=>Number.isFinite(p.maxPossibleGapMm)&&p.maxPossibleGapMm<p.clearance)
 export function actionsFor(i){
  if(sealed(i))return []
+ if(i.code==='routeFailed'&&i.blockedTerminals?.some(p=>p.code==='TRAPPED_PAD_ESCAPE'&&/^R\d/i.test(p.ref)))
+  return ['slidePullup','shiftEscapeGroup','replaceLayout']
+ if(i.code==='routeFailed'&&i.blockedTerminals?.some(p=>p.code==='NO_LEGAL_PAD_EXIT')&&i.blockers?.length)
+  return ['relievePin','shiftEscapeGroup','replaceLayout']
  if(i.code==='routeFailed'&&i.blockedTerminals?.length)return ['shiftEscapeGroup','changeChannel','replaceLayout']
  return families.find(([re])=>re.test(i.code))?.[1]??[]
 }
@@ -76,7 +80,7 @@ export function repairOffline({initial,dir,trial,limit=3,signal,resume}){
   // A generic open from the evaluator must not mask a more specific route
   // diagnosis, or spend the retry budget on a proven footprint constraint.
   const failed=new Set(best.issues.filter(i=>i.code==='routeFailed').map(i=>i.net))
-  const priority=i=>Number(hard(i))*4+(i.code==='routeFailed'?(i.blockedTerminals?.length?2:1):0)
+  const priority=i=>Number(hard(i))*4+(i.code==='routeFailed'?(actionsFor(i)[0]==='relievePin'?3:i.blockedTerminals?.length?2:1):0)
   const issues=best.issues.filter(i=>!failed.has(i.net)||!/^open$|^UNROUTED$|^signalsConnected$|^MISSING_NET_ROUTE$/i.test(i.code))
    .sort((a,b)=>priority(b)-priority(a))
   let job
@@ -95,7 +99,7 @@ export function repairOffline({initial,dir,trial,limit=3,signal,resume}){
   try{
    const next=trial(structuredClone(best),job.action,job.issue)
    signal?.throwIfAborted()
-   if(job.action==='shiftEscapeGroup')row.escapeEdit=next.algorithms?.escapeEdit
+   if(['shiftEscapeGroup','relievePin','slidePullup'].includes(job.action))row.escapeEdit=next.algorithms?.escapeEdit
    if(next.feedback)row.remainingRoutes=next.feedback.map(({net,reason,blockedTerminals})=>({net,reason,blockedTerminals}))
    row.delta=issueDelta(best.issues,next.issues)
    row.score=next.rating.score

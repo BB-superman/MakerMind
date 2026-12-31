@@ -45,6 +45,12 @@ export function rectangle(p){
   };
 }
 
+function zonePose(board,z){
+  const owner=z.offset&&board.parts?.find(p=>p.ref===z.owner)
+  if(!owner)return z
+  const a=(owner.angle??0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),[x,y]=z.offset
+  return {...z,x:owner.x+c*x-s*y,y:owner.y+s*x+c*y}
+}
 // Static broad phase: index copper once per search, not once per expanded cell.
 export function geometry(board,rules,net,start,end){
   const buckets=new Map(),cell=2,gap=rules.minClearance;
@@ -57,10 +63,11 @@ export function geometry(board,rules,net,start,end){
   function add(p,kind){
     const a=kind==="track"?[p.x1,p.y1]:xy(p),b=kind==="track"?[p.x2,p.y2]:a;
     const width=p.diameter??p.width??0;
-    const rect=kind==="pad"&&!p.diameter&&p.shape!=="circle"||kind==="body"||kind==="zone";
+    const rect=kind==="pad"&&!p.diameter&&p.shape!=="circle"||kind==="body"||kind==="zone"&&!p.diameter;
+    const extra=kind==="zone"?Math.max(0,(p.clearance??gap)-gap):0
     const row={a,b,width,layer:p.throughHole||p.hole||p.drill?null:p.layer,kind,net:p.net,same:p.net===net,
-      measure:rect?rectangle(p):null};
-    visit(...a,...b,rect?Math.hypot(width,p.height??width)/2:width/2,k=>{
+      measure:rect?rectangle(p):null,extra};
+    visit(...a,...b,extra+(rect?Math.hypot(width,p.height??width)/2:width/2),k=>{
       if(!buckets.has(k))buckets.set(k,[]);
       buckets.get(k).push(row);
     });
@@ -70,12 +77,12 @@ export function geometry(board,rules,net,start,end){
   const connected=new Set([...pads].filter(p=>p.net===net||p===start||p===end).map(p=>p.ref));
   for(const p of pads)add(p===start||p===end?{...p,net}:p,"pad");
   for(const p of board.parts??[])if(!connected.has(p.ref)&&!p.dnp&&p.mounted!==false)add(p,"body");
-  for(const p of [...(rules.keepouts??[]),...(board.keepouts??[])])add(p,"zone");
+  for(const p of [...(rules.keepouts??[]),...(board.keepouts??[])])add(zonePose(board,p),"zone");
   for(const p of board.tracks??[])add(p,"track");
   for(const p of board.vias??[])add(p,"via");
   let stamp=0;
   return (from,to,width,via=false)=>{
-    const r=width/2,margin=r+(rules.minEdgeMm??rules.minEdge??0);
+    const r=width/2,margin=r+Math.max(rules.minEdgeMm??rules.minEdge??0,via?rules.minViaEdgeMm??0:0);
     if(Math.min(to.x,to.y,board.width-to.x,board.height-to.y)<margin-eps)return false;
     const line={a:xy(from),b:xy(to),width};
     stamp++;
@@ -97,7 +104,7 @@ export function geometry(board,rules,net,start,end){
           continue;
         }
         const d=o.measure?o.measure(line):edgeGap(line,o);
-        if(d<(o.kind==="body"?0:gap)-eps){
+        if(d<(o.kind==="body"?0:gap+o.extra)-eps){
           if(!o.same&&(o.kind==="track"||o.kind==="via"))
             rules.onCopperBlock?.(o.net,to.x,to.y,from.layer);
           return true;
@@ -396,6 +403,30 @@ export function chipZones(board,rules,net){
   }
  }
  return zones
+}
+export function routeZoneIssues(board,rules){
+ const issues=[]
+ for(const v of board.vias??[]){
+  const actual=Math.min(v.x,v.y,board.width-v.x,board.height-v.y)-v.diameter/2
+  if(actual<rules.minViaEdgeMm-eps)issues.push({code:'viaEdge',severity:'hard',
+   source:'route-policy',net:v.net,at:xy(v),actual,required:rules.minViaEdgeMm,
+   reason:'过孔铜边至板框净距不足',repair:'将过孔向板内移动'})
+ }
+ const zones=[...rules.keepouts??[],...rules.routeKeepouts??[],...board.keepouts??[]]
+ for(const z of new Set(zones)){
+  const zone=zonePose(board,z)
+  const required=Math.max(rules.minClearance,zone.clearance??0)
+  const gap=zone.diameter?line=>edgeGap(line,{a:xy(zone),b:xy(zone),width:zone.diameter}):rectangle(zone)
+  for(const t of [...board.tracks??[],...board.vias??[]]){
+   if(zone.allowNets?.includes(t.net)||zone.layer&&t.layer&&t.layer!==zone.layer)continue
+   const a=[t.x1??t.x,t.y1??t.y],b=[t.x2??t.x,t.y2??t.y]
+   const actual=gap({a,b,width:t.diameter??t.width})
+   if(actual<required-eps)issues.push({code:'routeKeepout',severity:'hard',
+    source:'route-policy',ref:zone.ref,net:t.net,layer:t.layer,at:a,end:b,actual,
+    required,reason:'铜边至禁布区净距不足',repair:'移动过孔或绕开禁布区'})
+  }
+ }
+ return issues
 }
 export function powerIssues(board,rules){
  const cache=new Map(),issues=[]

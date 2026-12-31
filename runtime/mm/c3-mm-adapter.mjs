@@ -91,6 +91,20 @@ export function c3MmInput(design,geometry,placement,{locked={},constraints=place
   // Board clearance applies to routed copper. Preserve only measured, separated
   // library pad pairs in this frozen input, never tracks or overlapping pads.
   if(geometry.nativeCopper){
+    // C3Climate native copperThickness1oz DRC: edge/via and slot/track
+    // have separate 0.30 mm minima; never weaken a stricter project rule.
+    const climate=design.name==='C3Climate'
+    rules.minViaEdgeMm=Math.max(rules.minEdgeMm,constraints.minViaEdgeMm??0,climate ? .30 : 0)
+    for(const hole of geometry.nativeCopper.locators??[]){
+      const f=geometry.footprints.find(t=>t.ref===hole.ref)
+      const [x,y]=center(f.bbox)
+      const owner=parts.find(p=>p.ref===hole.ref)
+      const offset=[mm(hole.at[0]-x),mm(hole.at[1]-y)]
+      const [dx,dy]=rotate(offset,owner.angle)
+      rules.routeKeepouts.push({ref:hole.ref+'.'+hole.id,owner:hole.ref,offset,
+        x:owner.x+dx,y:owner.y+dy,diameter:mm(hole.diameter),kind:'locator',
+        clearance:Math.max(climate ? .30 : 0,constraints.minSlotClearanceMm??0,rules.minClearance),line:hole.line,source:geometry.nativeCopper.sha256})
+    }
     rules.libraryPadPairs=geometry.nativeCopper.gaps.flatMap(({ref,pins,gapMil})=>{
       const ids=pins.map(pin=>pads.filter(p=>p.ref===ref&&p.pin===pin));
       if(!(gapMil>0)||!byRef.get(ref)?.lcsc||ids.some(a=>a.length!==1))return [];

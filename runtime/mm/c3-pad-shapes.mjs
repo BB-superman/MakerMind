@@ -42,17 +42,21 @@ export function padGeometry(p) {
 
 export function readC3PadShapes(file) {
   const bytes=readFileSync(file);
-  const footprints=new Map(),components=new Map(),attrs=new Map(),nets=new Map();
+  const footprints=new Map(),components=new Map(),attrs=new Map(),nets=new Map(),holes=new Map();
   let doc;
   for(const [index,line] of bytes.toString().split(/\r?\n/).entries()) {
     const sep=line.indexOf('||');
     if(sep<0) continue;
     const {type,id}=JSON.parse(line.slice(0,sep));
-    if(!['DOCHEAD','PAD','ATTR','COMPONENT','PAD_NET'].includes(type)) continue;
+    if(!['DOCHEAD','PAD','ATTR','COMPONENT','PAD_NET','FILL'].includes(type)) continue;
     const p=JSON.parse(line.slice(sep+2,line.endsWith('|')?-1:undefined));
     if(type==='DOCHEAD') {
       doc=p;
       if(doc.docType==='FOOTPRINT') footprints.set(doc.uuid,[]);
+    } else if(doc?.docType==='FOOTPRINT'&&type==='FILL'&&p.layerId===12) {
+      if(!holes.has(doc.uuid))holes.set(doc.uuid,[]);
+      for(const path of p.path??[])if(Array.isArray(path)&&path[0]==='CIRCLE'&&path[3]>0)
+        holes.get(doc.uuid).push({id,at:path.slice(1,3),diameter:2*path[3],line:index+1});
     } else if(doc?.docType==='FOOTPRINT'&&type==='PAD') {
       footprints.get(doc.uuid).push({id,line:index+1,pin:p.num,...padGeometry(p)});
     } else if(doc?.docType==='PCB') {
@@ -64,17 +68,18 @@ export function readC3PadShapes(file) {
       }
     }
   }
-  const pads=[];
+  const pads=[],locators=[];
   for(const [componentId,{x,y,angle,layerId}] of components) {
     const ref=attrs.get(componentId+'/Designator'),footprint=attrs.get(componentId+'/Footprint');
     if(!ref||!footprints.has(footprint)) throw Error('Missing footprint '+componentId);
+    for(const hole of holes.get(footprint)??[])locators.push({...hole,ref});
     for(const pad of footprints.get(footprint)) {
       const net=nets.get(componentId+'/'+pad.id);
       if(net==null) throw Error('Missing net binding '+ref+' '+pad.id);
       pads.push({...pad,componentId,ref,footprint,net,pose:{x,y,angle,layerId}});
     }
   }
-  return {sha256:createHash('sha256').update(bytes).digest('hex'),unit:'mil',pads};
+  return {sha256:createHash('sha256').update(bytes).digest('hex'),unit:'mil',pads,locators};
 }
 
 function edges({vertices,copper}) {
@@ -126,6 +131,6 @@ export function bindC3Copper(geometry,native) {
   }
   if(remaining.size)throw Error('Unmapped native copper')
   const gaps=result.footprints.flatMap(({ref})=>footprintClearance(native,ref).map(g=>({ref,...g})))
-  result.nativeCopper={sha256:native.sha256,gaps}
+  result.nativeCopper={sha256:native.sha256,gaps,locators:native.locators??[]}
   return result
 }

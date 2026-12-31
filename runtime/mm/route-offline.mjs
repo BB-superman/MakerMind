@@ -59,6 +59,21 @@ export function routeOffline(input,constraints,options={}){
    routed.failures=routed.failures.filter(f=>!recovered.includes(f.net))
   }
  }
+ return finishOfflineRoute(policy,routed,cleaned,options)
+}
+
+// A local repair retains existing copper, but must pass the same branch,
+// length, ground deferral and evidence gates as a fresh candidate.
+export function reevaluateRepair(board,constraints,failures,signal,legs=[],target){
+ const policy=routePolicy(board,constraints)
+ const {rules}=policy
+ const cleaned=cleanRoutes(board,{...rules,keepouts:[...rules.keepouts??[],...rules.routeKeepouts,
+  ...policy.jobs.flatMap(j=>j.spec.keepouts??[])],protectedNets:policy.jobs
+  .filter(j=>j.protectedNet||j.net!==target).map(j=>j.net)},legs)
+ return finishOfflineRoute(policy,{failures},cleaned,{signal})
+}
+function finishOfflineRoute(policy,routed,cleaned,options){
+ const {rules,issues}=policy
  routed.lengthMm=cleaned.board.tracks.reduce((s,t)=>s+Math.hypot(t.x1-t.x2,t.y1-t.y2),0)
  const constraintsFailed=[],branches=[]
  for(const job of policy.jobs){

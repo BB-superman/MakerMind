@@ -230,7 +230,7 @@ function viaTee(board,rules,leg,pads,vs,peers){
 
 export function cleanRoutes(input,rules={},generated=[]) {
   const {board,legs}=structuredClone({board:input,legs:generated}),changes=[]
-  const review=()=>measureRouting(board,rules).issues.concat(powerIssues(board,rules))
+  const review=()=>measureRouting(board,rules).issues.concat(powerIssues(board,rules),routeZoneIssues(board,rules))
   let issues=review()
   if (issues.some(i=>/^MISSING_(BOUNDS|LAYERS|PAD|TRACK|VIA|tracks|pads|vias|minClearance|minWidth|maxDiagonalMm)$/.test(i.code))
     || ![rules.minWidth,rules.minClearance,rules.maxDiagonalMm].every(positive)) return {board,changes,issues}
@@ -319,4 +319,4 @@ export function cleanRoutes(input,rules={},generated=[]) {
   return {board,changes,issues}
 }
 
-import {powerIssues} from './path-search.mjs'
+import {powerIssues,routeZoneIssues} from './path-search.mjs'

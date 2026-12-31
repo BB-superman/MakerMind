@@ -1,4 +1,5 @@
 import {placementGraph} from './placement-graph.mjs'
+import {moduleFloorplans} from './module-floorplan.mjs'
 import {placementFrames} from './placement-frames.mjs'
 import {placementIntent} from './placement-intent.mjs'
 import {placementPressure} from './placement-pressure.mjs'
@@ -57,8 +58,9 @@ function sample(frames,n){
 export function generatePlacements(board,input={},options={}){
  const profiles=options.v3||input.layoutVersion===3||input.mirrorGroups?.length?
   {...basicProfiles,mechanical:{area:1,pin:3,channel:2,align:1,access:8},
-   visual:{area:1,pin:2,channel:1,align:9}}:basicProfiles
+   visual:{area:1,pin:2,channel:1,align:9}}:{...basicProfiles}
  const {signal,frameLimit=8,limit=16,grid=7,feedback=[]}=options
+ if(options.modulePlan)profiles.rigidModules={...basicProfiles.electrical}
  signal?.throwIfAborted()
  const graph=input.engineering?.relations??placementGraph(board,input)
  const rules=placementIntent(board,input,graph)
@@ -107,7 +109,17 @@ export function generatePlacements(board,input={},options={}){
  const refs=new Set(board.parts.map(p=>p.ref))
  if(board.pads.some(p=>!refs.has(p.ref))||!board.pads.length)return fail('incomplete_pad_inventory')
  if(locks.some(l=>l.layer!=null&&board.parts.find(p=>p.ref===l.ref)?.layer!==l.layer))return fail('layer_lock')
- const available=placementFrames(board,rules)
+ // Work in free space before deriving any outline. Existing absolute
+ // mechanical constraints are handled by the anchored search below.
+ const free=!locks.length&&!rules.fixedSize&&!board.outline&&!board.holes?.length&&
+  !rules.mountingHoles?.length&&!keepouts.length&&!board.locked&&frameLimit>0
+ const plans=free?moduleFloorplans(board,rules,{graph,signal,beam:Math.min(8,frameLimit)}):[]
+ const usable=plans.filter(({board:b})=>{
+  const fixedSize={width:b.width,height:b.height}
+  return placementFrames(board,{...rules,fixedSize}).length&&acceptable(b)&&
+   entries(b).every((i,k,all)=>valid(i,all.slice(0,k),b))
+ })
+ const available=usable.length?[]:placementFrames(board,rules)
  const priority=new Set()
  for(const group of alignmentGroups.filter(g=>g.pitch)){
   const axis=group.axis==='x'?'width':'height'
@@ -117,7 +129,7 @@ export function generatePlacements(board,input={},options={}){
   if(frame)priority.add(frame)
  }
  const frames=[...priority,...sample(available.filter(f=>!priority.has(f)),Math.max(0,frameLimit-priority.size))].slice(0,frameLimit)
- if(!frames.length)return fail('frame_constraints')
+ if(!frames.length&&!usable.length)return fail('frame_constraints')
  const links=new Map(graph.edges.map(e=>[key(e.a,e.b),e.weight]))
  for(const {net,refs} of feedback){
   if(!refs?.length)continue
@@ -335,8 +347,73 @@ export function generatePlacements(board,input={},options={}){
   }
   return items.slice(1)
  }
+ // Preserve a block's local layout through a rigid transform. A locked
+ // anchor fixes that transform. Reject incompatible locks rather than
+ // moving them. Reserve all mechanical anchors before fitting free blocks.
+ function fitModules(plan,f,w,anchorsOnly=false){
+  const placed=anchorsOnly?board.parts.filter(p=>locked.has(p.ref)).map(p=>{
+   const l=locked.get(p.ref),t=transformPart(board,p.ref,l.x,l.y,l.angle)
+   return entry(t.part,t.pads)
+  }):[]
+  if(placed.some((i,k)=>!valid(i,placed.slice(0,k),f)))return null
+  const byRef=new Map(plan.board.parts.map(p=>[p.ref,p]))
+  const blocks=plan.modules.map(({refs})=>refs.map(r=>byRef.get(r)))
+  const anchored=block=>block.some(p=>locked.has(p.ref))
+  for(const original of blocks.sort((a,b)=>Number(anchored(b))-Number(anchored(a)))){
+   signal?.throwIfAborted()
+   if(anchorsOnly&&anchored(original))continue
+   // If the complete block cannot fit between locked interfaces, keep
+   // its host and local filters rigid and let passives use nearby slots.
+   const block=anchorsOnly&&original.some(p=>filters.includes(p.ref))?
+    original.filter((p,i)=>!i||filters.includes(p.ref)):original
+   const host=block.find(p=>locked.has(p.ref))??block[0],lock=locked.get(host.ref)
+   let best,min=Infinity
+   for(const turn of lock?[(lock.angle??0)-host.angle]:[0,90,180,270]){
+    const cos=Math.round(Math.cos(turn*Math.PI/180)),sin=Math.round(Math.sin(turn*Math.PI/180))
+    const poses=block.map(p=>{
+     const dx=p.x-host.x,dy=p.y-host.y
+     const angle=((p.angle+turn)%360+360)%360
+     const t=transformPart(board,p.ref,cos*dx-sin*dy,sin*dx+cos*dy,angle)
+     return entry(t.part,t.pads)
+    })
+    if(poses.some(({part:p})=>p.allowedAngles&&!p.allowedAngles.includes(p.angle)))continue
+    const sites=[]
+    if(lock)sites.push([lock.x,lock.y])
+    else{
+     const x0=edge-Math.min(...poses.map(i=>i.box.left)),x1=f.width-edge-Math.max(...poses.map(i=>i.box.right))
+     const y0=edge-Math.min(...poses.map(i=>i.box.top)),y1=f.height-edge-Math.max(...poses.map(i=>i.box.bottom))
+     for(let u=0;u<=grid;u++)for(let v=0;v<=grid;v++)sites.push([x0+(x1-x0)*u/grid,y0+(y1-y0)*v/grid])
+     for(const q of [...placed,...zones]){
+      const d=zones.includes(q)?0:clearance
+      const xs=[q.box.left-d+x1-f.width+edge,q.box.right+d+x0-edge]
+      const ys=[q.box.top-d+y1-f.height+edge,q.box.bottom+d+y0-edge]
+      for(const x of xs)for(const y of [y0,y1,q.part.y])sites.push([x,y])
+      for(const y of ys)for(const x of [x0,x1,q.part.x])sites.push([x,y])
+     }
+    }
+    for(const [x,y] of sites){
+     const items=[]
+     let cost=0
+     for(const {part:p} of poses){
+      const l=locked.get(p.ref)
+      if(l&&(Math.abs(l.x-x-p.x)>eps||Math.abs(l.y-y-p.y)>eps||((l.angle??0)-p.angle)%360))break
+      const t=transformPart(board,p.ref,l?.x??x+p.x,l?.y??y+p.y,l?.angle??p.angle)
+      const i=entry(t.part,t.pads)
+      if(!valid(i,[...placed,...items],f))break
+      cost+=local(i,placed,w)
+      items.push(i)
+     }
+     if(items.length===poses.length&&cost<min){best=items;min=cost}
+    }
+   }
+   if(!best)return null
+   placed.push(...best)
+  }
+  return anchorsOnly?placed:assemble({...board,...f},placed)
+ }
  function place(f,w,clustered){
-  const placed=[]
+  const placed=clustered==='module-partial'?fitModules(options.modulePlan,f,w,true):[]
+  if(!placed)return {failed:'module-fit'}
   const priority=p=>locked.has(p.ref)||ports.has(p.ref)?0:
    criticalPairs.some(s=>s.kind==='filter'&&s.a.ref===p.ref&&locked.has(s.b.ref))?1:2
   const sequence=clustered==='module'?moduleOrder(order,graph.modules,priority):
@@ -352,7 +429,7 @@ export function generatePlacements(board,input={},options={}){
     const origin=transformPart(board,p.ref,0,0,angle)
     const box=placementBounds(origin.part,origin.pads)
     const caps=clustered&&criticalPairs.some(s=>s.kind==='filter')?filterCluster({...origin,box},clustered!=='nearest'):null
-    const mateRef=clustered==='array'&&group?.adjacent&&group.refs.length===2&&
+    const mateRef=(clustered==='array'||clustered==='module-partial')&&group?.adjacent&&group.refs.length===2&&
      !lock&&!port&&!caps&&group.refs.find(r=>r!==p.ref)
     const mate=mateRef&&board.parts.find(q=>q.ref===mateRef&&!placed.some(i=>i.part.ref===mateRef)&&
      !locked.has(q.ref)&&!ports.has(q.ref)&&!filters.includes(q.ref)&&!filters.includes(p.ref)&&
@@ -490,10 +567,24 @@ export function generatePlacements(board,input={},options={}){
   }
   let best
   const paired=criticalPairs.some(s=>s.kind==='filter'&&[1,2,3].includes(criticalPairs.filter(t=>t.kind==='filter'&&t.b.ref===s.b.ref).length))
-  const variants=paired?['compact','nearest',false]:[false]
-  if(paired&&alignmentGroups.some(g=>g.adjacent))variants.unshift('array')
+  for(const plan of usable){
+   const b=plan.board,pressure=placementPressure(b,rules)
+   const cost=score(b,pressure),risk=paired?serviceRisk(b):0
+   if(!best||risk<best.risk||risk===best.risk&&cost<best.cost)
+    best={board:b,cost,risk,variant:'module-first',modules:plan.modules}
+  }
+  if(id==='rigidModules')for(const frame of frames){
+   const b=fitModules(options.modulePlan,frame,w)
+   if(!b||!acceptable(b))continue
+   const risk=paired?serviceRisk(b):0,cost=score(b,placementPressure(b,rules))
+   if(!best||risk<best.risk||risk===best.risk&&cost<best.cost)
+    best={board:b,cost,risk,variant:'module-fit',modules:options.modulePlan.modules}
+  }
+  const variants=id==='rigidModules'?[]:paired?['compact','nearest',false]:[false]
+  if(id!=='rigidModules'&&paired&&alignmentGroups.some(g=>g.adjacent))variants.unshift('array')
   const modules=new Set(Object.values(graph.modules))
-  if(modules.size>1&&modules.size<order.length)variants.unshift('module')
+  if(id!=='rigidModules'&&modules.size>1&&modules.size<order.length)variants.unshift('module')
+  if(id==='rigidModules'&&locks.length)variants.unshift('module-partial')
   for(const frame of frames)for(const clustered of variants){
    let {board:b,failed}=place(frame,w,clustered)
    if(!b||!acceptable(b)){
@@ -509,7 +600,8 @@ export function generatePlacements(board,input={},options={}){
      (dominates(b,best.board)||(!dominates(best.board,b)&&cost<best.cost)))best={board:b,cost,risk,edits:correction?.edits,variant:clustered||'individual'}
   }
   if(!best)return {id,feasible:false,budget,rejected,reason:'search_exhausted',board:null}
-  let result=guardedRefinement(best.board,rules,{move,score,limit,signal,
+  let result=best.modules?{board:best.board,cost:best.cost,pressure:placementPressure(best.board,rules),
+   attempts:0,pools:{selected:best.variant,modules:best.modules}}:guardedRefinement(best.board,rules,{move,score,limit,signal,
    protect:(before,after)=>preservesFilterDistances(before,after,criticalPairs)})
   if(paired&&serviceRisk(result.board)>best.risk)
    result={...result,board:best.board,cost:best.cost,pressure:placementPressure(best.board,rules),

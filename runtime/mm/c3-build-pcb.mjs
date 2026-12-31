@@ -15,7 +15,7 @@ export function runC3Candidate(design,geometry,placement,work,options,runPcbLoop
   for(const gap of internalPads.filter(g=>g.gapMil<=0))
     limitations.push({code:"footprintContact",...gap});
   const checkpointDir=join(work,"pcb-loop");
-  const loop=runPcbLoop({board,rules,checkpointDir,signal:options.signal});
+  const loop=runPcbLoop({board,rules,checkpointDir,signal:options.signal,moduleLayout:placement.moduleLayout});
   const {diagnostic,candidates,rejected,dir}=loop;
   const alternatives=loop.winner?[loop.winner,...candidates.filter(c=>c!==loop.winner&&c.rating?.passed)]:[];
   const antenna=alternatives.map(c=>({id:c.id,conflicts:c3AntennaConflicts(c.board,placement.antennaKeepoutMil)}));

@@ -69,7 +69,7 @@ export function evaluateRouteResult({id,reference,placement,result}){
  }
  return {prePour,rating,issues,deferredPlanes}
 }
-export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePath}){
+export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePath,moduleLayout}){
  signal?.throwIfAborted()
  const limits={frameLimit:8,grid:7,limit:16,ripLimit:3,repairLimit:3,orientationLimit:2,...budget}
  const reference=pcbReference(board,rules,limits)
@@ -79,6 +79,12 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
  const resume=resumePath?resumeCheckpoint(resumePath,reference.fingerprint):null
  const layouts=generateCandidates(board,reference.rules,{...limits,signal})
  const placements=layouts.filter(p=>p.feasible)
+ // Keep the mechanics-qualified arrangement in the routing competition.
+ // It still has to pass the same placement and copper checks as every trial.
+ if(moduleLayout&&!['tracks','vias','pours'].some(k=>board[k]?.length)&&
+    evaluateBoard({id:'moduleSeed',board,reference,stage:'placement'}).passed)
+  placements.unshift({id:'moduleSeed',board,placementVariant:moduleLayout.variant,
+   pools:{selected:'moduleSeed',modules:moduleLayout.modules}})
  const rejected=layouts.filter(p=>!p.feasible)
  const cache=new Map()
  function run(layout,id,action,issue){
@@ -93,7 +99,7 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
   if(action==='stitch')r.stitchMode='interior'
   if(action==='adjustPour')r.pourMarginMm=r.minClearance*.15
   const key=geometryDigest({base,action,net:issue?.net})
-  const placementEvidence={pools:layout.pools,visual:layout.visual,symmetry:layout.symmetry,servicePaths:layout.servicePaths,serviceEdits:layout.serviceEdits,escapeEdit:layout.escapeEdit}
+  const placementEvidence={placementVariant:layout.placementVariant,pools:layout.pools,visual:layout.visual,symmetry:layout.symmetry,servicePaths:layout.servicePaths,serviceEdits:layout.serviceEdits,escapeEdit:layout.escapeEdit}
   if(cache.has(key)){
    const saved=structuredClone(cache.get(key))
    return {...saved,id,layout:layout.id,algorithms:{...saved.algorithms,...placementEvidence},
@@ -106,7 +112,7 @@ export function runPcbLoop({board,rules,checkpointDir,signal,budget={},resumePat
   signal?.throwIfAborted()
   const {prePour,rating,issues,deferredPlanes}=evaluateRouteResult({id,reference,placement,result})
   const record={id,layout:layout.id,base,board:result.board,rating,issues,placement,prePour,deferredPlanes,
-   algorithms:{...placementEvidence,placementVariant:layout.placementVariant,congestion:result.congestion,corridors:result.copper?.corridors,branches:result.branches},
+   algorithms:{...placementEvidence,congestion:result.congestion,corridors:result.copper?.corridors,branches:result.branches},
    expanded:result.expanded??0,feedback:result.feedback,changes:result.changes,events:result.events,
    diagnosis:diagnoseFailures({issues}),productionEligible:false}
   cache.set(key,structuredClone(record))

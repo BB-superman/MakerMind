@@ -15,6 +15,15 @@ function input(){
  return {revision:'synth',width:12,height:8,parts,tracks:[],vias:[],pours:[],
   pads:parts.map(({ref,x,y})=>({ref,x,y,layer:1,pin:1,width:.6,height:.6,net:'S'}))}
 }
+test('module seed enters the same routing queue without altering the input',()=>{
+ const board=input()
+ const result=runPcbLoop({board,rules,moduleLayout:{variant:'module-fit',modules:[{refs:['R0','R1']}]}})
+ const seed=result.candidates.find(c=>c.id==='moduleSeed')
+ assert.equal(seed.algorithms.placementVariant,'module-fit')
+ assert.ok(seed.board.tracks.length)
+ assert.equal(seed.rating.fingerprint,result.reference.fingerprint)
+ assert.equal(board.tracks.length,0)
+})
 test('same inventory, immutable budget, locked and optimizable poses',()=>{
  const board=input(),fp=()=>pcbReference(board,rules,{}).fingerprint
  const orig=fp()

@@ -1,5 +1,6 @@
 import {c3MmInput,c3MilOutput,c3AntennaConflicts} from './c3-mm-adapter.mjs'
 import {generatePlacements} from './placement-search.mjs'
+import {moduleFloorplans} from './module-floorplan.mjs'
 
 const mil=x=>x/.0254
 const mm=x=>x*.0254
@@ -33,7 +34,7 @@ export function climateFrames(design,geometry,options={}){
  // Vary both axes by real routing pitches. Try the square and opposite
  // aspect as independent layouts, not as scaled versions of existing parts.
  const step=mm(10+10),square=ceil(Math.sqrt(width*height))
- const sizes=[[width,height],[width-step,height],[width,height-step],[width-step,height-step],
+ const sizes=[...(options.moduleSizes??[]),[width,height],[width-step,height],[width,height-step],[width-step,height-step],
   [width+step,height],[width,height+step],[width+step,height+step],[square,square],[height,width]]
  for(const k of [0,1,2,3]){
   if(c.usbSide&&sides[k]!==c.usbSide)continue
@@ -58,7 +59,18 @@ export function climateFrames(design,geometry,options={}){
   if(flip){
    anchors.J1[0]=mil(w-headerX)
    for(let i=1;i<=3;i++)anchors['SW'+i][0]=mil(keyX)
-   anchors.U2[0]=mil(mm(300)+mm(sw.x2-sw.x1)+gap+mm(10))
+   anchors.U2[0]=mil(keyX+gap)+sw.x2-radio.x1
+  }
+  // Project free-space module centres onto the required insertion edges.
+  // Use the actual rounded key anchor, not its nominal board setback.
+  const plan=options.modulePlans?.find(p=>ceil(p.board.width)===w&&ceil(p.board.height)===h)
+  if(plan){
+   const poses=c3MilOutput(plan.board,geometry).place
+   const xMin=flip?anchors.U2[0]:mil(headerX+gap)+header.y2-radio.x1
+   const xMax=flip?mil(w-headerX-gap)+header.y1-radio.x2:anchors.U2[0]
+   const portMargin=mil(inset+2.5+gap)
+   if(xMin<=xMax)anchors.U2[0]=Math.max(xMin,Math.min(xMax,poses.U2[0]))
+   anchors.J2[0]=Math.max(portMargin-usb.x1,Math.min(mil(w)-portMargin-usb.x2,poses.J2[0]))
   }
   const radioCenter=anchors.U2[0]
   for(const [ref,pose] of Object.entries(anchors))
@@ -97,7 +109,17 @@ export function climateFrames(design,geometry,options={}){
 export function selectClimateFrame(design,geometry,seed,options={}){
  const trials=[]
  let best
- const source=climateFrames(design,geometry,options)
+ let plans=[]
+ const c=options.constraints??{}
+ if(design.name==='C3Climate'&&!design.board.locked&&!c.fixedSize&&!c.locks?.length&&
+    !c.mountCentersMm&&!Object.keys(options.locked??{}).length&&options.compact!==false&&
+    !options.candidateId&&design.parts.some(p=>p.id==='J2'&&p.lcsc==='C165948')){
+  const initial=c3MmInput(design,geometry,{...seed,antennaKeepoutMil:[0,0,0,0]},options)
+  plans=moduleFloorplans(initial.board,initial.rules,{signal:options.signal})
+ }
+ const moduleSizes=plans.map(({board:b})=>[ceil(b.width),ceil(b.height)])
+  .filter(([w,h],i,a)=>a.findIndex(([x,y])=>x===w&&y===h)===i)
+ const source=climateFrames(design,geometry,{...options,moduleSizes,modulePlans:plans})
  const shortlist=new Map()
  for(const f of source){
   const group=[f.usbSide,f.buttonSide].join()
@@ -107,11 +129,15 @@ export function selectClimateFrame(design,geometry,seed,options={}){
  const frames=[]
  for(const group of shortlist.values()){
   const [nominal]=group
+  const fromPlan=f=>moduleSizes.some(([w,h])=>['top','bottom'].includes(f.usbSide)?
+   f.w===w&&f.h===h:f.w===h&&f.h===w)
+  const fallback=group.filter(f=>!fromPlan(f))
   frames.push(nominal)
+  if(fallback.length&&fallback[0]!==nominal)frames.push(fallback[0])
   if(group.length>1){
    const smaller=group.slice(1).sort((a,b)=>a.w*a.h-b.w*b.h)[0]
    frames.push(smaller)
-   if(frames.length<=4)frames.push(...group.slice(4))
+   if(frames.length<=4)frames.push(...fallback.slice(4))
   }
  }
  for(const f of new Set(frames)){
@@ -119,9 +145,10 @@ export function selectClimateFrame(design,geometry,seed,options={}){
   const board={...design.board,width:mil(f.w),height:mil(f.h)}
   const trial={...seed,place:{...seed.place,...f.anchors},constraints:f.constraints,antennaKeepoutMil:f.antennaKeepoutMil}
   const input=c3MmInput({...design,board},geometry,trial)
-  const layouts=generatePlacements(input.board,input.rules,{v3:true,limit:0,signal:options.signal})
+  const layouts=generatePlacements(input.board,input.rules,{v3:true,limit:0,signal:options.signal,modulePlan:plans[0]})
   for(const l of layouts){
-   const row={width:f.w,height:f.h,id:l.id,buttonSide:f.buttonSide,usbSide:f.usbSide}
+   const row={width:f.w,height:f.h,id:l.id,buttonSide:f.buttonSide,usbSide:f.usbSide,
+    moduleSizes,placementVariant:l.placementVariant}
    trials.push(row)
    if(!l.feasible){row.failure=l.rejected?.map(r=>r.failed??r.issues.map(i=>i.code))??l.reason;continue}
    if(c3AntennaConflicts(l.board,f.antennaKeepoutMil).length){row.failure='antenna';continue}
@@ -142,6 +169,7 @@ export function selectClimateFrame(design,geometry,seed,options={}){
    const index=best?rank.findIndex((n,i)=>Math.abs(n-best.rank[i])>1e-6):-1
    if(!best||index>=0&&rank[index]<best.rank[index]){
     best={rank,board,row,placement:{...trial,place:c3MilOutput(l.board,geometry).place,board,
+      moduleLayout:plans.length?{variant:l.placementVariant,modules:plans[0].modules}:undefined,
       trace:[],thermalDistancesMm:undefined,productionEligible:false}}
    }
   }

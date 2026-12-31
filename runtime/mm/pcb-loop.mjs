@@ -25,7 +25,16 @@ export function comparePcb(a,b){
   const delta=b.rating.metrics?.services-a.rating.metrics?.services
   if(Number.isFinite(delta)&&delta!==0)return delta
  }
- return compareCandidates(a.rating,b.rating)||
+ const ranked=compareCandidates(a.rating,b.rating)
+ if(!a.rating.passed&&!b.rating.passed&&a.rating.stage==='prePour'){
+  const failures=c=>c.issues.filter(i=>i.severity==='hard')
+  const open=i=>i.net&&['open','routeFailed'].includes(i.code)
+  const violations=c=>failures(c).filter(i=>!open(i)).length
+  const disconnected=c=>new Set(failures(c).filter(open).map(i=>i.net)).size
+  const delta=violations(a)-violations(b)||disconnected(a)-disconnected(b)
+  if(delta)return delta
+ }
+ return ranked||
   a.issues.filter(blocking).length-b.issues.filter(blocking).length||
   area(a)-area(b)||a.expanded-b.expanded
 }

@@ -1,4 +1,5 @@
 import {transformPart} from './placement-transform.mjs'
+import {issueDelta,mayAdopt} from './pcb-repair.mjs'
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function orientationOptions(base,board,rules){
@@ -40,7 +41,10 @@ export function routeCost(board){
 }
 
 export function preferOrientation(old,next){
- if(!next.placement.passed||!next.prePour||old.rating.stage!==next.rating.stage||
+ if(!next.placement.passed||!next.prePour)return false
+ const delta=issueDelta(old.issues,next.issues)
+ if(delta.resolved.some(i=>i.severity==='hard')&&mayAdopt(old,next,delta))return true
+ if(old.rating.stage!==next.rating.stage||
    (old.rating.passed&&!next.rating.passed)||
    next.rating.metrics?.services<old.rating.metrics?.services)return false
  const blockers=c=>c.issues.filter(i=>['hard','unknown'].includes(i.severity))

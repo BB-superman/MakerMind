@@ -58,7 +58,7 @@ export function options(a,b) {
   return paths
 }
 
-function transform(item,pivot,dx,dy,angle) {
+export function transform(item,pivot,dx,dy,angle) {
   const m=Math.round(Math.cos(angle*Math.PI/180)),n=Math.round(Math.sin(angle*Math.PI/180))
   const rotate=([x,y])=>[pivot.x+dx+(x-pivot.x)*m-(y-pivot.y)*n,
     pivot.y+dy+(x-pivot.x)*n+(y-pivot.y)*m]

@@ -6,6 +6,8 @@ description: 在已确认原理图的工程中同步器件、规划板框与布�
 ---
 # MakerMind PCB 设计
 
+外层布线先调用 await jointLayout(source,rules,route)，入口 scripts/joint-layout.mjs。source 为 fromSnapshot 格式的未布线副本。rules 在精修规则上增加 anchors（固定功能核心位号）、movable（许可试移的位号，排除机械定位件、去耦和有特殊约束的器件）、bodyGap、offsets（[dx,dy,角度] 列表）、widths（允许试总线的电源网络及线宽），单位 mil。route(board,buses) 在独立副本上完整预布线，保留已写入的总线，buses 每项 pins 为已接通焊盘组；返回 {board,fail,lost}，fail 列出失败路径，lost 列出未补地孔。比较 runs 的原布局、总线、试移与交换结果。best 为空时调整约束或布局再试，保留所有硬性规则。记录获选布局及退化项，按真实焊盘、地平面和原生检查复核后采用。
+
 外层布线候选统一调用 scripts/optimize-routes.mjs 的 optimizeRoutes(board,{groups,holes,window,min,keepouts,protectedNets})。board 采用 fromSnapshot 格式，所有距离用 mil，window 为已核对的板内矩形，keepouts 为禁布矩形数组。将时钟、开关节点、阻抗控制线等列入 protectedNets。检查返回的 changes 和 remaining，逐网核对原始接点、净距与实物约束。写板使用经核准的返回 board，重开核对几何、铺铜和原生 DRC。含内层走线的板单独分层检查。
 
 整板试排应比较功能组之间的预布线与供电回路。单件试移仅作局部优化。总线无解时先调整方向、搜索窗口或器件排列再比较。按同一焊盘数据和网络分组对比候选的非地线长、信号孔、电源孔、绕行和短折疑点。逐网复核退化项，保留必要的引出、分支和换宽短段。精修遍历受影响网络，核验返回板的连接与净距，选中的返回板用于写入。保存重开后逐网对照候选与回读。

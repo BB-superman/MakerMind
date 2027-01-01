@@ -197,3 +197,35 @@ export function simplifyRuns(input,rules){
   }
   return {board,changes}
 }
+
+// Inspect pad escapes before excluding ground or protected nets from editing.
+// The returned candidates require clearance and connectivity checks before use.
+export function reviewPadEscapes(board,{min=6,viaDiameter=24}={}){
+  const findings=[]
+  for(const pad of board.pads){
+    const [left,bottom,right,top]=pad.box
+    const w=right-left,h=top-bottom
+    if(!pad.net||!pad.ref||![1,2].includes(pad.layer)||Math.max(w,h)<2*Math.min(w,h))continue
+    const vertical=h>w
+    const center=[pad.x,pad.y]
+    const axis=vertical?1:0
+    const transverse=1-axis
+    const inside=p=>p[0]>=left&&p[0]<=right&&p[1]>=bottom&&p[1]<=top
+    for(const line of board.lines){
+      if(line.net!==pad.net||line.layer!==pad.layer||inside(line.a)===inside(line.b))continue
+      const [start,end]=inside(line.a)?[line.a,line.b]:[line.b,line.a]
+      // Allow a straight bus between adjacent pads of the same net.
+      if(start[axis]===end[axis]&&board.pads.some(q=>q!==pad&&q.net===pad.net&&q.layer===pad.layer&&
+        Math.hypot(q.x-end[0],q.y-end[1])<1))continue
+      if(Math.abs(start[transverse]-center[transverse])<=1&&start[transverse]===end[transverse])continue
+      const offset=Math.ceil(Math.max(w,h)/2+min+viaDiameter/2)
+      const candidates=[-1,1].map(sign=>{
+        const point=[...center]
+        point[axis]+=sign*offset
+        return point
+      })
+      findings.push({ref:pad.ref,pin:pad.num,net:pad.net,start,end,candidates})
+    }
+  }
+  return findings
+}

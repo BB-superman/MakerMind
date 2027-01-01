@@ -1,3 +1,4 @@
+import { FlowCard, type Product } from './ProductFlow'
 import { ExecutionRecords } from './DesignActivity'
 import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
 import { useEffect, useState } from 'react'
@@ -12,6 +13,8 @@ import { RequirementPreview, type RequirementDraft } from '@/components/app-rail
 import { DevelopmentPlan, DraftPlan } from '@/components/app-rail/DevelopmentPlan'
 
 type Conversation = {
+  projectFolder?: string
+  product?: Product
   definition?: { name: string; version: number; count: number }
   definitionCurrent?: boolean
   onlineParts?: {
@@ -62,8 +65,10 @@ const labels = {
 export function ConversationCard({
   scope,
   tabId,
-  worktreeId
+  worktreeId,
+  productOnly = false
 }: {
+  productOnly?: boolean
   scope: string
   tabId: string
   worktreeId?: string | null
@@ -175,6 +180,9 @@ export function ConversationCard({
       setError(String(e))
     }
   }
+  if (state.product && state.scope===scope) return <FlowCard flow={state.product} scope={scope} uuid={state.uuid} path={state.path} />
+  if (productOnly) return null
+  if (state.projectFolder && state.stage === 'idle' && !state.running) return null
   if (compact)
     return (
       <div className="mx-3 flex justify-end">
@@ -202,7 +210,7 @@ export function ConversationCard({
           {state.versionId && ' · ' + state.versionId.slice(0, 8)}
         </span>
         {state.kind === 'existing' && (
-          <Button size="sm" variant="outline" disabled={state.projectActive === false} onClick={() => navigate('mmRequirements')}>
+          <Button size="sm" variant="outline" disabled={state.projectActive === false} onClick={() => navigate('mmTasks')}>
             需求{state.requirementVersion ? ' V' + state.requirementVersion : ''}
           </Button>
         )}
@@ -422,7 +430,7 @@ export function ConversationCard({
       )}
       {state.stage === 'generated' && state.projectActive !== false && (
         <article>
-          <Button size="sm" variant="outline" onClick={() => navigate('mmReview')}>
+          <Button size="sm" variant="outline" onClick={() => window.dispatchEvent(new CustomEvent('mm:inspect', {detail:'review'}))}>
             查看检查
           </Button>{' '}
           可在下方继续修改

@@ -1,3 +1,4 @@
+import { packages } from './skill-catalog.mjs'
 import {existsSync,readdirSync,readFileSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {createRequire} from "node:module";
@@ -14,7 +15,7 @@ function generatedSheet(root,sch){
 // The client may persist visible NET attributes despite hideLabel. Only touch
 // newly authored sheets. Power flags supply the net names. Duplicate wire attributes
 // become visible again when the client joins segments, even if hidden.
-export function finishSheet(root,sch,parts=[],skillRoot=join(skillsDirectory(),"easyeda-eprj3-skill")) {
+export function finishSheet(root,sch,parts=[],skillRoot=join(skillsDirectory(),packages.project)) {
   const file=generatedSheet(root,sch);
   if(!file) return;
   return editSheet(file,sch,parts,skillRoot);
@@ -42,7 +43,7 @@ function editSheet(file,sch,parts,skillRoot){
 
 // Re-run the official gates on the exact sheet that will be handed off.
 export async function finishSchematic(service,root,design,designPath,reportPath,signal){
-  const skill=service.skillRoot?.()??join(skillsDirectory(),"easyeda-eprj3-skill");
+  const skill=service.skillRoot?.()??join(skillsDirectory(),packages.project);
   const file=generatedSheet(root,design.sch);
   if(!file) return;
   const edits=editSheet(file,design.sch,design.parts,skill);

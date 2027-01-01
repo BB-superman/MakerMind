@@ -1,4 +1,5 @@
 import {execFile} from 'node:child_process'
+import {connect} from 'node:net'
 import {promisify} from 'node:util'
 import {existsSync} from 'node:fs'
 import {basename} from 'node:path'
@@ -624,7 +625,75 @@ export async function invoke(exe,args,timeout=45000){
  return r.value
 }
 function emptyLiveDesign(){return {project:null,boards:[],currentDocument:null,components:[],nets:[],pcbLayers:[],selection:{documentId:'',primitiveIds:[],componentRefs:[],updatedAt:Date.now()},preview:null,updatedAt:Date.now()}}
+export function backgroundSheet(host,code,page=''){
+ return backgroundDocument(host,code,{page})
+}
+export async function backgroundDocument({exe,session,uuid,path,changePipe},code,{page='',kind='schematic',write=false}={}){
+ if(!['schematic','pcb'].includes(kind))throw Error('未知图纸类型')
+ const rows=await invoke(exe,['session','list'])
+ const active=rows.find(row=>row.sessionId===session&&row.status==='alive'&&row.headless===true)
+ if(!active||!uuid||(path?!sameNormalizedPath(active.path,path):active.mode!=='ONLINE'))throw Error('后台工程已变化，请重新选择工程')
+ const guarded=`
+ const target=__CLI__.args
+ const projectInfo=await eda.dmt_Project.getCurrentProjectInfo()
+ if(projectInfo?.uuid!==target.uuid)throw Error('工程已切换')
+ const boards=await eda.dmt_Board.getAllBoardsInfo()
+ const pages=boards.flatMap(b=>target.kind==='pcb'?(b.pcb?[b.pcb]:[]):b.schematic?.page||[])
+ const currentPage=await eda.dmt_SelectControl.getCurrentDocumentInfo()
+ const pageId=target.page||(pages.length===1?pages[0].uuid:currentPage?.uuid)
+ if(!pageId||pages.filter(p=>p.uuid===pageId).length!==1)throw Error('请指定唯一的目标图页')
+ if(currentPage?.uuid!==pageId){
+   const tab=await eda.dmt_EditorControl.openDocument(pageId)
+   await eda.dmt_EditorControl.activateDocument(tab)
+   if(!await eda.dmt_EditorControl.waitForDocumentReady(tab,20000))throw Error('图页尚未就绪')
+ }
+ async function guard(){
+   const doc=await eda.dmt_SelectControl.getCurrentDocumentInfo()
+   if(doc?.parentProjectUuid!==target.uuid||doc.uuid!==pageId||doc.documentType!==(target.kind==='pcb'?3:1))throw Error('目标图纸已切换')
+ }
+ await guard()
+ const result=await (async()=>{${code}
+ })()
+ await guard()
+ return {project:target.uuid,page:pageId,result}
+ `
+ try {
+  return await invoke(exe,['invoke','--session',session,'--timeout','60000','--args',JSON.stringify({uuid,page,kind}),'--code',guarded],75000)
+ } finally {
+  // A failed batch may already have changed the sheet.
+  if(changePipe && (write || /\.\s*(?:create\w*|modify\w*|delete\w*|save|setState_\w+|done|undo|redo)\s*\(/.test(code))){
+   const socket=connect(changePipe)
+   socket.on('error',()=>socket.destroy())
+   socket.setTimeout(1500,()=>socket.destroy())
+   socket.once('connect',()=>socket.end(JSON.stringify({uuid,session,kind,page})))
+  }
+ }
+}
+
 export class EasyEdaCliAdapter{
+ schematicHost(){
+  return {exe:this.exe,session:this.selected,uuid:this.current?.uuid,path:this.currentPath}
+ }
+ verifySchematic(uuid){
+  return this.exclusive(async()=>{
+   const host=this.schematicHost()
+   if(host.uuid!==uuid)throw Error('当前工程已切换')
+   const epoch=this.epoch
+   const {project,page,result}=await backgroundSheet(host,`
+    const errors=await eda.sch_Drc.check(true,false,true)
+    if(!Array.isArray(errors)||errors.length)throw Error('原理图 DRC 未通过')
+    const raw=await eda.sch_Netlist.getNetlist()
+    const rows=Object.values((typeof raw==='string'?JSON.parse(raw):raw).components)
+    const pins=rows.flatMap(r=>Object.values(r.pinInfoMap)).filter(p=>p.net)
+    const nets=new Set(pins.map(p=>p.net))
+    if(rows.length<2||!nets.size||!(await eda.sch_PrimitiveWire.getAll()).length)throw Error('原理图连接尚未完成')
+    return {components:rows.length,nets:nets.size,connections:pins.length}
+   `)
+   if(epoch!==this.epoch||host.session!==this.selected)throw Error('后台会话已变化')
+   this.resetReadCache()
+   return {project,page,...result,checkedAt:Date.now()}
+  })
+ }
  constructor(exe,run=invoke,options={}){this.exe=exe;this.run=run;this.windows=[];this.selected='';this.labels={};this.currentPath='';this.fault='';this.epoch=0;this.editorMirrors=new Set();this.accountReadyTimeout=options.accountReadyTimeout??8000;this.lastStructure=null;this.lastLive=null;this.lastSnapshotAt=0;this.lastSnapshotEpoch=-1;this.previewCache=new Map();this.warmSnapshots=new Map();this.pathSessions=new Map();this.onlineSessionId='';this.accountInfo=null;this.sessionRecords=new Map();this.knownProjectPaths=new Set((options.knownProjectPaths||[]).map(normalizeSessionPath).filter(Boolean));this.maxLocalSessions=options.maxLocalSessions??2;this.onSessionStateChange=options.onSessionStateChange||(()=>{});this.lastSessionRows=[];this._sessionStateRestored=false;for(const record of options.sessionState?.ownedSessions||[]){if(record?.sessionId){this.sessionRecords.set(record.sessionId,{sessionId:String(record.sessionId),path:String(record.path||''),mode:String(record.mode||''),kind:record.kind==='online'?'online':'local',lastUsedAt:Number(record.lastUsedAt)||0})}}if(options.sessionState?.onlineSessionId)this.onlineSessionId=String(options.sessionState.onlineSessionId)}
  async launch(open){await this.detect();const msg=await open(this.exe);if(msg)throw Error(msg)}
  readRun(args,timeout){return this.run(this.exe,args,timeout,{retry:'safe-read'})}
@@ -885,9 +954,27 @@ export class EasyEdaCliAdapter{
  const id=session.sessionId
  this.windows=[...new Set([...this.windows,id])]
  this.labels={...this.labels,[id]:'新建嘉立创工程 · '+id.slice(0,6)}
- const code=`const uuid=await eda.dmt_Project.createProject(${JSON.stringify(friendlyName)});if(!uuid)throw Error('MM_CREATE_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');if(!(await eda.dmt_Project.openProject(uuid)))throw Error('MM_OPEN_FAILED');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');if((await eda.dmt_Project.getCurrentProjectInfo())?.uuid!==uuid)throw Error('MM_PROJECT_NOT_READY');
- const initialBoards=await eda.dmt_Board.getAllBoardsInfo();
- if(!Array.isArray(initialBoards))throw Error('MM_BOARD_LIST_UNAVAILABLE');
+ const code=`
+ if(eda.sys_Environment){
+   const deadline=Date.now()+15000
+   while(true){
+     const user=await eda.sys_Environment.getUserInfo()
+     if((user?.uuid||user?.username)&&!(user.username==='LCSC'&&!user.customerCode))break
+     if(Date.now()>=deadline)throw Error('请先在嘉立创在线窗口登录账号')
+     await new Promise(resolve=>setTimeout(resolve,500))
+   }
+ }
+ const uuid=await eda.dmt_Project.createProject(${JSON.stringify(friendlyName)});if(!uuid)throw Error('MM_CREATE_FAILED');if(!(await eda.dmt_Project.openProject(uuid)))throw Error('工程已创建，请刷新工作区核对，避免重复创建');if(!(await eda.dmt_Project.waitForReady(uuid,60000)))throw Error('MM_PROJECT_NOT_READY');if((await eda.dmt_Project.getCurrentProjectInfo())?.uuid!==uuid)throw Error('MM_PROJECT_NOT_READY');
+ // Project readiness can precede publication of the default board.
+ const deadline=Date.now()+8000
+ let initialBoards
+ do {
+   if((await eda.dmt_Project.getCurrentProjectInfo())?.uuid!==uuid)throw Error('MM_PROJECT_NOT_READY')
+   initialBoards=await eda.dmt_Board.getAllBoardsInfo()
+   if(!Array.isArray(initialBoards))throw Error('MM_BOARD_LIST_UNAVAILABLE')
+   if(initialBoards.some(board=>board.schematic&&board.pcb))break
+   await new Promise(resolve=>setTimeout(resolve,400))
+ } while(Date.now()<deadline)
  if(initialBoards.length===0){
    if((await eda.dmt_Project.getCurrentProjectInfo())?.uuid!==uuid)throw Error('MM_PROJECT_NOT_READY');
    const board=await eda.dmt_Board.createBoard();
@@ -944,7 +1031,7 @@ export class EasyEdaCliAdapter{
  if(this.selected)this.currentPath=rows.find(x=>x.sessionId===this.selected)?.path||this.currentPath
  if(!selectable.includes(this.selected)){
  const lost=!!this.selected
- this.select(!lost&&projectSessions.length===1?projectSessions[0]:'')
+ this.select(!this.projectDetached&&!lost&&projectSessions.length===1?projectSessions[0]:'')
  }
  const shown=rows.filter(x=>!x.headless||x.sessionId===this.selected)
  this.windows=shown.map(x=>x.sessionId)
@@ -960,7 +1047,13 @@ export class EasyEdaCliAdapter{
  }
  selectSession(id){return this.select(id)}
  resetReadCache(){this.lastStructure=null;this.lastLive=null;this.lastSnapshotAt=0;this.lastSnapshotEpoch=-1}
- select(id){if(id&&!this.windows.includes(id))throw Error('窗口已失效');this.selected=id;this.current=null;this.epoch++;this.resetReadCache();if(id)this.touchSession(id)}
+ leaveProject(){
+   this.projectDetached=true
+   this.select('')
+   this.currentPath=''
+   this.fault=''
+ }
+ select(id){if(id&&!this.windows.includes(id))throw Error('窗口已失效');if(id)this.projectDetached=false;this.selected=id;this.current=null;this.epoch++;this.resetReadCache();if(id)this.touchSession(id)}
  status(){return {windows:this.windows,selected:this.selected,labels:this.labels,version:this.version,fault:this.fault,project:this.current?.project,uuid:this.current?.uuid||'',path:this.currentPath}}
  disconnect(){this.select('');this.windows=[];this.currentPath='';this.onlineSessionId=''}
  close(){this.disconnect()}
@@ -1035,15 +1128,22 @@ export class EasyEdaCliAdapter{
  }
  async layerView(layers){
  if(!Array.isArray(layers)||!layers.every(id=>Number.isInteger(Number(id))))throw Error('图层选择无效')
+ // Copper presets must include plated pads and drill holes when hiding other layers.
  const ids=[...new Set(layers.map(Number))]
+ if(ids.includes(1)||ids.includes(2)){
+  for(const layer of [12,47])if(!ids.includes(layer))ids.push(layer)
+ }
  return this.exclusive(async()=>{
   await this.detect()
   const id=this.selected
   if(!id||!this.current||!this.currentPath&&!this.current.uuid)throw Error('请先打开 PCB')
-  await this.run(this.exe,['invoke','--session',id,'--timeout','20000','--args',JSON.stringify({layers:ids}),'--code',layerViewCode],30000)
+  const applied=await this.run(this.exe,['invoke','--session',id,'--timeout','20000','--args',JSON.stringify({layers:ids}),'--code',layerViewCode],30000)
+  if(!applied?.ok)throw Error('嘉立创未能切换 PCB 图层')
+  this.resetReadCache()
   const data=await this.readRun(['invoke','--session',id,'--timeout','35000','--args',JSON.stringify({mode:'2d'}),'--code',previewCode],50000)
   if(!data?.preview)throw Error('嘉立创未返回图层预览')
    const result={...data,projectUuid:data.projectUuid||this.current.uuid,documentId:data.documentId||this.current.document,preview:data.preview,mode:'2d',previewQuality:'high',updatedAt:Date.now(),layerIds:ids}
+   this.previewCache.delete(result.projectUuid+'|'+result.documentId+'|2d|fast')
    this.cachePreview(result.projectUuid+'|'+result.documentId+'|2d|high',result)
   return result
  })

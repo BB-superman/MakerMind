@@ -1,0 +1,4 @@
+interface:
+  display_name: "MakerMind 原理图设计"
+  short_description: "优化嘉立创原理图布局和可读性，逐脚验证保存重开后的电气一致性"
+  default_prompt: "使用 $makermind-schematic 优化当前原理图并核对连接。"

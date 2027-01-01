@@ -1,4 +1,8 @@
+import {usePreferences} from '@/lib/mm-preferences'
+import { updateMakerMindWorkbenchLayout } from '@/lib/makermind-workbench-layout'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useDeleteOrcaChat } from '@/lib/agent-session/chat-deletion/orca-chat-delete'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import type React from 'react'
 import {
   Check,
@@ -55,6 +59,7 @@ type EdaStatus = {
 }
 
 type LibraryProject = {
+  workspacePath?: string
   id: string
   source: 'workspace' | 'local'
   edaProjectUuid: string
@@ -76,15 +81,15 @@ type LibraryPayload = {
   currentPath?: string
 }
 
-type FilterId = 'all' | 'recent' | 'pinned' | 'personal' | 'team' | 'local'
+type FilterId = 'all' | 'recent' | 'pinned' | 'online' | 'draft' | 'local'
 type BatchAction = 'pin' | 'unpin' | 'remove'
 
 const FILTERS: Array<{ id: FilterId; label: string }> = [
   { id: 'all', label: '全部' },
   { id: 'recent', label: '最近' },
   { id: 'pinned', label: '固定' },
-  { id: 'personal', label: '个人' },
-  { id: 'team', label: '团队' },
+  { id: 'online', label: '在线' },
+  { id: 'draft', label: '草稿' },
   { id: 'local', label: '本地' }
 ]
 
@@ -103,6 +108,124 @@ function normalizedPath(value: string | undefined): string {
   return (value || '').replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase()
 }
 
+type ProjectRow = {dir:boolean;name:string}
+
+const fileLabels = new Map(Object.entries({
+  'Dew.step':'整机装配图（可旋转）', 'Dew.png':'整机外观', 'Rear.png':'背面外观',
+  'Inside.png':'内部结构', 'ink.png':'电子纸画面', 'Fascia.stl':'前框',
+  'Hood.stl':'后罩', 'Retainer.stl':'固定环', 'Tray.stl':'底座',
+  'model.py':'生成外壳模型', 'check.json':'装配检查结果',
+  'firmware.bin':'主程序', 'bootloader.bin':'启动程序', 'partitions.bin':'分区表',
+  'firmware.elf':'调试程序', 'platformio.ini':'编译配置', 'build.log':'编译记录',
+  'simulator.py':'交互仿真程序', 'main.cpp':'主程序源码', 'fonts.h':'显示字体'
+}))
+
+function projectGroup(section:string, row:ProjectRow) {
+  const {name,dir}=row
+  if(section==='文档' && /^PCB仿真-/.test(name)) return dir?'PCB 仿真报告':name.endsWith('.md')?'PCB 仿真报告':'仿真数据'
+  if(section==='文档' && /^PCB渲染-/.test(name)) return '电路板效果图'
+  if(section==='固件' && dir && name==='src') return '程序源码与配置'
+  if(dir) return ''
+  if(section==='机械'){
+    if(/\.(step|stp|glb|gltf)$/i.test(name)) return '查看三维模型'
+    if(/\.(stl|3mf)$/i.test(name)) return '3D 打印零件'
+    if(/check|audit|检查/i.test(name)) return '装配检查'
+    if(/\.(py|scad|fcstd)$/i.test(name)) return '建模源文件'
+  }
+  if(section==='固件'){
+    if(/\.bin$/i.test(name)) return '固件烧录文件'
+    if(/仿真|simulator|\.(png|jpg)$/i.test(name)) return '交互仿真与截图'
+    if(/\.(elf|log|map)$/i.test(name)) return '编译与调试记录'
+    if(/\.(ini|cpp|h|c|ino)$/i.test(name)) return '程序源码与配置'
+  }
+  if(/\.(png|jpe?g|webp|svg)$/i.test(name)) return '图片预览'
+  if(/^主对话/.test(name)) return '对话记录'
+  if(/^工程审查/.test(name)) return '工程审查'
+  if(/\.(md|pdf|docx?)$/i.test(name)) return '设计说明与报告'
+  if(/\.(json|csv|log)$/i.test(name)) return '工程数据'
+  return '其他文件'
+}
+
+function FileCategory({title,children}:{title:string;children:React.ReactNode}){
+  const [open,setOpen]=useState(false)
+  return <>
+    <button type="button" aria-expanded={open} onClick={()=>setOpen(!open)}
+      className="flex min-h-7 w-full items-center gap-1.5 rounded px-1 hover:bg-accent">
+      {open?<ChevronDown size={13}/>:<ChevronRight size={13}/>}
+      <FolderOpen className="size-3.5 shrink-0 text-muted-foreground"/>
+      <span className="truncate">{title}</span>
+    </button>
+    {open && <div className="ml-2 border-l border-sidebar-border pl-1">{children}</div>}
+  </>
+}
+
+function ProjectBranch({id,segments,children,label}:{id:string;segments:string[];children?:React.ReactNode;label?:string}) {
+  const [open,setOpen]=useState(!!children)
+  const {filenames}=usePreferences()
+  const [rows,setRows]=useState<ProjectRow[]>([])
+  const [error,setError]=useState('')
+  const [busy,setBusy]=useState(false)
+  const name=label ?? segments[segments.length-1]
+  const groups=new Map<string,ProjectRow[]>()
+  for(const row of rows){
+    if(row.name.endsWith('.tmp')) continue
+    const category=projectGroup(segments[0],row)
+    if(!groups.has(category)) groups.set(category,[])
+    groups.get(category)!.push(row)
+  }
+  const priority=['','查看三维模型','图片预览','3D 打印零件','装配检查','建模源文件','设计说明与报告','交互仿真与截图']
+  const order=(key:string)=>priority.includes(key)?priority.indexOf(key):priority.length
+  const categories=Array.from(groups).sort(([a],[b])=>order(a)-order(b))
+  function renderRow(row:ProjectRow){
+    if(row.dir){
+      const alias=segments[0]==='固件' && row.name==='src'?'源代码':undefined
+      return <ProjectBranch key={row.name} id={id} segments={[...segments,row.name]} label={alias}/>
+    }
+    const alias=filenames==='original'?undefined:fileLabels.get(row.name)
+    return <button type="button" key={row.name} title={row.name} onClick={()=>view(row.name)}
+      className="block min-h-7 w-full truncate rounded px-2 text-left hover:bg-accent">
+      {alias ?? row.name}
+      {alias && filenames==='both' && <span className="ml-1 text-[10px] text-muted-foreground">{row.name}</span>}
+    </button>
+  }
+  const toggle=async()=>{
+    setOpen(!open)
+    if(open||children)return
+    setError('')
+    setBusy(true)
+    try{
+      setRows(await window.makerMind?.('project-folder',{id,action:'list',segments}) ?? [])
+    }catch(e){setError(String(e))}
+    finally{setBusy(false)}
+  }
+  function view(file:string){
+    updateMakerMindWorkbenchLayout({designOpen:true})
+    window.dispatchEvent(new CustomEvent('mm:file',{detail:{id,segments:[...segments,file]}}))
+  }
+  return <>
+    <div className="group/branch flex items-center rounded hover:bg-accent">
+      <button type="button" aria-expanded={open} onClick={()=>void toggle()}
+        className="flex min-h-7 min-w-0 flex-1 items-center gap-1.5 px-1">
+        {open?<ChevronDown size={13}/>:<ChevronRight size={13}/>}
+        <FolderOpen className="size-3.5 shrink-0 text-muted-foreground"/>
+        <span className="truncate">{name}</span>
+      </button>
+      {segments.length===1 && <button type="button" title={'打开'+name+'文件夹'}
+        className="mr-1 opacity-0 group-hover/branch:opacity-100 focus:opacity-100"
+        onClick={()=>void window.makerMind?.('project-folder',{id,section:name}).catch(e=>setError(String(e)))}>
+        <FolderOpen size={13}/>
+      </button>}
+    </div>
+    {error && <p className="break-words text-destructive">{error}</p>}
+    <div hidden={!open} className="ml-2 border-l border-sidebar-border pl-1">
+      {children ?? (busy ? '正在读取…' : groups.size ? categories.map(([title,items])=>
+        !title || (groups.size===1 && segments.length>1) ? items.map(renderRow) :
+        <FileCategory title={title} key={title}>{items.map(renderRow)}</FileCategory>
+      ):<span className="pl-2 text-muted-foreground">空文件夹</span>)}
+    </div>
+  </>
+}
+
 function shortFolder(value: string | undefined): string {
   return (value || '')
     .split(' / ')
@@ -112,6 +235,22 @@ function shortFolder(value: string | undefined): string {
 }
 
 export function MakerMindProjectSidebar(): React.JSX.Element {
+  const deleteChat = useDeleteOrcaChat()
+  const removeMainChat = async (entry: LibraryProject) => {
+    try {
+      const record = await window.makerMind?.('project-chat', {action:'get',path:entry.workspacePath})
+      if (!record?.main) {
+        setError('此工程还没有主对话')
+        return
+      }
+      if (await deleteChat({hostId:LOCAL_EXECUTION_HOST_ID, sessionId:record.main.sessionId})) {
+        setError('')
+        await refresh()
+      }
+    } catch (cause) {
+      setError(String(cause))
+    }
+  }
   const sidebarWidth = useAppStoreKey('sidebarWidth')
   const sidebarOpen = useAppStoreKey('sidebarOpen')
   const { onResizeStart, containerRef } = useSidebarResize<HTMLDivElement>({
@@ -148,26 +287,25 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
   const [structureBusy, setStructureBusy] = useState(false)
   const [structure, setStructure] = useState<MakerMindDesignStructure | null>(null)
   const bindingQueue = useRef(Promise.resolve())
+  const refreshId = useRef(0)
 
   const applyLibrary = useCallback((payload: LibraryPayload | undefined): void => {
     if (Array.isArray(payload?.projects)) setLibrary(payload.projects)
   }, [])
 
+  const structureRequest = useRef(0)
   const refreshStructure = useCallback(async (attempts = 4, fresh = false): Promise<boolean> => {
     if (!window.makerMind) return false
+    const request = ++structureRequest.current
     for (let attempt = 0; attempt < attempts; attempt++) {
       try {
         const next = (await window.makerMind(
           'design-structure',
           fresh ? { fresh: true } : undefined
         )) as MakerMindDesignStructure
+        if (request !== structureRequest.current) return false
         if (next?.project) {
           setStructure(next)
-          window.dispatchEvent(
-            new CustomEvent('makermind-project-ready', {
-              detail: { uuid: next.project.uuid, path: next.project.path || '' }
-            })
-          )
           return true
         }
       } catch {
@@ -182,6 +320,7 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
 
   const refresh = useCallback(
     async (force = false): Promise<void> => {
+      const request = ++refreshId.current
       if (!window.makerMind) {
         setStatus(null)
         setLoading(false)
@@ -190,20 +329,22 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
       try {
         if (force) {
           await window.makerMind('refresh')
-          applyLibrary((await window.makerMind('refresh-project-library')) as LibraryPayload)
+          await window.makerMind('refresh-project-library')
         }
         const [nextStatus, nextLibrary] = (await Promise.all([
           window.makerMind('status'),
           window.makerMind('project-library')
         ])) as [EdaStatus, LibraryPayload]
+        if (request !== refreshId.current) return
         setStatus(nextStatus)
         applyLibrary(nextLibrary)
         if (!nextStatus.selected) setStructure(null)
         setError('')
       } catch (cause) {
+        if (request !== refreshId.current) return
         setError(String(cause).replace(/^.*Error: /, ''))
       } finally {
-        setLoading(false)
+        if (request === refreshId.current) setLoading(false)
       }
     },
     [applyLibrary]
@@ -211,11 +352,27 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
 
   useEffect(() => {
     void refresh(false)
-  }, [refresh])
+    const opened = (event: Event) => {
+      const detail = (event as CustomEvent).detail
+      if (detail?.library) {
+        applyLibrary(detail.library)
+        setQuery('')
+        setFilter('all')
+      }
+      void refresh(false)
+    }
+    window.addEventListener('makermind-project-ready', opened)
+    return () => {
+      refreshId.current++
+      window.removeEventListener('makermind-project-ready', opened)
+    }
+  }, [refresh, applyLibrary])
 
   useEffect(() => {
-    void refreshStructure()
-  }, [refreshStructure])
+    structureRequest.current++
+    setStructure(null)
+    if (status?.selected) void refreshStructure()
+  }, [refreshStructure, status?.selected, status?.uuid, status?.path])
 
   useEffect(
     () =>
@@ -235,6 +392,11 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
       }) || (() => {}),
     [refresh]
   )
+
+  useEffect(() => window.makerMindOn?.('mm:schematic-changed', () => {
+    void refresh(false)
+    void refreshStructure()
+  }), [refresh, refreshStructure])
 
   const currentId = useMemo(() => {
     if (!status) return ''
@@ -257,14 +419,9 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
     const filtered = library.filter((entry) => {
       if (filter === 'pinned' && !entry.pinned) return false
       if (filter === 'local' && entry.source !== 'local') return false
-      if (filter === 'personal') {
-        if (entry.source !== 'workspace') return false
-        if (entry.teamName && entry.teamName.toLowerCase() !== 'personal') return false
-      }
-      if (filter === 'team') {
-        if (entry.source !== 'workspace') return false
-        if (!entry.teamName || entry.teamName.toLowerCase() === 'personal') return false
-      }
+      if (filter === 'online' && entry.source !== 'workspace') return false
+      if (filter === 'draft' && !entry.draft) return false
+      if (filter === 'recent' && !entry.lastOpenedAt) return false
       if (!needle) return true
       return [entry.alias, entry.name, entry.teamName, entry.folderPath, entry.localPath]
         .filter(Boolean)
@@ -274,12 +431,13 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
     })
     return filtered.sort(
       (left, right) =>
+        Number(right.id === currentId) - Number(left.id === currentId) ||
         Number(right.pinned) - Number(left.pinned) ||
         Math.max(right.lastOpenedAt || 0, right.addedAt || 0) -
           Math.max(left.lastOpenedAt || 0, left.addedAt || 0) ||
         left.name.localeCompare(right.name)
     )
-  }, [filter, library, query])
+  }, [currentId, filter, library, query])
 
   const importResult = useCallback(
     (result: ProjectLibraryImportResult): void => {
@@ -299,7 +457,6 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
       })) as MakerMindOpenProjectResult & { library?: LibraryPayload }
       applyLibrary(result.library)
       await refresh(false)
-      void refreshStructure(2)
       bindingQueue.current = bindingQueue.current
         .then(() => bindMakerMindProject(result))
         .then(() => refresh(false))
@@ -341,6 +498,8 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
     report('switching', 20)
     try {
       await window.makerMind('open-eda-document', { uuid })
+      updateMakerMindWorkbenchLayout({ designOpen: true })
+      window.dispatchEvent(new Event('mm:workspace'))
       report('switching', 75, '图纸已读取，正在更新工程结构…')
       await Promise.all([refresh(false), refreshStructure()])
       report('done', 100, '图页已就绪')
@@ -632,7 +791,7 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
               <Input
                 value={query}
                 className="h-8 pl-7 text-xs"
-                placeholder="搜索工程、团队或文件夹"
+                placeholder="搜索工程或文件夹"
                 onChange={(event) => setQuery(event.target.value)}
               />
             </div>
@@ -716,10 +875,10 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
                         <Plus className="size-3.5" />新建嘉立创工程
                       </button>
                       <button type="button" disabled={!status?.exe || batchBusy} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-accent disabled:opacity-50" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); setImportOpen(true) }}>
-                        <FolderOpen className="size-3.5" />从嘉立创工作区导入
+                        <FolderOpen className="size-3.5" />打开嘉立创工程
                       </button>
-                      <button type="button" disabled={batchBusy} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-accent disabled:opacity-50" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); setImportOpen(true) }}>
-                        <FolderOpen className="size-3.5" />扫描本地工程或文件夹
+                      <button type="button" disabled={batchBusy} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-accent disabled:opacity-50" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); navigate(undefined, 'scan') }}>
+                        <FolderOpen className="size-3.5" />扫描本地文件夹
                       </button>
                     </div>
                   </details>
@@ -747,7 +906,7 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
                   ? '空白草稿 · 尚未生成'
                   : entry.source === 'local'
                     ? '本地工程'
-                    : entry.teamName || '个人工程',
+                    : '在线工程',
                 shortFolder(entry.folderPath)
               ]
                 .filter(Boolean)
@@ -814,6 +973,19 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
                     </button>
                     {!selectionMode ? (
                       <div className="flex shrink-0 items-center">
+                        {selectionMode === false && entry.workspacePath && current && (
+                          <button type="button" title="删除主对话" className="rounded px-1 text-2xs hover:bg-accent"
+                            onClick={() => void removeMainChat(entry)}>删除主对话</button>
+                        )}
+                        <button
+                          type="button"
+                          title="打开工程文件夹"
+                          aria-label="打开工程文件夹"
+                          className="grid size-6 place-items-center rounded hover:bg-accent"
+                          onClick={() => void window.makerMind?.('project-folder', {id:entry.id}).catch(e => setError(String(e)))}
+                        >
+                          <FolderOpen className="size-3" />
+                        </button>
                         <button
                           type="button"
                           title={entry.pinned ? '取消固定' : '固定到顶部'}
@@ -841,15 +1013,19 @@ export function MakerMindProjectSidebar(): React.JSX.Element {
                       </div>
                     ) : null}
                   </div>
-                  {current && structure?.project && structure.boards.length > 0 ? (
-                    <MakerMindDesignTree
-                      boards={structure.boards}
-                      currentDocument={structure.currentDocument}
-                      busyId={docBusyId}
-                      onOpen={(uuid) => void openDesignDocument(uuid)}
-                      onReference={addDesignTreeReference}
-                    />
-                  ) : null}
+                  {current && !selectionMode && (
+                    <div className="ml-3 border-l border-sidebar-border pl-2 text-xs">
+                      {['文档','设计','机械','固件'].map(section=>(
+                        <ProjectBranch key={entry.id+section} id={entry.id} segments={[section]}>
+                          {section==='设计' && structure?.project ? (
+                            <MakerMindDesignTree boards={structure.boards} currentDocument={structure.currentDocument}
+                              busyId={docBusyId} onOpen={uuid=>void openDesignDocument(uuid)}
+                              onReference={addDesignTreeReference}/>
+                          ) : undefined}
+                        </ProjectBranch>
+                      ))}
+                    </div>
+                  )}
                 </Fragment>
               )
             })}

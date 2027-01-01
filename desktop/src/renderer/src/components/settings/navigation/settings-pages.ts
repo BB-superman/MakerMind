@@ -214,7 +214,7 @@ const MAKERMIND_PAGE_TITLES: Record<string, { key: string; fallback: string }> =
   accounts: { key: 'makermind.settings.accounts', fallback: '模型账号' },
   general: { key: 'makermind.settings.models', fallback: '模型' },
   'remote-hosts': { key: 'makermind.settings.eda', fallback: '嘉立创 EDA' },
-  'git-review': { key: 'makermind.settings.versionControl', fallback: '工程版本管理' },
+  'git-review': { key: 'makermind.settings.versionControl', fallback: '工程与制造' },
   appearance: { key: 'makermind.settings.appearance', fallback: '外观' },
   'keyboard-shortcuts': { key: 'makermind.settings.shortcuts', fallback: '快捷键' },
   'privacy-security': { key: 'makermind.settings.privacy', fallback: '隐私与安全' }

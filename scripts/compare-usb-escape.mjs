@@ -6,7 +6,7 @@ import {spawnSync} from "node:child_process";
 import assert from "node:assert/strict";
 import {officialScripts,measureRoutes,climateUsb,reviewCopper} from "../runtime/mm/c3-tools.mjs";
 import {antennaConflicts} from "../runtime/mm/review-c3-routing.mjs";
-import {usbEscape} from "../resources/easyeda/skills/makermind-hardware/scripts/usb-escape.mjs";
+import {usbEscape} from "../resources/easyeda/skills/makermind-pcb/scripts/usb-escape.mjs";
 
 const src=resolve(process.argv[2]),project="C3Climate.eprj3";
 const read=f=>readFileSync(f,"utf8");

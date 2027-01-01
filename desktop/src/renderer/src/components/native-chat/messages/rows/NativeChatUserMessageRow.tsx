@@ -124,9 +124,10 @@ function PendingUserBubbleContent({
   )
 }
 
+import { visibleRequest } from '@/lib/makermind-prepare-message'
 export function NativeChatUserMessageRow({
   message,
-  markdown,
+  markdown: rawMarkdown,
   prose,
   rowRef,
   onRefolded,
@@ -146,6 +147,7 @@ export function NativeChatUserMessageRow({
   deliveryNotice?: NativeChatDeliveryNotice
 }): React.JSX.Element {
   const t = useTranslate()
+  const markdown = visibleRequest(rawMarkdown)
   // Agent-authored input belongs to the turn but uses a left-aligned sender row instead of the person’s bubble.
   const from = message.from
   const sending = deliveryNotice?.sending === true

@@ -58,11 +58,13 @@ export function MakerMindProjectPickerDialog({
   onOpenChange,
   onOpened,
   mode = 'open',
+  scanOnOpen = true,
   onImported
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onOpened?: () => void
+  scanOnOpen?: boolean
   mode?: 'open' | 'import'
   onImported?: (result: ProjectLibraryImportResult) => void
 }): React.JSX.Element {
@@ -93,12 +95,14 @@ export function MakerMindProjectPickerDialog({
 
   useEffect(() => {
     if (!open) return
+    setList(undefined)
     setQuery('')
     setBusy('')
     setSelectedUuids(new Set())
     setImporting(false)
-    void load()
-  }, [load, open])
+    setError('')
+    if (scanOnOpen) void load()
+  }, [load, open, scanOnOpen])
 
   const openProject = async (project: EdaWorkspaceProject): Promise<void> => {
     if (mode === 'import') {
@@ -192,8 +196,8 @@ export function MakerMindProjectPickerDialog({
           <DialogTitle>{mode === 'import' ? '导入嘉立创工程' : '打开嘉立创工程'}</DialogTitle>
           <DialogDescription size="compact">
             {mode === 'import'
-              ? '从嘉立创工作区、本地工程文件或工程文件夹中一次导入多个工程。导入只加入 MakerMind 工程库，不会同时打开所有 EDA 窗口。'
-              : '工程列表来自正在运行的嘉立创 EDA 官方工作区接口，个人工程沿用嘉立创 EDA 当前的登录会话。'}
+              ? '勾选要添加的工程，点击添加所选后创建项目文件夹。'
+              : '点击工程即可添加并打开。只有选中的工程会创建项目文件夹并加入左侧栏。'}
           </DialogDescription>
         </DialogHeader>
 
@@ -221,7 +225,7 @@ export function MakerMindProjectPickerDialog({
             <Input
               value={query}
               className="pl-8"
-              placeholder="搜索工程名称、团队或文件夹"
+              placeholder="搜索工程名称或文件夹"
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
@@ -272,7 +276,7 @@ export function MakerMindProjectPickerDialog({
                         ) : null}
                       </div>
                       <div className="mt-1 truncate pl-5 text-2xs text-muted-foreground">
-                        {[project.teamName, shortFolder(project.folderPath)].filter(Boolean).join(' · ') || '个人工程'}
+                        {shortFolder(project.folderPath) || '在线工程'}
                         {project.lastModifiedAt ? ` · ${project.lastModifiedAt}` : ''}
                       </div>
                     </button>
@@ -331,7 +335,7 @@ export function MakerMindProjectPickerDialog({
             onClick={() => void load()}
           >
             <RefreshCw className={loading ? 'size-3.5 animate-spin' : 'size-3.5'} />
-            刷新列表
+            {list ? '刷新列表' : '打开嘉立创工程'}
           </Button>
           {mode === 'import' ? (
             <Button
@@ -340,7 +344,7 @@ export function MakerMindProjectPickerDialog({
               disabled={selectedUuids.size === 0 || importing}
               onClick={() => void importWorkspaceSelection()}
             >
-              {importing ? '正在导入…' : `导入所选（${selectedUuids.size}）`}
+              {importing ? '正在导入…' : `添加所选（${selectedUuids.size}）`}
             </Button>
           ) : null}
           <DialogCancel disabled={Boolean(busy) || importing}>关闭</DialogCancel>

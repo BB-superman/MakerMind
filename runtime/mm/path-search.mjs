@@ -1,3 +1,4 @@
+import { packages } from './skill-catalog.mjs'
 /* Adapted from v0id-byte/lceda-pcb-automation lib/router.py:96-165
    8edf100a2abbc4928f33e6a9d5257c7d7bd1c307
 MIT License
@@ -26,7 +27,7 @@ SOFTWARE.
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {skillsDirectory} from "./skills.mjs";
-const {edgeGap}=await import(pathToFileURL(join(skillsDirectory(),"makermind-hardware","scripts","copper-review.mjs")));
+const {edgeGap}=await import(pathToFileURL(join(skillsDirectory(),packages.geometry,"scripts","copper-review.mjs")));
 
 const eps=1e-7, dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
 const xy=p=>[p.x,p.y];

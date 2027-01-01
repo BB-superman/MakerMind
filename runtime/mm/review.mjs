@@ -311,6 +311,8 @@ export function normalizeProjectGraph(raw) {
           supplier: String(canvas?.supplier || ""),
           supplierId: String(props.SupplierId || canvas?.supplierId || ""),
           footprint: String(props.FootprintName || canvas?.footprint || ""),
+          supplierPackage: String(props["Supplier Footprint"] || ""),
+          datasheet: String(props.Datasheet || ""),
           deviceName: String(props.DeviceName || ""),
           addIntoBom: props["Add into BOM"] !== "no" && canvas?.addIntoBom !== false,
           addIntoPcb: props["Convert to PCB"] !== "no" && canvas?.addIntoPcb !== false,

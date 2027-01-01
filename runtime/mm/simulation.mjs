@@ -248,6 +248,96 @@ export function discoverNgspice() {
   return { available: false, path: "", source: "missing" };
 }
 
+// Only numeric values derived from the selected sheet enter the SPICE decks.
+export async function runSheetSimulation(binding, plan, verify=false) {
+  const {backgroundSheet} = await import('./eda.mjs')
+  const {pathToFileURL} = await import('node:url')
+  const {mkdtempSync} = await import('node:fs')
+  const {host,page,folder,token,engine} = binding
+  const {canonicalId}=await import('./skill-catalog.mjs')
+  const {basename,dirname}=await import('node:path')
+  const skill=join(dirname(binding.skill),canonicalId(basename(binding.skill)))
+  const {benches} = await import(pathToFileURL(join(skill,'scripts','benches.mjs')).href)
+  const root=join(folder,'设计','原理图仿真')
+  mkdirSync(root,{recursive:true})
+  const receipt=join(root,token+'.json')
+  const prior=verify ? JSON.parse(readFileSync(receipt,'utf8')) : null
+  if(verify) plan=prior.plan
+  const {result}=await backgroundSheet(host,`
+    const raw=await eda.sch_Netlist.getNetlist()
+    return typeof raw==='string'?JSON.parse(raw):raw
+  `,page)
+  if (!page || result.projectId!==host.uuid) throw Error('原理图身份不一致')
+  const rows=Object.values(result.components)
+  const identity=rows.map(({props,pinInfoMap})=>[
+    props.Designator,props.Device,props.Value,props['Supplier Part'],
+    Object.values(pinInfoMap).map(pin=>[pin.number,pin.net]).sort()
+  ]).sort()
+  const hash=createHash('sha256').update(JSON.stringify(identity)).digest('hex')
+  if (prior && prior.hash!==hash) throw Error('仿真后网表已变化，请重新运行')
+  if (!engine) throw Error('未找到 ngspice')
+  const {selectPlan}=await import(pathToFileURL(join(skill,'scripts','planner.mjs')).href)
+  plan=selectPlan(rows,plan)
+  const jobs=benches(rows,plan,parseEngineering)
+  const {extend,documentReport}=await import(pathToFileURL(join(skill,'scripts','extended.mjs')).href)
+  const models=await extend(rows,plan,jobs)
+  const directory=mkdtempSync(join(root,verify?'复核-':'运行-'))
+  writeFileSync(join(directory,'netlist.json'),JSON.stringify(result,null,2))
+  const traces=[]
+  for(const [index,job] of jobs.entries()){
+    const {stop,circuit,expected,...meta}=job
+    const stem='tran-'+(index+1)
+    const deck=['MakerMind transient analysis',...circuit,
+      '.tran '+stop/250+' '+stop+' uic','.control','run','set numdgt=12',
+      'wrdata '+stem+'.dat v(out)','quit','.endc','.end',''].join('\n')
+    writeFileSync(join(directory,stem+'.cir'),deck)
+    const {stdout,stderr}=await execFileAsync(engine,['-n','-b',stem+'.cir'],{
+      cwd:directory,windowsHide:true,timeout:15000})
+    writeFileSync(join(directory,stem+'.log'),stdout+'\n'+stderr)
+    const samples=readFileSync(join(directory,stem+'.dat'),'utf8').trim().split(/\r?\n/)
+      .map(line=>line.trim().split(/\s+/).map(Number))
+    if(samples.length<100 || samples.some(row=>row.length!==2 || !row.every(Number.isFinite)) ||
+        Math.abs(samples.at(-1)[0]/stop-1)>1e-5) throw Error('波形不完整 '+job.net)
+    const cross=fraction=>{
+      const at=plan.volts*fraction
+      const i=samples.findIndex(([,v])=>v>=at)
+      if(i<1) throw Error('未达到目标电压 '+job.net)
+      const [t0,v0]=samples[i-1], [t1,v1]=samples[i]
+      return t0+(at-v0)*(t1-t0)/(v1-v0)
+    }
+    if(job.kind==='supply'){
+      const startup=job.label==='上电'
+      const minimum=samples.filter(([t])=>t>=.001).reduce((a,b)=>a[1]<b[1]?a:b)
+      const measured=startup?samples.at(-1)[1]:minimum[1]
+      const target=job.steady
+      if(Math.abs(samples.at(-1)[1]-job.finalVolts)>.005 ||
+          Math.abs(measured-target)>.005)
+        throw Error(job.label+' 的稳态电压与等效电路不符')
+      const metric=(startup?'终值 ':'最低 ')+measured.toFixed(4)+' V'
+      const points=samples.filter((p,i)=>i%4===0||p===minimum||i===samples.length-1)
+      traces.push({...meta,stop,measured,metric,points})
+      continue
+    }
+    const measured=job.kind==='rail'?plan.volts-samples.at(-1)[1]:cross(.7)-cross(.3)
+    const error=Math.abs(measured/expected-1)
+    if(!Number.isFinite(error)||error>.005) throw Error(job.net+' 仿真与解析值偏差超过 0.5%')
+    const points=samples.filter((_,i)=>i%4===0||i===samples.length-1)
+    traces.push({...meta,stop,expected,measured,error,points})
+  }
+  const report={project:host.uuid,page,hash,plan,directory,traces,models,checkedAt:Date.now()}
+  report.detail=documentReport(report)
+  writeFileSync(join(directory,'report.json'),JSON.stringify(report,null,2))
+  const summary=traces.map(({points,...m})=>m)
+  if(verify){
+    if(JSON.stringify(prior.summary)!==JSON.stringify(summary))throw Error('复算结果发生变化')
+  }else{
+    const temp=join(root,randomUUID()+'.tmp')
+    writeFileSync(temp,JSON.stringify({hash,plan,summary}))
+    renameSync(temp,receipt)
+  }
+  return report
+}
+
 export class SimulationService {
   constructor({ directory, audit = null, now = Date.now, createId = randomUUID, engineResolver = discoverNgspice }) {
     this.directory = resolve(directory);

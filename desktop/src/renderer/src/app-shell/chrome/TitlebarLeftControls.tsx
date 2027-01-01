@@ -1,3 +1,23 @@
+import { Fragment } from 'react'
+import {
+  Menu,
+  Plus,
+  CircuitBoard,
+  FolderOpen,
+  ScanSearch,
+  History,
+  Cpu,
+  Plug,
+  Flag,
+  Settings
+} from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator
+} from '@/components/ui/dropdown-menu'
 import { MakerMindBadge, MakerMindWordmark } from '@/components/brand/MakerMindLogo'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, LogIn, MoreHorizontal } from 'lucide-react'
@@ -176,22 +196,77 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
             ) : (
               <MakerMindBadge size={20} className="titlebar-logo" />
             )}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  className="titlebar-icon-button"
-                  ref={menuButtonRef}
-                  aria-label={t('auto.App.8b0b8eb54f', 'Application menu')}
-                  onClick={() => window.api.ui.popupMenu()}
-                  {...keepPaneFocusPressProps}
-                >
-                  <MoreHorizontal size={14} />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={6}>
-                {t('auto.App.8b0b8eb54f', 'Application menu')}
-              </TooltipContent>
-            </Tooltip>
+            {isMakerMindChatOnly() && !isSecondaryWindow ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    ref={menuButtonRef}
+                    className="titlebar-icon-button"
+                    title="工程与工具"
+                    aria-label="工程与工具"
+                  >
+                    <Menu size={14} />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" sideOffset={5} className="w-48">
+                  {(
+                    [
+                      ['新建设计', Plus],
+                      ['新建空白工程', CircuitBoard],
+                      ['打开嘉立创工程', FolderOpen],
+                      ['分析已有工程', ScanSearch],
+                      ['最近工程', History],
+                      ['模型连接', Cpu],
+                      ['连接 EDA', Plug],
+                      ['里程碑', Flag]
+                    ] as const
+                  ).map(([label, Icon], index) => (
+                    <Fragment key={label}>
+                      {index === 5 && <DropdownMenuSeparator />}
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          window.dispatchEvent(
+                            new CustomEvent('mm:project-menu', { detail: label })
+                          )
+                        }
+                      >
+                        <Icon />
+                        {label}
+                      </DropdownMenuItem>
+                    </Fragment>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => appStoreActions.openSettingsPage()}>
+                    <Settings />
+                    设置
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => requestAnimationFrame(() => window.api.ui.popupMenu())}
+                  >
+                    <MoreHorizontal />
+                    系统菜单…
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    className="titlebar-icon-button"
+                    ref={menuButtonRef}
+                    aria-label={t('auto.App.8b0b8eb54f', 'Application menu')}
+                    onClick={() => window.api.ui.popupMenu()}
+                    {...keepPaneFocusPressProps}
+                  >
+                    <MoreHorizontal size={14} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" sideOffset={6}>
+                  {t('auto.App.8b0b8eb54f', 'Application menu')}
+                </TooltipContent>
+              </Tooltip>
+            )}
           </>
         ) : (
           // With a docked rail, the top header row sits on the frame (cardBelowHeader), so full-screen / web-client

@@ -38,7 +38,7 @@ function readIfFile(file) {
 /** Committed, staged, unstaged, and untracked paths relative to the merge base, deletions included. */
 export function collectChangedFiles(root, mergeBase) {
   const tracked = splitNullDelimited(
-    git(root, ['diff', '--name-only', '--no-renames', '-z', mergeBase, '--'])
+    git(root, ['diff', '--relative', '--name-only', '--no-renames', '-z', mergeBase, '--', '.'])
   )
   const untracked = splitNullDelimited(
     git(root, ['ls-files', '--others', '--exclude-standard', '-z'])

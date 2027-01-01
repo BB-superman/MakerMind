@@ -6,6 +6,8 @@ import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-
 import { startThread } from '@/components/sidebar/threads/start-thread'
 import { appStoreActions } from '@/store/actions'
 import { useAppStore } from '@/store'
+import { activateStructuredAgentSessionTab } from '@/lib/agent-session/structured-agent-session-tab-activation'
+import { isThreadHomeRequestOrGroup } from '../../../shared/folder-workspaces/thread-home'
 
 export type MakerMindOpenProjectResult = {
   project?: string
@@ -57,7 +59,33 @@ export async function bindMakerMindProject(
 
   const sequence = ++bindingSequence
   window.dispatchEvent(new CustomEvent('makermind-project-ready', { detail: result }))
+  const record = await window.makerMind?.('project-chat', {action:'get',path:resolvedPath})
+  if (sequence !== bindingSequence) return result
   const state = useAppStore.getState()
+  const existing = state.folderWorkspaces.find((workspace) =>
+    sameFolderPath(workspace.folderPath, resolvedPath)
+  )
+  if (record?.main?.sessionId && (!existing || folderWorkspaceKey(existing.id)!==record.main.workspaceId)) {
+    await window.makerMind?.('project-chat',{action:'detach',path:resolvedPath,sessionId:record.main.sessionId})
+    if (sequence !== bindingSequence) return result
+  } else if (record?.main?.sessionId) {
+    const {workspaceId,sessionId} = record.main
+    const tab = state.unifiedTabsByWorktree[workspaceId]?.find(item =>
+      item.contentType === 'agent-session' && item.entityId === sessionId)
+    if (tab) {
+      activateAndRevealWorkspace(workspaceId, {
+        executionHostId: LOCAL_EXECUTION_HOST_ID,
+        providesInitialSurface:true
+      })
+      if (activateStructuredAgentSessionTab({worktreeId:workspaceId,tabId:tab.id})) return result
+    }
+    const reopen = (): Promise<boolean> => openAiVaultSessionLazily(
+      {structuredSession:{workspaceId,sessionId},executionHostId:LOCAL_EXECUTION_HOST_ID},
+      {current:()=>sequence===bindingSequence,retry:reopen,onSuperseded:()=>{}}
+    )
+    if (!await reopen() && sequence===bindingSequence) throw Error('主对话暂时无法恢复，请重试打开工程')
+    return result
+  }
   let remembered: string | null = null
   try {
     if (typeof result?.previousPath === 'string' && result.previousPath) {
@@ -66,16 +94,17 @@ export async function bindMakerMindProject(
         if (saved) localStorage.setItem(chatKey(resolvedPath) + suffix, saved)
       }
     }
-    remembered = localStorage.getItem(chatKey(resolvedPath))
+    remembered = record?.managed ? null : localStorage.getItem(chatKey(resolvedPath))
   } catch {
     /* storage disabled */
   }
   if (remembered) {
-    const folder = state.folderWorkspaces.find((item) =>
-      state.tabsByWorktree[folderWorkspaceKey(item.id)]?.some(
-        (tab) => tab.id === remembered && tab.viewMode === 'chat'
-      )
-    )
+    const folder = state.folderWorkspaces.find((item) => {
+      const id = folderWorkspaceKey(item.id)
+      return state.unifiedTabsByWorktree[id]?.some(tab =>
+        tab.id === remembered && tab.contentType === 'agent-session') ||
+        state.tabsByWorktree[id]?.some(tab => tab.id === remembered && tab.viewMode === 'chat')
+    })
     if (folder) {
       const key = folderWorkspaceKey(folder.id)
       activateAndRevealWorkspace(key, {
@@ -83,7 +112,9 @@ export async function bindMakerMindProject(
         providesInitialSurface: true
       })
       if (useAppStore.getState().activeWorktreeId === key) {
-        useAppStore.getState().setActiveTab(remembered)
+        if (!activateStructuredAgentSessionTab({worktreeId:key, tabId:remembered})) {
+          useAppStore.getState().setActiveTab(remembered)
+        }
         return result
       }
     }
@@ -119,15 +150,12 @@ export async function bindMakerMindProject(
       if ((await reopen()) || superseded || !current()) return result
     }
   }
-  const existing = state.folderWorkspaces.find((workspace) =>
-    sameFolderPath(workspace.folderPath, resolvedPath)
-  )
   let folderWorkspace = existing
   if (!folderWorkspace) {
     const group =
       state.projectGroups.find(
         (entry) =>
-          !entry.connectionId &&
+          !isThreadHomeRequestOrGroup(entry.id) && !entry.connectionId &&
           (!entry.executionHostId || entry.executionHostId === LOCAL_EXECUTION_HOST_ID)
       ) ?? (await appStoreActions.createProjectGroup('嘉立创工程', LOCAL_EXECUTION_HOST_ID))
     if (!group) {
@@ -149,6 +177,17 @@ export async function bindMakerMindProject(
     throw new Error('工程已在嘉立创 EDA 中打开，但无法建立聊天工作区')
   }
 
+  const worktreeId = folderWorkspaceKey(folderWorkspace.id)
+  const chat = useAppStore.getState().unifiedTabsByWorktree[worktreeId]
+    ?.filter(tab => tab.contentType === 'agent-session')
+    .sort((a,b) => (b.lastFocusedAt ?? b.createdAt) - (a.lastFocusedAt ?? a.createdAt))[0]
+  if (chat && !record?.managed) {
+    activateAndRevealWorkspace(worktreeId, {
+      executionHostId: LOCAL_EXECUTION_HOST_ID,
+      providesInitialSurface: true
+    })
+    if (activateStructuredAgentSessionTab({ worktreeId, tabId:chat.id })) return result
+  }
   await startThread(
     {
       id: folderWorkspaceKey(folderWorkspace.id),
@@ -170,4 +209,11 @@ export async function openMakerMindProject(
     projectPath ? { path: projectPath } : undefined
   )) as MakerMindOpenProjectResult | undefined
   return bindMakerMindProject(result)
+}
+export async function leaveMakerMindProject() {
+  const sequence = ++bindingSequence
+  await window.makerMind?.('exit-project')
+  if (sequence !== bindingSequence) return false
+  useAppStore.getState().setActiveWorktree(null)
+  return true
 }

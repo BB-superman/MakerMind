@@ -1,9 +1,10 @@
+import { packages } from './skill-catalog.mjs'
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { skillsDirectory } from './skills.mjs';
-const { edgeGap } = await import(pathToFileURL(join(skillsDirectory(), 'makermind-hardware', 'scripts', 'copper-review.mjs')));
+const { edgeGap } = await import(pathToFileURL(join(skillsDirectory(), packages.geometry, 'scripts', 'copper-review.mjs')));
 
 // Coordinates in footprint-local mil, before applying the component pose.
 function transform([x,y],degrees) {

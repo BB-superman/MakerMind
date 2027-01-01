@@ -1,3 +1,4 @@
+import { packages } from './skill-catalog.mjs'
 import {createHash} from "node:crypto";
 import {mkdirSync,writeFileSync} from "node:fs";
 import {createRequire} from "node:module";
@@ -11,7 +12,7 @@ const mil=x=>Number((x/.0254).toFixed(6));
 // Input is the official --geometry output: absolute boardAt, local angle and
 // bbox, all dimensions in mil. Do not use the schematic symbol for a body.
 export function recipePcbInput(design,geometry,{host,carrier=false,lockedRefs}={}){
-  const lib=join(skillsDirectory(),"easyeda-eprj3-skill","scripts","lib");
+  const lib=join(skillsDirectory(),packages.project,"scripts","lib");
   const {modelOf,ruleOptions,world}=require(join(lib,"pcb-model.js"));
   const {DEFAULTS}=require(join(lib,"drc.js"));
   const model=modelOf(design,geometry);
@@ -105,7 +106,7 @@ export function recipePcbInput(design,geometry,{host,carrier=false,lockedRefs}={
 
 export function selectedGeometry(design,geometry,original,candidate,rules){
   const selected=structuredClone({design,geometry});
-  const {world}=require(join(skillsDirectory(),"easyeda-eprj3-skill","scripts","lib","pcb-model.js"));
+  const {world}=require(join(skillsDirectory(),packages.project,"scripts","lib","pcb-model.js"));
   if(candidate.revision!==original.revision || candidate.width!==original.width || candidate.height!==original.height ||
     candidate.parts.length!==original.parts.length || candidate.pads.length!==original.pads.length)
     throw Error("离线候选已改变锁定板框、器件或焊盘，禁止直接转写");

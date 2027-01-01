@@ -4,7 +4,7 @@ import {c3MmInput,c3MilOutput} from "./c3-mm-adapter.mjs";
 import {routePolicy} from "./route-policy.mjs";
 import {checkSavedCopper} from "./c3-saved-copper.mjs";
 import {createHash} from "node:crypto";
-import {assessRoute} from "../../resources/easyeda/skills/makermind-hardware/scripts/whole-board.mjs";
+import {assessRoute} from "../../resources/easyeda/skills/makermind-pcb/scripts/whole-board.mjs";
 
 function fixture(){
   const place={J2:[100,100,90],U1:[300,100,0],U2:[300,300,180],U3:[100,300,270]};

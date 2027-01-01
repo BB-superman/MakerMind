@@ -1,3 +1,4 @@
+import { packages } from './skill-catalog.mjs'
 import {createHash} from "node:crypto";
 import {writeFileSync,readFileSync,mkdirSync,mkdtempSync} from "node:fs";
 import {join} from "node:path";
@@ -11,7 +12,7 @@ export {analyzeEngineeringIntent,planBoardDesign,compareEngineeringDelta} from "
 export {buildComponentRelations} from "./component-relations.mjs";
 export {reviewEngineeringDesign} from "./engineering-review.mjs";
 export {reviewCycle} from "./review-cycle.mjs";
-export const {evaluateCandidate,compareCandidates}=await import(pathToFileURL(join(skillsDirectory(),"makermind-hardware","scripts","evaluator-v2.mjs")));
+export const {evaluateCandidate,compareCandidates}=await import(pathToFileURL(join(skillsDirectory(),packages.geometry,"scripts","evaluator-v2.mjs")));
 const digest=data=>createHash("sha256").update(data).digest("hex");
 export function resolveStrategies({layers,lowSpeed,isolated,rf,analogGround,highCurrent}){
  const ordinary=layers===2&&lowSpeed===true&&!isolated&&!rf&&!analogGround&&!highCurrent;

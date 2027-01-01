@@ -5,8 +5,6 @@ import {
   duration,
   history,
   operations,
-  phases,
-  projectPhases,
   projectQueue,
   sameProject,
   status,
@@ -17,7 +15,7 @@ import {
   type Session
 } from './design-projection'
 
-type View = 'schematic' | 'pcb' | '3d' | 'bom' | 'review' | 'simulation' | 'release'
+type View = 'schematic' | 'pcb' | '3d' | 'bom' | 'review' | 'release' | 'collab'
 type State = {
   canvas: Canvas
   queue: QueueTask[]
@@ -104,67 +102,6 @@ export function useView() {
     })
     window.dispatchEvent(new CustomEvent('mm:artifact', { detail: { uuid: canvas.uuid, tab } }))
   }
-}
-
-export function StageBar() {
-  const { canvas, session, rail, queue } = useContext(Context)
-  const facts = rail?.design
-  const values = projectPhases(
-    { ...canvas, review: facts?.review ?? canvas.review },
-    queue,
-    session?.taskId && session.taskId === facts?.active?.taskId
-      ? session
-      : (facts?.active ?? session),
-    facts?.hasPlan
-  )
-  if (facts?.requirementVersion) {
-    values.set('需求', `V${facts.requirementVersion}`)
-  }
-  const open = useView()
-  return (
-    <nav
-      aria-label="设计阶段"
-      className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto whitespace-nowrap"
-    >
-      {phases.map((phase) => {
-        const value = values.get(phase)
-        const target: View | undefined =
-          phase === '电路'
-            ? canvas.schematic
-              ? 'schematic'
-              : canvas.pcb
-                ? 'pcb'
-                : undefined
-            : phase === '检查'
-              ? 'review'
-              : phase === '仿真'
-                ? 'simulation'
-                : phase === '交付'
-                  ? 'release'
-                  : undefined
-        return (
-          <button
-            type="button"
-            key={phase}
-            disabled={!target}
-            onClick={() => target && open(target)}
-            className={`shrink-0 rounded px-2 py-1 text-2xs enabled:hover:bg-accent ${
-              value?.includes('失败')
-                ? 'text-destructive'
-                : value?.endsWith('中')
-                  ? 'bg-accent text-accent-foreground'
-                  : value
-                    ? 'text-foreground'
-                    : 'text-muted-foreground'
-            }`}
-          >
-            {phase}
-            <span className="ml-1 opacity-75">{value ?? '未开始'}</span>
-          </button>
-        )
-      })}
-    </nav>
-  )
 }
 
 function QueueRecord({ task, count }: { task: QueueTask; count: number }) {
@@ -294,18 +231,11 @@ export function ExecutionRecords({ state }: { state: Session }) {
                 <p>历史步骤详情不可用</p>
               )}
               {!events.length && <p>审计时间不可用</p>}
-              {state.onlineParts?.taskId === taskId && state.onlineParts.simulation && (
-                <p>
-                  预检测试台仿真 · {state.onlineParts.simulation.verified ? '已验证' : '未验证'}
-                  ，不代表整板结果。
-                </p>
-              )}
               {generated && <p>工程已生成。生成记录不包含打样或通电验证结论。</p>}
               {linked && generated && (
                 <>
                   <p>
                     当前工程 · {review ? `软件体检${status(review)}` : '无可用体检结论'}
-                    {canvas.simulation ? ` · 测试台仿真${status(canvas.simulation)}` : ''}
                   </p>
                   <div className="flex flex-wrap gap-1">
                     {(
@@ -314,7 +244,6 @@ export function ExecutionRecords({ state }: { state: Session }) {
                         ['pcb', 'PCB', canvas.pcb],
                         ['3d', '3D', canvas.pcb],
                         ['bom', 'BOM', canvas.bom],
-                        ['simulation', '仿真', canvas.simulation],
                         ['review', '检查', true],
                         ['release', '交付', canvas.delivery]
                       ] as const

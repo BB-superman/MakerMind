@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
 import { keybindingMatchesAction } from '../../../../../../shared/keybindings/matching'
@@ -37,10 +38,10 @@ export function matchNativeChatPaneShortcut(
     return null
   }
   if (keybindingMatchesAction('terminal.splitRight', input, platform, keybindings)) {
-    return 'right'
+    return isMakerMindDesktop() ? null : 'right'
   }
   if (keybindingMatchesAction('terminal.splitDown', input, platform, keybindings)) {
-    return 'down'
+    return isMakerMindDesktop() ? null : 'down'
   }
   if (keybindingMatchesAction('terminal.equalizePaneSizes', input, platform, keybindings)) {
     return 'equalize'

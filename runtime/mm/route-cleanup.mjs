@@ -1,3 +1,4 @@
+import { packages } from './skill-catalog.mjs'
 // Synthetic mm geometry. Axis/45° straight round-capped traces and through
 // vias only. Transactions are per net. No fill connectivity or DRC inferred.
 // Treat unmodelled pad extents as anchors (as in H4). Explicit protectedNets,
@@ -7,7 +8,7 @@ import {pathToFileURL} from 'node:url'
 import {skillsDirectory} from './skills.mjs'
 import {geometry} from './path-search.mjs'
 import {streamlineLeg} from './route-trunk.mjs'
-const load=name=>import(pathToFileURL(join(skillsDirectory(),'makermind-hardware','scripts',name+'.mjs')))
+const load=name=>import(pathToFileURL(join(skillsDirectory(),packages.geometry,'scripts',name+'.mjs')))
 const [{edgeGap},{measureRouting,padContact}]=await Promise.all(['copper-review','measure-routing'].map(load))
 
 const eps=1e-7

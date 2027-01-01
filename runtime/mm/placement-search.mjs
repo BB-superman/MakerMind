@@ -1,3 +1,4 @@
+import { packages } from './skill-catalog.mjs'
 import {placementGraph} from './placement-graph.mjs'
 import {moduleFloorplans} from './module-floorplan.mjs'
 import {placementFrames} from './placement-frames.mjs'
@@ -12,7 +13,7 @@ import {transformPart,placementBounds} from './placement-transform.mjs'
 import {skillsDirectory} from './skills.mjs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-const {measurePlacement,edgeOverhang}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/measure-placement.mjs')))
+const {measurePlacement,edgeOverhang}=await import(pathToFileURL(join(skillsDirectory(),packages.geometry, 'scripts/measure-placement.mjs')))
 
 // Relative search costs only. Final engineering scores use the H4 evaluator.
 const basicProfiles={

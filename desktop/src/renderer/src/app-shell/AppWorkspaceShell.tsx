@@ -123,7 +123,7 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
           reserveCollapsedSidebarHeaderSpace={layout.leftTitlebarChromeLayout.isFloating}
         />
       ) : null}
-      {layout.showLanding ? <Landing /> : null}
+      {layout.showLanding && !isMakerMindChatOnly() ? <Landing /> : null}
     </>
   )
 }
@@ -303,7 +303,7 @@ function AppWorkspaceShellInner(props: {
                       : 'relative isolate flex flex-1 min-w-0 min-h-0 flex-col'
                   }
                 >
-                  {layout.shouldMountTerminalWorkbench ? (
+                  {layout.shouldMountTerminalWorkbench || (isMakerMindChatOnly() && layout.showLanding) ? (
                     isMakerMindChatOnly() && layout.activeView !== 'settings' ? (
                       <StudioSurface>
                         <MakerMindWorkbench

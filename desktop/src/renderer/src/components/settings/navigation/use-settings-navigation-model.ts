@@ -175,12 +175,12 @@ export function useSettingsNavigationModel(
                     }
                 : section.id === 'git'
                   ? {
-                      title: t('makermind.settings.versionControl', '工程版本管理'),
+                      title: t('makermind.settings.versionControl', '工程与制造'),
                       description: t(
                         'makermind.settings.versionControlDescription',
-                        '管理当前工程文件的 Git 版本、提交记录和恢复点。'
+                        '设置阶段强度、工程版本、报价批量、装配预览和切片参数。'
                       ),
-                      searchKeywords: ['Git', '版本', '提交', '历史', '恢复', '工程']
+                      searchKeywords: ['阶段', '版本', '报价', '装配', '切片', '工程']
                     }
                   : section.id === 'appearance'
                     ? {

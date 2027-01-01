@@ -1,4 +1,5 @@
 import { useAgentStatus } from '@/runtime/agent-status/use-agent-status'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import { PanelBottomClose, PanelRightClose, X } from 'lucide-react'
 import {
   DropdownMenuItem,
@@ -32,16 +33,16 @@ export function NativeChatStructuredPaneMenuItems({
   return (
     <>
       {leadingSeparator ? <DropdownMenuSeparator /> : null}
-      <DropdownMenuItem onSelect={actions.onSplitRight}>
+      {!isMakerMindDesktop() && <DropdownMenuItem onSelect={actions.onSplitRight}>
         <PanelRightClose />
         {t('components.native-chat.splitRight', 'Split Right')}
         <DropdownMenuShortcut>{splitShortcutLabels?.right}</DropdownMenuShortcut>
-      </DropdownMenuItem>
-      <DropdownMenuItem onSelect={actions.onSplitDown}>
+      </DropdownMenuItem>}
+      {!isMakerMindDesktop() && <DropdownMenuItem onSelect={actions.onSplitDown}>
         <PanelBottomClose />
         {t('components.native-chat.splitDown', 'Split Down')}
         <DropdownMenuShortcut>{splitShortcutLabels?.down}</DropdownMenuShortcut>
-      </DropdownMenuItem>
+      </DropdownMenuItem>}
       {providerSessionId || resolveOrcaSessionId ? (
         <>
           <DropdownMenuSeparator />

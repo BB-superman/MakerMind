@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {measurePlacement} from '../../resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs'
+import {measurePlacement} from '../../resources/easyeda/skills/makermind-pcb/scripts/measure-placement.mjs'
 
 const body=(ref,x,y)=>({ref,x,y,width:2,height:2,layer:'top'})
 function sample() {

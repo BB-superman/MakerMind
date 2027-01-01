@@ -13,7 +13,7 @@ test("GitHub documents remain opt-in across restarts alongside built-in skills",
   const id="gh-01234567890123456789";
   writeFileSync(join(root,id+".json"),JSON.stringify({id,sha:"a".repeat(40),name:"owner/demo",
     files:{"SKILL.md":"demo","docs/a.md":"ref"},enabled:false,missing:0}));
-  assert.ok(open().list().some(s=>s.id==="easyeda-eprj3-skill"));
+  assert.ok(open().list().some(s=>s.id==="makermind-engine"));
   assert.ok(!open().list().some(s=>s.id===id));
   assert.equal(open().inspect(id,undefined,true).text,"demo");
   assert.throws(()=>open().inspect(id),/尚未启用/);

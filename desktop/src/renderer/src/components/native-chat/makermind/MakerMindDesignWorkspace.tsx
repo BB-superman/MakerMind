@@ -137,6 +137,7 @@ type BomRow = {
   manufacturer: string
   missingMpn: boolean
   issues: string[]
+  quote?: {price?:string;missing?:string;stock?:number;buy?:number;purchase?:string;url?:string}
   price: { status: string; amount: number | null; currency: string | null }
   lifecycle?: { status?: string }
   package?: { code?: string | null; pinCount?: number | null; source?: string }
@@ -147,6 +148,7 @@ type BomRow = {
 }
 
 type BomView = {
+  quote?: {units:number;coverage:string;usageSubtotal:string|null;purchaseSubtotal:string|null;checkedAt:string;blocked?:string}
   schemaVersion: number
   generatedAt: number
   project?: { uuid?: string; name?: string }
@@ -221,24 +223,6 @@ type ReleaseManifest = {
   }
   artifacts?: Array<{ path: string; type: string; size: number; sha256: string }>
   exclusions?: Array<{ type: string; status: string; reason: string }>
-}
-
-type SimulationReport = {
-  id: string
-  generatedAt: number
-  status: 'passed' | 'failed' | 'unverified' | 'engine-unavailable'
-  request: { analysis: string; [key: string]: string | number }
-  engine?: { name?: string; version?: string; status?: string; engineVersion?: string }
-  measured?: Record<string, number> | null
-  handCalculation?: Record<string, number>
-  comparison?: {
-    status?: string
-    absoluteError?: number
-    magnitudeError?: number
-    phaseErrorDegrees?: number
-  } | null
-  error?: { code: string; message: string }
-  verified?: boolean
 }
 
 type CrossDomainCheck = {
@@ -550,13 +534,13 @@ export function MakerMindDesignWorkspace({
   useEffect(()=>{
   const select=(event:Event)=>{
     const tab=(event as CustomEvent).detail
-    if(['review','bom','simulation','collab','release','nets','components','overview'].includes(tab))setInspectorTab(tab)
+    if(['review','bom','collab','release','nets','components','overview'].includes(tab))setInspectorTab(tab)
   }
   window.addEventListener('mm:inspect',select)
   return ()=>window.removeEventListener('mm:inspect',select)
   },[])
   const [selectedRef,selectRef]=useState('')
-  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'bom' | 'review' | 'simulation' | 'collab' | 'release'>('nets')
+  const [inspectorTab, setInspectorTab] = useState<'nets' | 'layers' | 'components' | 'overview' | 'bom' | 'review' | 'collab' | 'release'>('nets')
   const [previewMode, setPreviewMode] = useState<'2d' | '3d'>('2d')
   const [selectedNet, setSelectedNet] = useState('')
   const [componentFilter, setComponentFilter] = useState<'all' | 'top' | 'bottom'>('all')
@@ -572,8 +556,6 @@ export function MakerMindDesignWorkspace({
   const [workflowBusy, setWorkflowBusy] = useState(false)
   const [releaseManifest, setReleaseManifest] = useState<ReleaseManifest | null>(null)
   const [reviewComments, setReviewComments] = useState<Record<string, string>>({})
-  const [simulation, setSimulation] = useState<{uuid:string;report:SimulationReport}>()
-  const simulationReport = simulation && simulation.uuid === snapshot?.project?.uuid ? simulation.report : null
   const publishCanvas = useCanvasPublisher()
   const uuid = snapshot?.project?.uuid
   const projectPath = snapshot?.project?.path
@@ -588,22 +570,8 @@ export function MakerMindDesignWorkspace({
     if (uuid || projectPath) selectProjectLayout({ uuid, path:projectPath })
   }, [uuid, projectPath])
   useEffect(() => {
-    publishCanvas({ uuid,path:projectPath,draft,schematic,pcb,review,pipeline,delivery,bom,simulation:simulationReport?.status })
-  }, [publishCanvas,uuid,projectPath,draft,schematic,pcb,review,pipeline,delivery,bom,simulationReport?.status])
-  const [simulationBusy, setSimulationBusy] = useState(false)
-  const [simulationCapabilities, setSimulationCapabilities] = useState<{
-    local?: { available?: boolean; name?: string; version?: string; status?: string }
-    official?: { available?: boolean; status?: string; reason?: string; error?: string }
-  } | null>(null)
-  const [simulationInputs, setSimulationInputs] = useState({
-    vin: '10',
-    r1: '10k',
-    r2: '10k',
-    r: '1k',
-    c: '100n',
-    frequency: '100Hz',
-    time: '100us'
-  })
+    publishCanvas({ uuid,path:projectPath,draft,schematic,pcb,review,pipeline,delivery,bom })
+  }, [publishCanvas,uuid,projectPath,draft,schematic,pcb,review,pipeline,delivery,bom])
   const [crossDomainBusy, setCrossDomainBusy] = useState(false)
   const [crossDomainConfig, setCrossDomainConfig] = useState('')
   const [crossDomainVersions, setCrossDomainVersions] = useState<
@@ -617,6 +585,7 @@ export function MakerMindDesignWorkspace({
   const references = useMakerMindChatReferences(activeChatScope)
   const refreshRun = useRef<Promise<boolean> | null>(null)
   const previewTasks = useRef<Map<string, Promise<boolean>>>(new Map())
+  const sheetRevision = useRef(0)
   const previewCache = useRef<
     Map<
       string,
@@ -748,7 +717,8 @@ export function MakerMindDesignWorkspace({
       const makerMind = window.makerMind
       if (!makerMind) return false
       const [projectUuid = '', documentId = ''] = lastContext.current.split('|')
-      const taskKey = `${projectUuid}|${documentId}|${mode}|${quality}|${fresh ? 'fresh' : 'cache'}`
+      const revision = sheetRevision.current
+      const taskKey = `${projectUuid}|${documentId}|${mode}|${quality}|${fresh ? 'fresh' : 'cache'}|${revision}`
       const existing = previewTasks.current.get(taskKey)
       if (existing) return existing
       setPreviewBusy(true)
@@ -766,7 +736,7 @@ export function MakerMindDesignWorkspace({
             previewQuality?: 'fast' | 'high'
             updatedAt?: number
           }
-          if (!next?.preview) return false
+          if (!next?.preview || revision !== sheetRevision.current) return false
           const nextProject = next.projectUuid || projectUuid
           const nextDocument = next.documentId || documentId
           const nextQuality = next.previewQuality === 'fast' ? 'fast' : 'high'
@@ -841,6 +811,32 @@ export function MakerMindDesignWorkspace({
       void refreshPreview(fresh, 'high', '2d', true)
     }
   }, [refresh, refreshPreview])
+
+  useEffect(() => {
+    let running = false
+    let dirty = false
+    const off = window.makerMindOn?.('mm:schematic-changed', async ({ uuid }: { uuid: string }) => {
+      if (!uuid || lastContext.current.split('|')[0] !== uuid) return
+      sheetRevision.current++
+      previewCache.current.clear()
+      snapshotCache.current.clear()
+      dirty = true
+      if (running) return
+      running = true
+      try {
+        while (dirty && lastContext.current.split('|')[0] === uuid) {
+          dirty = false
+          await refreshAll(1, true)
+        }
+      } finally {
+        running = false
+      }
+    })
+    return () => {
+      dirty = false
+      off?.()
+    }
+  }, [refreshAll])
 
   useEffect(
     () =>
@@ -1084,14 +1080,15 @@ export function MakerMindDesignWorkspace({
     }
   }, [reviewBusy])
 
+  const [batchSize,setBatchSize]=useState('1')
   const runBom = useCallback(
-    async (fresh = true): Promise<void> => {
+    async (fresh = true, units?: number): Promise<void> => {
       if (!window.makerMind || bomBusy) return
       const activeProject = lastContext.current.split('|')[0] || ''
       setBomBusy(true)
       setNotice('')
       try {
-        const result = (await window.makerMind('bom-get', { fresh })) as BomView | null
+        const result = (await window.makerMind(units ? 'bom-quote' : 'bom-get', { fresh,units,uuid:activeProject })) as BomView | null
         if (
           !activeProject ||
           lastContext.current.split('|')[0] !== activeProject ||
@@ -1295,51 +1292,14 @@ export function MakerMindDesignWorkspace({
     }
   }, [workflowBusy])
 
-  const checkSimulationCapabilities = useCallback(async (): Promise<void> => {
-    if (!window.makerMind || simulationBusy) return
-    setSimulationBusy(true)
-    setNotice('')
-    try {
-      const result = (await window.makerMind('simulation-capabilities')) as {
-        local?: { available?: boolean; name?: string; version?: string; status?: string }
-        official?: { available?: boolean; status?: string; reason?: string; error?: string }
-      }
-      setSimulationCapabilities(result)
-    } catch (cause) {
-      setNotice(String(cause).replace(/^.*Error: /, ''))
-    } finally {
-      setSimulationBusy(false)
-    }
-  }, [simulationBusy])
-
-  const runSimulation = useCallback(
-    async (request: Record<string, string>): Promise<void> => {
-      if (!window.makerMind || simulationBusy) return
-      setSimulationBusy(true)
-      setNotice('')
-      try {
-        const result = (await window.makerMind('simulation-run', request)) as SimulationReport
-        if (!uuid || lastContext.current.split('|')[0] !== uuid) return
-        setSimulation({ uuid,report:result })
-        if (result.status !== 'passed') {
-          setNotice(result.error?.message || `仿真状态：${result.status}`)
-        }
-      } catch (cause) {
-        setNotice(String(cause).replace(/^.*Error: /, ''))
-      } finally {
-        setSimulationBusy(false)
-      }
-    },
-    [simulationBusy,uuid]
-  )
-
   useEffect(() => {
     const jump = async (event:Event) => {
       const detail = (event as CustomEvent<{uuid:string;tab:string}>).detail
       if (!uuid || detail?.uuid !== uuid || !snapshot || operation || busyTarget || lastContext.current.split('|')[0] !== uuid) return
       const tab = detail.tab
-      if (tab==='bom'||tab==='review'||tab==='simulation'||tab==='release') {
+      if (tab==='bom'||tab==='review'||tab==='release'||tab==='collab') {
         setInspectorTab(tab)
+        if (tab==='collab') void refreshCrossDomain()
         if (tab==='review') void loadReview()
         if (tab==='release') void loadPipeline()
         if (tab==='bom' && !bom) void runBom(false)
@@ -1806,13 +1766,6 @@ export function MakerMindDesignWorkspace({
           </Button>
         ))}
         {isPcb&&<Button size="xs" variant={previewMode==='3d'?'secondary':'ghost'} onClick={()=>void changePreviewMode('3d')}>3D</Button>}
-        {([['bom','BOM'],['simulation','仿真'],['collab','固件与外壳'],['release','交付']] as const).map(([id,label])=>
-          <Button key={id} aria-label={id==='collab'?'打开跨专业协同检查':label} size="xs" variant={inspectorOpen&&inspectorTab===id?'secondary':'ghost'} onClick={()=>{
-            setInspectorTab(id)
-            onInspectorOpenChange(true)
-            if(id==='collab'&&!crossDomainReport)void refreshCrossDomain()
-            if(id==='release'&&!activePipeline)void loadPipeline()
-          }}>{label}</Button>)}
       </nav>
       <div className="flex min-h-[180px] flex-1 flex-col bg-[#0b0d10]">
         <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -1936,12 +1889,11 @@ export function MakerMindDesignWorkspace({
             ['nets', '网络'],
             ...(isPcb ? [['layers', '图层']] : []),
             ['components', '器件'],
-            ['overview', isPcb ? '概览' : '页信息'],
-            ['bom', 'BOM'],
-            ['review', '体检'],
-            ['simulation', '仿真'],
-            ['collab', '协同'],
-            ['release', '发布']
+            ['overview', '概览'],
+            ['bom', '物料清单'],
+            ['review', '检查'],
+            ['collab', '固件与外壳'],
+            ['release', '交付']
           ] as Array<[typeof inspectorTab, string]>).map(([id, label]) => (
             <button
               key={id}
@@ -2209,9 +2161,13 @@ export function MakerMindDesignWorkspace({
               {activeBom ? (
                 <span className="text-muted-foreground">
                   缺料号 {activeBom.summary?.missingMpnLines || 0} · DNP{' '}
-                  {activeBom.summary?.dnpComponents || 0} · 价格未知
+                  {activeBom.summary?.dnpComponents || 0}
                 </span>
               ) : null}
+              <input type="number" min="1" aria-label="采购台数" value={batchSize} disabled={bomBusy}
+                onChange={event=>setBatchSize(event.target.value)} className="w-14 rounded border bg-background px-1 py-1"/> 台
+              <Button type="button" size="xs" disabled={bomBusy || !Number.isSafeInteger(Number(batchSize)) || Number(batchSize)<1}
+                onClick={()=>void runBom(true,Number(batchSize))}>立创核价</Button>
               <Button
                 type="button"
                 size="xs"
@@ -2248,7 +2204,11 @@ export function MakerMindDesignWorkspace({
                     <span>证据未知 {activeBom.summary?.unknownEvidenceLines || 0} 行</span>
                     <span>低质量 {activeBom.summary?.lowQualityLines || 0} 行</span>
                     <span>排除 {activeBom.excluded?.length || 0} 个</span>
-                    <span>价格、库存与未提取参数保持未知</span>
+                    {activeBom.quote && <div className="w-full text-foreground">
+                      立创商城 · 板上元件 {activeBom.quote.coverage} 项已核价 · {new Date(activeBom.quote.checkedAt).toLocaleString()}
+                      {activeBom.quote.usageSubtotal && <div>单台用量小计 ¥{activeBom.quote.usageSubtotal} · {activeBom.quote.units} 台采购小计 ¥{activeBom.quote.purchaseSubtotal}</div>}
+                      {activeBom.quote.blocked && <div>{activeBom.quote.blocked}</div>}
+                    </div>}
                   </div>
                   {(activeBom.rows || []).length ? (
                     <table className="w-full border-collapse text-left text-2xs">
@@ -2352,7 +2312,9 @@ export function MakerMindDesignWorkspace({
                                 ) : null}
                               </td>
                               <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">
-                                未知
+                                {row.dnp ? '不采购' : row.quote?.price
+                                  ? <span title={'库存 '+row.quote.stock+' · 采购 '+row.quote.buy+' 个'}>¥{row.quote.price} / 个<br/>采购 ¥{row.quote.purchase}</span>
+                                  : row.quote?.missing || '待核价'}
                               </td>
                               <td className="px-2 py-1.5 text-right">
                                 <button
@@ -2512,202 +2474,6 @@ export function MakerMindDesignWorkspace({
               ) : (
                 <div className="grid h-full min-h-24 place-items-center text-center text-2xs text-muted-foreground">
                   点击“运行体检”读取整个工程，检查重复位号、单端网络、缺失料号和原理图/PCB 一致性。
-                </div>
-              )}
-            </div>
-          </div>
-        ) : null}
-
-        {inspectorOpen && inspectorTab === 'simulation' ? (
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className="flex shrink-0 items-center gap-2 border-b border-border px-2.5 py-1.5 text-2xs">
-              <span className="min-w-0 flex-1 truncate">
-                固定白名单测试台 · 原工程只读
-              </span>
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                disabled={simulationBusy}
-                onClick={() => void checkSimulationCapabilities()}
-              >
-                检测仿真能力
-              </Button>
-            </div>
-            <div className="min-h-0 flex-1 overflow-auto p-2.5 text-2xs">
-              {simulationCapabilities ? (
-                <div className="mb-2 rounded border border-border bg-muted/20 p-2">
-                  <div>
-                    本机 ngspice：
-                    <span className={simulationCapabilities.local?.available ? 'text-status-success' : 'text-status-warning-text'}>
-                      {simulationCapabilities.local?.available
-                        ? `可用 ${simulationCapabilities.local?.version || ''}`
-                        : '不可用'}
-                    </span>
-                  </div>
-                  <div>
-                    官方仿真网表：
-                    <span className="text-muted-foreground">
-                      {' '}
-                      {simulationCapabilities.official?.available
-                        ? '可用'
-                        : simulationCapabilities.official?.error ||
-                          simulationCapabilities.official?.reason ||
-                          simulationCapabilities.official?.status ||
-                          '未验证'}
-                    </span>
-                  </div>
-                </div>
-              ) : null}
-              <div className="grid gap-2 md:grid-cols-3">
-                <div className="rounded border border-border p-2">
-                  <div className="mb-1.5 font-medium">分压器 DC</div>
-                  <div className="grid gap-1">
-                    {(['vin', 'r1', 'r2'] as const).map((key) => (
-                      <label key={key} className="flex items-center gap-1">
-                        <span className="w-8 text-muted-foreground">{key.toUpperCase()}</span>
-                        <input
-                          aria-label={`分压器 ${key}`}
-                          value={simulationInputs[key]}
-                          onChange={(event) =>
-                            setSimulationInputs((current) => ({ ...current, [key]: event.target.value }))
-                          }
-                          className="h-6 min-w-0 flex-1 rounded border border-border bg-background px-1.5"
-                        />
-                      </label>
-                    ))}
-                  </div>
-                  <Button
-                    type="button"
-                    size="xs"
-                    className="mt-1.5 w-full"
-                    disabled={simulationBusy}
-                    onClick={() =>
-                      void runSimulation({
-                        analysis: 'divider-dc',
-                        vin: simulationInputs.vin,
-                        r1: simulationInputs.r1,
-                        r2: simulationInputs.r2
-                      })
-                    }
-                  >
-                    运行分压器
-                  </Button>
-                </div>
-                <div className="rounded border border-border p-2">
-                  <div className="mb-1.5 font-medium">RC 低通 AC</div>
-                  <div className="grid gap-1">
-                    {(['r', 'c', 'frequency'] as const).map((key) => (
-                      <label key={key} className="flex items-center gap-1">
-                        <span className="w-12 text-muted-foreground">
-                          {key === 'frequency' ? '频率' : key.toUpperCase()}
-                        </span>
-                        <input
-                          aria-label={`RC AC ${key}`}
-                          value={simulationInputs[key]}
-                          onChange={(event) =>
-                            setSimulationInputs((current) => ({ ...current, [key]: event.target.value }))
-                          }
-                          className="h-6 min-w-0 flex-1 rounded border border-border bg-background px-1.5"
-                        />
-                      </label>
-                    ))}
-                  </div>
-                  <Button
-                    type="button"
-                    size="xs"
-                    className="mt-1.5 w-full"
-                    disabled={simulationBusy}
-                    onClick={() =>
-                      void runSimulation({
-                        analysis: 'rc-lowpass-ac',
-                        r: simulationInputs.r,
-                        c: simulationInputs.c,
-                        frequency: simulationInputs.frequency
-                      })
-                    }
-                  >
-                    运行 AC
-                  </Button>
-                </div>
-                <div className="rounded border border-border p-2">
-                  <div className="mb-1.5 font-medium">RC 低通瞬态</div>
-                  <div className="grid gap-1">
-                    {(['r', 'c', 'vin', 'time'] as const).map((key) => (
-                      <label key={key} className="flex items-center gap-1">
-                        <span className="w-12 text-muted-foreground">
-                          {key === 'time' ? '时间' : key.toUpperCase()}
-                        </span>
-                        <input
-                          aria-label={`RC 瞬态 ${key}`}
-                          value={simulationInputs[key]}
-                          onChange={(event) =>
-                            setSimulationInputs((current) => ({ ...current, [key]: event.target.value }))
-                          }
-                          className="h-6 min-w-0 flex-1 rounded border border-border bg-background px-1.5"
-                        />
-                      </label>
-                    ))}
-                  </div>
-                  <Button
-                    type="button"
-                    size="xs"
-                    className="mt-1.5 w-full"
-                    disabled={simulationBusy}
-                    onClick={() =>
-                      void runSimulation({
-                        analysis: 'rc-lowpass-tran',
-                        r: simulationInputs.r,
-                        c: simulationInputs.c,
-                        vin: simulationInputs.vin,
-                        time: simulationInputs.time
-                      })
-                    }
-                  >
-                    运行瞬态
-                  </Button>
-                </div>
-              </div>
-
-              {simulationReport ? (
-                <div className="mt-2 rounded border border-border p-2">
-                  <div className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 font-medium">
-                      仿真结果 · {simulationReport.request.analysis}
-                    </span>
-                    <span className={workflowStatusClass(simulationReport.status)}>
-                      {workflowStatusLabel(simulationReport.status)}
-                    </span>
-                  </div>
-                  <div className="mt-1 text-muted-foreground">
-                    引擎：{simulationReport.engine?.name || '—'}{' '}
-                    {simulationReport.engine?.version || simulationReport.engine?.engineVersion || ''}
-                  </div>
-                  {simulationReport.measured ? (
-                    <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 font-mono">
-                      {Object.entries(simulationReport.measured).map(([key, value]) => (
-                        <div key={key}>
-                          <span className="text-muted-foreground">{key}：</span>
-                          {Number(value).toPrecision(7)}
-                        </div>
-                      ))}
-                      {Object.entries(simulationReport.handCalculation || {}).map(([key, value]) => (
-                        <div key={`hand-${key}`}>
-                          <span className="text-muted-foreground">手算 {key}：</span>
-                          {Number(value).toPrecision(7)}
-                        </div>
-                      ))}
-                    </div>
-                  ) : null}
-                  {simulationReport.error ? (
-                    <div className="mt-1 text-destructive">
-                      {simulationReport.error.code} · {simulationReport.error.message}
-                    </div>
-                  ) : null}
-                </div>
-              ) : (
-                <div className="mt-2 text-muted-foreground">
-                  尚未运行仿真。缺失引擎或模型时不会显示为通过。
                 </div>
               )}
             </div>

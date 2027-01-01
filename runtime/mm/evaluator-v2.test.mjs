@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {weights, evaluateCandidate, compareCandidates} from "../../resources/easyeda/skills/makermind-hardware/scripts/evaluator-v2.mjs";
+import {weights, evaluateCandidate, compareCandidates} from "../../resources/easyeda/skills/makermind-pcb/scripts/evaluator-v2.mjs";
 
 const gates = ["locks", "geometry", "process", "signalsConnected", "noShorts",
   "groundConnected", "noIslands", "reopened", "netMatch", "drc", "independent"];

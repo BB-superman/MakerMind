@@ -438,6 +438,7 @@ export async function main(root, argv) {
   const startedAt = performance.now()
   const options = parseArgs(argv)
   const { ref, mergeBase } = resolveMergeBase(root, options.base)
+  const prefix = git(root, ['rev-parse', '--show-prefix'])
   const files = collectChangedFiles(root, mergeBase)
   if (files.length === 0) {
     console.log(`check:changed: no changes against ${ref}.`)
@@ -463,7 +464,7 @@ export async function main(root, argv) {
       existsSync(path.join(root, file)) && statSync(path.join(root, file)).isFile()
         ? readFileSync(path.join(root, file), 'utf8')
         : null,
-      gitShow(root, `${mergeBase}:${file}`)
+      gitShow(root, `${mergeBase}:${prefix}${file}`)
     ]
   })
   const env = {
@@ -537,7 +538,7 @@ export async function main(root, argv) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
+    const root = path.resolve(import.meta.dirname, '../../../..')
     process.exitCode = await main(root, process.argv.slice(2))
   } catch (error) {
     console.error(`check:changed: ${error.message ?? error}`)

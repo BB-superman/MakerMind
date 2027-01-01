@@ -315,7 +315,7 @@ it('runs the local review only on demand and shows evidence-linked findings in t
   expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
   expect(makerMind).not.toHaveBeenCalledWith('review-run')
 
-  fireEvent.click(screen.getByRole('tab', { name: '体检' }))
+  fireEvent.click(screen.getByRole('tab', { name: '检查' }))
   await waitFor(() => expect(makerMind).toHaveBeenCalledWith('review-get'))
   expect(await screen.findByText('尚未运行工程体检')).toBeTruthy()
 
@@ -415,15 +415,16 @@ it('loads BOM only on demand, keeps unknown price explicit and highlights the gr
   expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
   expect(makerMind).not.toHaveBeenCalledWith('bom-get', expect.anything())
 
-  fireEvent.click(screen.getByRole('tab', { name: 'BOM' }))
+  fireEvent.click(screen.getByRole('tab', { name: '物料清单' }))
   expect(await screen.findByText('尚未读取当前工程 BOM')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: '读取 BOM' }))
-  await waitFor(() => expect(makerMind).toHaveBeenCalledWith('bom-get', { fresh: true }))
+  await waitFor(() => expect(makerMind).toHaveBeenCalledWith('bom-get', { fresh: true, uuid:'p1', units:undefined }))
   expect(await screen.findByText('缺少制造商料号')).toBeTruthy()
   expect(screen.getByText('DNP')).toBeTruthy()
   expect(screen.getByText('RC0603FR-0720KL')).toBeTruthy()
   expect(screen.getByText('可信 82')).toBeTruthy()
-  expect(screen.getAllByText('未知').length).toBeGreaterThanOrEqual(2)
+  expect(screen.getByText('未知')).toBeTruthy()
+  expect(screen.getAllByText('待核价').length).toBeGreaterThan(0)
   expect(screen.getByText('EDA 选中')).toBeTruthy()
 
   fireEvent.click(screen.getByRole('button', { name: '在嘉立创 EDA 中定位 R1' }))
@@ -524,7 +525,7 @@ it('runs the M5 pipeline only manually, records local issue/signoff state and sh
   expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
   expect(makerMind).not.toHaveBeenCalledWith('pipeline-run', expect.anything())
 
-  fireEvent.click(screen.getByRole('tab', { name: '发布' }))
+  fireEvent.click(screen.getByRole('tab', { name: '交付' }))
   await waitFor(() => expect(makerMind).toHaveBeenCalledWith('pipeline-get'))
   expect(await screen.findByText(/默认工程审查/)).toBeTruthy()
   expect(screen.getByText('接口受限')).toBeTruthy()
@@ -557,60 +558,6 @@ it('runs the M5 pipeline only manually, records local issue/signoff state and sh
   expect(screen.getByText(/生产就绪：否/)).toBeTruthy()
 })
 
-it('runs the fixed divider simulation bench and shows measured and hand-calculated values', async () => {
-  const makerMind = vi.fn(async (operation: string, args?: unknown) => {
-    if (operation === 'design-live') return snapshot(160)
-    if (operation === 'simulation-capabilities') {
-      return {
-        local: { available: true, name: 'ngspice', version: '47', status: 'available' },
-        official: {
-          available: false,
-          status: 'unverified',
-          error: '官方接口未返回可运行的 Ngspice 网表文件'
-        }
-      }
-    }
-    if (operation === 'simulation-run') {
-      expect(args).toEqual({
-        analysis: 'divider-dc',
-        vin: '10',
-        r1: '10k',
-        r2: '10k'
-      })
-      return {
-        id: 'sim-1',
-        generatedAt: Date.now(),
-        status: 'passed',
-        request: { analysis: 'divider-dc', vin: 10, r1: 10000, r2: 10000 },
-        engine: { name: 'ngspice', version: '47' },
-        measured: { vout: 5 },
-        handCalculation: { vout: 5 },
-        comparison: { status: 'passed', absoluteError: 0 },
-        verified: true
-      }
-    }
-    return null
-  })
-  window.makerMind = makerMind
-  render(<MakerMindDesignWorkspace />)
-  expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
-  fireEvent.click(screen.getByRole('tab', { name: '仿真' }))
-  fireEvent.click(screen.getByRole('button', { name: '检测仿真能力' }))
-  expect(await screen.findByText('可用 47')).toBeTruthy()
-  expect(screen.getByText(/官方接口未返回可运行的 Ngspice 网表文件/)).toBeTruthy()
-
-  fireEvent.click(screen.getByRole('button', { name: '运行分压器' }))
-  await waitFor(() =>
-    expect(makerMind).toHaveBeenCalledWith(
-      'simulation-run',
-      expect.objectContaining({ analysis: 'divider-dc', vin: '10', r1: '10k', r2: '10k' })
-    )
-  )
-  expect(await screen.findByText('仿真结果 · divider-dc')).toBeTruthy()
-  expect(screen.getByText('通过')).toBeTruthy()
-  expect(screen.getByText('vout：')).toBeTruthy()
-  expect(screen.getByText('手算 vout：')).toBeTruthy()
-})
 
 it('shows cross-domain findings, creates a fixed candidate and compiles firmware explicitly', async () => {
   const project = { uuid: 'p1', name: 'Live fixture' }
@@ -731,9 +678,9 @@ it('shows cross-domain findings, creates a fixed candidate and compiles firmware
   window.makerMind = makerMind
   render(<MakerMindDesignWorkspace />)
   expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
-  expect(screen.getByRole('button', { name: '打开跨专业协同检查' })).toBeTruthy()
+  expect(screen.queryByRole('tab', { name: '仿真' })).toBeNull()
 
-  fireEvent.click(screen.getByRole('tab', { name: '协同' }))
+  fireEvent.click(screen.getByRole('tab', { name: '固件与外壳' }))
   await waitFor(() => expect(makerMind).toHaveBeenCalledWith('cross-domain-list', { limit: 20 }))
   expect(await screen.findByText(/协同版本 v02-conflict/)).toBeTruthy()
   expect(screen.getByLabelText('外壳俯视预览')).toBeTruthy()

@@ -13,6 +13,7 @@ import { readAgentSessionRefusalReference } from '../../../../../shared/agent-se
 import { readAgentSessionErrorRefusal } from '../../../../../shared/agent-session/failures/agent-session-write-failure'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { useAppStore } from '@/store/index'
+import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { isAgentCliUpdateAgent } from '../../../../../shared/agent-launch/installation/agent-cli-update'
 import {
   supportsStructuredAgentSessionCreateOptionsMode,
@@ -186,10 +187,26 @@ export async function launchStructuredAgentSession(
     }
   }
   let result: AgentSessionMutationResult<AgentSessionAttachResult>
+  const path = window.makerMind && intent.target.kind === 'local'
+    ? useAppStore.getState().folderWorkspaces.find(folder => folderWorkspaceKey(folder.id) === intent.worktreeId)?.folderPath
+    : undefined
+  const projectChat = (action: string) => path && window.makerMind?.('project-chat', {
+    action, path, sessionId:intent.sessionId, workspaceId:intent.worktreeId, tabId:intent.params.tabId
+  })
+  let reserved = false
+  if (path) {
+    try {
+      reserved = Boolean(await projectChat('reserve'))
+    } catch (cause) {
+      abandonStructuredAgentSessionLaunchIntent(intent)
+      throw new StructuredAgentSessionCreateRefusalError(String(cause))
+    }
+  }
   // Typed so an async placement fails to compile: a tick here drops an eager joiner's create.
   const params: StructuredAgentSessionCreateParams = withFrameDrawnChatTabPlacement(intent)
   // Nothing is created for a chat closed while its host was asked, or whose source retired.
   if (isCancelled() || intent.beforeCreate?.() === false) {
+    if (reserved) await projectChat('release')
     abandonStructuredAgentSessionLaunchIntent(intent)
     throw new StructuredAgentSessionCreateAbandonedError(
       'Conversation source retired before create.'
@@ -220,6 +237,7 @@ export async function launchStructuredAgentSession(
     }
     const code = definitiveStructuredAgentSessionCreateErrorCode(error)
     if (code) {
+      if (reserved) await projectChat('release')
       abandonStructuredAgentSessionLaunchIntent(intent)
       throw new StructuredAgentSessionCreateRefusalError(
         error instanceof Error ? error.message : String(error),
@@ -247,9 +265,11 @@ export async function launchStructuredAgentSession(
       // Keep the focus intent: the session may exist, and recovery still has to adopt it.
       throw new StructuredAgentSessionCreateUnknownOutcomeError(message, code, refusal)
     }
+    if (reserved) await projectChat('release')
     abandonStructuredAgentSessionLaunchIntent(intent)
     throw new StructuredAgentSessionCreateRefusalError(message, code, refusal)
   }
+  if (reserved) await projectChat('save')
   const firstMessage = intent.params.firstMessage
     ? structuredAgentSessionSettledSends(
         [

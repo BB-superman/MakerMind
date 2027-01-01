@@ -1,3 +1,4 @@
+import { StageDecision } from '../../makermind/ProductFlow'
 import { NativeChatPromptEditor } from './NativeChatPromptEditor'
 import { notifyNativeChatComposerState } from '../focus/native-chat-composer-mount'
 import type { NativeChatComposerInput } from './native-chat-composer-input'
@@ -260,6 +261,7 @@ export function NativeChatComposerField({
             )}
             className="mb-1.5"
           />
+          {docked && <StageDecision scope={draftScopeKey} focus={focusComposer} />}
           {joinedCard}
           <div
             ref={card}

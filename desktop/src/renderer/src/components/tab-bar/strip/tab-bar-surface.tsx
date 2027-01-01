@@ -52,6 +52,7 @@ export function renderTabBarSurface(
     props,
     runtime,
     createMenu,
+    singleChat,
     itemProjection,
     strip,
     tabStripNavigation,
@@ -66,6 +67,7 @@ export function renderTabBarSurface(
     props: TabBarProps
     runtime: TabBarRuntimeModel
     createMenu: TabBarCreateMenuShell
+    singleChat?: boolean
     itemProjection: TabBarItemProjection
     /** What renders: a pinned bot Home in its own slot, then the scrolling strip's tabs. */
     strip: RenderedTabStrip
@@ -211,7 +213,7 @@ export function renderTabBarSurface(
           </TooltipContent>
         </Tooltip>
       ) : null}
-      <DropdownMenu
+      {!singleChat && <DropdownMenu
         open={newTabMenuOpen}
         onOpenChange={setNewTabMenuOpen}
         // Why: modal would disable body pointer events, making the Mobile Emulator "Hide" re-enable toast unclickable.
@@ -257,7 +259,7 @@ export function renderTabBarSurface(
           sharedBot={sharedBot}
           botGroup={botGroup}
         />
-      </DropdownMenu>
+      </DropdownMenu>}
     </div>
   )
 }

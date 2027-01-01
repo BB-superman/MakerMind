@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {repairBends,reviewCopper} from "../../resources/easyeda/skills/makermind-hardware/scripts/whole-board.mjs";
+import {repairBends,reviewCopper} from "../../resources/easyeda/skills/makermind-pcb/scripts/whole-board.mjs";
 const native={placement:[],pcb:{components:{}}};
 const text=(locked=false,tee=false)=>{
   const line=(id,x,y,u,v)=>JSON.stringify({type:"LINE",id})+"||"+JSON.stringify({layerId:1,
@@ -55,7 +55,7 @@ test("via movement preserves anchors on both layers and refuses locked and branc
   for(const src of [input.replace("false","true"),input+"\n"+line(1,170)])assert.equal(run(src).text,src);
 });
 
-import {endpointConflicts} from "../../resources/easyeda/skills/makermind-hardware/scripts/whole-board.mjs";
+import {endpointConflicts} from "../../resources/easyeda/skills/makermind-pcb/scripts/whole-board.mjs";
 test("swap diagonal and straight escapes without changing outer endpoints",()=>{
   const row=(id,x,y,u,v)=>JSON.stringify({type:"LINE",id})+"||"+JSON.stringify({
     netName:"A",layerId:1,width:4,startX:x,startY:y,endX:u,endY:v})+"|";

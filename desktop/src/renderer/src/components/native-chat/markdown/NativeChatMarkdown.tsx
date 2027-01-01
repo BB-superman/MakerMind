@@ -344,6 +344,9 @@ export function NativeChatMarkdown({
   renderImages = true,
   ...props
 }: NativeChatMarkdownProps): React.JSX.Element {
+  if (/^\s*[*# ]*原理图仿真成果[｜|]/.test(content)) {
+    content = content.split(/\n\s*##\s/)[0].trim().split(/\n\s*\n/).slice(0,2).join('\n\n')
+  }
   const onLinkClick = useNativeChatLinkClick()
   const wordFadeArmed = useWordFadeArmed(fadeFrom !== undefined && fadeAnimates)
   const visualExtension = useNativeChatVisualMarkdownExtension(visualMessageId)

@@ -13,8 +13,9 @@ import { PI_THINKING_LEVELS } from '../../../../shared/agent-session/options/rec
 
 type Model = { id: string; model: string; name?: string; enabled: boolean }
 
-export function useDesignLaunch(models: Model[]) {
-  const agent = useQuickAgent()
+export function useDesignLaunch(models: Model[], selected?: ReturnType<typeof useQuickAgent>) {
+  const defaultAgent = useQuickAgent()
+  const agent = selected ?? defaultAgent
   const [byAgent, set] = useState<Record<string, AgentDedicatedChoices | undefined>>({})
   const [lists, save] = useState<Record<string, AgentSessionModelOption[]>>({})
   const rows = lists[agent] ?? []
@@ -50,6 +51,7 @@ export function useDesignLaunch(models: Model[]) {
   const options = choices ? agentPickerSessionOptions(choices) : {}
   return {
     agent,
+    selected,
     rows,
     receive,
     useLocal: (model: string) => {
@@ -151,7 +153,7 @@ export function DesignModelPicker({
   const label = builtin
     ? configured.find((m) => m.value === choices?.model)?.model
     : choices?.model
-      ? current?.label
+      ? current?.label ?? choices.model
       : undefined
   const effort = choices?.options?.effort
   const defaultChoice = { value: '__default__', label: '使用默认设置' }
@@ -259,7 +261,7 @@ export function DesignModelPicker({
             )}
           </>
         )}
-        <div className="grid gap-2 border-t pt-2 text-xs">
+        {!launch.selected && <div className="grid gap-2 border-t pt-2 text-xs">
           <button
             className="text-left"
             type="button"
@@ -288,7 +290,7 @@ export function DesignModelPicker({
               </span>
             </button>
           ))}
-        </div>
+        </div>}
       </PopoverContent>
     </Popover>
   )

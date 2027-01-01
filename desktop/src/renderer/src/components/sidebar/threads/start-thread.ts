@@ -1,6 +1,6 @@
 import { readQuickAgent, type QuickAgent } from '@/lib/makermind-quick-agent'
 import { confirmDraftTransfer } from '../../onboarding/landing/confirm-draft-transfer'
-import { prepareMakerMindMessage } from '@/lib/makermind-prepare-message'
+import { prepareMakerMindMessage, stageContext } from '@/lib/makermind-prepare-message'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
 import { getRuntimeEnvironmentRegistration } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { toast } from 'sonner'
@@ -155,9 +155,13 @@ export async function startThread(
           prompt: initialDraft,
           promptDelivery: 'submit-after-ready' as const,
           preparePrompt: async (sessionId: string) => {
-            if (agent !== 'pi') return { text: initialDraft }
             const scope = structuredAgentSessionDraftScopeKey(sessionId)
             await window.makerMind?.('chat-session', { scope, action: 'home' })
+            if (agent !== 'pi') {
+              const instruction = await stageContext(scope,initialDraft)
+              await window.makerMind?.('chat-session', { scope, action:'recognize-product', text:initialDraft })
+              return { text: initialDraft + instruction }
+            }
             const tag = await prepareMakerMindMessage(scope, initialDraft)
             return { text: initialDraft + tag }
           }

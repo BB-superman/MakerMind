@@ -1,5 +1,6 @@
 import { MakerMindLogo } from '@/components/brand/MakerMindLogo'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -24,21 +25,28 @@ export function MakerMindCreateEdaProjectDialog({
   const [mode, setMode] = useState('online')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const creating = useRef(false)
 
   const create = async (): Promise<void> => {
-    if (!name.trim() || busy) return
+    if (!name.trim() || creating.current) return
+    creating.current = true
     setBusy(true)
     setError('')
     try {
       if (!window.makerMind) throw Error('MakerMind 本地服务不可用，请重启应用')
       const result = await window.makerMind('create-project', { name: name.trim(), mode })
-      await bindMakerMindProject(result)
       onOpenChange(false)
       setName('')
       setMode('online')
+      try {
+        await bindMakerMindProject(result)
+      } catch (cause) {
+        toast.error('工程已创建，请从工程列表重开对话。' + String(cause))
+      }
     } catch (cause) {
       setError(String(cause).replace(/^.*Error: /, ''))
     } finally {
+      creating.current = false
       setBusy(false)
     }
   }

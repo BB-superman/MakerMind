@@ -1,3 +1,4 @@
+import { packages } from './skill-catalog.mjs'
 import {finishSchematic} from "./schematic-display.mjs";
 import {connectBlock} from "./schematic-lines.mjs";
 import {scoreLayout} from "./layout-score.mjs";
@@ -292,11 +293,11 @@ let cachedGuide = "";
 
 export function authoringGuide() {
   if (cachedGuide) return cachedGuide;
-  const skill = inspectSkill("easyeda-eprj3-skill", "SKILL.md");
-  const layout = inspectSkill("easyeda-eprj3-skill", "docs/ai-layout.md");
-  const build = inspectSkill("easyeda-eprj3-skill", "docs/build.md");
-  const blink = inspectSkill("easyeda-eprj3-skill", "test/fixtures/blink.json");
-  const resistorLink = inspectSkill("easyeda-eprj3-skill", "test/fixtures/ai-resistor-link.json");
+  const skill = inspectSkill("makermind-engine", "SKILL.md");
+  const layout = inspectSkill("makermind-engine", "docs/ai-layout.md");
+  const build = inspectSkill("makermind-engine", "docs/build.md");
+  const blink = inspectSkill("makermind-engine", "test/fixtures/blink.json");
+  const resistorLink = inspectSkill("makermind-engine", "test/fixtures/ai-resistor-link.json");
   const hashes = [skill.sha256, layout.sha256, build.sha256, blink.sha256, resistorLink.sha256];
   cachedGuide = [
     "以下是已安装并经过本地验证的嘉立创官方 easyeda-eprj3 Skill。请严格遵守其规则，不要改为自行拼装 .eprj3 源记录。",
@@ -622,10 +623,9 @@ export class WishService {
   }
 
   skillScript(name) {
-    const skill = inspectSkill("easyeda-eprj3-skill", "SKILL.md").skill;
     const root = skillsDirectory();
-    const script = resolve(root, skill.id, "scripts", name);
-    if (!isSafeRelative(join(root, skill.id, "scripts"), script) || !existsSync(script)) {
+    const script = resolve(root, packages.project, "scripts", name);
+    if (!isSafeRelative(join(root, packages.project, "scripts"), script) || !existsSync(script)) {
       throw Error("官方生成器脚本不可用：" + name);
     }
     return script;

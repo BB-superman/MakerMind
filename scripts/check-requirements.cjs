@@ -16,7 +16,6 @@ console.log(root);
   const app = await _electron.launch({
     executablePath: path.resolve(exe),
     args: ["--user-data-dir=" + profile],
-    env: { ...process.env, ORCA_BACKGROUND_LAUNCH: "1" },
     timeout: 60000,
   });
   const pid = app.process().pid;

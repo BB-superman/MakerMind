@@ -1,15 +1,8 @@
-import { ExtensionMarket, SliceSettings } from './ExtensionMarket'
-import { openMcpServersSettings } from '../settings/navigation/open-mcp-servers-settings'
+import { ProjectVersions } from './ProjectVersions'
 import { useEffect, useState } from 'react'
-import { useAppStore } from '@/store'
-import { startThread } from '@/components/sidebar/threads/start-thread'
-import { openAgentSessionHistoryModal } from '@/components/right-sidebar/ai-vault/panel/agent-session-history-modal'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { updateMakerMindWorkbenchLayout } from '@/lib/makermind-workbench-layout'
 import { pages, navigate, type Page } from './mm-navigation'
 import { Button } from '@/components/ui/button'
-import { toast } from 'sonner'
-import { RequirementsPanel } from './RequirementsPanel'
+
 import { DevelopmentPlan } from './DevelopmentPlan'
 
 type Row = {
@@ -42,7 +35,7 @@ type Snapshot = {
   productTasks: Row[]
   findings?: number
 }
-type Block = {
+type Skill = {
   enabled?: boolean
   id: string
   name: string
@@ -53,18 +46,10 @@ type Block = {
   instructionSha256?: string
   instructionPath?: string
   evidence?: string
-  source?: { sha256: string; license: string; recipePath: string }
-  ports?: unknown[]
-  parameters?: Array<{ name: string; default: string }>
-  constraints?: { requiresDeviceBinding: boolean }
+  kind?: string
+  checks?: Record<string,string>
+  dependencies?: string[]
 }
-const checks = [
-  ['review', '工程体检'],
-  ['bom', '物料清单 BOM'],
-  ['simulation', '电路仿真'],
-  ['collab', '电子、结构与固件协同'],
-  ['release', '发布检查']
-] as const
 const actions = [
   ['canCancel', 'task-cancel', '取消'],
   ['canResume', 'task-resume', '继续'],
@@ -90,75 +75,10 @@ async function call(op: string, args?: unknown) {
   if (!window.makerMind) throw Error('本地服务不可用')
   return window.makerMind(op, args)
 }
-function ChatList({ query }: { query: string }) {
-  const id = useAppStore((s) => s.activeWorktreeId)
-  const tabs = useAppStore((s) => (id ? s.tabsByWorktree[id] : undefined))?.filter(
-    (t) => t.viewMode === 'chat'
-  )
-  const active = useAppStore((s) => s.activeTabId)
-  if (!id) return <p>请先打开工程</p>
-  const reveal = () => {
-    window.dispatchEvent(new Event('mm:workspace'))
-    updateMakerMindWorkbenchLayout({ chatOpen: true })
-  }
-  return (
-    <>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => {
-          reveal()
-          void startThread(
-            { id, hostId: LOCAL_EXECUTION_HOST_ID },
-            () => useAppStore.getState().activeWorktreeId !== id
-          ).catch((e) => toast.error(String(e)))
-        }}
-      >
-        新建对话
-      </Button>
-      {tabs?.length ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            reveal()
-            openAgentSessionHistoryModal({
-              workspace: { worktreeId: id, executionHostId: LOCAL_EXECUTION_HOST_ID },
-              chatTabId: tabs.find((t) => t.id === active)?.id || tabs[0].id,
-              initialQuery: query,
-              alongside: true
-            })
-          }}
-        >
-          搜索历史对话
-        </Button>
-      ) : null}
-      {tabs?.map((t) => {
-        const title = t.customTitle || t.generatedTitle || t.title || '工程对话'
-        return title.toLowerCase().includes(query) ? (
-          <Button
-            className="justify-start"
-            key={t.id}
-            variant={active === t.id ? 'secondary' : 'ghost'}
-            size="sm"
-            onClick={() => {
-              reveal()
-              useAppStore.getState().setActiveTab(t.id)
-            }}
-          >
-            <span className="truncate">{title}</span>
-          </Button>
-        ) : null
-      })}
-    </>
-  )
-}
 export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void }) {
   const [snapshot, setSnapshot] = useState<Snapshot>()
-  const [section, selectSection] = useState('电路模块')
-  const library = section === '电路模块' || section === 'Skill'
   const [github, setGithub] = useState('')
-  const [catalog, setCatalog] = useState<Block[]>([])
+  const [catalog, setCatalog] = useState<Skill[]>([])
   const [query, search] = useState('')
   const [error, fail] = useState('')
   const [busy, setBusy] = useState(false)
@@ -166,6 +86,7 @@ export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void })
   const [revision, refresh] = useState(0)
   const [request, confirm] = useState<{ label: string; op: string; id: string }>()
   useEffect(() => {
+    if (page === 'mmModules') return
     let seq = 0
     function read() {
       const n = ++seq
@@ -188,7 +109,7 @@ export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void })
       off?.()
       window.removeEventListener('focus', read)
     }
-  }, [revision])
+  }, [page,revision])
   useEffect(() => {
     confirm(undefined)
     show('')
@@ -196,8 +117,8 @@ export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void })
   }, [snapshot?.path, snapshot?.uuid])
   useEffect(() => {
     if (page === 'mmModules')
-      void Promise.all([call('block-list'), call('skills-list')])
-        .then(([blocks, skills]) => setCatalog([...blocks, ...skills]))
+      void call('skills-list')
+        .then(setCatalog)
         .catch((e) => fail(String(e)))
   }, [page, revision])
   async function run(op: string, id: string) {
@@ -215,12 +136,7 @@ export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void })
         } else if (!now.path || now.path !== snapshot?.path || now.uuid !== snapshot?.uuid)
           throw Error('工程已切换，请重新选择')
       }
-      const value = await call(
-        op,
-        op === 'block-instantiate'
-          ? { projectName: 'Module-' + Date.now(), modules: [{ blockId: id }] }
-          : { id }
-      )
+      const value=await call(op,{id})
       if (op === 'skill-import') {
         setGithub('')
         search('')
@@ -240,10 +156,7 @@ export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void })
             2
           )
         )
-      else if (op === 'block-instantiate') {
-        show('候选回读结果 ' + value.validation.status + '\n' + value.candidatePath)
-        toast.success('独立候选已创建')
-      } else
+      else
         show('操作返回 ' + (value?.status || value?.state || value?.task?.state || '请核对列表'))
       refresh((n) => n + 1)
     } catch (e) {
@@ -255,20 +168,19 @@ export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void })
   const rows = page === 'mmTasks' ? snapshot && [...snapshot.productTasks, ...snapshot.queue] : snapshot?.changes
   const q = query.trim().toLowerCase()
   const matches = catalog.filter(b =>
-    Boolean(b.source) === (section === '电路模块') &&
     [b.id, b.name, b.title, b.description].join(' ').toLowerCase().includes(q)
   )
   return (
     <section className="flex min-w-0 flex-1 flex-col border-r border-sidebar-border bg-sidebar text-xs text-sidebar-foreground">
       <header className="flex h-10 shrink-0 items-center justify-between border-b px-3">
-        <strong>{pages.find((p) => p.id === page)?.label}</strong>
+        <strong>{page==='mmTasks'?'任务详情':pages.find((p) => p.id === page)?.label}</strong>
         <Button size="sm" variant="ghost" onClick={onBack??(()=>navigate())}>
           {onBack?'关闭':'返回工程'}
         </Button>
       </header>
       <div className="flex min-h-0 flex-col gap-2 overflow-auto p-3 [&>*]:shrink-0">
         <div className="flex items-center justify-between">
-          <span className="truncate">{snapshot?.project || '未打开工程'}</span>
+          <span className="truncate">{page==='mmModules' ? catalog.length+' 个 Skill' : snapshot?.project || '未打开工程'}</span>
           <Button
             size="sm"
             variant="ghost"
@@ -281,26 +193,10 @@ export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void })
             刷新列表
           </Button>
         </div>
-        {page === 'mmModules' && (
-          <nav aria-label="扩展中心" className="grid grid-cols-2 gap-1">
-            {['电路模块', 'Skill', '嘉立创扩展', '专业工具'].map(name => (
-              <Button key={name} size="sm" aria-pressed={section === name}
-                variant={section === name ? 'default' : 'outline'}
-                onClick={() => {
-                  selectSection(name)
-                  search('')
-                  confirm(undefined)
-                  show('')
-                }}>
-                {name}
-              </Button>
-            ))}
-          </nav>
-        )}
-        {(page === 'mmChats' || (page === 'mmModules' && library)) && (
+        {page === 'mmModules' &&  (
           <input
             className="rounded border bg-background p-2"
-            placeholder={page === 'mmChats' ? '搜索工程对话' : '搜索' + section}
+            placeholder="搜索 Skill"
             value={query}
             onChange={(e) => search(e.target.value)}
           />
@@ -319,38 +215,10 @@ export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void })
             </pre>
           </div>
         )}
-        {page === 'mmChats' && <ChatList query={q} />}
-        {page === 'mmRequirements' && (snapshot?.project
-          ? <RequirementsPanel key={snapshot.path || snapshot.uuid} revision={revision} />
-          : <p>打开工程后可查看和编辑需求。</p>)}
-        {page === 'mmReview' && (
-          <>
-            <p className="text-muted-foreground">
-              {snapshot?.findings === undefined
-                ? '暂无当前工程体检记录'
-                : '上次体检发现 ' + snapshot.findings + ' 项'}{' '}
-              · 进入检查台后手动运行
-            </p>
-            {checks.map(([id, label]) => (
-              <Button
-                key={id}
-                disabled={!snapshot?.project}
-                className="justify-start"
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  updateMakerMindWorkbenchLayout({ designOpen: true, inspectorOpen: true })
-                  window.dispatchEvent(new CustomEvent('mm:inspect', { detail: id }))
-                }}
-              >
-                {label}
-              </Button>
-            ))}
-          </>
-        )}
+        {page === 'mmChanges' && <ProjectVersions revision={revision} uuid={snapshot?.uuid} path={snapshot?.path}/>}
         {page === 'mmTasks' && <DevelopmentPlan />}
-        {(page === 'mmTasks' || page === 'mmChanges') && snapshot && !rows?.length && (
-          <p>{page === 'mmTasks' ? '暂无产品开发或当前工程任务' : snapshot.path ? '当前工程暂无变更副本记录' : '请打开本地工程查看副本记录'}</p>
+        {page === 'mmTasks' && snapshot && !rows?.length && (
+          <p>暂无当前工程任务</p>
         )}
         {(page === 'mmTasks' || page === 'mmChanges') &&
           rows?.map((row, index) => (
@@ -439,19 +307,7 @@ export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void })
                 )}
             </article>
           ))}
-        {page === 'mmModules' && section === '专业工具' && (
-          <div className="space-y-3 rounded border p-3">
-            <strong>本地 MCP 服务</strong>
-            <p>在设置中配置服务。组合板版本页提供 STEP 检查和本地切片入口。</p>
-            <Button size="sm" variant="outline" onClick={() => openMcpServersSettings({kind:'local'})}>管理 MCP 服务</Button>
-            <SliceSettings />
-          </div>
-        )}
-        {page === 'mmModules' && section === '嘉立创扩展' && <ExtensionMarket revision={revision} />}
-        {page === 'mmModules' && section === '电路模块' && (
-          <p>展开模块查看端口和默认参数。确认创建后，结果保存在独立候选副本中。</p>
-        )}
-        {page === 'mmModules' && section === 'Skill' && (
+        {page === 'mmModules' && (
           <div className="space-y-2 rounded border p-2">
             <strong>导入聊天 Skill</strong>
             <p>导入后展开条目，查看说明并启用到聊天。仅加载说明，不运行第三方脚本。</p>
@@ -460,60 +316,30 @@ export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void })
             <Button size="sm" disabled={busy||!github.trim()} onClick={()=>void run('skill-import',github.trim())}>从 GitHub 导入</Button>
           </div>
         )}
-        {page === 'mmModules' && library && q && !matches.length && <p>没有匹配的{section}</p>}
-        {page === 'mmModules' && library &&
+        {page === 'mmModules' &&  q && !matches.length && <p>没有匹配的 Skill</p>}
+        {page === 'mmModules' &&
           matches
             .map((b) => (
-              <details key={section + b.id} className="rounded border p-2 break-all">
+              <details key={b.id} className="rounded border p-2 break-all">
                 <summary className="cursor-pointer">
-                  {b.source ? '模块' : 'Skill'} · {b.title || b.name}
+                  {b.kind==='builtin' ? '内置' : '外部技能'} · {b.title || b.name}
                 </summary>
                 <p>
                   {b.description || b.name} · {b.version}
                 </p>
                 <details className="my-2 text-muted-foreground">
                   <summary className="cursor-pointer">来源与许可</summary>
-                  <p>{b.source?.recipePath || b.instructionPath}</p>
+                  <p>{b.instructionPath}</p>
                 <p>
-                  {b.source?.license || b.license || '许可未知'} · SHA-256{' '}
-                  {b.source?.sha256 || b.instructionSha256}
+                  {b.license || '许可未知'} · SHA-256{' '}
+                  {b.instructionSha256}
                 </p>
                 </details>
-                {b.source ? (
-                  <>
-                    <p>端口 {JSON.stringify(b.ports)}</p>
-                    {b.parameters?.map((p) => (
-                      <p key={p.name}>
-                        {p.name} = {p.default}
-                      </p>
-                    ))}
-                    {b.constraints?.requiresDeviceBinding ? (
-                      <p>需要外部器件绑定，暂不支持创建</p>
-                    ) : request?.id === b.id ? (
-                      <>
-                        <p>使用默认参数创建独立副本？</p>
-                        <Button size="sm" onClick={() => void run(request.op, b.id)}>
-                          确认创建
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => confirm(undefined)}>
-                          取消
-                        </Button>
-                      </>
-                    ) : (
-                      <Button
-                        disabled={busy}
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          confirm({ label: b.name, id: b.id, op: 'block-instantiate' })
-                        }
-                      >
-                        创建独立候选
-                      </Button>
-                    )}
-                  </>
-                ) : (
-                  <>
+                    {b.checks && <dl className="my-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                      {Object.entries(b.checks).map(([label,value])=>
+                        <div className="contents" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                    </dl>}
+                    {b.dependencies?.length ? <p>依赖　{b.dependencies.join('、')}</p> : null}
                     <p>{b.evidence}</p>
                     {typeof b.enabled === 'boolean' && (
                       <Button size="sm" disabled={busy} onClick={()=>void run('skill-toggle',b.id)}>
@@ -528,8 +354,6 @@ export function MakerMindPanel({ page,onBack }: { page: Page;onBack?:()=>void })
                     >
                       查看说明
                     </Button>
-                  </>
-                )}
               </details>
             ))}
       </div>

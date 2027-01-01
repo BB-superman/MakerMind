@@ -57,7 +57,7 @@ export function extensionSkills(root,builtin){
   const file=id=>{if(!/^gh-[a-f0-9]{20}$/.test(id))throw Error("无效扩展");return join(root,id+".json")};
   const read=id=>JSON.parse(readFileSync(file(id),"utf8"));
   const save=s=>writeFileSync(file(s.id),JSON.stringify(s));
-  const info=s=>({id:s.id,name:s.name,version:s.sha.slice(0,10),instructionSha256:hash(s.files["SKILL.md"]),
+  const info=s=>({kind:"external",id:s.id,name:s.name,version:s.sha.slice(0,10),instructionSha256:hash(s.files["SKILL.md"]),
     instructionPath:"https://github.com/"+s.name.split("/").slice(0,2).join("/")+"/tree/"+s.sha+"/"+s.name.split("/").slice(2).join("/"),
     status:"unverified",enabled:s.enabled,description:s.files["SKILL.md"].match(/^description:\s*(.+)$/m)?.[1]?.slice(0,220)||"GitHub Skill",
     evidence:(s.enabled?"已启用":"未启用")+" · 仅供聊天读取，未执行脚本 · "+Object.keys(s.files).length+" 份文档，未下载 "+s.missing+" 份"});

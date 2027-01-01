@@ -1,4 +1,3 @@
-import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import { NativeChatComposerDraftNotSavedIcon } from '../../drafts/NativeChatComposerDraftNotSavedIcon'
 import { NativeChatRoomContext } from '../../native-chat-room-context'
 import { memo, useContext } from 'react'
@@ -321,7 +320,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     <NativeChatComposerToolbar
       left={left}
       focusComposer={focusComposer}
-      right={isMakerMindDesktop() && agent === 'pi' ? right.filter((item) => item.id !== 'model') : right}
+      right={right}
       primary={
         steerPreview && !editSession && (steerPreview === 'steer-queued' || !sendDisabled) ? (
           <NativeChatComposerPrimaryButton

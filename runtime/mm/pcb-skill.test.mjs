@@ -6,10 +6,10 @@ import {tmpdir} from 'node:os'
 import {hardwareSkillPrompt,inspectSkill,skillsDirectory} from './skills.mjs'
 import {referencePrompt} from './circuit-references.mjs'
 
-const id='makermind-hardware'
+const id='makermind-pcb'
 test('home wish retains circuit reference, preview boundary and layout guidance',()=>{
   const prompt=referencePrompt('做一个桌面温湿度计')
-  for (const term of ['LOLIN','0x44','0.60.0-preview.1','[wish]','[H5]','需求卡','[H7]','只讨论模式']) assert.ok(prompt.includes(term),term)
+  for (const term of ['LOLIN','0x44','MakerMind · 设计指导','[wish]','[H5]','需求卡','[H7]','只讨论模式']) assert.ok(prompt.includes(term),term)
   assert.ok(!prompt.includes('[H6]'))
   assert.match(referencePrompt('设计一块双层PCB'),/\[H6\].*实.*铺铜/)
   assert.equal(referencePrompt('什么是PCB？'),'')
@@ -27,7 +27,7 @@ test('project hints load selected PCB stages without leaking the full source reg
 })
 test('all H4-H7 strategy units resolve to pinned references, not verified capabilities',()=>{
   const file=inspectSkill(id,'profiles/pcb.json')
-  assert.equal(file.skill.status,'unverified')
+  assert.equal(file.skill.status,'pending')
   const {families}=JSON.parse(file.text)
   const {records,sources}=JSON.parse(inspectSkill(id,'provenance/pcb.json').text)
   const expected=JSON.parse(readFileSync(new URL('../../docs/reports/h3-matrix.json',import.meta.url),'utf8')).units
@@ -50,13 +50,12 @@ test('runtime uses alternate installation path and reloads changed references wi
     else process.env.MAKERMIND_SKILLS_DIR=old
     rmSync(root,{recursive:true,force:true})
   })
-  mkdirSync(join(root,'easyeda-eprj3-skill'))
-  const original=join(skillsDirectory(),id)
-  for (const f of ['SKILL.md','profiles/pcb.json','references/pcb.md']) cpSync(join(original,f),join(root,id,f))
+  mkdirSync(join(root,'makermind-engine'))
+  const target=join(root,'easyeda-agent','SKILL.md')
+  cpSync(join(skillsDirectory(),'easyeda-agent','SKILL.md'),target)
   process.env.MAKERMIND_SKILLS_DIR=root
-  assert.match(hardwareSkillPrompt('优化走线'),/45°/)
-  const target=join(root,id,'references/pcb.md')
-  writeFileSync(target,readFileSync(target,'utf8').replace('45°','测试标识'))
+  assert.match(hardwareSkillPrompt('优化走线'),/布线是增量的/)
+  writeFileSync(target,readFileSync(target,'utf8').replace('只补','测试标识'))
   assert.match(hardwareSkillPrompt('优化走线'),/测试标识/)
   writeFileSync(target,'')
   assert.match(hardwareSkillPrompt('优化走线'),/未加载/)

@@ -1,9 +1,10 @@
+import { packages } from './skill-catalog.mjs'
 import {createRequire} from "node:module";
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {skillsDirectory} from "./skills.mjs";
 
-const moduleFile=join(skillsDirectory(),"makermind-hardware","scripts","easyeda-topology.mjs");
+const moduleFile=join(skillsDirectory(),packages.geometry,"scripts","easyeda-topology.mjs");
 const {physicalWireIslands,wirePointOnSegment,classifyWireSegment,resolvePinNetFromWires}=
   await import(pathToFileURL(moduleFile));
 
@@ -14,7 +15,7 @@ export function auditWireTopology(records,components,parts=[]) {
   const segments=[], labels=new Map(), markers=[], pins=[], issues=[], duplicates=[];
   const intent=new Map(parts.map(p=>[p.id,p.pins]));
   const result=(groups=null)=>({
-    source:"easyeda-agent@568b5437",status:issues.length?"review":"checked",
+    source:"makermind-schematic",status:issues.length?"review":"checked",
     wires:ids.size,segments:segments.length,pins:pins.length,groups,duplicates,issues
   });
   for(const c of components) {
@@ -79,7 +80,7 @@ export function auditWireTopology(records,components,parts=[]) {
   return result(groups.length);
 }
 
-export function auditSheetTopology(file,parts,skill=join(skillsDirectory(),"easyeda-eprj3-skill")) {
+export function auditSheetTopology(file,parts,skill=join(skillsDirectory(),packages.project)) {
   const N=createRequire(import.meta.url)(join(skill,"scripts","lib","netlist.js"));
   return auditWireTopology(N.readSheet(file).main.records,N.sheetNetlist(file).components,parts);
 }

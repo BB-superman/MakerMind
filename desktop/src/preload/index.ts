@@ -269,6 +269,7 @@ contextBridge.exposeInMainWorld(
     if (
       channel !== 'mm:rail-status-changed' &&
       channel !== 'mm:wish-progress' &&
+      channel !== 'mm:schematic-changed' &&
       channel !== 'mm:account-updated' &&
       channel !== 'mm:project-progress'
     ) {

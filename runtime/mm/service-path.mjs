@@ -1,9 +1,10 @@
+import { packages } from './skill-catalog.mjs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {skillsDirectory} from './skills.mjs'
 import {findPath} from './path-search.mjs'
 import {routePolicy} from './route-policy.mjs'
-const {edgeGap}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/copper-review.mjs')))
+const {edgeGap}=await import(pathToFileURL(join(skillsDirectory(),packages.geometry, 'scripts/copper-review.mjs')))
 const positive=v=>Number.isFinite(v)&&v>0
 const same=(a,b)=>a?.ref&&a.ref===b?.ref&&a.pin!=null&&String(a.pin)===String(b.pin)
 const pairMatch=(p,a,b)=>(same(p.a,a)&&same(p.b,b))||(same(p.a,b)&&same(p.b,a))

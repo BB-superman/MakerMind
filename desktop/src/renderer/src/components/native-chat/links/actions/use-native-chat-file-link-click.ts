@@ -105,6 +105,11 @@ function openNativeChatFileHref(
     showFileLinkUnresolvedToast(route.pathText)
     return
   }
+  if (window.makerMind && !context.runtimeEnvironmentId && !options.openWithSystemDefault &&
+      /\.(md|markdown)$/i.test(target.absolutePath)) {
+    window.dispatchEvent(new CustomEvent('mm-document',{detail:target.absolutePath}))
+    return
+  }
   openDetectedFilePath(target.absolutePath, target.line, target.column, {
     ...nativeChatFileOpenDeps(target, context),
     openWithSystemDefault: options.openWithSystemDefault ?? false,

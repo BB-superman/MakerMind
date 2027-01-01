@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {shortenPairs,climateUsb} from "../../resources/easyeda/skills/makermind-hardware/scripts/whole-board.mjs";
+import {shortenPairs,climateUsb} from "../../resources/easyeda/skills/makermind-pcb/scripts/whole-board.mjs";
 
 const net="USB_DM",points=[[0,0],[0,40],[80,40],[80,10]];
 const tracks=points.slice(1).map(([x2,y2],i)=>({net,layer:1,x1:points[i][0],y1:points[i][1],x2,y2,width:10}));

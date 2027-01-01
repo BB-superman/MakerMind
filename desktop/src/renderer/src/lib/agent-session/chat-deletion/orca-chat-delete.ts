@@ -1,10 +1,9 @@
 // Delete chat, the one flow every chat row's menu uses: the host that owns the chat deletes it.
-import { useCallback } from 'react'
+import { createElement, useCallback } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
-import { persistConfirmationSkipPreference } from '@/components/dismiss/confirmation/confirmation-skip-preference'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
@@ -15,6 +14,7 @@ import { pairingEnvironmentId } from '../../../../../shared/remote-runtime/relay
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStore } from '@/store'
 import {
+  LOCAL_EXECUTION_HOST_ID,
   parseRoutableExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
@@ -31,8 +31,6 @@ export type OrcaChatDeleteTarget = {
   /** The pairing that listed the chat (Session History's row); else the current one when asked. */
   pairingRevision?: number
 }
-
-const SETTINGS_SECTION_ID = 'general-skip-delete-chat-confirm'
 
 function runtimeEnvironmentOf(hostId: ExecutionHostId): string | null {
   const host = parseRoutableExecutionHostId(hostId)
@@ -94,7 +92,18 @@ export function useDeleteOrcaChat(): (target: OrcaChatDeleteTarget) => Promise<b
         toast.error(hostUpdateReason(hostLabel))
         return false
       }
-      if (!state.settings?.skipDeleteChatConfirm) {
+      const local = target.hostId === LOCAL_EXECUTION_HOST_ID
+      let folder
+      try {
+        folder = local ? await window.makerMind?.('project-chat-folder', {
+          sessionId: target.sessionId
+        }) : null
+      } catch (error) {
+        toast.error('无法核对项目文件夹：' + String(error))
+        return false
+      }
+      let deleteFolder = false
+      if (folder || !state.settings?.skipDeleteChatConfirm) {
         const confirmed = await confirm({
           title: translate('chats.delete.title', 'Delete this chat?'),
           description: hostLabel
@@ -103,20 +112,18 @@ export function useDeleteOrcaChat(): (target: OrcaChatDeleteTarget) => Promise<b
                 "Removes this chat from {{host}}. This can't be undone.",
                 { host: hostLabel }
               )
-            : translate('chats.delete.undone', "This can't be undone."),
+            : folder
+              ? '聊天删除后无法撤销。勾选后文件夹移至回收站。'
+              : translate('chats.delete.undone', "This can't be undone."),
+          subtitle: folder ? createElement('span', {
+            title: folder.path, className: 'block truncate'
+          }, folder.name) : undefined,
           confirmLabel: translate('chats.delete.action', 'Delete'),
           confirmVariant: 'destructive',
-          dontAskAgain: {
-            onConfirmed: () =>
-              persistConfirmationSkipPreference({
-                updates: { skipDeleteChatConfirm: true },
-                settingsSectionId: SETTINGS_SECTION_ID,
-                // The throwing write, so a failed save says so instead of claiming it.
-                updateSettings: state.updateSettingsOrThrow,
-                openSettingsPage: state.openSettingsPage,
-                openSettingsTarget: state.openSettingsTarget
-              })
-          }
+          dontAskAgain: folder ? {
+            label: '同时删除本地文件夹',
+            onConfirmed: () => { deleteFolder = true }
+          } : undefined
         })
         if (!confirmed) {
           return false
@@ -133,6 +140,16 @@ export function useDeleteOrcaChat(): (target: OrcaChatDeleteTarget) => Promise<b
         )
         // Not found: another delete got there first, so the chat is gone all the same.
         if (result.outcome === 'deleted' || result.reason === 'not-found') {
+          if (local) {
+            try {
+              await window.makerMind?.('project-chat-deleted', {
+                sessionId: target.sessionId,
+                folder: deleteFolder ? folder : undefined
+              })
+            } catch (error) {
+              toast.error('聊天已删除，项目清理失败：' + String(error))
+            }
+          }
           return true
         }
         toast.error(orcaChatDeleteRefusalText(translate, result.reason))

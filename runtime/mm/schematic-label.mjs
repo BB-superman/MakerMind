@@ -1,6 +1,6 @@
 // Adapted from zhoushoujianwork/easyeda-agent 568b5437 (MIT),
 // internal/app/cmd_sch_autoconnect.go: acNetLabelStub, predictedMarkerBBox,
-// markerWireCrossReasons; see makermind-hardware/provenance/easyeda-agent/LICENSE.txt.
+// markerWireCrossReasons; see makermind-pcb/provenance/easyeda-agent/LICENSE.txt.
 // The local writer aligns right-facing labels back onto their own stubs.
 const grid = 5;
 const snap = value => Math.ceil(value/grid)*grid;
@@ -27,7 +27,7 @@ function obstacles(design,geometry,sch){
     const half=Math.max(12,3*net.length);
     fixed.push([x-half,y-(kind==="down"?22:0),x+half,y+(kind==="up"?22:0)]);
   }
-  const exits=[];
+  const exits=[], bodies=[];
   for(const {id,ic} of design.parts){
     const {pins=[],bbox,place}=geometry.get(id)??{};
     // Derive the symbol centre from the actual translated pins during replay.
@@ -39,7 +39,7 @@ function obstacles(design,geometry,sch){
       const offset=pin&&rotate(pin.at);
       const [x,y]=pin?pin.sheetAt.map((v,i)=>v-offset[i]):place;
       const corner=(u,v)=>rotate([u,v]).map((n,i)=>n+(i?y:x));
-      fixed.push(span(corner(bbox.x1,bbox.y1),corner(bbox.x2,bbox.y2)));
+      bodies.push({id,box:span(corner(bbox.x1,bbox.y1),corner(bbox.x2,bbox.y2))});
     }
     for(const p of pins){
       if(!p.sheetAt)continue;
@@ -49,7 +49,7 @@ function obstacles(design,geometry,sch){
       exits.push({x,y,box:span(p.sheetAt,[x+Math.round(Math.cos(direction))*reach,y+Math.round(Math.sin(direction))*reach])});
     }
   }
-  return {fixed,exits};
+  return {fixed,exits,bodies};
 }
 
 function* candidates({tip,x,y,dx,dy,net},bank){
@@ -72,14 +72,21 @@ function* candidates({tip,x,y,dx,dy,net},bank){
 
 export function placeSignalLabels(pending,design,geometry,sch) {
   if(!pending.length)return;
-  const {fixed,exits}=obstacles(design,geometry,sch);
+  const {fixed,exits,bodies}=obstacles(design,geometry,sch);
   const choices=pending.map(p=>{
     const bank=p.dx && pending.some(q=>q!==p&&q.ref===p.ref&&q.dx===p.dx&&q.x===p.x);
     const others=exits.filter(q=>q.x!==p.x||q.y!==p.y).map(q=>q.box);
+    // Only the first leg may touch its own body at an outward-facing pin.
+    const hitsBody = ({boxes}) => bodies.some(({id,box})=>{
+      const [left,bottom,right,top]=box;
+      const outward = (p.dx<0 && p.x===left) || (p.dx>0 && p.x===right) ||
+        (p.dy<0 && p.y===bottom) || (p.dy>0 && p.y===top);
+      return boxes.some((leg,i)=>!(i===0 && id===p.ref && outward) && touch(leg,box));
+    });
     return [...candidates(p,bank)].map(points=>{
       const wire={net:p.net,points,label:true};
       return {wire,boxes:envelope(wire)};
-    }).filter(c=>!blocked(c.boxes,fixed)&&!blocked(c.boxes,others));
+    }).filter(c=>!hitsBody(c)&&!blocked(c.boxes,fixed)&&!blocked(c.boxes,others));
   });
   // Resolve scarce placements first, reserving both the wire and the label.
   const order=choices.map((_,i)=>i).sort((a,b)=>choices[a].length-choices[b].length);

@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import * as api from '../runtime/mm/design-loop.mjs'
 const json=file=>JSON.parse(readFileSync(file))
-const root='resources/easyeda/skills/makermind-hardware/'
+const root='resources/easyeda/skills/makermind-pcb/'
 const ids=['resolveStrategies','buildDesignConstraints','generateCandidates','evaluateCandidate',
  'diagnoseFailures','repairCandidate','compareCandidates','verifyNativeBoard','exportStrategyEvidence']
 for(const id of ids)assert.equal(typeof api[id],'function',id)

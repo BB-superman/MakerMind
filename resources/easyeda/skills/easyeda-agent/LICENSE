@@ -20,18 +20,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-────────────────────────────────────────────────────────────────────────────
-Third-party components
-────────────────────────────────────────────────────────────────────────────
+This skill bundle is part of the easyeda-agent project:
+https://github.com/zhoushoujianwork/easyeda-agent
 
-This repository is MIT-licensed as a whole, with one exception: the files in
-
-    extension/src/beautify/
-
-are ported from Easy_EDA_PCB_Beautify (author: m-RNA) and remain licensed
-under the Apache License 2.0. Their license text is at
-`extension/src/beautify/LICENSE`; attribution and the list of modifications
-made vs. upstream (per Apache-2.0 §4b) are in the repository `NOTICE` file.
-
-Compiled output of those files is included in the connector extension bundle
-(`easyeda-agent-connector.eext`); see `extension/LICENSE` in that bundle.
+It contains no third-party code. The project as a whole is MIT-licensed with
+one exception — `extension/src/beautify/` in the source repository remains
+Apache-2.0 (see that repository's `NOTICE`) — but none of those files are
+included here.

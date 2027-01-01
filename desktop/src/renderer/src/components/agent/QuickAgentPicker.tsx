@@ -21,10 +21,12 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execu
 export function QuickAgentPicker({
   current,
   worktreeId,
+  onSwitch,
   disabled
 }: {
   current?: string
   worktreeId?: string
+  onSwitch?: (agent: QuickAgent) => Promise<boolean>
   disabled?: boolean
 }) {
   const selected = useQuickAgent()
@@ -36,7 +38,9 @@ export function QuickAgentPicker({
     setPending(true)
     setError('')
     try {
-      if (terminal || (current && id !== current)) {
+      if (onSwitch) {
+        if (terminal || !(await onSwitch(id))) throw Error('无法切换，请检查智能体连接')
+      } else if (terminal || (current && id !== current)) {
         await startThread(
           worktreeId ? { id: worktreeId, hostId: LOCAL_EXECUTION_HOST_ID } : null,
           () => false,
@@ -45,7 +49,7 @@ export function QuickAgentPicker({
           terminal ? 'terminal' : 'chat'
         )
       }
-      if (!terminal) setQuickAgent(id)
+      if (!terminal && !onSwitch) setQuickAgent(id)
       setOpen(false)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '接入失败，请检查本机配置')
@@ -80,6 +84,7 @@ export function QuickAgentPicker({
         {open && (
           <AgentChoices
             close={() => setOpen(false)}
+            chatOnly={Boolean(onSwitch)}
             selected={selected}
             current={current}
             pending={pending}
@@ -97,12 +102,14 @@ export function QuickAgentPicker({
 }
 
 function AgentChoices({
+  chatOnly,
   close,
   selected,
   current,
   pending,
   choose
 }: {
+  chatOnly: boolean
   close: () => void
   selected: QuickAgent
   current?: string
@@ -168,6 +175,7 @@ function AgentChoices({
         )}
         {agents.map((id) => {
           const chat = id === 'pi' || chatAgents.includes(id)
+          if (chatOnly && !chat) return null
           const off = disabled?.includes(id)
           const cli = !off && id !== 'pi' && native?.includes(id)
           const ready = !off && available(id)
@@ -205,7 +213,7 @@ function AgentChoices({
                               : '接入方法'}
                   </span>
                 </button>
-                {cli && chat && (
+                {!chatOnly && cli && chat && (
                   <button
                     type="button"
                     disabled={pending}
@@ -278,7 +286,7 @@ function AgentChoices({
         </button>
       </div>
       <p className="px-2 pt-2 text-xs text-muted-foreground">
-        {current ? '切换会新建对话，保留原会话。' : '选择对话助手，或单独打开终端。'}
+        {chatOnly ? '下一条消息使用所选智能体，沿用当前主对话。' : current ? '切换会新建对话，保留原会话。' : '选择对话助手，或单独打开终端。'}
       </p>
     </>
   )

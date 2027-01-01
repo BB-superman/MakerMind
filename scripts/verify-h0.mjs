@@ -8,7 +8,7 @@ const git=(...args)=>execFileSync("git",args,{encoding:"utf8"}).trim();
 const file="docs/reports/h0-baseline.json",commit="ae9498886f37095b1a90bbd4b9944ce38aa4ca4a";
 const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const hash=p=>sha(readFileSync(p));
-const skill="resources/easyeda/skills/makermind-hardware";
+const skill="resources/easyeda/skills/makermind-pcb";
 const paths=git("ls-files",skill,"runtime/mm","benchmarks/hardware/boards.jsonl","docs/reports/121-replay.json","scripts/preview-c3-ground.mjs","scripts/replay-c3-quality.mjs")
 .split("\n").filter(p=>!p.startsWith("runtime/")||/^runtime\/mm\/(c3-.*|carrier|placement|layout-score|wish|native-netdiff|review-c3-routing|copper-check)\.(mjs|py)$/.test(p)&&!p.includes(".test."));
 const upstream=process.env.MAKERMIND_LAYOUT_SKILL||join(process.env.LOCALAPPDATA,"MakerMind/tools/lceda-layout-skill-624599a7");

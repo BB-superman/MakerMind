@@ -137,7 +137,7 @@ export function NativeChatPaneHeader({
             </TooltipContent>
           </Tooltip>
         ) : null}
-        <Tooltip>
+        {!isMakerMindChatOnly() && <Tooltip>
           <TooltipTrigger asChild>
             <Button
               type="button"
@@ -173,7 +173,7 @@ export function NativeChatPaneHeader({
               ))}
             </span>
           </TooltipContent>
-        </Tooltip>
+        </Tooltip>}
         <NativeChatSettingsButton />
       </div>
     </div>

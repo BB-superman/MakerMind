@@ -1,0 +1,433 @@
+import {createHash,randomUUID} from 'node:crypto'
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
+import {readFileSync,existsSync,lstatSync,mkdirSync,writeFileSync,readdirSync,renameSync} from 'node:fs'
+import {join,resolve,relative,basename,isAbsolute} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {settings} from './engineering-settings.mjs'
+import {buildFirmware} from './product-tools.mjs'
+import {builtinEntry,startSkill} from './skills.mjs'
+
+const run=promisify(execFile)
+const hash=data=>createHash('sha256').update(data).digest('hex')
+const json=file=>JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''))
+const save=(path,value)=>writeFileSync(path,JSON.stringify(value,null,2))
+const tools=[resolve(import.meta.dirname,'../../local-data/V04'),resolve(import.meta.dirname,'../../../../../V04')]
+  .find(dir=>existsSync(join(dir,'tools')))
+function input(folder,file){
+  if(typeof file!=='string'||!file||isAbsolute(file)||file.includes(':'))throw Error('请提供项目内的相对路径')
+  const parts=file.split(/[\\/]/)
+  let path=folder
+  for(const part of parts){
+    if(!part||part==='.'||part==='..'||/[. ]$/.test(part))throw Error('无效路径')
+    path=join(path,part)
+    if(lstatSync(path).isSymbolicLink())throw Error('请使用项目内原文件')
+  }
+  return path
+}
+async function execute(file,args,cwd,extra={}){
+  return run(file,args,{cwd,windowsHide:true,timeout:240000,maxBuffer:16*1024*1024,
+    env:{...process.env,PYTHONUTF8:'1',...extra}})
+}
+function python(env){
+  if(!tools)throw Error('缺少 MakerMind 工程工具环境')
+  return join(tools,'tools',env,'Scripts','python.exe')
+}
+
+function boardModel(schematic,pcb){
+  const source=schematic.result?.netlist ?? schematic.netlist ?? schematic
+  const netlist=typeof source==='string'?JSON.parse(source):source
+  if(!netlist.components||!pcb.Component?.length)throw Error('需要原理图网表及 PCB 回读文件')
+  const issues=[],parts=[],nets=new Map()
+  const placed=new Map(pcb.Component.map(c=>[c.designator,c]))
+  if(placed.size!==pcb.Component.length)throw Error('PCB 有重复位号')
+  for(const [id,c] of Object.entries(netlist.components)){
+    const props=c.props
+    const ref=props.Designator
+    if(!ref||['no','false',false].includes(props['Convert to PCB']))continue
+    const actual=placed.get(ref)
+    placed.delete(ref)
+    const code=props['Supplier Part']||''
+    if(!actual)issues.push(ref+' 缺少 PCB 器件')
+    else {
+      if(actual.uniqueId && actual.uniqueId!==id)issues.push(ref+' 器件身份变化')
+      if(code && actual.supplierId!==code)issues.push(ref+' 料号不一致')
+      if(props.Footprint && ![actual.footprint?.uuid,actual.footprint?.name].includes(props.Footprint))issues.push(ref+' 封装不一致')
+    }
+    const pins={}
+    for(const pin of Object.values(c.pinInfoMap??{})){
+      const number=String(pin.number)
+      const net=pin.net||''
+      pins[number]=net
+      if(net){
+        if(!nets.has(net))nets.set(net,[])
+        nets.get(net).push({ref,number})
+      }
+      const pads=actual?.pads?.filter(p=>String(p.padNumber)===number)??[]
+      if(actual && (net&&!pads.length || pads.some(p=>(p.net||'')!==net)))issues.push(ref+'.'+number+' 网络不一致')
+    }
+    for(const pad of actual?.pads??[]){
+      if(pad.net && !Object.hasOwn(pins,pad.padNumber))issues.push(ref+'.'+pad.padNumber+' 额外连网焊盘')
+    }
+    parts.push({id,ref,code,mpn:props['Manufacturer Part'],footprintId:props.Footprint,footprint:actual?.footprint?.name,
+      datasheet:props.Datasheet,pins,placement:actual&&{x:actual.x,y:actual.y,layer:actual.layer,rotation:actual.rotation}})
+  }
+  for(const ref of placed.keys())issues.push(ref+' 仅出现在 PCB')
+  if(!parts.length||!nets.size)throw Error('网表没有有效器件或网络')
+  return {schema:1,unit:'mil',project:netlist.projectId,parts,nets:Object.fromEntries(nets),issues}
+}
+
+async function model({read,out}){
+  const data=boardModel(json(read('schematic')),json(read('pcb')))
+  save(join(out,'工程数据.json'),data)
+  const signals=new Map(Object.keys(data.nets).map((name,i)=>[name,'n'+i]))
+  const lines=[],body=['module Board:']
+  for(const [name,id] of signals)body.push('    signal '+id+'  # '+name.replace(/[\r\n]/g,' '))
+  data.parts.forEach(({ref,pins},i)=>{
+    lines.push('component Part'+i+':')
+    body.push('    u'+i+' = new Part'+i+'  # '+ref.replace(/[\r\n]/g,' '))
+    if(!Object.keys(pins).length)lines.push('    pass')
+    Object.entries(pins).forEach(([number,net],j)=>{
+      lines.push('    pin p'+j+'  # '+number.replace(/[\r\n]/g,' '))
+      if(net)body.push('    u'+i+'.p'+j+' ~ '+signals.get(net))
+    })
+  })
+  writeFileSync(join(out,'board.ato'),[...lines,...body,''].join('\n'))
+  await execute(python('ato'),['-c',"from atopile.parse import parse_text_as_file; parse_text_as_file(open('board.ato',encoding='utf8').read())"],out)
+  return {summary:data.parts.length+' 个器件，'+signals.size+' 个网络，'+data.issues.length+' 处差异',issues:data.issues}
+}
+
+const operations={
+  model:['engine',model],components:['components',components],power:['simulation',power],
+  firmware:['firmware',firmware],mechanical:['mechanical',mechanical],routing:['pcb',routing],
+  models:['simulation',models],render:['render',render],slice:['mechanical',slice],review:['review',review]
+}
+export async function engineering(folder,action,options={}){
+  if(!Object.hasOwn(operations,action))throw Error('未知工程操作')
+  const docs=input(folder,'文档')
+  const root=join(docs,'工程核验')
+  if(!existsSync(root))mkdirSync(root,{recursive:true})
+  if(!lstatSync(root).isDirectory())throw Error('请核对文档目录')
+  const out=join(root,action+'-'+randomUUID())
+  mkdirSync(out)
+  const [skill,handler]=operations[action]
+  const finish=startSkill(skill,'工程核验 · '+action)
+  const inputs={}
+  function read(key,index){
+    const name=index===undefined?options[key]:options[key][index]
+    const file=input(folder,name)
+    inputs[name]=hash(readFileSync(file))
+    return file
+  }
+  try{
+    const result=await handler({folder,read,out,options})
+    for(const [path,digest] of Object.entries(inputs)){
+      if(hash(readFileSync(input(folder,path)))!==digest)throw Error('执行时输入文件发生变化，请重新核验')
+    }
+    const outputs={}
+    for(const file of readdirSync(out,{recursive:true})){
+      const path=join(out,file)
+      if(lstatSync(path).isFile())outputs[file]=hash(readFileSync(path))
+    }
+    const record={action,inputs,outputs,at:new Date().toISOString(),...result}
+    save(join(out,'result.json'),record)
+    writeFileSync(join(out,'报告.md'),'# '+action+'\n\n'+result.summary+'\n\n'+(result.issues??[]).map(s=>'- '+s).join('\n'))
+    finish(result.summary,'已归档本次核验','partial')
+    return {...record,dir:relative(folder,out)}
+  }catch(error){
+    finish('执行中断','待重新核对')
+    writeFileSync(join(out,'错误.txt'),String(error.message).slice(-1600))
+    throw error
+  }
+}
+export function engineeringHint(folder,title){
+  if(!folder)return ''
+  const guide={
+    '需求分析':'components({pcb,units}) 按实际料号查资料；power({states,capacityMah,usable,days}) 按工作周期估算续航。',
+    '电路设计':'components({pcb,units}) 可复核已有板器件。models({pcb,library}) 按料号匹配模型。',
+    '原理图仿真':'models({pcb,library}) 按料号匹配 SPICE 文件，复核引脚后仿真。',
+    'PCB 设计':'model({schematic,pcb}) 检查原理图与 PCB 对应。routing({pcb,layers,dsn}) 分析走线。dsn 可选。',
+    'PCB 仿真':'routing({pcb,layers}) 复核铜层与回流风险，模型超出适用范围时停止外推。',
+    '固件开发':'firmware({environment}) 构建并校验。power({states,capacityMah,usable,days}) 估算续航。',
+    '结构设计':'mechanical({step,connector}) 检查装配与接口尺寸。render({step}) 生成视图。slice({files}) 切片打印件。',
+    '综合验证':'review({records}) 逐个回读本轮 result.json 并校验输入输出。',
+    '整机交付':'review({records}) 汇总本版本已核验成果，处理遗漏。'
+  }[title]
+  if(!guide)return ''
+  return '工程默认配置 '+JSON.stringify(settings())+'。本阶段按需使用 Node ESM import {engineering} from '+JSON.stringify(import.meta.url)+'。调用 await engineering('+JSON.stringify(folder)+',操作名字符串,参数对象)。文件传工程内相对路径；先读取模块参数约定，结果存文档/工程核验。'+guide
+}
+
+async function components({read,options,out}){
+  const parts=json(read('pcb')).Component.filter(c=>c.addIntoBom!==false)
+  const expected=new Map()
+  const rows=[],issues=[]
+  for(const part of parts){
+    const code=part.supplierId
+    if(!/^C\d+$/.test(code)){issues.push(part.designator+' 无商城料号');continue}
+    rows.push(code+':1')
+    expected.set(code,{mpn:part.manufacturerId,package:part.otherProperty?.['Supplier Footprint']})
+  }
+  const {quoteBom}=await import(pathToFileURL(join(builtinEntry('components'),'scripts','quote.mjs')).href)
+  const quote=await quoteBom(options.units??settings().units,rows,expected)
+  save(join(out,'商城报价.json'),quote)
+  if(quote.blocked)issues.push(quote.blocked)
+  for(const p of quote.parts)if(p.missing)issues.push(p.code+' '+p.missing)
+  const codes=options.codes??[...expected.keys()]
+  if(!codes.length||codes.some(code=>!expected.has(code)))throw Error('请指定本板已有料号')
+  const library=join(out,'parts')
+  try{
+    const result=await execute(join(tools,'tools/elec/Scripts/easyeda2kicad.exe'),
+      ['--lcsc_id',...codes,'--full','--output',library],out)
+    writeFileSync(join(out,'查询记录.txt'),result.stdout+result.stderr)
+  }catch(error){
+    issues.push('器件模型下载未完成')
+    writeFileSync(join(out,'查询记录.txt'),error.stderr||error.message)
+  }
+  const files=readdirSync(out,{recursive:true})
+  const models=files.filter(name=>/\.step$/i.test(name))
+  const footprints=files.filter(name=>name.endsWith('.kicad_mod'))
+  const index=[]
+  for(const file of footprints){
+    const {stdout}=await execute(python('elec'),['-c',
+      "from sexp_parser import parseSexp;import sys,json;x=parseSexp(open(sys.argv[1],encoding='utf8').read());print(json.dumps([str(i[2]).strip(chr(34)) for i in x if isinstance(i,list) and i[1]=='pad']))",file],
+      out,{PYTHONPATH:join(tools,'repos/kicadStepUpMod/fcad_parser')})
+    const pins=JSON.parse(stdout)
+    const part=parts.find(p=>p.footprint?.name===basename(file,'.kicad_mod'))
+    const missing=part?.pads?.filter(p=>p.net&&!pins.includes(String(p.padNumber))).map(p=>p.padNumber)
+    if(!part||missing?.length)issues.push(file+' 需复核封装及焊盘')
+    index.push({file,code:part?.supplierId,pins,missing})
+  }
+  save(join(out,'封装引脚.json'),index)
+  if(models.length<codes.length)issues.push('有器件缺少独立 STEP，需核对共享模型')
+  return {summary:'核价 '+quote.coverage+'，取回 '+footprints.length+' 个封装、'+models.length+' 个 STEP',issues,models}
+}
+
+function positive(value){
+  if(!Number.isFinite(value)||value<=0)throw Error('参数应为正数')
+  return value
+}
+async function power({options,out}){
+  const {capacityMah,usable,days,states}=options
+  if(positive(usable)>1||!states?.length)throw Error('需给出电池可用比例和各状态的电池侧电流')
+  let duration=0,charge=0
+  for(const state of states){
+    duration+=positive(state.seconds)
+    if(!Number.isFinite(state.ma)||state.ma<0)throw Error('电池电流无效')
+    charge+=state.seconds*state.ma
+  }
+  const average=positive(charge)/duration
+  const predicted=positive(capacityMah)*usable/average/24
+  const required=average*positive(days)*24/usable
+  const {stdout}=await execute(python('elec'),['-c',String.raw`import sys,json,time
+from ppk2_api.ppk2_api import PPK2_API
+ports=PPK2_API.list_devices()
+result={'ports':ports}
+if sys.argv[1]:
+    if sys.argv[1] not in ports: raise ValueError('未连接指定 PPK2')
+    device=PPK2_API(sys.argv[1])
+    device.get_modifiers()
+    device.use_ampere_meter()
+    device.start_measuring()
+    values=[]
+    try:
+        end=time.monotonic()+float(sys.argv[2])
+        while time.monotonic()<end:
+            data=device.get_data()
+            if data: values.extend(device.get_samples(data)[0])
+            time.sleep(.005)
+    finally: device.stop_measuring()
+    if not values: raise ValueError('缺少采样')
+    result.update(samples=len(values),meanUA=sum(values)/len(values),peakUA=max(values))
+print(json.dumps(result))`,options.port||'',String(Math.min(60,positive(options.sampleSeconds??5)))],out)
+  const measurement=JSON.parse(stdout.trim().split('\n').at(-1))
+  save(join(out,'续航预算.json'),{...options,average,predicted,required,measurement})
+  return {summary:'估算 '+predicted.toFixed(1)+' 天，目标需要 '+Math.ceil(required)+' mAh',
+    issues:predicted<days?['续航未达标']:[],measurement}
+}
+
+async function firmware({options,folder,out}){
+  const files=await buildFirmware(folder,options.environment)
+  const {stdout}=await execute(python('elec'),['-c',`from pytest_embedded.app import App
+from elftools.elf.elffile import ELFFile
+import serial.tools.list_ports,json,sys,pathlib
+app=App(app_path=sys.argv[1],build_dir=sys.argv[1])
+with open(pathlib.Path(app.binary_path)/'firmware.elf','rb') as f:
+    elf=ELFFile(f)
+    print(json.dumps(dict(arch=elf.get_machine_arch(),entry=elf.header.e_entry,ports=[p.device for p in serial.tools.list_ports.comports()])))`,join(folder,'固件')],out)
+  const result=JSON.parse(stdout.trim())
+  const artifacts=Object.fromEntries(files.map(file=>[file,hash(readFileSync(join(folder,'固件',file)))]))
+  save(join(out,'构建信息.json'),{result,artifacts})
+  return {summary:'PlatformIO 编译成功，'+result.arch+'，串口 '+result.ports.length+' 个',artifacts}
+}
+
+async function mechanical({read,options,out}){
+  const args=[join(import.meta.dirname,'assembly-review.py'),read('step'),'check']
+  if(options.connector)args.push(read('connector'))
+  await execute(python('cad'),args,out)
+  const report=json(join(out,'检查.json'))
+  const module=await import(pathToFileURL(join(tools,'repos/eext-pcb-enclosure-generator/iframe/src/assembly.js')).href)
+  const assembly=module.assembleParts(json(join(out,'mesh.json')))
+  const size=module.span(assembly.bounds).map(module.round)
+  const issues=report.collisions.map(c=>'干涉 '+c.parts.join(' / ')+'，'+c.volume.toFixed(3)+' mm³')
+  if(report.connector){
+    report.connectorSize=module.span(report.connector).map(module.round)
+    if(options.envelope){
+      if(options.envelope.length!==3)throw Error('请提供相同安装方向的三轴包络')
+      report.connectorSize.forEach((s,i)=>{
+        if(s>positive(options.envelope[i])+0.01)issues.push('接口第 '+(i+1)+' 轴超出预留尺寸')
+      })
+    }else issues.push('接口模型需对齐装配坐标后检查开孔')
+  }
+  if(options.boardSize){
+    const [x,y,z]=options.boardSize.map(positive)
+    if(!z)throw Error('缺少板厚')
+    const scad=join(tools,'tools/openscad-2021.01/openscad.com')
+    const source=join(tools,'repos/YAPP_Box/YAPP_Template_v3.scad')
+    const bosl=readdirSync(join(tools,'tools')).find(name=>name.startsWith('BOSL2-'))
+    const library=join(tools,'tools',bosl)
+    writeFileSync(join(out,'接口避让.scad'),'include <std.scad>\ncuboid(['+
+      (report.connectorSize??[x,y,z]).map(n=>n+0.4).join(',')+'], rounding=0.15, $fn=32);')
+    const result=await execute(scad,['-o','接口避让.stl','接口避让.scad'],out,{OPENSCADPATH:library})
+    if(/ERROR|unknown module|Can't open include/i.test(result.stderr))throw Error(result.stderr.slice(-480))
+    await execute(scad,['-o','结构预研.csg','-D','pcbLength='+x,'-D','pcbWidth='+y,
+      '-D','pcbThickness='+z,source],out)
+  }
+  save(join(out,'装配尺寸.json'),report)
+  return {summary:report.count+' 个实体，'+size.join(' × ')+' mm，干涉 '+report.collisions.length+' 处',issues}
+}
+
+async function render({read,out}){
+  await execute(python('cad'),[join(import.meta.dirname,'assembly-review.py'),read('step'),'render'],out)
+  for(const file of ['正面.png','背面.png']){
+    if(readFileSync(join(out,file)).readUInt32BE(16)!==1200)throw Error('视图输出异常')
+  }
+  return {summary:'生成装配体正反两面 1200 × 800 几何预览'}
+}
+
+async function slice({options,read,out}){
+  const config=settings()
+  const slicer=join(tools,'tools/PrusaSlicer-2.9.8/prusa-slicer-console.exe')
+  if(!Array.isArray(options.files)||!options.files.length)throw Error('请选择打印件')
+  const results=[],issues=[]
+  for(const [i,name] of options.files.entries()){
+    const file=read('files',i)
+    if(!/\.stl$/i.test(file))throw Error('请选择 STL 文件')
+    const dest=join(out,i+'-'+basename(file)+'.gcode')
+    const {stdout,stderr}=await execute(slicer,['--export-gcode','--layer-height',String(config.layer),
+      '--nozzle-diameter',String(config.nozzle),'--fill-density',config.infill+'%','--output',dest,file],out)
+    writeFileSync(dest+'.log',stdout+stderr)
+    const text=readFileSync(dest,'utf8')
+    const layers=text.match(/^;LAYER_CHANGE/gm)?.length??0
+    const filament=Number(text.match(/; filament used \[mm\] = ([\d.]+)/)?.[1])
+    const time=text.match(/; estimated printing time .*? = (.+)/)?.[1]
+    if(!layers||!(filament>0)||!/^G1 .*E\d/m.test(text))throw Error('切片缺少有效挤出 '+name)
+    const warnings=(stdout+stderr).split(/\r?\n/).filter(s=>/warning|error|needs supports|floating/i.test(s))
+    if(warnings.length)issues.push(basename(name)+' '+warnings.join(' '))
+    results.push({name,layers,filament,time})
+  }
+  save(join(out,'切片参数.json'),{config,results})
+  return {summary:results.length+' 件切片成功，预计耗材 '+(results.reduce((s,r)=>s+r.filament,0)/1000).toFixed(2)+' m',results,issues}
+}
+
+// Call only on a new board or a working copy. Read the host's actual copper table after every change.
+export async function copperStack(layerApi,count){
+  const original=await layerApi.getTheNumberOfCopperLayers()
+  if(![2,4,6,8,10,12,14,16].includes(count)||count<original)throw Error('请核对目标叠层，禁止自动减少铜层')
+  if(count!==original&&!await layerApi.setTheNumberOfCopperLayers(count))throw Error('编辑器拒绝修改叠层')
+  const actual=await layerApi.getTheNumberOfCopperLayers()
+  const layers=(await layerApi.getAllLayers()).filter(l=>l.layerStatus!==0&&['SIGNAL','PLANE'].includes(l.type))
+  if(actual!==count||layers.length!==actual)throw Error('铜层回读与设计不一致，请检查工作副本')
+  return {original,count:actual,layers}
+}
+
+async function routing({read,options,out}){
+  const pcb=json(read('pcb'))
+  const lines=pcb.Line?.filter(line=>line.net)
+  if(!lines?.length)throw Error('缺少走线数据')
+  const {calcTraceWidth,calcImpedance}=await import(pathToFileURL(join(tools,'tools/calculators.mjs')).href)
+  const layers=new Set([...lines,...(pcb.Pour??[])].map(line=>line.layer))
+  const issues=[],traces={},checks=[]
+  for(const line of lines){
+    const name=line.net
+    const trace=traces[name]??={length:0,minWidth:Infinity,vias:0}
+    trace.length+=Math.hypot(line.endX-line.startX,line.endY-line.startY)*0.0254
+    trace.minWidth=Math.min(trace.minWidth,positive(line.lineWidth))
+  }
+  for(const via of pcb.Via??[])if(traces[via.net])traces[via.net].vias++
+  if(options.layers!==layers.size)issues.push('可见铜层与目标不一致，需从编辑器核查叠层')
+  for(const rail of options.rails??[]){
+    if(!traces[rail.net]){issues.push(rail.net+' 无可核对走线');continue}
+    const {minWidth}=calcTraceWidth({layer:rail.layer??'external',current:positive(rail.amps),
+      thickness:positive(rail.copperUm)/25.4,tempRise:positive(rail.rise)})
+    checks.push({net:rail.net,minWidthMil:minWidth,actualMil:traces[rail.net].minWidth})
+    if(minWidth>traces[rail.net].minWidth)issues.push(rail.net+' 线宽需核对')
+  }
+  for(const pair of options.pairs??[]){
+    const [a,b]=pair.nets.map(name=>traces[name])
+    if(!a||!b){issues.push('差分网络缺失');continue}
+    const diff=Math.abs(a.length-b.length)
+    const result={nets:pair.nets,lengthDifferenceMm:diff}
+    if(pair.toleranceMm!=null&&diff>positive(pair.toleranceMm))issues.push(pair.nets.join('/')+' 长度差超出指定范围')
+    if(pair.spacingMil)result.estimateOhm=calcImpedance({type:'diff_microstrip',width:a.minWidth,
+      height:positive(pair.heightMil),spacing:positive(pair.spacingMil),er:positive(pair.er),
+      thickness:positive(pair.copperUm)/25.4}).impedance
+    checks.push(result)
+  }
+  if(options.dsn){
+    const java=process.env.MAKERMIND_JAVA||json(join(tools,'paths.json')).java
+    const {stdout}=await execute(java,['-Djava.awt.headless=true','-jar',join(tools,'fr.jar'),
+      '-de',read('dsn'),'-do',join(out,'候选.ses'),'-mp','3','--gui.enabled=false','--analytics.disable_analytics=true'],out)
+    writeFileSync(join(out,'布线日志.txt'),stdout)
+    if(!/\(session\s/.test(readFileSync(join(out,'候选.ses'),'utf8')))throw Error('未生成有效候选')
+    issues.push('候选布线待回导与原生 DRC')
+  }
+  save(join(out,'走线检查.json'),{layers:[...layers],traces,checks})
+  return {summary:layers.size+' 个已用铜层，'+lines.length+' 段连线，'+checks.length+' 项电气估算',issues,checks}
+}
+
+async function models({read,options,out,folder}){
+  const pcb=json(read('pcb'))
+  const index=options.library?json(read('library')):[]
+  const rows=[]
+  for(const p of pcb.Component.filter(c=>c.supplierId)){
+    const matches=index.filter(m=>m.code===p.supplierId && m.mpn===p.manufacturerId)
+    let status='待补模型'
+    if(matches.length===1){
+      const m=matches[0]
+      const file=input(folder,m.file)
+      const text=readFileSync(file,'utf8')
+      const definition=text.split(/\r?\n/).find(line=>/^\s*\.subckt\s/i.test(line)&&line.trim().split(/\s+/)[1]===m.name)
+      if(definition && hash(readFileSync(file))===m.sha256 && m.source && m.pins?.length===definition.trim().split(/\s+/).length-2 &&
+         m.pins.every(num=>p.pads.some(pad=>String(pad.padNumber)===String(num))))status='模型及引脚已匹配'
+      else status='核对模型来源、文件或引脚'
+    }else if(matches.length>1)status='多个模型待选择'
+    rows.push({ref:p.designator,code:p.supplierId,mpn:p.manufacturerId,status})
+  }
+  save(join(out,'器件模型索引.json'),rows)
+  return {summary:rows.length+' 个器件，'+rows.filter(row=>row.status==='模型及引脚已匹配').length+' 个精确模型',
+    issues:rows.filter(r=>r.status!=='模型及引脚已匹配').map(r=>r.ref+' '+r.status)}
+}
+
+async function review({options,read,folder,out}){
+  const issues=[],records=[]
+  if(!options.records?.length)throw Error('请选择本轮核验记录')
+  for(const [i,path] of options.records.entries()){
+    const record=json(read('records',i))
+    if(!record.inputs||!record.outputs||record.action==='review')throw Error('无效核验记录')
+    const base=path.split(/[\\/]/).slice(0,-1).join('/')
+    const entries={...record.inputs}
+    for(const [key,digest] of Object.entries(record.outputs))entries[base+'/'+key]=digest
+    for(const [key,digest] of Object.entries(entries)){
+      try{
+        if(hash(readFileSync(input(folder,key)))!==digest)issues.push(key+' 已更新')
+      }catch{issues.push(key+' 文件缺失')}
+    }
+    records.push({action:record.action,summary:record.summary})
+    issues.push(...(record.issues??[]))
+  }
+  for(const name of Object.keys(operations)){
+    if(name!=='review'&&!records.some(r=>r.action===name))issues.push(name+' 缺少本轮记录')
+  }
+  save(join(out,'核验明细.json'),{records,issues})
+  return {summary:'已回读 '+records.length+' 份记录，'+issues.length+' 项待核对',issues,records}
+}

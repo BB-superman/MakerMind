@@ -4,7 +4,7 @@ import {cleanRoutes} from './route-cleanup.mjs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {skillsDirectory} from './skills.mjs'
-const {measureRouting}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware','scripts','measure-routing.mjs')))
+const {measureRouting}=await import(pathToFileURL(join(skillsDirectory(),'makermind-pcb','scripts','measure-routing.mjs')))
 
 const r={layers:2,minClearance:.2,minWidth:.15,maxDiagonalMm:2,minSegmentMm:.2,highSpeed:[],differentialPairs:[],planes:{}}
 const t=(x1,y1,x2,y2,layer=1,net='A')=>({x1,y1,x2,y2,layer,net,width:.2})

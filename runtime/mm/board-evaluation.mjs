@@ -1,3 +1,4 @@
+import { packages } from './skill-catalog.mjs'
 import {createHash} from "node:crypto";
 import {rateEngineering} from "./evaluation-v3.mjs";
 import {arrayReview} from "./placement-community.mjs";
@@ -8,7 +9,7 @@ import {join} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {skillsDirectory} from "./skills.mjs";
 
-const load=name=>import(pathToFileURL(join(skillsDirectory(),"makermind-hardware","scripts",name+".mjs")));
+const load=name=>import(pathToFileURL(join(skillsDirectory(),packages.geometry,"scripts",name+".mjs")));
 const [{measurePlacement},{measureProcess},{measureRouting},{evaluateCandidate}]=await Promise.all(
  ["measure-placement","measure-process","measure-routing","evaluator-v2"].map(load));
 const stable=x=>Array.isArray(x)?x.map(stable):x&&typeof x==="object"?

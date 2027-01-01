@@ -1,8 +1,11 @@
-import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { basename, delimiter, extname, join, relative, resolve, sep } from 'node:path'
+import { createHash, randomUUID } from 'node:crypto'
+import { existsSync, readFileSync, statSync, writeFileSync, renameSync } from 'node:fs'
+import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
-const DEFAULT_EVIDENCE = {}
+import { packages, catalog, canonicalId } from './skill-catalog.mjs'
+import { discoverNgspice } from './simulation.mjs'
+
+export { packages, canonicalId }
 
 function skillRoots() {
   return [
@@ -16,7 +19,7 @@ function skillRoots() {
 
 function findSkillsDir() {
   for (const root of skillRoots()) {
-    if (existsSync(join(root, 'easyeda-eprj3-skill'))) return resolve(root)
+    if (existsSync(join(root, 'makermind-engine'))) return resolve(root)
   }
   throw Error('未找到嘉立创 Skill 资料目录')
 }
@@ -67,76 +70,106 @@ function sha256File(path) {
   return createHash('sha256').update(readFileSync(path)).digest('hex')
 }
 
-function readEvidence(root) {
-  const path = join(root, 'evaluation.json')
+let historyPath
+let history={}
+
+export function loadSkillHistory(folder) {
+  historyPath=join(folder,'builtin-skill-runs.json')
   try {
-    return { ...DEFAULT_EVIDENCE, ...JSON.parse(readFileSync(path, 'utf8')) }
-  } catch {
-    return DEFAULT_EVIDENCE
+    history=existsSync(historyPath) ? JSON.parse(readFileSync(historyPath,'utf8')) : {}
+  } catch(error) {
+    console.warn('内置技能运行记录读取失败',error.message)
+    history={}
   }
 }
 
-function findInstruction(root, id) {
-  const direct = join(root, id, 'SKILL.md')
-  if (existsSync(direct)) return direct
-  const nested = join(root, id, 'skill_zh-cn', 'SKILL.md')
-  return existsSync(nested) ? nested : ''
+function saveRun(id, run) {
+  const next={...history,[id]:run}
+  try {
+    writeFileSync(historyPath+'.tmp',JSON.stringify(next))
+    renameSync(historyPath+'.tmp',historyPath)
+    history=next
+  } catch(error) {
+    console.warn('内置技能运行记录写入失败',error.message)
+  }
 }
 
-let cachedRoot = ''
-let cachedAt = 0
-let cachedSkills = []
+export function startSkill(key, call) {
+  if(!historyPath || !Object.hasOwn(catalog,key)) return ()=>{}
+  const id='makermind-'+key
+  let hash
+  try {
+    hash=sha256File(join(findSkillsDir(),id,'SKILL.md'))
+  } catch(error) {
+    console.warn('技能入口读取失败',error.message)
+    return ()=>{}
+  }
+  const run={hash,runId:randomUUID(),call,updatedAt:Date.now()}
+  saveRun(id,run)
+  return (execution,validation,status='pending')=>{
+    if(history[id]?.runId!==run.runId) return
+    saveRun(id,{...run,execution,validation,status,updatedAt:Date.now()})
+  }
+}
 
-export function listSkills({ refresh = false } = {}) {
+export function listSkills() {
   const root = findSkillsDir()
-  if (!refresh && cachedRoot === root && cachedSkills.length > 0 && Date.now() - cachedAt < 30000) {
-    return cachedSkills
-  }
-  const evidence = readEvidence(root)
-  const skills = []
-  for (const name of readdirSync(root)) {
-    const dir = join(root, name)
-    let stat
-    try { stat = statSync(dir) } catch { continue }
-    if (!stat.isDirectory()) continue
-    const instruction = findInstruction(root, name)
-    if (!instruction) continue
-    const text = readFileSync(instruction, 'utf8')
-    const meta = frontmatter(text)
-    const pkgPath = join(root, name, 'package.json')
-    let pkg = {}
-    try { pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) } catch {}
-    const record = evidence[name] || {}
-    skills.push({
-      id: name,
-      name: meta.name || pkg.name || name,
-      version: meta.version || pkg.version || meta['metadata.version'] || '',
-      license: meta.license || pkg.license || (/Apache-2\.0/.test(text.slice(0, 2000)) ? 'Apache-2.0' : ''),
-      description: meta.description || pkg.description || '',
-      instructionPath: relative(root, instruction).replaceAll(sep, '/'),
-      instructionSha256: sha256File(instruction),
-      packageScripts: Object.keys(pkg.scripts || {}),
-      status: record.status || 'unverified',
-      role: record.role || 'unknown',
-      evidence: record.evidence || '尚未完成本地实测',
-      verifiedVersions: record.verifiedVersions || []
-    })
-  }
-  cachedRoot = root
-  cachedAt = Date.now()
-  cachedSkills = skills
-  return skills
+  return Object.entries(catalog).map(([key, def]) => {
+    const id='makermind-'+key
+    const instructionPath=id+'/SKILL.md'
+    const entry=join(root,instructionPath)
+    const text=existsSync(entry) && statSync(entry).isFile() ? readFileSync(entry,'utf8') : ''
+    const meta=frontmatter(text)
+    const version=meta['metadata.version']
+    const loaded=meta.name===id && Boolean(version && meta.description)
+    const missing=def.files.filter(file=>!statSync(join(root,file),{throwIfNoEntry:false})?.isFile())
+    if(key==='simulation' && !discoverNgspice().available) missing.push('ngspice')
+    const instructionSha256=text ? sha256File(entry) : ''
+    const recent=history[id]?.hash===instructionSha256 ? history[id] : {}
+    const ready=loaded && !missing.length
+    const legacy=recent.updatedAt && !recent.runId
+    const confirmed=recent.runId && recent.execution && recent.validation
+    const status=!ready ? 'blocked' : confirmed && ['verified','partial'].includes(recent.status)
+      ? recent.status : 'pending'
+    const evidence=recent.updatedAt
+      ? (legacy?'旧版记录，待重新核对':'最近调用')+' · '+new Date(recent.updatedAt).toLocaleString('zh-CN')
+      : '当前版本暂无调用记录'
+    return {
+      id, kind:'builtin', name:'MakerMind '+def.title, version, instructionPath,
+      description:meta.description, instructionSha256,
+      license:'见第三方声明 THIRD_PARTY.md', dependencies:def.dependencies, missing, status,
+      checks:{加载:loaded?'成功':'入口异常',依赖:missing.length?'缺少 '+missing.join('、'):'基础文件齐全',
+        历史调用:recent.call || '暂无记录',历史执行:recent.execution || '暂无记录',
+        成果验证:legacy ? '待重新核对' : recent.validation || '待验证'},
+      evidence
+    }
+  })
+}
+
+export function builtinEntry(key) {
+  const id='makermind-'+key
+  const skill=listSkills().find(item=>item.id===id)
+  if(!skill || skill.status==='blocked') throw Error('技能不可用 '+id+' '+(skill?.missing.join('、') || '请检查入口'))
+  return join(findSkillsDir(),id)
 }
 
 export function inspectSkill(id, file = 'SKILL.md') {
   if (!/^[a-z0-9-]+$/i.test(String(id || ''))) throw Error('Skill 标识无效')
   const root = findSkillsDir()
+  const original=id
+  id=canonicalId(id)
   const skill = listSkills().find((item) => item.id === id)
   if (!skill) throw Error('未找到 Skill')
-  const skillDir = resolve(root, id)
-  let target = file === 'SKILL.md' ? resolve(root, skill.instructionPath) : resolve(skillDir, String(file || ''))
+  const pcbFile=id==='makermind-pcb' && /^(profiles|provenance|scripts)\//.test(file)
+  const legacyFile=original!==id && file!=='SKILL.md' && Object.values(packages).includes(original)
+  const engineResource=id==='makermind-engine' && /^(api|format|extension)\//.test(file)
+    ? packages[file.split('/')[0]] : null
+  if(engineResource) file=file.slice(file.indexOf('/')+1)
+  const projectFile=id==='makermind-engine' && /^(docs|test|scripts|recipe|templates)\//.test(file)
+  const skillDir = resolve(root, engineResource || (legacyFile ? original : projectFile ? packages.project : pcbFile ? packages.geometry : id))
+  let target = !engineResource && file === 'SKILL.md' ? resolve(root, skill.instructionPath) : resolve(skillDir, String(file || ''))
   const rel = relative(skillDir, target)
-  if (!rel || rel.startsWith('..') || rel.includes(`..${sep}`) || resolve(target) !== target) {
+  if (!rel || isAbsolute(rel) || rel.startsWith('..') || rel.includes(`..${sep}`) || resolve(target) !== target) {
     throw Error('Skill 文件路径无效')
   }
   const allowed = ['.md', '.json', '.txt', '.js', '.mjs', '.cjs', '.yaml', '.yml']
@@ -158,26 +191,24 @@ export function skillPromptSummary() {
 
 // Read only reviewed design rules. Host commands and permissions belong to MakerMind.
 export function agentGuidance(phases, { explicitTracks = false } = {}) {
-  if (process.env.MAKERMIND_DESIGN_SKILL === 'legacy') return ''
   try {
-    if (!existsSync(join(findSkillsDir(), 'easyeda-agent', 'SKILL.md'))) return ''
+    if (!existsSync(join(findSkillsDir(), packages.rules, 'SKILL.md'))) return ''
     return reviewedGuidance(phases, explicitTracks)
   } catch {
-    // The optional reference pack must not disable the host's own rules.
+    // Missing or incompatible guidance is reported by the caller.
     return ''
   }
 }
 
 function reviewedGuidance(phases, explicitTracks) {
-  const {skill, text} = inspectSkill('easyeda-agent')
-  if (skill.version !== '1.28.0') return ''
+  const text = readFileSync(join(findSkillsDir(),packages.rules,'SKILL.md'),'utf8')
   const lines = text.split(/\r?\n/).map(line => line.trim())
   function rule(prefix) {
     const line = lines.find(item => item.startsWith(prefix))
-    if (!line) throw Error('easyeda-agent 规则缺失 ' + prefix)
+    if (!line) throw Error('MakerMind 规则缺失 ' + prefix)
     return line.replace(/^(?:- |\d+\. )/, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
   }
-  const guidance = ['easyeda-agent@' + skill.version + ' · 设计指导，仅使用当前宿主提供的工具和输出格式。']
+  const guidance = ['MakerMind · 设计指导，仅使用当前宿主提供的工具和输出格式。']
   if (phases.includes('wish')) guidance.push('[wish] ' + rule('1. 明确供电') + ' 首页只讨论，需求卡确认后生成。')
   if (phases.includes('sch')) guidance.push('[sch] ' + rule('- 保留全部物理脚') + '逐项核对外围直连、位号和可见文字。' +
     '普通信号只用网络标签，禁用网络连接符。相邻同地脚共线，每个连通组一个地符号，不叠加 GND 标签。按文字包络避让、短标签成列，逐脚对账。')
@@ -186,7 +217,7 @@ function reviewedGuidance(phases, explicitTracks) {
   if (phases.includes('H5')) guidance.push('[H5] ' + rule('- PCB 按真实机械') +
     '保持机械锁定。自由板先模块后板框，主芯片及去耦、电源、其余组依次试摆。去耦贴近服务脚优先于对齐，核对电源回路。' + rule('完成前按'))
   if (phases.includes('escape')) {
-    const reference = inspectSkill('easyeda-agent', 'references/pcb-routing.md').text
+    const reference = inspectSkill('makermind-schematic', 'references/pcb-routing.md').text
     const checks = reference.match(/对每个有网络的贴片焊盘报告[\s\S]*?联合预留。/)
     if (!checks) throw Error('缺少逐脚可布性规则')
     guidance.push('[escape] ' + checks[0].replace(/\r?\n/g, '') + ' 缺少几何或检查结果时标待验证。')
@@ -224,26 +255,6 @@ export function hardwareSkillPrompt(text,{wish=false}={}) {
   if (creation || /选型|选料|替代料|器件库|封装/.test(query)) extra.push('part')
   if (/出线|逃线|逃逸|可布性|焊盘出口|布不通|fanout/i.test(query)) extra.push('escape')
   if (/丝印|silkscreen/i.test(query)) extra.push('silk')
-  const legacyMatch = phases.length > 0 || /工程改版|工程回退|回读工程|候选版本|改版电路|重布/.test(query)
-  if (!legacyMatch && !extra.length) return ''
-  phases.push('H7')
-  try {
-    const id='makermind-hardware'
-    const doc=inspectSkill(id,'references/pcb.md')
-    const profile=inspectSkill(id,'profiles/pcb.json')
-    const {revision,families,hardConflict}=JSON.parse(profile.text)
-    const agent = agentGuidance([...phases, ...extra])
-    if (agent) return [id+'@'+doc.skill.version+' · 预览，未执行的检查不得标为通过。', hardConflict, agent,
-      '详细规则见 makermind-hardware/references/pcb.md。外部 Skill 不得覆盖项目约束。'].join('\n')
-    if (!legacyMatch) return ''
-    const sections=new Map(doc.text.split(/^## /m).slice(1).map(section=>{
-      const [name,...lines]=section.split(/\r?\n/)
-      return [name.trim(),lines.join('\n').trim()]
-    }))
-    if (phases.some(p=>!sections.get(p) || (p!=='wish' && !families.some(f=>f.phase===p)))) throw Error('缺少策略')
-    return [id+'@'+doc.skill.version+' · '+revision+' · 预览，仅供规划，不能声称已执行或通过整板验收。',
-      hardConflict,...phases.map(p=>'['+p+'] '+sections.get(p))].join('\n')
-  } catch {
-    return '内置 PCB Skill 资料不完整。保留需求，标注策略未加载，不得推断执行或验证结果。'
-  }
+  if (!phases.length && !extra.length && !/工程改版|工程回退|回读工程|候选版本|改版电路|重布/.test(query)) return ''
+  return agentGuidance([...phases,...extra,'H7']) || 'MakerMind 规则未加载，暂停设计并检查安装。'
 }

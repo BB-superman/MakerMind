@@ -1,4 +1,5 @@
 import { toast } from 'sonner'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import { translate } from '@/i18n/i18n'
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store'
@@ -64,6 +65,7 @@ export function runNativeChatSplitTarget(
   target: NativeChatSplitTarget,
   direction: NativeChatSplitDirection
 ): boolean {
+  if (isMakerMindDesktop()) return false
   if (target.kind === 'terminal-pane') {
     requestActiveTerminalPaneSplit({
       tabId: target.terminalTabId,

@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
 CACHE=ROOT/"local-data/whole-eagle"
 sys.path.insert(0,str(CACHE/"scripts"))
-sys.path.insert(0,str(ROOT/"resources/easyeda/skills/makermind-hardware/scripts"))
+sys.path.insert(0,str(ROOT/"resources/easyeda/skills/makermind-pcb/scripts"))
 from routing_profile import select_profile
 import benchmark_board_corpus as engine
 from plan_board_routes import inventory

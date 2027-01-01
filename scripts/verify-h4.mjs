@@ -4,7 +4,7 @@ import {createHash} from "node:crypto";
 import {existsSync,readFileSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import assert from "node:assert/strict";
-const root="resources/easyeda/skills/makermind-hardware/scripts/";
+const root="resources/easyeda/skills/makermind-pcb/scripts/";
 const sections=["placement","routing","process"];
 const modules=["evaluator-v2",...sections.map(s=>"measure-"+s)];
 const tests=[...modules,"board-evaluation"].map(x=>"runtime/mm/"+x+".test.mjs");

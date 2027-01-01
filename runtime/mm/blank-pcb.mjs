@@ -1,3 +1,4 @@
+import { packages } from './skill-catalog.mjs'
 import {join} from "node:path";
 import {writeFileSync} from "node:fs";
 import {createRequire} from "node:module";
@@ -5,7 +6,7 @@ import {recipePcbInput} from "./recipe-pcb-loop.mjs";
 import {routeOffline} from "./route-offline.mjs";
 import {skillsDirectory} from "./skills.mjs";
 
-const {world} = createRequire(import.meta.url)(join(skillsDirectory(),"easyeda-eprj3-skill","scripts","lib","pcb-model.js"));
+const {world} = createRequire(import.meta.url)(join(skillsDirectory(),packages.project,"scripts","lib","pcb-model.js"));
 
 function bounds(fp,pose) {
   const b = fp.bbox;

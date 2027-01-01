@@ -1,3 +1,4 @@
+import { packages } from './skill-catalog.mjs'
 import {existsSync,readFileSync} from "node:fs";
 import {join} from "node:path";
 import {spawnSync} from "node:child_process";
@@ -26,7 +27,7 @@ export function reviewPour(work,scripts){
   const native=read("native.json"),drc=read("native-drc.json");
   const fill=savedGround(readFileSync(join(project,"pcb","PCB1.epcb2"),"utf8"),native.id);
   function check(tool){
-    const path=join(scripts || join(skillsDirectory(),'easyeda-eprj3-skill','scripts'),tool+'.js');
+    const path=join(scripts || join(skillsDirectory(),packages.project,'scripts'),tool+'.js');
     const proc=spawnSync(process.execPath,[path,"--dir",project,"--json"],{encoding:"utf8",windowsHide:true});
     if(!proc.stdout)throw Error(proc.stderr||tool);
     return JSON.parse(proc.stdout);

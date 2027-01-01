@@ -1,4 +1,5 @@
 import { PanelBottomClose, PanelRightClose } from 'lucide-react'
+import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import { translate } from '@/i18n/i18n'
 import type { CmdJQuickAction } from './quick-actions'
 import type { CmdJQuickActionContext } from './quick-action-context'
@@ -55,5 +56,5 @@ export function getNativeChatSplitQuickActions(): CmdJQuickAction[] {
         translate('auto.components.cmd.j.quick.actions.verbs.chatPaneBelow', 'chat pane below')
       ]
     })
-  ]
+  ].filter(() => !isMakerMindDesktop())
 }

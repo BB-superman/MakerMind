@@ -1,3 +1,4 @@
+import { packages } from './skill-catalog.mjs'
 import {spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {fileURLToPath,pathToFileURL} from 'node:url'
@@ -7,7 +8,7 @@ import {tmpdir} from 'node:os'
 import {skillsDirectory} from './skills.mjs'
 import {findPath,geometry} from './path-search.mjs'
 
-const {padContact}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware','scripts','measure-routing.mjs')))
+const {padContact}=await import(pathToFileURL(join(skillsDirectory(),packages.geometry,'scripts','measure-routing.mjs')))
 
 const executable = fileURLToPath(new URL('./agent-solver.exe', import.meta.url))
 const mil = mm => mm / 0.0254
@@ -24,7 +25,7 @@ export function checkAgentEscape(snapshot,component) {
     writeFileSync(file,JSON.stringify(snapshot))
     const cli=fileURLToPath(new URL('./easyeda-offline.exe',import.meta.url))
     const result=spawnSync(cli,['pcb','routability','--board',file,'--out',out,'--component',component],
-      {cwd:dir,encoding:'utf8',windowsHide:true,timeout:30000})
+      {cwd:dir,env:{...process.env,EASYEDA_SKILLS_DIR:skillsDirectory()},encoding:'utf8',windowsHide:true,timeout:30000})
     if(result.error) throw result.error
     let report
     try {report=JSON.parse(readFileSync(out,'utf8'))}
@@ -100,7 +101,7 @@ function invoke({board,request},verify,signal) {
 }
 
 function search(input,pairs,rules,probe,engine,signal) {
-  if(engine==='easyeda-agent') return invoke(probe,undefined,signal)
+  if(engine==='makermind-pcb') return invoke(probe,undefined,signal)
   if(engine!=='makermind') throw Error('未知求解器')
   const working={width:input.width,height:input.height,pads:probe.pads,
     tracks:[...input.tracks],vias:[...input.vias]}
@@ -186,10 +187,11 @@ function checkCopper(input,pairs,rules,pads,candidates) {
   return {pass:true,lengthMm,tracks:board.tracks.slice(input.tracks.length),vias:board.vias.slice(input.vias.length)}
 }
 
-export function probeRoutes(input,pairs,rules,{engine='easyeda-agent',signal}={}) {
+export function probeRoutes(input,pairs,rules,{engine='makermind-pcb',signal}={}) {
+  if(engine===packages.rules) engine='makermind-pcb'
   if(!pairs.length) throw Error('至少选择一对焊盘')
   if(engine==='hybrid'){
-    const options=['makermind','easyeda-agent'].map(name=>probeRoutes(input,pairs,rules,{engine:name,signal}))
+    const options=['makermind','makermind-pcb'].map(name=>probeRoutes(input,pairs,rules,{engine:name,signal}))
     const valid=options.filter(r=>r.copper?.pass)
     valid.sort((a,b)=>a.copper.vias.length-b.copper.vias.length || a.copper.lengthMm-b.copper.lengthMm)
     const attempts=options.map(r=>({engine:r.engine,status:r.status,states:r.states,

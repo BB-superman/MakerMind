@@ -1,9 +1,10 @@
+import { packages } from './skill-catalog.mjs'
 // Planar routed length in mm. Through vias connect layers at zero planar
 // length. This does not estimate delay, via barrel length or bus capacitance.
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {skillsDirectory} from './skills.mjs'
-const load=name=>import(pathToFileURL(join(skillsDirectory(),'makermind-hardware','scripts',name+'.mjs')))
+const load=name=>import(pathToFileURL(join(skillsDirectory(),packages.geometry,'scripts',name+'.mjs')))
 const [{padContact},{edgeGap}]=await Promise.all([load('measure-routing'),load('copper-review')])
 const eps=1e-7
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])

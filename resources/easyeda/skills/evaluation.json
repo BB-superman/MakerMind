@@ -1,5 +1,5 @@
 {
-  "makermind-hardware": {
+  "makermind-pcb": {
     "status": "unverified",
     "role": "pcb-strategy-preview",
     "evidence": "H7 知识修订，仅离线检查策略加载和来源映射。历史整板预览未通过。"

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {placementFrames} from './placement-frames.mjs'
 import {generatePlacements} from './placement-search.mjs'
-import {measurePlacement,edgeOverhang,topOverhang} from '../../resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs'
+import {measurePlacement,edgeOverhang,topOverhang} from '../../resources/easyeda/skills/makermind-pcb/scripts/measure-placement.mjs'
 
 for(const [side,x,y,angle] of [['top',5,1,0],['right',9,5,90],['bottom',5,9,180],['left',1,5,270]]){
  test('only the locked shell may cross the '+side+' edge',()=>{

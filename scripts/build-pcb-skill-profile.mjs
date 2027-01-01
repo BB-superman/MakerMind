@@ -4,7 +4,7 @@ import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 const repo=fileURLToPath(new URL('../',import.meta.url))
 const read=name=>JSON.parse(readFileSync(join(repo,'docs/reports',name+'.json'),'utf8'))
-const root=join(repo,'resources/easyeda/skills/makermind-hardware')
+const root=join(repo,'resources/easyeda/skills/makermind-pcb')
 const write=(dir,data)=>{
   mkdirSync(join(root,dir),{recursive:true})
   writeFileSync(join(root,dir,'pcb.json'),JSON.stringify(data,null,2)+'\n')

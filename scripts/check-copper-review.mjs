@@ -1,4 +1,4 @@
-import {reviewCopper} from "../resources/easyeda/skills/makermind-hardware/scripts/copper-review.mjs";
+import {reviewCopper} from "../resources/easyeda/skills/makermind-pcb/scripts/copper-review.mjs";
 import {readFileSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {createHash} from "node:crypto";

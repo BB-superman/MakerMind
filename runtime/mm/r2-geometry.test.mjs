@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {measurePlacement} from '../../resources/easyeda/skills/makermind-hardware/scripts/measure-placement.mjs'
-import {measureProcess} from '../../resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs'
+import {measurePlacement} from '../../resources/easyeda/skills/makermind-pcb/scripts/measure-placement.mjs'
+import {measureProcess} from '../../resources/easyeda/skills/makermind-pcb/scripts/measure-process.mjs'
 
 function fixture(){
   const part={ref:'J1',x:10,y:10,width:8,height:8,layer:1,angle:0}

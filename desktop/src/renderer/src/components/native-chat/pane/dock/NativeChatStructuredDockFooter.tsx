@@ -1,4 +1,7 @@
-import { QuickAgentPicker } from '@/components/agent/QuickAgentPicker'
+import { visibleRequest } from '@/lib/makermind-prepare-message'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import { toast } from 'sonner'
 import { HomeHeading, ProjectActions } from '@/components/onboarding/landing/Landing'
 import { ConversationCard } from '../../makermind/ConversationCard'
 import { useEffect, type RefObject } from 'react'
@@ -50,6 +53,26 @@ export function NativeChatStructuredDockFooter({
   messages: NonNullable<ComposerProps['recallSource']>['messages']
 }): React.JSX.Element {
   const draftScopeKey = structuredAgentSessionDraftScopeKey(pane.sessionId)
+  const path = useAppStoreKey('folderWorkspaces', folders =>
+    folders.find(folder => folderWorkspaceKey(folder.id) === transport?.worktreeId)?.folderPath)
+  const managed = Boolean(path && isMakerMindDesktop())
+  useEffect(() => {
+    if (!managed || !window.makerMind || !path || !messages.length) return
+    const save = () => {
+      void window.makerMind?.('project-chat', {
+        action:'transcript', path, tabId:pane.tabId, sessionId:pane.sessionId, workspaceId:transport?.worktreeId,
+        messages:messages.map(({id,role,timestamp,blocks}) => ({
+          id,role,timestamp,text:visibleRequest(blocks.filter(block => block.type === 'text').map(block => block.text).join('\n'))
+        }))
+      }).catch(error => toast.error(String(error)))
+    }
+    const timer = window.setTimeout(save, 300)
+    window.addEventListener('pagehide',save)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pagehide',save)
+    }
+  }, [managed,messages,path,pane.sessionId,pane.tabId,transport?.worktreeId])
   useEffect(() => {
     if (!isMakerMindDesktop()) return
     setMakerMindVisibleChatScope(draftScopeKey, pane.isVisible)
@@ -64,12 +87,8 @@ export function NativeChatStructuredDockFooter({
         </div>
       )}
       {composerShown && pane.isVisible && isMakerMindDesktop() && (
-        <div className="mb-1 flex shrink-0 items-center">
-          <QuickAgentPicker current={pane.agent} worktreeId={transport?.worktreeId} />
-        </div>
-      )}
-      {composerShown && pane.isVisible && isMakerMindDesktop() && pane.agent === 'pi' && (
         <ConversationCard
+          productOnly={pane.agent !== 'pi'}
           key={draftScopeKey}
           tabId={pane.tabId}
           scope={draftScopeKey}

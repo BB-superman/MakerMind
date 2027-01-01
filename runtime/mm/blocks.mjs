@@ -1,3 +1,4 @@
+import { packages, canonicalBlock } from './skill-catalog.mjs'
 import {finishSchematic} from "./schematic-display.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
@@ -167,11 +168,11 @@ export class BlockRegistry {
 
   async init() {
     if (this.loaded) return;
-    const skillRoot = join(this.skillsRoot, "easyeda-eprj3-skill");
+    const skillRoot = join(this.skillsRoot, packages.project);
     const recipeDirectory = join(skillRoot, "recipe");
     const packageJson = JSON.parse(readFileSync(join(skillRoot, "package.json"), "utf8"));
     const context = {
-      skillId: "easyeda-eprj3-skill",
+      skillId: "makermind-engine",
       skillVersion: String(packageJson.version || "unknown"),
       license: String(packageJson.license || "MIT"),
       recipeRelativePath: "",
@@ -219,13 +220,13 @@ export class BlockRegistry {
 
   async get(id) {
     await this.init();
-    const item = this.blocks.get(String(id || ""));
+    const item = this.blocks.get(canonicalBlock(id));
     return item ? clone(item.manifest) : null;
   }
 
   async raw(id) {
     await this.init();
-    const item = this.blocks.get(String(id || ""));
+    const item = this.blocks.get(canonicalBlock(id));
     return item ? clone(item.recipe) : null;
   }
 }
@@ -238,7 +239,7 @@ function normalizeInstance(input, manifest) {
   if (Object.keys(input).some((key) => !allowedKeys.has(key))) {
     throw Error("模块实例包含未允许字段");
   }
-  if (input.blockId !== manifest.id) throw Error("模块实例与清单不一致");
+  if (canonicalBlock(input.blockId) !== manifest.id) throw Error("模块实例与清单不一致");
   const params = input.params && typeof input.params === "object" ? input.params : {};
   const allowedParams = new Map(
     manifest.parameters.map((parameter) => [parameter.name, parameter]),
@@ -359,7 +360,7 @@ export class BlockService {
   }
 
   skillRoot() {
-    return resolve(this.registry.skillsRoot, "easyeda-eprj3-skill");
+    return resolve(this.registry.skillsRoot, packages.project);
   }
 
   async runOfficialScript(name, args, signal, allowFindings=false) {

@@ -1,8 +1,62 @@
+import {pathToFileURL} from 'node:url'
+import {builtinEntry,startSkill} from './skills.mjs'
+import {routeChange} from './product-stages.mjs'
+import {readBoardSimulation} from './pcb-simulation.mjs'
+import {productReport} from './product-tools.mjs'
+const stageKey=step=>step.title==='固件开发'?'firmware':step.title==='结构设计'?'mechanical':stageKeys[step.index]
+const stageKeys=['requirements','schematic','simulation','pcb','pcb-simulation']
 import {reviseDraft} from "./requirement-workflow.mjs";
+import {runSheetSimulation} from './simulation.mjs';
+import {simulationBinding} from './product-stages.mjs';
 import {signalGoal} from "./functional-wish.mjs";
+import { withIntensity, changeStage, mergeResearch, stageCommand, stageInstruction, stageMessage, startProduct } from "./product-stages.mjs";
 import { randomUUID } from "node:crypto";
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync, lstatSync } from "node:fs";
+import { join } from "node:path";
 import { normalizeProjectPath } from "./project-library.mjs";
+
+function boardPreview(session, token, summaryOnly, knownTime) {
+  const flow = session.product
+  if (!session.projectFolder || !flow || flow.token !== token || flow.current.index !== 3) return null
+  const { status, revision } = flow.current
+  const since = flow.history.findLast(row => ['revise','retry','reopen','approve'].includes(row.command))?.at ?? 0
+  const version = revision + (['review','exception','closed'].includes(status) ? 0 : 1)
+  try {
+    let dir = session.projectFolder
+    for (const part of ['', '设计', 'PCB']) {
+      dir = join(dir, part)
+      if (lstatSync(dir).isSymbolicLink()) return null
+    }
+    if (summaryOnly) {
+      const file = join(dir,'readback-v'+version+'.json')
+      const info = lstatSync(file)
+      if (!info.isFile() || info.size > 4*1024*1024) return null
+      if (info.mtimeMs < since) return null
+      if (info.mtimeMs === knownTime) return {unchanged:true}
+      const data = JSON.parse(readFileSync(file,'utf8'))
+      const counts = [data.Component,data.Line,data.Via,data.Pour]
+      if (!counts.every(Array.isArray)) return null
+      return {counts:counts.map(items=>items.length), time:info.mtimeMs}
+    }
+    const image = join(dir, '布局-v'+version+'.png')
+    const stat = lstatSync(image)
+    if (!stat.isFile() || stat.size > 3*1024*1024) return null
+    if (stat.mtimeMs < since) return null
+    if (stat.mtimeMs === knownTime) return {unchanged:true}
+    const bytes = readFileSync(image)
+    if (bytes.length < 32 || bytes.toString('hex',0,8) !== '89504e470d0a1a0a' ||
+        bytes.readUInt32BE(16)*bytes.readUInt32BE(20) > 12000000) return null
+    const note = join(dir, '布局-v'+version+'.txt')
+    let caption = ''
+    if (existsSync(note)) {
+      const meta = lstatSync(note)
+      if (meta.isFile() && meta.size <= 2048) caption = readFileSync(note,'utf8').trim().slice(0,180)
+    }
+    return {src:'data:image/png;base64,'+bytes.toString('base64'), caption, version, time:stat.mtimeMs}
+  } catch {
+    return null
+  }
+}
 
 export function intent(text) {
   if (/^(暂停|取消|继续|重试|查看|查询).{0,5}(任务|生成|进度)/.test(text)) return "control";
@@ -14,9 +68,37 @@ export function intent(text) {
   return /工程|器件|电阻|引脚|网络|清单|BOM/i.test(text) ? "query" : "chat";
 }
 
+function reportPath(folder,title,revision) {
+  if(!folder)throw Error('请先打开项目文件夹')
+  const dir=join(folder,'文档')
+  if(lstatSync(folder).isSymbolicLink() || lstatSync(dir).isSymbolicLink())throw Error('项目文档目录异常')
+  return join(dir,title+'-v'+revision+'.md')
+}
+
+function readReport(file,direction){
+  if(!existsSync(file))throw Error('尚未收到'+(direction?'方向调研记录':'需求分析报告')+'，请补齐后再提交')
+  const info=lstatSync(file)
+  if(!info.isFile() || info.size>128000)throw Error('报告不是有效文档或超过 128 KB')
+  const report=readFileSync(file,'utf8')
+  const sections=new Map()
+  for(const part of report.split(/^## +/m).slice(1)){
+    const [name,...body]=part.split(/\r?\n/)
+    sections.set(name.trim(),body.join('\n').trim())
+  }
+  const required=['市场对比','开源复用']
+  if(!direction)required.push('需求与验收','未决项')
+  for(const name of required){
+    const body=sections.get(name)
+    if(!body)throw Error('请补齐报告中的“'+name+'”')
+    if(['市场对比','开源复用'].includes(name) && !/https?:\/\/|缺口|未找到|无法核实|未取得/.test(body))
+      throw Error('请补充“'+name+'”的来源或说明检索缺口')
+  }
+  return report
+}
+
 export class Conversations {
-  constructor({ file, current, wish, models, audit, notify, ready, onlineLookup, verifyParts, onlineGenerate, onlineRecover, simulate, onGenerated }) {
-    Object.assign(this, { file, current, wish, models, audit, notify, ready, onlineLookup, verifyParts, onlineGenerate, onlineRecover, simulate, onGenerated });
+  constructor({ file, current, wish, models, audit, notify, ready, onlineLookup, verifyParts, onlineGenerate, onlineRecover, simulate, schematicHost, verifySchematic, reviewBoard, onGenerated }) {
+    Object.assign(this, { file, current, wish, models, audit, notify, ready, onlineLookup, verifyParts, onlineGenerate, onlineRecover, simulate, schematicHost, verifySchematic, reviewBoard, onGenerated });
     this.sessions = new Map();
     if (existsSync(file)) {
       try {
@@ -36,10 +118,11 @@ export class Conversations {
         });
       }
   }
-  save(s) {
+  save(s, sessions = this.sessions) {
     const tmp = this.file + ".tmp";
-    writeFileSync(tmp, JSON.stringify([...this.sessions]));
+    writeFileSync(tmp, JSON.stringify([...sessions]));
     renameSync(tmp, this.file);
+    this.sessions = sessions;
     this.notify({
       scope: s.scope,
       taskId: s.taskId,
@@ -63,6 +146,10 @@ export class Conversations {
       });
       this.save(this.sessions.get(scope));
     }
+    const session = this.sessions.get(scope);
+    if (session.product && session.product.schema !== 2) {
+      this.saveProduct(session,mergeResearch(session.product));
+    }
     return this.sessions.get(scope);
   }
   check(s) {
@@ -78,11 +165,67 @@ export class Conversations {
     )
       throw Error("请先切回本对话绑定的工程");
   }
-  prepare(scope, text) {
+  saveProduct(s, product) {
+    const next = {...s, product, text:product.idea, stage:"product", message:stageMessage(product)};
+    this.save(next,new Map(this.sessions).set(s.scope,next));
+    if (s.projectFolder) this.onProductSaved?.(next);
+    return next;
+  }
+  productTurn(s, value, preview = false, intensity) {
+    const apply = product => {
+      if(product.current.index!==s.product?.current.index && product.current.status!=='closed')
+        product=withIntensity(product,intensity)
+      return preview ? {...s,product} : this.saveProduct(s,product)
+    }
+    if (s.product) {
+      if(s.product.current.index===0 && ['pending','revision'].includes(s.product.current.status) && /^我选[：:]\s*\S/.test(value)){
+        if(!preview)this.check(s)
+        return apply(changeStage(s.product,{token:s.product.token,command:'answer',content:value.slice(3)}))
+      }
+      const submission = value.match(/^(?:提交成果|阶段成果|提交新版)[：:]\s*([\s\S]+)/);
+      if (submission && s.product.current.index===0) throw Error('请通过需求分析报告提交审查')
+      if (submission && s.product.current.index===2) throw Error('原理图仿真需要复算后送审')
+      if (submission && s.product.current.index===4) throw Error('PCB 仿真需要核对输入与结果后送审')
+      if (submission && s.product.current.index===1) throw Error('原理图需要从嘉立创回读后送审')
+      const routed=routeChange(s.product,value)
+      if(routed){
+        if(!preview)this.check(s)
+        return apply(routed)
+      }
+      const reviewing = ['direction','review','exception'].includes(s.product.current.status);
+      const command = submission ? 'submit' : stageCommand(value) ?? (reviewing && value ? 'revise' : undefined);
+      if (!command) return s;
+      if (!preview) this.check(s);
+      return apply(changeStage(s.product,{
+        token:s.product.token, command, content:submission?.[1] ?? (command==='revise' ? value : '')
+      }));
+    }
+    if ((s.kind!=='none' && !s.projectFolder) || s.stage!=='idle' || s.mode!=='auto' || s.running) return s;
+    if (!value || /[?？]|^(?:请问|介绍|解释|分析|看看|查询|查看|不要|暂不)|(?:吗|呢|是什么|怎么样)[。！!]*$/.test(value)) return s;
+    const type = intent(value);
+    if (type==='discussion' || type==='review' || type==='control') return s;
+    const request = /^(?:我想做|我想要|我需要|产品想法[：:])|(?:设计|制作|开发|搭建|创建|做)(?:一个|一款|一台|个)|(?:温湿度计|测量仪|控制器|传感器|设备|终端|模块|开发板)[。！!]*$/;
+    if (type!=='create' && !request.test(value)) return s;
+    if (!preview) this.check(s);
+    return apply(startProduct(value));
+  }
+  prepare(scope, text, productEntry = false, intensity) {
     const s = this.state(scope);
     this.check(s);
     const value = text.trim();
     const type = intent(value);
+    const next = productEntry || s.product ? this.productTurn(s,value,false,intensity) : s;
+    if (next.product) {
+      const requestId = randomUUID();
+      if (this.requests.size >= 1024) this.requests.delete(this.requests.keys().next().value);
+      this.requests.set(requestId,{requestId,scope,sessionId:scope,kind:s.kind,path:s.path,uuid:s.uuid,
+        versionId:s.versionId,taskId:s.taskId,mode:"discussion",type:"discussion",queryText:value,
+        productContext:{title:next.product.current.title,instruction:stageInstruction(next.product,s.projectFolder,s.uuid,this.schematicHost?.())},
+        planReply:next !== s && !(next.product.current.index===0 &&
+          ['pending','revision'].includes(next.product.current.status)) ? next.message : undefined});
+      startSkill(stageKey(next.product.current),'已分发阶段指令');
+      return requestId;
+    }
     if (
       !s.running &&
       ["none", "draft"].includes(s.kind) &&
@@ -144,9 +287,133 @@ export class Conversations {
     s.change = { id: plan.id, changeCount: plan.changeCount, state: plan.state };
     this.save(s);
   }
-  async action({ scope, action, text, mode, modelId, name, taskId, ref, code }) {
+  async action({ scope, action, text, mode, modelId, name, taskId, ref, code, token, command, content, index, intensity }) {
     const s = this.state(scope, action === "home");
     if (action === "home" || action === "get") return s;
+    if (action === 'board-preview') return boardPreview(s, token, command === 'summary', index)
+    if(action==='pcb-simulation-preview'){
+      const flow=s.product
+      if(!flow || !s.projectFolder)return null
+      const steps=[flow.current,...flow.accepted,...flow.history.map(row=>row.before)]
+      if(!steps.some(step=>step.index===4 && step.evidence?.token===token) &&
+        !(flow.current.index===4 && flow.token===token))return null
+      return readBoardSimulation(s.projectFolder,token,true)
+    }
+    if(action==='review-stage'){
+      this.check(s)
+      const flow=s.product
+      if(!flow || token!==flow.token || flow.current.status!=='review' || !s.projectFolder)
+        throw Error('请打开当前待审查成果')
+      const dir=join(s.projectFolder,'文档')
+      if(lstatSync(dir).isSymbolicLink() || lstatSync(s.projectFolder).isSymbolicLink()) throw Error('工程目录异常')
+      const {reviewStage}=await import(pathToFileURL(join(builtinEntry('review'),'scripts','review.mjs')).href)
+      const finish=startSkill('review',flow.current.title+' v'+flow.current.revision)
+      try {
+        const live=flow.current.index>=1 ? await this.verifySchematic(s.uuid) : null
+        const pcb=flow.current.index>=3 ? await this.reviewBoard() : null
+        this.check(s)
+        if(this.sessions.get(scope)?.product?.token!==token) throw Error('成果版本已更新，请重新审查')
+        const review=reviewStage({flow,uuid:s.uuid,folder:s.projectFolder,live,pcb})
+        const safeTitle=flow.current.title.replace(/[^一-鿿a-zA-Z0-9 ]/g,'')
+        const name='工程审查-'+safeTitle+'-v'+flow.current.revision+'-'+review.checkedAt+'.md'
+        const file=join(dir,name)
+        writeFileSync(file,review.detail,{flag:'wx'})
+        if(readFileSync(file,'utf8')!==review.detail) throw Error('审查报告回读失败')
+        finish(review.verdict,'已回读审查报告','verified')
+        return this.saveProduct(s,{...flow,current:{...flow.current,review:{...review,name}}})
+      } catch(error) {
+        finish('执行中断','待重新核对')
+        throw error
+      }
+    }
+    if (action === 'stage-entry') {
+      const next=this.productTurn(s,String(text || '').trim(),true).product?.current
+      return {entry:next && next.index!==s.product?.current.index && next.status!=='closed' ? next.title : null}
+    }
+    if (action === 'preview-product') {
+      const next = this.productTurn(s,String(text || '').trim(),true,intensity);
+      return {...s,instruction:stageInstruction(next.product,s.projectFolder,s.uuid,this.schematicHost?.())};
+    }
+    if (action === 'recognize-product') return this.productTurn(s, String(text || '').trim(),false,intensity);
+    if (action === 'review-brief' && s.product?.token===token) {
+      const {current} = s.product;
+      const schematic = current.index===1 && /^\s*[*# ]*原理图成果[｜|]/.test(content)
+      const simulation = current.index===2 && /^\s*[*# ]*原理图仿真成果[｜|]/.test(content)
+      const pcb=current.index===3 && /^\s*[*# ]*PCB\s*成果[｜|]/i.test(content)
+      const boardSim=current.index===4 && /^\s*[*# ]*PCB\s*仿真成果[｜|]/i.test(content)
+      const delivery=['固件开发','结构设计'].includes(current.title) && content.trimStart().startsWith(current.title+'成果｜')
+      if ((delivery || schematic || simulation || pcb || boardSim) && ['pending','revision'].includes(current.status)) {
+        this.check(s);
+        const finish=startSkill(stageKey(current),current.title+'成果复核')
+        try {
+          const evidence = delivery ? await productReport(s.projectFolder,current.title) : boardSim ? readBoardSimulation(s.projectFolder,token) : simulation
+            ? await runSheetSimulation(simulationBinding(s.product,s.projectFolder,s.uuid,this.schematicHost()),null,true)
+            : pcb ? await this.reviewBoard() : await this.verifySchematic(s.uuid);
+          if(boardSim && !evidence)throw Error('请先完成当前 PCB 仿真并保存结果')
+          if(pcb && (!evidence.stats.pcbComponents || !evidence.stats.pcbNets || evidence.summary.errors))
+            throw Error('请核对 PCB 器件、网络与规则检查结果后重新提交')
+          if (this.sessions.get(scope)?.product?.token!==token) throw Error('原理图版本已变化，请重新核对')
+          this.check(s);
+          const next = changeStage(s.product,{token,command:'submit',content});
+          next.current.evidence = pcb ? {summary:evidence.summary,stats:evidence.stats} : evidence;
+          if(simulation) {
+            const dir=join(s.projectFolder,'文档')
+            if(lstatSync(dir).isSymbolicLink() || lstatSync(s.projectFolder).isSymbolicLink()) throw Error('文档目录异常')
+            const file=join(dir,'原理图仿真-v'+next.current.revision+'.md')
+            const report=next.current.result+'\n\n'+evidence.detail
+            if(!existsSync(file)) writeFileSync(file,report,{flag:'wx'})
+            else if(lstatSync(file).isSymbolicLink() || readFileSync(file,'utf8')!==report)
+              throw Error('已有同名报告，请保留或移走后重新提交')
+          }
+          const saved=this.saveProduct(s,next)
+          const validation=delivery ? '已读取报告正文' : boardSim ? '仿真输入与成果校验通过'
+            : pcb ? 'PCB 回读通过' : simulation ? '波形复算通过' : '原理图回读通过'
+          finish('已读取 v'+next.current.revision,validation,delivery?'partial':'verified')
+          return saved
+        } catch(error) {
+          finish('执行中断','待重新核对')
+          throw error
+        }
+      }
+      if(current.index!==0 || !['pending','revision'].includes(current.status)) return s;
+      this.check(s)
+      if(!current.research && /^\s*[*# ]*方案草案/.test(content)){
+        const next=changeStage(s.product,{token,command:'propose',content})
+        if(s.projectFolder) next.current.researchNotes=readReport(reportPath(s.projectFolder,'方向调研',next.current.revision),true)
+        return this.saveProduct(s,next)
+      }
+      if(!current.research || !/^\s*[*# ]*我的建议/.test(content))throw Error('请先完成方向草案并确认方向')
+      const next = changeStage(s.product,{token,command:'submit',content})
+      const finish=startSkill('requirements','需求报告复核')
+      try {
+        next.current.brief=readReport(reportPath(s.projectFolder,'需求分析',next.current.revision),false)
+        delete next.current.restoredFrom
+        const saved=this.saveProduct(s,next)
+        finish('已读取 v'+next.current.revision,'报告结构通过','partial')
+        return saved
+      } catch(error) {
+        finish('执行中断','待重新核对')
+        throw error
+      }
+    }
+    if (s.product) {
+      this.check(s);
+      if (action !== "product") throw Error("请在当前阶段审查成果");
+      if(s.product.current.index===0 && command==='restoreReport'){
+        const next=changeStage(s.product,{token,command,index})
+        const file=reportPath(s.projectFolder,'需求分析',next.current.revision)
+        if(!existsSync(file))writeFileSync(file,next.current.brief,{flag:'wx'})
+        else if(lstatSync(file).isSymbolicLink() || readFileSync(file,'utf8')!==next.current.brief)
+          throw Error('同名版本已存在，请先核对文档')
+        return this.saveProduct(s,next)
+      }
+      if(s.product.current.index===0 && ['submit','propose'].includes(command))throw Error('请通过需求分析报告提交审查')
+      if (s.product.current.index===1 && command==='submit') throw Error('原理图需现场回读后送审')
+      if (s.product.current.index===2 && command==='submit') throw Error('原理图仿真需复算后送审')
+      const next=changeStage(s.product,{token,command,content,index})
+      return this.saveProduct(s,next.current.index!==s.product.current.index
+        ? withIntensity(next,intensity) : next);
+    }
     if (
       action === "save" &&
       !s.running &&

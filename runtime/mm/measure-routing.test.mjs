@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {measureRouting} from "../../resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs";
+import {measureRouting} from "../../resources/easyeda/skills/makermind-pcb/scripts/measure-routing.mjs";
 
 const track=(net,x1,y1,x2,y2,layer=1,width=.2)=>({net,layer,width,x1,y1,x2,y2});
 const pad=(net,x,y,layer=1)=>({ref:net+x,pin:1,net,x,y,layer});

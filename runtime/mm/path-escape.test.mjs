@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {findPath} from './path-search.mjs'
-import {padContact} from '../../resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs'
+import {padContact} from '../../resources/easyeda/skills/makermind-pcb/scripts/measure-routing.mjs'
 
 const rules={layers:2,minWidth:.254,minClearance:.254,maxDiagonalMm:3}
 const pad=(ref,pin,x,y,net='A')=>({ref,pin,x,y,net,layer:1,shape:'rect',width:.6,height:.6})

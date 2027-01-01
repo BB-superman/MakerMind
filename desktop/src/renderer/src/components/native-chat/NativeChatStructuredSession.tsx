@@ -1,3 +1,4 @@
+import { TurnFeed } from './makermind/ProductFlow'
 import { isMakerMindDesktop } from '@/lib/makermind-product-policy'
 import { useNativeChatStructuredSessionController } from './use-native-chat-structured-session-controller'
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
@@ -73,6 +74,29 @@ import {
   NativeChatWorkerApprovalTimeline,
   nativeChatWorkerApprovalParty
 } from './worker-approvals/NativeChatWorkerApprovals'
+
+import { useEffect as useFolderEffect, useState as useFolderState } from 'react'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import { visibleRequest } from '@/lib/makermind-prepare-message'
+import { toast } from 'sonner'
+
+type FolderMessage = {id:string;role:'user'|'assistant';text:string}
+
+function useFolderHistory(workspaceId:string|null|undefined, sessionId:string, visible:boolean) {
+  const path = useAppStoreKey('folderWorkspaces', folders =>
+    folders.find(folder => folderWorkspaceKey(folder.id) === workspaceId)?.folderPath)
+  const [saved,setSaved] = useFolderState<{sessionId:string; messages:FolderMessage[]}>()
+  useFolderEffect(() => {
+    if (!visible || !path || !window.makerMind) return
+    let live = true
+    void window.makerMind('project-chat',{action:'restore',path,sessionId}).then(record => {
+      if (live) setSaved({sessionId,messages:record?.messages ?? []})
+    }).catch(error => { if (live) toast.error(String(error)) })
+    return () => { live = false }
+  },[path,sessionId,visible])
+  return saved?.sessionId === sessionId ? saved.messages : []
+}
 
 export function NativeChatStructuredSession(props: Omit<NativeChatStructuredViewProps, 'mode'>) {
   const { ownerWorktreeId, turnBot, bot: chatBot } = useBotChatOwner(props)
@@ -156,7 +180,10 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     (prompt === null || promptsUnanswerable) && readFailure?.final !== true && !botServerDown
   // An owned prompt keeps its card; otherwise a missing program leaves the composer disabled.
   const sessionActive = hostExecution.phase === 'ready' || controller.turnId !== null
-  const welcome = isMakerMindDesktop() && composerShown && viewState.kind === 'empty' &&
+  const history = useFolderHistory(ownerWorktreeId,props.sessionId,props.isVisible)
+  const nativeIds = history.length ? new Set(session.messages.map(row=>row.id)) : null
+  const recovered = history.filter(row=>!nativeIds?.has(row.id))
+  const welcome = !recovered.length && isMakerMindDesktop() && composerShown && viewState.kind === 'empty' &&
     session.messages.length === 0 && !controller.isWorking && !prompt && !readFailure
   const installLayout = viewState.kind === 'empty' ? 'hero' : 'strip'
   const hidePreWorkSwitchUi = isPreWorkEmptyStructuredChat(historyPhase, viewState, controller)
@@ -259,6 +286,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
       <NativeChatSlackMirrorContext.Provider value={slackMirror}>
         <NativeChatSurface data-mm-welcome={welcome ? '' : undefined} surface={surface} working={controller.isWorking} className="relative">
+          <TurnFeed.Provider value={{scope:'agent-session:'+props.sessionId,messages:session.messages,transport,agent:activeAgent,
+            working:controller.isWorking,activity:controller.turnActivity,stop:bot.stopControls.composer.onStop}}>
           <NativeChatSubagentSheetLayer {...subagents.layer}>
             {nativeChatPaneHeader(
               activeProps,
@@ -268,6 +297,18 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
             )}
             <NativeChatWorkerAutoCloseBanner pane={activeProps} />
             <NativeChatDockTranscript>
+              {recovered.length > 0 && ['ready','empty'].includes(viewState.kind) && (
+                <details open={!session.messages.length} className="min-h-0 overflow-auto px-5 py-2 text-sm">
+                  <summary className="cursor-pointer text-muted-foreground">项目历史对话 · {recovered.length} 条</summary>
+                  {recovered.map(row=>(
+                    <div key={row.id} className="mx-auto my-4 max-w-3xl whitespace-pre-wrap break-words">
+                      <strong className="mb-1 block">{row.role==='user'?'你':'MakerMind'}</strong>
+                      {visibleRequest(row.text)}
+                    </div>
+                  ))}
+                </details>
+              )}
+              {!(recovered.length && viewState.kind==='empty') && (
               <NativeChatWorkerChipHost chip={subagents.chip}>
                 <NativeChatContextClearFade
                   clearing={controller.contextClear.clearing && viewState.kind !== 'error'}
@@ -334,6 +375,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   )}
                 </NativeChatContextClearFade>
               </NativeChatWorkerChipHost>
+              )}
             </NativeChatDockTranscript>
             <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
               {subagents.dock}
@@ -398,6 +440,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
               />
             </NativeChatUsageLimitActionsProvider>
           </NativeChatSubagentSheetLayer>
+          </TurnFeed.Provider>
           {handOff.dialog}
           <NativeChatRewindDialogHost controller={controller.rewind.dialogController} />
         </NativeChatSurface>

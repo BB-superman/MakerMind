@@ -3,7 +3,8 @@ import { toast } from 'sonner'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import './home.css'
-import { DesignProvider, StageBar } from './DesignActivity'
+import { ProductFlow, StageNav, StageWorkspace } from './ProductFlow'
+import { DesignProvider } from './DesignActivity'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeftRight, PanelLeftOpen, PanelRightOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -20,6 +21,7 @@ import {
   useMakerMindWorkbenchLayout
 } from '@/lib/makermind-workbench-layout'
 
+import { DocumentPreview } from './DocumentPreview'
 export function MakerMindWorkbench({
   reserveHeaderSpace = false,
   chat,
@@ -125,6 +127,7 @@ export function MakerMindWorkbench({
 
   return (
     <DesignProvider narrow={availableWidth > 0 && availableWidth < 900}>
+      <ProductFlow project={project}>
       <div
         ref={rootRef}
         data-maker-mind-workbench={project ? 'project' : 'chat'}
@@ -132,7 +135,7 @@ export function MakerMindWorkbench({
       >
         {project && (
           <div className="absolute inset-x-0 top-0 z-40 flex h-9 items-center gap-1 border-b bg-background px-2">
-            <StageBar />
+            <StageNav />
             {!overlay && showDesign && showChat && (
               <Button
                 size="icon-xs"
@@ -184,6 +187,7 @@ export function MakerMindWorkbench({
                 : undefined
           }
         >
+          <StageWorkspace>
           <MakerMindDesignWorkspace
             onDesignChange={setProject}
             reserveHeaderSpace={reserveHeaderSpace}
@@ -197,6 +201,7 @@ export function MakerMindWorkbench({
             }
             onCollapse={() => updateMakerMindWorkbenchLayout({ designOpen: false, chatOpen: true })}
           />
+          </StageWorkspace>
         </div>
         {showDesign && showChat && !overlay ? (
           <div
@@ -279,6 +284,8 @@ export function MakerMindWorkbench({
           </div>
         </TerminalWorkbenchContainer>
       </div>
+      <DocumentPreview/>
+      </ProductFlow>
     </DesignProvider>
   )
 }

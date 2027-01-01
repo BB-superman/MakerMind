@@ -1,8 +1,9 @@
+import { packages } from './skill-catalog.mjs'
 import {shelfPack} from './placement-community.mjs'
 import {skillsDirectory} from './skills.mjs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-const {measurePlacement,edgeOverhang}=await import(pathToFileURL(join(skillsDirectory(),'makermind-hardware/scripts/measure-placement.mjs')))
+const {measurePlacement,edgeOverhang}=await import(pathToFileURL(join(skillsDirectory(),packages.geometry, 'scripts/measure-placement.mjs')))
 
 const eps=1e-8
 const positive=v=>Number.isFinite(v) && v>0

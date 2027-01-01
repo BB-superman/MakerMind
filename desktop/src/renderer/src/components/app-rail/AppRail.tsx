@@ -305,7 +305,6 @@ export function AppRail({
   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)
   const customizeRows: AppRailCustomizeRow[] = isMakerMindChatOnly()
     ? pages
-        .slice(1)
         .map(({ id, label, icon: Icon }) => ({
           id,
           label,

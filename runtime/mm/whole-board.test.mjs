@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {compareRoutes,measureRoutes} from "../../resources/easyeda/skills/makermind-hardware/scripts/whole-board.mjs";
+import {compareRoutes,measureRoutes} from "../../resources/easyeda/skills/makermind-pcb/scripts/whole-board.mjs";
 const copper=measureRoutes('{"type":"LINE"}||{"netName":"A","layerId":2,"startX":0,"startY":0,"endX":300,"endY":400,"width":10}|');
 const report={quality:{blockers:[],reviewCount:0},scope:{fingerprint:"x",nets:["A"],parts:2,pins:2,pads:2},inputRecorded:true,
   copper,counts:{pads:2,tracks:1,vias:0,pours:0},placement:{components:2,pads:2,placementMatches:true},
@@ -21,7 +21,7 @@ test("different baselines cannot compete",()=>{
   assert.throws(()=>compareRoutes([{report},{report:{...report,scope:{fingerprint:"y"}}}]),/Different/);
 });
 
-import {edgeGap,reviewCopper} from "../../resources/easyeda/skills/makermind-hardware/scripts/copper-review.mjs";
+import {edgeGap,reviewCopper} from "../../resources/easyeda/skills/makermind-pcb/scripts/copper-review.mjs";
 test("round track ends, crossings, layer filtering and six mil boundary",()=>{
   const a={a:[0,0],b:[10,0],width:4};
   assert.equal(edgeGap(a,{a:[5,-2],b:[5,2],width:6}),-5);
@@ -46,7 +46,7 @@ test("embedded rect rotation explains a discrepancy without clearing the origina
   assert.equal(result.lowerMm,16*0.0254);
 });
 
-import {climateUsb} from "../../resources/easyeda/skills/makermind-hardware/scripts/whole-board.mjs";
+import {climateUsb} from "../../resources/easyeda/skills/makermind-pcb/scripts/whole-board.mjs";
 test("opposite USB imbalances across series resistors cannot cancel the warning",()=>{
   const leg=(mm,vias)=>({tracks:1,mm,vias});
   const byNet={DP:leg(10,2),DN:leg(8,0),USB_DP:leg(2,0),USB_DM:leg(4,2)};

@@ -1,4 +1,4 @@
-import {boardQuality} from "../../resources/easyeda/skills/makermind-hardware/scripts/board-quality.mjs";
+import {boardQuality} from "../../resources/easyeda/skills/makermind-pcb/scripts/board-quality.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 const line=(x1,y1,x2,y2,net="A",layer=1)=>({x1,y1,x2,y2,net,layer});

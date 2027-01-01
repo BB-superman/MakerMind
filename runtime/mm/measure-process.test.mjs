@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {measureProcess} from '../../resources/easyeda/skills/makermind-hardware/scripts/measure-process.mjs';
+import {measureProcess} from '../../resources/easyeda/skills/makermind-pcb/scripts/measure-process.mjs';
 
 function example() {
   const parts = [2,12].map((x,i)=>({ref:'U'+i,x,y:4,width:2,height:3,layer:1,angle:0}));

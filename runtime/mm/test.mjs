@@ -1686,7 +1686,7 @@ test('BlockService composes official recipes into a candidate and validates rena
    ],
   })
   assert.equal(result.modules.length,2)
-  assert.equal(result.modules[0].blockId,'easyeda-eprj3-skill.rc-lowpass')
+  assert.equal(result.modules[0].blockId,'makermind-engine.rc-lowpass')
   assert.equal(result.modules[0].blockSha256.length,64)
   assert.equal(result.modules[0].license,'MIT')
   assert.equal(result.modules[1].renames.R1,'R1_2')
@@ -2018,11 +2018,9 @@ test('gateway asks before sending MakerMind reference context to an external mod
  assert.equal(fetchCalls,0)
  assert.match(confirmDetail,/R1：当前值=10k/)
 })
-test('wish generation builds an official recipe with canonical schematic fanout and geometry-grounded PCB routing',async()=>{
+test('wish generation preserves the draft when ground entry is unverified',async()=>{
  const root=await mkdtemp(join(tmpdir(),'mm-wish-'))
  try{
-  const fixture=JSON.parse(readFileSync(join(process.cwd(),'resources','easyeda','skills','easyeda-eprj3-skill','test','fixtures','ai-resistor-link.json'),'utf8'))
-  fixture.parts[0].value='10k';fixture.parts[1].value='20k'
   const opened=[],closed=[],events=[]
   let openedProject
   let currentPath='',modelCalls=0
@@ -2047,19 +2045,7 @@ test('wish generation builds an official recipe with canonical schematic fanout 
       pcb:{place:{J1:[150,250,0],R1:[450,250,0],D1:[750,250,0]}}
      })+'\n```'
     }
-    assert.match(messages[0].content,/Routing Geometry/)
-    assert.match(messages[0].content,/420\.34/)
-    assert.match(messages[0].content,/781\.1/)
-    return '```json\n'+JSON.stringify({pcb:{
-     tracks:[
-      {net:'+5V',layer:1,width:12,points:[[100,250],[100,350],[420.34,350],[420.34,250]]},
-      {net:'LED_A',layer:1,width:12,points:[[479.66,250],[479.66,150],[781.1,150],[781.1,250]]},
-      {net:'GND',layer:1,width:16,points:[[200,250],[200,220]]},
-      {net:'GND',layer:2,width:16,points:[[200,220],[718.9,220]]},
-      {net:'GND',layer:1,width:16,points:[[718.9,220],[718.9,250]]},
-     ],
-     vias:[{net:'GND',at:[200,220],diameter:26,drill:12},{net:'GND',at:[718.9,220],diameter:26,drill:12}],
-    }})+'\n```'
+    assert.fail('Unverified ground must stop before model routing')
    },
    notify:payload=>events.push(payload),
    onProjectOpened:project=>{openedProject=project},
@@ -2069,36 +2055,21 @@ test('wish generation builds an official recipe with canonical schematic fanout 
   assert.equal(draft.draft,true)
   assert.equal(draft.path,currentPath)
   assert.equal(existsSync(join(draft.path,'.makermind-wish.json')),true)
-  const result=await service.generate({},'做一个 USB 供电的串联双电阻回路')
-  assert.equal(result.status,'generated')
-  assert.equal(result.summary.parts,3)
-  assert.equal(result.summary.routed,true)
-  assert.equal(result.summary.attempts,3)
-  assert.equal(result.summary.planAttempts,2)
-  assert.equal(result.summary.routeAttempts,1)
-  assert.equal(result.summary.recipe,'led-indicator')
-  assert.equal(result.summary.schematicStyle,'module-box-net-fanout')
-  assert.equal(modelCalls,3)
-  assert.equal(result.summary.schematic.segments,6)
-  assert.equal(result.summary.schematic.flags,4)
-  assert.equal(result.summary.schematic.ports,2)
-  assert.equal(result.summary.tracks,9)
-  assert.equal(result.summary.vias,2)
-  assert.equal(result.summary.audit.lintScore,100)
-  assert.ok(result.summary.audit.drcScore >= 90)
-  assert.deepEqual(result.summary.valueReadback.map(item=>[item.ref,item.value]),[['R1','1k'],['D1','RED']])
-  assert.equal(result.summary.components.find(item=>item.ref==='R1').value,'1k')
-  assert.equal(result.summary.components.find(item=>item.ref==='D1').value,'RED')
-  assert.deepEqual(result.summary.gates,{format:true,erc:true,intent:true,layout:true,drc:true,designAudit:true,schematicPcbNetlist:true})
-  assert.deepEqual([...closed].sort(),['draft-session','stale-session'])
-  const finalPath=currentPath
-  assert.notEqual(finalPath,draft.path)
-  assert.deepEqual(opened,[draft.path,finalPath])
-  assert.equal(openedProject.path,finalPath)
-  assert.equal(openedProject.previousPath,draft.path)
-  assert.equal(existsSync(join(finalPath,'桌面测试板.eprj3')),true)
-  assert.equal(JSON.parse(readFileSync(join(draft.path,'.makermind-wish.json'),'utf8')).state,'published')
-  assert.equal(events.at(-1).stage,'generated')
+  const marker=join(draft.path,'.makermind-wish.json')
+  const original=readFileSync(marker,'utf8')
+  await assert.rejects(service.generate({},'做一个 USB 供电的串联双电阻回路'),error=>{
+    assert.equal(error.code,'MM_PCB_DIAGNOSTIC')
+    assert.ok(error.pcbLoop.pending.includes('GND 入口未验证'))
+    assert.equal(error.pcbLoop.nativeVerified,false)
+    assert.ok(existsSync(error.pcbLoop.report))
+    return true
+  })
+  assert.equal(modelCalls,2)
+  assert.deepEqual(opened,[draft.path])
+  assert.deepEqual(closed,[])
+  assert.equal(openedProject.path,draft.path)
+  assert.equal(readFileSync(marker,'utf8'),original)
+  assert.equal(service.pending.size,0)
   const again=await new WishService({
    root:join(root,'wish-projects'),
    editor:{openProject:async path=>{currentPath=path;opened.push(path);return {path}},closeSession:async id=>{closed.push(id)},currentPath:()=>currentPath,sessionId:()=> 'draft-session-2'},

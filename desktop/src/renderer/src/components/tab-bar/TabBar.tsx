@@ -1,4 +1,6 @@
 import React, { useCallback, useMemo } from 'react'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { useTabStripOverflowNavigation } from './strip/tab-strip-overflow-navigation'
 import { useTabStripDragScrollHandlers } from './strip/tab-strip-drag-scroll'
 import type { TabBarProps } from './tab-bar-props'
@@ -61,6 +63,9 @@ function useTabBarSurfaceRef(
 function TabBarInner(props: TabBarProps): React.JSX.Element {
   const t = useTranslate()
   const { worktreeId, groupId, onPinFile } = props
+  const singleChat = useAppStoreKey('folderWorkspaces', folders =>
+    !!window.makerMind && folders.some(folder => folderWorkspaceKey(folder.id) === worktreeId &&
+      folder.folderPath?.replaceAll('\\','/').includes('/MakerMind工程/')))
   const runtime = useTabBarRuntimeModel({ worktreeId, groupId })
   const botGroup = useBotGroupForWorkspace(worktreeId)
   useSharedBotHosts()
@@ -182,6 +187,7 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
       props,
       runtime,
       createMenu,
+      singleChat,
       itemProjection,
       strip: resolveRenderedTabStrip({
         itemProjection,

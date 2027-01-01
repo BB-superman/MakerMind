@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {canonicalSchematic} from "./wish.mjs";
-import {physicalWireIslands,wirePointOnSegment} from "../../resources/easyeda/skills/makermind-hardware/scripts/easyeda-topology.mjs";
+import {physicalWireIslands,wirePointOnSegment} from "../../resources/easyeda/skills/makermind-pcb/scripts/easyeda-topology.mjs";
 
 const sheet=pins=>canonicalSchematic({parts:[{id:"U",ic:"native"}]},
   {parts:[{ref:"U",pins:pins.map(([net,x,y,rotation=180],i)=>({net,num:i+1,sheetAt:[x,y],rotation}))}]});

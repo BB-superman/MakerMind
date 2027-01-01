@@ -1,0 +1,4 @@
+interface:
+  display_name: "MakerMind 原理图仿真"
+  short_description: "从实际网表提取阻容，运行 ngspice 局部瞬态仿真并展示波形"
+  default_prompt: "使用 $makermind-simulation 核实本项目的电源和接口时序。"

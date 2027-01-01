@@ -52,7 +52,7 @@ export function MakerMindDesignTree({
     <div
       role="tree"
       aria-label="板子、原理图和 PCB"
-      className="ml-3 mt-1 grid gap-0.5 border-l border-sidebar-border pl-2 text-xs"
+      className="ml-1 grid gap-0.5 border-l border-sidebar-border pl-2 text-xs"
     >
       {boards.map((board) => {
         const boardCollapsed = collapsedBoards.has(board.id)
@@ -61,7 +61,7 @@ export function MakerMindDesignTree({
             key={board.id}
             role="treeitem"
             aria-expanded={!boardCollapsed}
-            className="grid gap-0.5"
+            className="grid min-w-0 gap-0.5"
           >
             <div className="flex min-h-7 items-center rounded hover:bg-accent/45">
               <button
@@ -93,7 +93,7 @@ export function MakerMindDesignTree({
             </div>
 
             {!boardCollapsed ? (
-              <div role="group" className="ml-2 grid gap-0.5 border-l border-sidebar-border pl-2">
+              <div role="group" className="ml-1 grid gap-0.5 border-l border-sidebar-border pl-1">
                 {board.schematic ? (
                   <>
                     <div className="flex min-h-7 items-center gap-1 rounded hover:bg-accent/45">
@@ -138,21 +138,18 @@ export function MakerMindDesignTree({
                       <button
                         type="button"
                         className="flex min-w-0 flex-1 items-center gap-1.5 py-1 text-left"
-                        disabled={Boolean(busyId)}
-                        onClick={() => {
-                          const first = board.schematic?.pages[0]
-                          if (first) onOpen(first.id)
-                        }}
+                        aria-expanded={!collapsedSchematics.has(board.schematic.id)}
+                        onClick={() => toggle(board.schematic!.id, setCollapsedSchematics)}
                       >
                         <FileText className="size-3.5 shrink-0 text-sky-500" />
-                        <span className="min-w-0 flex-1 truncate">{board.schematic.name}</span>
+                        <span className="min-w-0 flex-1 truncate">{board.schematic.name === board.name ? '原理图' : board.schematic.name}</span>
                         {busyId && board.schematic.pages.some((page) => page.id === busyId) ? (
                           <LoaderCircle className="size-3 animate-spin text-muted-foreground" />
                         ) : null}
                       </button>
                     </div>
                     {!collapsedSchematics.has(board.schematic.id) ? (
-                      <div role="group" className="ml-4 grid gap-0.5">
+                      <div role="group" className="ml-2 grid gap-0.5">
                         {board.schematic.pages.map((page) => {
                           const active = currentDocument?.id === page.id
                           return (

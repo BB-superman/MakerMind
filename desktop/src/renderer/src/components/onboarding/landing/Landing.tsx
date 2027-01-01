@@ -3,7 +3,9 @@ import { useProductDraft } from './use-product-draft'
 import { updateMakerMindWorkbenchLayout } from '@/lib/makermind-workbench-layout'
 import { startThread } from '@/components/sidebar/threads/start-thread'
 import { Button } from '@/components/ui/button'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { DesignModelPicker, useDesignLaunch } from '@/components/agent/DesignModelPicker'
+import { appStoreActions } from '@/store/actions'
 import { ArrowUp, FolderOpen, Plus } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { LANDING_ACTION_BUTTON_CLASS, LandingBrand } from './landing-layout'
@@ -47,6 +49,28 @@ export default function Landing(): React.JSX.Element {
   const { text, setText, transferred } = useProductDraft()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [models, setModels] = useState<Parameters<typeof useDesignLaunch>[0]>([])
+  const launch = useDesignLaunch(models)
+  useEffect(() => {
+    let revision = 0
+    const refresh = async () => {
+      const request = ++revision
+      try {
+        const status = await window.makerMind?.('status')
+        if (request === revision) setModels(status?.models ?? [])
+      } catch (cause) {
+        if (request === revision) setError(String(cause))
+      }
+    }
+    void refresh()
+    window.addEventListener('mm:models-changed', refresh)
+    window.addEventListener('focus', refresh)
+    return () => {
+      revision++
+      window.removeEventListener('mm:models-changed', refresh)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
   return (
     <div data-mm-landing="" className="absolute inset-0 @container flex flex-col overflow-auto bg-background px-4 py-12">
       <div className="mx-auto my-auto flex w-full max-w-2xl flex-col items-center gap-5">
@@ -60,7 +84,7 @@ export default function Landing(): React.JSX.Element {
             setError('')
             try {
               updateMakerMindWorkbenchLayout({ chatOpen: true })
-              await startThread(null, () => false, text.trim())
+              await startThread(null, () => false, text.trim(), launch.agent, 'chat', launch.sessionOptions)
               transferred(text)
             } catch (cause) {
               setError(String(cause))
@@ -89,8 +113,12 @@ export default function Landing(): React.JSX.Element {
               }
             }}
           />
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <QuickAgentPicker disabled={busy} />
+            <DesignModelPicker launch={launch} disabled={busy} configure={() => {
+              appStoreActions.openSettingsTarget({ pane: 'accounts', repoId: null })
+              appStoreActions.openSettingsPage()
+            }} />
             <span className="hidden flex-1 text-xs text-muted-foreground @md:block">
               Enter 发送 · Shift + Enter 换行
             </span>

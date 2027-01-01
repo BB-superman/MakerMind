@@ -17,6 +17,7 @@ import { NativeChatDockedTaskList } from './tools/tasks/NativeChatDockedTaskList
 import { useNativeChatTurnStatus } from './conversation/turns/use-native-chat-turn-status'
 import { useNativeChatTranscriptThinking } from './conversation/turns/use-native-chat-transcript-thinking'
 import { NativeChatAwaitingInputRow } from './prompts/NativeChatAwaitingInputRow'
+import { useProductTranscript } from './makermind/ProductFlow'
 import { NativeChatTurnActivityLine } from './messages/reasoning/NativeChatTurnActivityLine'
 import {
   NativeChatSwitchingAccountsLine,
@@ -105,12 +106,13 @@ export function NativeChatMessageList({
     sourceKey: `${session.agent}:${session.sessionId}`
   })
 
-  const { messages: conversation, subagentRows } = useNativeChatTranscriptProjection(
+  const { messages: projected, subagentRows } = useNativeChatTranscriptProjection(
     session,
     journalItems,
     journalSubmissions,
     latestTurn
   )
+  const {conversation,compact} = useProductTranscript(projected)
   const scope = useNativeChatSubagentScope({
     view: subagentView,
     conversation,
@@ -379,7 +381,7 @@ export function NativeChatMessageList({
                     isFollowingEnd={transcriptScroll.isFollowingEnd}
                     newRowsMarker={newRows.marker}
                   />
-                  {liveLine ? (
+                  {liveLine && !compact ? (
                     <NativeChatTurnActivityLine line={liveLine} context={rowContext} />
                   ) : tailRow === 'awaiting-input' ? (
                     <NativeChatAwaitingInputRow subject={null} pending />

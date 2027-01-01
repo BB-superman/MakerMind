@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { navigate } from './mm-navigation'
+import { RequirementsPanel } from './RequirementsPanel'
 
 type Step = {
   taskId: string
@@ -84,7 +85,7 @@ export function DevelopmentPlan({ scope, disabled }: { scope?: string; disabled?
       <p>人工验收要求 · {plan.acceptance || '尚未添加'}</p>
       <Input aria-label="验收要求" value={value} onChange={e => setValue(e.target.value)} />
       <Button disabled={running || !value.trim()} size="sm" variant="outline" onClick={() => command('acceptance')}>保存验收要求</Button>
-      <Button size="sm" variant="ghost" onClick={() => navigate('mmRequirements')}>修改需求</Button>
+      <details><summary>修改需求</summary><RequirementsPanel revision={0} /></details>
     </>}
     {!disabled && <div className="flex flex-wrap gap-1">
       {running ? <Button size="sm" onClick={() => command('pause')}>暂停</Button> :

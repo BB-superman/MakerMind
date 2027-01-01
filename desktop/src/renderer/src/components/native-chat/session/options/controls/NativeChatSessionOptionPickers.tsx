@@ -1,3 +1,8 @@
+import { DesignModelPicker, useDesignLaunch } from '@/components/agent/DesignModelPicker'
+import { quickAgents, type QuickAgent } from '@/lib/makermind-quick-agent'
+import { agentPickerSessionOptions } from '../../../../../../../shared/agent-launch/choices/agent-launch-choices'
+import { appStoreActions } from '@/store/actions'
+import { toast } from 'sonner'
 import { memo, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent } from '@/components/ui/popover'
@@ -55,13 +60,49 @@ export type NativeChatSessionOptionPickersProps = {
   defaultOpen?: boolean
 }
 
-/** MakerMind keeps models in this picker and never exposes upstream coding-agent switching. */
+function PendingAgentModel({ agent, control }: { agent: QuickAgent; control: NativeChatHarnessSwitchControl }) {
+  const [models, setModels] = useState<Parameters<typeof useDesignLaunch>[0]>([])
+  const launch = useDesignLaunch(models, agent)
+  useEffect(() => {
+    if (agent !== 'pi') return
+    const refresh = () => {
+      void window.makerMind?.('status').then(info => setModels(info.models ?? []))
+        .catch(error => toast.error(String(error)))
+    }
+    refresh()
+    window.addEventListener('mm:models-changed', refresh)
+    return () => window.removeEventListener('mm:models-changed', refresh)
+  }, [agent])
+  const options = control.pickedTargetSelection?.options
+  return <DesignModelPicker
+    disabled={control.switching}
+    configure={() => {
+      appStoreActions.openSettingsTarget({ pane: 'accounts', repoId: null })
+      appStoreActions.openSettingsPage()
+    }}
+    launch={{
+      ...launch,
+      choices: { model: options?.model, options: options?.effort ? { effort: options.effort } : undefined },
+      change: next => {
+        const updated = { ...options }
+        delete updated.model
+        delete updated.effort
+        Object.assign(updated, agentPickerSessionOptions(next ?? {}))
+        const label = launch.rows.find(row => row.id === next?.model)?.label
+        void control.switchTo(agent, updated, label).then(saved => {
+          if (!saved) toast.error('未能保存模型选择')
+        }).catch(error => toast.error(String(error)))
+      }
+    }}
+  />
+}
+
 export function resolveSessionOptionHarnessSwitch<T>(
-  makerMind: boolean,
+  _makerMind: boolean,
   providerSwitchReleased: boolean,
   harnessSwitch: T | null | undefined
 ): T | null {
-  return !makerMind && providerSwitchReleased ? (harnessSwitch ?? null) : null
+  return providerSwitchReleased ? (harnessSwitch ?? null) : null
 }
 
 /** A descriptor write in flight; its value shows until it settles. */
@@ -114,8 +155,6 @@ function SessionOptionPopover(props: {
   const t = useTranslate()
   const { model, options, pendingIds, demandModelCatalog, checkCliUpdate } = props
   // Until released, the pill and picker stay as they were before switching: no agent icon or tabs.
-  // MakerMind exposes the configured models for one selected conversation. Upstream
-  // coding-agent switching would add a second product surface and leak Pi branding.
   const makerMind = isMakerMindRuntime()
   const harnessSwitch = resolveSessionOptionHarnessSwitch(
     makerMind,
@@ -239,12 +278,12 @@ function SessionOptionPopover(props: {
     <Popover open={open} onOpenChange={(next) => setOpen(next && canOpen)}>
       <NativeChatSessionOptionPickerTrigger
         agentIcon={shownAgent}
-        compactAgentIcon={makerMind ? null : (shownAgent ?? props.agent)}
+        compactAgentIcon={shownAgent ?? props.agent}
         modelLabel={modelLabel}
         optionsLabel={optionsLabel}
         tooltipLabel={baseTooltipLabel}
         pendingSwitchHint={pendingSwitchHint}
-        accessibleName={accessibleName}
+        accessibleName={makerMind ? `智能体和模型 · ${accessibleName}` : accessibleName}
         ariaDescription={ariaDescription}
         disabled={!canOpen}
         disabledReason={harnessSwitch ? null : (modelReason ?? optionsReason)}
@@ -387,6 +426,11 @@ function NativeChatSessionOptionPickersInner({
   const [pending, setPending] = useNativeChatViewGuard('session-option-picks', NO_PENDING_PICKS)
   // Consume requests even without a usable picker so composer remounts cannot reopen them.
   useEffect(() => pickerRequest?.consume(), [pickerRequest])
+  const control = popover.harnessSwitch
+  const pendingAgent = quickAgents.find(agent => agent === control?.pickedTargetSelection?.agent)
+  if (isMakerMindRuntime() && control && pendingAgent) {
+    return <PendingAgentModel key={pendingAgent} agent={pendingAgent} control={control} />
+  }
   const reportedModel = snapshot.find((descriptor) => descriptor.category === 'model')
   if (!surface || !reportedModel) {
     return null

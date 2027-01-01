@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {findPath} from "./path-search.mjs";
-import {measureRouting} from "../../resources/easyeda/skills/makermind-hardware/scripts/measure-routing.mjs";
+import {measureRouting} from "../../resources/easyeda/skills/makermind-pcb/scripts/measure-routing.mjs";
 
 const rules={minWidth:.2,minClearance:.2,minEdgeMm:.2,maxDiagonalMm:2,layers:2,
   gridMm:.5,highSpeed:[],differentialPairs:[]};

@@ -1,3 +1,4 @@
+import { leaveMakerMindProject } from '@/lib/makermind-open-project'
 import { DesignModelPicker, useDesignLaunch } from '@/components/agent/DesignModelPicker'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
@@ -20,6 +21,7 @@ import { appStoreActions } from '@/store/actions'
 import { bindMakerMindProject } from '@/lib/makermind-open-project'
 import {
   selectProjectLayout,
+  useMakerMindWorkbenchLayout,
   updateMakerMindWorkbenchLayout as layout
 } from '@/lib/makermind-workbench-layout'
 import { MakerMindProjectPickerDialog } from '@/components/onboarding/landing/MakerMindProjectPickerDialog'
@@ -53,7 +55,7 @@ type Status = {
 type Section = '首页' | '最近' | '示例教学' | '里程碑' | '模型连接' | '连接 EDA'
 const steps = [
   ['提出产品想法', '用一句话描述产品，确认后发送给 AI。', 'chat'],
-  ['确认产品需求', '核对供电、尺寸和预算，确认立项并保存计划。', 'mmRequirements'],
+  ['确认产品需求', '核对供电、尺寸和预算，确认立项并保存计划。', 'chat'],
   ['选择硬件方案', '对照器件清单核实电压、封装和库存。', 'bom'],
   ['查看原理图', '打开原理图，定位传感器并核对供电。', 'components'],
   ['检查 PCB', '切换至 PCB，检查网络和走线。', 'nets'],
@@ -97,6 +99,7 @@ export function Studio({ children, settings }: { children: ReactNode; settings: 
   const [analysis, analyze] = useState(false)
   const { text, setText, choose, transferred } = useProductDraft()
   const input = useRef<HTMLTextAreaElement>(null)
+  const workbench = useMakerMindWorkbenchLayout()
   const visible = home && !settings
   function guide(value: string) {
     localStorage.setItem(welcomeKey, value)
@@ -108,6 +111,29 @@ export function Studio({ children, settings }: { children: ReactNode; settings: 
     setHome(true)
     fail('')
   }
+  useEffect(() => {
+    const select = (event: Event) => {
+      const action = (event as CustomEvent<string>).detail
+      if (settings) appStoreActions.closeSettingsPage()
+      if (action === '打开嘉立创工程' || action === '分析已有工程') {
+        pick(action === '分析已有工程' ? 'analysis' : 'open')
+      } else if (action === '新建空白工程') {
+        setCreate(true)
+      } else {
+        appStoreActions.setSidebarOpen(false)
+        if (action === '新建设计') {
+          go()
+          setDraft(true)
+        } else if (action === '最近工程') {
+          go('最近')
+        } else if (action === '模型连接' || action === '连接 EDA' || action === '里程碑') {
+          go(action)
+        }
+      }
+    }
+    window.addEventListener('mm:project-menu', select)
+    return () => window.removeEventListener('mm:project-menu', select)
+  }, [settings])
   function enter() {
     setHome(false)
     setResume(true)
@@ -181,7 +207,18 @@ export function Studio({ children, settings }: { children: ReactNode; settings: 
       appStoreActions.setSidebarOpen(false)
       go('里程碑')
     }
-    const back = () => {
+    const back = async () => {
+      try {
+        if (!await leaveMakerMindProject()) return
+      } catch (error) {
+        fail(String(error))
+        return
+      }
+      analyze(false)
+      navigate()
+      selectProjectLayout()
+      setStatus({})
+      setResume(false)
       if (settings) appStoreActions.closeSettingsPage()
       appStoreActions.setSidebarOpen(false)
       go()
@@ -332,11 +369,11 @@ export function Studio({ children, settings }: { children: ReactNode; settings: 
             <>
               <div className="ms-hero">
                 <LandingBrand busy={busy} />
-                <p>{draft ? '描述你想设计的产品' : '从一个想法开始设计'}</p>
+                <p>{draft ? '输入产品需求，开始市场调研' : '从一个想法开始设计'}</p>
               </div>
               {draft && lesson === 0 && (
                 <div className="ms-strip">
-                  第 1 / 9 步 · 编辑下方想法，再点击开始设计。
+                  第 1 / 9 步 · 编辑下方想法，再点击提交需求。
                   <Button variant="ghost" onClick={() => teach(undefined)}>
                     暂停教学
                   </Button>
@@ -345,7 +382,9 @@ export function Studio({ children, settings }: { children: ReactNode; settings: 
               {draft ? (
                 <>
                   <div className="ms-prompt">
+                    <label htmlFor="product-idea" className="text-xs font-medium">新设计 · 产品需求</label>
                     <textarea
+                      id="product-idea"
                       autoFocus
                       aria-label="产品想法"
                       onKeyDown={(e) => {
@@ -374,7 +413,7 @@ export function Studio({ children, settings }: { children: ReactNode; settings: 
                       />
                       <span className="flex-1" />
                       <Button disabled={busy} onClick={begin}>
-                        开始设计 <ArrowUp />
+                        提交需求 <ArrowUp />
                       </Button>
                     </div>
                   </div>
@@ -396,7 +435,7 @@ export function Studio({ children, settings }: { children: ReactNode; settings: 
                   </button>
                   <button className={LANDING_ACTION_BUTTON_CLASS} onClick={() => pick('open')}>
                     <FolderOpen size={14} />
-                    打开工程
+                    打开嘉立创工程
                   </button>
                   <button className={LANDING_ACTION_BUTTON_CLASS} onClick={() => pick('analysis')}>
                     <ScanSearch size={14} />
@@ -484,6 +523,19 @@ export function Studio({ children, settings }: { children: ReactNode; settings: 
   )
   const hints = (
     <>
+      {status.project && (
+        <div className="flex h-9 shrink-0 items-center gap-2 border-b px-3 text-xs">
+          <strong className="min-w-0 flex-1 truncate">{status.project}</strong>
+          {!workbench.designOpen && (
+            <Button size="xs" variant="secondary" onClick={() => layout({ designOpen: true })}>
+              打开画布
+            </Button>
+          )}
+          <Button size="xs" variant="ghost" onClick={() => window.dispatchEvent(new Event('mm:home'))}>
+            退出项目
+          </Button>
+        </div>
+      )}
       {error && <p role="alert">{error}</p>}
       {analysis && (
         <div className="ms-strip">
@@ -515,11 +567,7 @@ export function Studio({ children, settings }: { children: ReactNode; settings: 
             onClick={() =>
               current[2] === 'chat'
                 ? showChat()
-                : current[2] === 'mmRequirements'
-                  ? status.project
-                    ? (navigate('mmRequirements'), appStoreActions.setSidebarOpen(true))
-                    : showChat()
-                  : inspect(current[2])
+                : inspect(current[2])
             }
           >
             去操作
@@ -551,6 +599,7 @@ export function Studio({ children, settings }: { children: ReactNode; settings: 
       </HomeActive.Provider>
       <MakerMindProjectPickerDialog
         open={!!picker}
+        scanOnOpen={picker === 'open'}
         onOpenChange={(v) => {
           if (!v) pick(undefined)
         }}

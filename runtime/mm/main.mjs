@@ -1,4 +1,9 @@
+import { pathToFileURL } from 'node:url';
 import {sliceSettings} from "./slice-settings.mjs";
+import {settings as engineeringSettings} from './engineering-settings.mjs'
+import {projectVersions} from './project-versions.mjs'
+import {projectFolders} from "./project-folder.mjs";
+import {projectPreview} from "./project-preview.mjs";
 import {marketService} from "./market.mjs";
 import {climateActions} from "./c3-flow.mjs";
 import {extensionSkills} from "./extension-skills.mjs";
@@ -10,6 +15,8 @@ import { app, ipcMain, dialog, safeStorage, shell, webContents } from "electron"
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { randomUUID } from "node:crypto";
+import { watch } from "node:fs";
+import { createServer } from "node:net";
 import { gateway, chat, endpoint, planTools } from "./model.mjs";
 import {reference} from './tools.mjs'
 import { catalog } from "./catalog.mjs";
@@ -34,7 +41,8 @@ import { CrossDomainService } from "./cross-domain.mjs";
 import { resolveMakerMindReferences } from "./references.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
-import { inspectSkill, listSkills } from "./skills.mjs";
+import { verifyProjectCopy, documentIdentity, runDrawing } from "./engine.mjs";
+import { builtinEntry, startSkill, skillsDirectory, packages, inspectSkill, listSkills, loadSkillHistory } from "./skills.mjs";
 import { Conversations } from "./conversations.mjs";
 import { RequirementsStore, requirementProjectId, draftRequirements } from "./requirements.mjs";
 import { develop } from "./development.mjs";
@@ -42,7 +50,7 @@ import { RequirementWorkflow } from "./requirement-workflow.mjs";
 import { generateOnline, recoverOnline } from "./online-generation.mjs";
 import { lookupOnlineParts } from "./online-parts.mjs";
 import { WishService } from "./wish.mjs";
-import { batchUpdateProjects, importLocalProjects, importWorkspaceProjects, normalizeProjectPath, refreshWorkspaceProjects, rememberCurrentProject } from "./project-library.mjs";
+import { batchUpdateProjects, importLocalProjects, importWorkspaceProjects, normalizeProjectPath, rememberCurrentProject } from "./project-library.mjs";
 
 function normalizeEdaAvatar(value) {
   if (typeof value !== "string" || !value.trim()) return "";
@@ -236,6 +244,14 @@ export async function startMakerMind() {
     renameSync(file + ".tmp", file);
   };
   let projectLibrary = [];
+  const folders=projectFolders(join(app.getPath("documents"),"MakerMind工程"),()=>projectLibrary);
+  function managedProject(uuid,path){
+    const entry=projectLibrary.find(p=>path ? normalizeProjectPath(p.localPath)===normalizeProjectPath(path) : uuid && p.edaProjectUuid===uuid);
+    if(!entry)throw Error("未找到工程记录，请刷新工程库");
+    const workspacePath=folders.ensure(entry);
+    persistProjectLibrary();
+    return workspacePath;
+  }
   try {
     if (existsSync(projectLibraryFile)) {
       const loaded = JSON.parse(readFileSync(projectLibraryFile, "utf8"));
@@ -253,17 +269,6 @@ export async function startMakerMind() {
     mkdirSync(folder, { recursive: true });
     writeFileSync(projectLibraryFile + ".tmp", JSON.stringify({ version: 1, projects: projectLibrary }, null, 2));
     renameSync(projectLibraryFile + ".tmp", projectLibraryFile);
-  };
-  let workspaceSync = { count: 0, syncedAt: 0, error: "" };
-  const syncAllWorkspaceProjects = (listed) => {
-    const projects = Array.isArray(listed?.projects) ? listed.projects : [];
-    const result = importWorkspaceProjects(projectLibrary, projects);
-    if (result.summary.imported > 0 || result.summary.updated > 0) {
-      projectLibrary = result.projects;
-      persistProjectLibrary();
-    }
-    workspaceSync = { count: projects.length, syncedAt: Date.now(), error: "" };
-    return result.summary;
   };
   const syncCurrentProjectToLibrary = (previousPath = "", draft) => {
     const status = eda.status();
@@ -357,13 +362,15 @@ export async function startMakerMind() {
     },
   });
   const libraryPayload = () => ({
-    projects: projectLibrary.map((entry) => ({
+    // Legacy account scans added unopened rows without a managed folder.
+    projects: projectLibrary.filter(entry => entry.source !== 'workspace' ||
+      entry.workspacePath || entry.lastOpenedAt || entry.pinned || entry.alias || entry.chatWorkspaceId
+    ).map((entry) => ({
       ...entry,
-      draft: entry.draft === true || isDraftProjectPath(entry.localPath),
+      draft: (entry.draft === true || isDraftProjectPath(entry.localPath)) && !hasSchematic(entry),
     })),
     currentUuid: eda.status().uuid || "",
     currentPath: eda.status().path || "",
-    workspaceSync,
   });
   async function openLibraryEntry(id) {
     const entry = projectLibrary.find((item) => item.id === id);
@@ -399,21 +406,15 @@ export async function startMakerMind() {
           delete s.requirementDraft;
           conversations.save(s);
         }
-        workspacePath=path;
         await audit.append({type:"project.relocated",details:{projectId:entry.id}});
       } else if (entry.localPath && existsSync(entry.localPath)) {
         result = await eda.openProjectPath(entry.localPath, {
           onProgress: (progress, message) => report("opening", progress, message),
         });
-        workspacePath = entry.localPath.toLowerCase().endsWith(".eprj3")
-          ? entry.localPath
-          : dirname(entry.localPath);
       } else if (entry.edaProjectUuid) {
         result = await eda.openWorkspaceProject(entry.edaProjectUuid, {
           onProgress: (progress, message) => report("opening", progress, message),
         });
-        workspacePath = join(folder, "eda-workspaces", entry.edaProjectUuid);
-        mkdirSync(workspacePath, { recursive: true });
       } else {
         throw Error("本地工程不存在，请重新导入或移除该条目");
       }
@@ -422,6 +423,7 @@ export async function startMakerMind() {
       if (result?.name) entry.name = result.name;
       persistProjectLibrary();
       syncCurrentProjectToLibrary();
+      workspacePath=managedProject(entry.edaProjectUuid,entry.localPath);
       report("done", 100, "工程已就绪");
       return {
         ...result,
@@ -437,6 +439,8 @@ export async function startMakerMind() {
     }
   }
   const market=marketService({eda,audit});
+  loadSkillHistory(folder);
+  engineeringSettings({},folder);
   const skills = extensionSkills(join(folder,"github-skills"),{ list: listSkills, inspect: inspectSkill });
   const requirements = new RequirementsStore(join(folder, "project-metadata"));
   function metadataKey(project) {
@@ -451,7 +455,41 @@ export async function startMakerMind() {
     }
     return requirementProjectId(project,projectLibrary);
   }
+  function hasSchematic(entry) {
+    if (entry.localPath && eda.currentPath && normalizeProjectPath(entry.localPath) === normalizeProjectPath(eda.currentPath)
+        && eda.lastLive?.currentDocument?.type === 1 && eda.lastLive.components?.length) return true;
+    for (const session of conversations.sessions.values()) {
+      if (!session.path || !entry.localPath || normalizeProjectPath(session.path) !== normalizeProjectPath(entry.localPath)) continue;
+      const flow = session.product;
+      if (flow?.accepted?.[1]?.evidence?.components || (flow?.current.index === 1 && flow.current.evidence?.components)) return true;
+    }
+    return false;
+  }
+  const changePipe = String.raw`\\.\pipe\makermind-sheet-${randomUUID()}`;
+  async function checkSchematic(uuid) {
+    const evidence=await eda.verifySchematic(uuid)
+    return eda.exclusive(async()=>{
+      const host=eda.schematicHost()
+      if(host.uuid!==uuid)throw Error('工程已切换')
+      const script=join(builtinEntry('schematic'),'scripts','design.mjs')
+      const {capture,checkSheet}=await import(pathToFileURL(script).href)
+      const snapshot=await capture((code,page)=>runDrawing(host,code,page),evidence.page)
+      const report=await checkSheet(snapshot,join(folder,'schematic-reviews'),nodeExecutable)
+      if(host.session!==eda.selected || host.uuid!==eda.current?.uuid)throw Error('原理图会话变化')
+      const geometry=report.checks['geometry-check']
+      if(geometry.verticalLabels.length)throw Error('请先将竖排网络标注调整为横排')
+      return {...evidence,nc:report.nc,segments:geometry.segments,shortSegments:geometry.short.length,
+        measured:geometry.measured,report:report.file}
+    })
+  }
   const conversations = new Conversations({
+    schematicHost: () => ({...eda.schematicHost(),changePipe}),
+    reviewBoard: async () => reviewWithEvidence(await eda.projectGraph()),
+    verifySchematic: async uuid => {
+      const evidence = await checkSchematic(uuid);
+      notifySchematic(uuid);
+      return evidence;
+    },
     simulate: request => simulations.run(request),
     file: join(folder, "mm-conversations.json"),
     wish, audit,
@@ -483,6 +521,15 @@ export async function startMakerMind() {
     },
     notify: payload => broadcast("mm:wish-progress", payload),
   });
+  conversations.onProductSaved = s => {
+    folders.chat({action:'stages',path:s.projectFolder,sessionId:s.scope.slice('agent-session:'.length),product:s.product})
+    const entry=projectLibrary.find(p=>p.workspacePath===s.projectFolder)
+    const last=s.product.history?.at(-1)
+    if(entry && last?.command==='approve' && engineeringSettings().snapshot==='approval'){
+      projectVersions(folder,entry,s,null,{action:'save',projectId:entry.id,token:s.product.token,
+        label:last.before.title+' v'+last.before.revision+' 已通过'})
+    }
+  };
   mutations.requirements = path => requirements.get(metadataKey({path}));
   mutations.audit = audit;
   const requirementFlow = new RequirementWorkflow({
@@ -557,6 +604,60 @@ export async function startMakerMind() {
     }
   };
   const notifyRail = () => broadcast("mm:rail-status-changed", {});
+  let sheetWatcher, sheetTimer, watchedPath;
+  function stopWatchingSheet() {
+    clearTimeout(sheetTimer);
+    sheetWatcher?.close();
+    sheetWatcher = watchedPath = undefined;
+  }
+  function notifySchematic(uuid) {
+    if (!uuid || uuid !== eda.current?.uuid) return;
+    clearTimeout(sheetTimer);
+    sheetTimer = setTimeout(() => {
+      if (uuid !== eda.current?.uuid) return;
+      eda.resetReadCache();
+      for (const key of eda.previewCache.keys()) {
+        if (key.startsWith(uuid + '|')) eda.previewCache.delete(key);
+      }
+      broadcast('mm:schematic-changed', {uuid});
+    }, 300);
+  }
+  function watchSheet() {
+    const path = eda.currentPath;
+    if (watchedPath === path) return;
+    stopWatchingSheet();
+    if (!path || !existsSync(path)) return;
+    try {
+      const watcher = watch(path, {recursive:true, persistent:false}, (_, file) => {
+        if (eda.currentPath === path && /\.e(?:sch|pcb)2?$/i.test(file || '')) notifySchematic(eda.current?.uuid);
+      });
+      watcher.on('error', () => {
+        if (sheetWatcher === watcher) stopWatchingSheet();
+      });
+      watchedPath = path;
+      sheetWatcher = watcher;
+    } catch (error) {
+      console.warn('原理图文件监听失败', error.message);
+    }
+  }
+  app.on('before-quit', stopWatchingSheet);
+  const changes = createServer(socket => {
+    let message = '';
+    socket.setTimeout(2000, () => socket.destroy());
+    socket.on('error', () => socket.destroy());
+    socket.on('data', chunk => {
+      message += chunk;
+      if (message.length > 512) socket.destroy();
+    });
+    socket.on('end', () => {
+      let event;
+      try { event = JSON.parse(message); } catch { return; }
+      if (event?.session === eda.selected) notifySchematic(event.uuid);
+    });
+  });
+  changes.on('error', error => console.warn('后台原理图通知失败', error.message));
+  changes.listen(changePipe);
+  app.once('before-quit', () => changes.close());
   tasks.onPersist = notifyRail;
   function reviewWithEvidence(graph,trigger="user"){
     const project=conversations.current();
@@ -675,7 +776,6 @@ export async function startMakerMind() {
     }
     running = await isExecutableRunning(eda.exe);
     await eda.connect(running);
-    syncCurrentProjectToLibrary();
   }
   let startupState = {stage:"checking",progress:5,message:"正在检查嘉立创 EDA 环境",loggedIn:false,canRetry:false,canSkip:false};
   const updateStartup = patch => { startupState={...startupState,...patch}; };
@@ -691,14 +791,11 @@ export async function startMakerMind() {
       running = true;
       updateStartup({stage:"connecting",progress:45,message:"正在连接嘉立创编辑器"});
       updateStartup({stage:"account",progress:65,message:"正在恢复嘉立创账号",loggedIn:false});
-      const listed=await eda.listWorkspaceProjects({allowLoggedOut:true});
-      const account=rememberEdaAccount(listed?.account||{loggedIn:false});
+      const account=rememberEdaAccount(await eda.getAccountInfo({fresh:true}));
       if(!account?.loggedIn){
         updateStartup({stage:"needs-login",progress:65,message:"请登录嘉立创账号后继续",loggedIn:false,canSkip:true});
         return;
       }
-      updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true});
-      syncAllWorkspaceProjects(listed);
       updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",loggedIn:true,canRetry:false,canSkip:false});
     } catch(cause) {
       updateStartup({stage:"failed",message:String(cause?.message||cause),error:String(cause?.message||cause),canRetry:true,canSkip:true});
@@ -728,6 +825,103 @@ export async function startMakerMind() {
       !/^file:.*\/renderer\/index\.html(?:[?#]|$)/.test(frame.url)
     )
       throw Error("非本地工作台");
+    if(op==='engineering-settings')return engineeringSettings(args)
+    if(op==='project-versions'){
+      return eda.exclusive(async()=>{
+        const {path,uuid}=edaStatus()
+        if((path||'')!==(args.path||'') || (uuid||'')!==(args.uuid||''))throw Error('当前工程已切换')
+        const entry=projectLibrary.find(p=>path?normalizeProjectPath(p.localPath)===normalizeProjectPath(path):uuid&&p.edaProjectUuid===uuid)
+        if(!entry?.workspacePath)throw Error('请先打开已加入侧栏的工程')
+        const main=folders.chat({action:'get',path:entry.workspacePath})?.main
+        const session=main?.sessionId?conversations.sessions.get('agent-session:'+main.sessionId):null
+        if(main?.sessionId&&!session)throw Error('请先打开工程主对话')
+        const result=projectVersions(folder,entry,session,product=>conversations.saveProduct(session,product),args)
+        if(args.action==='restore'){
+          if(result.design && path){
+            eda.pathSessions.delete(path.replaceAll('\\','/').replace(/\/+$/,'').toLowerCase())
+            eda.warmSnapshots.clear()
+            await eda.openProjectPath(path,{__insideExclusive:true})
+          }
+          notifyRail()
+          notifySchematic(uuid)
+        }
+        return result
+      })
+    }
+    if(op==="project-chat"){
+      const saved=folders.chat(args);
+      if(saved && (args.action==="save" || args.action==="restore")){
+        const entry=projectLibrary.find(item=>item.workspacePath===args.path);
+        if(entry){
+          const session=conversations.state('agent-session:'+args.sessionId);
+          if(session.projectFolder && normalizeProjectPath(session.projectFolder)!==normalizeProjectPath(args.path))
+            throw Error("主对话属于其他工程");
+          const product=args.action==="restore" ? saved.product : folders.chat({...args,action:"restore"})?.product;
+          Object.assign(session,{projectFolder:args.path,path:entry.localPath||"",uuid:entry.edaProjectUuid,
+            kind:entry.draft?"draft":"existing",project:entry.name});
+          if(!session.product && product?.current && typeof product.idea==="string" &&
+             Array.isArray(product.accepted) && Array.isArray(product.history)){
+            conversations.saveProduct(session,product);
+          }else if(args.action==="save")conversations.save(session);
+        }
+      }
+      return saved;
+    }
+    if(op==="project-chat-folder"){
+      const entry=folders.chatOwner(args.sessionId);
+      return entry ? folders.deletionTarget(entry) : null;
+    }
+    if(op==="project-chat-deleted"){
+      const entry=folders.chatOwner(args.sessionId);
+      if(!entry && args.folder)throw Error("主对话绑定已改变，已保留文件夹");
+      if(!entry)return;
+      const path=entry.workspacePath;
+      folders.chat({path,action:'delete',sessionId:args.sessionId});
+      if(!args.folder)return;
+      const target=folders.deletionTarget(entry);
+      if(target.id!==args.folder.id || target.path!==args.folder.path || target.identity!==args.folder.identity)
+        throw Error("工程目录已改变，已保留文件夹");
+      const status=eda.status();
+      if((entry.localPath && normalizeProjectPath(entry.localPath)===normalizeProjectPath(status.path)) ||
+         (entry.edaProjectUuid && entry.edaProjectUuid===status.uuid))eda.leaveProject();
+      const previous=projectLibrary;
+      projectLibrary=projectLibrary.filter(item=>item!==entry);
+      try {
+        persistProjectLibrary();
+      } catch(error) {
+        projectLibrary=previous;
+        throw error;
+      }
+      try {
+        await shell.trashItem(path);
+      } catch(error) {
+        if(existsSync(path) && !projectLibrary.some(item=>item.id===entry.id)){
+          projectLibrary.push(entry);
+          persistProjectLibrary();
+        }
+        throw error;
+      } finally {
+        notifyRail();
+      }
+      return;
+    }
+    if(op==="exit-project"){
+      stopWatchingSheet();
+      eda.leaveProject();
+      notifyRail();
+      return true;
+    }
+    if(op==="project-folder"){
+      const entry=projectLibrary.find(p=>p.id===args.id);
+      if(!entry)throw Error("工程不存在");
+      const path=folders.ensure(entry);
+      persistProjectLibrary();
+      if(args.action==='list'||args.action==='view')return projectPreview(path,args.segments,args.action,shell)
+      const target = ['文档','设计','机械','固件'].includes(args.section) ? join(path,args.section) : path;
+      const error=await shell.openPath(target);
+      if(error)throw Error(error);
+      return path;
+    }
     if(op==="slice-settings")return slicer.settings(args.id);
     if (["c3-show","c3-version"].includes(op))return climate.handle(op,args);
     if (op === "carrier-version") {
@@ -796,6 +990,7 @@ export async function startMakerMind() {
     if(op==='chat-session'){
       if(args.action==="define"){
         const s=conversations.state(args.scope);
+        if(s.product)throw Error("请先完成市场调研和需求审查");
         if(args.text!==s.text)throw Error("请先保存最新需求");
         s.definition=saveDefinition(s,args.name,requirements,plans);
         s.message="产品定义与开发计划已保存，尚未创建 EDA 工程";
@@ -850,6 +1045,41 @@ export async function startMakerMind() {
     }
     if(op==="startup-skip" && startupState.stage==="environment")rememberSetup()
     if(op==="startup-state")return startupState
+    if (op === 'schematic-check') {
+      const finish=startSkill('schematic','原理图现场复核')
+      try {
+        const result=await checkSchematic(args.uuid)
+        finish('已检查 '+result.components+' 个器件','图面与原生 DRC 通过','verified')
+        return result
+      } catch(error) {
+        finish('检查失败','待复核')
+        throw error
+      }
+    }
+    if (op === 'engine-verify-copy' || op === 'engine-read') {
+      return eda.exclusive(async () => {
+        const host = {...eda.schematicHost(),changePipe};
+        if (!host.uuid || host.uuid !== args.uuid || !host.session) throw Error('请先选择目标工程');
+        const finish=startSkill('engine',op === 'engine-read' ? '读取图纸' : '核对工程副本');
+        try {
+          const result = op === 'engine-read'
+            ? await documentIdentity(host,args.kind,args.page)
+            : await verifyProjectCopy({...host,page:args.page},join(folder,'engine-revisions'),nodeExecutable,
+                join(skillsDirectory(),packages.format,'skill_zh-cn','validate-source.js'));
+          if (host.session !== eda.selected || host.uuid !== eda.current?.uuid) throw Error('工程已切换');
+          if(op==='engine-read' && eda.current.document!==result.page){
+            eda.current.document=result.page;
+            notifySchematic(host.uuid);
+          }
+          if(op==='engine-read') finish('已读取图纸','仅读取图纸','partial')
+          else finish('已保存并重开副本','副本连接一致','verified')
+          return result;
+        } catch (error) {
+          finish('操作失败','待重新核对')
+          throw error;
+        }
+      });
+    }
     if(op==="skills-list")return skills.list({ refresh: args?.refresh === true },true)
     if(op==="skill-inspect")return skills.inspect(args?.id, args?.file,true)
     if(op==="skill-import")return await skills.install(args.id)
@@ -865,13 +1095,7 @@ export async function startMakerMind() {
           updateStartup({stage:"needs-login",progress:65,message:"登录尚未完成，请重试",canRetry:true,canSkip:true})
           return
         }
-        updateStartup({stage:"workspace",progress:82,message:"正在读取嘉立创工作区",loggedIn:true})
-        try{
-          const listed=await eda.listWorkspaceProjects()
-          rememberEdaAccount(listed?.account||account)
-          syncAllWorkspaceProjects(listed)
-          updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",canRetry:false,canSkip:false})
-        }catch(cause){updateStartup({stage:"failed",message:String(cause.message||cause),error:String(cause.message||cause),canRetry:true,canSkip:true})}
+        updateStartup({stage:"ready",progress:100,message:"MakerMind 已就绪",canRetry:false,canSkip:false})
       }).catch(cause=>updateStartup({stage:"failed",message:String(cause.message||cause),error:String(cause.message||cause),canRetry:true,canSkip:true}))
       return startupState
     }
@@ -915,11 +1139,6 @@ export async function startMakerMind() {
         void eda.waitForLogin(30000).then(async(account)=>{
           if(!account?.loggedIn)return;
           rememberEdaAccount(account,{broadcast:true});
-          try{
-            const listed=await eda.listWorkspaceProjects();
-            rememberEdaAccount(listed?.account||account,{broadcast:true,extra:{workspaceSynced:true}});
-            syncAllWorkspaceProjects(listed);
-          }catch{}
         }).catch(()=>{}).finally(()=>{accountWaitInFlight=false});
       }
       return login;
@@ -959,40 +1178,54 @@ export async function startMakerMind() {
       try{
         const result=await eda.openProjectPath(projectPath,{onProgress:(progress,message)=>report("opening",progress,message)})
         running=true
+        syncCurrentProjectToLibrary()
+        const workspacePath=managedProject(result.uuid,projectPath)
         report("done",100,"工程已就绪")
-        return result
+        return {...result,workspacePath,library:libraryPayload()}
       }catch(cause){report("failed",100,String(cause?.message||cause));throw cause}
     }
     if(op==="create-project"){
       await ensureEdaExecutable(true)
       if(!eda.exe)throw Error("未检测到嘉立创 EDA 专业版。请启动客户端，或在嘉立创 EDA 页面手动选择客户端程序")
       if(args.mode==="online"){
-        const account=await eda.getAccountInfo({fresh:true});
-        if(!account?.loggedIn)throw Error("请先登录嘉立创账号，再创建全在线工程");
         const created=await eda.exclusive(()=>eda.createCloudProject(args.name));
         running=true;
         syncCurrentProjectToLibrary();
-        const workspacePath=join(folder,"eda-workspaces",created.uuid);
-        mkdirSync(workspacePath,{recursive:true});
-        return {...created,project:created.name,path:"",workspacePath,mode:"online"};
+        const workspacePath=managedProject(created.uuid);
+        return {...created,project:created.name,path:"",workspacePath,mode:"online",library:libraryPayload()};
       }
       if(args.mode!==undefined && args.mode!=="local")throw Error("未知工程模式");
-      const result=await wish.createDraft(args.name)
+      const location={id:'draft:'+randomUUID(),name:String(args.name||'').trim()};
+      if(!location.name || location.name.length>100)throw Error('请输入有效的工程名称');
+      const workspacePath=folders.ensure(location);
+      const localWish=new WishService({
+        root:join(workspacePath,'设计'),nodeExecutable,editor:wish.editor,onProjectOpened:wish.onProjectOpened
+      });
+      const result=await localWish.createDraft(location.name)
       running=true
-      return result
+      const draft=projectLibrary.find(p=>normalizeProjectPath(p.localPath)===normalizeProjectPath(result.path))
+      if(draft){
+        draft.id=location.id
+        draft.directoryName=location.directoryName
+        draft.workspacePath=workspacePath
+        draft.name=result.name
+        draft.draft=true
+      }
+      return {...result,project:result.name,workspacePath:managedProject(result.uuid,result.path),mode:"local",library:libraryPayload()}
     }
     if (op === "read") return eda.read(args.which);
     if (op === "design-structure") {
       const result = await eda.projectStructure({ fresh: args?.fresh === true });
-      if (result?.project) result.project.draft = isDraftProjectPath(result.project.path || "");
+      if (result?.project) result.project.draft = isDraftProjectPath(result.project.path || "") && !hasSchematic({localPath:result.project.path});
       return result;
     }
     if (op === "design-live") {
+      watchSheet();
       const result = await eda.liveDesign({
         fresh: args?.fresh === true,
         quality: args?.quality === "high" ? "high" : "fast",
       });
-      if (result?.project) result.project.draft = isDraftProjectPath(result.project.path || "");
+      if (result?.project) result.project.draft = !result.components?.length && isDraftProjectPath(result.project.path || "");
       return result;
     }
     if (op === "design-preview") {
@@ -1028,9 +1261,8 @@ export async function startMakerMind() {
         throw Error("嘉立创 EDA 未运行。请先启动并登录客户端，再刷新工程列表")
       }
       const listed = await eda.listWorkspaceProjects()
-      syncAllWorkspaceProjects(listed)
       if (listed.account) {
-        rememberEdaAccount(listed.account, { broadcast: true, extra: { workspaceSynced: true } });
+        rememberEdaAccount(listed.account, { broadcast: true });
       }
       return listed
     }
@@ -1042,14 +1274,13 @@ export async function startMakerMind() {
       try{
         const opened = await eda.openWorkspaceProject(args.uuid,{onProgress:(progress,message)=>report("opening",progress,message)})
         running = true
-        const workspacePath = join(folder, "eda-workspaces", opened.uuid)
-        mkdirSync(workspacePath, { recursive: true })
+        syncCurrentProjectToLibrary()
+        const workspacePath = managedProject(opened.uuid)
         report("done",100,"工程已就绪")
-        return { ...opened, path: "", workspacePath }
+        return { ...opened, path: "", workspacePath, library:libraryPayload() }
       }catch(cause){report("failed",100,String(cause?.message||cause));throw cause}
     }
     if (op === "project-library") {
-      syncCurrentProjectToLibrary();
       return libraryPayload();
     }
     if (op === "mutation:get") {
@@ -1146,6 +1377,44 @@ export async function startMakerMind() {
         taskId: args?.taskId,
         transactionId: args?.transactionId,
       });
+    }
+    if (op === "bom-quote") {
+      const uuid=eda.current?.uuid;
+      if (!uuid || uuid!==args.uuid) throw Error('请先选择工程');
+      const {quoteBom}=await import(pathToFileURL(join(builtinEntry('components'),'scripts','quote.mjs')).href);
+      const finish=startSkill('components','工程 BOM 核价');
+      try {
+        const bom=await boms.buildFromGraph(await eda.projectGraph());
+        if (bom.project?.uuid!==uuid || eda.current?.uuid!==uuid) throw Error('工程已切换');
+        const expected=new Map();
+        const items=[];
+        for (const row of bom.rows) {
+          if (!row.fittedQuantity) continue;
+          const code=row.supplierId.toUpperCase();
+          if (!/^C\d+$/.test(code) || row.identityConflict || expected.has(code)) {
+            row.quote={missing:'请核对料号和封装'};
+            continue;
+          }
+          expected.set(code,{mpn:row.mpn,package:row.supplierPackage});
+          items.push(code+':'+row.fittedQuantity);
+        }
+        if (!items.length) throw Error('当前清单缺少可核价的立创料号');
+        const quote=await quoteBom(args.units??engineeringSettings().units,items,expected);
+        if (eda.current?.uuid!==uuid) throw Error('工程已切换，请重新核价');
+        for (const row of bom.rows) {
+          if (row.fittedQuantity && !row.quote) row.quote=quote.parts.find(item=>item.code===row.supplierId.toUpperCase());
+        }
+        const priced=quote.parts.filter(item=>item.price).length;
+        const count=bom.rows.filter(row=>row.fittedQuantity).length;
+        quote.coverage=priced+'/'+count;
+        const complete=count>0 && priced===count
+        finish(quote.coverage+' 项已核价',complete?'型号与封装匹配':quote.blocked || '部分待核',
+          complete?'verified':priced?'partial':'pending')
+        return {...bom,quote};
+      } catch(error) {
+        finish('执行中断','待重新核对')
+        throw error
+      }
     }
     if (op === "bom-get") {
       const current = boms.current();
@@ -1259,7 +1528,17 @@ export async function startMakerMind() {
       return crossDomain.activate(args?.id);
     }
     if (op === "cross-domain-compile-firmware") {
-      return crossDomain.compileFirmware(args?.id);
+      const finish=startSkill('firmware','PlatformIO 编译')
+      try {
+        const result=await crossDomain.compileFirmware(args?.id)
+        const built=result.status==='passed' && result.artifacts?.some(file=>file.size>0)
+        if(built) finish('编译成功','已回读 '+result.artifacts.map(file=>file.name).join('、'),'partial')
+        else finish(result.reason || '编译未通过','待验证')
+        return result
+      } catch(error) {
+        finish('编译异常','待验证')
+        throw error
+      }
     }
     if (op === "cross-domain-production-gate") {
       return crossDomain.productionEligibility(args?.id);
@@ -1356,6 +1635,7 @@ export async function startMakerMind() {
     }
     if (op === "import-workspace-projects") {
       const result = importWorkspaceProjects(projectLibrary, args.projects || []);
+      for(const entry of result.projects)if(args.projects?.some(p=>p.uuid===entry.edaProjectUuid))folders.ensure(entry);
       projectLibrary = result.projects;
       persistProjectLibrary();
       return { ...result.summary, library: libraryPayload() };
@@ -1382,7 +1662,11 @@ export async function startMakerMind() {
         }
         paths = picked.filePaths;
       }
-      const result = importLocalProjects(projectLibrary, paths);
+      const sources=paths.map(path=>projectLibrary.find(p=>p.originalPath && normalizeProjectPath(p.originalPath)===normalizeProjectPath(path))?.localPath || path);
+      const result = importLocalProjects(projectLibrary, sources);
+      for(const entry of result.projects){
+        if(sources.some(path=>normalizeProjectPath(path)===normalizeProjectPath(entry.localPath)))folders.ensure(entry,true);
+      }
       projectLibrary = result.projects;
       persistProjectLibrary();
       return { ...result.summary, library: libraryPayload() };
@@ -1399,18 +1683,7 @@ export async function startMakerMind() {
       return { changed: result.changed, library: libraryPayload() };
     }
     if (op === "refresh-project-library") {
-      try {
-        if (eda.exe && (await isExecutableRunning(eda.exe))) {
-          const listed = await eda.listWorkspaceProjects();
-          syncAllWorkspaceProjects(listed);
-        } else {
-          workspaceSync = { ...workspaceSync, error: "嘉立创 EDA 未运行" };
-        }
-      } catch (cause) {
-        workspaceSync = { ...workspaceSync, error: String(cause?.message || cause) };
-      }
       await detect(false);
-      syncCurrentProjectToLibrary();
       return libraryPayload();
     }
     if (error) throw Error(error);

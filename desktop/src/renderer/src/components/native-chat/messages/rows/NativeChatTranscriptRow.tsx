@@ -1,3 +1,4 @@
+import { TurnCard, useProductChat } from '../../makermind/ProductFlow'
 import type { BotChatIdentity } from '../../../bots/use-bot-chat-identity'
 import { memo, useCallback, useContext } from 'react'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
@@ -94,6 +95,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
 }): React.JSX.Element {
   // Offered only on the conversation's own turn-opening prompts (`nativeChatRowOffersRewind`).
   const rewind = useContext(NativeChatRewindContext)
+  const compact = useProductChat()
   const fork = useContext(NativeChatForkContext)
   const { expandSignal, onScrollMessageToTop, runtimeContext } = context
   const renderUpdate = useCallback(
@@ -145,7 +147,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
     newRowsMarkerBelow,
     timedRowsBelow: members.some((member) => (context.timedRows?.get(member.id)?.length ?? 0) > 0)
   })
-  const bar = status ? (
+  const bar = status && !compact ? (
     <NativeChatWorkingStatus
       bot={context.turnBot}
       startedAt={status.startedAt}
@@ -265,6 +267,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
           workRun={workRun}
         />
       )}
+      {message.role === 'user' && <TurnCard id={message.id}/>}
       {newRowsMarker?.place === 'above-turn-bar' ? marker : null}
       {slot.statusAbove ? null : statusRow}
       {turnDiff ? <NativeChatTurnDiffRollup diff={turnDiff} /> : null}

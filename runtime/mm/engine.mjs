@@ -11,7 +11,8 @@ const hash = data => createHash('sha256').update(data).digest('hex')
 export function runDrawing(host,payload,page){
  const code=typeof payload==='string'?payload:payload?.code
  if(typeof code!=='string'||!code.trim())throw Error('绘图指令为空')
- return backgroundDocument(host,code,{kind:'schematic',page,write:typeof payload==='object'})
+ const recoverSnapshot=payload?.recoverSnapshot===true
+ return backgroundDocument(host,code,{kind:'schematic',page,recoverSnapshot,write:!recoverSnapshot && typeof payload==='object'})
 }
 
 const identityCode = `

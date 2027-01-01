@@ -42,6 +42,7 @@ import { CrossDomainService } from "./cross-domain.mjs";
 import { resolveMakerMindReferences } from "./references.mjs";
 import { discoverCcSwitch, discoverEasyEda, isExecutableRunning } from "./discovery.mjs";
 import { readCcSwitchDatabase } from "./cc-switch.mjs";
+import {serveDrawingQueue} from "./eda.mjs";
 import { verifyProjectCopy, documentIdentity, runDrawing } from "./engine.mjs";
 import { builtinEntry, startSkill, skillsDirectory, packages, inspectSkill, listSkills, loadSkillHistory } from "./skills.mjs";
 import { Conversations } from "./conversations.mjs";
@@ -484,7 +485,7 @@ export async function startMakerMind() {
     })
   }
   const conversations = new Conversations({
-    schematicHost: () => ({...eda.schematicHost(),changePipe}),
+    schematicHost: () => ({...eda.schematicHost(),changePipe,queuePipe:changePipe+'-queue'}),
     reviewBoard: async () => reviewWithEvidence(await eda.projectGraph()),
     verifySchematic: async uuid => {
       const evidence = await checkSchematic(uuid);
@@ -660,6 +661,8 @@ export async function startMakerMind() {
   });
   changes.on('error', error => console.warn('后台原理图通知失败', error.message));
   changes.listen(changePipe);
+  const drawingQueue=serveDrawingQueue(changePipe+'-queue',eda);
+  app.once('before-quit',()=>drawingQueue.close());
   app.once('before-quit', () => changes.close());
   tasks.onPersist = notifyRail;
   function reviewWithEvidence(graph,trigger="user"){

@@ -1,5 +1,5 @@
 import {execFile} from 'node:child_process'
-import {connect} from 'node:net'
+import {connect,createServer} from 'node:net'
 import {promisify} from 'node:util'
 import {existsSync} from 'node:fs'
 import {basename} from 'node:path'
@@ -628,9 +628,51 @@ function emptyLiveDesign(){return {project:null,boards:[],currentDocument:null,c
 export function backgroundSheet(host,code,page=''){
  return backgroundDocument(host,code,{page})
 }
-export async function backgroundDocument({exe,session,uuid,path,changePipe},code,{page='',kind='schematic',write=false}={}){
+// Agent scripts run in a separate Node process. Hold the editor queue until
+// their SDK call returns, including any page activation and final guard.
+export function serveDrawingQueue(pipe,adapter){
+ const server=createServer(socket=>{
+  socket.on('error',()=>socket.destroy())
+  const closed=new Promise(resolve=>socket.once('close',resolve))
+  adapter.exclusive(async()=>{
+   if(socket.destroyed)return
+   socket.setTimeout(135000,()=>socket.destroy())
+   socket.write('1')
+   await closed
+  }).catch(()=>socket.destroy())
+ })
+ server.on('error',error=>console.warn('绘图队列启动失败',error.message))
+ return server.listen(pipe)
+}
+
+export async function backgroundDocument(host,code,options={}){
+ if(!host.queuePipe)return invokeDocument(host,code,options)
+ const socket=connect(host.queuePipe)
+ try{
+  await new Promise((resolve,reject)=>{
+   socket.once('data',resolve)
+   socket.once('error',reject)
+   socket.once('close',()=>reject(Error('绘图队列已关闭，请刷新工程绑定')))
+   socket.setTimeout(150000,()=>socket.destroy(Error('等待绘图队列超时')))
+  })
+  socket.setTimeout(0)
+  return await invokeDocument(host,code,options)
+ } finally {
+  socket.destroy()
+ }
+}
+
+async function invokeDocument(host,code,{page='',kind='schematic',write=false,recoverSnapshot=false}={}){
+ const {exe,uuid,path,changePipe}=host
+ let session=host.session
  if(!['schematic','pcb'].includes(kind))throw Error('未知图纸类型')
  const rows=await invoke(exe,['session','list'])
+ if(recoverSnapshot){
+  const matches=rows.filter(row=>row.status==='alive' && row.headless===true &&
+    row.mode==='HALF_OFFLINE' && sameNormalizedPath(row.path,path))
+  if(write || kind!=='schematic' || !page || matches.length!==1)throw Error('无法唯一定位原图页，请重新选择工程')
+  session=matches[0].sessionId
+ }
  const active=rows.find(row=>row.sessionId===session&&row.status==='alive'&&row.headless===true)
  if(!active||!uuid||(path?!sameNormalizedPath(active.path,path):active.mode!=='ONLINE'))throw Error('后台工程已变化，请重新选择工程')
  const guarded=`
@@ -658,7 +700,14 @@ export async function backgroundDocument({exe,session,uuid,path,changePipe},code
  return {project:target.uuid,page:pageId,result}
  `
  try {
-  return await invoke(exe,['invoke','--session',session,'--timeout','60000','--args',JSON.stringify({uuid,page,kind}),'--code',guarded],75000)
+  const response=await invoke(exe,['invoke','--session',session,'--timeout','60000','--args',JSON.stringify({uuid,page,kind}),'--code',guarded],75000)
+  if(recoverSnapshot){
+   const data=JSON.parse(Buffer.from(response.result,'base64').toString('utf8'))
+   if(data.draft || data.doc?.uuid!==page || data.doc.parentProjectUuid!==uuid || data.errors?.length)
+    throw Error('恢复图页快照不完整')
+   host.session=session
+  }
+  return response
  } finally {
   // A failed batch may already have changed the sheet.
   if(changePipe && (write || /\.\s*(?:create\w*|modify\w*|delete\w*|save|setState_\w+|done|undo|redo)\s*\(/.test(code))){
@@ -995,8 +1044,7 @@ export class EasyEdaCliAdapter{
  this.pending=this.refresh(running).finally(()=>{this.pending=null})
  return this.pending}
  async exclusive(task){
- if(this.pending){const current=this.pending;try{await current}catch{}if(this.pending===current)this.pending=null}
- const operation=Promise.resolve().then(task)
+ const operation=Promise.resolve(this.pending).catch(()=>{}).then(task)
  this.pending=operation
  try{return await operation}finally{if(this.pending===operation)this.pending=null}
  }

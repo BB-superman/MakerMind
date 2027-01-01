@@ -67,7 +67,7 @@ function schematicSkill(folder,uuid,host) {
   const adapter = new URL('./engine.mjs',import.meta.url).href
   const node = process.resourcesPath ? join(process.resourcesPath,'mm-runtime','node_modules','.bin','node.exe') : process.execPath
   const design = pathToFileURL(join(root,'scripts','design.mjs')).href
-  const example = "import {capture,checkSheet,refineLabels} from '"+design+"';\nimport {runDrawing,saveAndReopen} from '"+adapter+"';\nconst host="+JSON.stringify(host)+";\nconst call=(code,page)=>runDrawing(host,code,page);\nconsole.log(await call('return pages.map(p=>[p.uuid,p.name])'))"
+  const example = "import {capture,checkSheet,refineLabels,inspectPlan,initialEdit} from '"+design+"';\nimport {runDrawing,saveAndReopen} from '"+adapter+"';\nconst host="+JSON.stringify(host)+";\nconst call=(code,page)=>runDrawing(host,code,page);\nconsole.log(await call('return pages.map(p=>[p.uuid,p.name])'))"
   const guide = readGuide(join(root,'references','design-flow.md'))
   const steps = guide.match(/^### S1：[^]*?(?=^## PCB)/m)?.[0]
   if (!steps?.includes('### S6：')) throw Error('原理图设计流程缺失')
@@ -82,6 +82,7 @@ function schematicSkill(folder,uuid,host) {
     '在设计目录写 .mjs，用 & "'+node+'" 执行，以下为本次绑定的调用方法，每次使用最新 host：',example,
     'call(code,pageUUID) 返回 {project,page,result}，code 是嘉立创 SDK 异步函数体，内置 eda 和 guard()，写前 await guard()。先回读图页再指定 pageUUID。用 eda.lib_Device、sch_PrimitiveComponent.create、getAllPins、sch_PrimitiveWire.create、sch_Document.save、sch_Netlist.getNetlist、sch_Drc.check(true,false,true) 等实现 S1–S6 等价操作。现场命令全部用此接口替代。保留图框，使用已核实资料。',
     '按页合并同类改动。已保存基准后，将该页多条 SDK 编辑作为一段 edit 字符串，优先用 capture(call,pageUUID,{edit,draft:true}) 一次完成编辑和几何回读。失败先回读，禁止盲重试。无需单独探测 pageId。先避让图签和页脚，多页只导出一次整套 PNG。checkSheet 直接传原始全工程网表，自动按页核对并比较全工程连接。一次脚本连续执行确定性步骤，发生异常或需视觉决策再返回模型。',
+    '初绘直接复用内置 inspectPlan(plan) 和 initialEdit(plan)，只编写本工程的器件与连线数据。先批量检查各页，集中修正。仅空页使用 capture(call,pageUUID,{edit:initialEdit(plan),draft:true})，逐页串行。已有内容按快照差异修改。会话变化后先用原 host 对指定页执行完整 capture 自动恢复，再复核各页差异、复用计划，只补缺失部分，禁止直接重放。恢复失败才停下反馈。',
     '按图页执行 capture(call,pageUUID)，用 checkSheet(snapshot,版本目录,process.execPath,基准快照文件) 做检查。初绘检查时先省略基准，按目标逐脚对照。修改前固定基准。竖排网络名用 refineLabels(call,snapshot) 后重新采集，检查通过才 saveAndReopen(host,"schematic",pageUUID)，重开后再次采集和检查。',
     '在项目设计目录按版本保存源数据、快照、执行日志和重载后的回读。独立从零设计，不使用旧模板或生成器。修改时依据最新现场差异局部调整。',
     '整页逐模块核对，禁止对剩余引脚批量生成带标签短桩。用原生 Ground 符号并合并相邻同网地脚，按键和上拉、电感及反馈用实线，远置端子可用标签。局部电路直接连线，电源输入、输出、储能与去耦电容接到对应引脚的可见支路，跨模块才用网络标签。记录电容位号、目标引脚与布局要求。本阶段禁止进入仿真或 PCB。先检查保存，后台逐页重载回读，连接表、几何检查和原生 DRC 均通过后以“原理图成果｜”开头汇报功能模块、关键连接、保存状态和检查结果。未通过时说明具体问题并保留当前阶段。'

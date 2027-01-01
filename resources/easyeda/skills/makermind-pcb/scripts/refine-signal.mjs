@@ -73,7 +73,7 @@ export function refineSignal(board,job) {
   let best=null,tried=0
   const original=total(old)
   const style=job.axisStyle
-  const score=lines=>total(lines)+(style?16:8)*lines.length+(style?lines.reduce((sum,t)=>
+  const score=lines=>style?.simplify ? total(lines)+32*lines.length : total(lines)+(style?16:8)*lines.length+(style?lines.reduce((sum,t)=>
     sum+Math.max(0,Math.min(Math.abs(t.a[0]-t.b[0]),Math.abs(t.a[1]-t.b[1]))-style.corner),0):0)
   for (let dx=-radius;dx<=radius;dx+=step) for (let dy=-radius;dy<=radius;dy+=step) {
     const next=via && [via.a[0]+dx,via.a[1]+dy]
@@ -90,13 +90,13 @@ export function refineSignal(board,job) {
         const dx=Math.sign(u-x),dy=Math.sign(v-y)
         const span=Math.min(Math.abs(x-u),Math.abs(y-v))
         const c=style.corner
-        for(const lead of [c,2*c,3*c]){
+        if(!style.simplify) for(const lead of [c,2*c,3*c]){
           if(span<2*lead+1.5*c)continue
           const start=[x+dx*lead,y+dy*lead],end=[u-dx*lead,v-dy*lead]
           candidates.push([[x,y],start,[end[0]-dx*c,start[1]],[end[0],start[1]+dy*c],end,[u,v]],
             [[x,y],start,[start[0],end[1]-dy*c],[start[0]+dx*c,end[1]],end,[u,v]])
         }
-        for(const fraction of [.25,.5,.75]){
+        if(!style.simplify) for(const fraction of [.25,.5,.75]){
           const midX=x+Math.round((u-x)*fraction),midY=y+Math.round((v-y)*fraction)
           if(Math.min(Math.abs(midX-x),Math.abs(midX-u))>=c*1.5 && Math.abs(y-v)>=3*c)
             candidates.push([[x,y],[midX-dx*c,y],[midX,y+dy*c],[midX,v-dy*c],[midX+dx*c,v],[u,v]])

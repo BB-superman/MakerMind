@@ -119,3 +119,81 @@ export function straightenRoutes(input,rules){
   }
   return {board,changes,remaining:board.lines.filter(long)}
 }
+
+// Compare connected runs after axis routing. Never cross a branch or locked segment.
+export function simplifyRuns(input,rules){
+  const {groups,editableNets,protectedNets=[],threshold=130,corner=40}=rules
+  const excluded=new Set([...groups.critical,...groups.ground,...protectedNets])
+  const diagonal=t=>Math.min(Math.abs(t.a[0]-t.b[0]),Math.abs(t.a[1]-t.b[1]))
+  const changes=[]
+  let board=input
+  const key=(t,p)=>JSON.stringify([t.net,t.layer,...p])
+  for(let pass=0;pass<3;pass++){
+    const initialCount=board.lines.length
+    const joints=new Map()
+    for(const t of board.lines){
+      for(const p of [t.a,t.b]){
+        const k=key(t,p)
+        if(!joints.has(k))joints.set(k,[])
+        joints.get(k).push(t)
+      }
+    }
+    const used=new Set()
+    for(const first of board.lines){
+      const {net,layer,width}=first
+      if(used.has(first)||first.locked||![1,2].includes(layer)||excluded.has(net)||!editableNets.includes(net))continue
+      const run=[first]
+      used.add(first)
+      for(const start of [first.a,first.b]){
+        let p=start
+        while(true){
+          const joint=joints.get(key(first,p))
+          if(joint.length!==2)break
+          const next=joint.find(t=>!used.has(t))
+          if(!next||next.locked||next.width!==width)break
+          if(start===first.a)run.unshift(next)
+          else run.push(next)
+          used.add(next)
+          p=same(next.a,p)?next.b:next.a
+        }
+      }
+      for(let size=Math.min(run.length,9);size>=2;size--){
+        for(let i=0;i+size<=run.length;i++){
+          const selected=run.slice(i,i+size)
+          if(!selected.every(t=>board.lines.includes(t)))continue
+          const ends=selected.flatMap(t=>[t.a,t.b])
+          if(ends.filter(p=>ends.filter(q=>same(p,q)).length===1).length!==2)continue
+          const axisStyle={corner,maxRatio:1,simplify:true,accept(added,fixed){
+            if(added.length>=size)return false
+            // The editor merges adjoining collinear tracks when writing the board.
+            for(const t of added){
+              let span=diagonal(t)
+              if(!span)continue
+              for(const [p,q] of [[t.a,t.b],[t.b,t.a]]){
+                const dx=Math.sign(p[0]-q[0]),dy=Math.sign(p[1]-q[1])
+                let tip=p
+                while(true){
+                  const next=fixed.lines.find(l=>l.net===net && l.layer===layer && l.width===width &&
+                    [l.a,l.b].some(point=>same(point,tip)) && diagonal(l)>0 &&
+                    [l.a,l.b].some(point=>point[0]-tip[0]===dx*diagonal(l)&&point[1]-tip[1]===dy*diagonal(l)))
+                  if(!next)break
+                  span+=diagonal(next)
+                  tip=same(next.a,tip)?next.b:next.a
+                }
+              }
+              if(span>threshold)return false
+            }
+            if(added.some(t=>Math.hypot(t.a[0]-t.b[0],t.a[1]-t.b[1])<width*1.5))return false
+            return !badJoin({added,board:{lines:fixed.lines.concat(added)}})
+          }}
+          const result=refineSignal(board,{...rules,net,select:t=>selected.includes(t),axisStyle})
+          if(!result.changed)continue
+          board=result.board
+          changes.push({net,layer,savedMm:result.savedMm,old:selected,added:result.added})
+        }
+      }
+    }
+    if(board.lines.length===initialCount)break
+  }
+  return {board,changes}
+}

@@ -99,7 +99,7 @@ function pcbSkill(flow,folder,uuid,host) {
     '渲染入口 '+join(builtinEntry('render'),'scripts','render.mjs'),
     '在 '+join(folder,'设计','PCB')+' 中创建 .mjs，PowerShell 用 & "'+node+'" 执行。技能目录 '+root,
     '每次嘉立创回读将实际图元按 {Component,Pad,Line,Via,Pour} 数组保存为当前 PCB 目录的 readback-v'+(flow.current.revision+1)+'.json。',
-    '短折精修后调用 '+join(root,'scripts','optimize-routes.mjs')+' 的 straightenRoutes，传入同一组规则和可编辑网络 editableNets。逐层复查 remaining、拐点和增量线长。测试点优先对齐主干。重铺铜后调用 '+join(root,'scripts','place-legend.mjs')+' 的 placeLegend，复核缺失位号、保存重开、原生 DRC 和飞线。',
+    '短折精修后调用 '+join(root,'scripts','optimize-routes.mjs')+' 的 straightenRoutes，传入同一组规则和可编辑网络 editableNets。随后用同一模块的 simplifyRuns 对候选 board 合并阶梯弯，按连续共线长度复核，逐层比较拐点、平行间距和线长。保存重开后核对重复线与残段。测试点优先对齐主干。重铺铜后调用 '+join(root,'scripts','place-legend.mjs')+' 的 placeLegend，复核缺失位号、保存重开、原生 DRC 和飞线。',
     '外层走线试布后、写入前调用 '+join(root,'scripts','optimize-routes.mjs')+' 的 optimizeRoutes，使用返回的 board 复核并写板，记录 before、after、changes 和 remaining。含内层走线时改用分层专项核验。',
     '在未布线副本上先调用 '+join(root,'scripts','joint-layout.mjs')+' 的 jointLayout，传入同一项目的试布函数并按技能实现 route.incremental，保留无关网络，逐网尝试减少过孔。保存 runs、rejected 和 best；布线失败或未找到可行方案时查看失败原因并调整。',
     '整板布局比较功能组之间的实际预布线路径、换层与机械约束，单颗器件试移只能代表局部。多点供电先比较干线与支路，禁止统一采用最近焊盘串接。总线搜索失败要调整窗口、方向或布局。对每组候选执行路径复核，精修成功后复核锚点、净距和连通，再将选定的返回板对象传入写板步骤。逐网对照写入前与重开后几何，交代未采用的候选原因。',

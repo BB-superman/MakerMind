@@ -12,6 +12,7 @@ description: 在已确认原理图的工程中同步器件、规划板框与布�
 
 全板检查两个外层。优先让可移动测试点落在主干中心线上，保留探针间距；跨越大块空白区域时用横竖主干、短 45° 切角，分支靠近负载，平行总线成组检查。短引出、必要避障和受控阻抗段按电气功能保留。先优化器件与主干位置，再执行局部改线。
 短折优化后调用 scripts/optimize-routes.mjs 的 straightenRoutes(board,rules)，沿用下述规则，显式提供 editableNets 数组。默认斜段双轴投影阈值 threshold=130 mil、切角 corner=40 mil、局部长度上限 maxRatio=1.35，可按密度调整。核对 changes 的增量长度、总线间距及 remaining，锁定、差分、敏感网络单列。比较候选与原图，避免碎弯和不必要绕行。
+调用 scripts/optimize-routes.mjs 的 simplifyRuns(board,rules) 复查整个可编辑范围，沿无分支路径合并阶梯弯，按共线合并后的连续长度判断。对并排总线优先统一转折位置和节距；受限通道内允许保留连续平行斜段，避免为凑阈值插入短平台。写入后重读全部受影响的网络，检查重复线、断头残段、焊盘与过孔接点，重开后复核。
 调用 scripts/place-legend.mjs 的 placeLegend(board,{window,holes,keepouts}) 按装配面排位号，0/90 度贴近对齐；核对 labels 和 missing。重建所有覆铜，保存重开，逐项回读焊盘网络、过孔、原生 DRC 和飞线，检查双面预览。
 
 外层布线候选统一调用 scripts/optimize-routes.mjs 的 optimizeRoutes(board,{groups,holes,window,min,keepouts,protectedNets})。board 采用 fromSnapshot 格式，所有距离用 mil，window 为已核对的板内矩形，keepouts 为禁布矩形数组。将时钟、开关节点、阻抗控制线等列入 protectedNets。检查返回的 changes 和 remaining，逐网核对原始接点、净距与实物约束。写板使用经核准的返回 board，重开核对几何、铺铜和原生 DRC。含内层走线的板单独分层检查。

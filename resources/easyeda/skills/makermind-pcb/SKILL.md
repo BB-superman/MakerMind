@@ -6,6 +6,8 @@ description: 在已确认原理图的工程中同步器件、规划板框与布�
 ---
 # MakerMind PCB 设计
 
+为 jointLayout 提供 route.incremental(board,buses,dirty,{reduceVias})。dirty 是待重布网络 Set，副本已移除这些网络的旧铜线与过孔。仅对集合内的网络重新逃线、连接、补地孔，把保留的铜线和过孔当作障碍。reduceVias 为真时提高换层代价，遵守原有线宽和净距。返回格式与 route 一致。无法增量时使用完整 route。在 runs 中检查 nets、routingMs、accepted、failed，比较短折、绕行、换层、线长与未补地孔。
+
 外层布线先调用 await jointLayout(source,rules,route)，入口 scripts/joint-layout.mjs。source 为 fromSnapshot 格式的未布线副本。rules 在精修规则上增加 anchors（固定功能核心位号）、movable（许可试移的位号，排除机械定位件、去耦和有特殊约束的器件）、bodyGap、offsets（[dx,dy,角度] 列表）、widths（允许试总线的电源网络及线宽），单位 mil。route(board,buses) 在独立副本上完整预布线，保留已写入的总线，buses 每项 pins 为已接通焊盘组；返回 {board,fail,lost}，fail 列出失败路径，lost 列出未补地孔。比较 runs 的原布局、总线、试移与交换结果。best 为空时调整约束或布局再试，保留所有硬性规则。记录获选布局及退化项，按真实焊盘、地平面和原生检查复核后采用。
 
 外层布线候选统一调用 scripts/optimize-routes.mjs 的 optimizeRoutes(board,{groups,holes,window,min,keepouts,protectedNets})。board 采用 fromSnapshot 格式，所有距离用 mil，window 为已核对的板内矩形，keepouts 为禁布矩形数组。将时钟、开关节点、阻抗控制线等列入 protectedNets。检查返回的 changes 和 remaining，逐网核对原始接点、净距与实物约束。写板使用经核准的返回 board，重开核对几何、铺铜和原生 DRC。含内层走线的板单独分层检查。

@@ -103,6 +103,34 @@ function disconnected(board,ground){
   return missing
 }
 
+function affected(previous,input,rules){
+  const dirty=new Set()
+  const {layout,board}=previous
+  for(const [i,pad] of input.pads.entries()){
+    const old=layout.pads[i]
+    if(old.x===pad.x&&old.y===pad.y&&old.rotation===pad.rotation)continue
+    if(pad.net)dirty.add(pad.net)
+    for(const t of [...board.lines,...board.vias]){
+      if((t.layer===12||pad.layer===12||t.layer===pad.layer)&&clearance(t,pad.box)<rules.min)dirty.add(t.net)
+    }
+  }
+  return dirty
+}
+
+function rank(run){
+  return [run.unplacedGround.length,run.crossings,run.detours,run.turns,
+    run.viaCounts.power+run.viaCounts.signal,run.powerMm,run.lengthMm,run.segments]
+}
+
+function prefer(run,old){
+  const a=rank(run),b=rank(old)
+  const index=a.findIndex((v,i)=>Math.abs(v-b[i])>1e-5)
+  if(index<0)return false
+  // Avoid trading a minor cosmetic gain for excessive vias or a long bypass.
+  return a[index]<b[index] && a[4]<=b[4] && run.lengthMm<=old.lengthMm*1.01 &&
+    run.powerMm<=old.powerMm*1.01 && run.turns<=old.turns && run.detours<=old.detours
+}
+
 export async function jointLayout(source,rules,route){
   const {movable,offsets,anchors,min,bodyGap,groups}=rules
   if(source.lines.length||source.vias.length||!(min>0&&bodyGap>0))throw Error('需要未布线副本和有效净距')
@@ -110,41 +138,68 @@ export async function jointLayout(source,rules,route){
   const modules=functionalGroups(source,rules)
   const runs=[]
   let best
-  async function evaluate(input,name,seed=true){
+  async function evaluate(input,name,seed=true,previous,targets){
     const board=structuredClone(input)
-    const buses=seed?seedBuses(board,rules):[]
-    const result=await route(board,buses)
-    const run={name,buses:buses.map(b=>b.pins.map(p=>p.ref))}
+    const dirty=previous && route.incremental && (targets??affected(previous,input,rules))
+    const fixed=t=>!dirty.has(t.net)
+    if(dirty && [...previous.board.lines,...previous.board.vias].some(t=>t.locked&&!fixed(t))){
+      runs.push({name,failed:'locked'})
+      return
+    }
+    const incremental=!!dirty
+    if(incremental){
+      board.lines=structuredClone(previous.board.lines.filter(fixed))
+      board.vias=structuredClone(previous.board.vias.filter(fixed))
+    }
+    const unchanged=b=>JSON.stringify([b.lines.filter(fixed),b.vias.filter(fixed)])
+    const frozen=incremental && unchanged(board)
+    const power=incremental?groups.power.filter(n=>dirty.has(n)):groups.power
+    const buses=seed?seedBuses(board,{...rules,groups:{...groups,power}}):[]
+    const retained=incremental?previous.run.buses.filter(refs=>{
+      const net=previous.run.busNets[refs.join(',')]
+      return !dirty.has(net)
+    }):[]
+    const busNets={}
+    for(const refs of retained)busNets[refs.join(',')]=previous.run.busNets[refs.join(',')]
+    for(const bus of buses)busNets[bus.pins.map(p=>p.ref).join(',')]=bus.net
+    const run={name,buses:retained.concat(buses.map(b=>b.pins.map(p=>p.ref))),busNets,nets:incremental?[...dirty]:null}
     runs.push(run)
+    const start=performance.now()
+    const result=incremental?await route.incremental(board,buses,dirty,{reduceVias:!!targets}):await route(board,buses)
+    run.routingMs=Math.round(performance.now()-start)
     if(result.fail.length){run.failed=result.fail.length;return}
     const routed=result.board
     if(routed.lines.some(t=>conflict(t,routed,min))||routed.vias.some(v=>conflict(v,routed,min))){
       run.failed='clearance';return
     }
-    const refined=optimizeRoutes(routed,rules)
+    const refined=optimizeRoutes(routed,incremental?{...rules,editableNets:dirty}:rules)
+    if(incremental && unchanged(refined.board)!==frozen){run.failed='fixed copper';return}
     const missing=disconnected(refined.board,groups.ground)
     if(missing.length){run.failed=missing;return}
     const m=refined.after
     if(m.mechanical){run.failed='mechanical';return}
-    const power=refined.board.lines.filter(t=>groups.power.includes(t.net))
-    const powerMm=power.reduce((s,t)=>s+Math.hypot(t.a[0]-t.b[0],t.a[1]-t.b[1])*.0254,0)
-    run.unplacedGround=result.lost??[]
-    const score=run.unplacedGround.length*10+m.lengthMm+powerMm*.25+3*m.viaCounts.signal+4*m.viaCounts.power+
-      2*m.turns+5*m.crossings+3*m.detours
-    Object.assign(run,{...m,powerMm,score})
-    if(!best||score<best.run.score)best={run,board:refined.board,layout:input}
+    const rails=refined.board.lines.filter(t=>groups.power.includes(t.net))
+    const powerMm=rails.reduce((s,t)=>s+Math.hypot(t.a[0]-t.b[0],t.a[1]-t.b[1])*.0254,0)
+    const reuseGround=incremental && !groups.ground.some(net=>dirty.has(net))
+    const unplacedGround=reuseGround?previous.run.unplacedGround:(result.lost??[])
+    Object.assign(run,{...m,powerMm,unplacedGround})
+    const candidate={run,board:refined.board,layout:input}
+    run.accepted=!best||prefer(run,best.run)
+    if(run.accepted)best=candidate
+    return candidate
   }
   await evaluate(source,'baseline',false)
-  await evaluate(source,'bus')
+  const bus=await evaluate(source,'bus')
   let rejected=0
   for(const [anchor,refs] of Object.entries(modules)){
-    const base=best?.layout??source
+    const prior=best?.layout===source && bus?bus:best
+    const base=prior?.layout??source
     const pivot=base.parts.find(p=>p.ref===refs[0])
     let direction
     for(const pose of offsets){
       if(pose.length!==3||!pose.every(Number.isFinite)||pose[2]%90)throw Error('无效试排位置')
       const next=move(base,new Map(refs.map(ref=>[ref,[pivot,...pose]])),rules)
-      if(next)await evaluate(next,anchor+' '+pose.join(','))
+      if(next)await evaluate(next,anchor+' '+pose.join(','),true,prior)
       else rejected++
       if(next && best?.layout===next)direction=pose
     }
@@ -153,7 +208,7 @@ export async function jointLayout(source,rules,route){
       for(const factor of [0.5,1.5]){
         const offset=[pivot,dx*factor,dy*factor,0]
         const next=move(base,new Map(refs.map(ref=>[ref,offset])),rules)
-        if(next)await evaluate(next,anchor+' '+offset.slice(1).join(','))
+        if(next)await evaluate(next,anchor+' '+offset.slice(1).join(','),true,prior)
         else rejected++
       }
     }
@@ -164,8 +219,21 @@ export async function jointLayout(source,rules,route){
     const a=base.parts.find(p=>p.ref===refs[0]),b=base.parts.find(p=>p.ref===other[0])
     const shift=(p,q)=>[p,q.x-p.x,q.y-p.y,0]
     const next=move(base,new Map([...refs.map(r=>[r,shift(a,b)]),...other.map(r=>[r,shift(b,a)])]),rules)
-    if(next)await evaluate(next,a.ref+' ↔ '+b.ref)
+    if(next)await evaluate(next,a.ref+' ↔ '+b.ref,true,best)
     else rejected++
+  }
+  if(best && route.incremental){
+    const protectedNets=new Set([...groups.ground,...groups.critical,...rules.protectedNets])
+    const counts=new Map()
+    for(const via of best.board.vias){
+      if(!protectedNets.has(via.net))counts.set(via.net,(counts.get(via.net)??0)+1)
+    }
+    const sorted=[...counts].sort((a,b)=>b[1]-a[1])
+    for(const [net,count] of sorted){
+      if(count<2)break
+      const nets=new Set([net])
+      await evaluate(best.layout,'via '+net,true,best,nets)
+    }
   }
   return {modules,runs,rejected,best,productionEligible:false}
 }

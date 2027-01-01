@@ -46,7 +46,7 @@ function metrics(report){
 }
 
 // Operate only on a routed copy, in mil. Preserve fixed vias and every external contact.
-export function optimizeRoutes(input,{groups,holes,window,min,keepouts,protectedNets=[]}){
+export function optimizeRoutes(input,{groups,holes,window,min,keepouts,protectedNets=[],editableNets}){
   if(!Array.isArray(keepouts)||!Array.isArray(holes)||!(min>0)||window?.length!==4||
     !window.every(Number.isFinite)||window[0]>=window[2]||window[1]>=window[3])throw Error('请提供板内窗口、净距、禁布区和机械孔')
   if(input.lines.some(t=>![1,2].includes(t.layer)))throw Error('含内层走线，需先核对层叠规则')
@@ -59,7 +59,7 @@ export function optimizeRoutes(input,{groups,holes,window,min,keepouts,protected
   for(;;){
     let improved=false
     for(const tip of turns(report)){
-      if(locked.includes(tip.net))continue
+      if(locked.includes(tip.net)||(editableNets&&!editableNets.has(tip.net)))continue
       const selected=span(board.lines,tip)
       if(!selected)continue
       attempts++

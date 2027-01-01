@@ -1,4 +1,4 @@
-import { chooseIntensity, type Intensity, prepareMakerMindMessage, stageContext } from '@/lib/makermind-prepare-message'
+import { resolveStageEntry, type StageRoute, chooseIntensity, type Intensity, prepareMakerMindMessage, stageContext } from '@/lib/makermind-prepare-message'
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
 import {
   readNativeChatReplyTarget,
@@ -188,6 +188,7 @@ export function useNativeChatStructuredComposerSend({
       // the agent's, such as /review) and a picked mode skill go without it, keeping it for the next
       // message: words that merely start like one, such as a path or $HOME, are a message.
       let intensity:Intensity | undefined
+      let route:StageRoute | undefined
       const userText = text
       const reply =
         !hostCommand && !pickedModeSkill && classifySend(text) !== 'command'
@@ -210,16 +211,16 @@ export function useNativeChatStructuredComposerSend({
         draftScopeKey.startsWith('agent-session:')
       ) {
         try {
-          const entry = await window.makerMind('chat-session', {
-            scope:draftScopeKey, action:'stage-entry', text:userText
-          })
+          const entry = await resolveStageEntry(draftScopeKey,userText)
+          if (entry?.cancelled || !isCurrent()) return false
+          route = entry?.route
           if (entry?.entry) {
             intensity = await chooseIntensity(draftScopeKey,entry.entry)
             if (!intensity || !isCurrent()) return false
           }
           message += (structuredTransport.harnessSwitch?.targetSelection?.agent ?? agent) === 'pi'
-            ? await prepareMakerMindMessage(draftScopeKey, text, intensity)
-            : await stageContext(draftScopeKey, userText, intensity)
+            ? await prepareMakerMindMessage(draftScopeKey, text, intensity,route)
+            : await stageContext(draftScopeKey, userText, intensity,route)
         } catch (cause) {
           structuredTransport.onError(String(cause))
           return false
@@ -339,7 +340,7 @@ export function useNativeChatStructuredComposerSend({
           if (!hostCommand && isMakerMindDesktop() && (targetSelection?.agent ?? agent) !== 'pi' &&
               draftScopeKey.startsWith('agent-session:') && !userText.startsWith('/')) {
             void window.makerMind?.('chat-session', {
-              scope: draftScopeKey, action: 'recognize-product', text: userText, intensity
+              scope: draftScopeKey, action: 'recognize-product', text: userText, intensity,route
             }).catch(error => structuredTransport.onError(String(error)))
           }
           completeNativeChatStructuredUserAction(

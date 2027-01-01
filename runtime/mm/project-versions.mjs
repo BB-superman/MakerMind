@@ -94,14 +94,19 @@ export function projectVersions(base,entry,session,commit,args){
     const index=Number(stage.id.slice(6))
     const current=flow.history[index].before
     const accepted=[]
-    for(const row of flow.history.slice(0,index)){
-      if(['approve','skip','acceptDraft'].includes(row.command)){
+    for(const [position,row] of flow.history.slice(0,index).entries()){
+      if(row.command==='reopen'){
+        const reopened=flow.history[position+1]?.before
+        if(reopened)accepted.length=Math.min(accepted.length,reopened.index)
+      }
+      if(['approve','skip','acceptDraft'].includes(row.command) && row.before.status!=='direction'){
         accepted.length=row.before.index
         accepted.push({...row.before,status:row.command==='approve'?'approved':row.command==='skip'?'skipped':'draft'})
+        if(row.carried)accepted.push(...row.carried)
       }
     }
     if(accepted.length!==current.index)throw Error('历史阶段信息不完整')
-    target={flow:{...flow,current,accepted},stage:current.title}
+    target={flow:{...flow,current,accepted,pendingSteps:[],reopened:undefined,previousResults:undefined},stage:current.title}
   }else{
     if(!/^[a-f0-9-]{36}$/.test(args.id))throw Error('请重新选择版本')
     target=read(join(store,args.id+'.json'))

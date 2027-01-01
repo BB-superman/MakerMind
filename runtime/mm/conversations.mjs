@@ -1,6 +1,7 @@
 import {pathToFileURL} from 'node:url'
 import {builtinEntry,startSkill} from './skills.mjs'
-import {forwardRequest,routeChange} from './product-stages.mjs'
+import {chat} from './model.mjs'
+import {forwardRequest,routeChange,changeTargets,isQuestion,submissionTag} from './product-stages.mjs'
 import {readBoardSimulation} from './pcb-simulation.mjs'
 import {publicationReport} from './engineering.mjs'
 import {productReport} from './product-tools.mjs'
@@ -11,7 +12,7 @@ import {runSheetSimulation} from './simulation.mjs';
 import {simulationBinding} from './product-stages.mjs';
 import {signalGoal} from "./functional-wish.mjs";
 import { withIntensity, changeStage, mergeResearch, stageCommand, stageInstruction, stageMessage, startProduct } from "./product-stages.mjs";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readFileSync, renameSync, writeFileSync, lstatSync } from "node:fs";
 import { join } from "node:path";
 import { normalizeProjectPath } from "./project-library.mjs";
@@ -68,6 +69,43 @@ export function intent(text) {
   if (signalGoal(text) || /设计|生成|制作|新建|搭建|创建|做一|做个|画一|build |create |design /i.test(text))
     return "create";
   return /工程|器件|电阻|引脚|网络|清单|BOM/i.test(text) ? "query" : "chat";
+}
+
+async function resolveRoute(session,text,models,selection,selectedStage){
+  const flow=session.product
+  if(!flow || !flow.current.index || flow.current.status==='paused' || isQuestion(text) ||
+    /^(我选[：:]|提交成果|提交新版|阶段成果|开始.*。请依据)/.test(text))return
+  const steps=[...flow.accepted,flow.current].filter((s,i)=>s.index===i)
+  const choices=ids=>ids.map(i=>({index:i,title:steps[i].title}))
+  const token=flow.token
+  if(selection){
+    if(selection.token!==token || !selection.targets?.length || selection.targets.some(i=>!Number.isInteger(i)||!steps[i]))throw Error('阶段已变化，请重新选择')
+    return {token,targets:selection.targets}
+  }
+  const targets=changeTargets(flow,text)
+  if(targets.length===1)return {token,targets}
+  if(!targets.length && !/优化|移|改|调整|换|重新|重做|太大|太小|对齐|缩小|放大|新增|删除|添加|增加/.test(text))return
+  if(/^(?:请)?(?:改|修改|调整|优化)(?:一下)?(?:这里|这个)?$|这里|这块|这个位置/.test(text) &&
+     !targets.length && Number.isInteger(selectedStage) && steps[selectedStage])return {token,targets:[selectedStage]}
+  const candidates=targets.length?targets:steps.map(s=>s.index)
+  const cfg=session.modelId && models?.().find(m=>m.id===session.modelId && m.enabled!==false)
+  if(cfg){
+    try{
+      const response=await chat(cfg,{messages:[
+        {role:'system',content:'你是工程修改路由器。仅输出JSON {"targets":[阶段序号],"certain":true}。只选择明确要求修改的阶段，不含依赖。指代不清时certain为false。'},
+        {role:'user',content:JSON.stringify({text,current:flow.current.title,selectedStage,choices:choices(candidates)})}
+      ]},AbortSignal.timeout(5500))
+      const answer=JSON.parse((await response.json()).choices[0].message.content)
+      if(answer.certain===true && Array.isArray(answer.targets) && answer.targets.length &&
+        answer.targets.every(i=>candidates.includes(i)))return {token,targets:[...new Set(answer.targets)].sort((a,b)=>a-b)}
+    }catch{/* A local choice remains available when inference is unavailable. */}
+  }
+  return {token,choices:choices(candidates),multiple:targets.length>1}
+}
+
+function evidenceDigest(step) {
+  return createHash('sha256').update(JSON.stringify([step.title,step.revision,step.result,
+    step.brief,step.researchNotes,step.evidence])).digest('hex')
 }
 
 function reportPath(folder,title,revision) {
@@ -173,12 +211,27 @@ export class Conversations {
       const latest=publicationReport(s.projectFolder,evidence?.deliveryToken)
       if(latest.dir!==evidence.dir)throw Error('产品资料已更新，请重新审查')
     }
+    if(product.current.status==='review' || product.current.status==='direction'){
+      const current=product.current
+      const inputs=product.accepted.map(step=>step.digest || evidenceDigest(step))
+      product={...product,current:{...current,inputs,digest:evidenceDigest(current)}}
+    }
+    for(const step of product.accepted){
+      if(step.reused && step.digest && step.digest!==evidenceDigest(step))throw Error(step.title+'成果发生变化，请重新核对')
+    }
+    const transition=product.history.at(-1)
+    if(s.projectFolder && s.product && transition?.token===s.product.token &&
+      (transition.command==='reopen' || transition.command==='revise' && s.product.current.result)){
+      this.beforeRevision?.(s)
+    }
     const next = {...s, product, text:product.idea, stage:"product", message:stageMessage(product)};
     this.save(next,new Map(this.sessions).set(s.scope,next));
     if (s.projectFolder) this.onProductSaved?.(next);
     return next;
   }
-  productTurn(s, value, preview = false, intensity) {
+  productTurn(s, value, preview = false, intensity, route) {
+    if(route && route.token!==s.product?.token)throw Error('阶段已更新，请重新发送')
+    if(s.product && isQuestion(value))return s
     const apply = product => {
       if(product.current.index!==s.product?.current.index && product.current.status!=='closed')
         product=withIntensity(product,intensity)
@@ -196,13 +249,13 @@ export class Conversations {
       if (submission && s.product.current.index===3) throw Error('PCB 需回读并复核走线后送审')
       if (submission && s.product.current.index===4) throw Error('PCB 仿真需要核对输入与结果后送审')
       if (submission && s.product.current.index===1) throw Error('原理图需要从嘉立创回读后送审')
-      const routed=forwardRequest(s.product,value) ?? routeChange(s.product,value)
+      const routed=forwardRequest(s.product,value) ?? routeChange(s.product,value,route?.targets)
       if(routed){
         if(!preview)this.check(s)
         return apply(routed)
       }
       const reviewing = ['direction','review','exception'].includes(s.product.current.status);
-      const command = submission ? 'submit' : stageCommand(value) ?? (reviewing && value ? 'revise' : undefined);
+      const command = submission ? 'submit' : stageCommand(value) ?? ((reviewing && value || route?.targets?.includes(s.product.current.index)) && s.product.current.status!=='closed' ? 'revise' : undefined);
       if (!command) return s;
       if (!preview) this.check(s);
       return apply(changeStage(s.product,{
@@ -218,18 +271,18 @@ export class Conversations {
     if (!preview) this.check(s);
     return apply(startProduct(value));
   }
-  prepare(scope, text, productEntry = false, intensity) {
+  prepare(scope, text, productEntry = false, intensity,route) {
     const s = this.state(scope);
     this.check(s);
     const value = text.trim();
     const type = intent(value);
-    const next = productEntry || s.product ? this.productTurn(s,value,false,intensity) : s;
+    const next = productEntry || s.product ? this.productTurn(s,value,false,intensity,route) : s;
     if (next.product) {
       const requestId = randomUUID();
       if (this.requests.size >= 1024) this.requests.delete(this.requests.keys().next().value);
       this.requests.set(requestId,{requestId,scope,sessionId:scope,kind:s.kind,path:s.path,uuid:s.uuid,
         versionId:s.versionId,taskId:s.taskId,mode:"discussion",type:"discussion",queryText:value,
-        productContext:{title:next.product.current.title,instruction:stageInstruction(next.product,s.projectFolder,s.uuid,this.schematicHost?.())},
+        productContext:{title:next.product.current.title,instruction:isQuestion(value)?'仅回答用户的问题，保留当前工程和阶段。响应中不要提交成果。':stageInstruction(next.product,s.projectFolder,s.uuid,this.schematicHost?.())},
         planReply:next !== s && next.product.current.index===s.product?.current.index && !(next.product.current.index===0 &&
           ['pending','revision'].includes(next.product.current.status)) ? next.message : undefined});
       startSkill(stageKey(next.product.current),'已分发阶段指令');
@@ -296,7 +349,7 @@ export class Conversations {
     s.change = { id: plan.id, changeCount: plan.changeCount, state: plan.state };
     this.save(s);
   }
-  async action({ scope, action, text, mode, modelId, name, taskId, ref, code, token, command, content, index, intensity, destination }) {
+  async action({ scope, action, text, mode, modelId, name, taskId, ref, code, token, command, content, index, intensity, destination,route,selectedStage }) {
     const s = this.state(scope, action === "home");
     if (action === "home" || action === "get") return s;
     if (action === 'board-preview') return boardPreview(s, token, command === 'summary', index)
@@ -336,14 +389,28 @@ export class Conversations {
       }
     }
     if (action === 'stage-entry') {
-      const next=this.productTurn(s,String(text || '').trim(),true).product?.current
-      return {entry:next && next.index!==s.product?.current.index && next.status!=='closed' ? next.title : null}
+      const value=String(text || '').trim()
+      const resolved=await resolveRoute(s,value,this.models,route,selectedStage)
+      if(resolved?.choices)return resolved
+      const next=this.productTurn(s,value,true,undefined,resolved).product?.current
+      return {route:resolved,entry:next && next.index!==s.product?.current.index && next.status!=='closed' ? next.title : null}
     }
     if (action === 'preview-product') {
-      const next = this.productTurn(s,String(text || '').trim(),true,intensity);
-      return {...s,instruction:stageInstruction(next.product,s.projectFolder,s.uuid,this.schematicHost?.())};
+      const next = this.productTurn(s,String(text || '').trim(),true,intensity,route);
+      return {...s,instruction:isQuestion(String(text))?'仅回答当前问题，保留工程和阶段，不提交成果。':stageInstruction(next.product,s.projectFolder,s.uuid,this.schematicHost?.())};
     }
-    if (action === 'recognize-product') return this.productTurn(s, String(text || '').trim(),false,intensity);
+    if (action === 'recognize-product') return this.productTurn(s, String(text || '').trim(),false,intensity,route);
+    if(action==='submit-stage'){
+      if(!s.product || token!==s.product.token || typeof content!=='string' ||
+         !content.trimEnd().endsWith(submissionTag(s.product)))throw Error('这条成果属于其他阶段或版本')
+      const {current}=s.product
+      const summary=content.trimEnd().slice(0,-submissionTag(s.product).length).trim()
+      if(!summary)throw Error('缺少阶段成果摘要')
+      const title=current.index===1?'原理图':current.index===3?'PCB':current.title
+      const prefix=current.index===0?(current.research?'我的建议':'方案草案'):title+'成果｜'
+      content=summary.startsWith(prefix)?summary:prefix+' '+summary
+      action='review-brief'
+    }
     if (action === 'review-brief' && s.product?.token===token) {
       const {current} = s.product;
       const schematic = current.index===1 && /^\s*[*# ]*原理图成果[｜|]/.test(content)
@@ -372,9 +439,10 @@ export class Conversations {
             const {notes,details}=await reviewRoutingGeometry(snapshot)
             routing={notes,details}
           }
-          if (this.sessions.get(scope)?.product?.token!==token) throw Error('原理图版本已变化，请重新核对')
+          if (this.sessions.get(scope)?.product?.token!==token) throw Error('阶段版本已变化，请重新核对')
           this.check(s);
           const next = changeStage(s.product,{token,command:'submit',content});
+          next.current.runToken=token
           next.current.evidence = pcb ? {summary:evidence.summary,stats:evidence.stats,routing} : evidence;
           if(simulation) {
             const dir=join(s.projectFolder,'文档')

@@ -523,6 +523,11 @@ export async function startMakerMind() {
     },
     notify: payload => broadcast("mm:wish-progress", payload),
   });
+  conversations.beforeRevision = s => {
+    const entry=projectLibrary.find(p=>p.workspacePath===s.projectFolder)
+    if(entry)projectVersions(folder,entry,s,null,{action:'save',projectId:entry.id,token:s.product.token,
+      label:s.product.current.title+' · 修改前'})
+  }
   conversations.onProductSaved = s => {
     folders.chat({action:'stages',path:s.projectFolder,sessionId:s.scope.slice('agent-session:'.length),product:s.product})
     const entry=projectLibrary.find(p=>p.workspacePath===s.projectFolder)

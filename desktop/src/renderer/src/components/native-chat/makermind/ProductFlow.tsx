@@ -3,7 +3,7 @@ import type { NativeChatMessage } from '../../../../../shared/native-chat/native
 import type { NativeChatTurnActivity } from '../../../../../shared/native-chat/transcript/turns/native-chat-turn-activity'
 import { useRetryCountdownSeconds } from '../messages/reasoning/use-retry-countdown-seconds'
 import { useNativeChatDraft } from '../drafts/use-native-chat-draft'
-import { registerStagePicker, type StageChoice, type Intensity, prepareMakerMindMessage, stageContext, visibleRequest } from '@/lib/makermind-prepare-message'
+import { routePickers, selectedStages, type RoutePrompt, registerStagePicker, type StageChoice, type Intensity, prepareMakerMindMessage, stageContext, visibleRequest } from '@/lib/makermind-prepare-message'
 import { dispatchNativeChatStructuredComposerText } from '../composer/submit/native-chat-structured-composer-dispatch'
 import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -33,12 +33,14 @@ function stageNames(flow?:Product | null) {
   const fifth=flow?.accepted[5] ?? (flow?.current.index===5 ? flow.current : undefined)
   return fifth?.title==='结构设计' ? [...stages.slice(0,5),'结构设计','固件开发',...stages.slice(7)] : stages
 }
-type Step = { review?:{verdict:string;summary:string;detail:string;name:string}; intensity?:Intensity; index:number; title:string; status:string; result:string; feedback:string; revision:number; brief?:string; researchNotes?:string; research?:boolean; proposal?:boolean; evidence?:{images?:string[];traces?:SimulationTrace[];detail?:string;token?:string} }
+type Step = { requested?:string; reused?:boolean; reuse?:boolean; review?:{verdict:string;summary:string;detail:string;name:string}; intensity?:Intensity; index:number; title:string; status:string; result:string; feedback:string; revision:number; brief?:string; researchNotes?:string; research?:boolean; proposal?:boolean; evidence?:{images?:string[];traces?:SimulationTrace[];detail?:string;token?:string} }
 export type Product = {
   token:string
   idea:string
   current:Step
   accepted:Step[]
+  pendingSteps?:Step[]
+  reopened?:Step
   history:{ at:number; command:string; before:Step }[]
 }
 type Active = Project & { scope:string; product:Product }
@@ -69,7 +71,8 @@ export function StageNav() {
   return <nav ref={nav} aria-label="设计阶段" className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]">
       {stageNames(flow).map((title,index)=>{
         const step = flow?.accepted[index] ?? (index === current ? flow?.current : undefined)
-        const status = step ? labels[step.status] : '未开始'
+        const saved = flow?.pendingSteps?.find(row=>row.index===index)
+        const status = step?.reused ? '已沿用' : step ? labels[step.status] : saved?.reuse ? '可沿用' : saved?.status==='skipped' && !saved.requested ? '已跳过' : saved ? '待更新' : '未开始'
         const actual = flow && index === current && flow.current.status !== 'closed'
         const Icon = step?.status === 'approved' ? Check : step?.status==='skipped' ? SkipForward : actual ? CircleDot : Circle
         return <button key={title} type="button" title={title+' · '+status}
@@ -86,7 +89,7 @@ export function StageNav() {
             flow && focus === index ? 'bg-accent text-foreground' : 'text-muted-foreground'
           )}>
           <Icon className={'size-2.5 shrink-0 '+(actual || step?.status === 'approved' ? 'text-status-success' : '')}/>
-          {title}
+          {title}{(step?.reused || saved) && <span className="text-[10px] text-muted-foreground">{status}</span>}
         </button>
       })}
     </nav>
@@ -116,7 +119,7 @@ export function StageWorkspace({children}:{children:ReactNode}) {
   const openView = useView()
   const flow = active?.product
   const index = selected ?? flow?.current.index ?? 0
-  const step = flow?.accepted[index] ?? (flow?.current.index===index ? flow.current : undefined)
+  const step = flow?.accepted[index] ?? (flow?.current.index===index ? flow.current : flow?.pendingSteps?.find(row=>row.index===index))
   const tab = stageViews[index]
   const matches = !!active && sameProject(active,canvas)
   const available = matches && !!step && !!tab && (
@@ -340,6 +343,7 @@ function StageResult({step,flow}:{step?:Step;flow:Product}) {
     if (saved?.status==='review' || saved?.status==='direction') continue
     versions.set(before.revision,before)
   }
+  if (flow.reopened?.index===step?.index && flow.reopened?.result) versions.set(flow.reopened.revision,flow.reopened)
   if (step?.result) versions.set(step.revision,step)
   const result = versions.get(revision ?? 0) ?? step
   const report=result?.proposal ? result.researchNotes : result?.brief
@@ -363,7 +367,7 @@ function StageResult({step,flow}:{step?:Step;flow:Product}) {
       <div className="mb-4 flex flex-wrap items-center gap-2 border-b pb-3">
         <select aria-label="成果版本" className="rounded-md border bg-background px-2 py-1 text-xs"
           value={result.revision} onChange={event=>{setRevision(Number(event.target.value));setDetails(false)}}>
-          {[...versions.keys()].reverse().map(v=><option key={v} value={v}>v{v}{v===step?.revision?' · 最新':''}</option>)}
+          {[...versions.keys()].reverse().map(v=><option key={v} value={v}>v{v}{v===step?.revision ? (step?.status==='revision' || flow.pendingSteps?.includes(step) ? ' · 历史' : ' · 最新') : ''}</option>)}
         </select>
         {result.index===0 && result.brief && result.status==='review' && flow.current.index===0 &&
           flow.current.status==='review' && result.revision!==flow.current.revision &&
@@ -398,14 +402,17 @@ function StageSummary({flow}:{flow:Product}) {
   const {project,selected} = useContext(Context)
   const {current,accepted} = flow
   const index = selected ?? current.index
-  const step = accepted[index] ?? (index === current.index ? current : undefined)
+  const queued=flow.pendingSteps?.find(row=>row.index===index)
+  const step = accepted[index] ?? (index === current.index ? current : queued)
+  const state = queued ? queued.reuse ? '可沿用' : queued.status==='skipped' && !queued.requested ? '已跳过' : '待更新'
+    : step?.reused ? '已沿用' : step ? labels[step.status] : '未开始'
   const title = stageNames(flow)[index]
   const records = flow.history.filter(row=>row.before.index === index)
   return <section data-product-flow="" aria-label="阶段审查" className="mx-1 my-1 max-h-[min(46vh,30rem)] shrink-0 overflow-y-auto rounded-xl border bg-background text-xs">
     {!project && <StageNav />}
     <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b bg-muted px-4 py-3">
       <strong className="text-sm">{title}</strong>
-      <span aria-live="polite" className="text-muted-foreground">{step ? labels[step.status] : '未开始'}{step?.revision ? ' · v'+step.revision : ''}</span>
+      <span aria-live="polite" className="text-muted-foreground">{state}{step?.revision ? ' · v'+step.revision : ''}</span>
     </header>
     <div className="space-y-3 p-4">
       <p className="break-words text-muted-foreground">{flow.idea}</p>
@@ -529,6 +536,29 @@ export function StageDecision({scope,focus}:{scope:string;focus:()=>void}) {
   const [route,setRoute]=useState<{token:string;index:number}>()
   const [selection,setSelection]=useState<{token:string;level:Intensity}>()
   const {intensity:defaultLevel}=usePreferences()
+  const [prompt,setPrompt] = useState<RoutePrompt>()
+  useEffect(()=>{
+    if (selected!==undefined) selectedStages.set(scope,selected)
+    return ()=>{ selectedStages.delete(scope) }
+  },[scope,selected])
+  useEffect(()=>{
+    let activePrompt:RoutePrompt | undefined
+    routePickers.set(scope,request=>{
+      if(activePrompt) return request.finish()
+      activePrompt=request
+      setPrompt({...request,finish:targets=>{
+        if(activePrompt!==request) return
+        activePrompt=undefined
+        setPrompt(undefined)
+        request.finish(targets)
+      }})
+    })
+    return ()=>{
+      routePickers.delete(scope)
+      activePrompt?.finish()
+      setPrompt(undefined)
+    }
+  },[scope])
   const [choice,setChoice] = useState<StageChoice>()
   useEffect(()=>{
     let pending:StageChoice | undefined
@@ -548,12 +578,19 @@ export function StageDecision({scope,focus}:{scope:string;focus:()=>void}) {
       pending?.finish()
     }
   },[scope])
+  if (prompt) return <div role="group" aria-label="选择修改范围" className="mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-primary bg-chat-user-surface p-3">
+    <strong className="w-full text-sm">你想修改哪一部分？</strong>
+    {prompt.choices.map(item=><Button key={item.index} type="button" size="sm" variant="outline"
+      onClick={()=>prompt.finish([item.index])}>{item.title}</Button>)}
+    {prompt.multiple && <Button type="button" size="sm" onClick={()=>prompt.finish(prompt.choices.map(c=>c.index))}>一起修改</Button>}
+    <Button type="button" size="sm" variant="ghost" onClick={()=>prompt.finish()}>取消</Button>
+  </div>
   if (choice) return <IntensityBar choice={choice}/>
   if (!active || active.scope !== scope) return null
   const {current,token} = active.product
   if (selected !== undefined && selected !== current.index) return null
   if (feed?.scope===scope && feed.working) return null
-  const start = feed?.scope===scope && awaitingStart(active.product,feed)
+  const start = feed?.scope===scope && (awaitingStart(active.product,feed) || (current.status==='revision' && !current.feedback && active.product.history.at(-1)?.command==='reopen'))
   const direction = current.status==='direction'
   const optional = [2,4,5,6].includes(current.index) && ['pending','revision'].includes(current.status)
   if (!optional && !start && feed?.scope===scope && current.index<=2 && ['pending','revision'].includes(current.status)) {
@@ -566,7 +603,11 @@ export function StageDecision({scope,focus}:{scope:string;focus:()=>void}) {
   const advancing = !start && !direction && !final && !exception
   const intensity = selection?.token===token ? selection.level : defaultLevel
   const names = stageNames(active.product)
-  const first = current.index + 1
+  let first = current.index + 1
+  if(advancing) for (const prior of active.product.pendingSteps ?? []) {
+    if(prior.index!==first || !(prior.reuse || prior.status==='skipped' && !prior.requested)) break
+    first++
+  }
   let last = first
   while ([2,4,5,6].includes(last)) last++
   const destination = advancing && route?.token===token ? route.index : first
@@ -600,7 +641,7 @@ export function StageDecision({scope,focus}:{scope:string;focus:()=>void}) {
         toast.success('已确认交付')
         return
       }
-      if (!feed || next.current.status!=='pending') throw Error('阶段状态已变化')
+      if (!feed || !(next.current.status==='pending' || start && next.current.status==='revision')) throw Error('阶段状态已变化')
       await sendStageRequest(feed,next.current.research && next.current.index===0
         ? '开始需求分析。方向已确认，按已定方案补齐调研、选型和核价，提交详细方案后等待审查。'
         : '开始'+next.current.title+'。请依据已确认的方案执行本阶段，完成后停下等我审查。')
@@ -814,6 +855,7 @@ function ActivityCard({feed,user,rows,flow,project}:{
   const calls = blocks.filter(block=>block.type==='tool-call')
   const callKey = (id:string) => [feed.scope,user.id,id].join(':')
   const answer = latest && messageText(latest).trim()
+  const submitted = useRef<string | undefined>(undefined)
   const started = useRef(false)
   const [submissionError,setSubmissionError] = useState('')
   useEffect(()=>{
@@ -822,20 +864,27 @@ function ActivityCard({feed,user,rows,flow,project}:{
       started.current = true
       return
     }
+    const tagged = answer?.includes('<!--mm-submit:')
     const ready = current.index===0 ? /^\s*[*# ]*(我的建议|方案草案)/.test(answer ?? '') :
       current.index===1 ? /^\s*[*# ]*原理图成果[｜|]/.test(answer ?? '') :
       current.index===3 ? /^\s*[*# ]*PCB\s*成果[｜|]/i.test(answer ?? '') :
       current.index===4 ? /^\s*[*# ]*PCB\s*仿真成果[｜|]/i.test(answer ?? '') :
       [5,6,7,8].includes(current.index) ? (answer ?? '').trimStart().startsWith(current.title+'成果｜') :
       current.index===2 && /^\s*[*# ]*原理图仿真成果[｜|]/.test(answer ?? '')
-    if (!started.current || failed || !answer || !ready || !['pending','revision'].includes(current.status)) return
+    if (failed || !answer || !['pending','revision'].includes(current.status)) return
+    if (tagged ? !answer.includes('"token":"'+flow.token+'"') : !started.current || !ready) return
+    if (submitted.current===flow.token) return
+    submitted.current=flow.token
     started.current = false
-    void window.makerMind?.('chat-session',{scope:feed.scope,action:'review-brief',
+    void window.makerMind?.('chat-session',{scope:feed.scope,action:tagged?'submit-stage':'review-brief',
       token:flow.token,content:answer}).then(session=>{
         if(session?.product?.current.status==='review')
           return window.makerMind?.('chat-session',{scope:feed.scope,action:'review-stage',token:session.product.token})
         return undefined
-      }).catch(error=>setSubmissionError(String(error)))
+      }).catch(error=>{
+        submitted.current=undefined
+        setSubmissionError(String(error))
+      })
   },[feed.scope,feed.working,flow.token,current.status,current.index,failed,answer])
   const results = new Map(blocks.filter(block=>block.type==='tool-result' && !!block.callId)
     .map(block=>[block.type==='tool-result' ? block.callId : undefined,block]))
@@ -886,7 +935,7 @@ function ActivityCard({feed,user,rows,flow,project}:{
   const lastTime = rows.reduce((time,row)=>Math.max(time,row.completedAt ?? 0,row.timestamp ?? 0),0)
   const waiting = feed.working && !retry && ![...groups.values()].some(group=>group.open)
   if (!feed.working && awaitingStart(flow,feed)) return <StageSummary flow={flow}/>
-  const status = retry ? '重试中' : failed ? '请求失败' : feed.working ? '进行中' : asking ? '等你选择'
+  const status = retry ? '重试中' : failed ? '执行异常' : feed.working ? '执行中' : asking ? '等待选择'
     : current.status==='pending' ? (latest ? '已回复' : '等待回复') : labels[current.status]
   const text = messageText(user)
   const request = visibleRequest(text)

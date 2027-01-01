@@ -2,7 +2,7 @@ import {handlePlanMessage} from "./plan-chat.mjs";
 import {requirementOperations} from "./requirement-workflow.mjs";
 
 export function prepareChat(args,{conversations,metadataKey,requirements,requirementFlow,plans}){
-  const id=conversations.prepare(args.scope,args.text,true,args.intensity);
+  const id=conversations.prepare(args.scope,args.text,true,args.intensity,args.route);
   const turn=conversations.requests.get(id);
   if (turn.productContext || turn.kind !== "existing") return id;
   const s=conversations.state(args.scope);

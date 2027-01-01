@@ -19,7 +19,7 @@ function boardPreview(session, token, summaryOnly, knownTime) {
   const flow = session.product
   if (!session.projectFolder || !flow || flow.token !== token || flow.current.index !== 3) return null
   const { status, revision } = flow.current
-  const since = flow.history.findLast(row => ['revise','retry','reopen','approve'].includes(row.command))?.at ?? 0
+  const since = flow.history.findLast(row => ['revise','retry','reopen','approve','skip','acceptDraft'].includes(row.command))?.at ?? 0
   const version = revision + (['review','exception','closed'].includes(status) ? 0 : 1)
   try {
     let dir = session.projectFolder
@@ -30,12 +30,13 @@ function boardPreview(session, token, summaryOnly, knownTime) {
     if (summaryOnly) {
       const file = join(dir,'readback-v'+version+'.json')
       const info = lstatSync(file)
-      if (!info.isFile() || info.size > 4*1024*1024) return null
+      if (!info.isFile() || info.size > (summaryOnly==='geometry'?64:4)*1024*1024) return null
       if (info.mtimeMs < since) return null
       if (info.mtimeMs === knownTime) return {unchanged:true}
       const data = JSON.parse(readFileSync(file,'utf8'))
       const counts = [data.Component,data.Line,data.Via,data.Pour]
       if (!counts.every(Array.isArray)) return null
+      if(summaryOnly==='geometry') return data
       return {counts:counts.map(items=>items.length), time:info.mtimeMs}
     }
     const image = join(dir, '布局-v'+version+'.png')
@@ -185,6 +186,7 @@ export class Conversations {
       const submission = value.match(/^(?:提交成果|阶段成果|提交新版)[：:]\s*([\s\S]+)/);
       if (submission && s.product.current.index===0) throw Error('请通过需求分析报告提交审查')
       if (submission && s.product.current.index===2) throw Error('原理图仿真需要复算后送审')
+      if (submission && s.product.current.index===3) throw Error('PCB 需回读并复核走线后送审')
       if (submission && s.product.current.index===4) throw Error('PCB 仿真需要核对输入与结果后送审')
       if (submission && s.product.current.index===1) throw Error('原理图需要从嘉立创回读后送审')
       const routed=forwardRequest(s.product,value) ?? routeChange(s.product,value)
@@ -352,10 +354,20 @@ export class Conversations {
           if(boardSim && !evidence)throw Error('请先完成当前 PCB 仿真并保存结果')
           if(pcb && (!evidence.stats.pcbComponents || !evidence.stats.pcbNets || evidence.summary.errors))
             throw Error('请核对 PCB 器件、网络与规则检查结果后重新提交')
+          let routing
+          if(pcb && s.projectFolder){
+            const snapshot=boardPreview(s,token,'geometry')
+            if(!snapshot)throw Error('请重新保存并回读本轮 PCB，再提交成果')
+            if(!Array.isArray(snapshot.Pad) || !snapshot.Pad.length || !snapshot.Line.some(line=>line.net))
+              throw Error('请一并回读焊盘、铜线和过孔，供布线复核')
+            const {reviewRoutingGeometry}=await import('./engineering.mjs')
+            const {notes,details}=await reviewRoutingGeometry(snapshot)
+            routing={notes,details}
+          }
           if (this.sessions.get(scope)?.product?.token!==token) throw Error('原理图版本已变化，请重新核对')
           this.check(s);
           const next = changeStage(s.product,{token,command:'submit',content});
-          next.current.evidence = pcb ? {summary:evidence.summary,stats:evidence.stats} : evidence;
+          next.current.evidence = pcb ? {summary:evidence.summary,stats:evidence.stats,routing} : evidence;
           if(simulation) {
             const dir=join(s.projectFolder,'文档')
             if(lstatSync(dir).isSymbolicLink() || lstatSync(s.projectFolder).isSymbolicLink()) throw Error('文档目录异常')
@@ -412,6 +424,7 @@ export class Conversations {
       }
       if(s.product.current.index===0 && ['submit','propose'].includes(command))throw Error('请通过需求分析报告提交审查')
       if (s.product.current.index===1 && command==='submit') throw Error('原理图需现场回读后送审')
+      if (s.product.current.index===3 && command==='submit') throw Error('PCB 需回读并复核走线后送审')
       if (s.product.current.index===2 && command==='submit') throw Error('原理图仿真需复算后送审')
       const next=changeStage(s.product,{token,command,content,index,destination})
       return this.saveProduct(s,next.current.index!==s.product.current.index

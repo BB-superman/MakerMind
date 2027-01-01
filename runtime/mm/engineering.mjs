@@ -394,6 +394,32 @@ export async function copperStack(layerApi,count){
   return {original,count:actual,layers}
 }
 
+export async function reviewRoutingGeometry(pcb){
+  const {reviewPaths}=await import(pathToFileURL(join(builtinEntry('pcb'),'scripts','path-review.mjs')).href)
+  const report=reviewPaths({...pcb,Via:pcb.Via??[]})
+  const notes=[]
+  if(!report.segments || report.padContext!=='available' || !Array.isArray(pcb.Via)){
+    notes.push('请补齐铜线、焊盘和过孔回读，再判断局部转折。')
+  }else{
+    const turns=report.findings.filter(f=>['shortZigzag','shortTurn'].includes(f.type))
+    if(turns.length)notes.push('建议复核 '+turns.length+' 处局部短折线，优先查看 '+[...new Set(turns.map(f=>f.net))].slice(0,4).join('、')+'。')
+  }
+  for(const f of report.findings.filter(f=>f.type==='detour')){
+    notes.push(f.net+' 走线为直线距离的 '+f.ratio.toFixed(2)+' 倍，检查能否缩短。')
+  }
+  const changes=report.rows.filter(r=>r.role!=='ground' && r.vias>=2).sort((a,b)=>b.vias-a.vias)
+  const details=changes.slice(0,5).map(r=>r.net+' '+r.vias+' 个过孔')
+  if(details.length)details.unshift('换层复核')
+  details.unshift('局部转折和绕行按顶层、底层铜线复核。')
+  for(const f of report.findings){
+    if(f.type==='shortTurn'||f.type==='shortZigzag'){
+      if(report.padContext==='available')details.push(f.net+' 第 '+f.layer+' 层 '+f.atMil.join(',')+' mil，'+f.lengthMm+' mm')
+    }else if(f.type==='referenceReview')details.push(f.net+' 下方有 '+f.under+'，请核对参考层。')
+    else if(f.type==='duplicate'||f.type==='zero')notes.push(f.net+' 存在重复或零长线段。')
+  }
+  return {report,notes,details}
+}
+
 async function routing({read,options,out}){
   const pcb=json(read('pcb'))
   const lines=pcb.Line?.filter(line=>line.net)
@@ -444,8 +470,10 @@ async function routing({read,options,out}){
       else issues.push('候选需在副本回导并通过原生 DRC')
     }
   }
-  save(join(out,'走线检查.json'),{layers:[...layers],traces,checks})
-  return {summary:layers.size+' 个已用铜层，'+lines.length+' 段连线，'+checks.length+' 项电气估算',issues,checks}
+  const {report,notes,details}=await reviewRoutingGeometry(pcb)
+  issues.push(...notes)
+  save(join(out,'走线检查.json'),{layers:[...layers],traces,checks,paths:report})
+  return {summary:layers.size+' 个已用铜层，'+lines.length+' 段连线，'+checks.length+' 项电气估算',issues,checks,records:[{title:'走线几何复核',summary:details.join('\n\n')}]}
 }
 
 async function models({read,options,out,track}){

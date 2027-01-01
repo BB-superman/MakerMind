@@ -105,6 +105,11 @@ export function reviewStage({flow,uuid,folder,live,pcb}) {
       }
     }
   }
+  const routing=step.index===3 ? step.evidence?.routing : null
+  if(routing){
+    notes.push(...routing.notes)
+    checks.push(...routing.details)
+  }
   if(pcb){
     checks.push('PCB 回读 '+pcb.stats.pcbComponents+' 个器件、'+pcb.stats.pcbNets+' 个网络')
     if(!pcb.stats.pcbComponents) issues.push('当前板上没有器件，请核对 PCB 工程')
@@ -115,9 +120,9 @@ export function reviewStage({flow,uuid,folder,live,pcb}) {
     }
   }
   const verdict=issues.length?'需要修改':notes.length?'建议优化':'可以继续'
-  const summary=issues.length?issues[0]:notes.length?
+  const summary=issues.length?issues[0]:routing?.notes?.[0] ?? (notes.length?
     (notes.every(n=>n.includes('同步采购数量'))?'可以继续设计，采购前请同步元器件数量。':'请核对报告中的差异，再决定是否继续。'):
-    '本次检查未发现影响继续开发的问题。'
+    '本次检查未发现影响继续开发的问题。')
   const detail=['## 工程审查 · '+step.title+' v'+step.revision,'','**'+verdict+'** '+summary]
   for(const [title,lines] of [['需要修改',issues],['建议优化',notes],['核对记录',checks]]){
     if(lines.length) detail.push('','### '+title,'',...[...new Set(lines)].map(line=>'- '+line))

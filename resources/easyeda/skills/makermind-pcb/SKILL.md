@@ -10,6 +10,8 @@ description: 在已确认原理图的工程中同步器件、规划板框与布�
 
 外层布线先调用 await jointLayout(source,rules,route)，入口 scripts/joint-layout.mjs。source 为 fromSnapshot 格式的未布线副本。rules 在精修规则上增加 anchors（固定功能核心位号）、movable（许可试移的位号，排除机械定位件、去耦和有特殊约束的器件）、bodyGap、offsets（[dx,dy,角度] 列表）、widths（允许试总线的电源网络及线宽），单位 mil。route(board,buses) 在独立副本上完整预布线，保留已写入的总线，buses 每项 pins 为已接通焊盘组；返回 {board,fail,lost}，fail 列出失败路径，lost 列出未补地孔。比较 runs 的原布局、总线、试移与交换结果。best 为空时调整约束或布局再试，保留所有硬性规则。记录获选布局及退化项，按真实焊盘、地平面和原生检查复核后采用。
 
+平面过孔自动排布用 scripts/align-plane-vias.mjs 的 alignPlaneVias(board,{refs,planeNets,window,min,holes,keepouts,maxReach})。仅在核实双面板平面连接、器件底部约束及禁布区后传可编辑位号和网络白名单，射频、散热、锁定和多层特殊孔另审。单位 mil，maxReach 默认 125。保留原孔径与孔数，整排同时校验两侧走线、焊盘、过孔与机械净距。读取 changes 和 skipped；遇阻先核对阻挡网络，调整后重算。仅在副本应用，核对原图元身份，先删旧支路再移孔重连，重铺铜、保存重开，逐孔核对、检查残线与原生 DRC、飞线。
+
 先用 scripts/optimize-routes.mjs 的 reviewPadEscapes(board,{min,viaDiameter}) 检查长焊盘斜出和偏心，包含 GND，候选沿长轴两端生成。逐排选择统一方向和等距过孔，检查器件底部禁布、双面净距及同网交叉。近邻去耦电容可试转向使电源焊盘落在主干上，复查地回路、极性和丝印。按键组先对齐支路再切角。移动过孔后回读线段，核对旧线清除和新接点。全板检查两个外层。优先让可移动测试点落在主干中心线上，保留探针间距；跨越大块空白区域时用横竖主干、短 45° 切角，分支靠近负载，平行总线成组检查。短引出、必要避障和受控阻抗段按电气功能保留。先优化器件与主干位置，再执行局部改线。
 短折优化后调用 scripts/optimize-routes.mjs 的 straightenRoutes(board,rules)，沿用下述规则，显式提供 editableNets 数组。默认斜段双轴投影阈值 threshold=130 mil、切角 corner=40 mil、局部长度上限 maxRatio=1.35，可按密度调整。核对 changes 的增量长度、总线间距及 remaining，锁定、差分、敏感网络单列。比较候选与原图，避免碎弯和不必要绕行。
 调用 scripts/optimize-routes.mjs 的 simplifyRuns(board,rules) 复查整个可编辑范围，沿无分支路径合并阶梯弯，按共线合并后的连续长度判断。对并排总线优先统一转折位置和节距；受限通道内允许保留连续平行斜段，避免为凑阈值插入短平台。写入后重读全部受影响的网络，检查重复线、断头残段、焊盘与过孔接点，重开后复核。

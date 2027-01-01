@@ -12,3 +12,6 @@ metadata:
 
 调用 mechanical，传 step、可选 connector、同一安装方向的 envelope 和 boardSize（毫米，长宽厚）。用真实零件配合检查开孔与干涉。结构预研几何只作尺寸参考。调用 slice，传 files 为分件 STL 路径数组，复核每件层数、耗材和支撑，实际打印使用对应机型配置。
 按阶段提供的 engineering 入口执行，输入使用工程内相对路径。将详细结果保存到文档层，主对话只显示结论和需要决定的事项。
+
+## 按需批处理
+优先从本技能 scripts/batch.mjs 导入 printInventory(dir) 统计装配目录的 STEP 文件、STL 三角面和 check.json 干涉记录。只在输入齐全时调用，沿用本阶段原有验收要求。

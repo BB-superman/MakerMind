@@ -29,3 +29,6 @@ metadata:
 3. 快照使用 scripts/design.mjs 中 capture(call,pageUUID) 返回的 JSON，含 project、page 和 result。result 提供 parts、pins（按位号）、bbox（按图元 ID）、rects、wires、attrs、netlist、drc、overlaps、errors。使用宿主 Node 执行 scripts/geometry-check.mjs 快照、scripts/layout-check.mjs 快照、scripts/connectivity-diff.mjs 基准快照 当前快照。将结果写入版本目录。审阅所有提示，重叠、缺测及连接差异须处理。
 4. 导出官方 PNG，实际查看整图和局部，按视觉审图规范最多三轮局部修正。每轮重新核对网络、直连、几何和 DRC。通过后保存、关闭重开、再执行三项检查。失败时禁止送审，说明限制。
 5. 展示更新后的原理图与主要变化，等待用户审查。
+
+## 按需批处理
+优先从本技能 scripts/batch.mjs 导入 auditPages(shots,target) 全页比对，shots 是完整快照数组，target 为位号到 {id 可选,nets:脚号到网络} 的映射，NC 用 -。groupDrc(rows) 归并原生警告，spreadParts(shot,refs,{axis,limit,keepouts}) 根据实际包围盒提出行列间距，limit 为递增方向图框上限，keepouts 传图签等禁放矩形。移动后重接相关导线并复核。只在输入齐全时调用，沿用本阶段原有验收要求。

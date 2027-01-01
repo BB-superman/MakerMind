@@ -15,3 +15,6 @@ description: 在当前选定的嘉立创后台会话读取图纸、校验器件�
 
 原理图和 PCB 同时存在时调用 model，输入 schematic（含 result.netlist 的原理图回读 JSON）与 pcb（含 Component 的 PCB 回读 JSON）。逐项核对器件身份、料号、封装、引脚与网络，以工程数据.json 作为跨阶段引用。board.ato 用于连接关系和语法核验。
 按阶段提供的 engineering 入口执行，输入使用工程内相对路径。将详细结果保存到文档层，主对话只显示结论和需要决定的事项。
+
+## 按需批处理
+优先从本技能 scripts/batch.mjs 导入 capturePages(call,pages,dir) 串行采集图页并保存独立快照，pages 为图页 UUID 数组。只在输入齐全时调用，沿用本阶段原有验收要求。

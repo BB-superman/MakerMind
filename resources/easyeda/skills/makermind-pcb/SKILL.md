@@ -46,3 +46,6 @@ description: 在已确认原理图的工程中同步器件、规划板框与布�
 
 新建多层板前读取铜层数、层表与锁定状态，设置后保存重开验证层数、内层网络及 Gerber。调用 routing，传 pcb、layers、rails（net、amps、rise、copperUm）及 pairs（nets、toleranceMm）。仅在有可信间距与介质参数时填写 spacingMil、heightMil、er、copperUm。可传 dsn 求解布线候选，回导副本复核飞线与原生 DRC 后再采纳。
 按阶段提供的 engineering 入口执行，输入使用工程内相对路径。将详细结果保存到文档层，主对话只显示结论和需要决定的事项。
+
+## 按需批处理
+优先从本技能 scripts/batch.mjs 导入 routingDelta(before,after) 对比两份原生板快照，按网络统计长度、过孔和长斜线变化，第三参数为斜线长度阈值（原始单位）。只在输入齐全时调用，沿用本阶段原有验收要求。

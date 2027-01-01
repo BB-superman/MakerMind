@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { builtinEntry } from './skills.mjs'
+import { builtinEntry, skillsDirectory } from './skills.mjs'
 import { discoverNgspice } from './simulation.mjs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {engineeringHint} from './engineering.mjs'
@@ -178,6 +178,19 @@ export function withIntensity(flow,intensity) {
   return {...flow,current:{...flow.current,intensity}}
 }
 
+function batchHint(index){
+  const groups=[['requirements','components'],['engine','schematic','components'],['simulation'],['pcb','render'],['pcb-simulation'],['firmware'],['mechanical'],['review'],['review']]
+  const keys=groups[index]??[]
+  const directory=skillsDirectory()
+  return keys.map(key=>{
+    const root=join(directory,'makermind-'+key)
+    const guide=readGuide(join(root,'SKILL.md'))
+    const description=guide.split('## 按需批处理')[1]?.trim()??''
+    const url=pathToFileURL(join(root,'scripts','batch.mjs')).href
+    return url+' '+description
+  }).join('\n')
+}
+
 export function stageInstruction(flow,folder,uuid,host) {
   if (!flow) return ''
   const {current,idea} = flow
@@ -202,7 +215,7 @@ export function stageInstruction(flow,folder,uuid,host) {
     standard:'按实际工作条件选取代表性负载，正常使用检查无需极限扫描。',
     deep:'在正常工况之外按相关性追加容差、温漂或峰值负载分析，单列结果。'
   }[intensity] : ''
-  return ['当前阶段：'+current.title+'。项目想法：'+idea,task,engineeringHint(folder,current.title,skipped),
+  return ['当前阶段：'+current.title+'。项目想法：'+idea,task,batchHint(current.index),engineeringHint(folder,current.title,skipped),
     skipped.length ? '用户已跳过'+skipped.join('、')+'。仅核验和交付本次选定范围，勿补做跳过的阶段。' : '',
     '按差异执行：先查已有成果和输入变化，复用仍匹配的结果。独立读取并行，同一工具的确定性操作合批执行，避免逐条等待模型。只返回必要摘要与异常，完整数据写入工程。',
     current.impact ? '变更影响：'+JSON.stringify(current.impact)+'。复用未受影响的资料，只复查相关项目，保留逐阶段确认。' : '',

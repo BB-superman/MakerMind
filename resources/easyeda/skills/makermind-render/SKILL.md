@@ -12,3 +12,6 @@ PCB 完成或用户要求效果图时使用 scripts/render.mjs 的 renderBoard(�
 
 调用 render，传 step 生成整机正背几何预览，保持 PCB 渲染与整机材质渲染分开。
 按阶段提供的 engineering 入口执行，输入使用工程内相对路径。将详细结果保存到文档层，主对话只显示结论和需要决定的事项。
+
+## 按需批处理
+优先从本技能 scripts/batch.mjs 导入 verifyRender(dir) 核验 run.json 索引中的文件 SHA256 和视图覆盖。只在输入齐全时调用，沿用本阶段原有验收要求。

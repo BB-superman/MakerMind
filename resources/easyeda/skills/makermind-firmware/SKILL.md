@@ -12,3 +12,6 @@ metadata:
 
 调用 firmware，传 environment 为 platformio.ini 环境名。核对编译产物、ELF 架构、串口和烧录条件，编译记录与实机记录分别归档。
 按阶段提供的 engineering 入口执行，输入使用工程内相对路径。将详细结果保存到文档层，主对话只显示结论和需要决定的事项。
+
+## 按需批处理
+优先从本技能 scripts/batch.mjs 导入 buildSummary(dir) 从固件目录提取 PlatformIO 构建结果、内存占用、二进制与 ELF 标识。只在输入齐全时调用，沿用本阶段原有验收要求。

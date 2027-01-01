@@ -122,7 +122,7 @@ export function listSkills() {
     const meta=frontmatter(text)
     const version=meta['metadata.version']
     const loaded=meta.name===id && Boolean(version && meta.description)
-    const missing=def.files.filter(file=>!statSync(join(root,file),{throwIfNoEntry:false})?.isFile())
+    const missing=[...def.files,id+'/scripts/batch.mjs'].filter(file=>!statSync(join(root,file),{throwIfNoEntry:false})?.isFile())
     if(key==='simulation' && !discoverNgspice().available) missing.push('ngspice')
     const instructionSha256=text ? sha256File(entry) : ''
     const recent=history[id]?.hash===instructionSha256 ? history[id] : {}
@@ -165,7 +165,7 @@ export function inspectSkill(id, file = 'SKILL.md') {
   const engineResource=id==='makermind-engine' && /^(api|format|extension)\//.test(file)
     ? packages[file.split('/')[0]] : null
   if(engineResource) file=file.slice(file.indexOf('/')+1)
-  const projectFile=id==='makermind-engine' && /^(docs|test|scripts|recipe|templates)\//.test(file)
+  const projectFile=file!=='scripts/batch.mjs' && id==='makermind-engine' && /^(docs|test|scripts|recipe|templates)\//.test(file)
   const skillDir = resolve(root, engineResource || (legacyFile ? original : projectFile ? packages.project : pcbFile ? packages.geometry : id))
   let target = !engineResource && file === 'SKILL.md' ? resolve(root, skill.instructionPath) : resolve(skillDir, String(file || ''))
   const rel = relative(skillDir, target)

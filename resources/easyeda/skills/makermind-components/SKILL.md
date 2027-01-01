@@ -15,3 +15,6 @@ description: 核对型号、封装、数据手册及库存。用 scripts/quote.m
 
 调用 components，传 pcb、可选的目标料号数组 codes 和批量 units。按料号分别取回符号、封装与 STEP，回读焊盘编号。无有效报价时保持待核。
 按阶段提供的 engineering 入口执行，输入使用工程内相对路径。将详细结果保存到文档层，主对话只显示结论和需要决定的事项。
+
+## 按需批处理
+优先从本技能 scripts/batch.mjs 导入 groupBom(parts) 输入 {d:位号,code:商城编号} 数组，输出 quoteBom 用量行和待匹配位号。只在输入齐全时调用，沿用本阶段原有验收要求。

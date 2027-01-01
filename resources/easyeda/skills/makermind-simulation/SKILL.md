@@ -15,3 +15,6 @@ metadata:
 
 调用 models，传 pcb 和可选的 library（模型索引 JSON 数组，每项为 code、mpn、file、name、sha256、pins、source）。按料号、型号、引脚顺序与来源核对；二端阻容按标称值复算。电池方案调用 power，传 capacityMah、usable（0 到 1）、days、states（完整周期内互斥的电池侧 ma 和 seconds 数组），单列峰值、低温和老化假设。仅在已连接且用户要求测量时传 PPK2 的 port 和 sampleSeconds。
 按阶段提供的 engineering 入口执行，输入使用工程内相对路径。将详细结果保存到文档层，主对话只显示结论和需要决定的事项。
+
+## 按需批处理
+优先从本技能 scripts/batch.mjs 导入 compareRuns(before,after) 按网络、分析类型和负载电容对照两版 summary，返回变化工况及缺失工况。只在输入齐全时调用，沿用本阶段原有验收要求。

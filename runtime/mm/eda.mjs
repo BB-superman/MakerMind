@@ -638,6 +638,22 @@ export function serveDrawingQueue(pipe,adapter){
    if(socket.destroyed)return
    socket.setTimeout(135000,()=>socket.destroy())
    socket.write('1')
+   const request=await Promise.race([closed,new Promise(resolve=>socket.once('data',resolve))])
+   if(!request)return
+   const {uuid,session}=JSON.parse(request.toString())
+   const path=adapter.currentPath
+   if(!path || !uuid || adapter.current?.uuid!==uuid || adapter.selected!==session)
+     throw Error('工程已切换')
+   const rows=await adapter.run(adapter.exe,['session','list'])
+   if(rows.some(row=>row.sessionId===session || sameNormalizedPath(row.path,path)))
+     throw Error('工程会话状态待核对')
+   if(adapter.current?.uuid!==uuid || adapter.selected!==session || adapter.currentPath!==path)
+     throw Error('工程已切换')
+   socket.setTimeout(270000)
+   adapter.pathSessions.delete(normalizeSessionPath(path))
+   await adapter._openProjectPath(path)
+   if(adapter.current?.uuid!==uuid)throw Error('恢复工程身份异常')
+   socket.write('1')
    await closed
   }).catch(()=>socket.destroy())
  })
@@ -656,18 +672,29 @@ export async function backgroundDocument(host,code,options={}){
    socket.setTimeout(150000,()=>socket.destroy(Error('等待绘图队列超时')))
   })
   socket.setTimeout(0)
-  return await invokeDocument(host,code,options)
+  const reopen=()=>new Promise((resolve,reject)=>{
+   socket.once('data',resolve)
+   socket.once('close',()=>reject(Error('原工程会话无法恢复，请重新打开工程')))
+   socket.setTimeout(240000,()=>socket.destroy())
+   socket.write(JSON.stringify({uuid:host.uuid,session:host.session}))
+  })
+  return await invokeDocument(host,code,options,reopen)
  } finally {
   socket.destroy()
  }
 }
 
-async function invokeDocument(host,code,{page='',kind='schematic',write=false,recoverSnapshot=false}={}){
+async function invokeDocument(host,code,{page='',kind='schematic',write=false,recoverSnapshot=false}={},reopen){
  const {exe,uuid,path,changePipe}=host
  let session=host.session
  if(!['schematic','pcb'].includes(kind))throw Error('未知图纸类型')
- const rows=await invoke(exe,['session','list'])
+ let rows=await invoke(exe,['session','list'])
  if(recoverSnapshot){
+  if(host.queueRecovery && reopen && path && uuid && !write && kind==='schematic' && page &&
+     !rows.some(row=>row.sessionId===session || sameNormalizedPath(row.path,path))){
+   await reopen()
+   rows=await invoke(exe,['session','list'])
+  }
   const matches=rows.filter(row=>row.status==='alive' && row.headless===true &&
     row.mode==='HALF_OFFLINE' && sameNormalizedPath(row.path,path))
   if(write || kind!=='schematic' || !page || matches.length!==1)throw Error('无法唯一定位原图页，请重新选择工程')

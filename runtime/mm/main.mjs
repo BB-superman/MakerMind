@@ -485,7 +485,7 @@ export async function startMakerMind() {
     })
   }
   const conversations = new Conversations({
-    schematicHost: () => ({...eda.schematicHost(),changePipe,queuePipe:changePipe+'-queue'}),
+    schematicHost: () => ({...eda.schematicHost(),changePipe,queuePipe:changePipe+'-queue',queueRecovery:true}),
     reviewBoard: async () => reviewWithEvidence(await eda.projectGraph()),
     verifySchematic: async uuid => {
       const evidence = await checkSchematic(uuid);

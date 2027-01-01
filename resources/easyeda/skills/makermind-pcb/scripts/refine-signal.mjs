@@ -72,6 +72,9 @@ export function refineSignal(board,job) {
   })
   let best=null,tried=0
   const original=total(old)
+  const style=job.axisStyle
+  const score=lines=>total(lines)+(style?16:8)*lines.length+(style?lines.reduce((sum,t)=>
+    sum+Math.max(0,Math.min(Math.abs(t.a[0]-t.b[0]),Math.abs(t.a[1]-t.b[1]))-style.corner),0):0)
   for (let dx=-radius;dx<=radius;dx+=step) for (let dy=-radius;dy<=radius;dy+=step) {
     const next=via && [via.a[0]+dx,via.a[1]+dy]
     const moved=via && {...via,a:next,b:next}
@@ -80,8 +83,33 @@ export function refineSignal(board,job) {
     const chosen=[]
     for (const {layer,points,contacts,anchors,originalLines} of groups) {
       const canKeep=(!via || same(next,via.a)) && !originalLines.some(blocked)
-      let local=canKeep ? {lines:originalLines,cost:total(originalLines)+8*originalLines.length} : null
-      for (const pts of paths(points,via,next)) {
+      let local=canKeep ? {lines:originalLines,cost:score(originalLines)} : null
+      const candidates=paths(points,via,next)
+      if(style && !via){
+        const [x,y]=points[0], [u,v]=points.at(-1)
+        const dx=Math.sign(u-x),dy=Math.sign(v-y)
+        const span=Math.min(Math.abs(x-u),Math.abs(y-v))
+        const c=style.corner
+        for(const lead of [c,2*c,3*c]){
+          if(span<2*lead+1.5*c)continue
+          const start=[x+dx*lead,y+dy*lead],end=[u-dx*lead,v-dy*lead]
+          candidates.push([[x,y],start,[end[0]-dx*c,start[1]],[end[0],start[1]+dy*c],end,[u,v]],
+            [[x,y],start,[start[0],end[1]-dy*c],[start[0]+dx*c,end[1]],end,[u,v]])
+        }
+        for(const fraction of [.25,.5,.75]){
+          const midX=x+Math.round((u-x)*fraction),midY=y+Math.round((v-y)*fraction)
+          if(Math.min(Math.abs(midX-x),Math.abs(midX-u))>=c*1.5 && Math.abs(y-v)>=3*c)
+            candidates.push([[x,y],[midX-dx*c,y],[midX,y+dy*c],[midX,v-dy*c],[midX+dx*c,v],[u,v]])
+          if(Math.min(Math.abs(midY-y),Math.abs(midY-v))>=c*1.5 && Math.abs(x-u)>=3*c)
+            candidates.push([[x,y],[x,midY-dy*c],[x+dx*c,midY],[u-dx*c,midY],[u,midY+dy*c],[u,v]])
+        }
+        for(const cut of [style.corner,style.corner*1.5,style.corner*2]){
+          if(span<cut+style.corner)continue
+          candidates.push([[x,y],[u-dx*cut,y],[u,y+dy*cut],[u,v]],
+            [[x,y],[x,v-dy*cut],[x+dx*cut,v],[u,v]])
+        }
+      }
+      for (const pts of candidates) {
         tried++
         const lines=pts.slice(1).map((b,i)=>({net,layer,a:pts[i],b,width:old[0].width}))
         if (lines.some(t=>length(t)<1e-5||blocked(t)) ||
@@ -93,7 +121,9 @@ export function refineSignal(board,job) {
           anchors.some(p=>!lines.some(t=>hasPad(t,p))) ||
           neighbors.some(q=>!contacts.includes(q)&&lines.some(t=>touch(t,q))) ||
           pads.some(p=>!anchors.includes(p)&&lines.some(t=>hasPad(t,p)))) continue
-        const cost=total(lines)+8*lines.length
+        if(style && (total(lines)>original*style.maxRatio || lines.length>old.length+4 ||
+          !style.accept(lines,fixed)))continue
+        const cost=score(lines)
         if (!local||cost<local.cost) local={cost,lines}
       }
       if (!local) break
@@ -102,8 +132,8 @@ export function refineSignal(board,job) {
     if (chosen.length!==groups.length) continue
     const lines=chosen.flatMap(c=>c.lines)
     const saved=original-total(lines)
-    if (saved < -1e-5 || lines.length>old.length || (lines.length===old.length && saved<5)) continue
-    const benefit=saved+8*(old.length-lines.length)-0.12*Math.hypot(dx,dy)
+    if (!style && (saved < -1e-5 || lines.length>old.length || (lines.length===old.length && saved<5))) continue
+    const benefit=style?score(old)-score(lines):saved+8*(old.length-lines.length)-0.12*Math.hypot(dx,dy)
     if (benefit>0 && (!best || benefit>best.benefit)) best={lines,moved,saved,benefit}
   }
   if (!best) return {board,net,tried,changed:false}

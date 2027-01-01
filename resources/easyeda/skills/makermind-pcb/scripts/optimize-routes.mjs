@@ -82,3 +82,40 @@ export function optimizeRoutes(input,{groups,holes,window,min,keepouts,protected
   return {board,before,after:metrics(report),attempts,changes,remaining:turns(report),productionEligible:false}
 }
 
+
+// Minimize long diagonals on ordinary nets, retaining the original connection guards.
+export function straightenRoutes(input,rules){
+  const {corner=40,threshold=130,maxRatio=1.35,editableNets,protectedNets=[],groups}=rules
+  if(!(corner>0 && threshold>corner && maxRatio>=1) || input.lines.some(t=>![1,2].includes(t.layer)))
+    throw Error('请核对切角、长度预算和布线层')
+  const protectedSet=new Set([...protectedNets,...groups.critical,...groups.ground])
+  const diagonal=t=>Math.min(Math.abs(t.a[0]-t.b[0]),Math.abs(t.a[1]-t.b[1]))
+  const long=t=>diagonal(t)>threshold
+  let board=input
+  const changes=[]
+  for(const line of input.lines.filter(long).sort((a,b)=>diagonal(b)-diagonal(a))){
+    const {net,layer,width}=line
+    if(!board.lines.includes(line)||line.locked||protectedSet.has(net)||!editableNets.includes(net))continue
+    function neighbor(p){
+      const matches=board.lines.filter(t=>t!==line&&t.net===net&&t.layer===layer&&(same(t.a,p)||same(t.b,p)))
+      if(matches.length===1&&!matches[0].locked&&matches[0].width===width)return matches[0]
+    }
+    const left=neighbor(line.a),right=neighbor(line.b)
+    let best
+    for(const selected of [[line],[left,line],[line,right],[left,line,right]]){
+      if(selected.includes(undefined)||new Set(selected).size!==selected.length)continue
+      const ends=selected.flatMap(t=>[t.a,t.b])
+      if(ends.filter(p=>ends.filter(q=>same(p,q)).length===1).length!==2)continue
+      const axisStyle={corner,maxRatio,accept(added,fixed){
+        return !added.some(long)&&!badJoin({added,board:{lines:fixed.lines.concat(added)}})
+      }}
+      const result=refineSignal(board,{...rules,net,select:t=>selected.includes(t),axisStyle})
+      if(result.changed&&(!best||result.savedMm>best.savedMm))best=result
+    }
+    if(best){
+      board=best.board
+      changes.push({net,layer,savedMm:best.savedMm,old:best.old,added:best.added})
+    }
+  }
+  return {board,changes,remaining:board.lines.filter(long)}
+}

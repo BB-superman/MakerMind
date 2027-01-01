@@ -37,6 +37,54 @@ export function inspectPlan({pins,W}){
   return errors
 }
 
+// Join at endpoints and T junctions. A crossing alone is not a junction.
+function touchesPath(points,path){
+  for(let i=0;i<points.length;i+=2){
+    const x=points[i],y=points[i+1]
+    for(let j=2;j<path.length;j+=2){
+      if((x-path[j-2])*(x-path[j])<=0 && (y-path[j-1])*(y-path[j+1])<=0)return true
+    }
+  }
+  return false
+}
+
+export function wireGroups(wires){
+  const groups=[]
+  for(const [net,line] of wires){
+    const paths=[line]
+    for(let i=groups.length-1;i>=0;i--){
+      const group=groups[i]
+      if(group.net!==net)continue
+      if(group.paths.some(p=>touchesPath(line,p) || touchesPath(p,line))){
+        paths.unshift(...group.paths)
+        groups.splice(i,1)
+      }
+    }
+    groups.push({net,paths})
+  }
+  return groups.map(({net,paths})=>[net,paths.length===1?paths[0]:paths])
+}
+
+// Disconnected islands can be intentional for cross-module labels. Compare
+// counts against the original plan after a move, without joining them blindly.
+export function splitBranches(before,after){
+  function byNet(plan){
+    const index=new Map()
+    for(const [net,paths] of wireGroups(plan.W)){
+      if(!index.has(net))index.set(net,[])
+      index.get(net).push(paths)
+    }
+    return index
+  }
+  const baseline=byNet(before)
+  const changes=[]
+  for(const [net,branches] of byNet(after)){
+    const previous=baseline.get(net)?.length
+    if(previous && branches.length>previous)changes.push({net,previous,branches})
+  }
+  return changes
+}
+
 // Compile only the initial placement on an empty sheet. The caller keeps
 // ownership of the page, baseline and post-write connectivity comparison.
 export function initialEdit(plan){
@@ -50,19 +98,21 @@ export function initialEdit(plan){
        !Number.isFinite(part.x) || !Number.isFinite(part.y))throw Error('器件信息异常 '+part.d)
     refs.add(part.d)
   }
+  // Keep the device library's native Name expression. Human-readable
+  // aliases belong in annotations, not the supplier-linked name field.
+  const placements=P.map(({d,dev,x,y,r,n})=>({d,dev,x,y,r,n}))
   return `
     const components=eda.sch_PrimitiveComponent
     const wires=eda.sch_PrimitiveWire
     if((await components.getAll()).some(c=>c.getState_Designator()) || (await wires.getAll()).length)
       throw Error('图页已有内容，请回读后局部修改')
-    const {P,W,G,T}=${JSON.stringify({P,W,G,T})}
+    const {P,W,G,T}=${JSON.stringify({P:placements,W:wireGroups(W),G,T})}
     for(const part of P){
       await guard()
       const item=await components.create(part.dev,part.x,part.y,undefined,part.r??0,false)
       if(!item)throw Error(part.d)
       await guard()
       const props={designator:part.d}
-      if(part.name)props.name=part.name
       await components.modify(item.getState_PrimitiveId(),props)
       if(Object.values(part.n).includes('-')){
         for(const pin of await item.getAllPins()){

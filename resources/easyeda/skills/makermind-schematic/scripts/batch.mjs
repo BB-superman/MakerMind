@@ -40,6 +40,47 @@ export function spreadParts(shot,refs,{axis='y',grid=5,gap=5,limit,keepouts=[]}=
   })
 }
 
+// Return a reviewable plan for an existing drawing. Never guess a library
+// binding or recreate a wire with conflicting name attributes.
+export function repairPlan(shot,devices){
+  const {parts,wires,attrs,draft,errors}=shot.result
+  if(draft || errors.length)throw Error('修复前请完整采集图页')
+  const names=new Map()
+  for(const attr of attrs){
+    if(attr.key!=='Name')continue
+    if(!names.has(attr.parentPrimitiveId))names.set(attr.parentPrimitiveId,[])
+    names.get(attr.parentPrimitiveId).push(attr.value)
+  }
+  const branches=[],bindings=[],manual=[]
+  for(const wire of wires){
+    const labels=names.get(wire.primitiveId)??[]
+    if(labels.length<2)continue
+    const line=wire.line
+    if(!wire.net || labels.some(value=>value!==wire.net) ||
+       !line?.length || line.length%4 || !line.every(Number.isFinite)){
+      manual.push(wire.primitiveId)
+      continue
+    }
+    const paths=[]
+    for(let i=0;i<line.length;i+=4)paths.push(line.slice(i,i+4))
+    branches.push({id:wire.primitiveId,net:wire.net,paths})
+  }
+  for(const part of parts){
+    if(part.componentType!=='part')continue
+    const device=devices[part.designator]
+    const name=device?.otherProperty?.Name
+    if(!name || name===part.name)continue
+    if(!part.supplierId || part.supplierId!==device.supplierId ||
+       !device.libraryUuid || part.component?.libraryUuid!==device.libraryUuid ||
+       !device.name || part.component.name!==device.name || !/^=\{[^{}]+\}$/.test(name)){
+      manual.push(part.designator)
+      continue
+    }
+    bindings.push({id:part.primitiveId,ref:part.designator,previous:part.name,name})
+  }
+  return {project:shot.project,page:shot.page,branches,bindings,manual}
+}
+
 export function auditPages(shots,target){
   if(!shots.length || !Object.keys(target).length)throw Error('缺少快照或连接目标')
   const seen=new Set(),pages=new Set(),issues=[]

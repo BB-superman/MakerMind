@@ -7,7 +7,7 @@ metadata:
 # MakerMind 原理图设计
 
 ## 初绘批处理
-直接导入 scripts/design.mjs 的 inspectPlan 和 initialEdit。每页 plan 格式为 P 器件数组 {d:位号,dev:{uuid,libraryUuid},x,y,r:SDK旋转角度,n:脚号到网络的映射,name:可选值}，pins 为 [位号,脚号,网络,x,y] 数组，明确 NC 的网络填 "-"。W 为 [网络,[x1,y1,x2,y2,...]] 数组，G 为地符号 [x,y] 数组，T 为文字 [x,y,内容] 数组。使用实测库引脚和旋转后坐标。inspectPlan(plan) 回传开路引脚、异网接触与非法线段，集中修正后由 initialEdit(plan) 生成单页 SDK 编辑串。先保存基准，空页批写后核对实际引脚、网络、连接连续性与图面。失败时回读，禁止重放。不要另写同类检查器或批写器。
+直接导入 scripts/design.mjs 的 inspectPlan 和 initialEdit。每页 plan 格式为 P 器件数组 {d:位号,dev:{uuid,libraryUuid},x,y,r:SDK旋转角度,n:脚号到网络的映射,name:仅供规划显示}，pins 为 [位号,脚号,网络,x,y] 数组，明确 NC 的网络填 "-"。W 为 [网络,[x1,y1,x2,y2,...]] 数组，G 为地符号 [x,y] 数组，T 为文字 [x,y,内容] 数组。使用实测库引脚和旋转后坐标。inspectPlan(plan) 回传开路引脚、异网接触与非法线段，集中修正后由 initialEdit(plan) 生成单页 SDK 编辑串。先保存基准，空页批写后核对实际引脚、网络、连接连续性与图面。失败时回读，禁止重放。初绘保留库 Name 表达式，显示别名单独放置文本。局部新建正交导线也先用 design.mjs 的 wireGroups(W) 合并同网相接路径，每组仅写一次网名。移动器件后先运行 design.mjs 的 splitBranches(before,after) 对照两版计划的同网分支数，发现新增孤岛先检查干线两端能否覆盖移动后的全部支路。异网交叉和同名孤立支路分别核对。不要另写同类检查器或批写器。
 
 ## 沿电流路径读图
 接地使用原生 createNetFlag('Ground','GND',x,y,0,false)，隐藏导线自动生成的重复 GND 文字，保留芯片引脚原名。相邻同网接地脚、并联电容地端、成组按键尽量共用短干线和一个地符号；分属不同地网、绕行或穿过信号时分开。优先让上拉电阻、按键触点与信号节点直接相连，连续多组共享电源与地干线，信号各保留一个跨模块标签。远置的电池端子、排针等允许短引线加明确端名，避免绕框拉线。仅本地使用的设定电阻可隐藏重复网名。导出后检查地符号与邻线、标注的间距，分支优先使用错开的三通节点，禁止用四向交叉表达模糊连接。
@@ -31,4 +31,4 @@ metadata:
 5. 展示更新后的原理图与主要变化，等待用户审查。
 
 ## 按需批处理
-优先从本技能 scripts/batch.mjs 导入 auditPages(shots,target) 全页比对，shots 是完整快照数组，target 为位号到 {id 可选,nets:脚号到网络} 的映射，NC 用 -。groupDrc(rows) 归并原生警告，spreadParts(shot,refs,{axis,limit,keepouts}) 根据实际包围盒提出行列间距，limit 为递增方向图框上限，keepouts 传图签等禁放矩形。移动后重接相关导线并复核。只在输入齐全时调用，沿用本阶段原有验收要求。
+优先从本技能 scripts/batch.mjs 导入 auditPages(shots,target) 全页比对，shots 是完整快照数组，target 为位号到 {id 可选,nets:脚号到网络} 的映射，NC 用 -。已有图纸用 repairPlan(shot,devices) 生成修复清单，devices 为位号到原库记录的映射。确认当前图元与快照相符后，逐个核实 bindings 的显示值再恢复库表达式，branches 按原分段整组重建，保留样式与可见标注位置，manual 单独审查。重读对比逐脚网络、NC 和 DRC。groupDrc(rows) 归并原生警告，spreadParts(shot,refs,{axis,limit,keepouts}) 根据实际包围盒提出行列间距，limit 为递增方向图框上限，keepouts 传图签等禁放矩形。移动后重接相关导线并复核。只在输入齐全时调用，沿用本阶段原有验收要求。

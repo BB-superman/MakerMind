@@ -46,6 +46,7 @@ export function localDependencies(eda, env = process.env) {
     parts: group('V04/tools/elec/python.exe', 'V04/tools/elec/'+packages+'/easyeda2kicad/__main__.py',
       'V04/tools/ato/python.exe','V04/tools/ato/'+packages+'/atopile/parse.py'),
     assembly: group('V04/tools/cad/python.exe','V04/tools/cad/'+packages+'/build123d/__init__.py',
+      'V04/tools/cad/'+packages+'/imageio_ffmpeg/__init__.py',
       'P9/cad/cadquery/__init__.py','V04/tools/openscad-2021.01/openscad.com'),
     print: group('V04/tools/PrusaSlicer-2.9.8/prusa-slicer-console.exe'),
     emulator: group('P9/fw/unicorn/__init__.py','P9/fw/elftools/__init__.py'),

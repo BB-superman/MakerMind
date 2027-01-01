@@ -27,8 +27,8 @@ function input(folder,file){
   }
   return path
 }
-async function execute(file,args,cwd,extra={}){
-  return run(file,args,{cwd,windowsHide:true,timeout:240000,maxBuffer:16*1024*1024,
+async function execute(file,args,cwd,extra={},timeout=240000){
+  return run(file,args,{cwd,windowsHide:true,timeout,maxBuffer:16*1024*1024,
     env:{...process.env,PYTHONUTF8:'1',...extra}})
 }
 function python(env){
@@ -111,10 +111,11 @@ export async function engineering(folder,action,options={}){
   if(!Object.hasOwn(operations,action))throw Error('未知工程操作')
   if(lstatSync(folder).isSymbolicLink())throw Error('工程目录异常')
   const docs=input(folder,'文档')
-  const root=join(docs,'工程核验')
+  const publication=action==='render' && options.publication
+  const root=join(docs,publication?'整机交付':'工程核验')
   if(!existsSync(root))mkdirSync(root,{recursive:true})
   if(!lstatSync(root).isDirectory())throw Error('请核对文档目录')
-  const out=join(root,titles[action]+'-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'-'+randomUUID().slice(0,6))
+  const out=join(root,(publication?'产品资料':titles[action])+'-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'-'+randomUUID().slice(0,6))
   mkdirSync(out)
   const [skill,handler]=operations[action]
   const finish=startSkill(skill,titles[action])
@@ -151,7 +152,38 @@ export async function engineering(folder,action,options={}){
     throw error
   }
 }
-export function engineeringHint(folder,title,skipped=[]){
+export function publicationReport(folder,token){
+  const root='文档/整机交付'
+  const project=json(input(folder,'工程.json')).id
+  const records=[]
+  for(const entry of readdirSync(input(folder,root),{withFileTypes:true})){
+    if(!entry.isDirectory() || !entry.name.startsWith('产品资料-'))continue
+    const dir=root+'/'+entry.name
+    if(!existsSync(join(folder,dir,'result.json')))continue
+    const record=json(input(folder,dir+'/result.json'))
+    if(token && record.action==='render' && record.publication && record.project===project && record.options?.token===token)
+      records.push({dir,record})
+  }
+  const latest=records.sort((a,b)=>b.record.at.localeCompare(a.record.at))[0]
+  if(!latest)throw Error('请先为本轮整机交付生成产品资料')
+  const {dir,record}=latest
+  const files=['整机.png','正面.png','背面.png','产品说明书.md','产品说明书.pdf','宣发海报.png','产品资料.zip','海报预览.png','说明书预览.png',
+    '爆炸视图.png','爆炸预览.png','装配动画.mp4','产品宣传片.mp4']
+  if(!record.inputs[record.options.step])throw Error('缺少装配模型记录')
+  for(const [file,digest] of Object.entries(record.inputs)){
+    if(hash(readFileSync(input(folder,file)))!==digest)throw Error('产品输入已更新，请重新渲染')
+  }
+  for(const name of files){
+    const data=readFileSync(input(folder,dir+'/'+name))
+    if(!data.length || hash(data)!==record.outputs[name])throw Error('请重新生成 '+name)
+  }
+  const images=['海报预览.png','爆炸预览.png','正面.png','背面.png'].map(name=>
+    'data:image/png;base64,'+readFileSync(input(folder,dir+'/'+name)).toString('base64'))
+  const manual=readFileSync(input(folder,dir+'/产品说明书.md'),'utf8').replace(/^!\[.*?\]\(.+?\)$/gm,'')
+  return {images,detail:manual+'\n\n资料目录　'+dir,dir,files,deliveryToken:token}
+}
+
+export function engineeringHint(folder,title,skipped=[],token){
   const scope=skipped.length?',skipped:'+JSON.stringify(skipped):''
   if(!folder)return ''
   const guide={
@@ -162,8 +194,8 @@ export function engineeringHint(folder,title,skipped=[]){
     'PCB 仿真':'routing({pcb,layers}) 复核铜层与回流风险，模型超出适用范围时停止外推。',
     '固件开发':'firmware({environment}) 构建并校验。用户明确要求实机时指定 port、baud、expect；仅明确授权烧录才传 upload:true。power({states,capacityMah,usable,days}) 估算续航。',
     '结构设计':'mechanical({step,connector}) 检查装配与接口尺寸。render({step}) 生成视图。slice({files}) 切片打印件。',
-    '综合验证':'review({records'+scope+'}) 逐个回读本轮 result.json 并校验输入输出。',
-    '整机交付':'review({records'+scope+'}) 汇总本版本已核验成果，处理遗漏。'
+    '综合验证':'review({records'+scope+'}) 逐个回读本轮 result.json 并校验输入输出。将报告写入文档/综合验证.md，以“综合验证成果｜”开头汇报。',
+    '整机交付':'review({records'+scope+'}) 汇总本版本已核验成果。调用 render({step,token:'+JSON.stringify(token)+',publication:{name,edition,headline,subhead,features,sections,layers}})，step 传机械层整机装配 STEP。features 为三组 [卖点,短说明]，sections 至少三组 [页标题,[[小标题,操作正文],...]]，每组一页。layers 从上到下按装配分组，每项 {label,detail,parts:[STEP叶零件名]}，逐个覆盖全部零件。核对爆炸图和两段视频。按已实现功能写首次使用、操作、维护和排障。可选 screen 传固件截图相对路径，display 传 {crop:[左,上,右,下],plane:[中心X,中心Y,Z,宽,高]}，仅适用于水平朝上的屏幕。回看图片和说明书，产品资料.zip 随工程包交付。缺整机模型时说明缺项。完成后以“整机交付成果｜”开头简述。'
   }[title]
   if(!guide)return ''
   return '工程默认配置 '+JSON.stringify(settings())+'。本阶段按需使用 Node ESM import {engineering} from '+JSON.stringify(import.meta.url)+'。调用 await engineering('+JSON.stringify(folder)+',操作名字符串,参数对象)。文件传工程内相对路径；先读取模块参数约定，结果存文档/工程核验。'+guide
@@ -351,7 +383,24 @@ async function mechanical({read,options,out}){
 }
 
 async function render({read,out,options}){
-  await execute(python('cad'),[join(import.meta.dirname,'assembly-review.py'),read('step'),'render',JSON.stringify(options.hidden??[])],out)
+  const publication=options.publication
+  const args=[join(import.meta.dirname,'assembly-review.py'),read('step'),publication?'product':'render',
+    JSON.stringify(publication?[]:options.hidden??[])]
+  if(publication){
+    if(!options.token || !/^机械[\\/].+\.st(?:ep|p)$/i.test(options.step))throw Error('请选择本轮整机 STEP 和交付版本')
+    if(options.screen)args.push(JSON.stringify({...options.display,file:read('screen')}))
+    save(join(out,'内容.json'),publication)
+  }
+  await execute(python('cad'),args,out)
+  if(publication){
+    const script=join(builtinEntry('render'),'scripts','publication.py')
+    const studio=[process.env.MAKERMIND_ATLAS,resolve(tools,'../Atlas-Render'),resolve(import.meta.dirname,'../../../../../Atlas-Render')]
+      .filter(Boolean).map(root=>join(root,'.atlas','studio','Scripts','python.exe')).find(path=>existsSync(path))
+    if(!studio)throw Error('请安装 Atlas Render 的 Blender Studio 环境并设置 MAKERMIND_ATLAS')
+    await execute(studio,[join(builtinEntry('render'),'scripts','studio.py')],out,{},3600000)
+    await execute(python('cad'),[script],out,{},900000)
+    return {summary:'已生成整机主图、正背视图、爆炸视图、装配动画、产品宣传片、产品说明书和宣发海报。',publication:true}
+  }
   for(const file of ['正面.png','背面.png']){
     if(readFileSync(join(out,file)).readUInt32BE(16)!==1200)throw Error('视图输出异常')
   }

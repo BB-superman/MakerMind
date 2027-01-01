@@ -178,9 +178,9 @@ export function withIntensity(flow,intensity) {
   return {...flow,current:{...flow.current,intensity}}
 }
 
-function batchHint(index){
+function batchHint(index,title){
   const groups=[['requirements','components'],['engine','schematic','components'],['simulation'],['pcb','render'],['pcb-simulation'],['firmware'],['mechanical'],['review'],['review']]
-  const keys=groups[index]??[]
+  const keys=title==='结构设计'?['mechanical']:title==='固件开发'?['firmware']:groups[index]??[]
   const directory=skillsDirectory()
   return keys.map(key=>{
     const root=join(directory,'makermind-'+key)
@@ -204,6 +204,7 @@ export function stageInstruction(flow,folder,uuid,host) {
     : current.index === 2 ? simulationSkill(flow,folder,uuid,host)
     : current.index === 3 ? pcbSkill(flow,folder,uuid,host)
     : current.index === 4 ? pcbSimulationSkill(flow,folder)
+    : current.index===8 ? readGuide(join(builtinEntry('render'),'SKILL.md'))
     : productSkill ? [readGuide(join(builtinEntry(productSkill),'SKILL.md')),
       '项目目录 '+folder,
       productSkill==='firmware' ? "使用 Node ESM 导入 import {buildFirmware} from '"+new URL('./product-tools.mjs',import.meta.url).href+"'，调用 await buildFirmware("+JSON.stringify(folder)+",环境名)" : ''
@@ -215,7 +216,7 @@ export function stageInstruction(flow,folder,uuid,host) {
     standard:'按实际工作条件选取代表性负载，正常使用检查无需极限扫描。',
     deep:'在正常工况之外按相关性追加容差、温漂或峰值负载分析，单列结果。'
   }[intensity] : ''
-  return ['当前阶段：'+current.title+'。项目想法：'+idea,task,batchHint(current.index),engineeringHint(folder,current.title,skipped),
+  return ['当前阶段：'+current.title+'。项目想法：'+idea,task,batchHint(current.index,current.title),engineeringHint(folder,current.title,skipped,flow.token),
     skipped.length ? '用户已跳过'+skipped.join('、')+'。仅核验和交付本次选定范围，勿补做跳过的阶段。' : '',
     '按差异执行：先查已有成果和输入变化，复用仍匹配的结果。独立读取并行，同一工具的确定性操作合批执行，避免逐条等待模型。只返回必要摘要与异常，完整数据写入工程。',
     current.impact ? '变更影响：'+JSON.stringify(current.impact)+'。复用未受影响的资料，只复查相关项目，保留逐阶段确认。' : '',

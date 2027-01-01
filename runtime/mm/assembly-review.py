@@ -87,7 +87,7 @@ solids = list(assembly.solids())
 if not solids or not all(s.is_valid and s.volume > 0 for s in solids):
     raise ValueError('STEP 含无效实体')
 parts = [mesh(s, i) for i, s in enumerate(solids)]
-if sys.argv[2] == 'render':
+if sys.argv[2] in ('render', 'product'):
     hidden = set(json.loads(sys.argv[3])) if len(sys.argv)>3 else set()
     if assembly.children:
         parts = []
@@ -103,6 +103,26 @@ if sys.argv[2] == 'render':
                         data['rgb'] = [255*c for c in tuple(shape.color)[:3]]
                     parts.append(data)
         visit(assembly)
+    if sys.argv[2] == 'product':
+        if len(parts) < 2:
+            raise ValueError('请选择整机装配体')
+        Path('geometry.json').write_text(json.dumps(parts), encoding='utf8')
+        if len(sys.argv) > 4:
+            spec = json.loads(sys.argv[4])
+            frame = Image.open(spec['file']).convert('RGB')
+            frame.save('屏幕示例.png')
+            if 'crop' in spec:
+                frame = frame.crop(spec['crop'])
+            frame.save('display.png')
+            Path('plane.json').write_text(json.dumps(spec['plane']))
+
+        layers = json.loads(Path('内容.json').read_text(encoding='utf8'))['layers']
+        if not 2 <= len(layers) <= 10:
+            raise ValueError('请将装配体分为 2 至 10 层')
+        names = [name for layer in layers for name in layer['parts']]
+        if len(set(names)) != len(names) or set(names) != {p['name'] for p in parts}:
+            raise ValueError('请逐层核对装配零件名称 ' + str(set(names) ^ {p['name'] for p in parts}))
+        sys.exit(0)
     draw(parts, [2, -5, 2], '正面.png')
     draw(parts, [-2, 5, 2], '背面.png')
 else:

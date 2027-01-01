@@ -36,7 +36,7 @@ export async function buildFirmware(folder,environment){
 }
 
 export async function productReport(folder,title){
-  if(!['固件开发','结构设计'].includes(title))throw Error('未知成果')
+  if(!['固件开发','结构设计','综合验证'].includes(title))throw Error('未知成果')
   const file=join(folder,'文档',title+'.md')
   if(!(await lstat(file)).isFile())throw Error('请保存项目报告')
   const detail=await readFile(file,'utf8')

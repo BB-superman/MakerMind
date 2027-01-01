@@ -105,6 +105,10 @@ export function reviewStage({flow,uuid,folder,live,pcb}) {
       }
     }
   }
+  if(step.title==='整机交付'){
+    if(!step.evidence?.deliveryToken)issues.push('缺少整机产品资料')
+    else checks.push('整机图、爆炸视图、拆装动画、宣传片、说明书、海报与资料包已校验')
+  }
   const routing=step.index===3 ? step.evidence?.routing : null
   if(routing){
     notes.push(...routing.notes)

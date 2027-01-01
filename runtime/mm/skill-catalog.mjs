@@ -64,7 +64,7 @@ export const catalog = {
   },
   render: {
     title:'产品渲染',dependencies:['Atlas Render','CadQuery'],
-    files:['makermind-render/scripts/render.mjs','makermind-render/scripts/assembly.py'],
+    files:['makermind-render/scripts/render.mjs','makermind-render/scripts/assembly.py','makermind-render/scripts/publication.py'],
   },
   firmware: {
     title:'固件开发', dependencies:['PlatformIO','目标板工具链','按架构选用模拟器'],

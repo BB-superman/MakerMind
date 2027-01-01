@@ -2,9 +2,10 @@ import {pathToFileURL} from 'node:url'
 import {builtinEntry,startSkill} from './skills.mjs'
 import {forwardRequest,routeChange} from './product-stages.mjs'
 import {readBoardSimulation} from './pcb-simulation.mjs'
+import {publicationReport} from './engineering.mjs'
 import {productReport} from './product-tools.mjs'
 const stageKey=step=>step.title==='固件开发'?'firmware':step.title==='结构设计'?'mechanical':stageKeys[step.index]
-const stageKeys=['requirements','schematic','simulation','pcb','pcb-simulation']
+const stageKeys=['requirements','schematic','simulation','pcb','pcb-simulation','firmware','mechanical','review','review']
 import {reviseDraft} from "./requirement-workflow.mjs";
 import {runSheetSimulation} from './simulation.mjs';
 import {simulationBinding} from './product-stages.mjs';
@@ -167,6 +168,11 @@ export class Conversations {
       throw Error("请先切回本对话绑定的工程");
   }
   saveProduct(s, product) {
+    if(product.current.status==='closed' && s.product?.current.status!=='closed' && product.current.title==='整机交付'){
+      const evidence=product.current.evidence
+      const latest=publicationReport(s.projectFolder,evidence?.deliveryToken)
+      if(latest.dir!==evidence.dir)throw Error('产品资料已更新，请重新审查')
+    }
     const next = {...s, product, text:product.idea, stage:"product", message:stageMessage(product)};
     this.save(next,new Map(this.sessions).set(s.scope,next));
     if (s.projectFolder) this.onProductSaved?.(next);
@@ -184,6 +190,7 @@ export class Conversations {
         return apply(changeStage(s.product,{token:s.product.token,command:'answer',content:value.slice(3)}))
       }
       const submission = value.match(/^(?:提交成果|阶段成果|提交新版)[：:]\s*([\s\S]+)/);
+      if (submission && s.product.current.index===8) throw Error('请先提交本轮整机渲染、说明书与海报')
       if (submission && s.product.current.index===0) throw Error('请通过需求分析报告提交审查')
       if (submission && s.product.current.index===2) throw Error('原理图仿真需要复算后送审')
       if (submission && s.product.current.index===3) throw Error('PCB 需回读并复核走线后送审')
@@ -343,12 +350,13 @@ export class Conversations {
       const simulation = current.index===2 && /^\s*[*# ]*原理图仿真成果[｜|]/.test(content)
       const pcb=current.index===3 && /^\s*[*# ]*PCB\s*成果[｜|]/i.test(content)
       const boardSim=current.index===4 && /^\s*[*# ]*PCB\s*仿真成果[｜|]/i.test(content)
-      const delivery=['固件开发','结构设计'].includes(current.title) && content.trimStart().startsWith(current.title+'成果｜')
+      const delivery=['固件开发','结构设计','综合验证','整机交付'].includes(current.title) && content.trimStart().startsWith(current.title+'成果｜')
       if ((delivery || schematic || simulation || pcb || boardSim) && ['pending','revision'].includes(current.status)) {
         this.check(s);
         const finish=startSkill(stageKey(current),current.title+'成果复核')
         try {
-          const evidence = delivery ? await productReport(s.projectFolder,current.title) : boardSim ? readBoardSimulation(s.projectFolder,token) : simulation
+          const evidence = current.index===8 ? publicationReport(s.projectFolder,token)
+            : delivery ? await productReport(s.projectFolder,current.title) : boardSim ? readBoardSimulation(s.projectFolder,token) : simulation
             ? await runSheetSimulation(simulationBinding(s.product,s.projectFolder,s.uuid,this.schematicHost()),null,true)
             : pcb ? await this.reviewBoard() : await this.verifySchematic(s.uuid);
           if(boardSim && !evidence)throw Error('请先完成当前 PCB 仿真并保存结果')
@@ -422,6 +430,7 @@ export class Conversations {
           throw Error('同名版本已存在，请先核对文档')
         return this.saveProduct(s,next)
       }
+      if(s.product.current.index===8 && command==='submit')throw Error('请先核验整机产品资料')
       if(s.product.current.index===0 && ['submit','propose'].includes(command))throw Error('请通过需求分析报告提交审查')
       if (s.product.current.index===1 && command==='submit') throw Error('原理图需现场回读后送审')
       if (s.product.current.index===3 && command==='submit') throw Error('PCB 需回读并复核走线后送审')

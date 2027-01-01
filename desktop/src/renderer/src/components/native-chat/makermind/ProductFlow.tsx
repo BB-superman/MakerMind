@@ -385,7 +385,7 @@ function StageResult({step,flow}:{step?:Step;flow:Product}) {
       {result.index===0 && !details && <ComponentCosts text={result.result}/>}
       {result.index===2 && result.evidence?.traces?.length ? <Waveforms key={result.revision} traces={result.evidence.traces}/> : null}
       {result.evidence?.images?.map((src,i)=><img key={i} className="mb-3 w-full rounded-lg border" src={src} alt={result.title+'预览'}/>)}
-      <CommentMarkdown variant="document" content={[2,5,6].includes(result.index) && result.evidence?.detail
+      <CommentMarkdown variant="document" content={[2,5,6,7,8].includes(result.index) && result.evidence?.detail
         ? result.evidence.detail : details && report ? report : result.result}/>
     </> : result?.index===4 ? null : <div className="mx-auto max-w-xl space-y-3 py-6">
       <h3 className="text-sm font-medium">{step ? '本阶段尚未提交成果' : '此阶段尚未开始'}</h3>
@@ -826,7 +826,7 @@ function ActivityCard({feed,user,rows,flow,project}:{
       current.index===1 ? /^\s*[*# ]*原理图成果[｜|]/.test(answer ?? '') :
       current.index===3 ? /^\s*[*# ]*PCB\s*成果[｜|]/i.test(answer ?? '') :
       current.index===4 ? /^\s*[*# ]*PCB\s*仿真成果[｜|]/i.test(answer ?? '') :
-      [5,6].includes(current.index) ? (answer ?? '').trimStart().startsWith(current.title+'成果｜') :
+      [5,6,7,8].includes(current.index) ? (answer ?? '').trimStart().startsWith(current.title+'成果｜') :
       current.index===2 && /^\s*[*# ]*原理图仿真成果[｜|]/.test(answer ?? '')
     if (!started.current || failed || !answer || !ready || !['pending','revision'].includes(current.status)) return
     started.current = false

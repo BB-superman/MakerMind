@@ -158,7 +158,7 @@ export function engineeringHint(folder,title,skipped=[]){
     '需求分析':'components({pcb,units}) 按实际料号查资料；power({states,capacityMah,usable,days}) 按工作周期估算续航。',
     '电路设计':'components({pcb,units}) 可复核已有板器件。models({pcb,library}) 按料号匹配模型。',
     '原理图仿真':'models({pcb,library}) 按料号匹配 SPICE 文件，复核引脚后仿真。',
-    'PCB 设计':'model({schematic,pcb}) 检查原理图与 PCB 对应。routing({pcb,layers,dsn}) 分析走线。dsn 可选。',
+    'PCB 设计':'model({schematic,pcb}) 检查原理图与 PCB 对应。routing({pcb,layers,optimization}) 复核并生成精修候选。optimization 包含 groups、holes、window、min、keepouts、protectedNets，按实际板内范围填写。',
     'PCB 仿真':'routing({pcb,layers}) 复核铜层与回流风险，模型超出适用范围时停止外推。',
     '固件开发':'firmware({environment}) 构建并校验。用户明确要求实机时指定 port、baud、expect；仅明确授权烧录才传 upload:true。power({states,capacityMah,usable,days}) 估算续航。',
     '结构设计':'mechanical({step,connector}) 检查装配与接口尺寸。render({step}) 生成视图。slice({files}) 切片打印件。',
@@ -471,6 +471,14 @@ async function routing({read,options,out}){
     }
   }
   const {report,notes,details}=await reviewRoutingGeometry(pcb)
+  if(options.optimization){
+    const script=name=>pathToFileURL(join(builtinEntry('pcb'),'scripts',name+'.mjs')).href
+    const {fromSnapshot}=await import(script('trial-placement'))
+    const {optimizeRoutes}=await import(script('optimize-routes'))
+    const candidate=optimizeRoutes(fromSnapshot(pcb,{body:[]}),options.optimization)
+    save(join(out,'走线精修候选.json'),candidate)
+    details.push('离线精修 '+candidate.changes.length+' 处，短折疑点 '+candidate.before.turns+' → '+candidate.after.turns+'。写入前核对候选及原始接点。')
+  }
   issues.push(...notes)
   save(join(out,'走线检查.json'),{layers:[...layers],traces,checks,paths:report})
   return {summary:layers.size+' 个已用铜层，'+lines.length+' 段连线，'+checks.length+' 项电气估算',issues,checks,records:[{title:'走线几何复核',summary:details.join('\n\n')}]}

@@ -43,8 +43,12 @@ export function reviewStage({flow,uuid,folder,live,pcb}) {
   if(!planned.size) notes.push('需求资料缺少可逐项核对的器件清单')
   else checks.push('需求清单共 '+planned.size+' 个料号')
   for(const item of stages){
+    if(item.status==='skipped'){
+      checks.push(item.title+' 已按项目选择跳过')
+      continue
+    }
     if(!item.result?.trim()) notes.push(item.title+' 缺少成果说明')
-    if(['skipped','draft'].includes(item.status)) notes.push(item.title+' 尚未正式确认')
+    if(item.status==='draft') notes.push(item.title+' 尚未正式确认')
   }
   if(schematic){
     const approved=schematic.evidence
@@ -77,7 +81,7 @@ export function reviewStage({flow,uuid,folder,live,pcb}) {
       }else if(refs.length!==qty) notes.push(code+' 需求清单 '+qty+' 件，图上 '+refs.length+' 件（'+refs.join('、')+'），建议同步采购数量')
     }
     for(const code of actual.keys()) if(planned.size && !planned.has(code)) notes.push(code+' 需补入采购清单')
-    if(simulation){
+    if(simulation && simulation.status!=='skipped'){
       const data=simulation.evidence
       document('原理图仿真-v'+simulation.revision+'.md',data?.detail)
       if(data?.project!==uuid || data.page!==live.page) throw Error('仿真工程或图页不匹配')

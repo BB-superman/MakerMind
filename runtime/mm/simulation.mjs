@@ -9,7 +9,7 @@ import {
   renameSync,
   writeFileSync,
 } from "node:fs";
-import { join, resolve } from "node:path";
+import { delimiter, join, resolve } from "node:path";
 
 const execFileAsync = promisify(execFile);
 
@@ -236,6 +236,8 @@ export function discoverNgspice() {
   const executable = process.platform === "win32" ? "ngspice_con.exe" : "ngspice";
   const candidates = [
     process.env.MAKERMIND_NGSPICE || "",
+    join(import.meta.dirname, "../../ngspice/bin", executable),
+    ...(process.env.PATH || "").split(delimiter).filter(Boolean).map(dir => join(dir, executable)),
     process.resourcesPath ? join(process.resourcesPath, "ngspice", "bin", executable) : "",
     join(process.cwd(), "local-data", "Tools", "ngspice-47", "Spice64", "bin", executable),
     join(process.cwd(), "..", "local-data", "Tools", "ngspice-47", "Spice64", "bin", executable),

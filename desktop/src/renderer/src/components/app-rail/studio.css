@@ -49,8 +49,7 @@
 .ms-content h2 {
   font-weight: 600;
 }
-.ms-prompt,
-.ms-guide {
+.ms-prompt {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -114,3 +113,81 @@
     overflow: auto;
   }
 }
+
+.ms-map {
+  container-type: inline-size;
+  --earned: #17a783;
+  --next: #528ef5;
+}
+.dark .ms-map { --earned: #59d9ae; --next: #91b5ff; }
+.ms-map header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 20px;
+}
+.ms-map h3 { font-size: 22px; font-weight: 650; }
+.ms-map header span { color: var(--muted-foreground); }
+.ms-path {
+  display: grid; grid-template-columns: 43% 43%; justify-content: space-between;
+  gap: 32px 0; padding: 36px 5%;
+  border: 1px solid var(--border); border-radius: 20px;
+  background: radial-gradient(circle, var(--border) .8px, transparent 1px) center / 18px 18px, var(--card);
+}
+.ms-path button {
+  --tone: var(--muted-foreground);
+  --route: var(--border);
+  position: relative; display: flex; align-items: center; gap: 14px;
+  padding: 20px 16px; text-align: left;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--border));
+  background: color-mix(in srgb, var(--tone) 5%, var(--background));
+  border-radius: 16px; cursor: pointer;
+}
+.ms-path button[data-done=true] { --tone: var(--earned); --route: var(--earned); }
+.ms-path button[aria-current] {
+  --tone: var(--next);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 10%, transparent);
+}
+.ms-path button:hover, .ms-path button:focus-visible, .ms-path button[aria-current] { border-color: var(--tone); }
+.ms-path button:hover { background: color-mix(in srgb, var(--tone) 12%, var(--background)); }
+.ms-path button:last-child { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+.ms-path button:not(:last-child)::after {
+  content: ''; position: absolute; left: 100%; top: 50%; width: 16.7%;
+  height: calc(50% + 18px); border: solid var(--route);
+  border-width: 2px 2px 0 0; border-radius: 0 14px 0 0; pointer-events: none;
+}
+.ms-path button:nth-child(2)::after { transform: scaleY(-1); top: auto; bottom: 50%; }
+.ms-path button:last-child::before {
+  content: ''; position: absolute; right: 100%; width: 16.7%; border-top: 2px solid var(--route);
+}
+.ms-path strong { font-size: 16px; }
+.ms-path small { display: block; margin-top: 5px; color: var(--tone); font-size: 12px; }
+.ms-path button > svg { margin-left: auto; color: var(--tone); }
+.ms-medal {
+  position: relative; display: grid; place-items: center; flex: none;
+  width: 48px; height: 48px; border-radius: 50%; color: var(--tone);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+.ms-medal svg:nth-child(2) {
+  position: absolute; bottom: -2px; right: -2px; border-radius: 50%; padding: 2px;
+  background: var(--tone); color: var(--background);
+}
+@container (max-width: 650px) {
+  .ms-path { display: flex; flex-direction: column; gap: 22px; padding: 20px 4%; }
+  .ms-path button { width: 100%; padding: 14px 10px; gap: 10px; }
+  .ms-path button:last-child::before { display: none; }
+  .ms-path button:not(:last-child)::after {
+    top: 100%; left: 33px; bottom: auto; height: 24px; width: 0;
+    border-width: 0 0 0 2px; border-radius: 0;
+  }
+}
+
+.ms-journey { margin-top: 28px; }
+.ms-journey select { max-width: 100%; background: var(--background); border: 1px solid var(--border); padding: 6px; border-radius: 8px; }
+.ms-route { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.ms-route button, .ms-journey article { border: 1px solid var(--border); padding: 12px; border-radius: 12px; text-align: left; }
+.ms-route button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px; align-items: center; }
+.ms-route button[aria-pressed=true] { border-color: var(--next); background: color-mix(in srgb, var(--next) 10%, transparent); }
+.ms-route small { color: var(--muted-foreground); }
+.ms-route [data-state=approved] small, .ms-route [data-state=closed] small { color: var(--earned); }
+.ms-journey article { margin-top: 12px; overflow-wrap: anywhere; white-space: pre-wrap; }
+@container (max-width: 570px) { .ms-route { grid-template-columns: 1fr; } }

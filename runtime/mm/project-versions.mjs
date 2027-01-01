@@ -3,6 +3,13 @@ import {existsSync,lstatSync,mkdirSync,readFileSync,readdirSync,renameSync,write
 import {join,dirname} from 'node:path'
 
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
+// Reuse only stored objects in consecutive saves of the same workspace.
+let recentSnapshot
+function fingerprint(path){
+  const info=lstatSync(path,{bigint:true})
+  if(!info.isFile())throw Error('工程文件类型已变化')
+  return [info.dev,info.ino,info.size,info.mtimeNs,info.ctimeNs].join(':')
+}
 const read=file=>JSON.parse(readFileSync(file,'utf8'))
 function atomic(file,bytes){
   mkdirSync(dirname(file),{recursive:true})
@@ -17,7 +24,7 @@ function allowed(name){
 function safeFile(root,key){
   let path=root
   for(const part of key.split('/')){
-    if(!part || /[\\:]|[. ]$/.test(part))throw Error('无效的版本路径')
+    if(!allowed(part)||!allowed(key)||!part || /[\\:]|[. ]$/.test(part))throw Error('无效的版本路径')
     path=join(path,part)
     if(existsSync(path)&&lstatSync(path).isSymbolicLink())throw Error('版本路径含有链接')
   }
@@ -30,7 +37,9 @@ export function projectVersions(base,entry,session,commit,args){
   const token=flow?.token??''
   if(lstatSync(root).isSymbolicLink() || read(join(root,'工程.json')).id!==entry.id)throw Error('工程目录已变化')
   function scan(save){
-    const files={}
+    const files=Object.create(null)
+    const cached=save && recentSnapshot?.root===root ? recentSnapshot.files : undefined
+    const next=new Map()
     function visit(dir,prefix){
       for(const item of readdirSync(dir,{withFileTypes:true})){
         const key=prefix+item.name
@@ -39,14 +48,24 @@ export function projectVersions(base,entry,session,commit,args){
         if(item.isSymbolicLink())throw Error('请移出外部链接后再保存版本 '+key)
         if(item.isDirectory())visit(path,key+'/')
         if(!item.isFile())continue
+        const stamp=save ? fingerprint(path) : ''
+        const previous=cached?.get(key)
+        if(previous && previous.stamp===stamp && existsSync(join(store,'objects',previous.id))){
+          files[key]=previous.id
+          next.set(key,previous)
+          continue
+        }
         const bytes=readFileSync(path)
+        if(save && fingerprint(path)!==stamp)throw Error('保存期间文件发生变化，请重试 '+key)
         const id=digest(bytes)
         const dest=join(store,'objects',id)
         if(save && !existsSync(dest))atomic(dest,bytes)
+        if(save)next.set(key,{stamp,id})
         files[key]=id
       }
     }
     visit(root,'')
+    if(save)recentSnapshot={root,files:next}
     return files
   }
   function snapshot(label){
@@ -88,6 +107,7 @@ export function projectVersions(base,entry,session,commit,args){
     target=read(join(store,args.id+'.json'))
     if(target.projectId!==entry.id || target.session!==session?.scope)throw Error('版本与当前工程主对话不匹配')
   }
+  if(target.files && !target.flow && flow)throw Error('该版本缺少当前主对话的阶段信息')
   const current=target.files?scan(false):{}
   const delta=[...new Set([...Object.keys(current),...Object.keys(target.files??{})])]
     .filter(k=>current[k]!==target.files[k])
@@ -111,10 +131,15 @@ export function projectVersions(base,entry,session,commit,args){
       atomic(path,bytes)
     }
   }
+  for(const key of delta)safeFile(root,key)
   const backup=snapshot('回退前自动保存')
   if(target.files && JSON.stringify(current)!==JSON.stringify(backup.files))throw Error('保存时工程发生变化，请重试')
   try{
-    if(delta.length)apply(target.files,delta)
+    if(delta.length){
+      apply(target.files,delta)
+      const restored=scan(false)
+      if(delta.some(key=>restored[key]!==target.files[key]))throw Error('回退后文件校验失败')
+    }
     if(target.flow){
       commit({...target.flow,token:randomUUID(),history:[...(flow?.history??[]),
         ...(flow?[{at:Date.now(),command:'restoreVersion',token,before:flow.current}]:[])]})

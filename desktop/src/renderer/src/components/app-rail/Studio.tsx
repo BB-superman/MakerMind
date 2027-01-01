@@ -8,6 +8,10 @@ import {
   CircuitBoard,
   FolderOpen,
   Flag,
+  Cpu,
+  Trophy,
+  Check,
+  ChevronRight,
   ScanSearch,
   Plus
 } from 'lucide-react'
@@ -38,6 +42,7 @@ type Project = {
   alias?: string
   lastOpenedAt: number
   source: string
+  workspacePath?: string
   localPath?: string
   edaProjectUuid?: string
 }
@@ -68,6 +73,64 @@ const welcomeKey = 'makermind.studio.guide.v1'
 const lessonKey = 'makermind.studio.climate.v1'
 const HomeActive = createContext(false)
 const StudioHeader = createContext<ReactNode>(null)
+const journey = [
+  ['需求分析','确认产品功能、使用场景与器件成本'],
+  ['电路设计','查看原理图、引脚连接和电气检查'],
+  ['原理图仿真','核对启动、供电与通信波形'],
+  ['PCB 设计','检查板框、器件布局、布线和丝印'],
+  ['PCB 仿真','检查供电压降与关键线路'],
+  ['固件开发','编译程序并查看运行结果'],
+  ['结构设计','检查外壳、开孔与装配间隙'],
+  ['综合验证','核对电路、程序和结构的配合'],
+  ['整机交付','整理可重开的工程与交付文件']
+]
+type Milestone = {index:number;title:string;status:string;revision:number;summary:string}
+const stateNames:Record<string,string> = {
+  approved:'已确认', skipped:'已跳过', closed:'已交付', review:'待审查', direction:'待定方向',
+  revision:'待修改', paused:'已暂停', exception:'待处理', draft:'已接受草稿', pending:'待提交'
+}
+function ProjectJourney({projects}:{projects:Project[]}) {
+  const [id,choose] = useState('')
+  const [steps,setSteps] = useState<Milestone[]>([])
+  const [selected,select] = useState<number>()
+  const [notice,setNotice] = useState('')
+  const path = (projects.find(p=>p.id===id) ?? projects[0])?.workspacePath
+  useEffect(()=>{
+    let live=true
+    setSteps([])
+    select(undefined)
+    setNotice(path ? '读取中…' : '打开工程后显示实际进度')
+    if(path) void window.makerMind?.('project-chat',{action:'milestones',path}).then(rows=>{
+      if(!live)return
+      setSteps(rows ?? [])
+      setNotice(rows?.length ? '' : '尚无阶段记录')
+    }).catch(()=>{if(live)setNotice('无法读取工程主对话')})
+    return ()=>{live=false}
+  },[path])
+  const current=steps.at(-1)?.index ?? 0
+  const index=selected ?? current
+  const item=steps[index]
+  const route=journey.slice()
+  if(steps[5]?.title==='结构设计') [route[5],route[6]]=[route[6],route[5]]
+  return <div className="ms-journey">
+    <header><h3>项目里程碑</h3>
+      {!!projects.length && <select aria-label="查看项目进度" value={id || projects[0].id} onChange={e=>choose(e.target.value)}>
+        {projects.map(p=><option key={p.id} value={p.id}>{p.alias || p.name}</option>)}
+      </select>}
+    </header>
+    {notice && <p>{notice}</p>}
+    <div className="ms-route">{route.map(([title],i)=>{
+      const status=steps[i]?.status
+      return <button key={title} type="button" aria-pressed={index===i} data-state={status} onClick={()=>select(i)}>
+        <strong>{title}</strong><small>{status ? stateNames[status] : '待解锁'}</small>
+      </button>
+    })}</div>
+    <article aria-live="polite"><strong>{route[index][0]}{item?.revision ? ' · v'+item.revision : ''}</strong>
+      <p>{item?.status==='skipped' ? '本项目已跳过该阶段' : item?.summary || route[index][1]}</p>
+    </article>
+  </div>
+}
+
 export function StudioSurface({ children }: { children: ReactNode }) {
   const active = useContext(HomeActive)
   const content = useContext(StudioHeader)
@@ -313,38 +376,36 @@ export function Studio({ children, settings }: { children: ReactNode; settings: 
       {!projects.length && <p>还没有最近打开的工程。</p>}
     </div>
   )
+  const milestones = [
+    { page: '模型连接', title: '连接模型', icon: Cpu, done: tested,
+      detail: tested ? '测试通过' : models.length ? '测试已配置的模型' : '添加并测试模型' },
+    { page: '连接 EDA', title: '连接嘉立创 EDA', icon: CircuitBoard, done: !!status.selected,
+      detail: status.selected ? '已连接' : '选择设计环境' },
+    { page: '示例教学', title: '第一次设计', icon: Trophy, done: welcome === 'done',
+      detail: welcome === 'done' ? '已达成 · 再次体验' : chapter ? '继续教学 · 第 ' + (chapter + 1) + ' 步' : '体验温湿度计示例' }
+  ] as const
+  const achieved = milestones.filter(item => item.done).length
+  const next = milestones.find(item => !item.done)
   const guideCard = (
-    <section className="ms-guide">
-      <div className="flex items-center gap-2">
-        <Flag size={16} />
-        <strong>首次使用</strong>
-        <span className="flex-1 text-xs text-muted-foreground">
-          {welcome === 'done' ? '已完成' : '选择一步开始，可随时跳过'}
-        </span>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            guide(welcome === 'done' ? 'done' : 'skip')
-            go()
-          }}
-        >
-          收起
-        </Button>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {(
-          [
-            ['模型连接', tested ? '已测试' : models.length ? '已配置，待测试' : '配置模型'],
-            ['连接 EDA', status.selected ? '已连接 EDA' : '连接嘉立创 EDA'],
-            ['示例教学', welcome === 'done' ? '重新学习' : '体验第一次设计']
-          ] as const
-        ).map(([page, label], i) => (
-          <Button key={page} size="sm" variant="outline" onClick={() => setSection(page)}>
-            {i + 1}　{label}
-          </Button>
+    <section className="ms-map" aria-label="入门成就">
+      <header>
+        <h3>{next ? '从连接到第一次设计' : '入门成就全部达成'}</h3>
+        <span>{achieved} / {milestones.length} 已达成</span>
+      </header>
+      <div className="ms-path">
+        {milestones.map(({page, title, icon: Icon, done, detail}) => (
+          <button key={page} type="button" data-done={done}
+            aria-current={next?.page === page ? 'step' : undefined}
+            onClick={() => setSection(page)}>
+            <span className="ms-medal"><Icon size={25} />{done && <Check size={16} />}</span>
+            <span><strong>{title}</strong>
+              <small>{next?.page === page && '下一步 · '}{detail}</small>
+            </span>
+            <ChevronRight size={16} />
+          </button>
         ))}
       </div>
+      <ProjectJourney projects={projects}/>
     </section>
   )
   const landing = (

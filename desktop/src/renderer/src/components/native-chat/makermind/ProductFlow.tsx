@@ -7,7 +7,7 @@ import { registerStagePicker, type StageChoice, type Intensity, prepareMakerMind
 import { dispatchNativeChatStructuredComposerText } from '../composer/submit/native-chat-structured-composer-dispatch'
 import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Check, ChevronRight, Circle, CircleDot, History, LoaderCircle, PencilLine, Sparkles } from 'lucide-react'
+import { SkipForward, Check, ChevronRight, Circle, CircleDot, History, LoaderCircle, PencilLine, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { updateMakerMindWorkbenchLayout } from '@/lib/makermind-workbench-layout'
@@ -71,7 +71,7 @@ export function StageNav() {
         const step = flow?.accepted[index] ?? (index === current ? flow?.current : undefined)
         const status = step ? labels[step.status] : '未开始'
         const actual = flow && index === current && flow.current.status !== 'closed'
-        const Icon = step?.status === 'approved' ? Check : actual ? CircleDot : Circle
+        const Icon = step?.status === 'approved' ? Check : step?.status==='skipped' ? SkipForward : actual ? CircleDot : Circle
         return <button key={title} type="button" title={title+' · '+status}
           aria-current={actual ? 'step' : undefined} aria-pressed={!!flow && focus === index}
           disabled={!flow}
@@ -526,6 +526,7 @@ export function StageDecision({scope,focus}:{scope:string;focus:()=>void}) {
   const [busy,setBusy] = useState(false)
   const locked = useRef(false)
   const [failure,setFailure] = useState<{scope:string;token:string;message:string}>()
+  const [route,setRoute]=useState<{token:string;index:number}>()
   const [selection,setSelection]=useState<{token:string;level:Intensity}>()
   const {intensity:defaultLevel}=usePreferences()
   const [choice,setChoice] = useState<StageChoice>()
@@ -554,16 +555,23 @@ export function StageDecision({scope,focus}:{scope:string;focus:()=>void}) {
   if (feed?.scope===scope && feed.working) return null
   const start = feed?.scope===scope && awaitingStart(active.product,feed)
   const direction = current.status==='direction'
-  if (!start && feed?.scope===scope && current.index<=2 && ['pending','revision'].includes(current.status)) {
+  const optional = [2,4,5,6].includes(current.index) && ['pending','revision'].includes(current.status)
+  if (!optional && !start && feed?.scope===scope && current.index<=2 && ['pending','revision'].includes(current.status)) {
     const row = feed.messages.findLast(row=>row.role==='user' || (row.role==='assistant' && !!messageText(row).trim()))
     return row?.role==='assistant' ? <QuestionBar key={row.id} feed={feed} answer={messageText(row)} focus={focus}/> : null
   }
-  if (!start && !direction && current.status !== 'review' && current.status !== 'exception') return null
+  if (!optional && !start && !direction && current.status !== 'review' && current.status !== 'exception') return null
   const exception = current.status === 'exception'
   const final = current.index === stages.length - 1
   const advancing = !start && !direction && !final && !exception
   const intensity = selection?.token===token ? selection.level : defaultLevel
-  const confirm = async () => {
+  const names = stageNames(active.product)
+  const first = current.index + 1
+  let last = first
+  while ([2,4,5,6].includes(last)) last++
+  const destination = advancing && route?.token===token ? route.index : first
+  const skipped = names.slice(first,destination)
+  const confirm = async (skip = false) => {
     if (locked.current) return
     locked.current = true
     setBusy(true)
@@ -575,10 +583,18 @@ export function StageDecision({scope,focus}:{scope:string;focus:()=>void}) {
         if (!feed || feed.scope!==scope || !feed.transport) throw Error('会话尚未就绪，请稍后重试')
         if (feed.transport.sendBlockedReason) throw Error(feed.transport.sendBlockedReason)
       }
-      const session = await window.makerMind('chat-session',start ? {scope,action:'get'} : {
-        scope,action:'product',token,intensity,command:exception ? 'acceptDraft' : 'approve'
+      if (optional && !start && !skip && current.index===2) {
+        const reviewed = await window.makerMind('chat-session',{scope,action:'review-brief',token,
+          content:'原理图仿真成果｜已复核当前原理图的仿真结果，请查看详细报告。'})
+        if(reviewed?.product?.current.status!=='review') throw Error('当前阶段已变化，请查看最新进度')
+        await window.makerMind('chat-session',{scope,action:'review-stage',token:reviewed.product.token})
+        return
+      }
+      const resume = (start || optional) && !skip
+      const session = await window.makerMind('chat-session',resume ? {scope,action:'get'} : {
+        scope,action:'product',token,intensity,destination:skipped.length ? destination : undefined,command:skip ? 'skip' : exception ? 'acceptDraft' : 'approve'
       })
-      if (!session?.product || (start && session.product.token!==token)) throw Error('阶段已变化，请重新打开项目')
+      if (!session?.product || (resume && session.product.token!==token)) throw Error('阶段已变化，请重新打开项目')
       next = session.product
       if (next.current.status==='closed') {
         toast.success('已确认交付')
@@ -603,13 +619,23 @@ export function StageDecision({scope,focus}:{scope:string;focus:()=>void}) {
     </div>}
     <span role="status" className="flex items-center gap-2 text-sm font-medium text-chat-foreground-strong">
       <CircleDot aria-hidden className="size-4 shrink-0" />
-      {advancing ? current.title+' → '+stageNames(active.product)[current.index+1] :
+      {optional ? current.title+' · '+(start ? '待启动' : '尚未送审') : advancing && last>first ? <>
+        {current.title} →
+        <select aria-label="下一阶段" disabled={busy} value={destination}
+          className="rounded-md border border-chat-composer-border bg-background px-2 py-1 text-sm text-foreground"
+          onChange={event=>setRoute({token,index:Number(event.target.value)})}>
+          {names.slice(first,last+1).map((name,i)=>
+            <option key={name} value={first+i}>{name}{i ? '（跳过 '+i+' 项）' : ''}</option>)}
+        </select>
+      </> : advancing ? current.title+' → '+names[first] :
         current.title+' · '+(start ? '待启动' : 'v'+current.revision+' 待确认')}
     </span>
-    <div className="ml-auto flex items-center gap-2">
+    {!optional && skipped.length>0 && <span role="status" className="text-sm text-muted-foreground">将跳过：{skipped.join('、')}</span>}
+    <div className="ml-auto flex flex-wrap items-center gap-2">
+      {optional && <Button type="button" variant="outline" disabled={busy} onClick={()=>void confirm(true)}>跳过并进入{names[first]}</Button>}
       {advancing && <ExecutionSwitch value={intensity} disabled={busy} onChange={level=>setSelection({token,level})}/>}
-      <Button type="button" className="h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90" disabled={busy} onClick={confirm}>
-        {busy ? '提交中…' : direction ? '确认方向，完善方案' : start ? '开始'+current.title : exception ? '接受异常草稿' : final ? '确认交付' : '同意并继续'}
+      <Button type="button" className="h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90" disabled={busy} onClick={()=>void confirm()}>
+        {busy ? '提交中…' : direction ? '确认方向，完善方案' : start ? '开始'+current.title : optional ? (current.index===2 ? '复算并送审' : '继续'+current.title) : exception ? '接受异常草稿' : final ? '确认交付' : skipped.length ? '同意并进入'+names[destination] : '同意并继续'}
       </Button>
     </div>
     {failure?.scope===scope && failure.token===token && <p role="alert" className="w-full text-sm text-chat-warning">{failure.message}</p>}
@@ -789,8 +815,10 @@ function ActivityCard({feed,user,rows,flow,project}:{
   const callKey = (id:string) => [feed.scope,user.id,id].join(':')
   const answer = latest && messageText(latest).trim()
   const started = useRef(false)
+  const [submissionError,setSubmissionError] = useState('')
   useEffect(()=>{
     if (feed.working) {
+      setSubmissionError('')
       started.current = true
       return
     }
@@ -807,7 +835,7 @@ function ActivityCard({feed,user,rows,flow,project}:{
         if(session?.product?.current.status==='review')
           return window.makerMind?.('chat-session',{scope:feed.scope,action:'review-stage',token:session.product.token})
         return undefined
-      }).catch(error=>toast.error(String(error)))
+      }).catch(error=>setSubmissionError(String(error)))
   },[feed.scope,feed.working,flow.token,current.status,current.index,failed,answer])
   const results = new Map(blocks.filter(block=>block.type==='tool-result' && !!block.callId)
     .map(block=>[block.type==='tool-result' ? block.callId : undefined,block]))
@@ -879,6 +907,8 @@ function ActivityCard({feed,user,rows,flow,project}:{
   const activeRows = renderRows(true)
   const historyRows = renderRows(false)
   return <section data-product-flow="" aria-label="阶段审查" className="my-3 rounded-xl border bg-background text-xs">
+    {submissionError && !feed.working && ['pending','revision'].includes(current.status) &&
+      <p role="alert" className="p-3 text-destructive">送审失败 · {submissionError}</p>}
     {!project && <StageNav/>}
     <header className="flex flex-wrap items-center justify-between gap-2 rounded-t-xl bg-muted px-3 py-2">
       <strong>{current.title}</strong>

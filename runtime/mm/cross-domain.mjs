@@ -157,6 +157,15 @@ export function discoverPlatformio({
   home = homedir(),
   exists = existsSync,
 } = {}) {
+  const bundled = resolve(import.meta.dirname, "../../engineering-tools/pio");
+  const python = join(bundled, "python3", "python.exe");
+  if (!env.MAKERMIND_PLATFORMIO && exists(python)) {
+    return {
+      available: true, path: python, source: "bundled",
+      args: ["-m", "platformio"],
+      env: { PLATFORMIO_CORE_DIR: bundled, PYTHONNOUSERSITE: "1" }
+    };
+  }
   const candidates = [];
   const add = (path, source) => {
     if (typeof path === "string" && path.trim()) {
@@ -1774,13 +1783,14 @@ export class CrossDomainService {
     try {
       const result = await execFileAsync(
         platformio.path,
-        ["run", "-d", project.directory, "-e", project.environment],
+        [...(platformio.args ?? []), "run", "-d", project.directory, "-e", project.environment],
         {
           windowsHide: true,
           timeout: 360000,
           maxBuffer: 12 * 1024 * 1024,
           env: {
             ...process.env,
+            ...platformio.env,
             PLATFORMIO_SETTING_ENABLE_TELEMETRY: "false",
             PLATFORMIO_DISABLE_PROGRESSBAR: "true",
             PYTHONIOENCODING: "utf-8",

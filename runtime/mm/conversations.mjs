@@ -1,6 +1,6 @@
 import {pathToFileURL} from 'node:url'
 import {builtinEntry,startSkill} from './skills.mjs'
-import {routeChange} from './product-stages.mjs'
+import {forwardRequest,routeChange} from './product-stages.mjs'
 import {readBoardSimulation} from './pcb-simulation.mjs'
 import {productReport} from './product-tools.mjs'
 const stageKey=step=>step.title==='固件开发'?'firmware':step.title==='结构设计'?'mechanical':stageKeys[step.index]
@@ -187,7 +187,7 @@ export class Conversations {
       if (submission && s.product.current.index===2) throw Error('原理图仿真需要复算后送审')
       if (submission && s.product.current.index===4) throw Error('PCB 仿真需要核对输入与结果后送审')
       if (submission && s.product.current.index===1) throw Error('原理图需要从嘉立创回读后送审')
-      const routed=routeChange(s.product,value)
+      const routed=forwardRequest(s.product,value) ?? routeChange(s.product,value)
       if(routed){
         if(!preview)this.check(s)
         return apply(routed)
@@ -221,7 +221,7 @@ export class Conversations {
       this.requests.set(requestId,{requestId,scope,sessionId:scope,kind:s.kind,path:s.path,uuid:s.uuid,
         versionId:s.versionId,taskId:s.taskId,mode:"discussion",type:"discussion",queryText:value,
         productContext:{title:next.product.current.title,instruction:stageInstruction(next.product,s.projectFolder,s.uuid,this.schematicHost?.())},
-        planReply:next !== s && !(next.product.current.index===0 &&
+        planReply:next !== s && next.product.current.index===s.product?.current.index && !(next.product.current.index===0 &&
           ['pending','revision'].includes(next.product.current.status)) ? next.message : undefined});
       startSkill(stageKey(next.product.current),'已分发阶段指令');
       return requestId;
@@ -287,7 +287,7 @@ export class Conversations {
     s.change = { id: plan.id, changeCount: plan.changeCount, state: plan.state };
     this.save(s);
   }
-  async action({ scope, action, text, mode, modelId, name, taskId, ref, code, token, command, content, index, intensity }) {
+  async action({ scope, action, text, mode, modelId, name, taskId, ref, code, token, command, content, index, intensity, destination }) {
     const s = this.state(scope, action === "home");
     if (action === "home" || action === "get") return s;
     if (action === 'board-preview') return boardPreview(s, token, command === 'summary', index)
@@ -359,11 +359,14 @@ export class Conversations {
           if(simulation) {
             const dir=join(s.projectFolder,'文档')
             if(lstatSync(dir).isSymbolicLink() || lstatSync(s.projectFolder).isSymbolicLink()) throw Error('文档目录异常')
-            const file=join(dir,'原理图仿真-v'+next.current.revision+'.md')
+            let file=join(dir,'原理图仿真-v'+next.current.revision+'.md')
             const report=next.current.result+'\n\n'+evidence.detail
-            if(!existsSync(file)) writeFileSync(file,report,{flag:'wx'})
-            else if(lstatSync(file).isSymbolicLink() || readFileSync(file,'utf8')!==report)
-              throw Error('已有同名报告，请保留或移走后重新提交')
+            while(existsSync(file)){
+              if(lstatSync(file).isFile() && readFileSync(file,'utf8')===report)break
+              next.current.revision++
+              file=join(dir,'原理图仿真-v'+next.current.revision+'.md')
+            }
+            if(!existsSync(file))writeFileSync(file,report,{flag:'wx'})
           }
           const saved=this.saveProduct(s,next)
           const validation=delivery ? '已读取报告正文' : boardSim ? '仿真输入与成果校验通过'
@@ -410,7 +413,7 @@ export class Conversations {
       if(s.product.current.index===0 && ['submit','propose'].includes(command))throw Error('请通过需求分析报告提交审查')
       if (s.product.current.index===1 && command==='submit') throw Error('原理图需现场回读后送审')
       if (s.product.current.index===2 && command==='submit') throw Error('原理图仿真需复算后送审')
-      const next=changeStage(s.product,{token,command,content,index})
+      const next=changeStage(s.product,{token,command,content,index,destination})
       return this.saveProduct(s,next.current.index!==s.product.current.index
         ? withIntensity(next,intensity) : next);
     }

@@ -1,10 +1,12 @@
 import {createHash,randomUUID} from 'node:crypto'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
-import {readFileSync,existsSync,lstatSync,mkdirSync,writeFileSync,readdirSync,renameSync} from 'node:fs'
-import {join,resolve,relative,basename,isAbsolute} from 'node:path'
+import {copyFileSync,readFileSync,existsSync,lstatSync,mkdirSync,writeFileSync,readdirSync,renameSync} from 'node:fs'
+import {join,resolve,relative,sep,basename,isAbsolute} from 'node:path'
 import {pathToFileURL} from 'node:url'
+import {discoverNgspice} from './simulation.mjs'
 import {settings} from './engineering-settings.mjs'
+import {discoverPlatformio} from './cross-domain.mjs'
 import {buildFirmware} from './product-tools.mjs'
 import {builtinEntry,startSkill} from './skills.mjs'
 
@@ -12,7 +14,7 @@ const run=promisify(execFile)
 const hash=data=>createHash('sha256').update(data).digest('hex')
 const json=file=>JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''))
 const save=(path,value)=>writeFileSync(path,JSON.stringify(value,null,2))
-const tools=[resolve(import.meta.dirname,'../../local-data/V04'),resolve(import.meta.dirname,'../../../../../V04')]
+const tools=[resolve(import.meta.dirname,"../../engineering-tools/V04"),resolve(import.meta.dirname,'../../local-data/V04'),resolve(import.meta.dirname,'../../../../../V04')]
   .find(dir=>existsSync(join(dir,'tools')))
 function input(folder,file){
   if(typeof file!=='string'||!file||isAbsolute(file)||file.includes(':'))throw Error('请提供项目内的相对路径')
@@ -31,7 +33,8 @@ async function execute(file,args,cwd,extra={}){
 }
 function python(env){
   if(!tools)throw Error('缺少 MakerMind 工程工具环境')
-  return join(tools,'tools',env,'Scripts','python.exe')
+  const bundled=join(tools,'tools',env,'python.exe')
+  return existsSync(bundled) ? bundled : join(tools,'tools',env,'Scripts','python.exe')
 }
 
 function boardModel(schematic,pcb){
@@ -97,6 +100,8 @@ async function model({read,out}){
   return {summary:data.parts.length+' 个器件，'+signals.size+' 个网络，'+data.issues.length+' 处差异',issues:data.issues}
 }
 
+const titles={model:'原理图与电路板核对',components:'器件资料与报价',power:'电池续航预算',firmware:'固件编译',
+  mechanical:'装配检查',routing:'走线与铜层检查',models:'仿真模型匹配',render:'外观预览',slice:'打印件切片',review:'整机审查'}
 const operations={
   model:['engine',model],components:['components',components],power:['simulation',power],
   firmware:['firmware',firmware],mechanical:['mechanical',mechanical],routing:['pcb',routing],
@@ -104,23 +109,27 @@ const operations={
 }
 export async function engineering(folder,action,options={}){
   if(!Object.hasOwn(operations,action))throw Error('未知工程操作')
+  if(lstatSync(folder).isSymbolicLink())throw Error('工程目录异常')
   const docs=input(folder,'文档')
   const root=join(docs,'工程核验')
   if(!existsSync(root))mkdirSync(root,{recursive:true})
   if(!lstatSync(root).isDirectory())throw Error('请核对文档目录')
-  const out=join(root,action+'-'+randomUUID())
+  const out=join(root,titles[action]+'-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'-'+randomUUID().slice(0,6))
   mkdirSync(out)
   const [skill,handler]=operations[action]
-  const finish=startSkill(skill,'工程核验 · '+action)
+  const finish=startSkill(skill,titles[action])
   const inputs={}
   function read(key,index){
     const name=index===undefined?options[key]:options[key][index]
+    return track(name)
+  }
+  function track(name){
     const file=input(folder,name)
     inputs[name]=hash(readFileSync(file))
     return file
   }
   try{
-    const result=await handler({folder,read,out,options})
+    const result=await handler({folder,read,out,options,track})
     for(const [path,digest] of Object.entries(inputs)){
       if(hash(readFileSync(input(folder,path)))!==digest)throw Error('执行时输入文件发生变化，请重新核验')
     }
@@ -129,9 +138,11 @@ export async function engineering(folder,action,options={}){
       const path=join(out,file)
       if(lstatSync(path).isFile())outputs[file]=hash(readFileSync(path))
     }
-    const record={action,inputs,outputs,at:new Date().toISOString(),...result}
+    const project=json(input(folder,'工程.json')).id
+    if(!project)throw Error('缺少工程标识')
+    const record={action,project,inputs,outputs,options,at:new Date().toISOString(),...result}
     save(join(out,'result.json'),record)
-    writeFileSync(join(out,'报告.md'),'# '+action+'\n\n'+result.summary+'\n\n'+(result.issues??[]).map(s=>'- '+s).join('\n'))
+    writeFileSync(join(out,'报告.md'),'# '+titles[action]+'\n\n'+result.summary+'\n\n'+(result.records??[]).map(r=>'## '+r.title+'\n\n'+r.summary+'\n\n').join('')+(result.issues??[]).map(s=>'- '+s).join('\n'))
     finish(result.summary,'已归档本次核验','partial')
     return {...record,dir:relative(folder,out)}
   }catch(error){
@@ -140,7 +151,8 @@ export async function engineering(folder,action,options={}){
     throw error
   }
 }
-export function engineeringHint(folder,title){
+export function engineeringHint(folder,title,skipped=[]){
+  const scope=skipped.length?',skipped:'+JSON.stringify(skipped):''
   if(!folder)return ''
   const guide={
     '需求分析':'components({pcb,units}) 按实际料号查资料；power({states,capacityMah,usable,days}) 按工作周期估算续航。',
@@ -148,10 +160,10 @@ export function engineeringHint(folder,title){
     '原理图仿真':'models({pcb,library}) 按料号匹配 SPICE 文件，复核引脚后仿真。',
     'PCB 设计':'model({schematic,pcb}) 检查原理图与 PCB 对应。routing({pcb,layers,dsn}) 分析走线。dsn 可选。',
     'PCB 仿真':'routing({pcb,layers}) 复核铜层与回流风险，模型超出适用范围时停止外推。',
-    '固件开发':'firmware({environment}) 构建并校验。power({states,capacityMah,usable,days}) 估算续航。',
+    '固件开发':'firmware({environment}) 构建并校验。用户明确要求实机时指定 port、baud、expect；仅明确授权烧录才传 upload:true。power({states,capacityMah,usable,days}) 估算续航。',
     '结构设计':'mechanical({step,connector}) 检查装配与接口尺寸。render({step}) 生成视图。slice({files}) 切片打印件。',
-    '综合验证':'review({records}) 逐个回读本轮 result.json 并校验输入输出。',
-    '整机交付':'review({records}) 汇总本版本已核验成果，处理遗漏。'
+    '综合验证':'review({records'+scope+'}) 逐个回读本轮 result.json 并校验输入输出。',
+    '整机交付':'review({records'+scope+'}) 汇总本版本已核验成果，处理遗漏。'
   }[title]
   if(!guide)return ''
   return '工程默认配置 '+JSON.stringify(settings())+'。本阶段按需使用 Node ESM import {engineering} from '+JSON.stringify(import.meta.url)+'。调用 await engineering('+JSON.stringify(folder)+',操作名字符串,参数对象)。文件传工程内相对路径；先读取模块参数约定，结果存文档/工程核验。'+guide
@@ -171,18 +183,32 @@ async function components({read,options,out}){
   const quote=await quoteBom(options.units??settings().units,rows,expected)
   save(join(out,'商城报价.json'),quote)
   if(quote.blocked)issues.push(quote.blocked)
-  for(const p of quote.parts)if(p.missing)issues.push(p.code+' '+p.missing)
+  for(const p of quote.parts)if(p.missing && p.missing!==quote.blocked)issues.push(p.code+' '+p.missing)
   const codes=options.codes??[...expected.keys()]
   if(!codes.length||codes.some(code=>!expected.has(code)))throw Error('请指定本板已有料号')
-  const library=join(out,'parts')
-  try{
-    const result=await execute(join(tools,'tools/elec/Scripts/easyeda2kicad.exe'),
-      ['--lcsc_id',...codes,'--full','--output',library],out)
-    writeFileSync(join(out,'查询记录.txt'),result.stdout+result.stderr)
-  }catch(error){
-    issues.push('器件模型下载未完成')
-    writeFileSync(join(out,'查询记录.txt'),error.stderr||error.message)
+  const queue=[...new Set(codes)]
+  async function collect(){
+    while(queue.length){
+      const code=queue.shift()
+      const dir=join(out,code)
+      mkdirSync(dir)
+      for(let attempt=0;attempt<2;attempt++){
+        try{
+          const result=await execute(python('elec'),
+            ['-m','easyeda2kicad','--lcsc_id',code,'--full','--overwrite','--output',join(dir,'part')],dir)
+          writeFileSync(join(dir,'查询记录.txt'),result.stdout+result.stderr)
+          if(!existsSync(join(dir,'part.kicad_sym')))throw Error('缺少符号')
+          break
+        }catch(error){
+          if(attempt===1){
+            issues.push(code+' 器件资料未完整取得')
+            writeFileSync(join(dir,'错误.txt'),error.stderr||error.message)
+          }
+        }
+      }
+    }
   }
+  await Promise.all([collect(),collect(),collect()])
   const files=readdirSync(out,{recursive:true})
   const models=files.filter(name=>/\.step$/i.test(name))
   const footprints=files.filter(name=>name.endsWith('.kicad_mod'))
@@ -192,7 +218,7 @@ async function components({read,options,out}){
       "from sexp_parser import parseSexp;import sys,json;x=parseSexp(open(sys.argv[1],encoding='utf8').read());print(json.dumps([str(i[2]).strip(chr(34)) for i in x if isinstance(i,list) and i[1]=='pad']))",file],
       out,{PYTHONPATH:join(tools,'repos/kicadStepUpMod/fcad_parser')})
     const pins=JSON.parse(stdout)
-    const part=parts.find(p=>p.footprint?.name===basename(file,'.kicad_mod'))
+    const part=parts.find(p=>p.supplierId===file.split(sep)[0] && p.footprint?.name===basename(file,'.kicad_mod'))
     const missing=part?.pads?.filter(p=>p.net&&!pins.includes(String(p.padNumber))).map(p=>p.padNumber)
     if(!part||missing?.length)issues.push(file+' 需复核封装及焊盘')
     index.push({file,code:part?.supplierId,pins,missing})
@@ -245,7 +271,12 @@ print(json.dumps(result))`,options.port||'',String(Math.min(60,positive(options.
     issues:predicted<days?['续航未达标']:[],measurement}
 }
 
-async function firmware({options,folder,out}){
+async function firmware({options,folder,out,track}){
+  const dir=input(folder,'固件')
+  for(const name of readdirSync(dir,{recursive:true})){
+    const path=input(folder,'固件/'+name)
+    if(lstatSync(path).isFile() && /\.(ini|h|c|cpp|hpp|ino|s|json)$/i.test(name))track('固件/'+name)
+  }
   const files=await buildFirmware(folder,options.environment)
   const {stdout}=await execute(python('elec'),['-c',`from pytest_embedded.app import App
 from elftools.elf.elffile import ELFFile
@@ -255,9 +286,33 @@ with open(pathlib.Path(app.binary_path)/'firmware.elf','rb') as f:
     elf=ELFFile(f)
     print(json.dumps(dict(arch=elf.get_machine_arch(),entry=elf.header.e_entry,ports=[p.device for p in serial.tools.list_ports.comports()])))`,join(folder,'固件')],out)
   const result=JSON.parse(stdout.trim())
+  for(const file of files)track('固件/'+file)
   const artifacts=Object.fromEntries(files.map(file=>[file,hash(readFileSync(join(folder,'固件',file)))]))
+  if(options.port){
+    if(!result.ports.includes(options.port))throw Error('未连接指定开发板')
+    if(options.upload===true){
+      const pio=discoverPlatformio()
+      await execute(pio.path,[...(pio.args ?? []),'run','-e',options.environment,'-t','upload','--upload-port',options.port],dir,pio.env)
+      result.uploaded=true
+    }
+    await execute(python('elec'),['-c',String.raw`from pytest_embedded_serial.serial import Serial
+import queue,sys,time
+q=queue.Queue()
+port=Serial(msg_queue=q,port=sys.argv[1],baud=int(sys.argv[2]))
+try:
+    time.sleep(5)
+finally:
+    port.close()
+with open('serial.log','wb') as log:
+    while not q.empty():
+        buf=q.get()
+        log.write(buf if isinstance(buf,bytes) else str(buf).encode())`,options.port,String(positive(options.baud??115200))],out)
+    const log=readFileSync(join(out,'serial.log'),'utf8')
+    if(!log.trim() || (options.expect&&!log.includes(options.expect)))throw Error('串口未读到目标输出')
+    result.serialBytes=Buffer.byteLength(log)
+  }
   save(join(out,'构建信息.json'),{result,artifacts})
-  return {summary:'PlatformIO 编译成功，'+result.arch+'，串口 '+result.ports.length+' 个',artifacts}
+  return {summary:'PlatformIO 编译成功，'+result.arch+'，串口 '+result.ports.length+' 个',artifacts,uploaded:result.uploaded,serialBytes:result.serialBytes}
 }
 
 async function mechanical({read,options,out}){
@@ -265,12 +320,11 @@ async function mechanical({read,options,out}){
   if(options.connector)args.push(read('connector'))
   await execute(python('cad'),args,out)
   const report=json(join(out,'检查.json'))
-  const module=await import(pathToFileURL(join(tools,'repos/eext-pcb-enclosure-generator/iframe/src/assembly.js')).href)
-  const assembly=module.assembleParts(json(join(out,'mesh.json')))
-  const size=module.span(assembly.bounds).map(module.round)
+  const dimensions=([min,max])=>max.map((value,i)=>Number((value-min[i]).toFixed(3)))
+  const size=dimensions(report.bounds)
   const issues=report.collisions.map(c=>'干涉 '+c.parts.join(' / ')+'，'+c.volume.toFixed(3)+' mm³')
   if(report.connector){
-    report.connectorSize=module.span(report.connector).map(module.round)
+    report.connectorSize=dimensions(report.connector)
     if(options.envelope){
       if(options.envelope.length!==3)throw Error('请提供相同安装方向的三轴包络')
       report.connectorSize.forEach((s,i)=>{
@@ -296,8 +350,8 @@ async function mechanical({read,options,out}){
   return {summary:report.count+' 个实体，'+size.join(' × ')+' mm，干涉 '+report.collisions.length+' 处',issues}
 }
 
-async function render({read,out}){
-  await execute(python('cad'),[join(import.meta.dirname,'assembly-review.py'),read('step'),'render'],out)
+async function render({read,out,options}){
+  await execute(python('cad'),[join(import.meta.dirname,'assembly-review.py'),read('step'),'render',JSON.stringify(options.hidden??[])],out)
   for(const file of ['正面.png','背面.png']){
     if(readFileSync(join(out,file)).readUInt32BE(16)!==1200)throw Error('视图输出异常')
   }
@@ -374,47 +428,105 @@ async function routing({read,options,out}){
     checks.push(result)
   }
   if(options.dsn){
-    const java=process.env.MAKERMIND_JAVA||json(join(tools,'paths.json')).java
-    const {stdout}=await execute(java,['-Djava.awt.headless=true','-jar',join(tools,'fr.jar'),
-      '-de',read('dsn'),'-do',join(out,'候选.ses'),'-mp','3','--gui.enabled=false','--analytics.disable_analytics=true'],out)
-    writeFileSync(join(out,'布线日志.txt'),stdout)
-    if(!/\(session\s/.test(readFileSync(join(out,'候选.ses'),'utf8')))throw Error('未生成有效候选')
-    issues.push('候选布线待回导与原生 DRC')
+    const router=join(tools,'../freerouting-265d36/freerouting-cli.exe')
+    copyFileSync(read('dsn'),join(out,'input.dsn'))
+    const {stdout,stderr}=await execute(router,['--usage_and_diagnostic_data.disable_analytics=true',
+      '--router.max_threads=2','--router.autorouter.max_passes=5','--router.optimizer.enabled=false',
+      '-l','en','-de','input.dsn','-do','candidate.ses'],out)
+    writeFileSync(join(out,'布线日志.txt'),stdout+stderr)
+    if(!/\(session\s/i.test(readFileSync(join(out,'candidate.ses'),'utf8')))throw Error('未生成有效候选')
+    const status=(stdout+stderr).match(/final score:.*?\((\d+) unrouted and (\d+) violations\)/i)
+    if(!status)issues.push('候选统计未回读，需检查布线日志')
+    else{
+      const unrouted=Number(status[1]),violations=Number(status[2])
+      checks.push({unrouted,violations})
+      if(unrouted||violations)issues.push('候选有 '+unrouted+' 处未连、'+violations+' 项违规，保留原走线')
+      else issues.push('候选需在副本回导并通过原生 DRC')
+    }
   }
   save(join(out,'走线检查.json'),{layers:[...layers],traces,checks})
   return {summary:layers.size+' 个已用铜层，'+lines.length+' 段连线，'+checks.length+' 项电气估算',issues,checks}
 }
 
-async function models({read,options,out,folder}){
+async function models({read,options,out,track}){
   const pcb=json(read('pcb'))
   const index=options.library?json(read('library')):[]
-  const rows=[]
+  const rows=[],passives=[]
+  const prefixes={p:1e-12,n:1e-9,u:1e-6,'µ':1e-6,m:1e-3,'':1,k:1e3,K:1e3,M:1e6}
   for(const p of pcb.Component.filter(c=>c.supplierId)){
     const matches=index.filter(m=>m.code===p.supplierId && m.mpn===p.manufacturerId)
     let status='待补模型'
     if(matches.length===1){
       const m=matches[0]
-      const file=input(folder,m.file)
+      const file=track(m.file)
       const text=readFileSync(file,'utf8')
       const definition=text.split(/\r?\n/).find(line=>/^\s*\.subckt\s/i.test(line)&&line.trim().split(/\s+/)[1]===m.name)
       if(definition && hash(readFileSync(file))===m.sha256 && m.source && m.pins?.length===definition.trim().split(/\s+/).length-2 &&
          m.pins.every(num=>p.pads.some(pad=>String(pad.padNumber)===String(num))))status='模型及引脚已匹配'
       else status='核对模型来源、文件或引脚'
     }else if(matches.length>1)status='多个模型待选择'
+    else if(p.pads?.length===2){
+      const value=String(p.otherProperty?.Value??'').trim().match(/^(\d+(?:\.\d+)?)\s*([pnuµmkKM]?)(Ω|F)$/)
+      if(value && Number(value[1])>0){
+        const kind=value[3]==='F'?'C':'R'
+        const si=Number(value[1])*prefixes[value[2]]
+        const i=passives.length
+        const resistance=kind==='R'?si:1000
+        const capacitance=kind==='C'?si:1e-6
+        passives.push({ref:p.designator,kind,si,resistance,capacitance,i})
+        status='标称参数模型'
+      }
+    }
     rows.push({ref:p.designator,code:p.supplierId,mpn:p.manufacturerId,status})
   }
+  if(passives.length){
+    const engine=discoverNgspice()
+    if(!engine.available)throw Error('缺少 ngspice')
+    const lines=['Passive RC unit-step at t = RC', 'V1 in 0 DC 1']
+    for(const {i,resistance,capacitance} of passives){
+      lines.push('R'+i+' in n'+i+' '+resistance,'C'+i+' n'+i+' 0 '+capacitance+' ic=0')
+    }
+    const times=passives.map(p=>p.resistance*p.capacitance)
+    const ratio=Math.max(...times)/Math.min(...times)
+    if(ratio>50000)throw Error('时间常数跨度过大，请按工作条件分组')
+    lines.push('.tran '+Math.min(...times)/50+' '+Math.max(...times)*1.1+' uic')
+    times.forEach((t,i)=>lines.push('.meas tran check'+i+' find v(n'+i+') at='+t))
+    lines.push('.end')
+    writeFileSync(join(out,'passives.cir'),lines.join('\n'))
+    await execute(engine.path,['-b','-o','solve.log','passives.cir'],out)
+    const text=readFileSync(join(out,'solve.log'),'utf8')
+    for(const part of passives){
+      const result=text.match(new RegExp('^check'+part.i+'\\s*=\\s*(\\S+)','mi'))
+      if(!result||!(Math.abs(Number(result[1])-(1-Math.exp(-1)))<0.005))throw Error('参数模型复算异常 '+part.ref)
+      part.voltage=Number(result[1])
+    }
+    save(join(out,'标称参数复算.json'),passives)
+  }
   save(join(out,'器件模型索引.json'),rows)
-  return {summary:rows.length+' 个器件，'+rows.filter(row=>row.status==='模型及引脚已匹配').length+' 个精确模型',
-    issues:rows.filter(r=>r.status!=='模型及引脚已匹配').map(r=>r.ref+' '+r.status)}
+  return {summary:rows.length+' 个器件，'+passives.length+' 个标称模型已复算，'+rows.filter(row=>row.status==='模型及引脚已匹配').length+' 个精确模型',
+    issues:rows.filter(r=>!['模型及引脚已匹配','标称参数模型'].includes(r.status)).map(r=>r.ref+' '+r.status)}
 }
 
 async function review({options,read,folder,out}){
   const issues=[],records=[]
+  const boards=new Set()
+  const excluded=new Set()
+  const skipped=options.skipped??[]
+  for(const title of skipped){
+    const actions={'原理图仿真':['models'],'PCB 仿真':[],'结构设计':['mechanical','render','slice'],'固件开发':['firmware']}[title]
+    if(!Array.isArray(actions))throw Error('无效的跳过阶段')
+    for(const action of actions)excluded.add(action)
+  }
   if(!options.records?.length)throw Error('请选择本轮核验记录')
   for(const [i,path] of options.records.entries()){
     const record=json(read('records',i))
-    if(!record.inputs||!record.outputs||record.action==='review')throw Error('无效核验记录')
+    if(record.project!==json(input(folder,'工程.json')).id || !record.inputs||!record.outputs||record.action==='review')throw Error('无效核验记录')
     const base=path.split(/[\\/]/).slice(0,-1).join('/')
+    if(!Object.hasOwn(titles,record.action))throw Error('未知工程记录')
+    if(excluded.has(record.action))continue
+    if(record.options?.pcb)boards.add(record.inputs[record.options.pcb])
+    if(record.action==='power' && !record.measurement?.samples)issues.push('续航依据工作周期估算，待实测')
+    if(record.action==='firmware' && !record.uploaded)issues.push('尚未记录固件烧录验证')
     const entries={...record.inputs}
     for(const [key,digest] of Object.entries(record.outputs))entries[base+'/'+key]=digest
     for(const [key,digest] of Object.entries(entries)){
@@ -422,12 +534,15 @@ async function review({options,read,folder,out}){
         if(hash(readFileSync(input(folder,key)))!==digest)issues.push(key+' 已更新')
       }catch{issues.push(key+' 文件缺失')}
     }
-    records.push({action:record.action,summary:record.summary})
-    issues.push(...(record.issues??[]))
+    records.push({action:record.action,title:titles[record.action],summary:record.summary})
+    if(record.action==='models'){
+      if(record.issues?.length)issues.push('未匹配精确模型的器件 '+record.issues.map(item=>item.split(' ')[0]).join('、')+'，按电路用途选用等效模型或手册复核')
+    }else issues.push(...(record.issues??[]))
   }
+  if(boards.size>1)issues.push('PCB 输入来自不同版本，请重新核对')
   for(const name of Object.keys(operations)){
-    if(name!=='review'&&!records.some(r=>r.action===name))issues.push(name+' 缺少本轮记录')
+    if(name!=='review'&&!excluded.has(name)&&!records.some(r=>r.action===name))issues.push(name+' 缺少本轮记录')
   }
-  save(join(out,'核验明细.json'),{records,issues})
-  return {summary:'已回读 '+records.length+' 份记录，'+issues.length+' 项待核对',issues,records}
+  save(join(out,'核验明细.json'),{records,issues,skipped})
+  return {summary:'已回读 '+records.length+' 份记录，'+issues.length+' 项待核对'+(skipped.length?'。已跳过：'+skipped.join('、'):''),issues,records}
 }

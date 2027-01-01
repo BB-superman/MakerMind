@@ -24,7 +24,7 @@ function paths(folder,token) {
   return {pcb,docs,index:join(docs,'PCB仿真-'+token+'.json')}
 }
 function toolsRoot(){
-  const roots=[process.env.MAKERMIND_PCB_TOOLS,process.resourcesPath && resolve(process.resourcesPath,'../../../P9'),
+  const roots=[process.env.MAKERMIND_PCB_TOOLS,resolve(import.meta.dirname,"../../engineering-tools/P9"),process.resourcesPath && resolve(process.resourcesPath,'../../../P9'),
     resolve('local-data/P9'),resolve(import.meta.dirname,'../../local-data/P9'),resolve(import.meta.dirname,'../../../../../P9')]
   const root=roots.find(p=>p && existsSync(join(p,'tools.json')))
   if(!root)throw Error('本机缺少 PCB 仿真环境')
@@ -57,7 +57,7 @@ export function readBoardSimulation(folder,token,preview=false){
 export async function runBoardSimulation({folder,token,level,spice},plan,{signal}={}){
   const {pcb,docs,index}=paths(folder,token)
   const root=toolsRoot()
-  const {python}=json(join(root,'tools.json'))
+  const {python=resolve(root,'../python/python.exe')}=json(join(root,'tools.json'))
   const script=join(builtinEntry('pcb-simulation'),'scripts','run.py')
   const input={...plan,level}
   const files=[plan.snapshot,plan.gerber].map(key=>localFile(pcb,key))

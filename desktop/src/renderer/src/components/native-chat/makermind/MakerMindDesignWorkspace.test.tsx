@@ -315,7 +315,8 @@ it('runs the local review only on demand and shows evidence-linked findings in t
   expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
   expect(makerMind).not.toHaveBeenCalledWith('review-run')
 
-  fireEvent.click(screen.getByRole('tab', { name: '检查' }))
+  expect(screen.queryByRole('tab', { name: '检查' })).toBeNull()
+  fireEvent(window,new CustomEvent('mm:artifact',{detail:{uuid:'p1',tab:'review'}}))
   await waitFor(() => expect(makerMind).toHaveBeenCalledWith('review-get'))
   expect(await screen.findByText('尚未运行工程体检')).toBeTruthy()
 
@@ -680,7 +681,8 @@ it('shows cross-domain findings, creates a fixed candidate and compiles firmware
   expect(await screen.findByAltText('PCB1 实时画面')).toBeTruthy()
   expect(screen.queryByRole('tab', { name: '仿真' })).toBeNull()
 
-  fireEvent.click(screen.getByRole('tab', { name: '固件与外壳' }))
+  expect(screen.queryByRole('tab', { name: '固件与外壳' })).toBeNull()
+  fireEvent(window,new CustomEvent('mm:artifact',{detail:{uuid:'p1',tab:'collab'}}))
   await waitFor(() => expect(makerMind).toHaveBeenCalledWith('cross-domain-list', { limit: 20 }))
   expect(await screen.findByText(/协同版本 v02-conflict/)).toBeTruthy()
   expect(screen.getByLabelText('外壳俯视预览')).toBeTruthy()

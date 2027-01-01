@@ -26,10 +26,10 @@ export async function projectPreview(folder, segments, action, shell) {
   if(ext==='.step'||ext==='.stp'){
     const finish=startSkill('render','打开 STEP 装配体')
     try {
-      const tools=[resolve(import.meta.dirname,'../../local-data/P9'),resolve(import.meta.dirname,'../../../../../P9')]
+      const tools=[resolve(import.meta.dirname,"../../engineering-tools/P9"),resolve(import.meta.dirname,'../../local-data/P9'),resolve(import.meta.dirname,'../../../../../P9')]
         .find(dir=>existsSync(join(dir,'tools.json')))
       if(!tools)throw Error('未找到 CadQuery 环境')
-      const {python}=JSON.parse(readFileSync(join(tools,'tools.json'),'utf8'))
+      const {python=resolve(tools,"../python/python.exe")}=JSON.parse(readFileSync(join(tools,'tools.json'),'utf8'))
       const script=join(builtinEntry('render'),'scripts','assembly.py')
       const {stdout}=await promisify(execFile)(python,['-B',script,path],{windowsHide:true,timeout:120000,maxBuffer:128*1024*1024,
         env:{...process.env,PYTHONPATH:join(tools,'cad'),PYTHONUTF8:'1'}})

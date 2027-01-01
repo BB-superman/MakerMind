@@ -5,7 +5,14 @@ import { Button } from '@/components/ui/button'
 const tools = [
   ['eda', '嘉立创 EDA 专业版', '连接工作区、读写原理图和 PCB 时需要'],
   ['git', 'Git for Windows', '可选 · 管理工程版本和变更记录'],
-  ['spice', 'ngspice', '可选 · 在本地运行电路仿真']
+  ['spice', 'ngspice', '本地电路仿真'],
+  ['pio', 'PlatformIO', '编译和烧录固件'],
+  ['parts', '器件与网表', '器件封装、引脚和网络核对'],
+  ['circuit', '电路分析', '解析计算与元件容差分析'],
+  ['board', 'PCB 工具', '布线、热分析与电磁仿真'],
+  ['assembly', '三维装配', '外壳建模、预览和干涉检查'],
+  ['print', 'PrusaSlicer', '打印分件切片'],
+  ['emulator', '固件仿真', '运行芯片指令与显示模拟']
 ] as const
 
 type Tool = (typeof tools)[number][0]
@@ -49,6 +56,8 @@ export function EnvironmentCheck({ startup = false }: { startup?: boolean }): Re
   useEffect(() => {
     void run('environment-check')
   }, [])
+  const ordered = [...tools].sort(([a], [b]) => Number(!!report?.[a]) - Number(!!report?.[b]))
+  const missing = ordered.filter(([id]) => !report?.[id]).length
   return (
     <section className="mx-auto w-full max-w-xl p-6 text-left">
       <h2 className="text-lg font-semibold">本地环境检查</h2>
@@ -57,15 +66,16 @@ export function EnvironmentCheck({ startup = false }: { startup?: boolean }): Re
           ? busy
             ? '正在查找本机已安装的工具…'
             : '检查未完成，请重试。'
-          : report.eda
-            ? '已找到 EDA 客户端。可选工具可以稍后安装。'
-            : '未找到 EDA 客户端。已安装？请选择客户端程序。'}
+          : missing
+            ? '发现 ' + missing + ' 项缺失，已排在最前。安装后请重新检查。'
+            : '已找到全部 ' + tools.length + ' 组工具，可以继续连接。'}
       </p>
-      <div className="my-5 divide-y rounded-lg border px-4">
-        {tools.map(([id, name, description]) => {
+      <div className="my-4 max-h-[44vh] overflow-y-auto divide-y rounded-lg border px-4">
+        {ordered.map(([id, name, description]) => {
           const path = report?.[id]
+          const internal = !['eda', 'git', 'spice', 'pio'].includes(id)
           return (
-            <div key={id} className="flex flex-wrap items-center gap-3 py-4">
+            <div key={id} className="flex flex-wrap items-center gap-3 py-3">
               {path ? (
                 <CircleCheck className="size-4" />
               ) : (
@@ -76,12 +86,16 @@ export function EnvironmentCheck({ startup = false }: { startup?: boolean }): Re
                 <p className="mt-1 text-xs text-muted-foreground">{description}</p>
                 {path ? (
                   <p title={path} className="mt-1 truncate text-xs text-muted-foreground">
-                    {path}
+                    {path.includes('engineering-tools') ? 'MakerMind 随附' : path}
                   </p>
                 ) : null}
               </div>
               {path ? (
-                <span className="text-xs">已安装</span>
+                <span className="text-xs">已检测到</span>
+              ) : report && internal ? (
+                <Button size="sm" variant="outline" onClick={() => setMessage(
+                  name + '缺少文件。请从完整发布包重新解压 resources/engineering-tools 到应用目录，随后重新检查。'
+                )}>修复方法</Button>
               ) : report ? (
                 <Button
                   size="sm"
@@ -99,7 +113,7 @@ export function EnvironmentCheck({ startup = false }: { startup?: boolean }): Re
         })}
       </div>
       <p className="text-xs text-muted-foreground" aria-live="polite">
-        {message || '快速下载将打开官方网站，由你选择版本并安装。'}
+        {message || '下载会打开官方网站。可先离线进入，稍后在设置中补齐工具。'}
       </p>
       {error ? (
         <p role="alert" className="mt-2 break-words text-xs text-destructive">

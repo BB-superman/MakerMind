@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import {sliceSettings} from "./slice-settings.mjs";
 import {settings as engineeringSettings} from './engineering-settings.mjs'
+import {engineering} from './engineering.mjs'
 import {projectVersions} from './project-versions.mjs'
 import {projectFolders} from "./project-folder.mjs";
 import {projectPreview} from "./project-preview.mjs";
@@ -524,7 +525,9 @@ export async function startMakerMind() {
   conversations.onProductSaved = s => {
     folders.chat({action:'stages',path:s.projectFolder,sessionId:s.scope.slice('agent-session:'.length),product:s.product})
     const entry=projectLibrary.find(p=>p.workspacePath===s.projectFolder)
-    const last=s.product.history?.at(-1)
+    const transition=s.product.history?.at(-1)
+    const last=transition?.approvalIndex===undefined ? transition :
+      s.product.history.findLast(row=>row.before.index===transition.approvalIndex && row.command==='approve')
     if(entry && last?.command==='approve' && engineeringSettings().snapshot==='approval'){
       projectVersions(folder,entry,s,null,{action:'save',projectId:entry.id,token:s.product.token,
         label:last.before.title+' v'+last.before.revision+' 已通过'})
@@ -803,7 +806,7 @@ export async function startMakerMind() {
   }
   const setupMarker = join(folder, "environment-v1.done");
   async function inspectEnvironment() {
-    await ensureEdaExecutable(true);
+    if(!eda.exe || !existsSync(eda.exe))await ensureEdaExecutable(true);
     return localDependencies(eda.exe);
   }
   function rememberSetup() {
@@ -826,6 +829,13 @@ export async function startMakerMind() {
     )
       throw Error("非本地工作台");
     if(op==='engineering-settings')return engineeringSettings(args)
+    if(op==='engineering-run'){
+      const {path,uuid}=edaStatus()
+      const entry=projectLibrary.find(item=>item.id===args.id)
+      if(!entry?.workspacePath || !(path?normalizeProjectPath(path)===normalizeProjectPath(entry.localPath):
+          uuid&&entry.edaProjectUuid===uuid))throw Error('请先打开目标工程')
+      return engineering(entry.workspacePath,args.action,args.options)
+    }
     if(op==='project-versions'){
       return eda.exclusive(async()=>{
         const {path,uuid}=edaStatus()

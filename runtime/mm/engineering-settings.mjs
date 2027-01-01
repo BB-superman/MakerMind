@@ -8,7 +8,8 @@ const choices={
 let file
 export function settings({key,next}={},folder){
   if(folder)file=join(folder,'engineering-settings.json')
-  const saved=file && existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{}
+  const target=file??(process.env.APPDATA&&join(process.env.APPDATA,'MakerMind','engineering-settings.json'))
+  const saved=target && existsSync(target)?JSON.parse(readFileSync(target,'utf8')):{}
   const values=Object.fromEntries(Object.entries(choices).map(([k,list])=>[k,list.includes(saved[k])?saved[k]:list[0]]))
   if(key!==undefined){
     if(!Object.hasOwn(choices,key))throw Error('未知工程设置')

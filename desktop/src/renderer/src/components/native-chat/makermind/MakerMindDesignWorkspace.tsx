@@ -1891,8 +1891,6 @@ export function MakerMindDesignWorkspace({
             ['components', '器件'],
             ['overview', '概览'],
             ['bom', '物料清单'],
-            ['review', '检查'],
-            ['collab', '固件与外壳'],
             ['release', '交付']
           ] as Array<[typeof inspectorTab, string]>).map(([id, label]) => (
             <button
@@ -1904,8 +1902,6 @@ export function MakerMindDesignWorkspace({
               onClick={() => {
                 setInspectorTab(id)
                 if (id === 'components' && !isPcb) setComponentFilter('all')
-                if (id === 'review' && !activeReview) void loadReview()
-                if (id === 'collab' && !crossDomainReport) void refreshCrossDomain()
                 if (id === 'release' && !activePipeline) void loadPipeline()
               }}
             >

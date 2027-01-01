@@ -15,11 +15,12 @@ export async function extend(rows, plan, jobs) {
   let config
   if(supply.length || tolerance){
     const root=[process.env.MAKERMIND_SPICE_TOOLS,
+      join(import.meta.dirname,"../../../engineering-tools/P7libs"),
       join(import.meta.dirname,'../../../../../../P7libs'),
       join(import.meta.dirname,'../../../../../local-data/P7libs')]
       .find(p=>p&&existsSync(join(p,'tools.json')))
     if(!root) throw Error('请配置本地仿真工具目录')
-    config=JSON.parse(readFileSync(join(root,'tools.json'),'utf8'))
+    config={tools:root,python:join(root,'../python/python.exe'),...JSON.parse(readFileSync(join(root,'tools.json'),'utf8'))}
   }
   const rc = jobs.filter(job=>job.kind==='rc')
   if(tolerance && !rc.length) throw Error('容差分析需要指定 RC 网络')

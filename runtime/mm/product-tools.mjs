@@ -17,8 +17,8 @@ export async function buildFirmware(folder,environment){
       if(name==='.pio'||/\.(elf|bin|hex)$/.test(name))continue
       await cp(join(source,name),join(work,name),{recursive:true})
     }
-    const {stdout,stderr}=await promisify(execFile)(pio.path,['run','-e',environment],{
-      cwd:work,windowsHide:true,timeout:600000,maxBuffer:16*1024*1024})
+    const {stdout,stderr}=await promisify(execFile)(pio.path,[...(pio.args ?? []),'run','-e',environment],{
+      env:{...process.env,...pio.env},cwd:work,windowsHide:true,timeout:600000,maxBuffer:16*1024*1024})
     const dir=join(work,'.pio','build',environment)
     const files=(await readdir(dir)).filter(name=>/\.(elf|bin|hex)$/.test(name))
     if(!files.includes('firmware.elf')||!files.some(name=>/^firmware\.(bin|hex)$/.test(name)))

@@ -5,8 +5,18 @@ function extract(file) {
   const {project,page,result:s} = JSON.parse(readFileSync(file,'utf8'))
   assert(project && page && s.doc.uuid === page && s.doc.parentProjectUuid === project)
   const netlist = typeof s.netlist === 'string' ? JSON.parse(s.netlist) : s.netlist
-  const rows = Object.values(netlist.components)
+  if(netlist.projectId)assert.equal(netlist.projectId,project,'网表工程已切换')
+  const all = Object.values(netlist.components)
+  const projectPins = new Map()
+  for(const {props,pinInfoMap} of all){
+    const ref=props.Designator
+    assert(ref && !projectPins.has(ref),'全工程位号缺失或重复 '+ref)
+    const nets=Object.values(pinInfoMap).map(pin=>[String(pin.number),pin.net]).sort()
+    projectPins.set(ref,[props.Device,props.Symbol,props.Footprint,nets])
+  }
   const parts = s.parts.filter(p=>p.componentType==='part')
+  const local = new Set(parts.map(part=>part.designator))
+  const rows = all.filter(row=>local.has(row.props.Designator))
   assert(parts.length && parts.length===rows.length,'器件数量异常')
   const devices = new Map()
   const pins = new Map()
@@ -24,7 +34,7 @@ function extract(file) {
       pins.set(key,[pin.pinName,entry.net,pin.noConnected])
     }
   }
-  return {project,page,devices,pins}
+  return {project,page,devices,pins,projectPins}
 }
 
 const before = extract(process.argv[2])

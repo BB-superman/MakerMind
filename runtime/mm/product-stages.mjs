@@ -1,10 +1,20 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { builtinEntry } from './skills.mjs'
 import { discoverNgspice } from './simulation.mjs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {engineeringHint} from './engineering.mjs'
+const guides = new Map()
+function readGuide(file){
+  const stat = statSync(file,{bigint:true})
+  const cached = guides.get(file)
+  if(cached?.time===stat.mtimeNs && cached.change===stat.ctimeNs && cached.size===stat.size)return cached.text
+  const text=readFileSync(file,'utf8')
+  guides.set(file,{time:stat.mtimeNs,change:stat.ctimeNs,size:stat.size,text})
+  return text
+}
+const optionalStages = new Set([2,4,5,6])
 const stages = ['需求分析','电路设计','原理图仿真','PCB 设计','PCB 仿真','固件开发','结构设计','综合验证','整机交付']
 
 export function mergeResearch(flow) {
@@ -27,8 +37,8 @@ export function mergeResearch(flow) {
 
 function requirementSkill(direction) {
   const root = builtinEntry('requirements')
-  const skill = readFileSync(join(root,'SKILL.md'),'utf8')
-  const source = readFileSync(join(builtinEntry('schematic'),'references','design-flow.md'),'utf8')
+  const skill = readGuide(join(root,'SKILL.md'))
+  const source = readGuide(join(builtinEntry('schematic'),'references','design-flow.md'))
   const section = source.match(/^### S0[：:][\s\S]*?(?=^###? )/m)?.[0]
   if (!section) throw Error('需求分析 Skill 或 S0 章节缺失')
   const start = skill.indexOf('## 方向草案')
@@ -46,7 +56,7 @@ function requirementSkill(direction) {
   const quote = join(components,'scripts','quote.mjs')
   const pricing = '核价必须执行 PowerShell 命令，替换台数和所有物料参数：& "' + node +
     '" "' + quote + '" 台数 C编号:单台用量 …。只计立创商城电子元器件，其他费用全部排除。'
-  return [skill.slice(0,start),skill.slice(end),section,readFileSync(join(components,'SKILL.md'),'utf8'),pricing].join('\n')
+  return [skill.slice(0,start),skill.slice(end),section,readGuide(join(components,'SKILL.md')),pricing].join('\n')
 }
 
 const cli = fileURLToPath(new URL('./easyeda-offline.exe',import.meta.url))
@@ -58,22 +68,23 @@ function schematicSkill(folder,uuid,host) {
   const node = process.resourcesPath ? join(process.resourcesPath,'mm-runtime','node_modules','.bin','node.exe') : process.execPath
   const design = pathToFileURL(join(root,'scripts','design.mjs')).href
   const example = "import {capture,checkSheet,refineLabels} from '"+design+"';\nimport {runDrawing,saveAndReopen} from '"+adapter+"';\nconst host="+JSON.stringify(host)+";\nconst call=(code,page)=>runDrawing(host,code,page);\nconsole.log(await call('return pages.map(p=>[p.uuid,p.name])'))"
-  const guide = readFileSync(join(root,'references','design-flow.md'),'utf8')
+  const guide = readGuide(join(root,'references','design-flow.md'))
   const steps = guide.match(/^### S1：[^]*?(?=^## PCB)/m)?.[0]
   if (!steps?.includes('### S6：')) throw Error('原理图设计流程缺失')
   return [
     '本阶段仅设计原理图。按 MakerMind 原理图设计 S1–S6 实施、精修与复核。',
     steps,
-    readFileSync(join(builtinEntry('engine'),'SKILL.md'),'utf8'),
+    readGuide(join(builtinEntry('engine'),'SKILL.md')),
     'MakerMind 原理图设计目录 '+root,
-    readFileSync(join(root,'SKILL.md'),'utf8'),
+    readGuide(join(root,'SKILL.md')),
     'PowerShell 中以 & "'+cli+'" 代替 easyeda。先执行 skill read --stage schematic --index --skill-root "'+root+'"，再查所需章节。',
     '工程目录 '+folder+'。宿主适配优先：所有现场操作一律通过 MakerMind 官方后台会话，禁止打开可见窗口、浏览器、连接器、health 或等待用户操作插件。忽略历史消息中的连接器要求。',
     '在设计目录写 .mjs，用 & "'+node+'" 执行，以下为本次绑定的调用方法，每次使用最新 host：',example,
     'call(code,pageUUID) 返回 {project,page,result}，code 是嘉立创 SDK 异步函数体，内置 eda 和 guard()，写前 await guard()。先回读图页再指定 pageUUID。用 eda.lib_Device、sch_PrimitiveComponent.create、getAllPins、sch_PrimitiveWire.create、sch_Document.save、sch_Netlist.getNetlist、sch_Drc.check(true,false,true) 等实现 S1–S6 等价操作。现场命令全部用此接口替代。保留图框，使用已核实资料。',
+    '按页合并同类改动。已保存基准后，将该页多条 SDK 编辑作为一段 edit 字符串，优先用 capture(call,pageUUID,{edit,draft:true}) 一次完成编辑和几何回读。失败先回读，禁止盲重试。无需单独探测 pageId。先避让图签和页脚，多页只导出一次整套 PNG。checkSheet 直接传原始全工程网表，自动按页核对并比较全工程连接。一次脚本连续执行确定性步骤，发生异常或需视觉决策再返回模型。',
     '按图页执行 capture(call,pageUUID)，用 checkSheet(snapshot,版本目录,process.execPath,基准快照文件) 做检查。初绘检查时先省略基准，按目标逐脚对照。修改前固定基准。竖排网络名用 refineLabels(call,snapshot) 后重新采集，检查通过才 saveAndReopen(host,"schematic",pageUUID)，重开后再次采集和检查。',
     '在项目设计目录按版本保存源数据、快照、执行日志和重载后的回读。独立从零设计，不使用旧模板或生成器。修改时依据最新现场差异局部调整。',
-    '本阶段禁止进入仿真或 PCB。先检查保存，后台逐页重载回读，连接表、几何检查和原生 DRC 均通过后以“原理图成果｜”开头汇报功能模块、关键连接、保存状态和检查结果。未通过时说明具体问题并保留当前阶段。'
+    '整页逐模块核对，禁止对剩余引脚批量生成带标签短桩。用原生 Ground 符号并合并相邻同网地脚，按键和上拉、电感及反馈用实线，远置端子可用标签。局部电路直接连线，电源输入、输出、储能与去耦电容接到对应引脚的可见支路，跨模块才用网络标签。记录电容位号、目标引脚与布局要求。本阶段禁止进入仿真或 PCB。先检查保存，后台逐页重载回读，连接表、几何检查和原生 DRC 均通过后以“原理图成果｜”开头汇报功能模块、关键连接、保存状态和检查结果。未通过时说明具体问题并保留当前阶段。'
   ].join('\n')
 }
 
@@ -83,8 +94,8 @@ function pcbSkill(flow,folder,uuid,host) {
     throw Error('请重新打开与原理图匹配的 PCB 工程')
   const root=builtinEntry('pcb')
   const node=process.resourcesPath ? join(process.resourcesPath,'mm-runtime','node_modules','.bin','node.exe') : process.execPath
-  return [readFileSync(join(root,'SKILL.md'),'utf8'),flow.accepted[1].result,
-    readFileSync(join(builtinEntry('render'),'SKILL.md'),'utf8'),
+  return [readGuide(join(root,'SKILL.md')),flow.accepted[1].result,
+    readGuide(join(builtinEntry('render'),'SKILL.md')),
     '渲染入口 '+join(builtinEntry('render'),'scripts','render.mjs'),
     '在 '+join(folder,'设计','PCB')+' 中创建 .mjs，PowerShell 用 & "'+node+'" 执行。技能目录 '+root,
     '每次嘉立创回读将实际图元按 {Component,Line,Via,Pour} 数组保存为当前 PCB 目录的 readback-v'+(flow.current.revision+1)+'.json。',
@@ -96,6 +107,8 @@ function pcbSkill(flow,folder,uuid,host) {
     'const host='+JSON.stringify(host),
     'const sch=await backgroundDocument(host,"return await eda.sch_Netlist.getNetlist()",{page:'+JSON.stringify(approved.page)+'})',
     'const pcb=(code,write=false)=>backgroundDocument(host,code,{kind:"pcb",write})',
+    "import {copperStack} from '"+new URL('./engineering.mjs',import.meta.url).href+"'",
+    '多层板在空白工作副本用 await pcb("return await ("+copperStack.toString()+")(eda.pcb_Layer,4)",true) 设置目标铜层数（按需求替换4）。必须重开并读取层号、启用状态、内层网络，核对 Gerber 各铜层，禁止凭布线数量确认层叠。',
     'const blank=await pcb("return (await eda.pcb_PrimitiveComponent.getAll()).length")',
     '返回 {project,page,result}，code 为 SDK 异步函数体，可用 eda、guard、pageId。保存用 await saveAndReopen(host,"pcb",blank.page)。分批操作，每次调用限时 60 秒。'
   ].join('\n')
@@ -113,7 +126,7 @@ export function simulationBinding(flow,folder,uuid,host) {
 function simulationSkill(flow,folder,uuid,host) {
   const binding=simulationBinding(flow,folder,uuid,host)
   const node=process.resourcesPath ? join(process.resourcesPath,'mm-runtime','node_modules','.bin','node.exe') : process.execPath
-  return [readFileSync(join(binding.skill,'SKILL.md'),'utf8'),flow.accepted[1].result,
+  return [readGuide(join(binding.skill,'SKILL.md')),flow.accepted[1].result,
     '在项目设计目录写 simulate.mjs，用 PowerShell & "'+node+'" 运行。按下面示例在函数调用前定义 const plan，使用实际网络和有依据的工况。',
     "import {runSheetSimulation} from '"+new URL('./simulation.mjs',import.meta.url).href+"'",
     'const binding='+JSON.stringify(binding),
@@ -128,7 +141,7 @@ function pcbSimulationSkill(flow,folder) {
   const entry=builtinEntry('pcb-simulation')
   const node=process.resourcesPath ? join(process.resourcesPath,'mm-runtime','node_modules','.bin','node.exe') : process.execPath
   const binding={folder,token:flow.token,level:flow.current.intensity ?? 'standard',spice:discoverNgspice().path}
-  return [readFileSync(join(entry,'SKILL.md'),'utf8'),
+  return [readGuide(join(entry,'SKILL.md')),
     '在 '+join(folder,'设计','PCB')+' 下写 .mjs，用 & "'+node+'" 运行。定义 plan 后调用：',
     "import {runBoardSimulation} from '"+new URL('./pcb-simulation.mjs',import.meta.url).href+"'",
     'process.env.MAKERMIND_SKILLS_DIR='+JSON.stringify(join(entry,'..')),
@@ -164,6 +177,7 @@ export function stageInstruction(flow,folder,uuid,host) {
   if (!flow) return ''
   const {current,idea} = flow
   if (['paused','closed'].includes(current.status)) return '当前流程已暂停或结束。仅回答问题，禁止执行设计。'
+  const skipped=flow.accepted.filter(step=>step.status==="skipped").map(step=>step.title)
   const direction = current.index===0 && !current.research && current.status!=='review'
   const productSkill = current.title==='固件开发'?'firmware':current.title==='结构设计'?'mechanical':null
   const task = current.index === 0
@@ -172,7 +186,7 @@ export function stageInstruction(flow,folder,uuid,host) {
     : current.index === 2 ? simulationSkill(flow,folder,uuid,host)
     : current.index === 3 ? pcbSkill(flow,folder,uuid,host)
     : current.index === 4 ? pcbSimulationSkill(flow,folder)
-    : productSkill ? [readFileSync(join(builtinEntry(productSkill),'SKILL.md'),'utf8'),
+    : productSkill ? [readGuide(join(builtinEntry(productSkill),'SKILL.md')),
       '项目目录 '+folder,
       productSkill==='firmware' ? "使用 Node ESM 导入 import {buildFirmware} from '"+new URL('./product-tools.mjs',import.meta.url).href+"'，调用 await buildFirmware("+JSON.stringify(folder)+",环境名)" : ''
     ].join('\n')
@@ -183,12 +197,14 @@ export function stageInstruction(flow,folder,uuid,host) {
     standard:'按实际工作条件选取代表性负载，正常使用检查无需极限扫描。',
     deep:'在正常工况之外按相关性追加容差、温漂或峰值负载分析，单列结果。'
   }[intensity] : ''
-  return ['当前阶段：'+current.title+'。项目想法：'+idea,task,engineeringHint(folder,current.title),
+  return ['当前阶段：'+current.title+'。项目想法：'+idea,task,engineeringHint(folder,current.title,skipped),
+    skipped.length ? '用户已跳过'+skipped.join('、')+'。仅核验和交付本次选定范围，勿补做跳过的阶段。' : '',
+    '按差异执行：先查已有成果和输入变化，复用仍匹配的结果。独立读取并行，同一工具的确定性操作合批执行，避免逐条等待模型。只返回必要摘要与异常，完整数据写入工程。',
     current.impact ? '变更影响：'+JSON.stringify(current.impact)+'。复用未受影响的资料，只复查相关项目，保留逐阶段确认。' : '',
     '本阶段执行方式：'+effortRules[intensity]+simulationScope,
     '本次侧重点：'+stageFocus[current.title][['quick','standard','deep'].indexOf(intensity)],
     '用户指定的范围和必要验收项优先。按用户描述的使用环境、负载和限制自动补充相关检查，同阶段修改只更新受影响部分。',
-    ...flow.accepted.filter(step=>step.requirements?.length).map(step=>
+    ...flow.accepted.filter(step=>step.status!=="skipped" && step.requirements?.length).map(step=>
       step.title+'阶段的补充要求，仅沿用与当前任务相关且仍有效的约束，以最新确认内容为准：'+step.requirements.join('；')),
     current.index===0 && current.answers?.length ? '用户已选择的使用偏好，沿用并避免重复询问：'+current.answers.join('、') : '',
     current.index===0 && current.researchNotes && (current.proposal || !current.brief) ? '方向调研资料，仅作参考，复用已核实来源：\n'+current.researchNotes : '',
@@ -267,8 +283,27 @@ export function routeChange(flow,text) {
   return next
 }
 
+export function forwardRequest(flow,text) {
+  const {current,token}=flow
+  const value=text.replace(/\s/g,'').replace(/[。！!]+$/,'')
+  if(value==='继续' && current.status==='review')return changeStage(flow,{token,command:'approve'})
+  const request=value.match(/^(?:请|帮我)?(?:跳过(?:当前阶段|本阶段|原理图仿真|仿真|PCB仿真|固件|外壳)[，,]?)?(?:直接)?(?:开始画|开始做|开始|进入|切换到|切换至|画|做)(PCB设计|PCB|电路板|PCB仿真|固件开发|固件|外壳设计|外壳|结构设计|综合验证)$/i)
+  if(!request)return
+  const target=request[1].toUpperCase()
+  const names=stages.map(name=>name.replace(/ /g,''))
+  if((flow.accepted[5] ?? (current.index===5 ? current : null))?.title==='结构设计'){
+    names[5]='结构设计'
+    names[6]='固件开发'
+  }
+  const destination=names.indexOf(({PCB:'PCB设计',电路板:'PCB设计',外壳:'结构设计',外壳设计:'结构设计',固件:'固件开发'})[target]??target)
+  if(destination<=current.index)return
+  const command=current.status==='review'?'approve':'skip'
+  return changeStage(flow,{token,command,destination})
+}
+
 export function stageCommand(text) {
   const value = text.trim().replace(/[。！!]+$/u, '')
+  if (/^(?:确认)?跳过(?:当前阶段|本阶段|这一步)?$/.test(value)) return 'skip'
   if (value === '同意并进入下一阶段') return 'approve'
   if (/^(?:同意|通过|确认通过|确认交付|同意并继续|下一步|进入下一阶段)(?:[，, ]*(?:下一步|继续|进入下一阶段))?$/.test(value)) return 'approve'
   if (/^(暂停|恢复|重试|接受异常草稿|确认跳过本阶段)$/.test(value)) {
@@ -277,12 +312,24 @@ export function stageCommand(text) {
   if (!/[?？]/.test(value) && /^(请|先|帮我|再)?(优化|修改|调整|改为|改成|增加|补充|删除|换成)/.test(value)) return 'revise'
 }
 
-export function changeStage(flow, {token, command, content, index}) {
+export function changeStage(flow, {token, command, content, index, destination}) {
   if (!flow || token !== flow.token) throw Error('当前阶段或版本已变化，请查看最新成果')
   const current = flow.current
   const {status} = current
   const text = typeof content === 'string' ? content.trim() : ''
   if (text.length > 16000) throw Error('单次内容最多 16000 字')
+  if(command==='skip' && !['pending','revision','review'].includes(status))throw Error('请先恢复阶段或处理异常草稿')
+  if(command==='skip' && !optionalStages.has(current.index))throw Error('该阶段必须确认')
+  if(destination!==undefined){
+    if(!['approve','skip'].includes(command) || (command==='approve' && status!=='review') || !Number.isInteger(destination) ||
+        destination<=current.index || destination>=stages.length)throw Error('无效的下一阶段')
+    let result=changeStage(flow,{token,command})
+    while(result.current.index<destination){
+      result=changeStage(result,{token:result.token,command:'skip'})
+    }
+    if(command==='approve') result.history.at(-1).approvalIndex=current.index
+    return result
+  }
   const next = {...flow, token: randomUUID()}
   const update = changes => { next.current = {...current,...changes} }
   if (command === 'reopen' && Number.isInteger(index) && flow.accepted[index]) {
@@ -325,6 +372,7 @@ export function changeStage(flow, {token, command, content, index}) {
       feedback:[current.feedback,text].filter(Boolean).join('\n')})
   } else if ((command === 'approve' && status === 'review') ||
              (command === 'acceptDraft' && status === 'exception') || command === 'skip') {
+    next.token=createHash('sha256').update(JSON.stringify([token,command,current.index])).digest('hex')
     const decision = {approve:'approved',acceptDraft:'draft',skip:'skipped'}[command]
     next.accepted = [...flow.accepted,{...current,status:decision}]
     next.current = current.index + 1 === stages.length

@@ -10,6 +10,8 @@ description: 在已确认原理图的工程中同步器件、规划板框与布�
 
 外层布线先调用 await jointLayout(source,rules,route)，入口 scripts/joint-layout.mjs。source 为 fromSnapshot 格式的未布线副本。rules 在精修规则上增加 anchors（固定功能核心位号）、movable（许可试移的位号，排除机械定位件、去耦和有特殊约束的器件）、bodyGap、offsets（[dx,dy,角度] 列表）、widths（允许试总线的电源网络及线宽），单位 mil。route(board,buses) 在独立副本上完整预布线，保留已写入的总线，buses 每项 pins 为已接通焊盘组；返回 {board,fail,lost}，fail 列出失败路径，lost 列出未补地孔。比较 runs 的原布局、总线、试移与交换结果。best 为空时调整约束或布局再试，保留所有硬性规则。记录获选布局及退化项，按真实焊盘、地平面和原生检查复核后采用。
 
+在布局阶段调用 scripts/align-parts.mjs 的 alignParts(board,{movable,groups,window,keepouts,bodyGap,maxShift,snap})，使用实际旋转后的器件外框，单位 mil。每组 refs 包含可移动件和至少一个固定参照。默认同时搜索水平、竖直中心和四条边，snap 默认 4；指定 keys（left/right/top/bottom/centerX/centerY）可在 maxShift 默认 40 内按选定轴吸附。相同封装优先行列中心，不同宽度优先靠芯片的内边或外廓边缘，左右对称成对复查。冲突时更换参照或联合试移，保留引脚、布线、装配和板边约束。返回移动候选，写入后重新布线并复核实际坐标、位号和 DRC。
+
 布线前按功能组检查元件排列。同一芯片两侧成对阻容先试同高、对称、同向或镜像，地孔和位号对应对齐，保留最短去耦回路。以焊盘中心确定供电轴线，优先微移去耦电容使电源脚垂直或水平直连，支路以 T 形汇入。先核对间距、极性和禁布区，再比较铜线；按真实焊盘和丝印复查。
 
 平面过孔自动排布用 scripts/align-plane-vias.mjs 的 alignPlaneVias(board,{refs,planeNets,window,min,holes,keepouts,maxReach})。仅在核实双面板平面连接、器件底部约束及禁布区后传可编辑位号和网络白名单，射频、散热、锁定和多层特殊孔另审。单位 mil，maxReach 默认 125。保留原孔径与孔数，整排同时校验两侧走线、焊盘、过孔与机械净距。读取 changes 和 skipped；遇阻先核对阻挡网络，调整后重算。仅在副本应用，核对原图元身份，先删旧支路再移孔重连，重铺铜、保存重开，逐孔核对、检查残线与原生 DRC、飞线。

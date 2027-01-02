@@ -12,6 +12,14 @@ function Bundle($source,$target,$exclude=@()){
 Bundle 'dist/MakerMind-0.2' $root
 Copy-Item 'local-data/Install/MakerMind-0.2/MakerMind.exe' $root
 foreach($part in 'lib','fw','cad','em37'){Bundle "local-data/P9/$part" "$t/P9/$part"}
+foreach($part in 'eext-paden-integration-HEAD/paden-service','pcb-thermal-lab-HEAD/pcbthermal','gerber2ems-HEAD/src'){
+  Bundle "local-data/P9/$part" "$t/P9/$part"
+}
+foreach($part in 'eext-paden-integration-HEAD','pcb-thermal-lab-HEAD','gerber2ems-HEAD','KiPIDA-HEAD'){
+  New-Item -ItemType Directory -Force "$t/P9/$part" | Out-Null
+  Copy-Item "local-data/P9/$part/LICENSE" "$t/P9/$part" -Force
+}
+Copy-Item 'local-data/P9/KiPIDA-HEAD/solver.py' "$t/P9/KiPIDA-HEAD" -Force
 Bundle 'local-data/P7libs/python' "$t/P7libs/python"
 foreach($part in 'P9','P7libs'){Set-Content "$t/$part/tools.json" '{}' -Encoding utf8NoBOM}
 foreach($part in 'ato','elec','cad'){

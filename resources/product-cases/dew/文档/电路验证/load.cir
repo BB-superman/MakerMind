@@ -1,0 +1,13 @@
+MakerMind load step
+Vrail reg 0 3.3
+Rpath reg load 0.04219985836040706
+Resr load cap 0.03
+Cdec cap 0 41.5u
+Iload load 0 PULSE(0.00055 0.32 10u 1u 1u 50u 100u)
+.control
+tran 0.1u 100u
+set numdgt=12
+wrdata wave.dat v(load)
+quit
+.endc
+.end

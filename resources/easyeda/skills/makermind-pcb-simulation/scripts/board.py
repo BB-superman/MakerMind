@@ -92,6 +92,33 @@ class Board:
         return sh.MultiPolygon(selected)
 
 
+def triangle_laplacian(mesh):
+    """Assemble both directions of each edge from the same triangle weight."""
+    from scipy.sparse import coo_matrix
+
+    xy = np.asarray([(v.p.x, v.p.y) for v in mesh.vertices])
+    faces = np.asarray([[mesh.vertices.to_index(v) for v in face.vertices]
+                        for face in mesh.faces if not face.is_boundary])
+    if not faces.size or faces.shape[1] != 3:
+        raise ValueError('铜面未形成三角网格')
+    rows, cols, weights = [], [], []
+    for corner in range(3):
+        a, b, c = np.roll(faces, corner, axis=1).T
+        ab = xy[b] - xy[a]
+        ac = xy[c] - xy[a]
+        area2 = np.abs(ab[:, 0]*ac[:, 1] - ab[:, 1]*ac[:, 0])
+        if np.any(area2 < 1e-12):
+            raise ValueError('铜面存在退化三角形')
+        weight = np.sum(ab*ac, axis=1) / (2*area2)
+        rows.extend((b, c, b, c))
+        cols.extend((c, b, b, c))
+        weights.extend((weight, weight, -weight, -weight))
+    matrix = coo_matrix((np.concatenate(weights), (np.concatenate(rows), np.concatenate(cols))),
+                        shape=(len(xy), len(xy)))
+    matrix.sum_duplicates()
+    return matrix
+
+
 def solve_path(board, net, source, sink, step, thickness, copper_um, via_um):
     import problem as pr
     import mesh_pure
@@ -108,6 +135,8 @@ def solve_path(board, net, source, sink, step, thickness, copper_um, via_um):
     pads = [board.terminal(ref,net) for ref in (source,sink)]
     a,b = [pr.Connection(layers[p['layer']-1],point(p)) for p in pads]
     networks.append(pr.Network([a,b],[pr.CurrentSource(b.node_id,a.node_id,1.)]))
+    # The PCB worker uses symmetric element assembly for all its networks.
+    solver.laplace_operator = triangle_laplacian
     solution = solver.solve(pr.Problem(layers,networks),
                             mesh_pure.Mesher.Config(maximum_size=step,variable_size_maximum_factor=1.))
     samples = []

@@ -1,0 +1,11 @@
+MakerMind bus RC
+V1 rail 0 3.3
+R1 rail out 4700.212270938246
+C1 out 0 200p ic=0
+.control
+tran 9.4e-09 4.7e-06 uic
+set numdgt=12
+wrdata bus-5.dat v(out)
+quit
+.endc
+.end

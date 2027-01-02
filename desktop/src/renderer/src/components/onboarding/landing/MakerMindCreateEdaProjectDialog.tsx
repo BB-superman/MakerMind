@@ -23,6 +23,7 @@ export function MakerMindCreateEdaProjectDialog({
 }): React.JSX.Element {
   const [name, setName] = useState('')
   const [mode, setMode] = useState('online')
+  const [layers, setLayers] = useState(2)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const creating = useRef(false)
@@ -34,7 +35,8 @@ export function MakerMindCreateEdaProjectDialog({
     setError('')
     try {
       if (!window.makerMind) throw Error('MakerMind 本地服务不可用，请重启应用')
-      const result = await window.makerMind('create-project', { name: name.trim(), mode })
+      const result = await window.makerMind('create-project', { name: name.trim(), mode, layers })
+      if (result.warning) toast.warning(result.warning)
       onOpenChange(false)
       setName('')
       setMode('online')
@@ -67,6 +69,18 @@ export function MakerMindCreateEdaProjectDialog({
             <option value="online">全在线 · 嘉立创云端工程</option>
             <option value="local">半离线 · 本地许愿草稿</option>
           </select>
+          <fieldset disabled={busy}>
+            <legend className="mb-1.5 text-[13px] font-medium">PCB 铜层数</legend>
+            <div className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1">
+              {[2, 4, 6, 8].map(count => (
+                <button key={count} type="button" aria-pressed={layers === count}
+                  className="rounded-md py-1.5 text-sm text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+                  onClick={() => setLayers(count)}>
+                  {count} 层
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <label htmlFor="makermind-eda-project-name" className="text-[13px] font-medium">
             工程名称
           </label>

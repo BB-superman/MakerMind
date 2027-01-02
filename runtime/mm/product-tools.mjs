@@ -2,7 +2,7 @@ import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {join,basename} from 'node:path'
 import {tmpdir} from 'node:os'
-import {mkdtemp,cp,rm,readdir,readFile,writeFile,rename,lstat} from 'node:fs/promises'
+import {mkdtemp,symlink,unlink,rmdir,cp,rm,readdir,readFile,writeFile,rename,lstat} from 'node:fs/promises'
 import {randomUUID} from 'node:crypto'
 import {discoverPlatformio} from './cross-domain.mjs'
 
@@ -12,7 +12,17 @@ export async function buildFirmware(folder,environment){
   if(!pio.available)throw Error('本机未找到 PlatformIO')
   const source=join(folder,'固件')
   const work=await mkdtemp(join(tmpdir(),'MakerMind-'))
+  let toolLink
   try{
+    const core=pio.env?.PLATFORMIO_CORE_DIR
+    if(process.platform==='win32' && pio.source==='bundled' && core && /[^\x00-\x7f]/.test(core)){
+      // GCC cannot resolve a non-ASCII toolchain path on some Windows installations.
+      const alias=await mkdtemp(join(tmpdir(),'MakerMindTools-'))
+      toolLink=join(alias,'pio')
+      await symlink(core,toolLink,'junction')
+      pio.env.PLATFORMIO_CORE_DIR=toolLink
+      pio.path=join(toolLink,'python3','python.exe')
+    }
     for(const name of await readdir(source)){
       if(name==='.pio'||/\.(elf|bin|hex)$/.test(name))continue
       await cp(join(source,name),join(work,name),{recursive:true})
@@ -32,6 +42,11 @@ export async function buildFirmware(folder,environment){
     return files
   }finally{
     await rm(work,{recursive:true,force:true})
+    if(toolLink){
+      const link=await lstat(toolLink).catch(()=>null)
+      if(link?.isSymbolicLink())await unlink(toolLink)
+      await rmdir(join(toolLink,'..'))
+    }
   }
 }
 

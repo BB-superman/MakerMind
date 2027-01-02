@@ -1,0 +1,108 @@
+{
+  "name": "无线桌面机械宏键盘",
+  "owner_uuid": "00000000000000000000000000000000",
+  "creator_uuid": "00000000000000000000000000000000",
+  "created_at": "2027-01-02 00:51:52",
+  "updated_at": "2027-01-02 00:51:52",
+  "modifier_uuid": "00000000000000000000000000000000",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "abb8fc8494507d19",
+  "branch_uuid": "",
+  "pcb_count": 1,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "79de68085a2053c4": {
+        "uuid": "79de68085a2053c4",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "0fcfd73d966968db": {
+        "uuid": "0fcfd73d966968db",
+        "name": "Schematic1",
+        "board": "79de68085a2053c4",
+        "source": "",
+        "version": "1798841695535",
+        "updateTime": 1798841695535
+      }
+    },
+    "sheets": {
+      "1976bf338b0e18cb": {
+        "uuid": "1976bf338b0e18cb",
+        "title": "P1",
+        "schematic_uuid": "0fcfd73d966968db",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798841695535",
+        "updateTime": 1798841695535
+      },
+      "f77e2a39eecf118d": {
+        "uuid": "f77e2a39eecf118d",
+        "title": "P2",
+        "schematic_uuid": "0fcfd73d966968db",
+        "zIndex": 2,
+        "source": "",
+        "version": "1798826213841",
+        "updateTime": 1798826213841
+      },
+      "5a4a983ffd2a8f23": {
+        "uuid": "5a4a983ffd2a8f23",
+        "title": "P3",
+        "schematic_uuid": "0fcfd73d966968db",
+        "zIndex": 3,
+        "source": "",
+        "version": "1798841653177",
+        "updateTime": 1798841653177
+      },
+      "e3a16d67692c9e66": {
+        "uuid": "e3a16d67692c9e66",
+        "title": "P4",
+        "schematic_uuid": "0fcfd73d966968db",
+        "zIndex": 4,
+        "source": "",
+        "version": "1798826234069",
+        "updateTime": 1798826234069
+      },
+      "71ba81e8da6d1bd4": {
+        "uuid": "71ba81e8da6d1bd4",
+        "title": "P5",
+        "schematic_uuid": "0fcfd73d966968db",
+        "zIndex": 5,
+        "source": "",
+        "version": "1798826498886",
+        "updateTime": 1798826498886
+      }
+    },
+    "pcbs": {
+      "5b85cc4e9d9c6c90": {
+        "uuid": "5b85cc4e9d9c6c90",
+        "title": "PCB1",
+        "board": "79de68085a2053c4",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798861973264",
+        "updateTime": 1798861973264
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "00000000000000000000000000000000"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "abb8fc8494507d19",
+    "settings": {}
+  }
+}

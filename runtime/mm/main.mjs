@@ -1,3 +1,5 @@
+import {browseCase,copyCase,productCase} from './product-cases.mjs'
+import {configureNewBoard,validateLayers} from './board-layers.mjs'
 import { pathToFileURL } from 'node:url';
 import {sliceSettings} from "./slice-settings.mjs";
 import {settings as engineeringSettings} from './engineering-settings.mjs'
@@ -1202,7 +1204,11 @@ export async function startMakerMind() {
         return {...result,workspacePath,library:libraryPayload()}
       }catch(cause){report("failed",100,String(cause?.message||cause));throw cause}
     }
+    if(op==='browse-case')return browseCase(args.id)
     if(op==="create-project"){
+      const example=args.example ? productCase(args.example) : null
+      if(example && (args.mode!=='local' || !['copy','guide'].includes(args.action)))throw Error('请选择案例操作')
+      const layers=validateLayers(example?.layers ?? args.layers)
       await ensureEdaExecutable(true)
       if(!eda.exe)throw Error("未检测到嘉立创 EDA 专业版。请启动客户端，或在嘉立创 EDA 页面手动选择客户端程序")
       if(args.mode==="online"){
@@ -1210,7 +1216,7 @@ export async function startMakerMind() {
         running=true;
         syncCurrentProjectToLibrary();
         const workspacePath=managedProject(created.uuid);
-        return {...created,project:created.name,path:"",workspacePath,mode:"online",library:libraryPayload()};
+        return configureNewBoard(eda,{...created,project:created.name,path:"",workspacePath,mode:"online",library:libraryPayload()},layers)
       }
       if(args.mode!==undefined && args.mode!=="local")throw Error("未知工程模式");
       const location={id:'draft:'+randomUUID(),name:String(args.name||'').trim()};
@@ -1219,7 +1225,17 @@ export async function startMakerMind() {
       const localWish=new WishService({
         root:join(workspacePath,'设计'),nodeExecutable,editor:wish.editor,onProjectOpened:wish.onProjectOpened
       });
-      const result=await localWish.createDraft(location.name)
+      const copying=example && args.action==='copy'
+      let result
+      if(copying){
+        const path=await copyCase(args.example,workspacePath)
+        result={...await eda.openProjectPath(path),path,name:location.name,draft:false}
+        syncCurrentProjectToLibrary()
+      }else{
+        result=await localWish.createDraft(location.name)
+        if(example)writeFileSync(join(workspacePath,'文档','复刻指南.md'),
+          '# '+example.name+'\n'+example.idea+'\n在主对话发送上面的想法，从需求分析开始。每一步查看成果后再确认。')
+      }
       running=true
       const draft=projectLibrary.find(p=>normalizeProjectPath(p.localPath)===normalizeProjectPath(result.path))
       if(draft){
@@ -1227,9 +1243,10 @@ export async function startMakerMind() {
         draft.directoryName=location.directoryName
         draft.workspacePath=workspacePath
         draft.name=result.name
-        draft.draft=true
+        draft.draft=!copying
       }
-      return {...result,project:result.name,workspacePath:managedProject(result.uuid,result.path),mode:"local",library:libraryPayload()}
+      if(copying)return {...result,project:result.name,workspacePath:managedProject(result.uuid,result.path),mode:'local',library:libraryPayload()}
+      return configureNewBoard(eda,{...result,project:result.name,workspacePath:managedProject(result.uuid,result.path),mode:"local",library:libraryPayload()},layers)
     }
     if (op === "read") return eda.read(args.which);
     if (op === "design-structure") {

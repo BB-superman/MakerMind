@@ -12,6 +12,8 @@ import { LANDING_ACTION_BUTTON_CLASS, LandingBrand } from './landing-layout'
 import { MakerMindCreateEdaProjectDialog } from './MakerMindCreateEdaProjectDialog'
 import { MakerMindProjectPickerDialog } from './MakerMindProjectPickerDialog'
 
+import { ProductCases } from './ProductCases'
+
 export function ProjectActions() {
   const t = useTranslate()
   const [createOpen, setCreateOpen] = useState(false)
@@ -27,6 +29,7 @@ export function ProjectActions() {
           <Plus className="size-3.5" />
           {t('makerMind.landing.createProject', '新建嘉立创工程')}
         </button>
+        <ProductCases />
       </div>
 
       <MakerMindCreateEdaProjectDialog open={createOpen} onOpenChange={setCreateOpen} />

@@ -1,0 +1,81 @@
+{
+  "name": "ESP32-C3 温湿度计 · 原理图独立验证",
+  "owner_uuid": "00000000000000000000000000000000",
+  "creator_uuid": "00000000000000000000000000000000",
+  "created_at": "2027-01-01 11:56:20",
+  "updated_at": "2027-01-01 11:56:20",
+  "modifier_uuid": "00000000000000000000000000000000",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "120e9e5ed1e12f7a",
+  "branch_uuid": "",
+  "pcb_count": 1,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "61ddc7e0f466212a": {
+        "uuid": "61ddc7e0f466212a",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "d18194efd7c852f1": {
+        "uuid": "d18194efd7c852f1",
+        "name": "Schematic1",
+        "board": "61ddc7e0f466212a",
+        "source": "",
+        "version": "1798812117404",
+        "updateTime": 1798812117404
+      }
+    },
+    "sheets": {
+      "5a0f8a5daeede456": {
+        "uuid": "5a0f8a5daeede456",
+        "title": "P1",
+        "schematic_uuid": "d18194efd7c852f1",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798810177139",
+        "updateTime": 1798810177139
+      },
+      "5a63cf242868b56c": {
+        "uuid": "5a63cf242868b56c",
+        "title": "P2",
+        "schematic_uuid": "d18194efd7c852f1",
+        "zIndex": 2,
+        "source": "",
+        "version": "1798812117404",
+        "updateTime": 1798812117404
+      }
+    },
+    "pcbs": {
+      "e4024a11007c5238": {
+        "uuid": "e4024a11007c5238",
+        "title": "PCB1",
+        "board": "61ddc7e0f466212a",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798812118133",
+        "updateTime": 1798812118133
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "00000000000000000000000000000000"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "120e9e5ed1e12f7a",
+    "settings": {}
+  }
+}

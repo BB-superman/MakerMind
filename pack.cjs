@@ -25,6 +25,7 @@ fs.cpSync('runtime/mm',res+'/mm-runtime/mm',{
 copy('runtime/mm/cad-worker.mjs',res+'/mm-runtime/cad-worker.mjs')
 copy(process.execPath,res+'/mm-runtime/node_modules/.bin/node.exe')
 copy('resources/easyeda/skills',res+'/easyeda-skills')
+copy('resources/product-cases',res+'/product-cases')
 const ngspiceSource=path.resolve('local-data/Tools/ngspice-47/Spice64')
 if(fs.existsSync(path.join(ngspiceSource,'bin','ngspice_con.exe'))){
  copy(path.join(ngspiceSource,'bin'),res+'/ngspice/bin')

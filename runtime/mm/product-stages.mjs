@@ -216,7 +216,18 @@ export function stageInstruction(flow,folder,uuid,host) {
     standard:'按实际工作条件选取代表性负载，正常使用检查无需极限扫描。',
     deep:'在正常工况之外按相关性追加容差、温漂或峰值负载分析，单列结果。'
   }[intensity] : ''
-  return ['当前阶段：'+current.title+'。项目想法：'+idea,task,batchHint(current.index,current.title),engineeringHint(folder,current.title,skipped,flow.token),
+  let boardHint=''
+  if(folder){
+    try{
+      const {copperLayers}=JSON.parse(readFileSync(join(folder,'设计','板层.json'),'utf8'))
+      if([2,4,6,8].includes(copperLayers))boardHint='工程指定 '+copperLayers+' 层板。设计前回读层数，核对叠层、回流和制板文件。'
+    }catch{}
+    try{
+      const guide=readFileSync(join(folder,'文档','复刻指南.md'),'utf8')
+      boardHint+=' 引导复刻，每步向用户说明操作和核对要点。参考目标 '+guide.split('\n')[1]
+    }catch{}
+  }
+  return [boardHint,'当前阶段：'+current.title+'。项目想法：'+idea,task,batchHint(current.index,current.title),engineeringHint(folder,current.title,skipped,flow.token),
     skipped.length ? '用户已跳过'+skipped.join('、')+'。仅核验和交付本次选定范围，勿补做跳过的阶段。' : '',
     '按差异执行：先查已有成果和输入变化，复用仍匹配的结果。独立读取并行，同一工具的确定性操作合批执行，避免逐条等待模型。只返回必要摘要与异常，完整数据写入工程。',
     current.impact ? '变更影响：'+JSON.stringify(current.impact)+'。复用未受影响的资料，只复查相关项目，保留逐阶段确认。' : '',

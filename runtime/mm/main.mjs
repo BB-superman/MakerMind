@@ -536,7 +536,7 @@ export async function startMakerMind() {
     const transition=s.product.history?.at(-1)
     const last=transition?.approvalIndex===undefined ? transition :
       s.product.history.findLast(row=>row.before.index===transition.approvalIndex && row.command==='approve')
-    if(entry && last?.command==='approve' && engineeringSettings().snapshot==='approval'){
+    if(entry && last?.command==='approve' && last.before.status==='review' && engineeringSettings().snapshot==='approval'){
       projectVersions(folder,entry,s,null,{action:'save',projectId:entry.id,token:s.product.token,
         label:last.before.title+' v'+last.before.revision+' 已通过'})
     }
@@ -879,7 +879,7 @@ export async function startMakerMind() {
           const product=args.action==="restore" ? saved.product : folders.chat({...args,action:"restore"})?.product;
           Object.assign(session,{projectFolder:args.path,path:entry.localPath||"",uuid:entry.edaProjectUuid,
             kind:entry.draft?"draft":"existing",project:entry.name});
-          if(!session.product && product?.current && typeof product.idea==="string" &&
+          if((!session.product || product?.history?.some(row=>row.token===session.product.token)) && product?.current && typeof product.idea==="string" &&
              Array.isArray(product.accepted) && Array.isArray(product.history)){
             conversations.saveProduct(session,product);
           }else if(args.action==="save")conversations.save(session);

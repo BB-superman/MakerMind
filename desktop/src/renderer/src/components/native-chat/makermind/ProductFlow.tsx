@@ -17,8 +17,8 @@ import { sameProject, type Project } from './design-projection'
 
 const stages = ['需求分析', '电路设计', '原理图仿真', 'PCB 设计', 'PCB 仿真', '固件开发', '结构设计', '综合验证', '整机交付']
 const labels: Record<string, string> = {
-  direction:'方向待确认',
-  pending:'待提交', review:'待审查', revision:'待优化', paused:'已暂停', exception:'异常待审',
+  direction:'等待选择',
+  pending:'待开始', review:'待审查', revision:'待更新', paused:'已暂停', exception:'执行异常',
   approved:'已确认', draft:'已接受草稿', skipped:'已跳过', closed:'流程结束'
 }
 const commands: Record<string,string> = {
@@ -33,6 +33,14 @@ function stageNames(flow?:Product | null) {
   const fifth=flow?.accepted[5] ?? (flow?.current.index===5 ? flow.current : undefined)
   return fifth?.title==='结构设计' ? [...stages.slice(0,5),'结构设计','固件开发',...stages.slice(7)] : stages
 }
+function stageLabel(step?:Step, queued?:Step) {
+  if (queued) {
+    if (queued.reuse) return '可沿用'
+    return queued.status==='skipped' && !queued.requested ? '已跳过' : '待更新'
+  }
+  return step?.reused ? '已沿用' : step ? labels[step.status] : '待开始'
+}
+
 type Step = { requested?:string; reused?:boolean; reuse?:boolean; review?:{verdict:string;summary:string;detail:string;name:string}; intensity?:Intensity; index:number; title:string; status:string; result:string; feedback:string; revision:number; brief?:string; researchNotes?:string; research?:boolean; proposal?:boolean; evidence?:{images?:string[];traces?:SimulationTrace[];detail?:string;token?:string} }
 export type Product = {
   token:string
@@ -72,7 +80,7 @@ export function StageNav() {
       {stageNames(flow).map((title,index)=>{
         const step = flow?.accepted[index] ?? (index === current ? flow?.current : undefined)
         const saved = flow?.pendingSteps?.find(row=>row.index===index)
-        const status = step?.reused ? '已沿用' : step ? labels[step.status] : saved?.reuse ? '可沿用' : saved?.status==='skipped' && !saved.requested ? '已跳过' : saved ? '待更新' : '未开始'
+        const status = stageLabel(step,saved)
         const actual = flow && index === current && flow.current.status !== 'closed'
         const Icon = step?.status === 'approved' ? Check : step?.status==='skipped' ? SkipForward : actual ? CircleDot : Circle
         return <button key={title} type="button" title={title+' · '+status}
@@ -196,7 +204,7 @@ export function StageWorkspace({children}:{children:ReactNode}) {
     </>}
     {!preview && visible && <header className="flex shrink-0 items-center gap-2 border-b px-3 py-2">
       <strong className="truncate text-sm">{stageNames(flow)[index]}</strong>
-      <span className="mr-auto text-xs text-muted-foreground">{step ? labels[step.status] : '未开始'}</span>
+      <span className="mr-auto text-xs text-muted-foreground">{stageLabel(step,flow?.pendingSteps?.find(row=>row.index===index))}</span>
       <Button size="xs" variant={design?'ghost':'secondary'} aria-pressed={!design}
         onClick={()=>setChoice({key,design:false})}>{index===2 || index===4 ? '仿真报告' : '阶段成果'}</Button>
       <Button size="xs" variant={design?'secondary':'ghost'} aria-pressed={design}
@@ -404,8 +412,7 @@ function StageSummary({flow}:{flow:Product}) {
   const index = selected ?? current.index
   const queued=flow.pendingSteps?.find(row=>row.index===index)
   const step = accepted[index] ?? (index === current.index ? current : queued)
-  const state = queued ? queued.reuse ? '可沿用' : queued.status==='skipped' && !queued.requested ? '已跳过' : '待更新'
-    : step?.reused ? '已沿用' : step ? labels[step.status] : '未开始'
+  const state = stageLabel(step,queued)
   const title = stageNames(flow)[index]
   const records = flow.history.filter(row=>row.before.index === index)
   return <section data-product-flow="" aria-label="阶段审查" className="mx-1 my-1 max-h-[min(46vh,30rem)] shrink-0 overflow-y-auto rounded-xl border bg-background text-xs">

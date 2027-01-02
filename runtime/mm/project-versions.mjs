@@ -92,7 +92,7 @@ export function projectVersions(base,entry,session,commit,args){
   let target
   if(stage){
     const index=Number(stage.id.slice(6))
-    const current=flow.history[index].before
+    const {before:current,context}=flow.history[index]
     const accepted=[]
     for(const [position,row] of flow.history.slice(0,index).entries()){
       if(row.command==='reopen'){
@@ -105,8 +105,8 @@ export function projectVersions(base,entry,session,commit,args){
         if(row.carried)accepted.push(...row.carried)
       }
     }
-    if(accepted.length!==current.index)throw Error('历史阶段信息不完整')
-    target={flow:{...flow,current,accepted,pendingSteps:[],reopened:undefined,previousResults:undefined},stage:current.title}
+    if(!context && accepted.length!==current.index)throw Error('历史阶段信息不完整')
+    target={flow:{...flow,current,accepted,pendingSteps:[],reopened:undefined,previousResults:undefined,...context},stage:current.title}
   }else{
     if(!/^[a-f0-9-]{36}$/.test(args.id))throw Error('请重新选择版本')
     target=read(join(store,args.id+'.json'))
@@ -147,7 +147,7 @@ export function projectVersions(base,entry,session,commit,args){
     }
     if(target.flow){
       commit({...target.flow,token:randomUUID(),history:[...(flow?.history??[]),
-        ...(flow?[{at:Date.now(),command:'restoreVersion',token,before:flow.current}]:[])]})
+        ...(flow?[{at:Date.now(),command:'restoreVersion',token,before:flow.current,backup:backup.id,source:args.id}]:[])]})
     }
     return {backup:backup.id,changed:delta.length,design:delta.some(k=>k.startsWith('设计/'))}
   } catch(error){

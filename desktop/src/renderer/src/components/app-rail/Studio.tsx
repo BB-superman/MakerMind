@@ -84,10 +84,10 @@ const journey = [
   ['综合验证','核对电路、程序和结构的配合'],
   ['整机交付','整理可重开的工程与交付文件']
 ]
-type Milestone = {index:number;title:string;status:string;revision:number;summary:string}
+type Milestone = {current?:boolean;index:number;title:string;status:string;revision:number;summary:string}
 const stateNames:Record<string,string> = {
-  approved:'已确认', skipped:'已跳过', closed:'已交付', review:'待审查', direction:'待定方向',
-  revision:'待修改', paused:'已暂停', exception:'待处理', draft:'已接受草稿', pending:'待提交'
+  approved:'已确认', skipped:'已跳过', closed:'已交付', review:'待审查', direction:'等待选择', reused:'已沿用', reusable:'可沿用',
+  revision:'待更新', paused:'已暂停', exception:'执行异常', draft:'已接受草稿', pending:'待开始'
 }
 function ProjectJourney({projects}:{projects:Project[]}) {
   const [id,choose] = useState('')
@@ -107,7 +107,7 @@ function ProjectJourney({projects}:{projects:Project[]}) {
     }).catch(()=>{if(live)setNotice('无法读取工程主对话')})
     return ()=>{live=false}
   },[path])
-  const current=steps.at(-1)?.index ?? 0
+  const current=steps.find(step=>step.current)?.index ?? steps.at(-1)?.index ?? 0
   const index=selected ?? current
   const item=steps[index]
   const route=journey.slice()
@@ -122,7 +122,7 @@ function ProjectJourney({projects}:{projects:Project[]}) {
     <div className="ms-route">{route.map(([title],i)=>{
       const status=steps[i]?.status
       return <button key={title} type="button" aria-pressed={index===i} data-state={status} onClick={()=>select(i)}>
-        <strong>{title}</strong><small>{status ? stateNames[status] : '待解锁'}</small>
+        <strong>{title}</strong><small>{status ? stateNames[status] : '待开始'}</small>
       </button>
     })}</div>
     <article aria-live="polite"><strong>{route[index][0]}{item?.revision ? ' · v'+item.revision : ''}</strong>

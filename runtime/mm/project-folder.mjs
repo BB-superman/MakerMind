@@ -60,9 +60,16 @@ export function projectFolders(root, library) {
     if(action==='milestones'){
       const flow=current?.product
       if(!flow?.current)return []
-      return [...flow.accepted,flow.current].map(({index,title,status,revision,result,review})=>({
-        index,title,status,revision,summary:String(review?.summary || result || '').slice(0,480)
-      }))
+      const rows=[...flow.accepted.slice(0,flow.current.index),flow.current,...(flow.pendingSteps??[])]
+      return rows.map(step=>{
+        const {index,title,revision,result,review}=step
+        let status=step.reused?'reused':step.status
+        if(index>flow.current.index){
+          status=step.reuse?'reusable':step.status==='skipped' && !step.requested?'skipped':'revision'
+        }
+        return {index,title,status,revision,current:index===flow.current.index,
+          summary:String(status==='revision'?step.requested || step.feedback || '等待更新':review?.summary || result || '').slice(0,480)}
+      })
     }
     if(action==='restore'){
       if(!current || current.sessionId!==sessionId)return null

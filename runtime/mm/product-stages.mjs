@@ -227,7 +227,7 @@ export function stageInstruction(flow,folder,uuid,host) {
       boardHint+=' 引导复刻，每步向用户说明操作和核对要点。参考目标 '+guide.split('\n')[1]
     }catch{}
   }
-  return [boardHint,'当前阶段：'+current.title+'。项目想法：'+idea,task,batchHint(current.index,current.title),engineeringHint(folder,current.title,skipped,flow.token),
+  return [boardHint,current.index===8 && /宣传片/.test(current.feedback) && !/说明书|海报|装配动画/.test(current.feedback) ? '仅重做宣传片，复用其他已确认资料。' : '', '当前阶段：'+current.title+'。项目想法：'+idea,task,batchHint(current.index,current.title),engineeringHint(folder,current.title,skipped,flow.token),
     skipped.length ? '用户已跳过'+skipped.join('、')+'。仅核验和交付本次选定范围，勿补做跳过的阶段。' : '',
     '按差异执行：先查已有成果和输入变化，复用仍匹配的结果。独立读取并行，同一工具的确定性操作合批执行，避免逐条等待模型。只返回必要摘要与异常，完整数据写入工程。',
     current.impact ? '变更影响：'+JSON.stringify(current.impact)+'。复用未受影响的资料，只复查相关项目，保留逐阶段确认。' : '',
@@ -286,6 +286,7 @@ export function stageMessage(flow) {
 }
 
 export function isQuestion(text) {
+  if(/^(能不能|能否|可以)(请你|帮我|帮忙|给我).{0,12}(修改|调整|换|增加|优化|挪|移|重做)/.test(text.trim()))return false
   return /[?？]$|^(请问|为什么|为啥|怎么|如何|能否|能不能|看看|如果|假如|解释|查询|查看|不要改|不改|暂不)|有什么用|什么原因|什么进度|怎么样|[吗呢]$/.test(text.trim())
 }
 
@@ -304,12 +305,16 @@ export function changeTargets(flow,text) {
     /综合验证|整机联调/,
     /海报|说明书|宣传片|装配动画|爆炸图|整机交付/
   ]
-  return [...flow.accepted,flow.current].filter(step=>patterns[stages.indexOf(step.title)]?.test(text))
+  return stageRows(flow).filter(step=>patterns[stages.indexOf(step.title)]?.test(text))
     .map(step=>step.index).filter((id,i,ids)=>ids.indexOf(id)===i)
 }
 
-function impactOf(indices,flow,text=''){
-  const rows=[...flow.accepted,flow.current]
+export function stageRows(flow){
+  return [...flow.accepted.slice(0,flow.current.index),flow.current,...(flow.pendingSteps??[])]
+}
+
+export function impactOf(indices,flow,text=''){
+  const rows=stageRows(flow)
   const changed=indices.map(i=>rows.find(s=>s.index===i).title)
   const affected=new Set(changed)
   const dependencies=[[1,5,6],[2,3,5,6],[7],[4,6,7],[7],[7],[7],[8],[]]
@@ -319,12 +324,23 @@ function impactOf(indices,flow,text=''){
   }
   for(const title of affected)for(const i of dependencies[stages.indexOf(title)]??[])affected.add(stages[i])
   return {changed,recheck:[...affected].filter(t=>!changed.includes(t)),
-    reusable:flow.accepted.filter(s=>s.status==='approved'&&!affected.has(s.title)).map(s=>s.title)}
+    reusable:rows.filter(s=>s.status==='approved' && s.reuse!==false && !s.requested && !affected.has(s.title)).map(s=>s.title)}
 }
 
 export function routeChange(flow,text,targets=changeTargets(flow,text)) {
-  const index=targets[0]
-  if(index===undefined || !flow.accepted[index] || flow.current.status==='paused')return
+  if(!targets.length)return
+  const index=Math.min(...targets)
+  if(index>=flow.current.index && targets.length && flow.current.status!=='closed' && flow.current.status!=='paused' && flow.pendingSteps?.length){
+    const impact=impactOf(targets,flow,text)
+    const next=index===flow.current.index ? changeStage(flow,{token:flow.token,command:'revise',content:text})
+      : {...flow,history:[...flow.history,{command:'queue',before:flow.current,at:Date.now(),token:flow.token,targets,text}]}
+    next.token=createHash('sha256').update(JSON.stringify([flow.token,targets,text])).digest('hex')
+    next.pendingSteps=next.pendingSteps.map(step=>({...step,
+      reuse:Boolean(step.reuse && impact.reusable.includes(step.title)),
+      requested:targets.includes(step.index)?[step.requested,text].filter(Boolean).join('\n'):step.requested}))
+    return next
+  }
+  if(!flow.accepted[index] || flow.current.status==='paused')return
   const next=changeStage(flow,{token:flow.token,command:'reopen',index})
   next.token=createHash('sha256').update(JSON.stringify([flow.token,targets,text])).digest('hex')
   const previous=next.current
@@ -332,7 +348,7 @@ export function routeChange(flow,text,targets=changeTargets(flow,text)) {
   next.current={...previous,impact,feedback:text,requirements:[...new Set([...(previous.requirements??[]),text])]}
   next.pendingSteps=next.pendingSteps.map(step=>({...step,
     reuse:step.status==='approved' && impact.reusable.includes(step.title),
-    requested:impact.changed.includes(step.title)?text:step.requested}))
+    requested:impact.changed.includes(step.title)?[step.requested,text].filter(Boolean).join('\n'):step.requested}))
   if(index===0){
     Object.assign(next.current,{research:false,proposal:false,answers:[],researchNotes:previous.brief||previous.researchNotes,
       brief:undefined,feedback:'基于上次方案增量修改，先确认新方向。用户要求：'+text+'\n原方案：'+previous.result})
@@ -350,7 +366,7 @@ function resumeDownstream(next,current,destination){
       continue
     }
     next.current={...openStage(prior.index),title:prior.title,revision:prior.revision,
-      requirements:prior.requirements,feedback:requested || prior.feedback || '',impact:current.impact}
+      requirements:prior.requirements,feedback:[prior.feedback,requested].filter(Boolean).join('\n'),impact:current.impact}
     next.pendingSteps=queue
     return
   }
@@ -410,12 +426,12 @@ export function changeStage(flow, {token, command, content, index, destination,s
     return result
   }
   const next = {...flow, token: createHash('sha256').update(JSON.stringify([token,command,index,text])).digest('hex')}
-  const update = changes => { next.current = {...current,...changes} }
+  const update = changes => { next.current = {...next.current,...changes} }
   if (command === 'reopen' && Number.isInteger(index) && flow.accepted[index]) {
     const previous = flow.accepted[index]
     const snapshots=flow.accepted.slice(index)
     if(current.status!=='closed')snapshots.push(current)
-    next.previousResults={...flow.previousResults,...Object.fromEntries(snapshots.map(step=>[step.title,{revision:step.revision,result:step.result}]))}
+    next.previousResults={...flow.previousResults,...Object.fromEntries(snapshots.filter(step=>step.result).map(step=>[step.title,step]))}
     next.accepted=flow.accepted.slice(0,index)
     next.reopened=previous
     const impact=impactOf([index],flow)
@@ -444,6 +460,7 @@ export function changeStage(flow, {token, command, content, index, destination,s
   } else if (command==='approve' && status==='direction' && current.index===0) {
     update({status:'pending',research:true,feedback:''})
   } else if (command === 'submit' || command === 'draft') {
+    if(!['pending','revision'].includes(status))throw Error('当前版本已提交，请先提出修改意见')
     if (!text) throw Error('请填写本阶段的真实成果或文件位置')
     if(current.index===0 && !current.research && command==='submit')throw Error('请先确认方案方向')
     update({status:command === 'draft' ? 'exception' : 'review',proposal:false,result:text,revision:current.revision+1,feedback:''})
@@ -454,26 +471,29 @@ export function changeStage(flow, {token, command, content, index, destination,s
     const restartDirection = current.index===0 && /重新(确定|选择|讨论|规划)方向|推翻(原|之前的)?方案|换个方向|重新立项/.test(text)
     const research = current.index===0 && !restartDirection && Boolean(current.research || (current.brief && status==='review'))
     if(current.impact && flow.pendingSteps?.length){
-      const impact=impactOf([current.index],{...flow,accepted:[...flow.accepted,current,...flow.pendingSteps]},text)
+      const impact=impactOf([current.index],flow,text)
       next.pendingSteps=flow.pendingSteps.map(step=>({...step,reuse:step.reuse && impact.reusable.includes(step.title)}))
       update({impact:{...current.impact,reusable:next.pendingSteps.filter(step=>step.reuse).map(step=>step.title),
         recheck:[...new Set([...current.impact.recheck,...impact.recheck])]}})
     }
-    if(current.result)next.previousResults={...flow.previousResults,[current.title]:{revision:current.revision,result:current.result}}
-    update({status:'revision',review:undefined,evidence:undefined,inputs:undefined,digest:undefined,runToken:undefined,result:'',brief:undefined,research,
+    if(current.result)next.previousResults={...flow.previousResults,[current.title]:current}
+    update({status:'revision',review:undefined,evidence:undefined,files:undefined,inputFiles:undefined,inputs:undefined,digest:undefined,runToken:undefined,result:'',brief:undefined,research,
       requirements:text ? [...new Set([...(current.requirements??[]),text])] : current.requirements,
       feedback:[current.feedback,text].filter(Boolean).join('\n')})
   } else if ((command === 'approve' && status === 'review') ||
              (command === 'acceptDraft' && status === 'exception') || command === 'skip') {
     next.token=createHash('sha256').update(JSON.stringify([token,command,current.index])).digest('hex')
     const decision = {approve:'approved',acceptDraft:'draft',skip:'skipped'}[command]
-    next.accepted = [...flow.accepted,{...current,status:decision}]
+    next.accepted = [...flow.accepted,{...current,status:decision,decisionAt:Date.now()}]
     delete next.reopened
     resumeDownstream(next,current,stopAt)
   } else {
     throw Error('当前没有可确认的正式成果，请先提交或处理异常草稿')
   }
   const event={at:Date.now(),command,token,before:current}
+  if(current.revision && status==='review' && ['approve','reopen','revise'].includes(command)){
+    event.context={accepted:flow.accepted,pendingSteps:flow.pendingSteps,reopened:flow.reopened,previousResults:flow.previousResults}
+  }
   if(next.accepted.length>current.index+1)event.carried=next.accepted.slice(current.index+1)
   next.history = [...flow.history,event]
   return next

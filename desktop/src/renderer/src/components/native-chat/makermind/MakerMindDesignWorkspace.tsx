@@ -1715,6 +1715,16 @@ export function MakerMindDesignWorkspace({
                       : '更新中'
                   : '只读'}
         </span>
+        {isPcb && (
+          <Button
+            size="xs"
+            variant="outline"
+            disabled={Boolean(operation || busyTarget)}
+            onClick={() => void changePreviewMode(previewMode === '3d' ? '2d' : '3d')}
+          >
+            {previewMode === '3d' ? '2D' : '3D'}
+          </Button>
+        )}
         <Button
           type="button"
           variant="ghost"
@@ -1749,24 +1759,6 @@ export function MakerMindDesignWorkspace({
         </Button>
       </header>
 
-      <nav aria-label="设计视图" className="flex shrink-0 items-center gap-1 overflow-x-auto whitespace-nowrap border-b px-2 py-1">
-        {activeBoard && [...(activeBoard.schematic?.pages ?? []), ...(activeBoard.pcb ? [activeBoard.pcb] : [])].map(doc => (
-          <Button key={doc.id} size="xs" variant={doc.id===current?.id?'secondary':'ghost'} disabled={!!operation||!!busyTarget}
-            onClick={async()=>{
-              if(doc.id===current?.id){void changePreviewMode('2d');return}
-              setBusyTarget(doc.id)
-              try{
-                await window.makerMind?.('open-eda-document',{uuid:doc.id})
-                previewModeRef.current='2d'
-                setPreviewMode('2d')
-                await refreshAll(1,true)
-              }catch(e){setError(String(e))}finally{setBusyTarget('')}
-            }}>
-            {doc.id===activeBoard.pcb?.id?'PCB':'原理图'} · {doc.name}
-          </Button>
-        ))}
-        {isPcb&&<Button size="xs" variant={previewMode==='3d'?'secondary':'ghost'} onClick={()=>void changePreviewMode('3d')}>3D</Button>}
-      </nav>
       <div className="flex min-h-[180px] flex-1 flex-col bg-[#0b0d10]">
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <MakerMindDesignViewport

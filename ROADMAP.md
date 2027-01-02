@@ -13,4 +13,4 @@
 | 制造与交付 | 🔵 已能汇集本地资料，实物闭环待验证 | 对照交付清单、打样结果和实测记录追溯同一版本 |
 | 开发生态 | ⚪ 团队协作与扩展机制在规划中 | 复用模块时能核对来源、约束和适配范围 |
 
-[反馈你的需求](https://github.com/BB-superman/MakerMind/issues/new/choose)
+[反馈你的需求](https://github.com/BB-superman/MakerMind-JLCEDA/issues/new/choose)

@@ -13,7 +13,7 @@
 
 ## 历史验证记录
 
-以下为 [2b1a690a](https://github.com/BB-superman/MakerMind/tree/2b1a690a) 的验证范围。当前源码和样例见上表。
+以下为 [2b1a690a](https://github.com/BB-superman/MakerMind-JLCEDA/tree/2b1a690a) 的验证范围。当前源码和样例见上表。
 
 🟢 可用表示公开发行版提供操作入口。🟡 有限支持表示仅在特定开发环境、工程或模板上具备能力。🔵 开发中表示流程尚未交付。⚪ 规划中表示已列入路线图。
 

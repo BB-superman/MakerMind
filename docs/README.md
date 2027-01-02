@@ -18,4 +18,4 @@
 
 - [项目方案书 V4.1 PDF](proposals/MakerMind-项目方案书-V4.1-产品与开发流程.pdf) · [可编辑 Word](proposals/MakerMind-项目方案书-V4.1-产品与开发流程.docx)
 - [工程记录](reports/) · [技术参考](reference/) · [项目索引](../PROJECT-INDEX.md) · [第三方依赖与许可证](第三方依赖与许可证清单.md)
-- [路线图](../ROADMAP.md) · [更新记录](../CHANGELOG.md) · [发布说明模板](RELEASE_TEMPLATE.md) · [提交反馈](https://github.com/BB-superman/MakerMind/issues/new/choose)
+- [路线图](../ROADMAP.md) · [更新记录](../CHANGELOG.md) · [发布说明模板](RELEASE_TEMPLATE.md) · [提交反馈](https://github.com/BB-superman/MakerMind-JLCEDA/issues/new/choose)

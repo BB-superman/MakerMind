@@ -1,6 +1,6 @@
 ![MakerMind · MakerDeck Mini + Dew Air](docs/assets/showcase/hero.jpg)
 
-<h1 align="center">MakerMind · 造物者</h1>
+<h1 align="center">MakerMind · JLCEDA Pro Hardware Design Agent</h1>
 <p align="center"><strong>A hardware design agent for JLCEDA Pro</strong><br>
 Follow a key press from a PCB pad to firmware, or check the fit of a seven-part clock enclosure.</p>
 
@@ -29,4 +29,4 @@ These engineering renders show the enclosure and PCB for each example. [Explore 
 2. [Connect a model](docs/guides/models.md) and test messaging and tools.
 3. [Create or open a project](docs/guides/first-project.md) and start in discussion-only mode.
 
-[FAQ](docs/FAQ.md) · [Changelog](CHANGELOG.md) · [Feedback](https://github.com/BB-superman/MakerMind/issues/new/choose)
+[FAQ](docs/FAQ.md) · [Changelog](CHANGELOG.md) · [Feedback](https://github.com/BB-superman/MakerMind-JLCEDA/issues/new/choose)

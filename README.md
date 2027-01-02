@@ -1,7 +1,7 @@
 ![MakerMind · MakerDeck Mini + Dew Air](docs/assets/showcase/hero.jpg)
 
-<h1 align="center">MakerMind · 造物者</h1>
-<p align="center"><strong>面向嘉立创 EDA 专业版的硬件设计智能体</strong><br>
+<h1 align="center">MakerMind · 造物者｜嘉立创EDA 硬件设计智能体</h1>
+<p align="center"><strong>用自然语言设计硬件，配合嘉立创 EDA 专业版完成工程审查</strong><br>
 从需求、原理图和 PCB，走到能编译的固件与可打印的外壳。</p>
 
 <p align="center">#嘉立创EDA AI生态热身赛</p>
@@ -60,4 +60,4 @@ node scripts/check-makerdeck.mjs --self-test
 2. [连接 AI 模型](docs/guides/models.md)，确认能发送消息和调用工具。
 3. [新建或打开工程](docs/guides/first-project.md)，第一次可以先选「只讨论」。
 
-[常见问题](docs/FAQ.md) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/BB-superman/MakerMind/issues/new/choose)
+[常见问题](docs/FAQ.md) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/BB-superman/MakerMind-JLCEDA/issues/new/choose)

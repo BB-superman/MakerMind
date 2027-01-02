@@ -2,7 +2,7 @@
   "name": "makermind",
   "version": "1.4.316",
   "description": "AI hardware engineering workspace for EasyEDA Pro projects",
-  "homepage": "https://github.com/BB-superman/MakerMind",
+  "homepage": "https://github.com/BB-superman/MakerMind-JLCEDA",
   "author": "stablyai",
   "bin": {
     "orca": "./out/cli/index.js",

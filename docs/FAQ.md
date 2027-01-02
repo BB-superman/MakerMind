@@ -34,6 +34,6 @@
 
 ### 其他错误怎么反馈？
 
-记录版本、操作顺序、预期和实际结果。遮住密钥、账号、私人路径与工程数据后，通过[分类反馈入口](https://github.com/BB-superman/MakerMind/issues/new/choose)提交。
+记录版本、操作顺序、预期和实际结果。遮住密钥、账号、私人路径与工程数据后，通过[分类反馈入口](https://github.com/BB-superman/MakerMind-JLCEDA/issues/new/choose)提交。
 
 [帮助中心](README.md)

@@ -1,6 +1,6 @@
 # Windows x64 获取与安装
 
-**当前为开发预览，公开安装程序待发布。** 正式文件通过 [GitHub Releases](https://github.com/BB-superman/MakerMind/releases) 提供。仓库的 Source code 压缩包只包含源码。
+**当前为开发预览，公开安装程序待发布。** 正式文件通过 [GitHub Releases](https://github.com/BB-superman/MakerMind-JLCEDA/releases) 提供。仓库的 Source code 压缩包只包含源码。
 
 | 准备项 | 何时需要 |
 | --- | --- |
@@ -30,4 +30,4 @@
 
 准备 Node.js 24 x64、pnpm 和 `local-data/Install/MakerMind-0.2/resources` 中配套的运行资源。该目录未随 Git 分发。缺少资源时，单独克隆无法完成构建。资源齐全后在仓库根目录运行 [build.ps1](../build.ps1)，脚本会重新生成 `dist/MakerMind-0.2`。
 
-[快速开始](QUICKSTART.md) · [安装问题反馈](https://github.com/BB-superman/MakerMind/issues/new/choose)
+[快速开始](QUICKSTART.md) · [安装问题反馈](https://github.com/BB-superman/MakerMind-JLCEDA/issues/new/choose)

@@ -8,8 +8,8 @@
 
 ## 公开仓库历史
 
-- [2b1a690a](https://github.com/BB-superman/MakerMind/commit/2b1a690a) 整理对话创建工程、受控改版和跨专业协同的操作范围。
-- [e7ce6727](https://github.com/BB-superman/MakerMind/commit/e7ce6727) 更新项目方案至 V4.1，分离工程参考资料。
-- [56acce84](https://github.com/BB-superman/MakerMind/commit/56acce84) 启用芯片品牌主视觉。
+- [2b1a690a](https://github.com/BB-superman/MakerMind-JLCEDA/commit/2b1a690a) 整理对话创建工程、受控改版和跨专业协同的操作范围。
+- [e7ce6727](https://github.com/BB-superman/MakerMind-JLCEDA/commit/e7ce6727) 更新项目方案至 V4.1，分离工程参考资料。
+- [56acce84](https://github.com/BB-superman/MakerMind-JLCEDA/commit/56acce84) 启用芯片品牌主视觉。
 
 [开发路线](ROADMAP.md) · [历史工程记录](docs/reports/)

@@ -16,6 +16,12 @@ def add(name,part,color,printable=False):
     assembly.add(part,name=name,color=cq.Color(*{'ivory':(.96,.93,.84),'silver':(.7,.73,.75),'seagreen':(.1,.4,.3),'slategray':(.28,.32,.36),'coral':(.96,.43,.22),'dimgray':(.18,.2,.21)}[color]))
     if printable:
         assert len(part.solids().vals())==1,name
+        if name=='Face':
+            shape=shape.rotate((0,0,0),(1,0,0),180)
+        elif name=='Stand':
+            shape=shape.rotate((0,0,0),(1,0,0),75)
+        elif name.startswith('Button'):
+            shape=shape.rotate((0,0,0),(0,1,0),90)
         shape.translate((0,0,-shape.BoundingBox().zmin)).exportStl(name+'.stl',.03,.12)
 board=cq.importers.importStep('Board.step')
 add('PCBA',board,'seagreen')
@@ -78,9 +84,18 @@ for x in [-2,98]:
 for i,(x,y) in enumerate([(49.022,22.86),(30.48,-13.97),(42.418,-13.97),(54.356,-13.97)]):
     # Offset openings from display glass with a cantilever.
     end=40 if i==0 else -27
-    lid=lid.cut(pin(x,end,17,3.3,6))
-    key=pin(x,end,9,3,13).union(box(x,(y+end)/2,8,5,abs(y-end)+4,1.5,1))
+    # Slide the keyed plunger into the guide from the inside before closing.
+    width=15 if i==0 else 6
+    guide=box(x,end,11.5,width+3.2,8.2,6.6,1.9)
+    opening=box(x,end,11.4,width+.5,5.5,10,1.05)
+    lid=lid.union(guide).cut(opening)
+    stem=box(x,end,10,width,5,12,.8)
+    flange=box(x,end,9,width+2.4,7,2.5,1.4)
+    key=stem.union(flange).union(box(x,(y+end)/2,8,5,abs(y-end)+4,1.5,1))
     key=key.union(pin(x,y,3.55,1.6,5))
+    # Opposed rests under the flange leave 0.50 mm of axial travel.
+    for side in (-1,1):
+        tray=tray.union(box(x+side*(width/2+.4),end,-11.8,1.4,5,20.3,.3))
     add('Button'+str(i),key,'coral',True)
 add('Tray',tray,'ivory',True)
 add('Face',lid,'ivory',True)

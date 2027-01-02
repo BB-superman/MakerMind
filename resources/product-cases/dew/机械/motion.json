@@ -1,0 +1,42 @@
+[
+  {
+    "button": "Button0",
+    "contact": [
+      {
+        "gap": 0.1999,
+        "compression": 0.3001
+      }
+    ],
+    "conflicts": []
+  },
+  {
+    "button": "Button1",
+    "contact": [
+      {
+        "gap": 0.1999,
+        "compression": 0.3001
+      }
+    ],
+    "conflicts": []
+  },
+  {
+    "button": "Button2",
+    "contact": [
+      {
+        "gap": 0.1999,
+        "compression": 0.3001
+      }
+    ],
+    "conflicts": []
+  },
+  {
+    "button": "Button3",
+    "contact": [
+      {
+        "gap": 0.1999,
+        "compression": 0.3001
+      }
+    ],
+    "conflicts": []
+  }
+]

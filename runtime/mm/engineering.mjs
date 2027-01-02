@@ -196,7 +196,7 @@ export function engineeringHint(folder,title,skipped=[],token){
     'PCB 设计':'model({schematic,pcb}) 检查原理图与 PCB 对应。routing({pcb,layers,optimization}) 复核并生成精修候选。optimization 包含 groups、holes、window、min、keepouts、protectedNets，按实际板内范围填写。',
     'PCB 仿真':'routing({pcb,layers}) 复核铜层与回流风险，模型超出适用范围时停止外推。',
     '固件开发':'firmware({environment}) 构建并校验。用户明确要求实机时指定 port、baud、expect；仅明确授权烧录才传 upload:true。power({states,capacityMah,usable,days}) 估算续航。',
-    '结构设计':'mechanical({step,connector}) 检查装配与接口尺寸。render({step}) 生成视图。slice({files}) 切片打印件。',
+    '结构设计':'mechanical({step,connector}) 检查装配与接口尺寸。render({step}) 生成视图。slice({files,supportedFiles}) 切片打印件，supportedFiles 可选，列出需要支撑和 4 mm 裙边的文件。',
     '综合验证':'review({records'+scope+'}) 逐个回读本轮 result.json 并校验输入输出。将报告写入文档/综合验证.md，以“综合验证成果｜”开头汇报。',
     '整机交付':'重做单项时使用 render 的 items 和 materials，读取内置渲染技能中的素材索引约定。review({records'+scope+'}) 汇总本版本已核验成果。调用 render({step,token:'+JSON.stringify(token)+',publication:{name,edition,headline,subhead,features,sections,layers}})，step 传机械层整机装配 STEP。features 为三组 [卖点,短说明]，sections 至少三组 [页标题,[[小标题,操作正文],...]]，每组一页。layers 从上到下按装配分组，每项 {label,detail,parts:[STEP叶零件名]}，逐个覆盖全部零件。核对爆炸图和两段视频。按已实现功能写首次使用、操作、维护和排障。可选 screen 传固件截图相对路径，display 传 {crop:[左,上,右,下],plane:[中心X,中心Y,Z,宽,高]}，仅适用于水平朝上的屏幕。回看图片和说明书，产品资料.zip 随工程包交付。缺整机模型时说明缺项。完成后以“整机交付成果｜”开头简述。'
   }[title]
@@ -357,7 +357,10 @@ async function mechanical({read,options,out}){
   const report=json(join(out,'检查.json'))
   const dimensions=([min,max])=>max.map((value,i)=>Number((value-min[i]).toFixed(3)))
   const size=dimensions(report.bounds)
-  const issues=report.collisions.map(c=>'干涉 '+c.parts.join(' / ')+'，'+c.volume.toFixed(3)+' mm³')
+  const issues=report.collisions.map(c=>{
+    const volume=c.volume>0 && c.volume<0.001 ? c.volume.toPrecision(3) : c.volume.toFixed(3)
+    return '干涉 '+c.parts.join(' / ')+'，'+volume+' mm³'
+  })
   if(report.connector){
     report.connectorSize=dimensions(report.connector)
     if(options.envelope){
@@ -500,7 +503,8 @@ async function slice({options,read,out}){
     const file=read('files',i)
     if(!/\.stl$/i.test(file))throw Error('请选择 STL 文件')
     const dest=join(out,i+'-'+basename(file)+'.gcode')
-    const {stdout,stderr}=await execute(slicer,['--export-gcode','--layer-height',String(config.layer),
+    const supports=options.supportedFiles?.includes(name) ? ['--support-material','--brim-width','4'] : []
+    const {stdout,stderr}=await execute(slicer,[...supports,'--export-gcode','--layer-height',String(config.layer),
       '--nozzle-diameter',String(config.nozzle),'--fill-density',config.infill+'%','--output',dest,file],out)
     writeFileSync(dest+'.log',stdout+stderr)
     const text=readFileSync(dest,'utf8')
@@ -510,7 +514,7 @@ async function slice({options,read,out}){
     if(!layers||!(filament>0)||!/^G1 .*E\d/m.test(text))throw Error('切片缺少有效挤出 '+name)
     const warnings=(stdout+stderr).split(/\r?\n/).filter(s=>/warning|error|needs supports|floating/i.test(s))
     if(warnings.length)issues.push(basename(name)+' '+warnings.join(' '))
-    results.push({name,layers,filament,time})
+    results.push({name,layers,filament,time,supports:supports.length>0})
   }
   save(join(out,'切片参数.json'),{config,results})
   return {summary:results.length+' 件切片成功，预计耗材 '+(results.reduce((s,r)=>s+r.filament,0)/1000).toFixed(2)+' m',results,issues}

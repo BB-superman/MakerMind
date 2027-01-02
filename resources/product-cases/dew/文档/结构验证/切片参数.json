@@ -1,0 +1,64 @@
+{
+  "config": {
+    "intensity": "standard",
+    "snapshot": "approval",
+    "filenames": "both",
+    "camera": "angled",
+    "zoom": 1,
+    "units": 1,
+    "layer": 0.2,
+    "infill": 15,
+    "nozzle": 0.4
+  },
+  "results": [
+    {
+      "name": "Button0.stl",
+      "layers": 102,
+      "filament": 753.62,
+      "time": "17m 12s",
+      "supports": true
+    },
+    {
+      "name": "Button1.stl",
+      "layers": 41,
+      "filament": 366.85,
+      "time": "7m 40s",
+      "supports": true
+    },
+    {
+      "name": "Button2.stl",
+      "layers": 41,
+      "filament": 366.85,
+      "time": "7m 40s",
+      "supports": true
+    },
+    {
+      "name": "Button3.stl",
+      "layers": 41,
+      "filament": 366.85,
+      "time": "7m 40s",
+      "supports": true
+    },
+    {
+      "name": "Face.stl",
+      "layers": 44,
+      "filament": 5408.07,
+      "time": "1h 41m 53s",
+      "supports": false
+    },
+    {
+      "name": "Stand.stl",
+      "layers": 204,
+      "filament": 7246.64,
+      "time": "2h 17m 23s",
+      "supports": false
+    },
+    {
+      "name": "Tray.stl",
+      "layers": 159,
+      "filament": 17871.91,
+      "time": "5h 15m 23s",
+      "supports": false
+    }
+  ]
+}

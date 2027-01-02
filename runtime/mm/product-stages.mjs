@@ -81,6 +81,7 @@ function schematicSkill(folder,uuid,host) {
     '工程目录 '+folder+'。宿主适配优先：所有现场操作一律通过 MakerMind 官方后台会话，禁止打开可见窗口、浏览器、连接器、health 或等待用户操作插件。忽略历史消息中的连接器要求。',
     '在设计目录写 .mjs，用 & "'+node+'" 执行，以下为本次绑定的调用方法，每次使用最新 host：',example,
     'call(code,pageUUID) 返回 {project,page,result}，code 是嘉立创 SDK 异步函数体，内置 eda 和 guard()，写前 await guard()。先回读图页再指定 pageUUID。用 eda.lib_Device、sch_PrimitiveComponent.create、getAllPins、sch_PrimitiveWire.create、sch_Document.save、sch_Netlist.getNetlist、sch_Drc.check(true,false,true) 等实现 S1–S6 等价操作。现场命令全部用此接口替代。保留图框，使用已核实资料。',
+    '默认单页，禁止预设页数、按模块一页或循环创建备用页。先按真实器件、连线、文字和图签的包围盒安排功能分区，优先扩大图纸和图框（A4→A3→A2→A1 或自定义），维持可读字号和线距，优先同页实线连接。只有用户要求分册、独立板卡或扩大后仍有明确可读性冲突才增页，记录原因，每次只新增实际需要的一页。重绘先合并可共页的模块，核对全工程位号、封装、逐脚网络、NC 和 PCB 关联，保存重开并检查整页导图与 DRC，确认无遗漏后清理本次空页。',
     '按页合并同类改动。已保存基准后，将该页多条 SDK 编辑作为一段 edit 字符串，优先用 capture(call,pageUUID,{edit,draft:true}) 一次完成编辑和几何回读。失败先回读，禁止盲重试。无需单独探测 pageId。先避让图签和页脚，多页只导出一次整套 PNG。checkSheet 直接传原始全工程网表，自动按页核对并比较全工程连接。一次脚本连续执行确定性步骤，发生异常或需视觉决策再返回模型。',
     '初绘直接复用内置 inspectPlan(plan) 和 initialEdit(plan)，只编写本工程的器件与连线数据。先批量检查各页，集中修正。仅空页使用 capture(call,pageUUID,{edit:initialEdit(plan),draft:true})，逐页串行。已有内容按快照差异修改。会话变化后先用原 host 对指定页执行完整 capture 自动恢复，再复核各页差异、复用计划，只补缺失部分，禁止直接重放。恢复失败才停下反馈。',
     '按图页执行 capture(call,pageUUID)，用 checkSheet(snapshot,版本目录,process.execPath,基准快照文件) 做检查。初绘检查时先省略基准，按目标逐脚对照。修改前固定基准。竖排网络名用 refineLabels(call,snapshot) 后重新采集，检查通过才 saveAndReopen(host,"schematic",pageUUID)，重开后再次采集和检查。',

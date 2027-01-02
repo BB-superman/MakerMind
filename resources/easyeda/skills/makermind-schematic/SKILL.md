@@ -6,6 +6,8 @@ metadata:
 ---
 # MakerMind 原理图设计
 
+单页初绘调用 composeSheet(modules,sheet,titleBlock) 合成 plan。modules 按信号流排序，每项 {title:中文功能名,summary:关键参数,bounds:{minX,maxX,minY,maxY},plan:{P,W,G,T,pins}}，边界包含实测器件、文字和接线，T 只放局部注释。sheet 为可用区，titleBlock 为图签，均用左上角 {x,y,w,h}，Y 向上。放不下先扩大图纸。initialEdit(plan) 自动生成分区框及标题。整板单页重绘完成后调用 verifySheetPlan(call,pageUUID,plan,版本目录,process.execPath)，保存重开后用第六参传首次返回的 file 再验。已有多页局部编辑使用 auditPages 全工程复核。
+
 默认单页，禁止预设页数、按模块一页或循环创建备用页。先按真实器件、连线、文字和图签的包围盒安排功能分区，优先扩大图纸和图框（A4→A3→A2→A1 或自定义），维持可读字号和线距，优先同页实线连接。只有用户要求分册、独立板卡或扩大后仍有明确可读性冲突才增页，记录原因，每次只新增实际需要的一页。重绘先合并可共页的模块，核对全工程位号、封装、逐脚网络、NC 和 PCB 关联，保存重开并检查整页导图与 DRC，确认无遗漏后清理本次空页。
 
 ## 初绘批处理

@@ -1,3 +1,6 @@
+import {auditPages} from './batch.mjs'
+import {sectionEdit,auditSections} from './sections.mjs'
+export {composeSheet,sectionEdit,auditSections} from './sections.mjs'
 import {snapshotCode} from './capture.mjs'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
@@ -134,6 +137,7 @@ export function initialEdit(plan){
       await guard()
       await eda.sch_PrimitiveText.create(x,y,label)
     }
+    ${plan.layout ? sectionEdit(plan.layout) : ""}
   `
 }
 
@@ -205,4 +209,18 @@ export async function refineLabels(call,snapshot){
     return changed
   `},snapshot.page)
   return result
+}
+
+// A single-sheet redraw must account for every component in the project netlist.
+export async function verifySheetPlan(call,page,plan,dir,node,baseline){
+  const snapshot=await capture(call,page)
+  const target=Object.fromEntries(plan.P.map(part=>[part.d,{nets:part.n}]))
+  if(Object.keys(target).length!==plan.P.length)throw Error('计划存在重复位号')
+  const electrical=auditPages([snapshot],target)
+  const artwork=auditSections(plan.layout,snapshot)
+  const report=await checkSheet(snapshot,dir,node,baseline)
+  await writeFile(join(report.file,'..','plan-review.json'),JSON.stringify({electrical,artwork},null,2))
+  if(electrical.issues.length || artwork.length)
+    throw Error('单页复核待处理 '+JSON.stringify([...artwork,...electrical.issues].slice(0,5)).slice(0,600))
+  return {...report,parts:electrical.parts,pins:electrical.pins,sections:plan.layout.sections.length}
 }

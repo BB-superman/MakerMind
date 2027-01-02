@@ -67,7 +67,7 @@ function schematicSkill(folder,uuid,host) {
   const adapter = new URL('./engine.mjs',import.meta.url).href
   const node = process.resourcesPath ? join(process.resourcesPath,'mm-runtime','node_modules','.bin','node.exe') : process.execPath
   const design = pathToFileURL(join(root,'scripts','design.mjs')).href
-  const example = "import {capture,checkSheet,refineLabels,inspectPlan,initialEdit} from '"+design+"';\nimport {runDrawing,saveAndReopen} from '"+adapter+"';\nconst host="+JSON.stringify(host)+";\nconst call=(code,page)=>runDrawing(host,code,page);\nconsole.log(await call('return pages.map(p=>[p.uuid,p.name])'))"
+  const example = "import {capture,checkSheet,refineLabels,inspectPlan,initialEdit,composeSheet,verifySheetPlan} from '"+design+"';\nimport {runDrawing,saveAndReopen} from '"+adapter+"';\nconst host="+JSON.stringify(host)+";\nconst call=(code,page)=>runDrawing(host,code,page);\nconsole.log(await call('return pages.map(p=>[p.uuid,p.name])'))"
   const guide = readGuide(join(root,'references','design-flow.md'))
   const steps = guide.match(/^### S1：[^]*?(?=^## PCB)/m)?.[0]
   if (!steps?.includes('### S6：')) throw Error('原理图设计流程缺失')
@@ -83,6 +83,7 @@ function schematicSkill(folder,uuid,host) {
     'call(code,pageUUID) 返回 {project,page,result}，code 是嘉立创 SDK 异步函数体，内置 eda 和 guard()，写前 await guard()。先回读图页再指定 pageUUID。用 eda.lib_Device、sch_PrimitiveComponent.create、getAllPins、sch_PrimitiveWire.create、sch_Document.save、sch_Netlist.getNetlist、sch_Drc.check(true,false,true) 等实现 S1–S6 等价操作。现场命令全部用此接口替代。保留图框，使用已核实资料。',
     '默认单页，禁止预设页数、按模块一页或循环创建备用页。先按真实器件、连线、文字和图签的包围盒安排功能分区，优先扩大图纸和图框（A4→A3→A2→A1 或自定义），维持可读字号和线距，优先同页实线连接。只有用户要求分册、独立板卡或扩大后仍有明确可读性冲突才增页，记录原因，每次只新增实际需要的一页。重绘先合并可共页的模块，核对全工程位号、封装、逐脚网络、NC 和 PCB 关联，保存重开并检查整页导图与 DRC，确认无遗漏后清理本次空页。',
     '按页合并同类改动。已保存基准后，将该页多条 SDK 编辑作为一段 edit 字符串，优先用 capture(call,pageUUID,{edit,draft:true}) 一次完成编辑和几何回读。失败先回读，禁止盲重试。无需单独探测 pageId。先避让图签和页脚，多页只导出一次整套 PNG。checkSheet 直接传原始全工程网表，自动按页核对并比较全工程连接。一次脚本连续执行确定性步骤，发生异常或需视觉决策再返回模型。',
+    '单页初绘调用 composeSheet(modules,sheet,titleBlock) 合成 plan。modules 按信号流排序，每项 {title:中文功能名,summary:关键参数,bounds:{minX,maxX,minY,maxY},plan:{P,W,G,T,pins}}，边界包含实测器件、文字和接线，T 只放局部注释。sheet 为可用区，titleBlock 为图签，均用左上角 {x,y,w,h}，Y 向上。放不下先扩大图纸。initialEdit(plan) 自动生成分区框及标题。整板单页重绘完成后调用 verifySheetPlan(call,pageUUID,plan,版本目录,process.execPath)，保存重开后用第六参传首次返回的 file 再验。已有多页局部编辑使用 auditPages 全工程复核。',
     '初绘直接复用内置 inspectPlan(plan) 和 initialEdit(plan)，只编写本工程的器件与连线数据。先批量检查各页，集中修正。仅空页使用 capture(call,pageUUID,{edit:initialEdit(plan),draft:true})，逐页串行。已有内容按快照差异修改。会话变化后先用原 host 对指定页执行完整 capture 自动恢复，再复核各页差异、复用计划，只补缺失部分，禁止直接重放。恢复失败才停下反馈。',
     '按图页执行 capture(call,pageUUID)，用 checkSheet(snapshot,版本目录,process.execPath,基准快照文件) 做检查。初绘检查时先省略基准，按目标逐脚对照。修改前固定基准。竖排网络名用 refineLabels(call,snapshot) 后重新采集，检查通过才 saveAndReopen(host,"schematic",pageUUID)，重开后再次采集和检查。',
     '在项目设计目录按版本保存源数据、快照、执行日志和重载后的回读。独立从零设计，不使用旧模板或生成器。修改时依据最新现场差异局部调整。',

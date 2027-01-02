@@ -44,6 +44,7 @@ export const catalog = {
   schematic: {
     title:'原理图设计', dependencies:['工程引擎','设计规则','精修与连接检查'],
     files:['makermind-engine/SKILL.md','makermind-schematic/references/design-flow.md',
+      'makermind-schematic/scripts/sections.mjs','makermind-schematic/scripts/batch.mjs',
       'makermind-schematic/scripts/design.mjs','makermind-schematic/scripts/capture.mjs',
       'makermind-schematic/scripts/layout-check.mjs','makermind-schematic/scripts/connectivity-diff.mjs','makermind-schematic/scripts/geometry-check.mjs'],
   },

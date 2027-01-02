@@ -7,7 +7,7 @@
 | 任务 | 可以复查的内容 |
 | --- | --- |
 | [宏键盘输入审查](../ACCEPTANCE.md) | 对照 PCB、物料清单和固件，复现按键引脚互换 |
-| [晨露 Air 结构检查](../resources/product-cases/dew/文档/结构验证/装配与打印.md) | 七个打印件的方向、支撑与试装顺序 |
+| [晨露 Air 结构检查](https://github.com/BB-superman/MakerMind-JLCEDA/blob/fd070621ca86822979a44268112cf6b57a1d2ae9/resources/product-cases/dew/文档/结构验证/装配与打印.md) | 七个打印件的方向、支撑与试装顺序 |
 | [工程工作流](../runtime/mm/product-stages.mjs) | 从需求分析到整机交付的九个阶段及可选环节 |
 | [工程版本](../runtime/mm/project-versions.mjs) | 查看项目版本的保存与恢复逻辑 |
 

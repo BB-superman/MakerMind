@@ -1,32 +1,71 @@
-![MakerMind · MakerDeck Mini + Dew Air](docs/assets/showcase/hero.jpg)
+<p align="center"><img src="docs/assets/MakerMind-logo.png" width="72" alt="MakerMind"></p>
+<h1 align="center">MakerMind · 造物者</h1>
+<p align="center"><strong>An AI-native hardware engineering workspace for JLCEDA</strong><br>
+Windows x64　·　JLCEDA Pro　·　Development preview</p>
+<p align="center"><a href="docs/QUICKSTART.md">Quickstart</a>　·　<a href="https://github.com/BB-superman/MakerMind-JLCEDA/releases/download/evidence-fd070621/MakerMind-Verification.mp4">80s verification video</a>　·　<a href="ACCEPTANCE.md">Walkthrough</a>　·　<a href="docs/architecture/README.md">Architecture</a>　·　<a href="docs/GALLERY.md">Projects</a>　·　<a href="README.md">中文</a></p>
+<p align="center">#嘉立创EDA AI生态热身赛</p>
 
-<h1 align="center">MakerMind · JLCEDA Pro Hardware Design Agent</h1>
-<p align="center"><strong>A hardware design agent for JLCEDA Pro</strong><br>
-Follow a key press from a PCB pad to firmware, or check the fit of a seven-part clock enclosure.</p>
+![JLCEDA projects, Agent conversation and stage review](docs/assets/showcase/workspace.png)
 
-<p align="center"><a href="ACCEPTANCE.md">Run the review</a> · <a href="docs/GALLERY.md">Engineering gallery</a> · <a href="docs/INSTALL.md">Windows setup</a> · <a href="README.md">中文</a></p>
+Live desktop capture · STM32F407 motion controller. Select a project, discuss power and interface constraints with the Agent, then review the proposed requirements.
 
-## Inside two projects
+## Quickstart · Audit PCB nets against firmware GPIOs
 
-| [MakerDeck Mini · Six keys and two encoders](ACCEPTANCE.md) | [Dew Air · Display and enclosure](docs/GALLERY.md) |
+Why does pad 39 on U1 map to GPIO 1? Ask the Agent to trace SW1 → KEY1 → U1 in MakerDeck Mini, identify the symbol pin and cite the firmware line. Check its answer independently.
+
+Run at the repository root with Node.js 22+. No packages, model or EDA session required.
+
+```sh
+node scripts/check-makerdeck.mjs
+node scripts/check-makerdeck.mjs --self-test
+node scripts/check-makerdeck.mjs --json
+```
+
+The first command checks **74 PCB/BOM references and 12 inputs**. The second detects a simulated KEY1/KEY2 swap in memory. The third exports JSON.
+
+[Reproduction guide](ACCEPTANCE.md) · [Checker](scripts/check-makerdeck.mjs) · [Evidence](docs/validation/README.md)
+
+## How the Agent works
+
+Select a project and sheet. Request a read-only analysis with references. Review proposed changes on a copy, then compare tool results with independent checks. The offline test validates sample data only. Autonomous end-to-end execution remains unverified.
+
+| Capability | Status | Coverage |
+| --- | --- | --- |
+| Agent integration | Experimental | Test chat and tool calls separately |
+| JLCEDA | External tool | Pro window, project and sheet |
+| PCB and firmware | Verified | Offline MakerDeck mapping |
+| Firmware build | Verified | Dew Air, external PlatformIO, ESP32-C3 |
+| Circuit simulation | External tool | Supported ngspice circuits |
+| PCB simulation | Experimental | Review solver and boundary conditions |
+| Mechanical design | External tool | CAD and fit checks |
+| Delivery | Experimental | Manual artifact review |
+| Unattended workflow | Planned | No end-to-end validation |
+
+## Architecture
+
+```mermaid
+flowchart TD
+  W["MakerMind Desktop"] --> A["Agent · Project context"]
+  A --> T["Tool adapters"]
+  T --> E["JLCEDA Pro"]
+  T --> F["PlatformIO"]
+  T --> S["Simulation and CAD"]
+  E & F & S --> R["Artifacts and evidence"]
+  R --> W
+  R -.-> X["Planned · Automatic sign-off"]
+```
+
+[Runtime and tools](docs/architecture/README.md) · [Nine stages](docs/workflows/README.md)
+
+## Projects
+
+| MakerDeck Mini | Dew Air |
 | --- | --- |
-| ![Macro keypad render](docs/assets/showcase/deck.jpg) | ![Clock render](docs/assets/showcase/dew.jpg) |
-| ![Keypad PCB](docs/assets/showcase/deck-board.jpg) | ![Clock PCB](docs/assets/showcase/dew-board.jpg) |
+| ![MakerDeck](docs/assets/showcase/deck-board.jpg) | ![Dew Air](docs/assets/showcase/dew-assembly.jpg) |
+| [Four-layer macro pad · 12 inputs](ACCEPTANCE.md) | [Environmental monitor · Enclosure fit](docs/case-studies/dew.md) |
 
-These engineering renders show the enclosure and PCB for each example. [Explore the assemblies and workflow prototype](docs/GALLERY.md). Physical testing is still required.
+## Installation and development
 
-**[Try the MakerDeck Mini review (Chinese)](ACCEPTANCE.md)** · Trace six keys and two rotary encoders from PCB pads to firmware. Run `node scripts/check-makerdeck.mjs` with Node.js 22+ to check 74 reference designators and 12 inputs offline. Add `--self-test` to simulate swapped GPIOs in memory.
+Desktop builds need additional runtime assets. No public installer is available. MakerMind detects PlatformIO and offers an installation link. Install it separately.
 
-## From requirements to delivery
-
-[The workflow](runtime/mm/product-stages.mjs) covers requirements, circuit design, schematic simulation, PCB design and simulation, firmware, enclosure design, integration checks and handoff. Some stages are optional. Results depend on installed tools and the design.
-
-**Dew Air** · Review the [power simulation](resources/product-cases/dew/文档/电路验证/报告.md) and [seven-part print plan](resources/product-cases/dew/文档/结构验证/装配与打印.md). Try one button and the front cover before committing to a full print.
-
-## Quick start
-
-1. [Check availability and requirements](docs/INSTALL.md) for Windows x64 and JLCEDA Pro.
-2. [Connect a model](docs/guides/models.md) and test messaging and tools.
-3. [Create or open a project](docs/guides/first-project.md) and start in discussion-only mode.
-
-[FAQ](docs/FAQ.md) · [Changelog](CHANGELOG.md) · [Feedback](https://github.com/BB-superman/MakerMind-JLCEDA/issues/new/choose)
+[Windows setup](docs/INSTALL.md) · [Integrations](docs/integrations/README.md) · [Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Issues](https://github.com/BB-superman/MakerMind-JLCEDA/issues)

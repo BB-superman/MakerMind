@@ -1,8 +1,12 @@
-# MakerMind · 嘉立创 EDA Agent 赛道演示
+# MakerMind · 跨域工程一致性检查｜PCB 网络与固件 GPIO 映射审查
 
 [首页](README.md) · [宏键盘原始资料](resources/product-cases/deck) · [产品说明书](resources/product-cases/deck/文档/产品说明书.md) · [装配动画](resources/product-cases/deck/文档/装配动画.mp4)
 
 **如果改了键盘的引脚，怎样在烧录前发现固件还在读旧位置？** 以 MakerDeck Mini 的六个机械按键和两个旋钮为例，让智能体解释它看到的连接，再用独立的只读脚本核对结论。
+
+## 验收范围
+
+MakerDeck Mini 是四层 PCB 宏键盘。复现时使用工程副本。没有桌面版时可直接从第 2 步开始。[验证记录与固件编译](docs/validation/README.md)
 
 ## 1　先让智能体给出可查的依据
 

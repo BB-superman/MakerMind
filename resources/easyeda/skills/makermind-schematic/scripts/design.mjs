@@ -1,7 +1,7 @@
 import {deflateSync} from 'node:zlib'
 import {auditPages} from './batch.mjs'
 import {sectionEdit,auditSections} from './sections.mjs'
-export {composeSheet,sectionEdit,auditSections} from './sections.mjs'
+export {composeSheets,composeSheet,sectionEdit,auditSections} from './sections.mjs'
 import {snapshotCode} from './capture.mjs'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
@@ -243,4 +243,38 @@ export async function verifySheetPlan(call,page,plan,dir,node,baseline){
   if(electrical.issues.length || artwork.length)
     throw Error('单页复核待处理 '+JSON.stringify([...artwork,...electrical.issues].slice(0,5)).slice(0,600))
   return {...report,parts:electrical.parts,pins:electrical.pins,sections:plan.layout.sections.length}
+}
+
+export async function verifySheetPlans(call,pages,dir,node,baseline){
+  const target=Object.create(null)
+  const shots=[]
+  for(const {page,plan} of pages){
+    if(!page || (baseline && !baseline[page]?.file))throw Error('缺少图页或重开基准 '+page)
+    for(const part of plan.P){
+      if(target[part.d])throw Error('跨页重复位号 '+part.d)
+      target[part.d]={nets:part.n}
+    }
+    const shot=await capture(call,page)
+    if(shot.page!==page)throw Error('图页回读不匹配 '+page)
+    shots.push(shot)
+  }
+  if(baseline && Object.keys(baseline).length!==pages.length)throw Error('重开图页数量变化')
+  const electrical=auditPages(shots,target)
+  const reports=Object.create(null)
+  const issues=[...electrical.issues]
+  for(const [index,{page,plan}] of pages.entries()){
+    const shot=shots[index]
+    const expected=new Set(plan.P.map(part=>part.d))
+    const artwork=auditSections(plan.layout,shot)
+    for(const part of shot.result.parts.filter(p=>p.componentType==='part')){
+      if(!expected.delete(part.designator))artwork.push({kind:'wrong-page',ref:part.designator})
+    }
+    for(const ref of expected)artwork.push({kind:'missing',ref})
+    const report=await checkSheet(shot,dir,node,baseline?.[page].file)
+    await writeFile(join(report.file,'..','plan-review.json'),JSON.stringify({electrical,artwork},null,2))
+    issues.push(...artwork.map(issue=>({page,...issue})))
+    reports[page]=report
+  }
+  if(issues.length)throw Error('整图复核待处理 '+JSON.stringify(issues.slice(0,5)).slice(0,600))
+  return reports
 }

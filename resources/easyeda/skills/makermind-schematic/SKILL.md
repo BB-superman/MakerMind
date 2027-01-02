@@ -6,9 +6,9 @@ metadata:
 ---
 # MakerMind 原理图设计
 
-单页初绘调用 composeSheet(modules,sheet,titleBlock) 合成 plan。modules 按信号流排序，每项 {title:中文功能名,summary:关键参数,bounds:{minX,maxX,minY,maxY},plan:{P,W,G,T,pins}}，边界包含实测器件、文字和接线，T 只放局部注释。sheet 为可用区，titleBlock 为图签，均用左上角 {x,y,w,h}，Y 向上。放不下先扩大图纸。initialEdit(plan) 自动生成分区框及标题。整板单页重绘完成后调用 verifySheetPlan(call,pageUUID,plan,版本目录,process.execPath)，保存重开后用第六参传首次返回的 file 再验。已有多页局部编辑使用 auditPages 全工程复核。
+初绘调用 composeSheets(modules,formats)，modules 按信号流排序，每项 {title:中文功能名,summary:参数,bounds:{minX,maxX,minY,maxY},plan:{P,W,G,T,pins},repeatCount:重复功能单元数}，计入器件、文字与接线边界，重复数按完整单元统计，排除通用阻容。formats 为实测 {sheet,titleBlock} 数组，两者均用左上角 {x,y,w,h}，Y 向上。按返回的 {plan,reason,sharedNets} 核对分页与跨页信号，逐页 initialEdit(plan)。绑定 page UUID 后整板调用 verifySheetPlans(call,pages,版本目录,process.execPath)，重开后第五参传首次返回值。已有多页局部编辑用 auditPages 全工程复核。
 
-默认单页，禁止预设页数、按模块一页或循环创建备用页。先按真实器件、连线、文字和图签的包围盒安排功能分区，优先扩大图纸和图框（A4→A3→A2→A1 或自定义），维持可读字号和线距，优先同页实线连接。只有用户要求分册、独立板卡或扩大后仍有明确可读性冲突才增页，记录原因，每次只新增实际需要的一页。重绘先合并可共页的模块，核对全工程位号、封装、逐脚网络、NC 和 PCB 关联，保存重开并检查整页导图与 DRC，确认无遗漏后清理本次空页。
+按内容分页。多个关联小模块合页，按信号流排列，优先同页实线直连。大量重复单元或占地过大的功能块可独立成页。比较合理纸幅、可读性与跨页连线，避免巨幅拼图、每模块一页或预建空页。已有布局合适时保留。跨页信号标注同名网络和去向，核对位号、封装、逐脚网络、NC、PCB 关联，保存重开检查整页导图与 DRC 后清理本次空页。
 
 ## 初绘批处理
 直接导入 scripts/design.mjs 的 inspectPlan 和 initialEdit。每页 plan 格式为 P 器件数组 {d:位号,dev:{uuid,libraryUuid},x,y,r:SDK旋转角度,n:脚号到网络的映射,name:仅供规划显示}，pins 为 [位号,脚号,网络,x,y] 数组，明确 NC 的网络填 "-"。W 为 [网络,[x1,y1,x2,y2,...]] 数组，G 为地符号 [x,y] 数组，T 为文字 [x,y,内容] 数组。使用实测库引脚和旋转后坐标。inspectPlan(plan) 回传开路引脚、异网接触与非法线段，集中修正后由 initialEdit(plan) 生成单页 SDK 编辑串。先保存基准，空页批写后核对实际引脚、网络、连接连续性与图面。失败时回读，禁止重放。初绘保留库 Name 表达式，显示别名单独放置文本。局部新建正交导线也先用 design.mjs 的 wireGroups(W) 合并同网相接路径，每组仅写一次网名。移动器件后先运行 design.mjs 的 splitBranches(before,after) 对照两版计划的同网分支数，发现新增孤岛先检查干线两端能否覆盖移动后的全部支路。异网交叉和同名孤立支路分别核对。不要另写同类检查器或批写器。

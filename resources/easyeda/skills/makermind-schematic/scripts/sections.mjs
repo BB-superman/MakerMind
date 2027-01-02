@@ -82,7 +82,7 @@ export function composeSheet(modules,sheet,titleBlock){
       }
       if(frame)break
     }
-    if(!frame)throw Error(title+' 放不下，请扩大单页图框或调整模块排列')
+    if(!frame)throw Object.assign(Error(title+' 放不下，请调整分组或纸幅'),{code:'SHEET_FULL'})
     sections.push(frame)
     occupied.push(frame)
     const dx=frame.x+20-minX,dy=frame.y-60-maxY
@@ -127,4 +127,57 @@ export function auditSections(layout,snapshot){
       problems.push({kind:'label',x,y,value})
   }
   return problems
+}
+
+// Keep signal-flow order. Compare contiguous groups across measured paper formats.
+export function composeSheets(modules,formats){
+  if(!modules.length || !formats.length)throw Error('缺少模块或可用纸幅')
+  const refs=new Set()
+  const nets=modules.map(({plan})=>{
+    for(const part of plan.P){
+      if(refs.has(part.d))throw Error('跨页重复位号 '+part.d)
+      refs.add(part.d)
+    }
+    return new Set(plan.pins.map(pin=>pin[2]).filter(net=>net && net!=='-'))
+  })
+  const cuts=nets.map((_,i)=>{
+    const left=new Set(nets.slice(0,i).flatMap(set=>[...set]))
+    const right=new Set(nets.slice(i).flatMap(set=>[...set]))
+    return [...left].filter(net=>right.has(net))
+  })
+  const sizes=formats.map(({sheet,titleBlock})=>{
+    sectionArtwork({sections:[],sheet,titleBlock})
+    return sheet.w*sheet.h
+  })
+  const smallest=Math.min(...sizes)
+  const best=[{cost:0,pages:[]}]
+  for(let end=1;end<=modules.length;end++){
+    for(let start=end-1;start>=0;start--){
+      const group=modules.slice(start,end)
+      for(const [index,{sheet,titleBlock}] of formats.entries()){
+        let plan
+        try{plan=composeSheet(group,sheet,titleBlock)}
+        catch(error){
+          if(error.code==='SHEET_FULL')continue
+          throw error
+        }
+        const sections=plan.layout.sections
+        const large=sections.some(box=>box.w*box.h>sizes[index]*0.55)
+        const array=group.some(module=>module.repeatCount>=12)
+        // Penalize extra pages, oversize paper, congested groups and split signals.
+        // Prefer A2 or smaller when available in native schematic units.
+        const oversize=sizes[index]>2338*1653 && smallest<=2338*1653
+        const cost=best[start].cost+3+Math.sqrt(sizes[index]/smallest)
+          +Math.min(4,cuts[start].length*0.2)
+          +(group.length>1 && (array || large)?5:0)
+          +(oversize?8:0)
+        if(best[end] && best[end].cost<=cost)continue
+        const reason=group.length>1?'相邻功能合页':array?'重复阵列':large?'大幅模块':'按可用空间分组'
+        const page={plan,reason,sharedNets:cuts[start]}
+        best[end]={cost,pages:[...best[start].pages,page]}
+      }
+    }
+    if(!best[end])throw Error(modules[end-1].title+' 超出可用纸幅，请补充更大图框或调整布局')
+  }
+  return best.at(-1).pages
 }

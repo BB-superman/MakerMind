@@ -1,6 +1,9 @@
 """Compose a product poster and illustrated guide from the assembly render."""
 import json
 import os
+import sys
+
+selected = set(sys.argv[1:])
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -86,69 +89,71 @@ def brand(canvas, x, y, size):
 
 orange = '#ff6026'
 black = '#101116'
-poster = Image.new('RGB', (1600, 2000), orange)
-draw = ImageDraw.Draw(poster)
-brand(poster,80,50,82)
-latin(poster, (184, 72), 'MakerMind', 46, 700, black)
-text(poster, (1110, 75), edition, 32, 415, black, True)
-draw.line((80, 152, 1520, 152), fill=black, width=3)
-if name.isascii():
-    latin(poster, (66, 208), name, 250, 1460, black, 800)
-else:
-    text(poster, (76, 208), name, 202, 1450, black, True)
-text(poster, (82, 438), copy['headline'], 60, 1430, black, True)
-obj = ImageOps.contain(hero, (1440, 1160), Image.Resampling.LANCZOS)
-pos = ((1600-obj.width)//2, 536)
-shadow = Image.new('L',poster.size)
-shadow.paste(obj.getchannel('A'),(pos[0]+22,pos[1]+76))
-poster.paste('#913115',(0,0,*poster.size),shadow.filter(ImageFilter.GaussianBlur(56)))
-poster.paste(obj,pos,obj)
-draw.rectangle((0,1780,1600,2000),fill=black)
-for i, (title, desc) in enumerate(features):
-    x = 80 + 494*i
-    text(poster, (x, 1842), title, 44, 446, 'white', True)
-    text(poster, (x, 1918), desc, 30, 446, '#c1c3cb')
-poster.save('宣发海报.png')
-poster.thumbnail((800, 1000), Image.Resampling.LANCZOS)
-poster.save('海报预览.png')
-pages = []
-markdown = ['# ' + name + ' · 产品说明书', edition, '![整机](整机.png)']
-for index, section in enumerate(sections):
-    title, entries = section
-    if not entries:
-        raise ValueError('请补充说明书章节')
-    markdown.append('## ' + title)
-    page = Image.new('RGB', (1620, 2292), 'white')
-    draw = ImageDraw.Draw(page)
-    brand(page,110,78,68)
-    text(page, (198, 93), name, 39, 940, bold=True)
-    text(page, (1050, 98), edition, 29, 460, muted)
-    draw.line((110, 180, 1510, 180), fill='#d5d9db', width=2)
-    text(page, (105, 246), title, 81, 1400, bold=True)
-    y = 415
-    if index == 0:
-        draw.rectangle((110, 404, 1510, 1130), fill=paper)
-        product(page, (175, 440, 1270, 620))
-        y = 1210
-    draw.rectangle((0, 0, 1620, 24), fill=orange)
-    if index == 1 and Path('屏幕示例.png').exists():
-        screen = ImageOps.contain(Image.open('屏幕示例.png'), (1400, 280))
-        page.paste(screen, (110, y))
-        y += screen.height+52
-    for heading, paragraph in entries:
-        markdown.extend(['### '+heading, paragraph])
-        text(page, (110, y), heading, 42, 1390, accent, True)
-        y = body(page, paragraph, y+76)+48
-    if y > 2165:
-        raise ValueError('请分拆章节 ' + title)
-    draw.line((110, 2160, 1510, 2160), fill='#d5d9db', width=2)
-    text(page, (110, 2198), '产品说明书', 28, 900, muted)
-    text(page, (1360, 2198), f'{index+1:02}  /  {len(sections):02}', 28, 150, muted)
-    pages.append(page)
-pages[0].save('产品说明书.pdf', save_all=True, append_images=pages[1:], resolution=196, quality=94)
-pages[0].thumbnail((810, 1146))
-pages[0].save('说明书预览.png')
-Path('产品说明书.md').write_text('\n\n'.join(markdown)+'\n', encoding='utf-8')
+if not selected or 'poster' in selected:
+    poster = Image.new('RGB', (1600, 2000), orange)
+    draw = ImageDraw.Draw(poster)
+    brand(poster,80,50,82)
+    latin(poster, (184, 72), 'MakerMind', 46, 700, black)
+    text(poster, (1110, 75), edition, 32, 415, black, True)
+    draw.line((80, 152, 1520, 152), fill=black, width=3)
+    if name.isascii():
+        latin(poster, (66, 208), name, 250, 1460, black, 800)
+    else:
+        text(poster, (76, 208), name, 202, 1450, black, True)
+    text(poster, (82, 438), copy['headline'], 60, 1430, black, True)
+    obj = ImageOps.contain(hero, (1440, 1160), Image.Resampling.LANCZOS)
+    pos = ((1600-obj.width)//2, 536)
+    shadow = Image.new('L',poster.size)
+    shadow.paste(obj.getchannel('A'),(pos[0]+22,pos[1]+76))
+    poster.paste('#913115',(0,0,*poster.size),shadow.filter(ImageFilter.GaussianBlur(56)))
+    poster.paste(obj,pos,obj)
+    draw.rectangle((0,1780,1600,2000),fill=black)
+    for i, (title, desc) in enumerate(features):
+        x = 80 + 494*i
+        text(poster, (x, 1842), title, 44, 446, 'white', True)
+        text(poster, (x, 1918), desc, 30, 446, '#c1c3cb')
+    poster.save('宣发海报.png')
+    poster.thumbnail((800, 1000), Image.Resampling.LANCZOS)
+    poster.save('海报预览.png')
+if not selected or 'guide' in selected:
+    pages = []
+    markdown = ['# ' + name + ' · 产品说明书', edition, '![整机](整机.png)']
+    for index, section in enumerate(sections):
+        title, entries = section
+        if not entries:
+            raise ValueError('请补充说明书章节')
+        markdown.append('## ' + title)
+        page = Image.new('RGB', (1620, 2292), 'white')
+        draw = ImageDraw.Draw(page)
+        brand(page,110,78,68)
+        text(page, (198, 93), name, 39, 940, bold=True)
+        text(page, (1050, 98), edition, 29, 460, muted)
+        draw.line((110, 180, 1510, 180), fill='#d5d9db', width=2)
+        text(page, (105, 246), title, 81, 1400, bold=True)
+        y = 415
+        if index == 0:
+            draw.rectangle((110, 404, 1510, 1130), fill=paper)
+            product(page, (175, 440, 1270, 620))
+            y = 1210
+        draw.rectangle((0, 0, 1620, 24), fill=orange)
+        if index == 1 and Path('屏幕示例.png').exists():
+            screen = ImageOps.contain(Image.open('屏幕示例.png'), (1400, 280))
+            page.paste(screen, (110, y))
+            y += screen.height+52
+        for heading, paragraph in entries:
+            markdown.extend(['### '+heading, paragraph])
+            text(page, (110, y), heading, 42, 1390, accent, True)
+            y = body(page, paragraph, y+76)+48
+        if y > 2165:
+            raise ValueError('请分拆章节 ' + title)
+        draw.line((110, 2160, 1510, 2160), fill='#d5d9db', width=2)
+        text(page, (110, 2198), '产品说明书', 28, 900, muted)
+        text(page, (1360, 2198), f'{index+1:02}  /  {len(sections):02}', 28, 150, muted)
+        pages.append(page)
+    pages[0].save('产品说明书.pdf', save_all=True, append_images=pages[1:], resolution=196, quality=94)
+    pages[0].thumbnail((810, 1146))
+    pages[0].save('说明书预览.png')
+    Path('产品说明书.md').write_text('\n\n'.join(markdown)+'\n', encoding='utf-8')
 
 def place(canvas, image, box):
     x,y,w,h = box
@@ -157,23 +162,24 @@ def place(canvas, image, box):
 
 
 groups = copy['layers']
-diagram = Image.new('RGB',(1800,2400),'#edf0f4')
-draw = ImageDraw.Draw(diagram)
-brand(diagram,96,70,78)
-latin(diagram,(196,90),'MakerMind   /   Assembly',42,1200,black)
-text(diagram,(90,188),name,108,1550,black,True)
-draw.line((96,358,1704,358),fill=black,width=3)
-stack = Image.open('stack.png').convert('RGBA')
-place(diagram,stack.crop(stack.getbbox()),(0,420,1100,1880))
-for i,group in enumerate(groups):
-    y = 530+int(i*1540/(len(groups)-1))
-    draw.line((1010,y+18,1100,y+18),fill=orange,width=5)
-    latin(diagram,(1130,y),f'{i+1:02}',42,100,accent)
-    text(diagram,(1230,y),group['label'],42,480,black,True)
-    text(diagram,(1230,y+76),group['detail'],32,480,muted)
-diagram.save('爆炸视图.png')
-diagram.thumbnail((810,1080))
-diagram.save('爆炸预览.png')
+if not selected or 'exploded' in selected:
+    diagram = Image.new('RGB',(1800,2400),'#edf0f4')
+    draw = ImageDraw.Draw(diagram)
+    brand(diagram,96,70,78)
+    latin(diagram,(196,90),'MakerMind   /   Assembly',42,1200,black)
+    text(diagram,(90,188),name,108,1550,black,True)
+    draw.line((96,358,1704,358),fill=black,width=3)
+    stack = Image.open('stack.png').convert('RGBA')
+    place(diagram,stack.crop(stack.getbbox()),(0,420,1100,1880))
+    for i,group in enumerate(groups):
+        y = 530+int(i*1540/(len(groups)-1))
+        draw.line((1010,y+18,1100,y+18),fill=orange,width=5)
+        latin(diagram,(1130,y),f'{i+1:02}',42,100,accent)
+        text(diagram,(1230,y),group['label'],42,480,black,True)
+        text(diagram,(1230,y+76),group['detail'],32,480,muted)
+    diagram.save('爆炸视图.png')
+    diagram.thumbnail((810,1080))
+    diagram.save('爆炸预览.png')
 
 
 def motion(index):
@@ -247,8 +253,12 @@ def encode(file, duration, frame):
         raise ValueError('视频回读异常 ' + file)
 
 
-encode('装配动画.mp4', 10, breakdown)
-encode('产品宣传片.mp4', 21, promo)
+if not selected or 'assembly' in selected:
+    encode('装配动画.mp4', 10, breakdown)
+if not selected or 'movie' in selected:
+    encode('产品宣传片.mp4', 21, promo)
+if selected:
+    sys.exit()
 for file in ['geometry.json','display.png','plane.json','stack.png']:
     Path(file).unlink(missing_ok=True)
 for i in range(97):

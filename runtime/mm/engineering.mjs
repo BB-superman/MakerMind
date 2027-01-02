@@ -169,6 +169,9 @@ export function publicationReport(folder,token){
   const {dir,record}=latest
   const files=['整机.png','正面.png','背面.png','产品说明书.md','产品说明书.pdf','宣发海报.png','产品资料.zip','海报预览.png','说明书预览.png',
     '爆炸视图.png','爆炸预览.png','装配动画.mp4','产品宣传片.mp4']
+  for(const name of ['整机工程.zip','素材索引.json','PCB.png']){
+    if((record.options.items && name!=='PCB.png') || record.outputs[name])files.push(name)
+  }
   if(!record.inputs[record.options.step])throw Error('缺少装配模型记录')
   for(const [file,digest] of Object.entries(record.inputs)){
     if(hash(readFileSync(input(folder,file)))!==digest)throw Error('产品输入已更新，请重新渲染')
@@ -195,7 +198,7 @@ export function engineeringHint(folder,title,skipped=[],token){
     '固件开发':'firmware({environment}) 构建并校验。用户明确要求实机时指定 port、baud、expect；仅明确授权烧录才传 upload:true。power({states,capacityMah,usable,days}) 估算续航。',
     '结构设计':'mechanical({step,connector}) 检查装配与接口尺寸。render({step}) 生成视图。slice({files}) 切片打印件。',
     '综合验证':'review({records'+scope+'}) 逐个回读本轮 result.json 并校验输入输出。将报告写入文档/综合验证.md，以“综合验证成果｜”开头汇报。',
-    '整机交付':'review({records'+scope+'}) 汇总本版本已核验成果。调用 render({step,token:'+JSON.stringify(token)+',publication:{name,edition,headline,subhead,features,sections,layers}})，step 传机械层整机装配 STEP。features 为三组 [卖点,短说明]，sections 至少三组 [页标题,[[小标题,操作正文],...]]，每组一页。layers 从上到下按装配分组，每项 {label,detail,parts:[STEP叶零件名]}，逐个覆盖全部零件。核对爆炸图和两段视频。按已实现功能写首次使用、操作、维护和排障。可选 screen 传固件截图相对路径，display 传 {crop:[左,上,右,下],plane:[中心X,中心Y,Z,宽,高]}，仅适用于水平朝上的屏幕。回看图片和说明书，产品资料.zip 随工程包交付。缺整机模型时说明缺项。完成后以“整机交付成果｜”开头简述。'
+    '整机交付':'重做单项时使用 render 的 items 和 materials，读取内置渲染技能中的素材索引约定。review({records'+scope+'}) 汇总本版本已核验成果。调用 render({step,token:'+JSON.stringify(token)+',publication:{name,edition,headline,subhead,features,sections,layers}})，step 传机械层整机装配 STEP。features 为三组 [卖点,短说明]，sections 至少三组 [页标题,[[小标题,操作正文],...]]，每组一页。layers 从上到下按装配分组，每项 {label,detail,parts:[STEP叶零件名]}，逐个覆盖全部零件。核对爆炸图和两段视频。按已实现功能写首次使用、操作、维护和排障。可选 screen 传固件截图相对路径，display 传 {crop:[左,上,右,下],plane:[中心X,中心Y,Z,宽,高]}，仅适用于水平朝上的屏幕。回看图片和说明书，产品资料.zip 随工程包交付。缺整机模型时说明缺项。完成后以“整机交付成果｜”开头简述。'
   }[title]
   if(!guide)return ''
   return '工程默认配置 '+JSON.stringify(settings())+'。本阶段按需使用 Node ESM import {engineering} from '+JSON.stringify(import.meta.url)+'。调用 await engineering('+JSON.stringify(folder)+',操作名字符串,参数对象)。文件传工程内相对路径；先读取模块参数约定，结果存文档/工程核验。'+guide
@@ -382,7 +385,75 @@ async function mechanical({read,options,out}){
   return {summary:report.count+' 个实体，'+size.join(' × ')+' mm，干涉 '+report.collisions.length+' 处',issues}
 }
 
-async function render({read,out,options}){
+const materialFiles={
+  photos:['整机.png','正面.png','背面.png'],
+  poster:['宣发海报.png','海报预览.png'],
+  guide:['产品说明书.pdf','产品说明书.md','说明书预览.png'],
+  exploded:['爆炸视图.png','爆炸预览.png'],
+  assembly:['装配动画.mp4'],movie:['产品宣传片.mp4'],pcb:['PCB.png'],bundle:[]
+}
+
+async function publishItems({folder,options,track,out},studio,script){
+  const scripts=join(builtinEntry('render'),'scripts')
+  const selected=new Set(options.items)
+  if(!selected.size || [...selected].some(key=>!Object.hasOwn(materialFiles,key)))throw Error('请选择交付项目')
+  const deck=options.publication.profile==='makerdeck-m5'
+  const source=options.materials
+  if(deck && (selected.has('pcb') || selected.has('assembly')))selected.add('movie')
+  const index=json(track(source+'/素材索引.json'))
+  if(!index.inputs[options.step])throw Error('请选择素材索引对应的整机装配')
+  if(deck && !selected.has('pcb') && !index.files['PCB.png'])throw Error('缺少主板照片')
+  if(index.name!==options.publication.name || index.edition!==options.publication.edition)throw Error('请核对产品和版本')
+  for(const [key,digest] of Object.entries(index.inputs)){
+    if(hash(readFileSync(track(key)))!==digest)throw Error('素材输入已变化，请重新核对 '+key)
+  }
+  function reuse(name){
+    const file=track(source+'/'+name)
+    if(hash(readFileSync(file))!==index.files[name])throw Error('素材版本已变化 '+name)
+    const target=join(out,name)
+    mkdirSync(resolve(target,'..'),{recursive:true})
+    copyFileSync(file,target)
+  }
+  for(const [key,files] of Object.entries(materialFiles)){
+    if(key==='pcb' && !index.files['PCB.png'])continue
+    if(!selected.has(key))for(const file of files)reuse(file)
+  }
+  if(!selected.has('guide')){
+    for(const file of Object.keys(index.files))if(/^插图[/]\d+\.png$/.test(file))reuse(file)
+  }
+  if(selected.has('pcb')){
+    const {renderBoard}=await import(pathToFileURL(join(scripts,'render.mjs')).href)
+    if(!index.inputs[options.boardStep] || !index.inputs[options.gerber])throw Error('请先登记同版主板 STEP 和制板文件')
+    const board=await renderBoard(folder,track(options.boardStep),{quality:'ultra',gerber:track(options.gerber)})
+    copyFileSync(join(board.out,'actual.png'),join(out,'PCB.png'))
+  }
+  const recipe=[...selected].filter(key=>['photos','poster','guide','exploded','assembly','movie'].includes(key) &&
+    !(deck && ['guide','movie'].includes(key)))
+  if(recipe.some(key=>key!=='poster'))await execute(studio,[join(scripts,'studio.py'),...recipe],out,{},3600000)
+  if(recipe.length)await execute(python('cad'),[script,...recipe],out,{},900000)
+  if(deck){
+    for(const key of ['events.txt','face.png','interior.png',...Array.from({length:6},(_,i)=>'Key'+i+'.png'),
+      ...Array.from({length:3},(_,i)=>'oled'+i+'.raw'),...Array.from({length:4},(_,i)=>'Cu'+i+'.png')])reuse(key)
+    copyFileSync(track('固件/tools/预设.txt'),join(out,'预设.txt'))
+    if(selected.has('guide'))await execute(python('cad'),[join(scripts,'deck_guide.py')],out)
+    if(selected.has('movie'))await execute(python('cad'),[join(scripts,'deck_movie.py')],out,{},900000)
+  }
+  await execute(python('cad'),[join(scripts,'delivery.py'),folder],out,{},900000)
+  writeMaterialIndex(out,index)
+  return {publication:true,summary:'已更新所选资料并核验产品资料与整机工程包。'}
+}
+
+function writeMaterialIndex(out,index){
+  const files={}
+  for(const file of readdirSync(out,{recursive:true})){
+    const path=join(out,file)
+    if(lstatSync(path).isFile() && !file.endsWith('.zip'))files[file.replaceAll('\\','/')]=hash(readFileSync(path))
+  }
+  save(join(out,'素材索引.json'),{...index,files})
+}
+
+async function render(context){
+  const {read,out,options}=context
   const publication=options.publication
   const args=[join(import.meta.dirname,'assembly-review.py'),read('step'),publication?'product':'render',
     JSON.stringify(publication?[]:options.hidden??[])]
@@ -397,8 +468,21 @@ async function render({read,out,options}){
     const studio=[process.env.MAKERMIND_ATLAS,resolve(tools,'../Atlas-Render'),resolve(import.meta.dirname,'../../../../../Atlas-Render')]
       .filter(Boolean).map(root=>join(root,'.atlas','studio','Scripts','python.exe')).find(path=>existsSync(path))
     if(!studio)throw Error('请安装 Atlas Render 的 Blender Studio 环境并设置 MAKERMIND_ATLAS')
+    if(options.items)return publishItems(context,studio,script)
+    if(Boolean(options.boardStep)!==Boolean(options.gerber))throw Error('请同时提供主板 STEP 和制板文件')
     await execute(studio,[join(builtinEntry('render'),'scripts','studio.py')],out,{},3600000)
     await execute(python('cad'),[script],out,{},900000)
+    const inputs={}
+    for(const key of ['step','screen','boardStep','gerber']){
+      if(options[key])inputs[options[key]]=hash(readFileSync(read(key)))
+    }
+    if(options.boardStep && options.gerber){
+      const {renderBoard}=await import(pathToFileURL(join(builtinEntry('render'),'scripts','render.mjs')).href)
+      const board=await renderBoard(folder,read('boardStep'),{quality:'ultra',gerber:read('gerber')})
+      copyFileSync(join(board.out,'actual.png'),join(out,'PCB.png'))
+    }
+    await execute(python('cad'),[join(builtinEntry('render'),'scripts','delivery.py'),context.folder],out,{},900000)
+    writeMaterialIndex(out,{name:publication.name,edition:publication.edition,inputs})
     return {summary:'已生成整机主图、正背视图、爆炸视图、装配动画、产品宣传片、产品说明书和宣发海报。',publication:true}
   }
   for(const file of ['正面.png','背面.png']){

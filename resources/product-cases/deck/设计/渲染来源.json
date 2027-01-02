@@ -1,0 +1,20 @@
+{
+  "J2": {
+    "x": 3.8828,
+    "y": 77.294,
+    "angle": -90
+  },
+  "copperLayers": 4,
+  "sha256": {
+    "机械/Mini.step": "e51264b605f0952652cafb4c6607a104b292844ef481a7ee8dd04bbded6be902",
+    "固件/src/core.h": "676323f1c324af7e7f6bfbfe5d83dd42341a96447e5853fa4639bf43e367dff9",
+    "固件/src/main.cpp": "bc110e8cf99b64937c77a0147804c92e8f6cc189b9236a3a4207ef074dffac5e",
+    "固件/src/display.h": "daaca1cc84c19f7d4acbcf2fbb60309d8cc96cb424078d3487a5d44aab8a7964",
+    "固件/tools/预设.txt": "1c9cf7a21ee45b39c1d5dcd61e4c6f9839fc1ad0fcb313d702617f7f38617982",
+    "设计/制板.zip": "74d43b6937481d1c984b882fc51a2a6a4ffcdccb99d6082fffb24bcbc6755e38",
+    "设计/板层.json": "92dfedfd4c95aa3a0c52868184c1fbd7896e51f5e318b7fc817a8976c7a7e398",
+    "设计/主板.step": "c2d24ece3efb6af47c139dbef5c76ad858deb94b8616bbf2e5a0e94a3a29b482",
+    "设计/键盘.eprj3/pcb/PCB1.epcb2": "be9b60ff47013b4305cadbd9e645a024f82c67c7ab61d51dbc612d8b2a957787"
+  },
+  "image": "a07579bc528b6321c9dbe39a0c5d6ce3f8a8ab5b418e6a944b70037eb733d363"
+}

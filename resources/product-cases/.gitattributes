@@ -2,3 +2,9 @@
 *.epcb2 binary
 *.esch2 binary
 *.eprj3 binary
+deck/固件/src/** text eol=lf
+deck/固件/tools/*.txt text eol=lf
+deck/文档/*.raw binary
+deck/文档/events.txt text eol=crlf
+deck/文档/*.json -text
+deck/文档/*.md text eol=crlf

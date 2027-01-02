@@ -57,6 +57,8 @@ type Status = {
   findings?: number
   models?: { enabled: boolean; id: string; model: string; base: string }[]
 }
+import { ProductCases } from '../onboarding/landing/ProductCases'
+
 type Section = '首页' | '最近' | '示例教学' | '里程碑' | '模型连接' | '连接 EDA'
 const steps = [
   ['提出产品想法', '用一句话描述产品，确认后发送给 AI。', 'chat'],
@@ -528,6 +530,7 @@ export function Studio({ children, settings }: { children: ReactNode; settings: 
                     <BookOpen />
                     从示例开始
                   </Button>
+                  <ProductCases />
                   {!welcome && (
                     <Button variant="ghost" size="sm" onClick={() => go('里程碑')}>
                       <Flag />

@@ -121,14 +121,38 @@ def shoot(file, azimuth, elevation, spread, width, height, span, samples):
     bpy.ops.render.render(write_still=True)
 
 
-shoot('整机.png',-29,51,0,2000,2000,3.05,24)
+if 'inside' in sys.argv:
+    for obj,group in objects:
+        obj.hide_render = group < 4
+    shoot('interior.png',-24,55,0,1400,1300,3,12)
+    sys.exit()
+
+if 'controls' in sys.argv:
+    # Near-orthographic face view, with switch travel baked into each pose.
+    shoot('face.png',0,88,0,1152,1152,2.25,12)
+    for obj,_ in objects:
+        if obj.name.startswith('Key'):
+            for vertex in obj.data.vertices:
+                vertex.co.z -= 3.5*scale
+            shoot(obj.name+'.png',0,88,0,1152,1152,2.25,8)
+            for vertex in obj.data.vertices:
+                vertex.co.z += 3.5*scale
+    sys.exit()
+
+selected = set(sys.argv[1:]) - {'proof'}
+if not selected or 'photos' in selected:
+    shoot('整机.png',-29,51,0,2000,2000,3.05,24)
 if 'proof' in sys.argv:
     sys.exit()
-shoot('正面.png',16,22,0,1920,1280,3.15,16)
-shoot('背面.png',198,24,0,1920,1280,3.2,16)
+if not selected or 'photos' in selected:
+    shoot('正面.png',16,22,0,1920,1280,3.15,16)
+    shoot('背面.png',198,24,0,1920,1280,3.2,16)
 spread = .82*(len(groups)-1)
 span = spread+2.2
-shoot('stack.png',22,17,spread,1600,3000,max(span,5.45),20)
+if not selected or 'exploded' in selected:
+    shoot('stack.png',22,17,spread,1600,3000,max(span,5.45),20)
+if selected and not selected.intersection({'assembly','movie'}):
+    sys.exit()
 for i in range(97):
     t = i/96
     amount = (1-math.cos(math.pi*t))/2

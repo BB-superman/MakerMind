@@ -1,3 +1,4 @@
+import {deflateSync} from 'node:zlib'
 import {auditPages} from './batch.mjs'
 import {sectionEdit,auditSections} from './sections.mjs'
 export {composeSheet,sectionEdit,auditSections} from './sections.mjs'
@@ -141,10 +142,29 @@ export function initialEdit(plan){
   `
 }
 
+// Windows CLI counts the escaped command line, including JSON quoting.
+// Compress only plan data. SDK calls and document guards remain explicit.
+function compactDrawing(edit){
+  if(edit.length<12000)return edit
+  return edit.replace(/const \{P,W,G,T\}=(\{"P":.+\})\r?$/m,(_,json)=>{
+    const data=deflateSync(json).toString('base64')
+    return `const packedPlan=Uint8Array.from(atob('${data}'),c=>c.charCodeAt(0))
+      const stream=new Blob([packedPlan]).stream().pipeThrough(new DecompressionStream('deflate'))
+      const reader=stream.getReader()
+      const blocks=[]
+      while(true){
+        const {value,done}=await reader.read()
+        if(done)break
+        blocks.push(value)
+      }
+      const {P,W,G,T}=JSON.parse(await new Blob(blocks).text())`
+  })
+}
+
 export async function capture(call,page,{draft=false,edit}={}){
   const read=snapshotCode(draft)
   if(edit!==undefined && (!page || typeof edit!=='string' || !edit.trim()))throw Error('请指定图页和修改内容')
-  const payload=edit ? {code:`await guard(); await (async()=>{${edit}\n})(); await guard();\n${read}`} : read
+  const payload=edit ? {code:`await guard(); await (async()=>{${compactDrawing(edit)}\n})(); await guard();\n${read}`} : read
   let snapshot
   try {
     snapshot=await call(payload,page)

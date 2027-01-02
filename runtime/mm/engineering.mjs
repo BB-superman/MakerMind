@@ -399,7 +399,7 @@ async function publishItems({folder,options,track,out},studio,script){
   if(!selected.size || [...selected].some(key=>!Object.hasOwn(materialFiles,key)))throw Error('请选择交付项目')
   const deck=options.publication.profile==='makerdeck-m5'
   const source=options.materials
-  if(deck && (selected.has('pcb') || selected.has('assembly')))selected.add('movie')
+  if(deck && selected.has('photos'))selected.add('movie')
   const index=json(track(source+'/素材索引.json'))
   if(!index.inputs[options.step])throw Error('请选择素材索引对应的整机装配')
   if(deck && !selected.has('pcb') && !index.files['PCB.png'])throw Error('缺少主板照片')

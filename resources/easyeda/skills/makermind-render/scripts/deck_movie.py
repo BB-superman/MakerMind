@@ -20,11 +20,11 @@ def hit(t,hz,duration,level):
     start=int(t*48000)
     sound[start:start+len(s)] += level*shape*(tone+rng.normal(0,.42,len(s)))
 
-for t,k in controls:
+for t,k in controls+[(27.8,4),(30.8,5)]:
     hit(t,185 if k=='hold' or k<6 else 510,.078,.28)
     if k=='hold' or k<6:
         hit(t+(.82 if k=='hold' else .16),760,.048,.116)
-for t in [1,4,10,16,22,27,32,37]:
+for t in [1,4,10,16,22,27,30,33,37]:
     x=np.arange(16800)/48000
     start=int((t-.22)*48000)
     noise=np.convolve(rng.normal(0,1,len(x)),np.ones(16)/16,mode='same')
@@ -32,12 +32,6 @@ for t in [1,4,10,16,22,27,32,37]:
 with wave.open('操作音.wav','wb') as audio:
     audio.setparams((1,2,48000,len(sound),'NONE','NONE'))
     audio.writeframes((np.clip(sound,-1,1)*30000).astype('<i2').tobytes())
-
-assembly=ff.read_frames('装配动画.mp4')
-meta=next(assembly)
-interior=Image.open('interior.png').convert('RGBA')
-board=Image.open('PCB.png').convert('RGB')
-layers=[Image.open(f'Cu{i}.png').resize((342,323),Image.Resampling.LANCZOS) for i in range(4)]
 
 def hardware(mode,t,key,angle,vol):
     pressed=key if type(key)==int and key<6 else -1
@@ -151,32 +145,24 @@ def compose(t):
             else: text(im,960,866,modes[mode]+'模式',55,orange,True,'mm')
         text(im,100,57,'MakerDeck Mini    /    '+modes[mode],28,palette[mode],True)
         text(im,1810,1010,'固件输入模拟   ·   键位标注',26,'#b9c0cb',False,'rt')
-    elif t<32:
-        index=round((t-27)*meta['fps'])
-        while compose.count<=index:
-            compose.current=Image.frombytes('RGB',meta['size'],next(assembly))
-            compose.count+=1
-        im=compose.current.resize((1920,1080),Image.Resampling.BICUBIC)
-    elif t<33.65:
-        paste(im,interior,(700,-35,1250,1150))
-        text(im,128,355,'主板下方',45,orange,True)
-        text(im,128,461,'电池与底壳',88,white,True)
-        text(im,128,631,'限位筋固定电池位置',38,white)
+    elif t<33:
+        # Show two more shortcuts on the closed device.
+        key=4 if t<30 else 5
+        elapsed=(t-27)%3
+        title,shortcut=action(0,key)
+        pressed=key if .8<=elapsed<1.0 else None
+        keys=hardware(0,0,pressed,angle,vol).crop((238,590,896,1040))
+        paste(im,keys,(800,165,1080,750))
+        text(im,115,235,'办公模式   /   '+events[0,key][0],34,orange,True)
+        text(im,112,396,title,77,white,True)
+        text(im,115,570,shortcut,42,orange if elapsed>=.8 else white,True)
+        text(im,1810,1010,'固件输入模拟   ·   键位标注',26,'#b9c0cb',False,'rt')
     elif t<37:
-        if t<34.85:
-            x=int(710+160*(t-33.65))
-            im.paste(board.crop((x,800,x+1450,2070)).resize((1060,928),Image.Resampling.LANCZOS),(22,76))
-        else:
-            paste(im,board,(-65,55,1190,960))
-        text(im,1120,106,'四层主板',72,white,True)
-        for i,layer in enumerate(layers):
-            x=1120+i%2*370
-            y=253+i//2*362
-            im.paste(layer,(x,y))
-            if int((t-33.65)*4/3.35)%4==i:
-                d.rectangle((x,y,x+342,y+323),outline=orange,width=5)
-            text(im,x+12,y+10,'L'+str(i+1),26,white,True)
-        text(im,1120,989,'制板文件   /   顶层 · 内层 1 · 内层 2 · 底层',25,white)
+        size=1320+int((t-33)*46)
+        paste(im,hero,(-105,498-size//2,size,size))
+        text(im,1290,342,'六颗按键',65,white,True)
+        text(im,1290,450,'三套快捷键',65,orange,True)
+        text(im,1295,638,'办公    编程    剪辑',38,white)
     else:
         paste(im,hero,(884,-8,1070,1070))
         paste(im,logo,(118,300,110,90))
@@ -185,7 +171,6 @@ def compose(t):
         text(im,126,658,'指尖切换，专注手头的事。',43,orange,True)
     return im
 
-compose.count=0
 mode=angle=0
 vol=30
 source='完成首轮样机装配。'
@@ -201,7 +186,5 @@ with subprocess.Popen(cmd,stdin=subprocess.PIPE) as encoder:
         encoder.stdin.write(compose(frame/30).tobytes())
     encoder.stdin.close()
     if encoder.wait(): raise RuntimeError('宣传片编码失败')
-for _ in assembly:
-    pass
 if ff.count_frames_and_secs('产品宣传片.mp4')!=(1200,40.0):
     raise RuntimeError('帧数不符')

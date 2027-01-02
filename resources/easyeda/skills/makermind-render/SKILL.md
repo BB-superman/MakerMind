@@ -17,7 +17,7 @@ PCB 完成或用户要求效果图时使用 scripts/render.mjs 的 renderBoard(�
 
 首次交付传 step、publication、token，主板配套传 boardStep、gerber。更新传 materials 指向含素材索引.json 的工程相对目录，items 可选 photos、pcb、poster、guide、exploded、assembly、movie、bundle。更新 pcb 时传索引内的 boardStep 和 gerber。保留其他已确认物料，并检查压缩包和输入摘要。
 
-MakerDeck M5 案例使用文档目录的内容.json 和素材索引.json，profile 为 makerdeck-m5。固件变化时用 C++17 编译 deck-events.cpp，包含固件/src，运行时将标准输出保存为 events.txt，同时提取三模式屏幕。用 studio.py controls 和 inside 生成键帽姿态和电池仓，用 copper-art.py 从同版制板 ZIP 生成四层图。主板镜头依赖 5760×4320 顶视棚拍，检查左侧 J2 特写。核对按键映射、预设、模拟标识、说明书九页及视频首尾和操作帧。
+MakerDeck M5 案例使用文档目录的内容.json 和素材索引.json，profile 为 makerdeck-m5。固件变化时用 C++17 编译 deck-events.cpp，包含固件/src，运行时将标准输出保存为 events.txt，同时提取三模式屏幕。用 studio.py controls 和 inside 生成键帽姿态和电池仓，用 copper-art.py 从同版制板 ZIP 生成四层图。MakerDeck 宣传片只展示完整外观和使用场景。主板、铜层、内部结构和拆解动画作为独立技术资料交付。核对按键映射、预设、模拟标识、说明书九页及视频首尾和操作帧。
 
 ## 工程核验
 

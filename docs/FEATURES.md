@@ -2,7 +2,18 @@
 
 [帮助中心](README.md) · [操作图册](GALLERY.md) · [路线图](../ROADMAP.md)
 
-第一次用？先在「只讨论」里问图纸，再尝试在工程副本上改一个值。下表的入口按任务描述，适用范围以公开源码 [2b1a690a](https://github.com/BB-superman/MakerMind/tree/2b1a690a) 和对应记录为准。Windows 安装版尚待发布。
+## 当前工程入口
+
+| 任务 | 可以复查的内容 |
+| --- | --- |
+| [宏键盘输入审查](../ACCEPTANCE.md) | 对照 PCB、物料清单和固件，复现按键引脚互换 |
+| [晨露 Air 结构检查](../resources/product-cases/dew/文档/结构验证/装配与打印.md) | 七个打印件的方向、支撑与试装顺序 |
+| [工程工作流](../runtime/mm/product-stages.mjs) | 从需求分析到整机交付的九个阶段及可选环节 |
+| [工程版本](../runtime/mm/project-versions.mjs) | 查看项目版本的保存与恢复逻辑 |
+
+## 历史验证记录
+
+以下为 [2b1a690a](https://github.com/BB-superman/MakerMind/tree/2b1a690a) 的验证范围。当前源码和样例见上表。
 
 🟢 可用表示公开发行版提供操作入口。🟡 有限支持表示仅在特定开发环境、工程或模板上具备能力。🔵 开发中表示流程尚未交付。⚪ 规划中表示已列入路线图。
 

@@ -1,42 +1,27 @@
-![MakerMind · 造物者 · 赋形于未有](docs/assets/makermind-cover.jpg)
+![MakerMind · MakerDeck Mini + Dew Air](docs/assets/showcase/hero.jpg)
 
 <h1 align="center">MakerMind · 造物者</h1>
-<p align="center"><strong>An AI-native hardware development platform for creators.</strong><br>
-Design hardware in natural language. Develop circuits, enclosures and firmware together.</p>
+<p align="center"><strong>A hardware design agent for JLCEDA Pro</strong><br>
+Follow a key press from a PCB pad to firmware, or check the fit of a seven-part clock enclosure.</p>
 
-<p align="center"><a href="docs/QUICKSTART.md">Quick start</a>　·　<a href="docs/FEATURES.md">Features</a>　·　<a href="docs/README.md">Help</a>　·　<a href="ROADMAP.md">Roadmap</a>　·　<a href="docs/GALLERY.md">Gallery</a></p>
-<p align="center">Windows x64　/　JLCEDA Pro　/　Development preview · Installer pending　/　<a href="README.md">中文</a></p>
+<p align="center"><a href="ACCEPTANCE.md">Run the review</a> · <a href="docs/GALLERY.md">Engineering gallery</a> · <a href="docs/INSTALL.md">Windows setup</a> · <a href="README.md">中文</a></p>
 
-[![Project navigation, schematic, checks and AI chat](docs/assets/product/workbench.png)](docs/GALLERY.md)
+## Inside two projects
 
-The workbench capture is redacted and color graded. Posters use client components with simulated data. Linked guides are in Chinese.
-
-| [Describe the device](docs/guides/first-project.md) | [Ask about the open project](docs/guides/ai-chat.md) |
+| [MakerDeck Mini · Six keys and two encoders](ACCEPTANCE.md) | [Dew Air · Display and enclosure](docs/GALLERY.md) |
 | --- | --- |
-| [![Describe the device](docs/assets/product/poster-intent.jpg)](docs/assets/product/poster-intent.jpg) | [![Ask about the open project](docs/assets/product/poster-inspect.jpg)](docs/assets/product/poster-inspect.jpg) |
-| Confirm power and interface requirements, then generate an editable project from supported circuit blocks. | Select a sheet and trace a signal using component and connectivity data. |
+| ![Macro keypad render](docs/assets/showcase/deck.jpg) | ![Clock render](docs/assets/showcase/dew.jpg) |
+| ![Keypad PCB](docs/assets/showcase/deck-board.jpg) | ![Clock PCB](docs/assets/showcase/dew-board.jpg) |
 
-| [Review a change](docs/guides/editing.md) | [Coordinate enclosure and firmware](docs/guides/verification.md) |
-| --- | --- |
-| [![Review a change](docs/assets/product/poster-revision.jpg)](docs/assets/product/poster-revision.jpg) | [![Coordinate enclosure and firmware](docs/assets/product/poster-integrate.jpg)](docs/assets/product/poster-integrate.jpg) |
-| Lock positions, compare display values or coordinates, then apply approved changes to a copy with a recovery checkpoint. | Supported templates use the same board revision for cutout positions and firmware pin checks. |
+These engineering renders show the enclosure and PCB for each example. [Explore the assemblies and workflow prototype](docs/GALLERY.md). Physical testing is still required.
 
-| [Check before prototyping](docs/guides/verification.md) | [Choose a model](docs/guides/models.md) |
-| --- | --- |
-| [![Check before prototyping](docs/assets/product/poster-verify.jpg)](docs/assets/product/poster-verify.jpg) | [![Choose a model](docs/assets/product/poster-models.jpg)](docs/assets/product/poster-models.jpg) |
-| Compare schematic and PCB connections. Fixed simulation benches check voltage divider and RC calculations. | Connect your provider, test chat and tool access separately, and switch enabled models in conversation. |
+**[Try the MakerDeck Mini review (Chinese)](ACCEPTANCE.md)** · Trace six keys and two rotary encoders from PCB pads to firmware. Run `node scripts/check-makerdeck.mjs` with Node.js 22+ to check 74 reference designators and 12 inputs offline. Add `--self-test` to simulate swapped GPIOs in memory.
 
-## From idea to handoff
+## From requirements to delivery
 
-```mermaid
-flowchart LR
-    A[Describe] --> B[Confirm] --> C[Generate] --> D[Revise] --> E[Verify] --> F[Package]
-    E --> D
-```
+[The workflow](runtime/mm/product-stages.mjs) covers requirements, circuit design, schematic simulation, PCB design and simulation, firmware, enclosure design, integration checks and handoff. Some stages are optional. Results depend on installed tools and the design.
 
-[Chat](docs/guides/ai-chat.md) · [Requirements](docs/guides/first-project.md) · [Blocks](docs/guides/first-project.md) · [Changes](docs/guides/editing.md) · [Checks](docs/guides/verification.md) · [Export](docs/guides/recovery.md)
-
-Generation depends on available blocks. Handoff files track checks and open issues. Production requires engineering review and physical tests.
+**Dew Air** · Review the [power simulation](resources/product-cases/dew/文档/电路验证/报告.md) and [seven-part print plan](resources/product-cases/dew/文档/结构验证/装配与打印.md). Try one button and the front cover before committing to a full print.
 
 ## Quick start
 

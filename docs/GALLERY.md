@@ -1,39 +1,25 @@
-# MakerMind · 功能图册
+# MakerMind · 工程图册
 
-[产品首页](../README.md) · [功能范围](FEATURES.md) · [使用指南](README.md)
+[首页](../README.md) · [离线验收](../ACCEPTANCE.md) · [使用指南](README.md)
 
-工作台全景来自工程测试环境，已脱敏并进行深色调色。动图与海报采用客户端组件和模拟数据，演示操作与界面布局。点击海报可查看 1800 × 1125 原图。
+## 同一件产品，三种视角
 
-![工作台全景](assets/product/workbench.png)
+先看外壳上的操作位置，再找主板上的对应器件，最后沿装配图检查它们之间的距离。以下为两套样例工程的渲染图，点击图片可放大。
 
-### 在板图和器件之间切换
-
-![PCB 缩放与面板切换](assets/product/workspace.gif)
-
-[板图全貌](assets/product/pcb.png) · [器件列表](assets/product/parts.png) · [检查台](assets/product/review.png) · [外壳预览](assets/product/shell.png) · [发布检查](assets/product/release.png)
-
-| 从一句话开始 | 把规格留在工程里 |
+| MakerDeck Mini · 宏键盘 | 晨露 Air · 桌面时钟 |
 | --- | --- |
-| [![从一句话开始](assets/product/poster-intent.jpg)](assets/product/poster-intent.jpg) | [![把规格留在工程里](assets/product/poster-requirements.jpg)](assets/product/poster-requirements.jpg) |
+| ![六枚按键与双旋钮](assets/showcase/deck.jpg) | ![时钟屏幕与支架](assets/showcase/dew.jpg) |
+| ![双编码器与六个按键位](assets/showcase/deck-board.jpg) | ![主板与屏幕连接位置](assets/showcase/dew-board.jpg) |
+| ![键帽、面板、主板与底壳](assets/showcase/deck-assembly.jpg) | ![屏幕、支架、主板与外壳](assets/showcase/dew-assembly.jpg) |
 
-| 对着图纸提问 | 从整板到焊盘 |
-| --- | --- |
-| [![对着图纸提问](assets/product/poster-inspect.jpg)](assets/product/poster-inspect.jpg) | [![从整板到焊盘](assets/product/poster-board.jpg)](assets/product/poster-board.jpg) |
+**宏键盘**　从左上角按键开始，沿 KEY1 追到主控第 39 号焊盘，再对照固件中的 GPIO 1。[查看验收步骤](../ACCEPTANCE.md) · [观看装配动画](../resources/product-cases/deck/文档/装配动画.mp4)
 
-| 确认每一处变更 | 回到改动之前 |
-| --- | --- |
-| [![确认每一处变更](assets/product/poster-revision.jpg)](assets/product/poster-revision.jpg) | [![回到改动之前](assets/product/poster-restore.jpg)](assets/product/poster-restore.jpg) |
+**晨露 Air**　先核对屏幕开窗与固定位置，再检查接插件周围的空间。效果图不能证明接线、电池保护或提醒功能已通过实测。
 
-| 按板框设计外壳 | 对照仿真与手算 |
-| --- | --- |
-| [![按板框设计外壳](assets/product/poster-integrate.jpg)](assets/product/poster-integrate.jpg) | [![对照仿真与手算](assets/product/poster-verify.jpg)](assets/product/poster-verify.jpg) |
+## 竞赛工作流
 
-| 选择模型服务 | 核对交付清单 |
-| --- | --- |
-| [![选择模型服务](assets/product/poster-models.jpg)](assets/product/poster-models.jpg) | [![核对交付清单](assets/product/poster-handoff.jpg)](assets/product/poster-handoff.jpg) |
+![竞赛分析与阶段确认](assets/showcase/workflow.png)
 
-## 品牌素材
+画面截自《新版工作流》交互原型，使用模拟项目。左侧列出从赛题分析到答辩的任务，右侧展示当前阶段的确认内容。发现需求遗漏时，可先退回修改，再继续选型和设计。
 
-[芯片横幅](assets/makermind-cover.jpg) · [社交分享封面](assets/product/social.jpg)
-
-使用 02A 标志和 D1 字标，保持原始比例与周围留白。以深空黑为底，钛银与冷白突出标题，冰蓝用于界面焦点。发布新画面前统一窗口比例，清除用户标识、工程路径与真实凭据。
+[开始使用](QUICKSTART.md) · [核对工程变更](guides/verification.md)
